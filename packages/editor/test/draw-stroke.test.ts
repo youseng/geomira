@@ -46,6 +46,28 @@ describe('freehand annotations', () => {
     });
     expect(hitAt(s, 0, 0).hits).toEqual([]);
   });
+  it('clips a stroke whose two ends are far beyond opposite edges of the board', () => {
+    const state = editorOf('@stroke "#001122" 5 3e100 0 -3e102 0');
+    const view = viewOf(state);
+    const path = layout(buildScene(state.doc, state.values.values), view).items[0]?.paths[0];
+    expect(path?.kind).toBe('poly');
+    if (path?.kind !== 'poly') throw Error('Missing stroke path');
+    const [a, b] = path.pts;
+    expect(a?.x).toBeGreaterThanOrEqual(view.size.width);
+    expect(a?.x).toBeLessThan(view.size.width + 100);
+    expect(b?.x).toBeLessThanOrEqual(0);
+    expect(b?.x).toBeGreaterThan(-100);
+  });
+  it('retains the slope of a diagonal stroke when zooming in on an endpoint', () => {
+    const state = editorOf('@stroke "#001122" 5 1e100 1e100 0 0');
+    const view = viewOf(state);
+    const path = layout(buildScene(state.doc, state.values.values), view).items[0]?.paths[0];
+    if (path?.kind !== 'poly') throw Error('Missing diagonal');
+    const [a, b] = path.pts;
+    if (!a || !b) throw Error('Missing clipped endpoints');
+    expect(a.x - b.x).toBeGreaterThan(0);
+    expect(a.x - b.x).toBeCloseTo(b.y - a.y);
+  });
   it('preserves leading and inline comments with their annotated stroke', () => {
     const source = '@version 1\n# highlight base\n@stroke "#dd3322" 3 0 0 1 1  # first step';
     const doc = parse(source, registry).doc;

@@ -4,7 +4,7 @@
 
 Draw adds colour presets, a custom pen and six widths. Completed strokes participate in local recovery, portable files, Fit and exports. See [ADR-0084](adr/0084-freehand-draw.md).
 
-The editor, exporter and kernel-surface checks passed 46 tests. The Chromium browser flow exercised drawing two different pens, checking the displayed pixels, undoing one mark, redoing it, reloading, downloading the figure and reopening it. Browser coverage lives in `apps/web/e2e/lecture-ink.spec.ts`. The frozen kernel export-surface test gained the ink module entry.
+The editor, exporter and kernel-surface checks passed 48 tests, including two strokes whose offscreen coordinates exceed the precision of ordinary clipping. The Chromium and WebKit browser flows passed 10 hosted, phone-layout and standalone checks. They exercised drawing two different pens, checking the displayed pixels after zoom, undoing one mark, redoing it, reloading, downloading the figure and reopening it. A separate Chromium pen-input check found 959 pixels in the chosen colour after a simulated stylus stroke. Browser coverage lives in `apps/web/e2e/lecture-ink.spec.ts`. The frozen kernel export-surface test gained the ink module entry.
 
 ## In-place Write-up editing
 
