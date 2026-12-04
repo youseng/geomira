@@ -13,6 +13,7 @@ import { SIMILITUDE_ICONS } from './icons-similitude';
 const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
   ...INVERSION_ICONS,
   ...SIMILITUDE_ICONS,
+  draw: [<path key="ink" d="M3 18 Q5 9 8 11 T13 14 L20 5 M17 5 L20 5 L20 8" />],
   move: [
     <path
       key="0"

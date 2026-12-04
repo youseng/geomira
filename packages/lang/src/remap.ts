@@ -72,6 +72,7 @@ function mapAnchor(a: CommentAnchor, m: IdMaps): CommentAnchor {
       return { kind: 'assumption', id: m.assumption(a.id) };
     case 'layer':
       return { kind: 'layer', id: m.layer(a.id) };
+    case 'stroke':
     case 'view':
     case 'header':
     case 'title':

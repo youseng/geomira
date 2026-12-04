@@ -69,10 +69,12 @@ function insidePolygon(pts: readonly Vec2[], q: Vec2): boolean {
 
 /** The hit of one item, or undefined. */
 export function hitItem(item: DisplayItem, q: Vec2, radius: number): Hit | undefined {
+  if (item.kind === 'ink') return undefined;
+  const kind = item.kind;
   let best: Hit | undefined;
   const consider = (part: Hit['part'], distance: number) => {
     if (best === undefined || distance < best.distance)
-      best = { id: item.id, name: item.name, kind: item.kind, part, distance };
+      best = { id: item.id, name: item.name, kind, part, distance };
   };
   for (const p of item.paths) {
     const d = pathDistance(p, q);

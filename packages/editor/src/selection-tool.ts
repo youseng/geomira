@@ -103,7 +103,13 @@ function tryTool(
  */
 export function chooseTool(state: EditorState, tool: ToolId, env: EditorEnv): EditResult {
   const plain = applyEdit(state, { kind: 'tool', tool }, env);
-  if (!plain.ok || tool === 'move' || state.tool !== 'move' || state.selection.length === 0)
+  if (
+    !plain.ok ||
+    tool === 'move' ||
+    tool === 'draw' ||
+    state.tool !== 'move' ||
+    state.selection.length === 0
+  )
     return plain;
   const own = tryTool(state, tool, 'partial', env);
   if (typeof own === 'object' && own.ok) return withToolActive(own, tool, env);

@@ -42,7 +42,9 @@ directive     = "@version" , digit , { digit }
                                     (* keys: main, visible, locked, opacity, order;
                                        derived: suffix, exclude *)
               | "@view" , name , { attr }                   (* keys: layers, viewport *)
-              | "@viewport" , float , float , float ;       (* centre x, centre y, zoom *)
+              | "@viewport" , float , float , float         (* centre x, centre y, zoom *)
+              | "@stroke" , string , float , float , float , { float , float } ;
+                                    (* hex colour, width in pixels, one or more figure x y pairs *)
 
 (* ---- attributes ---- *)
 attr          = attrGroup | attrItem ;                      (* bare items in directives only *)

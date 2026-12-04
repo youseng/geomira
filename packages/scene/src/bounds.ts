@@ -70,6 +70,7 @@ export function sceneBounds(scene: Scene): Rect | null {
   let r: Rect | null = null;
   for (const p of scene.primitives)
     if (!isHyperbola(p.shape)) for (const q of pointsOf(p.shape)) r = grow(r, q);
+  for (const s of scene.strokes ?? []) for (const q of s.points) r = grow(r, q);
   // A hyperbola: its vertex nearest the centre of the rest (both when there is no rest).
   const rest = r;
   for (const p of scene.primitives) {

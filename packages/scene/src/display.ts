@@ -23,6 +23,7 @@
  * (conic-paths.ts), and placed like a circle.
  */
 import { assertNever } from '@geomira/num/assert';
+import { inkItem } from './ink';
 import { conicPaths, conicPlacement } from './conic-paths';
 import { clipCircle, clipLine, clipPolygon, inside, type Span } from './clip';
 import { placeLabels, type PlacedLabel } from './labels';
@@ -196,5 +197,10 @@ export function layout(scene: Scene, view: View): DisplayList {
     const item = itemOf(view, p, rect);
     if (item !== null) items.push(item);
   }
-  return { view, items, labels: placeLabels(scene, items, view), problem: null, undrawable };
+  const labels = placeLabels(scene, items, view);
+  for (const [i, stroke] of (scene.strokes ?? []).entries()) {
+    const item = inkItem(stroke, i, view, rect);
+    if (item) items.push(item);
+  }
+  return { view, items, labels, problem: null, undrawable };
 }

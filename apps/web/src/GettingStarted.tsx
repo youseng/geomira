@@ -16,7 +16,11 @@ interface Props {
 function GuideActions(p: Props & { empty: boolean; dismiss: () => void }) {
   const triangle = () => {
     const draft = p.store.textDraft.getSnapshot();
-    if (p.store.current().doc.objects.length === 0 && draft.text === draft.clean) {
+    if (
+      p.store.current().doc.objects.length === 0 &&
+      !p.store.current().doc.strokes?.length &&
+      draft.text === draft.clean
+    ) {
       const result = p.store.command('triangle A B C');
       // This action removes its focused guide button. Give the next construction step a
       // stable destination instead of leaving native Tab navigation on a removed node.
@@ -76,7 +80,10 @@ export function GettingStarted(p: Props) {
     p.store.textDraft.getSnapshot,
     p.store.textDraft.getSnapshot,
   );
-  const empty = p.store.current().doc.objects.length === 0 && draft.text === draft.clean;
+  const empty =
+    p.store.current().doc.objects.length === 0 &&
+    !p.store.current().doc.strokes?.length &&
+    draft.text === draft.clean;
   if (!p.workspace.guide && (p.workspace.prefs.guideDismissed || !empty)) return null;
   const dismiss = () => {
     p.workspace.setGuide(false);

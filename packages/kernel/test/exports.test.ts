@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import pkg from '../package.json' with { type: 'json' };
+import * as ink from '../src/ink';
 import * as context from '../src/context';
 import * as constructionKey from '../src/construction-key';
 import * as guarantees from '../src/guarantees';
@@ -81,6 +82,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
       'mainLayer',
     ],
   },
+  './ink': { module: ink, names: ['MAX_STROKE_POINTS', 'strokeProblem'] },
   './invariants': { module: invariants, names: ['assertInvariants', 'checkInvariants'] },
   './edit': {
     module: edit,

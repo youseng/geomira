@@ -288,6 +288,8 @@ managed objects. Rules may chain; cycles are rejected. Building "in" a derived l
 adding ordinary objects to it; the preimage of Y is `apply(inverse(T), Y)`.
 
 ### 8.3 Views
+Freehand lecture annotations (ADR-0084) belong to the figure. Each ordered stroke stores a colour, a logical-pixel width and sampled world coordinates. It contributes to Fit and exports. Construction tools ignore strokes when picking inputs.
+
 View = { name, layerVisibility, viewport? }. v1: data model, language and tests; UI in v1.1.
 
 ### 8.4 Drag-through

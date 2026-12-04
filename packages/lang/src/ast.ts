@@ -2,6 +2,7 @@
  * The syntax tree of one line (parse-*.ts). Names are still names here; the builder
  * (build*.ts) resolves them to object ids and turns expressions into kernel Exprs.
  */
+import type { InkStroke } from '@geomira/kernel/ink';
 import type { Selector } from '@geomira/kernel/expr';
 import type { Span } from './diagnostic';
 
@@ -121,6 +122,7 @@ export type Statement =
       readonly attrs: readonly Attr[];
     }
   | { readonly kind: 'view'; readonly target: NameRef; readonly attrs: readonly Attr[] }
+  | { readonly kind: 'stroke'; readonly stroke: InkStroke; readonly span: Span }
   | { readonly kind: 'viewport'; readonly values: readonly number[]; readonly span: Span };
 
 /** A parsed line: its statement (if it has one and it parsed), comment and position. */

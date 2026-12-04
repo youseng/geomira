@@ -318,3 +318,25 @@
   padding: 4px 8px;
   font-size: 13px;
 }
+
+.ink-preview {
+  position: absolute;
+  inset: 0 0 var(--status-h) 0;
+  width: 100%;
+  height: calc(100% - var(--status-h));
+  pointer-events: none;
+}
+.board:has(+ .ink-preview) {
+  cursor: crosshair;
+}
+.pen-swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+}
+.pen-swatch[aria-pressed='true'] {
+  outline: 2px solid var(--text);
+  outline-offset: -1px;
+}

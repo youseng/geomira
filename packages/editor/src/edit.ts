@@ -9,6 +9,7 @@
  * restore documents exactly (law L6). UI edits (selection, hover, viewport, active layer,
  * tool) change no document and are outside history.
  */
+import { strokeProblem, type InkStroke } from '@geomira/kernel/ink';
 import type { Document, Viewport } from '@geomira/kernel/document';
 import { findObject } from '@geomira/kernel/document';
 import { applyDocEdit, type DocEdit } from '@geomira/kernel/doc-edit';
@@ -45,6 +46,7 @@ export type { EditResult } from './result';
 /** Edits of the document (each one history entry). */
 export type DocumentEdit =
   | DocEdit
+  | { readonly kind: 'addStroke'; readonly stroke: InkStroke }
   | { readonly kind: 'addClaim'; readonly claim: NewClaim }
   | { readonly kind: 'removeClaim'; readonly id: number }
   | { readonly kind: 'renameClaim'; readonly id: number; readonly name?: string }
@@ -75,7 +77,8 @@ type Step =
     }
   | { readonly ok: false; readonly error: string; readonly diagnostics?: readonly Diagnostic[] };
 
-function plain(r: { ok: true; doc: Document; id?: number }): Step {
+function plain(r: { ok: true; doc: Document; id?: number } | Extract<Step, { ok: false }>): Step {
+  if (!r.ok) return r;
   return r.id === undefined
     ? { ok: true, doc: r.doc, removed: NO_REMOVAL, added: [] }
     : { ok: true, doc: r.doc, removed: NO_REMOVAL, added: [], id: r.id };
@@ -125,12 +128,21 @@ function textProblem(doc: Document, e: DocumentEdit, registry: Registry): string
     case 'renameClaim':
     case 'removeAssumption':
     case 'replaceText':
+    case 'addStroke':
     case 'docViewport':
       // Nothing written that the text could refuse (a whole text goes through the parser).
       return undefined;
     default:
       return assertNever(e, 'document edit');
   }
+}
+
+function addStroke(doc: Document, stroke: InkStroke): Step {
+  const strokes = doc.strokes ?? [];
+  const error = strokeProblem(stroke, strokes);
+  return error
+    ? { ok: false, error }
+    : plain({ ok: true, doc: { ...doc, strokes: [...strokes, stroke] } });
 }
 
 /** The step of one document edit (no state, no history). */
@@ -160,30 +172,22 @@ function docStep(doc: Document, e: DocumentEdit, env: EditorEnv): Step {
     case 'removeView':
     case 'renameView':
       return kernelStep(doc, e, env);
-    case 'addClaim': {
-      const r = addClaim(doc, e.claim);
-      return r.ok ? plain(r) : r;
-    }
-    case 'removeClaim': {
-      const r = removeClaim(doc, e.id);
-      return r.ok ? plain(r) : r;
-    }
-    case 'renameClaim': {
-      const r = renameClaim(doc, e.id, e.name);
-      return r.ok ? plain(r) : r;
-    }
-    case 'addAssumption': {
-      const r = addAssumption(doc, e.assumption);
-      return r.ok ? plain(r) : r;
-    }
-    case 'removeAssumption': {
-      const r = removeAssumption(doc, e.id);
-      return r.ok ? plain(r) : r;
-    }
+    case 'addClaim':
+      return plain(addClaim(doc, e.claim));
+    case 'removeClaim':
+      return plain(removeClaim(doc, e.id));
+    case 'renameClaim':
+      return plain(renameClaim(doc, e.id, e.name));
+    case 'addAssumption':
+      return plain(addAssumption(doc, e.assumption));
+    case 'removeAssumption':
+      return plain(removeAssumption(doc, e.id));
     case 'replaceText': {
       const r = textStep(doc, e, env);
       return r.ok ? { ok: true, doc: r.doc, removed: NO_REMOVAL, added: [] } : r;
     }
+    case 'addStroke':
+      return addStroke(doc, e.stroke);
     case 'docViewport': {
       const p = e.viewport === null ? undefined : viewportProblem(e.viewport);
       if (p !== undefined) return { ok: false, error: p };
@@ -361,6 +365,7 @@ function apply(state: EditorState, e: Edit, env: EditorEnv): EditResult {
     case 'renameClaim':
     case 'addAssumption':
     case 'removeAssumption':
+    case 'addStroke':
     case 'docViewport':
       return state.drag === null
         ? commit(state, guarded(state.doc, docStep(state.doc, e, env)), labelOf(state, e), env)

@@ -82,6 +82,8 @@ function unitcircleOk(rPx: number): boolean {
 function pathCode(d: AsyDrawer, p: Path, item: DisplayItem, paint: Paint): string {
   switch (p.kind) {
     case 'dot':
+      if (item.kind === 'ink')
+        return `fill(circle(${d.at(p.c)}, ${d.len(p.r)}), ${d.pen(paint.hex)});`;
       d.helpers.add('dot');
       return `gm_dot(${d.at(p.c)}, ${d.len(p.r)}, ${d.pen(paint.hex)}, ${num(paint.alpha, 4)});`;
     case 'poly':

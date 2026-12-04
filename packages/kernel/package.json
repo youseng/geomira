@@ -9,6 +9,7 @@
     "./value": "./src/value.ts",
     "./expr": "./src/expr.ts",
     "./names": "./src/names.ts",
+    "./ink": "./src/ink.ts",
     "./document": "./src/document.ts",
     "./invariants": "./src/invariants.ts",
     "./edit": "./src/edit.ts",

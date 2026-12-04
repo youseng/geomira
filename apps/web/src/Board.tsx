@@ -1,3 +1,4 @@
+import { DEFAULT_PEN, useDrawGesture, type Pen } from './DrawTool';
 import { logicalPoint, clientPoint } from './surface-coordinates';
 import {
   useEffect,
@@ -32,6 +33,7 @@ import { useSurface, useWheelZoom } from './surface';
 
 export interface BoardProps {
   readonly pan?: boolean;
+  readonly pen?: Pen;
   readonly canvasRef: RefObject<HTMLCanvasElement | null>;
   readonly store: EditorStore;
   readonly scene: Scene;
@@ -299,6 +301,13 @@ export function Board(props: BoardProps) {
   useWheelZoom(canvasRef, props.store, size);
   const display = useDisplay(scene, viewport, size, onUndrawable);
   const { cursor, setCursor } = useFrame(props, display);
+  const drawing = props.store.current().tool === 'draw' && props.pan !== true;
+  const ink = useDrawGesture(
+    props.store,
+    display?.problem === null ? display.view : null,
+    props.pen ?? DEFAULT_PEN,
+    drawing,
+  );
   const events = pointerEvents(props, display, gestures, cursor, setCursor, rightPress);
   const rect =
     box === null || size === null ? undefined : canvasRef.current?.getBoundingClientRect();
@@ -321,8 +330,9 @@ export function Board(props: BoardProps) {
         data-cx={viewport.cx}
         data-cy={viewport.cy}
         data-zoom={viewport.zoom}
-        {...events}
+        {...(drawing ? ink.events : events)}
       />
+      {ink.overlay}
     </>
   );
 }

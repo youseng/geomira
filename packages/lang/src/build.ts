@@ -4,6 +4,7 @@
  * layers follow); then claims and assumptions. Every statement with an error is left out
  * and reported; the rest is built, so the result is always a valid document (I1–I8).
  */
+import { strokeProblem } from '@geomira/kernel/ink';
 import { checkInvariants } from '@geomira/kernel/invariants';
 import { DOCUMENT_VERSION, type CommentAnchor } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
@@ -85,6 +86,16 @@ interface Pass {
 /** One line of the main pass; returns its anchor (undefined: comments move on). */
 function lineStep(st: State, l: Line, s: Statement, p: Pass): CommentAnchor | 'taken' | undefined {
   switch (s.kind) {
+    case 'stroke': {
+      const strokes = st.doc.strokes ?? [];
+      const problem = strokeProblem(s.stroke, strokes);
+      if (problem) {
+        st.diags.push(error(s.span, problem, 'Check the pen settings and coordinates.'));
+        return undefined;
+      }
+      st.doc = { ...st.doc, strokes: [...strokes, s.stroke] };
+      return { kind: 'stroke', index: strokes.length };
+    }
     case 'def': {
       const id = definition(st, s, l.line);
       return id === undefined ? undefined : { kind: 'object', id };

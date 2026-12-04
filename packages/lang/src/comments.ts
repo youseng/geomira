@@ -25,6 +25,8 @@ export function anchorKey(a: CommentAnchor): string {
     case 'assumption':
     case 'layer':
       return `${a.kind}:${String(a.id)}`;
+    case 'stroke':
+      return `stroke:${String(a.index)}`;
     case 'view':
       return `view:${a.name}`;
     case 'header':

@@ -180,6 +180,7 @@ function drawItem(ctx: Canvas2D, item: DisplayItem, theme: Theme): void {
     tracePath(ctx, p);
     if (p.kind === 'dot') {
       ctx.fill();
+      if (item.kind === 'ink') continue;
       ctx.lineWidth = 1;
       ctx.setLineDash([]);
       ctx.strokeStyle = theme.background;

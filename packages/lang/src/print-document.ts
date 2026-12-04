@@ -213,6 +213,17 @@ export function printIn(given: Document, n: Notation): string {
       `@viewport ${[vp.cx, vp.cy, vp.zoom].map(formatFloat).join(' ')}`,
     );
   objects(out, doc, names, n);
+  for (const [index, s] of (doc.strokes ?? []).entries())
+    emit(
+      out,
+      { kind: 'stroke', index },
+      [
+        '@stroke',
+        quote(s.color),
+        formatFloat(s.width),
+        ...s.points.map((p) => formatFloat(p.x) + ' ' + formatFloat(p.y)),
+      ].join(' '),
+    );
   for (const a of doc.assumptions)
     emit(
       out,
