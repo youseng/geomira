@@ -12,6 +12,7 @@ import {
 import type { Undrawable } from '@geomira/scene/types';
 import type { Size } from '@geomira/scene/viewport';
 import { AboutContext } from './about';
+import { DEFAULT_PEN, PenControls } from './DrawTool';
 import { Board } from './Board';
 import { useDiscoveryCanvas } from './discovery-view';
 import { CommandBar } from './CommandBar';
@@ -136,6 +137,7 @@ function useApp() {
   const [size, setSize] = useState<Size | null>(null);
   const [ready, setReady] = useState(false);
   const workspace = useWorkspace();
+  const [pen, setPen] = useState(DEFAULT_PEN);
   const panels = usePanels(workspace);
   const searchRef = useRef<HTMLInputElement>(null);
   const choose = (id: ToolId) => {
@@ -180,7 +182,7 @@ function useApp() {
   const found = useDiscoveryCanvas(page.discovery, store, styled, state.doc);
   return {
     ...{ page, canvasRef, commandRef, setSize, panels, dialog, setDialog, header, size },
-    ...{ workspace, searchRef, choose },
+    ...{ workspace, searchRef, choose, pen, setPen },
     ...useUndrawable(),
     ...{ claimBox, openClaims, style, shown: found.scene, highlight: found.highlight },
   };
@@ -213,6 +215,7 @@ function Canvas({ app }: { app: ReturnType<typeof useApp> }) {
     <Board
       canvasRef={app.canvasRef}
       pan={app.workspace.pan}
+      pen={app.pen}
       store={app.page.store}
       scene={app.shown}
       viewport={state.viewport}
@@ -350,6 +353,9 @@ export function App() {
           />
           {CLAIM_TESTING && <ClaimChips store={store} state={snap.state} onOpen={app.openClaims} />}
           <div className="stage-footer">
+            {settled.tool === 'draw' && !app.workspace.pan && (
+              <PenControls pen={app.pen} change={app.setPen} />
+            )}
             <Hint store={store} state={header.settled} />
             <SelectionBar store={store} state={header.settled} onProperties={app.style.open} />
             <Status state={settled} />

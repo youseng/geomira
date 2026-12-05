@@ -6,6 +6,7 @@
 
 /** Every GUI tool (tools.ts holds one ToolUI per id; `move` selects and drags). */
 export type ToolId =
+  | 'draw'
   | 'move'
   | 'point'
   | 'glider'

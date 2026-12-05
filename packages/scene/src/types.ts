@@ -4,6 +4,7 @@
  * the canvas and for hit-testing) and by the exporters. Every number in a Scene is finite
  * (law L9): degenerate or unavailable values are listed in `unavailable`, never drawn.
  */
+import type { InkStroke } from '@geomira/kernel/ink';
 import type { Vec2 } from './viewport';
 import type { LabelRun } from './label-text';
 
@@ -116,6 +117,7 @@ export interface Undrawable {
 }
 
 export interface Scene {
+  readonly strokes?: readonly InkStroke[];
   /** In draw order (back to front). */
   readonly primitives: readonly Primitive[];
   /** Visible objects whose value is Undefined or Inexact, with the reason. */
@@ -141,7 +143,7 @@ export type Path =
 export interface DisplayItem {
   readonly id: number;
   readonly name: string;
-  readonly kind: ShapeKind;
+  readonly kind: ShapeKind | 'ink';
   readonly style: DrawStyle;
   /**
    * Stroked paths (points: one dot; a text: one dot of radius 0 at its anchor, its handle; a

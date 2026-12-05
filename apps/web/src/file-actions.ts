@@ -51,7 +51,7 @@ export async function duplicateDocument(
   mayReplace: () => boolean = () => true,
 ): Promise<boolean> {
   const duplicate = namedDocument(store.document(), name);
-  if (duplicate.writeUp) downloadableGeo(duplicate);
+  if (duplicate.writeUp || duplicate.strokes?.length) downloadableGeo(duplicate);
   if (!(await replaceDocument(store, duplicate, discardUnsaved, mayReplace))) return false;
   downloadGeo(store.document());
   return true;

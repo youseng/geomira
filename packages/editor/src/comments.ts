@@ -20,6 +20,8 @@ function live(doc: Document, a: CommentAnchor): boolean {
       return doc.assumptions.some((c) => c.id === a.id);
     case 'layer':
       return doc.layers.some((l) => l.id === a.id);
+    case 'stroke':
+      return doc.strokes?.[a.index] !== undefined;
     case 'view':
       return doc.views.some((v) => v.name === a.name);
     case 'title':

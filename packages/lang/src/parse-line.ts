@@ -25,6 +25,7 @@ import {
 import { lexLine } from './lexer';
 import { floatLiteral } from './lex-literals';
 import { parseAttrs } from './parse-attrs';
+import { parseStroke } from './parse-stroke';
 import { parseExpr } from './parse-expr';
 import { parseCondition } from './parse-condition';
 import { parseClaim } from './parse-notation';
@@ -293,6 +294,8 @@ function directive(c: Cursor): Statement | undefined {
         ? undefined
         : { kind: 'view', target, attrs };
     }
+    case 'stroke':
+      return parseStroke(c, d, signedFloat);
     case 'viewport':
       return viewport(c, d);
     default: {

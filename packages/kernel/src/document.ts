@@ -3,6 +3,7 @@
  * plain data; edits go through the helpers of edit.ts and layers.ts, and invariants
  * I1–I8 (invariants.ts) hold after every edit.
  */
+import type { InkStroke } from './ink';
 import type { Expr, RefExpr } from './expr';
 
 /** I8: the current document version. */
@@ -118,6 +119,7 @@ export type CommentAnchor =
   | { readonly kind: 'object' | 'claim' | 'assumption'; readonly id: number }
   | { readonly kind: 'layer'; readonly id: string }
   | { readonly kind: 'view'; readonly name: string }
+  | { readonly kind: 'stroke'; readonly index: number }
   | { readonly kind: 'header' | 'title' | 'author' | 'viewport' | 'end' };
 
 /** Comment lines (the text after `#`) before a statement, and its same-line comment. */
@@ -135,6 +137,7 @@ export interface Meta {
 }
 
 export interface Document {
+  readonly strokes?: readonly InkStroke[];
   readonly version: number;
   /** The next id to issue (objects, claims, assumptions, layers); ids are never reused. */
   readonly nextId: number;

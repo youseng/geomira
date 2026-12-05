@@ -133,6 +133,7 @@ export function buildScene(doc: Document, values: ReadonlyMap<number, Value<numb
     (a, b) => compare(a.key, b.key) || compare(stableKey(index, a.o), stableKey(index, b.o)),
   );
   return {
+    ...(doc.strokes ? { strokes: doc.strokes } : {}),
     primitives: sorted.filter((c) => !coincident.has(c.o.id)).map((c) => c.primitive),
     unavailable: unavailable.sort((a, b) => compare(unavailableKey(a), unavailableKey(b))),
     coincident: sorted.filter((c) => coincident.has(c.o.id)).map((c) => c.o.id),

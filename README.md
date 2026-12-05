@@ -16,6 +16,7 @@ See [document and update safety](docs/document-files.md).
 Use **Find a tool**, **Pan**, **Panels** and **Guide** above the canvas; select an object
 for **Properties**. See the [workspace guide](docs/workspace.md) for keyboard and phone controls.
 
+- **Draw during a lecture.** Choose **Draw** from Marks or Find a tool. Pick a pen colour and width, then drag on the canvas or tap for a dot. Undo removes one stroke. Marks follow the figure as you pan or zoom and travel with **File → Save / Download .geo**.
 - **Portable documents.** File offers named New/Open/Save/Save As using `.geo` files.
   [Document and sharing guide](docs/document-files.md) explains drafts, local recovery and link limits.
 

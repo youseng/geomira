@@ -20,6 +20,10 @@ export function downloadText(text: string, fileName: string): void {
 
 export function downloadableGeo(doc: PortableDocument): string {
   const text = printPortable(doc);
+  if (!doc.writeUp && doc.strokes?.length && new TextEncoder().encode(text).length > MAX_FILE_BYTES)
+    throw new Error(
+      'This drawing exceeds the 2 MiB .geo limit. Remove some strokes or shorten the document.',
+    );
   if (doc.writeUp && new TextEncoder().encode(text).length > MAX_FILE_BYTES)
     throw new Error(
       'The combined document exceeds the 2 MiB .geo file limit. Download the figure and Markdown separately.',

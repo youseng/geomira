@@ -88,7 +88,7 @@ function pathElement(p: Path, item: DisplayItem, paint: Paint, paper: string): s
     case 'dot':
       return (
         `<circle cx="${n(p.c.x)}" cy="${n(p.c.y)}" r="${n(p.r)}" fill="#${paint.hex}" ` +
-        `fill-opacity="${n(paint.alpha)}" stroke="${xml(paper)}" stroke-opacity="${n(paint.alpha)}" stroke-width="1"/>`
+        `fill-opacity="${n(paint.alpha)}" stroke="${item.kind === 'ink' ? 'none' : xml(paper)}" stroke-opacity="${n(paint.alpha)}" stroke-width="1"/>`
       );
     case 'poly': {
       const tag = p.closed ? 'polygon' : 'polyline';

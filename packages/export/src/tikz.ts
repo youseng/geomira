@@ -128,6 +128,7 @@ function pathLine(w: Writer, p: Path, item: DisplayItem, paint: Paint): string {
   switch (p.kind) {
     case 'dot': {
       const fill = w.colour(paint.hex);
+      if (item.kind === 'ink') return `\\fill[${fill}] ${w.at(p.c)} circle[radius=${bp(p.r)}];`;
       const paper = w.colour(paperHex(w));
       return `\\filldraw[fill=${fill}, draw=${paper}, line width=${bp(1)}${opacity('opacity', paint.alpha)}] ${w.at(p.c)} circle[radius=${bp(p.r)}];`;
     }

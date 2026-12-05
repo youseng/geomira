@@ -293,6 +293,14 @@ export const TOOLS: readonly ToolUI[] = Object.freeze([
     steps: [P('where the text goes')],
     build: { kind: 'text' },
   },
+  {
+    id: 'draw',
+    label: 'Draw',
+    key: '\\',
+    help: 'Drag to draw freehand. Tap for a dot.',
+    steps: [],
+    build: { kind: 'none' },
+  },
   shown(
     call(
       'measure_distance',
