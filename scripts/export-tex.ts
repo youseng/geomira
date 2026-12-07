@@ -1,6 +1,7 @@
 /**
  * The export job of tex.yml (SPEC §14, Run 9a): for every example (examples/*.geo) and every
- * export fixture (tests/fixtures/export/*.geo) it writes the standalone TikZ document, the
+ * export fixture (tests/fixtures/export/*.geo, and the text boxes of tests/fixtures/export-boxes,
+ * ADR-0085, kept apart from the figure baselines of Runs 16a/16b) it writes the standalone TikZ document, the
  * TikZ snippet inside a minimal document, and the standalone Asymptote file with its
  * coordinate check; compiles them (pdflatex, asy -f pdf); and compares Asymptote's write()
  * numbers with the kernel's values (packages/export check.ts: within EXPORT_TOL·scale).
@@ -135,6 +136,7 @@ function main(): void {
   const inputs = [
     ...geoFiles('examples', ''),
     ...geoFiles('tests/fixtures/export', 'fixture-'),
+    ...geoFiles('tests/fixtures/export-boxes', 'fixture-'),
     ...fuzzInputs(opt('--fuzz', 0), opt('--seed', 20261021)),
   ];
   const count: Record<Outcome, number> = { ok: 0, refused: 0, failed: 0 };

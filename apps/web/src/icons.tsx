@@ -270,6 +270,10 @@ const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
     <line key="2" x1="14" y1="8.5" x2="14" y2="15.5" />,
   ],
   text: [<path key="0" d="M6 5 L18 5 M12 5 L12 19 M9.5 19 L14.5 19" />],
+  text_box: [
+    <rect key="0" x="3" y="4" width="18" height="16" rx="1.5" strokeDasharray="3 2" />,
+    <path key="1" d="M8 8.5 L16 8.5 M12 8.5 L12 16" />,
+  ],
   measure_distance: [
     <line key="0" x1="4" y1="15" x2="20" y2="15" />,
     <line key="1" x1="4" y1="11" x2="4" y2="19" />,

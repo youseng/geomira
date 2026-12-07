@@ -30,6 +30,7 @@ import {
   stepsOf,
 } from './tool-steps';
 import { toolUI, type PickKind, type ToolUI } from './tools';
+import { TYPE_IN_BOX } from './tool-ui';
 
 export { claimToolKinds, stepsOf } from './tool-steps';
 
@@ -268,6 +269,7 @@ function click(
   if (first === undefined) {
     // A tool with no picks (the line at infinity, ADR-0086) builds on any click.
     if (instant(tool)) return build(state, tool, [], env);
+    if (tool.build.kind === 'textBox') return refuse(state, TYPE_IN_BOX);
     return refuse(state, tool.build.kind === 'text' ? 'type the text' : 'nothing to pick');
   }
   const pair = secondCurvePick(state, tool, input.hit.hits);

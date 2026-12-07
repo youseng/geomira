@@ -32,7 +32,7 @@ import type { EditorEnv, EditorState } from './state';
 import { idleTool, type ToolState } from './tool-state';
 import { claimArgs } from './claim-tool';
 import { withFields } from './style-fields';
-import type { ToolUI, ToolValue } from './tool-ui';
+import { TYPE_IN_BOX, type ToolUI, type ToolValue } from './tool-ui';
 
 /** The idle tool after a build: no picks; the claim kind and the typed number stay. */
 export function reset(state: EditorState): ToolState {
@@ -377,6 +377,8 @@ export function build(
       return withTool(intersections(state, picks, env), reset(state));
     case 'tangent':
       return withTool(tangent(state, picks, env), reset(state));
+    case 'textBox':
+      return refuse(state, TYPE_IN_BOX);
     case 'text':
       // The anchor is picked; the string comes as a `text` input.
       return done({ ...state, toolState: { ...state.toolState, picks, slots: [0] } });

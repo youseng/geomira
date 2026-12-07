@@ -16,6 +16,7 @@ import * as labelHit from '../src/label-hit';
 import * as measure from '../src/measure';
 import * as palette from '../src/palette';
 import * as style from '../src/style';
+import * as textBox from '../src/text-box';
 import * as types from '../src/types';
 import * as viewport from '../src/viewport';
 
@@ -91,6 +92,20 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
       'measureRuns',
       'measureShape',
       'middle',
+    ],
+  },
+  './text-box': {
+    module: textBox,
+    names: [
+      'DEFAULT_BOX_SIZE',
+      'boxExtent',
+      'boxPadding',
+      'boxSegments',
+      'lineHeight',
+      'plainBoxText',
+      'plainMath',
+      'textBoxStyle',
+      'wrapLines',
     ],
   },
 };

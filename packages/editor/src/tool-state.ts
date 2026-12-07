@@ -65,6 +65,7 @@ export type ToolId =
   | 'mark_right'
   | 'mark_segment'
   | 'text'
+  | 'text_box'
   | 'measure_distance'
   | 'measure_angle'
   | 'measure_ratio'

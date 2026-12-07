@@ -84,6 +84,7 @@ const GROUP_OF: Readonly<Record<ToolId, ToolGroupId>> = {
   mark_right: 'marks',
   mark_segment: 'marks',
   text: 'marks',
+  text_box: 'marks',
   measure_distance: 'measure',
   measure_angle: 'measure',
   measure_ratio: 'measure',

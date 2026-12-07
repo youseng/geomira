@@ -38,6 +38,7 @@ import * as viewsMod from '../src/views';
 import * as discoveryMod from '../src/discovery';
 import * as styleCardMod from '../src/style-card';
 import * as textDraftMod from '../src/text-draft';
+import * as textBoxMod from '../src/text-box';
 import * as measurementsMod from '../src/measurements';
 import * as selectionActionsMod from '../src/selection-actions';
 import * as selectionToolMod from '../src/selection-tool';
@@ -197,6 +198,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
       'typedInto',
     ],
   },
+  './text-box': { module: textBoxMod, names: ['textBoxStep', 'textOf'] },
 };
 
 describe('@geomira/editor subpath surface', () => {

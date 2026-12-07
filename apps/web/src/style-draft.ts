@@ -28,6 +28,11 @@ export const STYLE_FIELDS = [
   'labelDist',
   'show',
   'digits',
+  'box',
+  'font',
+  'size',
+  'fill',
+  'boxWidth',
 ] as const satisfies readonly (keyof Style)[];
 
 type Missing = Exclude<keyof Style, (typeof STYLE_FIELDS)[number]>;
@@ -176,6 +181,11 @@ export function patchStyle(s: Style, patch: StylePatch): Style {
     ...(x.labelDist === undefined ? {} : { labelDist: x.labelDist }),
     ...(x.show === undefined ? {} : { show: x.show }),
     ...(x.digits === undefined ? {} : { digits: x.digits }),
+    ...(x.box === undefined ? {} : { box: x.box }),
+    ...(x.font === undefined ? {} : { font: x.font }),
+    ...(x.size === undefined ? {} : { size: x.size }),
+    ...(x.fill === undefined ? {} : { fill: x.fill }),
+    ...(x.boxWidth === undefined ? {} : { boxWidth: x.boxWidth }),
   };
 }
 

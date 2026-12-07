@@ -8,6 +8,7 @@ import './card.css';
 import './panels.css';
 import './script-editor.css';
 import './selection.css';
+import './text-box.css';
 import './claims.css';
 import './phone.css';
 import './workspace.css';

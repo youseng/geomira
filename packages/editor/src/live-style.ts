@@ -49,3 +49,16 @@ export function liveCommit(
   const recorded = record(h, label, before, doc);
   return { doc, history: { past: recorded.past, future: recorded.future, live: id } };
 }
+
+/**
+ * The history and document when object `id`, made in the open session `h.live` (its entry is
+ * the last action, after which `doc` is), is taken out again: the entry goes and the document
+ * is the one before it (a text box created and emptied leaves nothing, ADR-0085). Undefined
+ * when the session is not that object's, or the object was there before the entry.
+ */
+export function dropCreated(h: History, doc: Document, id: number): LiveCommit | undefined {
+  const last = h.past[h.past.length - 1];
+  if (h.live !== id || last === undefined || last.after !== doc) return undefined;
+  if (last.before.objects.some((o) => o.id === id)) return undefined;
+  return { doc: last.before, history: dropLast(h) };
+}

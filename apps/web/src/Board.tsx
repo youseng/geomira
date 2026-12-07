@@ -30,6 +30,7 @@ import { timeout } from './long-press';
 import { drawDisplay, drawPreview, LIGHT_THEME, measuredWidth, type UiState } from './render';
 import type { EditorStore } from './store';
 import { useSurface, useWheelZoom } from './surface';
+import { TextBoxes, type Typing } from './TextBoxes';
 
 export interface BoardProps {
   readonly pan?: boolean;
@@ -139,7 +140,8 @@ function useFrame(props: BoardProps, display: DisplayList | null) {
       x: canvas.width / display.view.size.width,
       y: canvas.height / display.view.size.height,
     };
-    drawDisplay(ctx, display, ui, LIGHT_THEME, scale);
+    // Text boxes are the overlay's (TextBoxes.tsx, ADR-0085).
+    drawDisplay(ctx, display, ui, LIGHT_THEME, scale, 'dom');
     if (preview !== null) drawPreview(ctx, preview, LIGHT_THEME, scale);
   }, [canvasRef, display, hover, selected, ringed, fonts, preview]);
   return { cursor, setCursor };
@@ -240,6 +242,7 @@ function pointerEvents(
   cursor: Vec2 | null,
   setCursor: (p: Vec2 | null) => void,
   rightPress: RefObject<boolean>,
+  typing: TypingState,
 ) {
   const { canvasRef, store, onStyle } = props;
   const local = (e: ClientPoint) =>
@@ -248,6 +251,12 @@ function pointerEvents(
     onPointerDown: (e: ReactPointerEvent<HTMLCanvasElement>) => {
       const at = local(e);
       if (display === null || at === null) return;
+      // Add Text (ADR-0085): a press moves the draft box there, keeping its focus.
+      if (typing.value?.kind === 'draft') {
+        e.preventDefault();
+        typing.set({ kind: 'draft', at });
+        return;
+      }
       const press = props.pan === true ? 'pan' : pressOf(e);
       rightPress.current = press === 'right';
       // Leave a focused field first, so its blur (the text panel applies its draft) comes
@@ -292,6 +301,30 @@ function pointerEvents(
   };
 }
 
+interface TypingState {
+  readonly value: Typing | null;
+  readonly set: (t: Typing | null) => void;
+}
+
+/**
+ * The text box being typed (ADR-0085): choosing Add Text opens a draft near the centre of the
+ * view at once; another tool closes a draft that made nothing.
+ */
+function useTyping(store: EditorStore, size: Size | null): TypingState {
+  const [value, set] = useState<Typing | null>(null);
+  const [seen, setSeen] = useState<{ tool: string; size: Size | null } | null>(null);
+  const tool = store.current().tool;
+  // Adjusted while rendering, so the draft opens (and takes the focus) in the commit that
+  // chooses the tool: a key typed at once goes into it.
+  if (seen?.tool !== tool || seen.size !== size) {
+    setSeen({ tool, size });
+    if (tool === 'text_box' && size !== null && value === null)
+      set({ kind: 'draft', at: { x: size.width / 2 - 80, y: size.height / 2 - 20 } });
+    else if (tool !== 'text_box' && value?.kind === 'draft') set(null);
+  }
+  return { value, set };
+}
+
 export function Board(props: BoardProps) {
   const { canvasRef, scene, viewport, onSize, onUndrawable } = props;
   const [box, setBox] = useState<DrawnBox | null>(null);
@@ -308,7 +341,8 @@ export function Board(props: BoardProps) {
     props.pen ?? DEFAULT_PEN,
     drawing,
   );
-  const events = pointerEvents(props, display, gestures, cursor, setCursor, rightPress);
+  const typing = useTyping(props.store, size);
+  const events = pointerEvents(props, display, gestures, cursor, setCursor, rightPress, typing);
   const rect =
     box === null || size === null ? undefined : canvasRef.current?.getBoundingClientRect();
   const overlay =
@@ -333,6 +367,15 @@ export function Board(props: BoardProps) {
         {...(drawing ? ink.events : events)}
       />
       {ink.overlay}
+      <TextBoxes
+        store={props.store}
+        display={display}
+        canvas={canvasRef.current}
+        selection={props.selection}
+        typing={typing.value}
+        onTyping={typing.set}
+        onStyle={props.onStyle}
+      />
     </>
   );
 }

@@ -61,10 +61,18 @@ export type Build =
   | { readonly kind: 'tangent' }
   /** text(P, "…"): the string comes as a `text` input after the anchor. */
   | { readonly kind: 'text' }
+  /**
+   * Add Text (ADR-0085): no picks; the app opens a text box at once and its typing applies
+   * the text box edits (text-box.ts), so a click or a build here only says so.
+   */
+  | { readonly kind: 'textBox' }
   /** claim <kind>(picks…) (the claim tool's kind is in the tool state). */
   | { readonly kind: 'claim' }
   /** A derived layer of the active layer under the picked transform. */
   | { readonly kind: 'derivedLayer' };
+
+/** Add Text's answer to a click or a build: the app's text box takes the typing (ADR-0085). */
+export const TYPE_IN_BOX = 'type in the text box';
 
 /** A number a tool asks for: typed in the tool's field, an exact literal (2, -1/2, 0.5). */
 export interface ToolValue {

@@ -296,6 +296,14 @@ export const TOOLS: readonly ToolUI[] = Object.freeze([
     build: { kind: 'text' },
   },
   {
+    id: 'text_box',
+    label: 'Add Text',
+    key: '_',
+    help: 'A text box, open at once: type prose and $$…$$ formulas; drag it by its handle, double-click to edit it.',
+    steps: [],
+    build: { kind: 'textBox' },
+  },
+  {
     id: 'draw',
     label: 'Draw',
     key: '\\',

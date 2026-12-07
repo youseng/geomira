@@ -65,6 +65,12 @@ function randomStyle(rng: Rng): Style {
   // ADR-0048: measurements shown on the figure, and their decimals.
   if (chance(rng, 0.3)) s = { ...s, show: chance(rng, 0.8) };
   if (chance(rng, 0.2)) s = { ...s, digits: Math.min(10, Math.floor(double(rng, 0, 11))) };
+  // ADR-0085: text boxes.
+  if (chance(rng, 0.2)) s = { ...s, box: chance(rng, 0.8) };
+  if (chance(rng, 0.1)) s = { ...s, font: pick(rng, ['sans', 'serif', 'mono'] as const) };
+  if (chance(rng, 0.1)) s = { ...s, size: double(rng, 6, 96) };
+  if (chance(rng, 0.1)) s = { ...s, fill: pick(rng, ['yellow', '#ffffcc', text(rng, true)]) };
+  if (chance(rng, 0.1)) s = { ...s, boxWidth: double(rng, 40, 2000) };
   return s;
 }
 

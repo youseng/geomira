@@ -21,7 +21,8 @@
     "./box": "./src/box.ts",
     "./bounds": "./src/bounds.ts",
     "./palette": "./src/palette.ts",
-    "./measure": "./src/measure.ts"
+    "./measure": "./src/measure.ts",
+    "./text-box": "./src/text-box.ts"
   },
   "dependencies": {
     "@geomira/kernel": "workspace:*",

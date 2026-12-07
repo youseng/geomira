@@ -9,6 +9,7 @@ import { assertNever } from '@geomira/num/assert';
 import type { DisplayList } from '@geomira/scene/display';
 import { labelGlyphs, runPx, type RunWidth } from '@geomira/scene/label-hit';
 import type { PlacedLabel } from '@geomira/scene/labels';
+import { drawBox } from './render-box';
 import { dashPattern } from '@geomira/scene/style';
 import type { DisplayItem, Path } from '@geomira/scene/types';
 
@@ -248,13 +249,17 @@ function rasterScale(value: RasterScale): { readonly x: number; readonly y: numb
     : { x: valid(value.x), y: valid(value.y) };
 }
 
-/** Draws a display list on a surface of css size × dpr pixels (see the module comment). */
+/**
+ * Draws a display list on a surface of css size × dpr pixels (see the module comment). Text
+ * boxes (ADR-0085) are drawn here unless `boxes` is 'dom': the board's overlay draws them.
+ */
 export function drawDisplay(
   ctx: Canvas2D,
   display: DisplayList,
   ui: UiState,
   theme: Theme,
   dpr: RasterScale,
+  boxes: 'canvas' | 'dom' = 'canvas',
 ): void {
   const scale = rasterScale(dpr);
   const { width, height } = display.view.size;
@@ -276,7 +281,10 @@ export function drawDisplay(
   for (const item of display.items) halo(ctx, item, ui, theme);
   labelHalos(ctx, display, ui, theme, fonts);
   for (const item of display.items) drawItem(ctx, item, theme);
-  for (const l of display.labels) drawLabel(ctx, l, theme, fonts);
+  for (const l of display.labels) {
+    if (l.box === undefined) drawLabel(ctx, l, theme, fonts);
+    else if (boxes === 'canvas') drawBox(ctx, l, l.box, theme);
+  }
   ctx.globalAlpha = 1;
 }
 

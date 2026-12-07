@@ -25,6 +25,7 @@ import { compare, drawingLayer, drawKey } from './order';
 import { digitsOf, formatMeasure, inDegrees, measureRuns, measureShape } from './measure';
 import { shapeOf, type ShapeResult } from './shapes';
 import { drawStyle, effectiveStyle, labelOf, placedLabel, zOf } from './style';
+import { plainBoxText, textBoxStyle } from './text-box';
 import type { Label, Primitive, Scene, Shape, ShapeKind, Unavailable } from './types';
 
 interface Candidate {
@@ -62,7 +63,8 @@ function candidate(
     return undefined;
   }
   const kind = s.shape.kind;
-  const primitive: Primitive = {
+  const box = s.shape.kind === 'text' ? textBoxStyle(style) : null;
+  const base: Primitive = {
     id: o.id,
     name: o.name,
     shape: s.shape,
@@ -71,8 +73,11 @@ function candidate(
     label:
       value.kind === 'number'
         ? measureLabel(o, style, value.v, kind)
-        : labelOf(o.name, style, kind, s.shape.kind === 'text' ? s.shape.text : undefined),
+        : s.shape.kind === 'text' && box !== null
+          ? boxLabel(s.shape.text)
+          : labelOf(o.name, style, kind, s.shape.kind === 'text' ? s.shape.text : undefined),
   };
+  const primitive = box === null ? base : { ...base, box };
   return { o, value, shape: s.shape, primitive, key: drawKey(index, o, layer, kind, zOf(style)) };
 }
 
@@ -90,6 +95,14 @@ function shapeFor(
   const s = shapeOf(value, ctx);
   if (s.kind !== 'none' || value.kind !== 'number' || style.show !== true) return s;
   return measureShape(o.def, value.v, values);
+}
+
+/**
+ * A text box's label (ADR-0085): its whole string, read as plain text (formulas linearized),
+ * at its anchor (an empty text is not drawn, as any text: shapes.ts).
+ */
+function boxLabel(text: string): Label {
+  return { text, runs: [{ text: plainBoxText(text), pos: 'base' }], angle: 0, dist: 0 };
 }
 
 /** A measurement's label: its value (`digits` decimals, ° for angles) after the style's label. */

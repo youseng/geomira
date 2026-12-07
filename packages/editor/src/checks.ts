@@ -12,7 +12,14 @@
  *   - style values outside the attribute ranges (finite widths ≥ 0, finite z and label
  *     angle, finite label distance ≥ 0).
  */
-import type { Document, Style } from '@geomira/kernel/document';
+import {
+  TEXT_BOX_WIDTH_MAX,
+  TEXT_BOX_WIDTH_MIN,
+  TEXT_SIZE_MAX,
+  TEXT_SIZE_MIN,
+  type Document,
+  type Style,
+} from '@geomira/kernel/document';
 import { exprKinds, objectKinds } from '@geomira/kernel/derived';
 import { refsOf, selectorExprs, type CallExpr, type Expr } from '@geomira/kernel/expr';
 import { rejection, type Registry } from '@geomira/kernel/registry';
@@ -117,5 +124,16 @@ export function styleProblem(s: Style): string | undefined {
     return 'an opacity is a number in [0, 1]';
   if (s.digits !== undefined && !(Number.isInteger(s.digits) && s.digits >= 0 && s.digits <= 10))
     return 'digits is a whole number from 0 to 10';
+  return textBoxProblem(s);
+}
+
+/** Why the text format cannot hold a text box's fields (ADR-0085), or undefined. */
+function textBoxProblem(s: Style): string | undefined {
+  const within = (x: number | undefined, lo: number, hi: number) =>
+    x === undefined || (Number.isFinite(x) && x >= lo && x <= hi);
+  if (!within(s.size, TEXT_SIZE_MIN, TEXT_SIZE_MAX))
+    return `a font size is a number from ${String(TEXT_SIZE_MIN)} to ${String(TEXT_SIZE_MAX)}`;
+  if (!within(s.boxWidth, TEXT_BOX_WIDTH_MIN, TEXT_BOX_WIDTH_MAX))
+    return `a box width is a number from ${String(TEXT_BOX_WIDTH_MIN)} to ${String(TEXT_BOX_WIDTH_MAX)}`;
   return undefined;
 }

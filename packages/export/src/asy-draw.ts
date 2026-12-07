@@ -12,10 +12,12 @@
  */
 import { assertNever } from '@geomira/num/assert';
 import { dashPattern } from '@geomira/scene/style';
-import type { DisplayItem, Path } from '@geomira/scene/types';
+import { boxExtent, boxPadding } from '@geomira/scene/text-box';
+import type { DisplayItem, Path, PlacedBox, PlacedLabel } from '@geomira/scene/types';
 import type { Vec2 } from '@geomira/scene/viewport';
 import { arcBeziers, bezierPieces } from './arc-bezier';
 import type { AsyPlan } from './asy-plan';
+import { boxTex } from './box-tex';
 import type { ExportFrame } from './frame';
 import { num, paintOf, type ExportWarning, type Paint } from './paint';
 import { BP_PER_PX, inkPaths, labelSide, labelTex, world, worldDigits } from './tex-common';
@@ -144,8 +146,34 @@ function itemCode(d: AsyDrawer, item: DisplayItem): string[] {
   return out;
 }
 
+/**
+ * A text box (ADR-0085): a minipage of its width (else its estimated width), its lines broken
+ * by \newline, hanging from its corner moved in by its padding, filled with the padding.
+ */
+function boxCode(d: AsyDrawer, l: PlacedLabel, box: PlacedBox, name: string): string {
+  const t = boxTex(l.text);
+  for (const c of t.warnings)
+    d.warnings.push({ kind: 'character', object: name, char: c.char, codePoint: c.codePoint });
+  const s = box.style;
+  const pad = boxPadding(s);
+  const width = s.width ?? boxExtent(box.lines, s).width - 2 * pad;
+  const size = s.size * BP_PER_PX;
+  const family = { sans: '\\sffamily', serif: '\\rmfamily', mono: '\\ttfamily' }[s.font];
+  const font = `${family}\\fontsize{${num(size, 2)}}{${num(size * 1.3, 2)}}\\selectfont`;
+  const body = t.lines.map((line) => `\\mbox{}${line}`).join('\\newline');
+  const text = `minipage(${asyString(`${font}${body}`)}, ${num(width * BP_PER_PX, 2)}bp)`;
+  const paint = paintOf(l.color, l.opacity, d.f.theme, name, d.warnings);
+  const fillHex = s.fill === null ? null : paintOf(s.fill, 1, d.f.theme, name, d.warnings).hex;
+  const m = num(pad * BP_PER_PX, 2);
+  const fill = fillHex === null ? '' : `, Fill(${m}bp, ${m}bp, ${d.pen(fillHex)})`;
+  const at = d.at({ x: l.at.x + pad, y: l.at.y + pad });
+  return `label(${text}, ${at}, (1, -1), ${d.pen(paint.hex)}${opac(paint.alpha)}${fill}); // text box ${name}`;
+}
+
 function labelCode(d: AsyDrawer): string[] {
+  const names = new Map(d.f.scene.primitives.map((p) => [p.id, p.name]));
   return d.f.display.labels.map((l) => {
+    if (l.box !== undefined) return boxCode(d, l, l.box, names.get(l.id) ?? '');
     const t = labelTex(d.f, l, d.warnings);
     const side = labelSide(l);
     const paint = paintOf(l.color, l.opacity, d.f.theme, t.name, d.warnings);
