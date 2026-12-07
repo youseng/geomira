@@ -86,6 +86,18 @@ describe('a text box in TikZ, Asymptote and SVG', () => {
     expect(t).toMatch(/\{plain M\\textsubscript\{a\}\}; % label of u$/mu);
   });
 
+  it('TikZ: an empty line is \\mbox{}, never a line break with no line to end (pdflatex refuses)', () => {
+    const doc = `@version 1
+v = text((0, 0), "one\\n\\ntwo\\n") [box]
+`;
+    const line =
+      toTikz(frameOf(doc))
+        .text.split('\n')
+        .find((l) => l.endsWith('% text box v')) ?? '';
+    expect(line).toContain('{one\\\\{}\\mbox{}\\\\{}two\\\\{}\\mbox{}}');
+    expect(line).not.toMatch(/\\\\\{\}\\\\/u);
+  });
+
   it('Asymptote: a minipage label with its fill', () => {
     const a = toAsymptote(frameOf(DOC), REGISTRY, 'standalone').text;
     const line = a.split('\n').find((l) => l.endsWith('// text box t')) ?? '';

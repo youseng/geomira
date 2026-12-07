@@ -188,6 +188,7 @@ function boxFont(box: PlacedBox): string {
 }
 
 /** A text box (ADR-0085): a node hanging from its corner, its lines broken by \\. */
+/** A text box's node; an empty line is \mbox{}, since a line break with no line to end stops pdflatex. */
 function boxNode(w: Writer, l: PlacedLabel, box: PlacedBox, name: string): string {
   const t = boxTex(l.text);
   for (const c of t.warnings)
@@ -200,7 +201,7 @@ function boxNode(w: Writer, l: PlacedLabel, box: PlacedBox, name: string): strin
       : `, fill=${w.colour(paintOf(s.fill, 1, w.f.theme, name, w.warnings).hex)}`;
   const width = s.width === null ? '' : `, text width=${bp(s.width)}`;
   const options = `anchor=north west, inner sep=${bp(boxPadding(s))}, align=left${width}${fill}, font=${boxFont(box)}`;
-  return `\\node[${options}, text=${w.colour(paint.hex)}${opacity('text opacity', paint.alpha)}] at ${w.at(l.at)} {${t.lines.join('\\\\{}')}}; % text box ${name}`;
+  return `\\node[${options}, text=${w.colour(paint.hex)}${opacity('text opacity', paint.alpha)}] at ${w.at(l.at)} {${t.lines.map((x) => (x === '' ? '\\mbox{}' : x)).join('\\\\{}')}}; % text box ${name}`;
 }
 
 function labelLines(w: Writer): string[] {
