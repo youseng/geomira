@@ -189,7 +189,7 @@ export const PROJECTIVE_TOOLS: readonly ToolSpec[] = [
     degenerate: [
       'a line without direction → Undefined',
       'a segment or ray → the map of its carrier line',
-      'l itself → Undefined under the map (sent to infinity)',
+      'l itself → the line at infinity under the map (a segment or ray of l → Undefined)',
       'applied twice → the identity (an involution)',
     ],
     export: 'numeric',

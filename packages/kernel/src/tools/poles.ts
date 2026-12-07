@@ -9,6 +9,7 @@ import type { EvalContext, ExampleArg, ToolSpec } from '../tool';
 import { pointOf, undef, type Circle, type Value } from '../value';
 import { badArgs, circleAt, conicAt, degenerateCircle, degenerateLine, lineAt } from './args';
 import { conicPole } from './conic-lines';
+import { infinityPole } from './infinity';
 
 /**
  * The pole of l: with n = rot90(d) and k = n·(p − O), the point P = O + (r²/k)·n, whose
@@ -19,6 +20,9 @@ import { conicPole } from './conic-lines';
  * conic-lines.ts.
  */
 function pole<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
+  // The line at infinity's pole is the centre (ADR-0086).
+  if (args[0]?.kind === 'ideal_line' && args.length === 2 && args[1] !== undefined)
+    return infinityPole(F, args[1], ctx);
   const k0 = conicAt(args, 1);
   const [l, c] = [lineAt(args, 0), circleAt(args, 1)];
   if (l !== undefined && k0 !== undefined && args.length === 2) return conicPole(F, l, k0, ctx);
@@ -103,6 +107,8 @@ export const POLE_TOOLS: readonly ToolSpec[] = [
     signatures: [
       { params: ['linear', 'round'], symmetry: [], output: ['point', 'ideal_point'] },
       { params: ['linear', 'conic'], symmetry: [], output: ['point', 'ideal_point'] },
+      { params: ['iline', 'round'], symmetry: [], output: ['point'], certain: true },
+      { params: ['iline', 'conic'], symmetry: [], output: ['point', 'ideal_point'], certain: true },
     ],
     outputKinds: ['point', 'ideal_point'],
     compute: pole,
@@ -112,6 +118,7 @@ export const POLE_TOOLS: readonly ToolSpec[] = [
       'a segment or ray is extended to its carrier line',
       'a conic: l through its center (a parabola: l parallel to its axis) → the point at infinity of the pole',
       'a conic within the band of a parabola → Undefined (ambiguous)',
+      'the line at infinity → the center (a parabola: the point at infinity of its axis)',
     ],
     export: 'numeric',
     doc: 'pole(l, c): the pole of the line l with respect to a circle or a conic, the point whose polar is l (the inverse of polar); exact. A line through the center (a parabola: parallel to its axis) has its pole at infinity.',

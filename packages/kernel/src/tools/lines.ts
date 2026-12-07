@@ -5,8 +5,8 @@
  */
 import type { Field } from '@geomira/num/field';
 import type { EvalContext, ExampleArg, Signature, ToolSpec } from '../tool';
-import { half, vAdd, vRot90, vScale, vSub } from '../geom';
-import { undef, type Line, type Value } from '../value';
+import { half, signNormalized, vAdd, vCross, vDot, vRot90, vScale, vSub } from '../geom';
+import { undef, type Line, type Value, type Vec } from '../value';
 import { badArgs, coincident, lineAt, pointAt, pointsOf } from './args';
 
 type Range = 'line' | 'segment' | 'ray';
@@ -34,19 +34,29 @@ function through<T>(
 
 /**
  * line(A, B) of two points, or (ADR-0040) of a point and an ideal point in either order: the
- * line through the point with the ideal point's direction and flag (the parallel). Degenerate:
- * two ideal points span the line at infinity, which is not an object → Undefined.
+ * line through the point with the ideal point's direction and flag (the parallel). Two distinct
+ * ideal points span the line at infinity (ADR-0086), decided on the sine of their directions with
+ * the band. Degenerate: the same ideal point twice → Undefined (coincident points); directions
+ * within the band of parallel → Undefined (ambiguous).
  */
 function line<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
   const [a, b] = args;
   if (args.length !== 2 || a === undefined || b === undefined) return badArgs('line');
-  if (a.kind === 'ideal_point' && b.kind === 'ideal_point')
-    return undef(
-      'line(X, Y): two points at infinity span the line at infinity, which is not an object',
-    );
+  if (a.kind === 'ideal_point' && b.kind === 'ideal_point') return idealJoin(F, a.d, b.d, ctx);
   if (a.kind === 'ideal_point' && b.kind === 'point') return lineFrom(b, a.d, a.chiral);
   if (a.kind === 'point' && b.kind === 'ideal_point') return lineFrom(a, b.d, b.chiral);
   return through(F, args, ctx, 'line');
+}
+
+/** The line at infinity through two ideal points of directions u and v (see line). */
+function idealJoin<T>(F: Field<T>, u: Vec<T>, v: Vec<T>, ctx: EvalContext): Value<T> {
+  const nn = F.mul(vDot(F, u, u), vDot(F, v, v));
+  const s = signNormalized(F, vCross(F, u, v), nn, 'dimensionless', ctx);
+  if (s === 'ambiguous')
+    return undef('ambiguous: line(X, Y): the two points at infinity are within the band of one');
+  if (s === 0 || (s === 'none' && F.eq(vCross(F, u, v), F.zero)))
+    return undef('coincident points: line(X, Y) needs two different points at infinity');
+  return { kind: 'ideal_line' };
 }
 
 function segment<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
@@ -100,10 +110,18 @@ const EITHER_ORDER: readonly Signature[] = [
 ];
 /** line also takes a point at infinity (ADR-0040): the parallel through the other point. */
 const LINE_SIGNATURES: readonly Signature[] = [
-  ...EITHER_ORDER,
+  ...EITHER_ORDER.map((s) => ({ ...s, output: ['line' as const] })),
+  {
+    // Two points at infinity span the line at infinity (ADR-0086).
+    params: ['ideal', 'ideal'],
+    symmetry: [{ kind: 'permute', positions: [0, 1], same: 'figure' }],
+    output: ['ideal_line'],
+    certain: true,
+  },
   {
     params: ['ppoint', 'ppoint'],
     symmetry: [{ kind: 'permute', positions: [0, 1], same: 'figure' }],
+    output: ['line'],
   },
 ];
 const POINT_LINE: readonly Signature[] = [{ params: ['point', 'linear'] }];
@@ -117,15 +135,16 @@ export const LINE_TOOLS: readonly ToolSpec[] = [
     name: 'line',
     family: 'lines',
     signatures: LINE_SIGNATURES,
-    outputKinds: ['line'],
+    outputKinds: ['line', 'ideal_line'],
     compute: line,
     degenerate: [
       'line(A, A) → Undefined (coincident points)',
       "line(P, X) with X a point at infinity → the parallel through P (X's direction and flag)",
-      'line(X, Y) of two points at infinity → Undefined (the line at infinity is not an object)',
+      'line(X, Y) of two different points at infinity → the line at infinity',
+      'line(X, X) of one point at infinity → Undefined (coincident points)',
     ],
     export: { constructive: 'line' },
-    doc: 'The line through A and B (achiral direction B − A); through a point and a point at infinity, the parallel with its direction.',
+    doc: 'The line through A and B (achiral direction B − A); through a point and a point at infinity, the parallel with its direction; through two different points at infinity, the line at infinity.',
     examples: [
       { args: AB },
       {

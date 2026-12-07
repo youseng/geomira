@@ -26,9 +26,10 @@ import { NO_REMOVAL } from '@geomira/kernel/derived-edit';
 import type { EditResult } from './result';
 import { applyEdit } from './edit';
 import { toolInput } from './machine';
+import { build } from './machine-build';
 import type { EditorEnv, EditorState } from './state';
 import type { ToolId } from './tool-state';
-import { filledSteps, pendingPair, stepsOf } from './tool-steps';
+import { filledSteps, instant, pendingPair, stepsOf } from './tool-steps';
 import { toolUI } from './tools';
 
 /**
@@ -103,6 +104,12 @@ function tryTool(
  */
 export function chooseTool(state: EditorState, tool: ToolId, env: EditorEnv): EditResult {
   const plain = applyEdit(state, { kind: 'tool', tool }, env);
+  // A tool with no picks (the line at infinity, ADR-0086) builds as it is chosen.
+  const ui = toolUI(tool);
+  if (plain.ok && ui !== undefined && instant(ui)) {
+    const built = build(plain.state, ui, [], env);
+    return built.ok ? built : { ...plain, notice: built.reason };
+  }
   if (
     !plain.ok ||
     tool === 'move' ||

@@ -205,6 +205,8 @@ export function applySimilarity<T>(F: Field<T>, s: Similarity<T>, v: Value<T>): 
       return { kind: 'point', ...mapPoint(F, s, v) };
     case 'ideal_point':
       return { ...v, d: mapDirection(F, s, v.d) };
+    case 'ideal_line':
+      return v;
     case 'line':
       return mapLine(F, s, v);
     case 'circle':

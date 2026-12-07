@@ -12,7 +12,9 @@ import {
   call,
   described,
   mapTool,
+  OVAL,
   P,
+  PP,
   withValue,
   type ToolStep,
   type ToolUI,
@@ -47,14 +49,17 @@ export const EXT_BISECTOR: ToolUI = call(
 );
 
 export const POLAR: ToolUI = anyOrder(
-  call(
-    'polar',
-    'Polar',
-    'P',
-    'polar',
-    'line',
-    [P('pole'), C('circle')],
-    'The polar of a point with respect to a circle (click them in either order).',
+  described(
+    call(
+      'polar',
+      'Polar',
+      'P',
+      'polar',
+      'line',
+      [PP('pole'), OVAL('circle or conic')],
+      'The polar of a point with respect to a circle or a nondegenerate conic (click them in either order; a point at infinity from the objects panel; the center gives the line at infinity).',
+    ),
+    { prefix: 'pol', picks: 'first' },
   ),
 );
 

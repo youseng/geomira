@@ -20,16 +20,23 @@
  */
 import type { Document } from '@geomira/kernel/document';
 import { isPointName, nameProblem } from '@geomira/kernel/names';
+import { isTagged, taggedBase, taggedVariant, type TaggedPrefix } from './tagged-names';
 
 /** The longest descriptive name chosen, in code points (variants may add `_2`, `_3`, …). */
 export const MAX_DESCRIPTIVE_NAME = 12;
 
 /** How a GUI tool names what it builds: its letter and the picks that name it. */
 export interface Description {
-  /** The tool's letter: l (line), s (segment), r (ray), c (circle), t (tangent). */
-  readonly prefix: 'l' | 's' | 'r' | 'c' | 't';
+  /**
+   * The tool's letter: l (line), s (segment), r (ray), c (circle), t (tangent); ADR-0086's
+   * tagged families (tagged-names.ts): cr (cross ratio), H (harmonic point), h (harmonic
+   * line), pol (polar), P (pole), proj (projective map), inf (a line sent to infinity).
+   */
+  readonly prefix: 'l' | 's' | 'r' | 'c' | 't' | TaggedPrefix;
   /** Every pick names it (line AC, circle ABC), or the first only (the center, the point). */
   readonly picks: 'all' | 'first';
+  /** One name whatever the picks (the line at infinity: l_inf), with the usual variants. */
+  readonly fixed?: string;
 }
 
 function taken(doc: Document, name: string): boolean {
@@ -48,6 +55,8 @@ export function descriptiveBase(
   d: Description,
   names: readonly (string | undefined)[],
 ): string | undefined {
+  if (d.fixed !== undefined) return nameProblem(d.fixed) === undefined ? d.fixed : undefined;
+  if (isTagged(d.prefix)) return taggedBase(d.prefix, d.picks, names);
   const used = d.picks === 'first' ? names.slice(0, 1) : names;
   const points = used.filter((n): n is string => n !== undefined && isPointName(n));
   if (used.length === 0 || points.length !== used.length) return undefined;
@@ -68,7 +77,7 @@ export function descriptiveName(
   const base = d === undefined ? undefined : descriptiveBase(d, names);
   if (base === undefined) return undefined;
   for (let k = 1; ; k++) {
-    const name = k === 1 ? base : `${base}_${String(k)}`;
+    const name = k === 1 ? base : taggedVariant(base, k);
     if (nameProblem(name) !== undefined) return undefined;
     if (!taken(doc, name)) return name;
   }

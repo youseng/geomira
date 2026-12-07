@@ -67,6 +67,8 @@ function rowOf(
     return { ...row, kind: v.kind, status: v.kind, reason: v.reason };
   if (v.kind === 'ideal_point')
     return { ...row, kind: v.kind, status: 'ok', note: atInfinityText(v.d) };
+  if (v.kind === 'ideal_line')
+    return { ...row, kind: v.kind, status: 'ok', note: 'the line at infinity (not drawn)' };
   return { ...row, kind: v.kind, status: 'ok' };
 }
 

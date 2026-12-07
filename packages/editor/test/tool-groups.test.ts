@@ -21,6 +21,7 @@ describe('tool groups', () => {
       'Circles',
       'Centers',
       'Transform',
+      'Projective Geometry',
       'Marks',
       'Measure / Claim',
     ]);

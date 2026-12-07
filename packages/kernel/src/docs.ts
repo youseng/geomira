@@ -142,6 +142,8 @@ export function formatValue<T>(v: Value<T>, show: (x: T) => string): string {
       return `text "${v.text}" at ${pair(v.at)}`;
     case 'string':
       return `string "${v.s}"`;
+    case 'ideal_line':
+      return 'the line at infinity';
     case 'undefined':
       return `Undefined (${v.reason})`;
     case 'inexact':

@@ -32,7 +32,7 @@ const REASONS = [
   'no anchor',
   '(0 : 0)',
   'radius',
-  'polar is the line at infinity',
+  'line at infinity',
   'no other intersection',
   'is undefined',
 ];

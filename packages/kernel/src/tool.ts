@@ -89,6 +89,14 @@ export interface Signature {
    */
   readonly preserves?: number;
   /**
+   * The static checks (kinds.ts `fits`) match this overload only for arguments CERTAINLY of
+   * its parameters' kinds (ADR-0086): the line through two points at infinity, the polar of a
+   * point at infinity, the line at infinity's intersections. A construction whose argument
+   * may be at infinity (an intersection of two lines) stays statically what it usually is,
+   * as an intersection that may be at infinity stays a point's construction.
+   */
+  readonly certain?: true;
+  /**
    * The overload's VALUE needs a square root or a trigonometric function (√, sin, cos,
    * atan2), even of an exact argument (sqrt(9/4), rotate(O, 90)). Square roots taken only
    * to normalise a decision do not count (exact fields fall back to the exact test). Read

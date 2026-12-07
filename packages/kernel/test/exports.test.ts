@@ -45,6 +45,8 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
       'CONIC_CAPABILITIES',
       'CONIC_KINDS',
       'DISPLAY_KINDS',
+      'INFINITY_LINE_CAPABILITIES',
+      'INFINITY_LINE_KINDS',
       'PROJECTIVE_CAPABILITIES',
       'PROJECTIVE_KINDS',
       'VALUE_KINDS',

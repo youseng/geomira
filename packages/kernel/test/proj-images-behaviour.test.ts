@@ -131,9 +131,7 @@ const why = (v: Value<number>) => (v.kind === 'undefined' ? v.reason : v.kind);
 
 describe('lines at and near the sent line', () => {
   it('ℓ itself, a line within the band of ℓ, an end within the band of ℓ', () => {
-    expect(why(ev(F0, T('apply', SEND, SENT)))).toBe(
-      'apply: the line is sent to infinity (the line at infinity is not an object)',
-    );
+    expect(ev(F0, T('apply', SEND, SENT)).kind).toBe('ideal_line');
     const near = 'ambiguous: within the band of the line sent to infinity';
     expect(why(ev(F0, T('apply', SEND, T('line', pt(0, '1.00000001'), pt(2, '1.00000001')))))).toBe(
       near,

@@ -31,6 +31,16 @@ export interface IdealPoint<T> {
 }
 
 /**
+ * The line at infinity (ADR-0086): the line of the projective plane that holds every point at
+ * infinity. There is one, so it carries no data. It is never drawn; it is listed, selected in the
+ * Objects panel and reused like any object (the meet of two distinct ideal points, the polar of a
+ * circle's centre, the image of the line a projective map sends to infinity).
+ */
+export interface IdealLine {
+  readonly kind: 'ideal_line';
+}
+
+/**
  * The points p + t·d for t in [lo, hi]; d ≠ 0, not normalised; `null` bounds are
  * unbounded. Line: (null, null); segment AB: p = A, d = B − A, [0, 1]; ray: [0, null).
  * `chiral` records how d behaves when the whole figure is mirrored (SPEC §4): directions
@@ -194,6 +204,7 @@ export interface Undefined {
 export type DefinedValue<T> =
   | Point<T>
   | IdealPoint<T>
+  | IdealLine
   | Line<T>
   | Circle<T>
   | Conic<T>

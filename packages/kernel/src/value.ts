@@ -8,7 +8,7 @@
  * but no claim or construction tool takes them.
  *
  * IdealPoint (ADR-0040, Run 16a): the point at infinity of the lines with a direction, the
- * meeting point of parallel lines. Conic (ADR-0042, Run 16b). Reserved, documented only: Locus. Capability
+ * meeting point of parallel lines. IdealLine (ADR-0086): the line at infinity. Conic (ADR-0042, Run 16b). Reserved, documented only: Locus. Capability
  * tests accept any `{ kind: string }`, so a future kind matches no capability and every
  * existing tool rejects it with Undefined("<tool> does not accept …").
  */
@@ -22,6 +22,7 @@ export type {
   Vec,
   Point,
   IdealPoint,
+  IdealLine,
   Line,
   Arc,
   Circle,
@@ -70,14 +71,21 @@ export const DISPLAY_KINDS: readonly ValueKind[] = Object.freeze([
 /** The kinds of the projective plane beyond SPEC §4's (ADR-0040): the ideal point. */
 export const PROJECTIVE_KINDS: readonly ValueKind[] = Object.freeze(['ideal_point']);
 
+/** The line at infinity (ADR-0086), beside the ideal point's list (its frozen test enumerates it). */
+export const INFINITY_LINE_KINDS: readonly ValueKind[] = Object.freeze(['ideal_line']);
+
 /** The conic kind (ADR-0042), outside SPEC §4's frozen list above. */
 export const CONIC_KINDS: readonly ValueKind[] = Object.freeze(['conic']);
 
 /** Whether a value's kind belongs to the Value union (false for future or test-only kinds). */
 export function isKnownKind(v: { readonly kind: string }): boolean {
-  return [...VALUE_KINDS, ...DISPLAY_KINDS, ...PROJECTIVE_KINDS, ...CONIC_KINDS].some(
-    (k) => k === v.kind,
-  );
+  return [
+    ...VALUE_KINDS,
+    ...DISPLAY_KINDS,
+    ...PROJECTIVE_KINDS,
+    ...INFINITY_LINE_KINDS,
+    ...CONIC_KINDS,
+  ].some((k) => k === v.kind);
 }
 
 /**
@@ -96,6 +104,8 @@ export type Capability =
   | 'string'
   | 'ideal'
   | 'ppoint'
+  | 'iline'
+  | 'pline'
   | 'conic';
 
 export const CAPABILITIES: readonly Capability[] = Object.freeze([
@@ -116,6 +126,12 @@ export const CAPABILITIES: readonly Capability[] = Object.freeze([
  * signatures that declare them take an ideal point.
  */
 export const PROJECTIVE_CAPABILITIES: readonly Capability[] = Object.freeze(['ideal', 'ppoint']);
+
+/**
+ * The capabilities of the line at infinity (ADR-0086): `iline` (the line at infinity) and
+ * `pline` (a line or the line at infinity). Only the signatures that declare them take it.
+ */
+export const INFINITY_LINE_CAPABILITIES: readonly Capability[] = Object.freeze(['iline', 'pline']);
 
 /** The capability of a conic (ADR-0042): only the overloads that declare it take one (E2). */
 export const CONIC_CAPABILITIES: readonly Capability[] = Object.freeze(['conic']);
@@ -145,6 +161,10 @@ export function capabilityKinds(cap: Capability): readonly ValueKind[] {
       return ['ideal_point'];
     case 'ppoint':
       return ['point', 'ideal_point'];
+    case 'iline':
+      return ['ideal_line'];
+    case 'pline':
+      return ['line', 'ideal_line'];
     case 'conic':
       return ['conic'];
     default:

@@ -8,7 +8,7 @@ import type { ToolId } from './tool-state';
 import { TOOLS, type ToolUI } from './tools';
 
 export type ToolGroupId =
-  'points' | 'lines' | 'circles' | 'centers' | 'transform' | 'marks' | 'measure';
+  'points' | 'lines' | 'circles' | 'centers' | 'transform' | 'projective' | 'marks' | 'measure';
 
 export interface ToolGroup {
   readonly id: ToolGroupId;
@@ -36,7 +36,7 @@ const GROUP_OF: Readonly<Record<ToolId, ToolGroupId>> = {
   symmedian: 'lines',
   symmedian_point: 'lines',
   tangent: 'lines',
-  polar: 'lines',
+  polar: 'projective',
   radical_axis: 'lines',
   polygon: 'lines',
   circle: 'circles',
@@ -60,7 +60,14 @@ const GROUP_OF: Readonly<Record<ToolId, ToolGroupId>> = {
   isogonal: 'centers',
   spiral_center: 'centers',
   radical_center: 'centers',
-  pole: 'points',
+  pole: 'projective',
+  harmonic_point: 'projective',
+  harmonic_line: 'projective',
+  projective_map: 'projective',
+  send_to_infinity: 'projective',
+  cross_ratio: 'projective',
+  cross_ratio_lines: 'projective',
+  line_at_infinity: 'projective',
   reflect: 'transform',
   rotate: 'transform',
   translate: 'transform',
@@ -91,6 +98,7 @@ const LABELS: readonly { readonly id: ToolGroupId; readonly label: string }[] = 
   { id: 'circles', label: 'Circles' },
   { id: 'centers', label: 'Centers' },
   { id: 'transform', label: 'Transform' },
+  { id: 'projective', label: 'Projective Geometry' },
   { id: 'marks', label: 'Marks' },
   { id: 'measure', label: 'Measure / Claim' },
 ];

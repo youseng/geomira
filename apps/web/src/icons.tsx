@@ -9,10 +9,12 @@ import type { ReactNode } from 'react';
 import type { ToolId } from '@geomira/editor/tool-state';
 import { INVERSION_ICONS } from './icons-inversion';
 import { SIMILITUDE_ICONS } from './icons-similitude';
+import { PROJECTIVE_ICONS } from './icons-projective';
 
 const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
   ...INVERSION_ICONS,
   ...SIMILITUDE_ICONS,
+  ...PROJECTIVE_ICONS,
   draw: [<path key="ink" d="M3 18 Q5 9 8 11 T13 14 L20 5 M17 5 L20 5 L20 8" />],
   move: [
     <path
@@ -101,11 +103,6 @@ const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
     <line key="2" x1="21" y1="4" x2="3.5" y2="11.5" />,
     <line key="3" x1="21" y1="4" x2="13.5" y2="20.5" />,
   ],
-  polar: [
-    <circle key="0" cx="9" cy="12" r="6" />,
-    <line key="1" x1="14.5" y1="3" x2="14.5" y2="21" />,
-    <circle key="2" cx="21" cy="12" r="1.9" fill="currentColor" stroke="none" />,
-  ],
   radical_axis: [
     <circle key="0" cx="7" cy="12" r="5" />,
     <circle key="1" cx="17" cy="12" r="5" />,
@@ -147,11 +144,6 @@ const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
   spiral_center: [
     <path key="0" d="M12 12 C14 10 16 13 14 15 C11 18 6 15 7 10 C8 5 15 4 18 7" />,
     <circle key="1" cx="12" cy="12" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  pole: [
-    <circle key="0" cx="9" cy="12" r="6" />,
-    <line key="1" x1="14.5" y1="3" x2="14.5" y2="21" />,
-    <circle key="2" cx="21" cy="12" r="2.4" className="icon-accent" stroke="none" />,
   ],
   radical_center: [
     <circle key="0" cx="8" cy="9" r="5" />,

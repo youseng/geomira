@@ -21,9 +21,12 @@ export function fits(s: Signature, args: ArgKinds): boolean {
     return false;
   return args.every((k, i) => {
     const cap = s.params[i] ?? s.rest;
-    return (
-      cap !== undefined && (k === undefined || k.some((x) => capabilityKinds(cap).includes(x)))
-    );
+    if (cap === undefined) return false;
+    const taken = capabilityKinds(cap);
+    // ADR-0086 (Signature.certain): an unknown argument, or one that may be another kind,
+    // does not match.
+    if (s.certain === true) return k !== undefined && k.every((x) => taken.includes(x));
+    return k === undefined || k.some((x) => taken.includes(x));
   });
 }
 
@@ -33,12 +36,21 @@ function mapArg(s: Signature, args: ArgKinds, marker: 'mobius' | 'projective'): 
 }
 
 /**
- * A point or a point at infinity under a map that may be projective may be either (ADR-0040),
+ * A point or a point at infinity under a map that may be projective may be either (ADR-0040), and
+ * the line at infinity's image may be a line (ADR-0086; a line sent to infinity is the exception,
+ * as a point on the sent line is, and the static kinds keep it a line),
  * and a circle's image may be a conic (ADR-0042: a projective map never gives a circle).
  */
 function exchangePoints(kinds: readonly ValueKind[]): readonly ValueKind[] {
   const pt = kinds.includes('point') || kinds.includes('ideal_point');
-  const withPoints = pt ? [...new Set<ValueKind>([...kinds, 'point', 'ideal_point'])] : kinds;
+  const ln = kinds.includes('ideal_line');
+  const withPoints = [
+    ...new Set<ValueKind>([
+      ...kinds,
+      ...(pt ? (['point', 'ideal_point'] as const) : []),
+      ...(ln ? (['line', 'ideal_line'] as const) : []),
+    ]),
+  ];
   return withPoints.includes('circle') && !withPoints.includes('conic')
     ? [...withPoints, 'conic']
     : withPoints;

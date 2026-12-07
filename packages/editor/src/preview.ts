@@ -51,7 +51,8 @@ function previewValues(state: EditorState, tool: ToolUI, cursor: V, env: EditorE
   const open = openSteps(tool, ts);
   const [step] = open;
   const completes = ts.picks.length + 1 >= steps.length;
-  if (open.length !== 1 || step?.step.pick !== 'point' || !completes) return [];
+  const pointStep = step?.step.pick === 'point' || step?.step.pick === 'ppoint';
+  if (open.length !== 1 || !pointStep || !completes) return [];
   const picked = ts.picks.map((id, i) => ({
     v: state.values.values.get(id),
     slot: ts.slots[i] ?? i,

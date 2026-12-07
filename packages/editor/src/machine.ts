@@ -20,7 +20,15 @@ import { add, build, reset, withTool } from './machine-build';
 import { done, refuse, type EditResult } from './result';
 import type { EditorEnv, EditorState } from './state';
 import type { ToolState } from './tool-state';
-import { filledSteps, mayRepeat, openSteps, pendingPair, pickGroups, stepsOf } from './tool-steps';
+import {
+  filledSteps,
+  instant,
+  mayRepeat,
+  openSteps,
+  pendingPair,
+  pickGroups,
+  stepsOf,
+} from './tool-steps';
 import { toolUI, type PickKind, type ToolUI } from './tools';
 
 export { claimToolKinds, stepsOf } from './tool-steps';
@@ -49,7 +57,9 @@ export type ToolInput =
 /** The hit kinds (scene shapes) each pick kind accepts. */
 const HIT_KINDS: Readonly<Record<PickKind, readonly string[]>> = Object.freeze({
   point: ['point'],
+  ppoint: ['point'],
   line: ['line'],
+  pline: ['line'],
   line_or_points: ['line', 'point'],
   circle: ['circle'],
   oval: ['circle', 'conic'],
@@ -73,7 +83,9 @@ const HIT_KINDS: Readonly<Record<PickKind, readonly string[]>> = Object.freeze({
 /** What a pick kind asks the user to click, in words ("a point, line, circle or polygon"). */
 const PICK_WORDS: Readonly<Record<PickKind, string>> = Object.freeze({
   point: 'point',
+  ppoint: 'point (or a point at infinity from the objects panel)',
   line: 'line',
+  pline: 'line (or the line at infinity from the objects panel)',
   line_or_points: 'line, or a point',
   circle: 'circle',
   oval: 'circle or conic',
@@ -88,6 +100,9 @@ const PICK_WORDS: Readonly<Record<PickKind, string>> = Object.freeze({
 function fits(v: Value<number> | undefined, pick: PickKind): boolean {
   const k = v?.kind;
   if (pick === 'mapped_figure' && k === 'ideal_point') return true;
+  // Points at infinity and the line at infinity are not drawn: chosen in the panel (ADR-0086).
+  if (pick === 'ppoint' && k === 'ideal_point') return true;
+  if (k === 'ideal_line' && ['pline', 'curve', 'mapped_figure'].includes(pick)) return true;
   return pick === 'transform' ? k === 'transform' : k !== undefined && HIT_KINDS[pick].includes(k);
 }
 
@@ -250,8 +265,11 @@ function click(
   if (tool.id === 'glider') return gliderClick(state, input, env);
   const open = openSteps(tool, ts);
   const [first] = open;
-  if (first === undefined)
+  if (first === undefined) {
+    // A tool with no picks (the line at infinity, ADR-0086) builds on any click.
+    if (instant(tool)) return build(state, tool, [], env);
     return refuse(state, tool.build.kind === 'text' ? 'type the text' : 'nothing to pick');
+  }
   const pair = secondCurvePick(state, tool, input.hit.hits);
   if (pair !== undefined) return build(state, tool, pair, env);
   for (const h of input.hit.hits) {
@@ -262,7 +280,7 @@ function click(
   const side = line === undefined ? undefined : polygonSide(state, input.hit, input.world);
   if (line !== undefined && side !== undefined)
     return created(state, tool, sideObject(state, side, env), line.index, env);
-  const point = open.find((x) => x.step.pick === 'point');
+  const point = open.find((x) => x.step.pick === 'point' || x.step.pick === 'ppoint');
   if (point === undefined)
     return refuse(state, `${first.step.prompt}: click a ${PICK_WORDS[first.step.pick]}`);
   const sides = onSides(state, input.hit.virtual, env);

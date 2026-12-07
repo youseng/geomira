@@ -91,6 +91,10 @@ function applyJ<T>(F: Field<T>, v: Value<T>, ctx: EvalContext): Value<T> {
       return undef(
         'apply: a Möbius map with a pole sends every point at infinity to one point, so a direction has no image of its own',
       );
+    case 'ideal_line':
+      return undef(
+        'apply: a Möbius map with a pole sends the line at infinity to one point, so it has no image line',
+      );
     case 'polygon':
       return undef('apply: an inversion maps the sides of a polygon to arcs, so it has no image');
     case 'segment_mark':

@@ -57,6 +57,7 @@ export function typeOfValue(v: Value<number>): AsyType | undefined {
     case 'polygon':
       return 'path';
     case 'ideal_point':
+    case 'ideal_line':
     case 'conic':
     case 'angle_mark':
     case 'segment_mark':
@@ -108,6 +109,7 @@ function numeric(v: Value<number>): { code: string; helpers: string[] } | undefi
     case 'polygon':
       return { code: `${v.pts.map(pairOf).join('--')}--cycle`, helpers: [] };
     case 'ideal_point':
+    case 'ideal_line':
     case 'conic':
     case 'angle_mark':
     case 'segment_mark':

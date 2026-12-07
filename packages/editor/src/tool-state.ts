@@ -71,7 +71,14 @@ export type ToolId =
   | 'measure_area'
   | 'measure_power'
   | 'claim'
-  | 'derived_layer';
+  | 'derived_layer'
+  | 'harmonic_point'
+  | 'harmonic_line'
+  | 'projective_map'
+  | 'send_to_infinity'
+  | 'cross_ratio'
+  | 'cross_ratio_lines'
+  | 'line_at_infinity';
 
 /**
  * What `ToolState.typed` is keyed by: a tool, or (ADR-0051) the claim tool's kind, whose

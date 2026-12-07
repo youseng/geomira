@@ -60,6 +60,24 @@ function alphaSign<T>(F: Field<T>, alpha: T, dd: T, q: Coeffs<T>, ctx: EvalConte
   return signNormalized(F, alpha, F.mul(F.mul(dd, dd), quadNorm(F, q)), 'dimensionless', ctx);
 }
 
+/**
+ * Whether l has an asymptotic direction of k (α of Q(p + t·d) zero as a dimensionless sign, with
+ * the band; exact fields: α = 0): 'yes', 'no' or 'ambiguous' (ADR-0086: other(l, k, P) then
+ * gives the second common point, which is at infinity).
+ */
+export function asymptoticLine<T>(
+  F: Field<T>,
+  l: Line<T>,
+  k: Conic<T>,
+  ctx: EvalContext,
+): 'yes' | 'no' | 'ambiguous' {
+  const q = coeffsOf(k);
+  const alpha = qDirection(F, q, l.d);
+  const sa = alphaSign(F, alpha, vDot(F, l.d, l.d), q, ctx);
+  if (sa === 'ambiguous') return 'ambiguous';
+  return sa === 0 || F.eq(alpha, F.zero) ? 'yes' : 'no';
+}
+
 /** The quadratic Q(p + t·d) = αt² + βt + γ. */
 function quadratic<T>(F: Field<T>, q: Coeffs<T>, p: Vec<T>, d: Vec<T>) {
   return {

@@ -29,13 +29,14 @@ export const IMAGE_KINDS: readonly ValueKind[] = ['point', 'line', 'circle', 'po
  * apply also maps marks and text (ADR-0011: derived layers image them), points at infinity
  * (ADR-0040) and conics (ADR-0042).
  */
-const APPLIED: readonly Capability[] = [...IMAGED, 'annotation', 'ideal', 'conic'];
+const APPLIED: readonly Capability[] = [...IMAGED, 'annotation', 'ideal', 'iline', 'conic'];
 const APPLIED_KINDS: readonly ValueKind[] = [
   ...IMAGE_KINDS,
   'angle_mark',
   'segment_mark',
   'text',
   'ideal_point',
+  'ideal_line',
   'conic',
 ];
 
@@ -188,7 +189,7 @@ export const MAP_OPERATIONS: readonly ToolSpec[] = [
       'under a projective map: a point on the line sent to infinity → a point at infinity',
       'under a projective map: a point at infinity off its direction → a point',
       'under a projective map: a segment crossing the line sent to infinity → two rays',
-      'under a projective map: the line sent to infinity → Undefined',
+      'under a projective map: the line sent to infinity → the line at infinity; a segment or ray of it → Undefined',
       'under a projective map: a circle → a conic (never a circle); an arc → Undefined',
       'a conic under a similarity or a projective map → a conic (its known point mapped, dropped at infinity)',
       'a conic under a Möbius map with a pole → Undefined (a curve of degree 3 or 4)',

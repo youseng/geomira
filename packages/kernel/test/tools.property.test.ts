@@ -25,6 +25,7 @@ import { PROJECTIVE_PROPERTIES } from './helpers/projective-properties';
 import { CONIC_PROPERTIES } from './helpers/conic-properties';
 import { CONIC_CONIC_PROPERTIES } from './helpers/conic-conic-properties';
 import { SIMILITUDE_PROPERTIES } from './helpers/similitude-properties';
+import { CROSS_RATIO_PROPERTIES } from './helpers/cross-ratio-properties';
 
 interface Property {
   readonly tools: readonly string[];
@@ -294,6 +295,7 @@ const PROPERTIES: readonly Property[] = [
   ...CONIC_PROPERTIES,
   ...CONIC_CONIC_PROPERTIES,
   ...SIMILITUDE_PROPERTIES,
+  ...CROSS_RATIO_PROPERTIES,
   {
     tools: ['add', 'sub', 'mul', 'div', 'neg'],
     name: 'arithmetic: a − b = a + (−b), (a·b)/b = a, exact values carried',
