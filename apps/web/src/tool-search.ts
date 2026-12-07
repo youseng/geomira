@@ -11,12 +11,19 @@ function words(text: string): string {
     .replace(/centre/gu, 'center')
     .replace(/[_-]/gu, ' ');
 }
+/**
+ * The tools whose label, id, operation or help hold every word of the query, in palette order,
+ * except that a tool whose label is the query itself comes first (so "Draw" then Enter is Draw,
+ * not an earlier tool whose help says "drawn").
+ */
 export function matchingTools(query: string): readonly ToolUI[] {
   const parts = words(query).trim().split(/\s+/u).filter(Boolean);
   if (parts.length === 0) return [];
-  return SEARCH_TOOLS.filter((tool) => {
+  const found = SEARCH_TOOLS.filter((tool) => {
     const operation = tool.build.kind === 'call' ? tool.build.tool : '';
     const content = words(`${tool.label} ${tool.id} ${operation} ${tool.help}`);
     return parts.every((part) => content.includes(part));
-  }).slice(0, 12);
+  });
+  const named = (tool: ToolUI) => words(tool.label).trim() === parts.join(' ');
+  return [...found.filter(named), ...found.filter((tool) => !named(tool))].slice(0, 12);
 }
