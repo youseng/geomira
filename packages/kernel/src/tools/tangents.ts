@@ -13,6 +13,7 @@ import { undef, type Conic, type Line, type Value, type Vec } from '../value';
 import { conicProblem } from '../conic';
 import { requireOnConic } from '../conic-incidence';
 import { badArgs, circleAt, conicAt, degenerateCircle, pointAt } from './args';
+import { idealPolar } from './infinity';
 import { conicPolarLine, conicTangentAt, isConicCentre } from './conic-pairs';
 import { COMMON_TANGENT_DEGENERATE, commonSignatures } from './common-tangents';
 import { commonTangentPair } from './dual-tangents';
@@ -64,7 +65,7 @@ function conicTangent<T>(
 
 /**
  * The polar of P with respect to a conic (ADR-0042): g(P)·X + h = 0 (conic-pairs.ts). Degenerate
- * cases: an invalid conic → Undefined; P the center → Undefined (the line at infinity); P on k →
+ * cases: an invalid conic → Undefined; P the center → the line at infinity (ADR-0086); P on k →
  * the tangent at P.
  */
 function conicPolar<T>(
@@ -77,17 +78,19 @@ function conicPolar<T>(
   if (P === undefined || args.length !== 2) return badArgs('polar');
   const bad = conicProblem(F, k, ctx);
   if (bad !== undefined) return bad;
-  if (isConicCentre(F, k, P, ctx))
-    return undef('P is the center: its polar is the line at infinity');
+  if (isConicCentre(F, k, P, ctx)) return { kind: 'ideal_line' };
   return conicPolarLine(F, k, P);
 }
 
 /**
  * The polar of P: the points X with (X − O)·(P − O) = r², through O + (P − O)·r²/|P − O|²
- * with direction rot90(P − O). Degenerate cases: P = O → Undefined (the polar of the
- * centre is the line at infinity); P on c → the tangent at P.
+ * with direction rot90(P − O). Degenerate cases: P = O → the line at infinity (ADR-0086); P on
+ * c → the tangent at P. A point at infinity X: infinity.ts (the diameter conjugate to X).
  */
 function polar<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
+  const X = args[0];
+  if (X?.kind === 'ideal_point' && args.length === 2 && args[1] !== undefined)
+    return idealPolar(F, X, args[1], ctx);
   const k = conicAt(args, 1);
   if (k !== undefined) return conicPolar(F, args, k, ctx);
   const [P, c] = [pointAt(args, 0), circleAt(args, 1)];
@@ -95,9 +98,8 @@ function polar<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Val
   const bad = degenerateCircle(F, c, ctx);
   if (bad !== undefined) return bad;
   const w = vSub(F, P, c.c);
-  if (F.isZero(w.x, 'length', ctx) && F.isZero(w.y, 'length', ctx)) {
-    return undef('P is the center: its polar is the line at infinity');
-  }
+  // The centre's polar is the line at infinity (ADR-0086).
+  if (F.isZero(w.x, 'length', ctx) && F.isZero(w.y, 'length', ctx)) return { kind: 'ideal_line' };
   const foot = vAdd(F, c.c, vScale(F, w, F.div(c.r2, vDot(F, w, w))));
   return chiralLine(foot, vRot90(F, w));
 }
@@ -183,16 +185,24 @@ export const TANGENT_TOOLS: readonly ToolSpec[] = [
     id: 'polar',
     name: 'polar',
     family: 'lines',
-    signatures: [{ params: ['point', 'round'] }, { params: ['point', 'conic'] }],
-    outputKinds: ['line'],
+    signatures: [
+      // The center gives the line at infinity: statically a line (Signature.certain).
+      { params: ['point', 'round'], output: ['line'] },
+      { params: ['point', 'conic'], output: ['line'] },
+      { params: ['ideal', 'round'], output: ['line'], certain: true },
+      { params: ['ideal', 'conic'], output: ['line', 'ideal_line'], certain: true },
+    ],
+    outputKinds: ['line', 'ideal_line'],
     compute: polar,
     degenerate: [
-      'P = the center → Undefined',
+      'P = the center → the line at infinity',
       'P on c → the tangent at P',
-      'a conic: P = its center (g(P) = 0 as a length) → Undefined; P on k → the tangent at P',
+      'a conic: P = its center (g(P) = 0 as a length) → the line at infinity; P on k → the tangent at P',
+      'a point at infinity X → the diameter perpendicular to X (a circle), conjugate to X (a conic)',
+      "a conic: X the point at infinity of a parabola's axis → the line at infinity (its tangent there)",
     ],
     export: 'numeric',
-    doc: 'polar(P, c): the polar of P with respect to c; chiral (a quarter turn of P − O). polar(P, k) for a conic: the line g(P)·X + h = 0, (g, h) = M·(P, 1).',
+    doc: 'polar(P, c): the polar of P with respect to c; chiral (a quarter turn of P − O). polar(P, k) for a conic: the line g(P)·X + h = 0, (g, h) = M·(P, 1). The centre’s polar is the line at infinity; a point at infinity’s polar is the conjugate diameter.',
     examples: [{ args: [['10', '5'], C] }],
   },
   {

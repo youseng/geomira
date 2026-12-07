@@ -361,10 +361,13 @@ export function withGuarantees(spec: ToolSpec): ToolSpec {
 /**
  * The guarantees every overload that arguments of these static kinds can match declares (a
  * key does not evaluate, so it cannot know the overload a call resolves to; an unknown kind
- * matches every overload of the arity), as symmetriesFor does for symmetries. Degenerate: no
+ * matches every overload of the arity, except a parameter for the line at infinity), as
+ * symmetriesFor does for symmetries. Degenerate: no
  * overload fits, or the overloads disagree → none.
  */
 export function guaranteesFor(spec: ToolSpec | undefined, args: ArgKinds): readonly Guarantee[] {
+  // An overload for the line at infinity matches only arguments certainly at infinity
+  // (ADR-0086, Signature.certain), so an argument of unknown kind is not taken to be it.
   const takes = (spec?.signatures ?? []).filter((s) => fits(s, args));
   const [first, ...others] = takes;
   if (first === undefined) return [];

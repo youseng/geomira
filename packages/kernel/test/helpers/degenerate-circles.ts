@@ -160,11 +160,8 @@ export const CIRCLE_CASES: Record<string, Record<string, () => void>> = {
     },
   },
   polar: {
-    'P = the center → Undefined': () => {
-      for (const F of FIELDS)
-        expect(reason(at(F, 'polar', O0, C5))).toBe(
-          'undefined: P is the center: its polar is the line at infinity',
-        );
+    'P = the center → the line at infinity': () => {
+      for (const F of FIELDS) expect(at(F, 'polar', O0, C5).kind).toBe('ideal_line');
     },
     'P on c → the tangent at P': () => {
       for (const F of FIELDS)

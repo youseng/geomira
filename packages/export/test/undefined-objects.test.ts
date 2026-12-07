@@ -37,7 +37,8 @@ const CHOICES: readonly ExportChoice[] = [
   { format: 'asy', dialect: 'aops' },
 ];
 
-const UNDEFINED = ['E', 'F', 'm', 'r', 'G'];
+// ADR-0086: m = polar(A, c) of the center is the line at infinity, listed as at infinity.
+const UNDEFINED = ['E', 'F', 'r', 'G'];
 
 describe('undefined objects in every export', () => {
   for (const choice of CHOICES)
@@ -46,6 +47,11 @@ describe('undefined objects in every export', () => {
       const out = exportAs(f, choice, REGISTRY);
       const listed = out.warnings.flatMap((w) => (w.kind === 'undefined' ? [w.object] : []));
       expect([...listed].sort()).toEqual([...UNDEFINED].sort());
+      expect(out.warnings).toContainEqual({
+        kind: 'infinite',
+        object: 'm',
+        reason: 'the line at infinity',
+      });
       const messages = warningMessages(out);
       expect(messages).toContain(
         'E is undefined in this figure (other(a, b, P) needs P on the line): not drawn',
@@ -53,6 +59,7 @@ describe('undefined objects in every export', () => {
       const ids = (names: string[]) =>
         f.doc.objects.filter((o) => names.includes(o.name)).map((o) => o.id);
       for (const id of ids(UNDEFINED)) expect(out.drawn).not.toContain(id);
+      for (const id of ids(['m'])) expect(out.drawn).not.toContain(id);
       for (const id of ids(['D', 'H', 'K'])) expect(out.drawn).toContain(id);
       if (out.kind === 'text') {
         expect(out.text).not.toMatch(/NaN|Infinity/u);

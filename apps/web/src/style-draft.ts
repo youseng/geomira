@@ -28,6 +28,11 @@ export const STYLE_FIELDS = [
   'labelDist',
   'show',
   'digits',
+  'box',
+  'font',
+  'size',
+  'fill',
+  'boxWidth',
 ] as const satisfies readonly (keyof Style)[];
 
 type Missing = Exclude<keyof Style, (typeof STYLE_FIELDS)[number]>;
@@ -100,11 +105,13 @@ export function cardKindOf(v: ValueKind, fixed: ValueKind | null): CardKind {
       // Not drawn now (ADR-0040), but a point again when the figure moves: a point's fields.
       return 'point';
     case 'line':
+    case 'ideal_line':
     case 'circle':
     case 'conic':
     case 'polygon':
     case 'angle_mark':
     case 'segment_mark':
+      // The line at infinity (ADR-0086) is not drawn now, but its images under maps are lines.
       return 'curve';
     case 'number':
     case 'string':
@@ -138,6 +145,8 @@ export function kindName(v: Value<number> | undefined, fixed: ValueKind | null):
       return 'map';
     case 'ideal_point':
       return 'point at infinity';
+    case 'ideal_line':
+      return 'line at infinity';
     case 'inexact':
       return fixed === null ? 'not representable' : `${fixed}, not representable`;
     case 'undefined':
@@ -172,6 +181,11 @@ export function patchStyle(s: Style, patch: StylePatch): Style {
     ...(x.labelDist === undefined ? {} : { labelDist: x.labelDist }),
     ...(x.show === undefined ? {} : { show: x.show }),
     ...(x.digits === undefined ? {} : { digits: x.digits }),
+    ...(x.box === undefined ? {} : { box: x.box }),
+    ...(x.font === undefined ? {} : { font: x.font }),
+    ...(x.size === undefined ? {} : { size: x.size }),
+    ...(x.fill === undefined ? {} : { fill: x.fill }),
+    ...(x.boxWidth === undefined ? {} : { boxWidth: x.boxWidth }),
   };
 }
 

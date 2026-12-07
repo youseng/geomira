@@ -11,6 +11,8 @@
  *   - conic ∩ conic and conic ∩ circle (ADR-0043, tools/conic-conic.ts): up to four candidates
  *     from the pencil of the two curves (floats only; Inexact over Q and mod p), no low-level
  *     selector; other(P, Q, R) gives the fourth common point exactly.
+ *   - the line at infinity with a line, a circle or a conic (ADR-0086, tools/infinity.ts): the
+ *     line's point at infinity; none for a circle; a conic's real points at infinity.
  */
 import type { Field } from '@geomira/num/field';
 import { choose, candidateValues } from '../select';
@@ -30,6 +32,13 @@ import {
   type Pair,
 } from './pairs';
 import { idealMeet } from './parallel-lines';
+import {
+  INFINITY_CONIC,
+  INFINITY_CURVE,
+  INFINITY_DEGENERATE,
+  infinityCandidates,
+  infinityMeet,
+} from './infinity';
 
 function pairOf<T>(
   F: Field<T>,
@@ -59,6 +68,9 @@ function intersect<T>(
   ctx: EvalContext,
   selectors: readonly EvaluatedSelector<T>[] = [],
 ): Value<T> {
+  // The line at infinity (ADR-0086, infinity.ts).
+  const inf = infinityMeet(F, args, ctx, selectors);
+  if (inf !== undefined) return inf;
   // Two parallel full lines meet at infinity (ADR-0040); a selector judges positions, so with
   // selectors the call stays Undefined there, as before.
   const [l0, l1] = [lineAt(args, 0), lineAt(args, 1)];
@@ -77,6 +89,8 @@ function candidates<T>(
   args: readonly Value<T>[],
   ctx: EvalContext,
 ): readonly Value<T>[] {
+  const inf = infinityCandidates(F, args, ctx);
+  if (inf !== undefined) return inf;
   const p = pairOf(F, args, ctx);
   return p === 'bad' || 'kind' in p ? [] : candidateValues(p);
 }
@@ -88,6 +102,11 @@ function candidates<T>(
  */
 const EITHER: readonly ArgSymmetry[] = [
   { kind: 'permute', positions: [0, 1], same: 'value', flipsOrient: true },
+];
+
+/** The line at infinity and a curve in either order: the same points (no orientation flips). */
+const EITHER_AT_INFINITY: readonly ArgSymmetry[] = [
+  { kind: 'permute', positions: [0, 1], same: 'value' },
 ];
 
 const C5: ExampleArg = {
@@ -118,6 +137,33 @@ export const INTERSECT_TOOLS: readonly ToolSpec[] = [
       { params: ['conic', 'conic'], branch: CONIC_CONIC, symmetry: EITHER, output: ['point'] },
       { params: ['conic', 'round'], branch: CONIC_CONIC, symmetry: EITHER, output: ['point'] },
       { params: ['round', 'conic'], branch: CONIC_CONIC, symmetry: EITHER, output: ['point'] },
+      ...(
+        [
+          ['iline', 'pline'],
+          ['linear', 'iline'],
+          ['iline', 'round'],
+          ['round', 'iline'],
+        ] as const
+      ).map((params) => ({
+        params,
+        branch: INFINITY_CURVE,
+        symmetry: EITHER_AT_INFINITY,
+        output: ['ideal_point' as const],
+        certain: true as const,
+      })),
+      ...(
+        [
+          ['iline', 'conic'],
+          ['conic', 'iline'],
+        ] as const
+      ).map((params) => ({
+        params,
+        branch: INFINITY_CONIC,
+        symmetry: EITHER_AT_INFINITY,
+        output: ['ideal_point' as const],
+        certain: true as const,
+        radical: true,
+      })),
     ],
     outputKinds: ['point', 'ideal_point'],
     compute: intersect,
@@ -145,6 +191,7 @@ export const INTERSECT_TOOLS: readonly ToolSpec[] = [
       'line ∩ conic: every decision is scale-free (the ellipse 10⁸ times larger gives the same points)',
       'other(P) on line ∩ conic with an asymptotic direction → Undefined (the other point is at infinity)',
       ...CONIC_CONIC_DEGENERATE,
+      ...INFINITY_DEGENERATE,
       'two candidates and no selector → Undefined (ambiguous: add a selector)',
       'a deciding quantity of a selector within the band → Undefined (ambiguous)',
       'no candidate satisfies the selectors → Undefined',
@@ -156,7 +203,7 @@ export const INTERSECT_TOOLS: readonly ToolSpec[] = [
       'a sign-based selector mod p → Inexact',
     ],
     export: { constructive: 'intersect' },
-    doc: 'intersect(a, b, selectors): the common point of two lines, a line and a circle, two circles, a line and a conic, or two conics (a conic and a circle); a curve pair with two candidates needs selectors (along(±) on line ∩ circle and line ∩ conic, orient(±) on circle ∩ circle, other(P), near(P), same_side(Q, l), …); conic ∩ conic has up to four (other(P, Q, R) gives the fourth exactly; filters and near(P) choose otherwise).',
+    doc: 'intersect(a, b, selectors): the common point of two lines, a line and a circle, two circles, a line and a conic, or two conics (a conic and a circle); a curve pair with two candidates needs selectors (along(±) on line ∩ circle and line ∩ conic, orient(±) on circle ∩ circle, other(P), near(P), same_side(Q, l), …); conic ∩ conic has up to four (other(P, Q, R) gives the fourth exactly; filters and near(P) choose otherwise). With the line at infinity: a line’s point at infinity, a conic’s real points at infinity (orient(±) or other(X) between a hyperbola’s two).',
     examples: [
       {
         args: [

@@ -92,8 +92,8 @@ function parallelPencil<T>(
   const [sa, sb] = [across(F, a, c, n), across(F, b, c, n)];
   const m = F.mul(F.add(sa, sb), half(F));
   // c is at s = 0 on the transversal: (0 − m)(s_d − m) = ((s_b − s_a)/2)².
-  if (isZeroVec(F, vScale(F, n, m), ctx))
-    return undef(`${NAME}: c is midway between a and b, so its conjugate is the line at infinity`);
+  // c midway: its conjugate is the line at infinity (ADR-0086).
+  if (isZeroVec(F, vScale(F, n, m), ctx)) return { kind: 'ideal_line' };
   const h = F.mul(F.sub(sb, sa), half(F));
   const sd = F.sub(m, F.div(F.mul(h, h), m));
   return {
@@ -138,8 +138,37 @@ function lineForm<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): 
   return { kind: 'line', p, d, lo: null, hi: null, chiral };
 }
 
+/**
+ * harmonic_conjugate(a, b, ℓ∞) (ADR-0086): a ∥ b (a pencil through a point at infinity) → the
+ * parallel midway between them, with a's direction and flag. Degenerate: a = b → Undefined; a and
+ * b not parallel → Undefined (ℓ∞ is not in their pencil).
+ */
+function infinityForm<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
+  const [a, b] = [lineAt(args, 0), lineAt(args, 1)];
+  if (a === undefined || b === undefined) return badArgs(NAME);
+  const bad = degenerateLine(F, a, ctx) ?? degenerateLine(F, b, ctx);
+  if (bad !== undefined) return bad;
+  const ab = parallelism(F, a, b, ctx);
+  if (ab === 'coincident') return undef(`${NAME}: two of a, b, c are the same line`);
+  if (ab === 'meet')
+    return undef(
+      `${NAME}(a, b, c) needs a, b and c concurrent: a and b meet off the line at infinity`,
+    );
+  const n = vRot90(F, a.d);
+  const s = across(F, b, a, n);
+  return {
+    kind: 'line',
+    p: vAdd(F, a.p, vScale(F, n, F.mul(s, half(F)))),
+    d: a.d,
+    lo: null,
+    hi: null,
+    chiral: a.chiral,
+  };
+}
+
 function harmonicConjugate<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
   if (args.length !== 3) return badArgs(NAME);
+  if (args[2]?.kind === 'ideal_line') return infinityForm(F, args, ctx);
   return args[0]?.kind === 'line' ? lineForm(F, args, ctx) : pointForm(F, args, ctx);
 }
 
@@ -152,7 +181,14 @@ const POINTS: Signature = {
 const LINES: Signature = {
   params: ['linear', 'linear', 'linear'],
   symmetry: SWAP_AB,
+  // c midway between parallels gives the line at infinity: statically a line (Signature.certain).
   output: ['line'],
+};
+const AT_INFINITY: Signature = {
+  params: ['linear', 'linear', 'iline'],
+  symmetry: SWAP_AB,
+  output: ['line'],
+  certain: true,
 };
 const P = (x: string, y: string): readonly [string, string] => [x, y];
 const lineArg = (a: readonly [string, string], b: readonly [string, string]): ExampleArg => ({
@@ -165,8 +201,8 @@ export const HARMONIC_TOOLS: readonly ToolSpec[] = [
     id: NAME,
     name: NAME,
     family: 'points',
-    signatures: [POINTS, LINES],
-    outputKinds: ['point', 'ideal_point', 'line'],
+    signatures: [POINTS, LINES, AT_INFINITY],
+    outputKinds: ['point', 'ideal_point', 'line', 'ideal_line'],
     compute: harmonicConjugate,
     degenerate: [
       'A = B → Undefined',
@@ -176,7 +212,8 @@ export const HARMONIC_TOOLS: readonly ToolSpec[] = [
       'C the point at infinity of AB → the midpoint; of another direction → Undefined',
       'lines: two of a, b, c the same line → Undefined',
       'lines: a, b, c not concurrent → Undefined',
-      'lines: a parallel pencil → the parallel line; c midway → Undefined (the line at infinity)',
+      'lines: a parallel pencil → the parallel line; c midway → the line at infinity',
+      'lines: c the line at infinity, a ∥ b → the parallel midway; a and b meeting → Undefined',
     ],
     export: 'numeric',
     doc:

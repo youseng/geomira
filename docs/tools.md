@@ -95,9 +95,9 @@ foot(P, l) or foot(P, A, B): the orthogonal projection of P on the line.
 
 ### intersect
 
-intersect(a, b, selectors): the common point of two lines, a line and a circle, two circles, a line and a conic, or two conics (a conic and a circle); a curve pair with two candidates needs selectors (along(±) on line ∩ circle and line ∩ conic, orient(±) on circle ∩ circle, other(P), near(P), same_side(Q, l), …); conic ∩ conic has up to four (other(P, Q, R) gives the fourth exactly; filters and near(P) choose otherwise).
+intersect(a, b, selectors): the common point of two lines, a line and a circle, two circles, a line and a conic, or two conics (a conic and a circle); a curve pair with two candidates needs selectors (along(±) on line ∩ circle and line ∩ conic, orient(±) on circle ∩ circle, other(P), near(P), same_side(Q, l), …); conic ∩ conic has up to four (other(P, Q, R) gives the fourth exactly; filters and near(P) choose otherwise). With the line at infinity: a line’s point at infinity, a conic’s real points at infinity (orient(±) or other(X) between a hyperbola’s two).
 
-- Signatures: `intersect(linear, linear)`, `intersect(linear, round)`, `intersect(round, linear)`, `intersect(round, round)`, `intersect(linear, conic)`, `intersect(conic, linear)`, `intersect(conic, conic)`, `intersect(conic, round)`, `intersect(round, conic)`
+- Signatures: `intersect(linear, linear)`, `intersect(linear, round)`, `intersect(round, linear)`, `intersect(round, round)`, `intersect(linear, conic)`, `intersect(conic, linear)`, `intersect(conic, conic)`, `intersect(conic, round)`, `intersect(round, conic)`, `intersect(iline, pline)`, `intersect(linear, iline)`, `intersect(iline, round)`, `intersect(round, iline)`, `intersect(iline, conic)`, `intersect(conic, iline)`
 - Result: point, ideal_point
 - Exact run (RationalField): can succeed
 - Export: constructive (intersect)
@@ -111,6 +111,12 @@ intersect(a, b, selectors): the common point of two lines, a line and a circle, 
   - `intersect(conic, conic)`: arguments 1, 2 in any order (the same value), and swapping them flips orient(±)
   - `intersect(conic, round)`: arguments 1, 2 in any order (the same value), and swapping them flips orient(±)
   - `intersect(round, conic)`: arguments 1, 2 in any order (the same value), and swapping them flips orient(±)
+  - `intersect(iline, pline)`: arguments 1, 2 in any order (the same value)
+  - `intersect(linear, iline)`: arguments 1, 2 in any order (the same value)
+  - `intersect(iline, round)`: arguments 1, 2 in any order (the same value)
+  - `intersect(round, iline)`: arguments 1, 2 in any order (the same value)
+  - `intersect(iline, conic)`: arguments 1, 2 in any order (the same value)
+  - `intersect(conic, iline)`: arguments 1, 2 in any order (the same value)
 - By construction:
   - `intersect(linear, linear)`: on(result, #1); on(result, #2)
   - `intersect(linear, round)`: on(result, #1); on(result, #2)
@@ -158,6 +164,14 @@ intersect(a, b, selectors): the common point of two lines, a line and a circle, 
   - conic ∩ conic: other(P) with one point, along(±) or orient(±) → Undefined (they do not apply)
   - conic ∩ conic: near(P) with the nearest candidates equally far (within the band) → Undefined (ambiguous)
   - conic ∩ circle: a candidate off an arc is not a candidate
+  - the line at infinity ∩ a segment or ray → Undefined (no point at infinity is on them)
+  - the line at infinity ∩ the line at infinity → Undefined (the same line)
+  - the line at infinity ∩ a circle → Undefined (the circular points are not real)
+  - the line at infinity ∩ an ellipse → Undefined (no real points at infinity)
+  - the line at infinity ∩ a parabola → the point at infinity of its axis (the double point)
+  - the line at infinity ∩ a hyperbola → its two asymptotic directions, orient(±) or other(X)
+  - the line at infinity ∩ a conic within the band of a parabola → Undefined (ambiguous)
+  - the line at infinity ∩ a conic: near, far_from and the filters → Undefined (they judge positions)
   - two candidates and no selector → Undefined (ambiguous: add a selector)
   - a deciding quantity of a selector within the band → Undefined (ambiguous)
   - no candidate satisfies the selectors → Undefined
@@ -278,10 +292,10 @@ Gliders: on(l, t) = p + t·d on a line, segment or ray (t clamped to the range);
 
 ### other
 
-other(a, b, P): the second intersection of a line and a circle, of two circles, or of a line and a conic, given one common point P (Vieta; exact).
+other(a, b, P): the second intersection of a line and a circle, of two circles, or of a line and a conic, given one common point P (Vieta; exact). A line with an asymptotic direction of the conic meets it the second time at infinity: its point at infinity.
 
 - Signatures: `other(linear, round, point)`, `other(round, linear, point)`, `other(round, round, point)`, `other(linear, conic, point)`, `other(conic, linear, point)`
-- Result: point
+- Result: point, ideal_point
 - Exact run (RationalField): can succeed
 - Export: numeric
 - Symmetry: none
@@ -301,7 +315,8 @@ other(a, b, P): the second intersection of a line and a circle, of two circles, 
   - a segment or ray range mod p → Inexact
   - the other point outside an arc → Undefined
   - a hand-built arc mod p → Inexact
-  - line and conic: an asymptotic direction → Undefined (the other point is at infinity)
+  - line and conic: an asymptotic direction → the point at infinity of the line (the other point)
+  - segment or ray and conic: an asymptotic direction → Undefined (the other point is at infinity)
 - Examples:
   - `other(line((3, 4), (-4, -3)), circle((0, 0), (3, 4)), (3, 4))` → point (-4, -3)
   - `other(circle((0, 0), (3, 4)), circle((6, 0), (3, 4)), (3, 4))` → point (3, -4)
@@ -469,7 +484,7 @@ symmedian_point(A, B, C): the symmedian (Lemoine) point K, where the three symme
 
 pole(l, c): the pole of the line l with respect to a circle or a conic, the point whose polar is l (the inverse of polar); exact. A line through the center (a parabola: parallel to its axis) has its pole at infinity.
 
-- Signatures: `pole(linear, round)`, `pole(linear, conic)`
+- Signatures: `pole(linear, round)`, `pole(linear, conic)`, `pole(iline, round)`, `pole(iline, conic)`
 - Result: point, ideal_point
 - Exact run (RationalField): can succeed
 - Export: numeric
@@ -482,6 +497,7 @@ pole(l, c): the pole of the line l with respect to a circle or a conic, the poin
   - a segment or ray is extended to its carrier line
   - a conic: l through its center (a parabola: l parallel to its axis) → the point at infinity of the pole
   - a conic within the band of a parabola → Undefined (ambiguous)
+  - the line at infinity → the center (a parabola: the point at infinity of its axis)
 - Examples:
   - `pole(line((5, -5), (5, 5)), circle((0, 0), (5, 0)))` → point (5, 0)
   - `pole(line((2, 0), (0, 2)), circle((0, 0), (5, 0)))` → point (25/2, 25/2)
@@ -509,13 +525,14 @@ radical_center(c1, c2, c3): the point with equal power to the three circles, whe
 
 harmonic_conjugate(A, B, C): the point D of line AB with (A, B; C, D) = −1 (C on AB; the midpoint gives the point at infinity of AB). harmonic_conjugate(a, b, c): the line d through the common point of the concurrent lines a, b, c with (a, b; c, d) = −1. Exact.
 
-- Signatures: `harmonic_conjugate(point, point, ppoint)`, `harmonic_conjugate(linear, linear, linear)`
-- Result: point, ideal_point, line
+- Signatures: `harmonic_conjugate(point, point, ppoint)`, `harmonic_conjugate(linear, linear, linear)`, `harmonic_conjugate(linear, linear, iline)`
+- Result: point, ideal_point, line, ideal_line
 - Exact run (RationalField): can succeed
 - Export: numeric
 - Symmetry:
   - `harmonic_conjugate(point, point, ppoint)`: arguments 1, 2 in any order (the same value)
   - `harmonic_conjugate(linear, linear, linear)`: arguments 1, 2 in any order (the same value)
+  - `harmonic_conjugate(linear, linear, iline)`: arguments 1, 2 in any order (the same value)
 - By construction:
   - `harmonic_conjugate(point, point, ppoint)`: harmonic(#1, #2, #3, result); collinear(#1, #2, result)
   - `harmonic_conjugate(linear, linear, linear)`: harmonic_lines(#1, #2, #3, result)
@@ -527,7 +544,8 @@ harmonic_conjugate(A, B, C): the point D of line AB with (A, B; C, D) = −1 (C 
   - C the point at infinity of AB → the midpoint; of another direction → Undefined
   - lines: two of a, b, c the same line → Undefined
   - lines: a, b, c not concurrent → Undefined
-  - lines: a parallel pencil → the parallel line; c midway → Undefined (the line at infinity)
+  - lines: a parallel pencil → the parallel line; c midway → the line at infinity
+  - lines: c the line at infinity, a ∥ b → the parallel midway; a and b meeting → Undefined
 - Examples:
   - `harmonic_conjugate((0, 0), (6, 0), (2, 0))` → point (-6, 0)
   - `harmonic_conjugate((0, 0), (6, 0), (3, 0))` → point at infinity, direction (6, 0)
@@ -627,14 +645,15 @@ insimilicenter(c1, c2): the internal centre of similitude (r₂·O₁ + r₁·O�
 
 ### line
 
-The line through A and B (achiral direction B − A); through a point and a point at infinity, the parallel with its direction.
+The line through A and B (achiral direction B − A); through a point and a point at infinity, the parallel with its direction; through two different points at infinity, the line at infinity.
 
-- Signatures: `line(point, point)`, `line(ppoint, ppoint)`
-- Result: line
+- Signatures: `line(point, point)`, `line(ideal, ideal)`, `line(ppoint, ppoint)`
+- Result: line, ideal_line
 - Exact run (RationalField): can succeed
 - Export: constructive (line)
 - Symmetry:
   - `line(point, point)`: arguments 1, 2 in any order (the same figure; a direction, an anchor or the vertex order may differ)
+  - `line(ideal, ideal)`: arguments 1, 2 in any order (the same figure; a direction, an anchor or the vertex order may differ)
   - `line(ppoint, ppoint)`: arguments 1, 2 in any order (the same figure; a direction, an anchor or the vertex order may differ)
 - By construction:
   - `line(point, point)`: on(#1, result); on(#2, result)
@@ -642,7 +661,8 @@ The line through A and B (achiral direction B − A); through a point and a poin
 - Degenerate cases:
   - line(A, A) → Undefined (coincident points)
   - line(P, X) with X a point at infinity → the parallel through P (X's direction and flag)
-  - line(X, Y) of two points at infinity → Undefined (the line at infinity is not an object)
+  - line(X, Y) of two different points at infinity → the line at infinity
+  - line(X, X) of one point at infinity → Undefined (coincident points)
 - Examples:
   - `line((0, 0), (2, 1))` → line (0, 0) + t·(2, 1), t ∈ [−∞, ∞]
   - `line((0, 2), intersect(line((0, 0), (2, 1)), line((0, 1), (2, 2))))` → line (0, 2) + t·(2, 1), t ∈ [−∞, ∞]
@@ -773,19 +793,21 @@ tangent(P, c): the tangent to c at P (P on c); chiral (a quarter turn of P − O
 
 ### polar
 
-polar(P, c): the polar of P with respect to c; chiral (a quarter turn of P − O). polar(P, k) for a conic: the line g(P)·X + h = 0, (g, h) = M·(P, 1).
+polar(P, c): the polar of P with respect to c; chiral (a quarter turn of P − O). polar(P, k) for a conic: the line g(P)·X + h = 0, (g, h) = M·(P, 1). The centre’s polar is the line at infinity; a point at infinity’s polar is the conjugate diameter.
 
-- Signatures: `polar(point, round)`, `polar(point, conic)`
-- Result: line
+- Signatures: `polar(point, round)`, `polar(point, conic)`, `polar(ideal, round)`, `polar(ideal, conic)`
+- Result: line, ideal_line
 - Exact run (RationalField): can succeed
 - Export: numeric
 - Symmetry: none
 - By construction:
   - `polar(point, round)`: perpendicular(result, line(center(#2), #1))
 - Degenerate cases:
-  - P = the center → Undefined
+  - P = the center → the line at infinity
   - P on c → the tangent at P
-  - a conic: P = its center (g(P) = 0 as a length) → Undefined; P on k → the tangent at P
+  - a conic: P = its center (g(P) = 0 as a length) → the line at infinity; P on k → the tangent at P
+  - a point at infinity X → the diameter perpendicular to X (a circle), conjugate to X (a conic)
+  - a conic: X the point at infinity of a parabola's axis → the line at infinity (its tangent there)
 - Examples:
   - `polar((10, 5), circle((0, 0), (5, 0)))` → line (2, 1) + t·(-5, 10), t ∈ [−∞, ∞], chiral
 
@@ -894,6 +916,20 @@ symmedian(A, B, C): the symmedian of triangle ABC from A (the median from A refl
   - collinear vertices → Undefined
 - Examples:
   - `symmedian((0, 0), (4, 0), (1, 3))` → line (0, 0) + t·(28/13, 24/13), t ∈ [−∞, ∞]
+
+### line_at_infinity
+
+line_at_infinity(): the line at infinity, which holds every point at infinity. It is never drawn; it is listed in Objects and can be picked there, joined, intersected and mapped (ADR-0086).
+
+- Signatures: `line_at_infinity()`
+- Result: ideal_line
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases: none
+- Examples:
+  - `line_at_infinity()` → the line at infinity
 
 ## Circles
 
@@ -1251,8 +1287,8 @@ inverse(T): the inverse map (the preimage of Y is apply(inverse(T), Y)).
 
 apply(T, X): the image of a point, line, segment, ray, circle, arc, polygon, mark or text. Ranges are kept, an anti-similarity reverses arcs, the chirality flag and the anchor of a circle are mapped with it (gliders on an image circle stay exact). Under an inversion lines and circles exchange kinds, segments become arcs or rays, and the center has no image.
 
-- Signatures: `apply(transform, point)`, `apply(transform, curve)`, `apply(transform, polygon)`, `apply(transform, annotation)`, `apply(transform, ideal)`, `apply(transform, conic)`
-- Result: point, line, circle, polygon, angle_mark, segment_mark, text, ideal_point, conic
+- Signatures: `apply(transform, point)`, `apply(transform, curve)`, `apply(transform, polygon)`, `apply(transform, annotation)`, `apply(transform, ideal)`, `apply(transform, iline)`, `apply(transform, conic)`
+- Result: point, line, circle, polygon, angle_mark, segment_mark, text, ideal_point, ideal_line, conic
 - Exact run (RationalField): can succeed
 - Export: constructive (apply)
 - Symmetry: none
@@ -1263,6 +1299,7 @@ apply(T, X): the image of a point, line, segment, ray, circle, arc, polygon, mar
   - `apply(transform, polygon)`: the image of #2 under #1
   - `apply(transform, annotation)`: the image of #2 under #1
   - `apply(transform, ideal)`: the image of #2 under #1
+  - `apply(transform, iline)`: the image of #2 under #1
   - `apply(transform, conic)`: the image of #2 under #1
 - Degenerate cases:
   - X a number or a transform → Undefined (not imaged)
@@ -1287,7 +1324,7 @@ apply(T, X): the image of a point, line, segment, ray, circle, arc, polygon, mar
   - under a projective map: a point on the line sent to infinity → a point at infinity
   - under a projective map: a point at infinity off its direction → a point
   - under a projective map: a segment crossing the line sent to infinity → two rays
-  - under a projective map: the line sent to infinity → Undefined
+  - under a projective map: the line sent to infinity → the line at infinity; a segment or ray of it → Undefined
   - under a projective map: a circle → a conic (never a circle); an arc → Undefined
   - a conic under a similarity or a projective map → a conic (its known point mapped, dropped at infinity)
   - a conic under a Möbius map with a pole → Undefined (a curve of degree 3 or 4)
@@ -1472,7 +1509,7 @@ send_to_infinity(l): the projective map that swaps line l and the line at infini
 - Degenerate cases:
   - a line without direction → Undefined
   - a segment or ray → the map of its carrier line
-  - l itself → Undefined under the map (sent to infinity)
+  - l itself → the line at infinity under the map (a segment or ray of l → Undefined)
   - applied twice → the identity (an involution)
 - Examples:
   - `send_to_infinity(line((0, 0), (4, 0)))` → projective map [16, 0, 0; 0, 0, 64; 0, 4, 0]
@@ -1639,6 +1676,33 @@ radius(c) = √r²: exact over Q when r² is the square of a rational.
 - Examples:
   - `radius(circle((0, 0), (3, 4)))` → number 5
   - `radius(circle((0, 0), (1, 1)))` → number 1.41421356237
+
+### cross_ratio
+
+cross_ratio(A, B, C, D) = ((a − c)(b − d)) / ((a − d)(b − c)), signed and in the order given, for four distinct collinear points (directed lengths; a point at infinity by the limit) or four distinct concyclic points (complex coordinates); any other four points → Undefined. cross_ratio(a, b, c, d) for four distinct concurrent lines (or parallel lines, concurrent at infinity): the cross ratio of the pencil, equal to that of its points on any transversal. Exact.
+
+- Signatures: `cross_ratio(ppoint, ppoint, ppoint, ppoint)`, `cross_ratio(pline, pline, pline, pline)`
+- Result: number
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - two of the four points coincide → Undefined (repeated input)
+  - four points neither collinear nor concyclic → Undefined
+  - four points within the band of a line or a circle → Undefined (ambiguous)
+  - a point at infinity with the three others on a line of its direction → the limit
+  - a point at infinity off the direction of the three others → Undefined
+  - two or three points at infinity with finite points → Undefined (not collinear)
+  - four points at infinity → the cross ratio of their directions
+  - two of the four lines coincide → Undefined (repeated input)
+  - four lines that are not concurrent → Undefined (within the band: ambiguous)
+  - four parallel lines → the cross ratio of their offsets (concurrent at infinity)
+  - the line at infinity with three parallel lines → the limit; with lines that meet → Undefined
+- Examples:
+  - `cross_ratio((-1, 0), (1, 0), (0, 0), (3, 0))` → number -1/2
+  - `cross_ratio((0, 0), (1, 0), (1, 1), (0, 1))` → number 2
+  - `cross_ratio(line((0, 0), (1, 0)), line((0, 0), (0, 1)), line((0, 0), (1, 1)), line((0, 0), (1, 2)))` → number 1/2
 
 ## Display
 

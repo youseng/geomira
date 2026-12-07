@@ -45,7 +45,33 @@ export interface Style {
   readonly show?: boolean;
   /** Decimals of a measurement's value as shown, a whole number in [0, 10] (ADR-0048). Absent = 2. */
   readonly digits?: number;
+  /**
+   * A text object drawn as a TEXT BOX (ADR-0085): its anchor is the box's top-left corner and
+   * its string is prose with line breaks and `$$…$$` formulas. Absent or false = the label of
+   * ADR-0011 (centred on its anchor); other objects ignore it.
+   */
+  readonly box?: boolean;
+  /** A text box's font family (ADR-0085). Absent = sans. */
+  readonly font?: TextFont;
+  /** A text box's font size in CSS px, in [TEXT_SIZE_MIN, TEXT_SIZE_MAX] (ADR-0085). Absent = 16. */
+  readonly size?: number;
+  /** A text box's background colour, a CSS colour as written (ADR-0085). Absent = none. */
+  readonly fill?: string;
+  /**
+   * A text box's wrapping width in CSS px, in [TEXT_BOX_WIDTH_MIN, TEXT_BOX_WIDTH_MAX]
+   * (ADR-0085). Absent = no wrapping (lines break only where the text does).
+   */
+  readonly boxWidth?: number;
 }
+
+/** The font families of a text box (ADR-0085). */
+export type TextFont = 'sans' | 'serif' | 'mono';
+export const TEXT_FONTS: readonly TextFont[] = Object.freeze(['sans', 'serif', 'mono']);
+/** The font sizes and wrapping widths a text box accepts, CSS px (ADR-0085). */
+export const TEXT_SIZE_MIN = 6;
+export const TEXT_SIZE_MAX = 96;
+export const TEXT_BOX_WIDTH_MIN = 40;
+export const TEXT_BOX_WIDTH_MAX = 2000;
 
 export interface DocObject {
   /** Never reused (I6). */

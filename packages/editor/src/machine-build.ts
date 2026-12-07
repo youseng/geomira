@@ -21,6 +21,7 @@ import { alreadyMessage } from '@geomira/lang/same-construction';
 import { pointsCoincide } from '@geomira/scene/coincide';
 import { chooseSelectors } from './choice';
 import { commonTangents } from './machine-tangents';
+import { atInfinity, infinityIntersections } from './machine-infinity';
 import { applyEdit } from './edit';
 import { conventionalName, preferredName } from './conventional-names';
 import { descriptiveName, wantedName, type Description } from './descriptive-names';
@@ -31,7 +32,7 @@ import type { EditorEnv, EditorState } from './state';
 import { idleTool, type ToolState } from './tool-state';
 import { claimArgs } from './claim-tool';
 import { withFields } from './style-fields';
-import type { ToolUI, ToolValue } from './tool-ui';
+import { TYPE_IN_BOX, type ToolUI, type ToolValue } from './tool-ui';
 
 /** The idle tool after a build: no picks; the claim kind and the typed number stay. */
 export function reset(state: EditorState): ToolState {
@@ -250,6 +251,9 @@ function intersections(state: EditorState, picks: readonly number[], env: Editor
   const [va, vb] = [state.values.values.get(a ?? -1), state.values.values.get(b ?? -1)];
   if (a === undefined || b === undefined || va === undefined || vb === undefined)
     return refuse(state, 'pick two curves');
+  const put = (s: EditorState, defs: readonly Expr[]) => addAll(s, defs, 'point', env);
+  const inf = infinityIntersections(state, a, b, [va, vb], env, put);
+  if (inf !== undefined) return inf;
   const r = env.registry.resolve('intersect', [va, vb]);
   if (!r.ok) return refuse(state, r.reason);
   if (r.signature.branch !== undefined && r.signature.branch.candidates > 1)
@@ -258,27 +262,9 @@ function intersections(state: EditorState, picks: readonly number[], env: Editor
   // (ADR-0042, Run 16a's queue); lines that do not meet here (segments whose ranges miss) are
   // refused, as curves are, rather than adding an Undefined point.
   const p = r.tool.compute(FloatField, [va, vb], state.values.ctx);
-  if (p.kind === 'ideal_point') return atInfinity(state, a, b, env);
+  if (p.kind === 'ideal_point') return atInfinity(state, a, b, env, put);
   if (p.kind !== 'point') return refuse(state, 'the curves do not meet here');
   return add(state, call('intersect', [ref(a), ref(b)]), 'point', env);
-}
-
-/**
- * The common point at infinity of two parallel lines: added, selected (the Objects panel shows
- * it, as it is not drawn), with the notice "point at infinity, direction of l".
- */
-function atInfinity(state: EditorState, a: number, b: number, env: EditorEnv): EditResult {
-  const r = add(state, call('intersect', [ref(a), ref(b)]), 'point', env);
-  if (!r.ok || r.id === undefined) return r;
-  const sel = applyEdit(r.state, { kind: 'select', ids: [r.id], mode: 'replace' }, env);
-  if (!sel.ok) return r;
-  const l = state.doc.objects.find((o) => o.id === a)?.name ?? 'the lines';
-  const notice = `point at infinity, direction of ${l}`;
-  return {
-    ...r,
-    state: sel.state,
-    notice: r.notice === undefined ? notice : `${notice}; ${r.notice}`,
-  };
 }
 
 /** The tangent at A, and the tangents from A, are t_A (ADR-0050). */
@@ -391,6 +377,8 @@ export function build(
       return withTool(intersections(state, picks, env), reset(state));
     case 'tangent':
       return withTool(tangent(state, picks, env), reset(state));
+    case 'textBox':
+      return refuse(state, TYPE_IN_BOX);
     case 'text':
       // The anchor is picked; the string comes as a `text` input.
       return done({ ...state, toolState: { ...state.toolState, picks, slots: [0] } });

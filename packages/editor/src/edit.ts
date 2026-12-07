@@ -10,30 +10,22 @@
  * tool) change no document and are outside history.
  */
 import { strokeProblem, type InkStroke } from '@geomira/kernel/ink';
-import type { Document, Viewport } from '@geomira/kernel/document';
+import type { Document } from '@geomira/kernel/document';
 import { findObject } from '@geomira/kernel/document';
 import { applyDocEdit, type DocEdit } from '@geomira/kernel/doc-edit';
-import type { Expr } from '@geomira/kernel/expr';
-import type { Registry } from '@geomira/kernel/registry';
 import { NO_REMOVAL, mergeRemovals } from '@geomira/kernel/derived-edit';
 import type { Removal } from '@geomira/kernel/edit';
 import type { Diagnostic } from '@geomira/lang/diagnostic';
 import { assertNever } from '@geomira/num/assert';
-import {
-  addAssumption,
-  addClaim,
-  removeAssumption,
-  removeClaim,
-  renameClaim,
-  type NewAssumption,
-  type NewClaim,
-} from './claim-edit';
-import { definitionProblem, dependentsProblem, styleProblem } from './checks';
+import { addAssumption, addClaim, removeAssumption, removeClaim, renameClaim } from './claim-edit';
+import { dependentsProblem } from './checks';
+import { textProblem, type DocumentEdit } from './document-edit';
 import { dragEdit, type DragEdit } from './drag-edit';
 import { record, redo, undo } from './history';
 import { textStep, typingCommit, type ReplaceText } from './text-edit';
 import { textComments } from './comments';
-import { liveCommit, type LiveStyle } from './live-style';
+import { textBoxStep, type TextBoxEdit } from './text-box';
+import { dropCreated, liveCommit, type LiveStyle } from './live-style';
 import { lockedChange } from './locked';
 import { textOrder } from './order';
 import { appendLog } from './log';
@@ -43,17 +35,7 @@ import { uiEdit, type UiEdit } from './ui-edit';
 
 export type { EditResult } from './result';
 
-/** Edits of the document (each one history entry). */
-export type DocumentEdit =
-  | DocEdit
-  | { readonly kind: 'addStroke'; readonly stroke: InkStroke }
-  | { readonly kind: 'addClaim'; readonly claim: NewClaim }
-  | { readonly kind: 'removeClaim'; readonly id: number }
-  | { readonly kind: 'renameClaim'; readonly id: number; readonly name?: string }
-  | { readonly kind: 'addAssumption'; readonly assumption: NewAssumption }
-  | { readonly kind: 'removeAssumption'; readonly id: number }
-  | ReplaceText
-  | { readonly kind: 'docViewport'; readonly viewport: Viewport | null };
+export type { DocumentEdit } from './document-edit';
 
 export type Edit =
   | DocumentEdit
@@ -63,6 +45,8 @@ export type Edit =
   | { readonly kind: 'redo' }
   /** The style card's live edit: applied at once, coalesced per control (ADR-0063). */
   | LiveStyle
+  /** The text box's creation and typing, coalesced like LiveStyle (ADR-0085). */
+  | TextBoxEdit
   | UiEdit;
 
 /** One document step: the new document and what it removed and added. */
@@ -93,48 +77,6 @@ function kernelStep(doc: Document, e: DocEdit, env: EditorEnv): Step {
     ...(r.layerId === undefined ? {} : { layerId: r.layerId }),
   };
   return { ok: true, doc: r.doc, removed: r.removed, added: r.added, ...extra };
-}
-
-/** Why the text format could not hold what `e` writes (checks.ts), or undefined. */
-function textProblem(doc: Document, e: DocumentEdit, registry: Registry): string | undefined {
-  const defs = (xs: readonly Expr[]) =>
-    xs.map((x) => definitionProblem(doc, x, registry)).find((p) => p !== undefined);
-  switch (e.kind) {
-    case 'add':
-      return defs([e.object.def]) ?? styleProblem(e.object.style ?? {});
-    case 'redefine':
-      return defs([e.def]);
-    case 'style':
-      return styleProblem(e.style);
-    case 'addClaim':
-      return defs(e.claim.args);
-    case 'addAssumption':
-      return defs(e.assumption.args);
-    case 'remove':
-    case 'rename':
-    case 'setLayers':
-    case 'move':
-    case 'addLayer':
-    case 'updateLayer':
-    case 'removeLayer':
-    case 'addDerivedLayer':
-    case 'updateRule':
-    case 'removeRule':
-    case 'addView':
-    case 'applyView':
-    case 'removeView':
-    case 'renameView':
-    case 'removeClaim':
-    case 'renameClaim':
-    case 'removeAssumption':
-    case 'replaceText':
-    case 'addStroke':
-    case 'docViewport':
-      // Nothing written that the text could refuse (a whole text goes through the parser).
-      return undefined;
-    default:
-      return assertNever(e, 'document edit');
-  }
 }
 
 function addStroke(doc: Document, stroke: InkStroke): Step {
@@ -269,15 +211,46 @@ function commitText(state: EditorState, e: ReplaceText, env: EditorEnv): EditRes
 }
 
 /** A live style edit (live-style.ts, ADR-0063): the style edit, then its coalesced history. */
-function commitLive(state: EditorState, e: LiveStyle, env: EditorEnv): EditResult {
-  const edit: DocumentEdit = { kind: 'style', id: e.id, style: e.style };
+function commitLive(
+  state: EditorState,
+  edit: DocumentEdit,
+  id: number | undefined,
+  session: LiveStyle['session'],
+  env: EditorEnv,
+): EditResult {
   const step = guarded(state.doc, docStep(state.doc, edit, env));
   if (!step.ok) return refuse(state, step.error, step.diagnostics);
+  const live = id ?? step.id;
+  if (live === undefined) return refuse(state, 'nothing was made');
   const doc = textComments(textOrder(step.doc));
-  const c = liveCommit(state.history, labelOf(state, edit), state.doc, doc, e.id, e.session);
+  const c = liveCommit(state.history, labelOf(state, edit), state.doc, doc, live, session);
   const next = withDocument(state, c.doc, env);
   const history = c.history;
-  return { ok: true, state: { ...next, history }, removed: step.removed, added: step.added };
+  const made = step.id === undefined ? {} : { id: step.id };
+  return {
+    ok: true,
+    state: { ...next, history },
+    removed: step.removed,
+    added: step.added,
+    ...made,
+  };
+}
+
+/**
+ * A live edit: the style card's (ADR-0063), or a text box's (text-box.ts, ADR-0085), one
+ * session from its creation to the last keystroke.
+ */
+function live(state: EditorState, e: LiveStyle | TextBoxEdit, env: EditorEnv): EditResult {
+  if (e.kind === 'liveStyle')
+    return commitLive(state, { kind: 'style', id: e.id, style: e.style }, e.id, e.session, env);
+  const t = textBoxStep(state, e);
+  if (t === null) return { ok: true, state, removed: NO_REMOVAL, added: [] };
+  if (typeof t === 'string') return refuse(state, t);
+  const gone =
+    t.edit.kind === 'remove' ? dropCreated(state.history, state.doc, t.edit.id) : undefined;
+  if (gone === undefined) return commitLive(state, t.edit, t.id, t.session, env);
+  const next = withDocument(state, gone.doc, env);
+  return { ok: true, state: { ...next, history: gone.history }, removed: NO_REMOVAL, added: [] };
 }
 
 function historyStep(state: EditorState, which: 'undo' | 'redo', env: EditorEnv): EditResult {
@@ -373,7 +346,10 @@ function apply(state: EditorState, e: Edit, env: EditorEnv): EditResult {
     case 'replaceText':
       return state.drag === null ? commitText(state, e, env) : refuse(state, DRAGGING);
     case 'liveStyle':
-      return state.drag === null ? commitLive(state, e, env) : refuse(state, DRAGGING);
+    case 'addTextBox':
+    case 'liveText':
+    case 'finishText':
+      return state.drag === null ? live(state, e, env) : refuse(state, DRAGGING);
     default:
       return assertNever(e, 'edit');
   }

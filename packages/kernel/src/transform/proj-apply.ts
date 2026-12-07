@@ -16,6 +16,7 @@
  *     reverses orientation there (sign of det m · W(b)); no longer a right angle (`right` false:
  *     angles are not kept); vertex on ℓ → Undefined; mod p → Inexact;
  *   - segment mark → Undefined (lengths are not kept); text: its anchor's image;
+ *   - the line at infinity → the line m maps it to (projIdealLine; ADR-0086);
  *   - number, transform, string → Undefined; Undefined and Inexact pass.
  */
 import { assertNever } from '@geomira/num/assert';
@@ -33,7 +34,7 @@ import {
 } from '../value';
 import { circleCoeffs, coeffsOf, mapConicBy, type Coeffs } from '../conic';
 import { mapConicAround } from '../conic-around';
-import { det3, homOf, mulHom, type Mat3 } from './projective';
+import { adj3, det3, homOf, mulHom, wRow, type Mat3 } from './projective';
 import { projLine } from './proj-lines';
 import {
   BEYOND,
@@ -142,6 +143,29 @@ function projConic<T>(
   return mapConicAround(F, q, m, anchor, a);
 }
 
+/**
+ * The image of the line at infinity (ADR-0086): the line with the covector (0, 0, 1)·m⁻¹, the
+ * third row u of adj(m). An affine map (m₃₁ = m₃₂ = 0 exactly) keeps the line at infinity;
+ * otherwise (u₁, u₂) ≠ 0 and the image is the line u₁x + u₂y + u₃ = 0, through the foot of the
+ * origin −u₃·(u₁, u₂)/(u₁² + u₂²) with direction (u₂, −u₁) (achiral: no figure direction
+ * defines it). Degenerate: an intermediate beyond the double range → Inexact.
+ */
+function projIdealLine<T>(F: Field<T>, m: Mat3<T>): Value<T> {
+  if (isAffine(F, m)) return { kind: 'ideal_line' };
+  const u = wRow(adj3(F, m));
+  const nn = F.add(F.mul(u[0], u[0]), F.mul(u[1], u[1]));
+  if (!finiteIn(F, [...u, nn]) || F.eq(nn, F.zero)) return BEYOND;
+  const k = F.div(F.neg(u[2]), nn);
+  return {
+    kind: 'line',
+    p: { x: F.mul(k, u[0]), y: F.mul(k, u[1]) },
+    d: { x: u[1], y: F.neg(u[0]) },
+    lo: null,
+    hi: null,
+    chiral: false,
+  };
+}
+
 /** The image of any value under the projective map p (valid). */
 export function applyProjective<T>(
   F: Field<T>,
@@ -157,6 +181,8 @@ export function applyProjective<T>(
     }
     case 'ideal_point':
       return projIdeal(F, m, v, ctx);
+    case 'ideal_line':
+      return projIdealLine(F, m);
     case 'line':
       return projLine(F, m, v, ctx);
     case 'circle':

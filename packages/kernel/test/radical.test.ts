@@ -88,6 +88,9 @@ function draw<T>(F: Field<T>, cap: Capability, rng: Rng, exact: boolean): Value<
       return { kind: 'ideal_point', d: { x: lift(F, nonzero(rng)), y: n() }, chiral: false };
     case 'conic':
       return randomConic(F, () => ({ kind: 'point', ...v() }));
+    case 'iline':
+    case 'pline':
+      return { kind: 'ideal_line' };
     default:
       throw new Error(`unknown capability ${String(cap)}`);
   }

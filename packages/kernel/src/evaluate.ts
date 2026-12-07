@@ -203,10 +203,13 @@ function evalCall<T>(e: CallExpr, env: Env<T>): Value<T> {
  */
 function atInfinity<T>(e: CallExpr, args: readonly Value<T>[], env: Env<T>): string | undefined {
   const i = args.findIndex((a) => a.kind === 'ideal_point');
-  if (i < 0) return undefined;
-  const src = e.args[i];
+  const j = args.findIndex((a) => a.kind === 'ideal_line');
+  if (i < 0 && j < 0) return undefined;
+  const src = e.args[i < 0 ? j : i];
   const name = src?.kind === 'ref' ? env.names.get(src.id) : undefined;
-  return `${name ?? 'an argument'} is a point at infinity: ${e.tool} does not take one`;
+  return i < 0
+    ? `${name ?? 'an argument'} is the line at infinity: ${e.tool} does not take it`
+    : `${name ?? 'an argument'} is a point at infinity: ${e.tool} does not take one`;
 }
 
 /**

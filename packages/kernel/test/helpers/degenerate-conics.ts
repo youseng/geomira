@@ -241,16 +241,19 @@ const CONIC_OWN: Record<string, Record<string, () => void>> = {
 };
 
 const OTHER_CONIC: Record<string, () => void> = {
-  'line and conic: an asymptotic direction → Undefined (the other point is at infinity)': () => {
-    for (const F of FIELDS) {
-      expect(reason(at(F, 'other', line(pt(0, 1), pt(2, 1)), HYP, pt(1, 1)))).toBe(
-        'undefined: the other intersection is at infinity (the line has an asymptotic direction)',
-      );
-      const v = at(F, 'other', HYP, line(pt(0, 0), pt(1, 1)), pt(1, 1));
-      expect(v.kind).toBe('point');
-      if (F !== ModPField) expect(isAt(F, v, -1, -1)).toBe(true);
-    }
-  },
+  'line and conic: an asymptotic direction → the point at infinity of the line (the other point)':
+    () => {
+      for (const F of FIELDS) {
+        const inf = at(F, 'other', line(pt(0, 1), pt(2, 1)), HYP, pt(1, 1));
+        expect(inf.kind === 'ideal_point' && [F.toNumber(inf.d.y) + 0, inf.chiral]).toEqual([
+          0,
+          false,
+        ]);
+        const v = at(F, 'other', HYP, line(pt(0, 0), pt(1, 1)), pt(1, 1));
+        expect(v.kind).toBe('point');
+        if (F !== ModPField) expect(isAt(F, v, -1, -1)).toBe(true);
+      }
+    },
 };
 
 const TANGENT_CONIC: Record<string, () => void> = {
@@ -279,16 +282,14 @@ const TANGENT_CONIC: Record<string, () => void> = {
 };
 
 const POLAR_CONIC: Record<string, () => void> = {
-  'a conic: P = its center (g(P) = 0 as a length) → Undefined; P on k → the tangent at P': () => {
-    for (const F of FIELDS)
-      expect(reason(at(F, 'polar', pt(0, 0), HYP))).toBe(
-        'undefined: P is the center: its polar is the line at infinity',
-      );
-    for (const F of ORDERED) {
-      const meet = at(F, 'intersect', call('polar', [pt(1, 1), HYP]), line(pt(0, 0), pt(1, 0)));
-      expect(isAt(F, meet, 2, 0)).toBe(true);
-    }
-  },
+  'a conic: P = its center (g(P) = 0 as a length) → the line at infinity; P on k → the tangent at P':
+    () => {
+      for (const F of FIELDS) expect(at(F, 'polar', pt(0, 0), HYP).kind).toBe('ideal_line');
+      for (const F of ORDERED) {
+        const meet = at(F, 'intersect', call('polar', [pt(1, 1), HYP]), line(pt(0, 0), pt(1, 0)));
+        expect(isAt(F, meet, 2, 0)).toBe(true);
+      }
+    },
 };
 
 const POLE_CONIC: Record<string, () => void> = {

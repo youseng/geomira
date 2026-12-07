@@ -59,7 +59,9 @@ value         = float | number | name | "-" , name | string | stars ;
 style keys    : color=word|string, width=float, dash=solid|dashed|dotted, hidden[=true|false],
                 noimage[=true|false], label=string, z=float, label_angle=float (degrees),
                 label_dist=float (pixels, >= 0), show[=true|false],
-                digits=integer (0 to 10).
+                digits=integer (0 to 10), box[=true|false], font=sans|serif|mono,
+                size=float (pixels, 6 to 96), fill=word|string,
+                box_width=float (pixels, 40 to 2000).
 
 (* ---- expressions ---- *)
 expr          = product , { ( "+" | "-" ) , product } ;
@@ -139,14 +141,14 @@ measure       = segment | angle | number | expr ;
 
 | statement | keys |
 | --- | --- |
-| definition | color, width, dash, opacity, hidden, noimage, label, show, digits, layers |
-| style | color, width, dash, opacity, hidden, noimage, label, show, digits |
+| definition | color, width, dash, opacity, hidden, noimage, label, show, digits, box, font, size, fill, box_width, layers |
+| style | color, width, dash, opacity, hidden, noimage, label, show, digits, box, font, size, fill, box_width |
 | claim | name |
 | triangle | acute, scalene, obtuse_at_<vertex> |
 | @layer | main, visible, locked, opacity, order; derived layers also suffix, exclude |
 | @view | layers, viewport |
 
-Values: `color=red` or `color="#ff0000"`; `width=1.5`; `dash=solid|dashed|dotted`; `opacity=0.5` (in [0, 1], times the layer's opacity); flags `hidden`, `noimage`, `locked` (or `=true` / `=false`); `label="…"`; `show` draws a measurement (a number defined by `dist`, `angle` or `dangle` of named objects) as its value on the figure, with `digits=2` decimals (a whole number from 0 to 10; absent: 2; ADR-0048); lists `exclude=X,Y`, `layers=a,b` (a list takes the rest of its bracket group).
+Values: `color=red` or `color="#ff0000"`; `width=1.5`; `dash=solid|dashed|dotted`; `opacity=0.5` (in [0, 1], times the layer's opacity); flags `hidden`, `noimage`, `locked` (or `=true` / `=false`); `label="…"`; `show` draws a measurement (a number defined by `dist`, `angle` or `dangle` of named objects) as its value on the figure, with `digits=2` decimals (a whole number from 0 to 10; absent: 2; ADR-0048); a text drawn as a text box (ADR-0085): `box` (its point is the box's top-left corner; the string is prose with line breaks `\n` and `$$…$$` formulas), `font=sans|serif|mono`, `size=16` (CSS px, 6 to 96), `fill=lightyellow` (background), `box_width=240` (wrapping width, CSS px, 40 to 2000); lists `exclude=X,Y`, `layers=a,b` (a list takes the rest of its bracket group).
 
 ## Selectors
 
@@ -303,11 +305,11 @@ Exactness is observed by running each tool's examples over RationalField: "can s
 | `midpoint` | points | `midpoint(point, point)` | point | can succeed | — |
 | `divide` | points | `divide(point, point, number)` | point | can succeed | — |
 | `foot` | points | `foot(point, linear)` · `foot(point, point, point)` | point | can succeed | — |
-| `intersect` | points | `intersect(linear, linear)` · `intersect(linear, round)` · `intersect(round, linear)` · `intersect(round, round)` · `intersect(linear, conic)` · `intersect(conic, linear)` · `intersect(conic, conic)` · `intersect(conic, round)` · `intersect(round, conic)` | point, ideal_point | can succeed | √(2) is not rational; the common points of two conics are roots of a quartic, not representable in RationalField: other(P, Q, R) gives the fourth point exactly |
+| `intersect` | points | `intersect(linear, linear)` · `intersect(linear, round)` · `intersect(round, linear)` · `intersect(round, round)` · `intersect(linear, conic)` · `intersect(conic, linear)` · `intersect(conic, conic)` · `intersect(conic, round)` · `intersect(round, conic)` · `intersect(iline, pline)` · `intersect(linear, iline)` · `intersect(iline, round)` · `intersect(round, iline)` · `intersect(iline, conic)` · `intersect(conic, iline)` | point, ideal_point | can succeed | √(2) is not rational; the common points of two conics are roots of a quartic, not representable in RationalField: other(P, Q, R) gives the fourth point exactly |
 | `circumcenter` | points | `circumcenter(point, point, point)` | point | can succeed | — |
 | `centroid` | points | `centroid(point, point, point)` | point | can succeed | — |
 | `orthocenter` | points | `orthocenter(point, point, point)` | point | can succeed | — |
-| `line` | lines | `line(point, point)` · `line(ppoint, ppoint)` | line | can succeed | — |
+| `line` | lines | `line(point, point)` · `line(ideal, ideal)` · `line(ppoint, ppoint)` | line, ideal_line | can succeed | — |
 | `segment` | lines | `segment(point, point)` | line | can succeed | — |
 | `ray` | lines | `ray(point, point)` | line | can succeed | — |
 | `parallel` | lines | `parallel(point, linear)` | line | can succeed | — |
@@ -331,9 +333,9 @@ Exactness is observed by running each tool's examples over RationalField: "can s
 | `ninepoint_circle` | circles | `ninepoint_circle(point, point, point)` | circle | can succeed | — |
 | `center` | points | `center(round)` | point | can succeed | — |
 | `on` | points | `on(linear, number)` · `on(round, number, number)` · `on(round, number)` · `on(conic, number, number)` | point | can succeed | cos(30°) is not rational |
-| `other` | points | `other(linear, round, point)` · `other(round, linear, point)` · `other(round, round, point)` · `other(linear, conic, point)` · `other(conic, linear, point)` | point | can succeed | — |
+| `other` | points | `other(linear, round, point)` · `other(round, linear, point)` · `other(round, round, point)` · `other(linear, conic, point)` · `other(conic, linear, point)` | point, ideal_point | can succeed | — |
 | `tangent` | lines | `tangent(point, round)` · `tangent(point, conic)` · `tangent(round, round)` · `tangent(conic, conic)` · `tangent(round, conic)` · `tangent(conic, round)` | line | can succeed | — |
-| `polar` | lines | `polar(point, round)` · `polar(point, conic)` | line | can succeed | — |
+| `polar` | lines | `polar(point, round)` · `polar(point, conic)` · `polar(ideal, round)` · `polar(ideal, conic)` | line, ideal_line | can succeed | — |
 | `radical_axis` | lines | `radical_axis(round, round)` | line | can succeed | — |
 | `incenter` | points | `incenter(point, point, point)` | point | can succeed | √(18) is not rational |
 | `excenter` | points | `excenter(point, point, point)` | point | can succeed | √(18) is not rational |
@@ -357,7 +359,7 @@ Exactness is observed by running each tool's examples over RationalField: "can s
 | `spiral` | transformations | `spiral(point, point, point, point)` · `spiral(point, point, point, point, point)` · `spiral(curve, point, point, point, point)` · `spiral(polygon, point, point, point, point)` | transform, point, line, circle, polygon | can succeed | — |
 | `compose` | transformations | `compose(transform, transform)` | transform | can succeed | — |
 | `inverse` | transformations | `inverse(transform)` | transform | can succeed | — |
-| `apply` | transformations | `apply(transform, point)` · `apply(transform, curve)` · `apply(transform, polygon)` · `apply(transform, annotation)` · `apply(transform, ideal)` · `apply(transform, conic)` | point, line, circle, polygon, angle_mark, segment_mark, text, ideal_point, conic | can succeed | — |
+| `apply` | transformations | `apply(transform, point)` · `apply(transform, curve)` · `apply(transform, polygon)` · `apply(transform, annotation)` · `apply(transform, ideal)` · `apply(transform, iline)` · `apply(transform, conic)` | point, line, circle, polygon, angle_mark, segment_mark, text, ideal_point, ideal_line, conic | can succeed | — |
 | `mark_angle` | display | `mark_angle(point, point, point)` · `mark_angle(point, point, point, number)` | angle_mark | can succeed | — |
 | `mark_right` | display | `mark_right(point, point, point)` | angle_mark | can succeed | — |
 | `mark_segment` | display | `mark_segment(point, point)` · `mark_segment(point, point, number)` | segment_mark | can succeed | — |
@@ -366,7 +368,7 @@ Exactness is observed by running each tool's examples over RationalField: "can s
 | `isogonal` | points | `isogonal(point, point, point, point)` | point | can succeed | — |
 | `symmedian` | lines | `symmedian(point, point, point)` | line | can succeed | — |
 | `symmedian_point` | points | `symmedian_point(point, point, point)` | point | can succeed | — |
-| `pole` | points | `pole(linear, round)` · `pole(linear, conic)` | point, ideal_point | can succeed | — |
+| `pole` | points | `pole(linear, round)` · `pole(linear, conic)` · `pole(iline, round)` · `pole(iline, conic)` | point, ideal_point | can succeed | — |
 | `radical_center` | points | `radical_center(round, round, round)` | point | can succeed | — |
 | `arc` | circles | `arc(point, point, point)` | circle | can succeed | — |
 | `inversion` | transformations | `inversion(round)` · `inversion(point, number)` | transform | can succeed | — |
@@ -378,7 +380,7 @@ Exactness is observed by running each tool's examples over RationalField: "can s
 | `sqrt_bc2` | transformations | `sqrt_bc2(point, point, point)` | transform | can succeed | — |
 | `projective` | transformations | `projective(ppoint, ppoint, ppoint, ppoint, ppoint, ppoint, ppoint, ppoint)` | transform | can succeed | — |
 | `send_to_infinity` | transformations | `send_to_infinity(linear)` | transform | can succeed | — |
-| `harmonic_conjugate` | points | `harmonic_conjugate(point, point, ppoint)` · `harmonic_conjugate(linear, linear, linear)` | point, ideal_point, line | can succeed | — |
+| `harmonic_conjugate` | points | `harmonic_conjugate(point, point, ppoint)` · `harmonic_conjugate(linear, linear, linear)` · `harmonic_conjugate(linear, linear, iline)` | point, ideal_point, line, ideal_line | can succeed | — |
 | `conic` | circles | `conic(point, point, point, point, point)` | conic | can succeed | — |
 | `conic_center` | points | `conic_center(conic)` | point, ideal_point | can succeed | — |
 | `foci` | points | `foci(round)` · `foci(conic)` | point | can succeed | √(250563/4096) is not rational; √(2) is not rational |
@@ -386,6 +388,8 @@ Exactness is observed by running each tool's examples over RationalField: "can s
 | `circle_to_centre` | transformations | `circle_to_centre(round, point)` | transform | can succeed | √(500) is not rational |
 | `exsimilicenter` | points | `exsimilicenter(round, round)` | point, ideal_point | can succeed | — |
 | `insimilicenter` | points | `insimilicenter(round, round)` | point | can succeed | √(2) is not rational |
+| `line_at_infinity` | lines | `line_at_infinity()` | ideal_line | can succeed | — |
+| `cross_ratio` | measures | `cross_ratio(ppoint, ppoint, ppoint, ppoint)` · `cross_ratio(pline, pline, pline, pline)` | number | can succeed | — |
 
 ## Versions
 

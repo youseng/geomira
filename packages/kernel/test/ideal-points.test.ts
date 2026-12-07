@@ -61,6 +61,9 @@ function argFor(b: Builder, cap: Capability, i: number): Expr {
       return { kind: 'str', value: 'M_a' };
     case 'conic':
       return b.ref('k');
+    case 'iline':
+    case 'pline':
+      return call('line_at_infinity', []);
   }
 }
 

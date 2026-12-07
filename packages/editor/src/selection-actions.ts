@@ -46,6 +46,11 @@ function restyled(s: Style, hidden: boolean | undefined, label: string | undefin
     ...(s.labelDist === undefined ? {} : { labelDist: s.labelDist }),
     ...(s.show === undefined ? {} : { show: s.show }),
     ...(s.digits === undefined ? {} : { digits: s.digits }),
+    ...(s.box === undefined ? {} : { box: s.box }),
+    ...(s.font === undefined ? {} : { font: s.font }),
+    ...(s.size === undefined ? {} : { size: s.size }),
+    ...(s.fill === undefined ? {} : { fill: s.fill }),
+    ...(s.boxWidth === undefined ? {} : { boxWidth: s.boxWidth }),
   };
 }
 

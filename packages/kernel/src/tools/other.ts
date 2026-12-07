@@ -31,7 +31,8 @@ import {
   lineAt,
   pointAt,
 } from './args';
-import { lineConicPair } from './conic-pairs';
+import { asymptoticLine, lineConicPair } from './conic-pairs';
+import { isFull } from './parallel-lines';
 import { offArcs } from './arc-range';
 import { outOfRange } from './range';
 
@@ -98,8 +99,9 @@ function twoCircles<T>(
 /**
  * Line and conic (ADR-0042): Vieta on the line's quadratic (conic-pairs.ts). Degenerate cases:
  * P off the carrier line or off k → Undefined (within the band: ambiguous); tangency → P; an
- * asymptotic direction → Undefined (the other point is at infinity); the other point outside a
- * segment or ray → Undefined (ambiguous within the band of an end; mod p: Inexact).
+ * asymptotic direction → the line's point at infinity (ADR-0086: the other common point; a
+ * segment or ray → Undefined, it holds no point at infinity); the other point outside a segment
+ * or ray → Undefined (ambiguous within the band of an end; mod p: Inexact).
  */
 function lineConic<T>(
   F: Field<T>,
@@ -114,6 +116,8 @@ function lineConic<T>(
     requireOnLine(F, P, l, ctx, 'other(a, b, P) needs P on the line') ??
     requireOnConic(F, P, k, ctx, 'other(a, b, P) needs P on the conic');
   if (bad !== undefined) return bad;
+  if (isFull(l) && asymptoticLine(F, l, k, ctx) === 'yes')
+    return { kind: 'ideal_point', d: l.d, chiral: l.chiral };
   const X = pair.other?.point(P) ?? badArgs('other');
   return 'kind' in X ? X : pointOf(X.x, X.y);
 }
@@ -143,10 +147,10 @@ export const OTHER_TOOLS: readonly ToolSpec[] = [
       { params: ['linear', 'round', 'point'] },
       { params: ['round', 'linear', 'point'] },
       { params: ['round', 'round', 'point'] },
-      { params: ['linear', 'conic', 'point'] },
-      { params: ['conic', 'linear', 'point'] },
+      { params: ['linear', 'conic', 'point'], output: ['point', 'ideal_point'] },
+      { params: ['conic', 'linear', 'point'], output: ['point', 'ideal_point'] },
     ],
-    outputKinds: ['point'],
+    outputKinds: ['point', 'ideal_point'],
     compute: other,
     degenerate: [
       'P not on both objects → Undefined',
@@ -158,10 +162,11 @@ export const OTHER_TOOLS: readonly ToolSpec[] = [
       'a segment or ray range mod p → Inexact',
       'the other point outside an arc → Undefined',
       'a hand-built arc mod p → Inexact',
-      'line and conic: an asymptotic direction → Undefined (the other point is at infinity)',
+      'line and conic: an asymptotic direction → the point at infinity of the line (the other point)',
+      'segment or ray and conic: an asymptotic direction → Undefined (the other point is at infinity)',
     ],
     export: 'numeric',
-    doc: 'other(a, b, P): the second intersection of a line and a circle, of two circles, or of a line and a conic, given one common point P (Vieta; exact).',
+    doc: 'other(a, b, P): the second intersection of a line and a circle, of two circles, or of a line and a conic, given one common point P (Vieta; exact). A line with an asymptotic direction of the conic meets it the second time at infinity: its point at infinity.',
     examples: [
       { args: [{ through: [P, ['-4', '-3']], as: 'line' }, CIRCLE, P] },
       { args: [CIRCLE, { call: 'circle', args: [['6', '0'], P] }, P] },

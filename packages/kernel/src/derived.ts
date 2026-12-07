@@ -31,6 +31,7 @@ import type { ValueKind } from './value';
 const IMAGED_KINDS: readonly ValueKind[] = [
   'point',
   'ideal_point',
+  'ideal_line',
   'line',
   'circle',
   'conic',

@@ -108,15 +108,16 @@ export const MOBIUS_K: readonly string[] = [
  * 399 mutants, most of them covered by the whole suite, and its timeouts cost minutes each.
  */
 export const MOBIUS_I: readonly string[] = [`${T}/inversion-tools.ts:1-177`];
-export const SPREAD_E: readonly string[] = [`${K}/tools/map-ops.ts:1-95`];
-export const SPREAD_G: readonly string[] = [`${K}/tools/map-ops.ts:96-${String(OPEN_END)}`];
+export const SPREAD_E: readonly string[] = [`${K}/tools/map-ops.ts:1-96`];
+export const SPREAD_G: readonly string[] = [`${K}/tools/map-ops.ts:97-${String(OPEN_END)}`];
 
 /**
  * Run 16a (ADR-0040 decision 19): the projective code joins light shards, as Run 14's did (the
  * frozen test keeps eleven kernel shards): the matrix core and the side decisions kernel-a, the
  * per-kind images kernel-b, the constructors (mostly ToolSpec literals) kernel-i, the parallel
  * lines kernel-c (beside intersect), the harmonic conjugate kernel-d. map-ops.ts grew (apply
- * takes points at infinity): its cut moved from 86 to 95, still after `apply`.
+ * takes points at infinity): its cut moved from 86 to 95, still after `apply`; ADR-0086 (apply
+ * takes the line at infinity) moved it to 96.
  */
 export const PROJECTIVE_A: readonly string[] = [`${T}/projective.ts`, `${T}/proj-side.ts`];
 export const PROJECTIVE_B: readonly string[] = [`${T}/proj-lines.ts`, `${T}/proj-apply.ts`];

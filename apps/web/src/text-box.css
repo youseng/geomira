@@ -1,0 +1,76 @@
+/* Text boxes over the canvas (ADR-0085, TextBoxes.tsx). */
+.text-boxes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.text-box {
+  position: absolute;
+  box-sizing: border-box;
+  min-width: 2ch;
+  max-width: 2000px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  cursor: text;
+  user-select: text;
+}
+
+.text-box:hover,
+.text-box.tb-selected {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.text-box.tb-typing {
+  border: 1px dashed var(--accent);
+  background-color: color-mix(in srgb, var(--canvas, #fff) 85%, transparent);
+}
+
+.tb-handle {
+  position: absolute;
+  left: -1px;
+  top: -10px;
+  width: 22px;
+  height: 9px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+  opacity: 0;
+  cursor: move;
+  touch-action: none;
+}
+
+.text-box:hover .tb-handle,
+.text-box.tb-selected .tb-handle {
+  opacity: 0.8;
+}
+
+.tb-math math {
+  font-size: 1.05em;
+}
+
+.tb-math-error {
+  color: #b3261e;
+  text-decoration: underline dotted;
+}
+
+.tb-input {
+  display: block;
+  box-sizing: content-box;
+  min-width: 12ch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  white-space: pre-wrap;
+  field-sizing: content;
+}

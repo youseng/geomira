@@ -11,7 +11,8 @@
 import { assertNever } from '@geomira/num/assert';
 import type { PlacedLabel } from '@geomira/scene/labels';
 import { dashPattern } from '@geomira/scene/style';
-import type { DisplayItem, Path } from '@geomira/scene/types';
+import { boxExtent, boxPadding, lineHeight } from '@geomira/scene/text-box';
+import type { DisplayItem, Path, PlacedBox } from '@geomira/scene/types';
 import type { Vec2 } from '@geomira/scene/viewport';
 import type { ExportFrame } from './frame';
 import { missingWarnings } from './undefined-objects';
@@ -114,6 +115,45 @@ function itemElement(f: ExportFrame, item: DisplayItem, warnings: ExportWarning[
   return out.join('\n');
 }
 
+const BOX_FAMILY = { sans: 'sans-serif', serif: 'serif', mono: 'monospace' } as const;
+
+/**
+ * A text box (ADR-0085), upright: its background (its width, else its estimated width), then
+ * its wrapped plain lines (formulas read as plain text: SVG has no TeX) from its corner.
+ */
+function boxElement(
+  f: ExportFrame,
+  l: PlacedLabel,
+  box: PlacedBox,
+  name: string,
+  warnings: ExportWarning[],
+): string {
+  const s = box.style;
+  const pad = boxPadding(s);
+  const lh = lineHeight(s);
+  const ext = boxExtent(box.lines, s);
+  const paint = paintOf(l.color, l.opacity, f.theme, name, warnings);
+  const out = [
+    `<g data-id="${String(l.id)}" font-family="${BOX_FAMILY[s.font]}" font-size="${n(s.size)}" font-style="normal">`,
+  ];
+  if (s.fill !== null) {
+    const fill = paintOf(s.fill, l.opacity, f.theme, name, warnings);
+    out.push(
+      `<rect x="${n(l.at.x)}" y="${n(l.at.y)}" width="${n(ext.width)}" height="${n(ext.height)}" ` +
+        `fill="#${fill.hex}" fill-opacity="${n(fill.alpha)}"/>`,
+    );
+  }
+  const spans = box.lines.map(
+    (line, i) =>
+      `<tspan x="${n(l.at.x + pad)}" y="${n(l.at.y + pad + i * lh + (lh + s.size * 0.7) / 2)}">${xml(line)}</tspan>`,
+  );
+  out.push(
+    `<text fill="#${paint.hex}" fill-opacity="${n(paint.alpha)}" xml:space="preserve">${spans.join('')}</text>`,
+  );
+  out.push('</g>');
+  return out.join('');
+}
+
 /** The label as the canvas writes it: runs side by side, scripts smaller and shifted. */
 function labelElement(
   f: ExportFrame,
@@ -121,6 +161,7 @@ function labelElement(
   name: string,
   warnings: ExportWarning[],
 ): string {
+  if (l.box !== undefined) return boxElement(f, l, l.box, name, warnings);
   const size = f.theme.fontPx;
   const small = Math.round(size * 0.7);
   const paint = paintOf(l.color, l.opacity, f.theme, name, warnings);

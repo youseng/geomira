@@ -22,25 +22,12 @@
 import { clipLine } from './clip';
 import { boxesOverlap, labelBox, MIN_CLEAR_DEG } from './label-box';
 import { paletteColour } from './palette';
-import type { LabelRun } from './label-text';
+import { wrapLines, type TextBoxStyle } from './text-box';
 import { distanceLabelAngle, middle } from './measure';
-import type { DisplayItem, Path, Primitive, Scene } from './types';
+import type { DisplayItem, Path, PlacedLabel, Primitive, Scene } from './types';
 import { toScreen, type Rect, type Vec2, type View } from './viewport';
 
-export interface PlacedLabel {
-  readonly id: number;
-  readonly runs: readonly LabelRun[];
-  readonly text: string;
-  /** The anchor and the label's reference point (anchor + offset), screen px. */
-  readonly anchor: Vec2;
-  readonly at: Vec2;
-  /** The offset direction actually used, degrees in [0, 360). */
-  readonly angle: number;
-  readonly align: 'left' | 'center' | 'right';
-  readonly baseline: 'top' | 'middle' | 'bottom';
-  readonly color: string | null;
-  readonly opacity: number;
-}
+export type { PlacedBox, PlacedLabel } from './types';
 
 /** Curves passing this close to a point (px) block label directions. */
 export const NEAR_PX = 3;
@@ -275,6 +262,7 @@ interface Ranked {
 /** The label of `p` placed in direction `angle` (degrees) from `anchor`. */
 function placedAt(p: Primitive, item: DisplayItem, anchor: Vec2, angle: number): PlacedLabel {
   const label = p.label;
+  if (p.box !== undefined) return placedBox(p, p.box, anchor);
   const rad = (angle * Math.PI) / 180;
   const centred = item.kind === 'text' && label?.angle === null;
   const [cos, sin] = centred ? [0, 0] : [Math.cos(rad), Math.sin(rad)];
@@ -290,6 +278,24 @@ function placedAt(p: Primitive, item: DisplayItem, anchor: Vec2, angle: number):
     baseline: sin > TILT ? 'bottom' : sin < -TILT ? 'top' : 'middle',
     color: paletteColour(p.style.color),
     opacity: p.style.opacity,
+  };
+}
+
+/** A text box's label: its top-left corner at the anchor, its plain reading wrapped. */
+function placedBox(p: Primitive, style: TextBoxStyle, anchor: Vec2): PlacedLabel {
+  const plain = p.label?.runs.map((r) => r.text).join('') ?? '';
+  return {
+    id: p.id,
+    runs: p.label?.runs ?? [],
+    text: p.label?.text ?? '',
+    anchor,
+    at: anchor,
+    angle: 0,
+    align: 'left',
+    baseline: 'top',
+    color: paletteColour(p.style.color),
+    opacity: p.style.opacity,
+    box: { style, lines: wrapLines(plain, style.size, style.width) },
   };
 }
 

@@ -56,6 +56,7 @@ import {
   ZField,
   type RowProps,
 } from './StyleRows';
+import { TextBoxRows } from './StyleBoxRows';
 
 export { useStyleCard, type OpenCard } from './use-style-card';
 import type { OpenCard } from './use-style-card';
@@ -312,9 +313,6 @@ function Card(p: StyleCardProps & { o: DocObject }) {
     () => cardWrite(state.doc, store.env.registry, o, card.name, o.style),
     [state.doc, store, o, card.name],
   );
-  const onRename = () => {
-    renameCurrent(store, o.id, card.name, onName);
-  };
   return (
     <div
       ref={ref}
@@ -331,12 +329,15 @@ function Card(p: StyleCardProps & { o: DocObject }) {
           write={write}
           typed={card.name !== undefined && card.name.trim() !== o.name}
           onName={onName}
-          onRename={onRename}
+          onRename={() => {
+            renameCurrent(store, o.id, card.name, onName);
+          }}
         />
         {fields.main.map((f) => (
           // The label's typed text is renewed after a Reset.
           <MainRow key={f === 'label' ? `label${String(generation)}` : f} field={f} {...rows} />
         ))}
+        {kind === 'text' && <TextBoxRows key={`box${String(generation)}`} {...rows} />}
         {fields.more.length > 0 && (
           <More {...rows} more={fields.more} generation={generation} onToggle={setMore} />
         )}

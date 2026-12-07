@@ -5,7 +5,7 @@
  * (K is the circle through three points), ⇧Y the symmedian, ⇧I the isogonal conjugate, ⇧Z the
  * spiral center, ⇧E the pole, ⇧X the radical center, ⇧G apply a transformation.
  */
-import { anyOrder, C, call, L, P, type ToolUI } from './tool-ui';
+import { anyOrder, C, call, described, OVAL, P, PL, type ToolUI } from './tool-ui';
 
 export const ARC_TOOL: ToolUI = call(
   'arc',
@@ -59,14 +59,17 @@ export const V11_POINT_TOOLS: readonly ToolUI[] = [
     'The center of the spiral similarity taking A to C and B to D.',
   ),
   anyOrder(
-    call(
-      'pole',
-      'Pole',
-      'E',
-      'pole',
-      'point',
-      [L('line'), C('circle')],
-      'The pole of a line with respect to a circle (click them in either order).',
+    described(
+      call(
+        'pole',
+        'Pole',
+        'E',
+        'pole',
+        'point',
+        [PL('line'), OVAL('circle or conic')],
+        'The pole of a line with respect to a circle or a nondegenerate conic (click them in either order; the line at infinity from the objects panel gives the center).',
+      ),
+      { prefix: 'P', picks: 'first' },
     ),
   ),
   call(

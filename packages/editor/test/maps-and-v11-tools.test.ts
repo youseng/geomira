@@ -147,7 +147,7 @@ describe('GUI tools over the v1.1 kernel tools', () => {
       ['symmedian', 'Y', 'lines'],
       ['isogonal', 'I', 'centers'],
       ['spiral_center', 'Z', 'centers'],
-      ['pole', 'E', 'points'],
+      ['pole', 'E', 'projective'],
       ['radical_center', 'X', 'centers'],
       ['apply_map', 'G', 'transform'],
     ];

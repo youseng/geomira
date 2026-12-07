@@ -8,8 +8,8 @@
  * infinity), σ(t₀) = ∞, σ(∞) = (D_xy·N)/(D_w|N|²) (∞ when the line is parallel to ℓ). A range,
  * as an arc of the projective parameter line (proj-range.ts), maps to (σ(start), σ(end)),
  * through ∞ exactly when t₀ lies strictly inside it. Degenerate cases:
- *   - the line is ℓ (p on ℓ and d parallel to it) → Undefined (sent to infinity); within the
- *     band of that → Undefined (ambiguous);
+ *   - the line is ℓ (p on ℓ and d parallel to it) → the line at infinity (ADR-0086; a segment, ray
+ *     or pair of rays on ℓ → Undefined); within the band of that → Undefined (ambiguous);
  *   - an end of a range within the band of ℓ, or (for an end at ∞) a direction within the band
  *     of parallel to ℓ → Undefined (ambiguous);
  *   - mod p: a range (not a full line) → Inexact (no order);
@@ -35,7 +35,9 @@ import {
   type WSide,
 } from './proj-side';
 
-const SENT = 'apply: the line is sent to infinity (the line at infinity is not an object)';
+/** A segment, ray or pair of rays on ℓ: a part of the line at infinity is not an object. */
+const SENT =
+  'apply: the segment or ray is sent to a part of the line at infinity, which is not an object';
 
 interface Frame<T> {
   readonly P: Hom<T>;
@@ -140,7 +142,9 @@ export function projLine<T>(
   if (!finiteIn(F, [...P, ...D, wOf(F, m, l.p, true)])) return BEYOND;
   const onP = onInfinityLine(F, m, l.p, ctx);
   const par = directionSide(F, m, l.d, ctx);
-  if (onP === 'on' && par === 'parallel') return undef(SENT);
+  // ℓ itself (ADR-0086): the line at infinity; a range on ℓ has no image of its own.
+  if (onP === 'on' && par === 'parallel')
+    return l.lo === null && l.hi === null ? { kind: 'ideal_line' } : undef(SENT);
   if (onP !== 'off' && typeof par === 'object') return undef(NEAR_INFINITY);
   if (typeof onP === 'object' && par === 'parallel') return undef(NEAR_INFINITY);
   const a = F.sub(F.mul(P[1], D[2]), F.mul(P[2], D[1]));

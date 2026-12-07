@@ -11,7 +11,11 @@ import type { Style } from '@geomira/kernel/document';
 
 export type PickKind =
   | 'point'
+  /** A point, or a point at infinity chosen in the objects panel (ADR-0086). */
+  | 'ppoint'
   | 'line'
+  /** A line, or the line at infinity chosen in the objects panel (ADR-0086). */
+  | 'pline'
   /**
    * A line, segment or ray, or two points that give the line through them (the claim tool's
    * line parameters, ADR-0051: `concurrent(line(A, P), …)` by picking A, then P).
@@ -57,10 +61,18 @@ export type Build =
   | { readonly kind: 'tangent' }
   /** text(P, "…"): the string comes as a `text` input after the anchor. */
   | { readonly kind: 'text' }
+  /**
+   * Add Text (ADR-0085): no picks; the app opens a text box at once and its typing applies
+   * the text box edits (text-box.ts), so a click or a build here only says so.
+   */
+  | { readonly kind: 'textBox' }
   /** claim <kind>(picks…) (the claim tool's kind is in the tool state). */
   | { readonly kind: 'claim' }
   /** A derived layer of the active layer under the picked transform. */
   | { readonly kind: 'derivedLayer' };
+
+/** Add Text's answer to a click or a build: the app's text box takes the typing (ADR-0085). */
+export const TYPE_IN_BOX = 'type in the text box';
 
 /** A number a tool asks for: typed in the tool's field, an exact literal (2, -1/2, 0.5). */
 export interface ToolValue {
@@ -105,6 +117,10 @@ export interface ToolUI {
 
 export const P = (prompt: string): ToolStep => ({ pick: 'point', prompt });
 export const L = (prompt: string): ToolStep => ({ pick: 'line', prompt });
+/** A point step that also takes a point at infinity from the objects panel (ADR-0086). */
+export const PP = (prompt: string): ToolStep => ({ pick: 'ppoint', prompt });
+/** A line step that also takes the line at infinity from the objects panel (ADR-0086). */
+export const PL = (prompt: string): ToolStep => ({ pick: 'pline', prompt });
 export const C = (prompt: string): ToolStep => ({ pick: 'circle', prompt });
 export const OVAL = (prompt: string): ToolStep => ({ pick: 'oval', prompt });
 

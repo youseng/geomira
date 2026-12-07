@@ -16,10 +16,12 @@
  */
 import { assertNever } from '@geomira/num/assert';
 import { dashPattern } from '@geomira/scene/style';
-import type { DisplayItem, Path } from '@geomira/scene/types';
+import { boxPadding } from '@geomira/scene/text-box';
+import type { DisplayItem, Path, PlacedBox, PlacedLabel } from '@geomira/scene/types';
 import type { Vec2 } from '@geomira/scene/viewport';
 import type { ExportFrame } from './frame';
 import { arcBeziers } from './arc-bezier';
+import { boxTex } from './box-tex';
 import { missingWarnings } from './undefined-objects';
 import {
   num,
@@ -178,8 +180,34 @@ const ANCHORS: Readonly<Record<string, string>> = {
   '-1,-1': 'north east',
 };
 
+/** The font of a text box, as a TikZ `font=` value (sizes in pt ≈ the box's bp). */
+function boxFont(box: PlacedBox): string {
+  const family = { sans: '\\sffamily', serif: '\\rmfamily', mono: '\\ttfamily' }[box.style.font];
+  const size = box.style.size * BP_PER_PX;
+  return `${family}\\fontsize{${num(size, 2)}}{${num(size * 1.3, 2)}}\\selectfont`;
+}
+
+/** A text box (ADR-0085): a node hanging from its corner, its lines broken by \\. */
+/** A text box's node; an empty line is \mbox{}, since a line break with no line to end stops pdflatex. */
+function boxNode(w: Writer, l: PlacedLabel, box: PlacedBox, name: string): string {
+  const t = boxTex(l.text);
+  for (const c of t.warnings)
+    w.warnings.push({ kind: 'character', object: name, char: c.char, codePoint: c.codePoint });
+  const paint = paintOf(l.color, l.opacity, w.f.theme, name, w.warnings);
+  const s = box.style;
+  const fill =
+    s.fill === null
+      ? ''
+      : `, fill=${w.colour(paintOf(s.fill, 1, w.f.theme, name, w.warnings).hex)}`;
+  const width = s.width === null ? '' : `, text width=${bp(s.width)}`;
+  const options = `anchor=north west, inner sep=${bp(boxPadding(s))}, align=left${width}${fill}, font=${boxFont(box)}`;
+  return `\\node[${options}, text=${w.colour(paint.hex)}${opacity('text opacity', paint.alpha)}] at ${w.at(l.at)} {${t.lines.map((x) => (x === '' ? '\\mbox{}' : x)).join('\\\\{}')}}; % text box ${name}`;
+}
+
 function labelLines(w: Writer): string[] {
+  const names = new Map(w.f.scene.primitives.map((p) => [p.id, p.name]));
   return w.f.display.labels.map((l) => {
+    if (l.box !== undefined) return boxNode(w, l, l.box, names.get(l.id) ?? '');
     const t = labelTex(w.f, l, w.warnings);
     const side = labelSide(l);
     const paint = paintOf(l.color, l.opacity, w.f.theme, t.name, w.warnings);

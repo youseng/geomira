@@ -62,6 +62,7 @@ export function numbersOf<T>(v: Value<T>): T[] {
     case 'text':
       return [v.at.x, v.at.y];
     case 'string':
+    case 'ideal_line':
     case 'undefined':
     case 'inexact':
       return [];

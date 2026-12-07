@@ -169,6 +169,8 @@ export function sameValues<T>(F: Field<T>, u: Value<T>, v: Value<T>): boolean {
     case 'undefined':
     case 'inexact':
       return v.kind === u.kind && v.reason === u.reason;
+    case 'ideal_line':
+      return v.kind === 'ideal_line';
     default:
       return assertNever(u, 'value');
   }

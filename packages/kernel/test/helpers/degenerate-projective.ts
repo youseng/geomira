@@ -11,7 +11,7 @@ import { expect } from 'vitest';
 import { call, type Expr } from '../../src/expr';
 import type { Value } from '../../src/value';
 import { REGISTRY, num, pt } from './doc';
-import { FIELDS, ORDERED, at, coincidentTwoPoints, line, reason, seg } from './degenerate';
+import { FIELDS, ORDERED, at, coincidentTwoPoints, line, ray, reason, seg } from './degenerate';
 import { MOBIUS_CASES } from './degenerate-mobius';
 
 const T = (tool: string, ...args: Expr[]): Expr => call(tool, args);
@@ -53,6 +53,8 @@ export function nums<X>(F: Field<X>, v: Value<X>): unknown {
     case 'undefined':
     case 'inexact':
       return reason(v);
+    case 'ideal_line':
+      return ['ideal_line'];
   }
 }
 
@@ -82,15 +84,15 @@ const LINE_CASES: Record<string, () => void> = {
     const v = at(RationalField, 'line', pt(3, 3), vChiral);
     expect(v.kind === 'line' && v.chiral).toBe(true);
   },
-  'line(X, Y) of two points at infinity → Undefined (the line at infinity is not an object)':
-    () => {
-      for (const F of FIELDS) {
-        expect(reason(at(F, 'line', H_INF, V_INF))).toBe(
-          'undefined: line(X, Y): two points at infinity span the line at infinity, which is not an object',
-        );
-        expect(reason(at(F, 'line', H_INF, H_INF))).toMatch(/line at infinity/);
-      }
-    },
+  'line(X, Y) of two different points at infinity → the line at infinity': () => {
+    for (const F of FIELDS) expect(at(F, 'line', H_INF, V_INF).kind).toBe('ideal_line');
+  },
+  'line(X, X) of one point at infinity → Undefined (coincident points)': () => {
+    for (const F of FIELDS)
+      expect(reason(at(F, 'line', H_INF, H_INF))).toBe(
+        'undefined: coincident points: line(X, Y) needs two different points at infinity',
+      );
+  },
 };
 
 const APPLY_PROJECTIVE: Record<string, () => void> = {
@@ -161,12 +163,15 @@ const APPLY_PROJECTIVE: Record<string, () => void> = {
       true,
     ]);
   },
-  'under a projective map: the line sent to infinity → Undefined': () => {
-    for (const F of FIELDS)
-      expect(reason(at(F, 'apply', SEND_X, line(pt(1, 0), pt(3, 0))))).toBe(
-        'undefined: apply: the line is sent to infinity (the line at infinity is not an object)',
-      );
-  },
+  'under a projective map: the line sent to infinity → the line at infinity; a segment or ray of it → Undefined':
+    () => {
+      for (const F of FIELDS) {
+        expect(at(F, 'apply', SEND_X, line(pt(1, 0), pt(3, 0))).kind).toBe('ideal_line');
+        expect(reason(at(F, 'apply', SEND_X, seg(pt(1, 0), pt(3, 0))))).toBe(
+          'undefined: apply: the segment or ray is sent to a part of the line at infinity, which is not an object',
+        );
+      }
+    },
   'under a projective map: a circle → a conic (never a circle); an arc → Undefined': () => {
     for (const F of FIELDS)
       expect(reason(at(F, 'apply', SEND_X, T('circle', pt(0, 3), pt(1, 3))))).toMatch(/^conic$/);
@@ -290,17 +295,16 @@ const HARMONIC_CASES: Record<string, () => void> = {
       );
     }
   },
-  'lines: a parallel pencil → the parallel line; c midway → Undefined (the line at infinity)':
-    () => {
-      const y = (k: number) => line(pt(0, k), pt(1, k));
-      for (const F of ORDERED) {
-        // y = 0, y = 6, y = 2: the conjugate is y = −6.
-        const v = at(F, 'harmonic_conjugate', y(0), y(6), y(2));
-        expect(v.kind === 'line' && F.toNumber(v.p.y) + 0).toBe(-6);
-        expect(v.kind === 'line' && F.toNumber(v.d.y) + 0).toBe(0);
-        expect(reason(at(F, 'harmonic_conjugate', y(0), y(6), y(3)))).toMatch(/line at infinity/);
-      }
-    },
+  'lines: a parallel pencil → the parallel line; c midway → the line at infinity': () => {
+    const y = (k: number) => line(pt(0, k), pt(1, k));
+    for (const F of ORDERED) {
+      // y = 0, y = 6, y = 2: the conjugate is y = −6.
+      const v = at(F, 'harmonic_conjugate', y(0), y(6), y(2));
+      expect(v.kind === 'line' && F.toNumber(v.p.y) + 0).toBe(-6);
+      expect(v.kind === 'line' && F.toNumber(v.d.y) + 0).toBe(0);
+      expect(at(F, 'harmonic_conjugate', y(0), y(6), y(3)).kind).toBe('ideal_line');
+    }
+  },
 };
 
 const PROJECTIVE_CASES_OWN: Record<string, Record<string, () => void>> = {
@@ -352,11 +356,11 @@ const PROJECTIVE_CASES_OWN: Record<string, Record<string, () => void>> = {
         expect(nums(F, a)).toEqual(['point', 2, 8]);
       }
     },
-    'l itself → Undefined under the map (sent to infinity)': () => {
-      for (const F of FIELDS)
-        expect(reason(at(F, 'apply', SEND_X, line(pt(0, 0), pt(4, 0))))).toMatch(
-          /sent to infinity/,
-        );
+    'l itself → the line at infinity under the map (a segment or ray of l → Undefined)': () => {
+      for (const F of FIELDS) {
+        expect(at(F, 'apply', SEND_X, line(pt(0, 0), pt(4, 0))).kind).toBe('ideal_line');
+        expect(reason(at(F, 'apply', SEND_X, ray(pt(0, 0), pt(4, 0))))).toMatch(/line at infinity/);
+      }
     },
     'applied twice → the identity (an involution)': () => {
       const twice = (F: Field<unknown>) => at(F, 'apply', SEND_X, T('apply', SEND_X, pt(3, 5)));

@@ -1,12 +1,19 @@
 /**
  * The meaning of attributes (ADR-0009): every Style field (color, width, dash, hidden,
  * noimage, label; z, label_angle, label_dist since ADR-0010; opacity since ADR-0029; show and
- * digits since ADR-0048), an
+ * digits since ADR-0048; box, font, size, fill and box_width since ADR-0085), an
  * object's layers, a claim's name, layer options and rules, view
  * contents, triangle types. Each statement kind accepts its own keys; anything else is an
  * error with the list of keys it takes.
  */
-import type { Style } from '@geomira/kernel/document';
+import {
+  TEXT_BOX_WIDTH_MAX,
+  TEXT_BOX_WIDTH_MIN,
+  TEXT_FONTS,
+  TEXT_SIZE_MAX,
+  TEXT_SIZE_MIN,
+  type Style,
+} from '@geomira/kernel/document';
 import type { Attr, AttrValue } from './ast';
 import { error, type Diagnostic } from './diagnostic';
 import { floatLiteral } from './lex-literals';
@@ -24,6 +31,12 @@ export const STYLE_KEYS: readonly string[] = Object.freeze([
   'label_dist',
   'show',
   'digits',
+  // A text box (ADR-0085).
+  'box',
+  'font',
+  'size',
+  'fill',
+  'box_width',
 ]);
 
 /** The most decimals a measurement shows (ADR-0048: `digits` is a whole number in [0, 10]). */
@@ -154,7 +167,35 @@ export function styleOf(m: ReadonlyMap<string, Attr>, out: Checked): Style {
     const t = textAttr(label, false, out);
     if (t !== undefined) s = { ...s, label: t };
   }
-  return { ...s, ...sceneStyle(m, out), ...measureStyle(m, out) };
+  return { ...s, ...sceneStyle(m, out), ...measureStyle(m, out), ...textBoxStyle(m, out) };
+}
+
+/**
+ * A text box's fields (ADR-0085): `box` (a flag), `font` (sans, serif or mono), `size` (CSS px),
+ * `fill` (a colour) and `box_width` (CSS px).
+ */
+function textBoxStyle(m: ReadonlyMap<string, Attr>, out: Checked): Style {
+  const [box, font, size, fill, width] = ['box', 'font', 'size', 'fill', 'box_width'].map((k) =>
+    m.get(k),
+  );
+  const bv = box === undefined ? undefined : boolAttr(box, out);
+  const f = font === undefined ? undefined : textAttr(font, true, out);
+  const fv = TEXT_FONTS.find((x) => x === f);
+  if (font !== undefined && f !== undefined && fv === undefined)
+    out.diags.push(error(font.span, `font is ${TEXT_FONTS.join(', ')}`, 'write font=serif'));
+  const sv = size === undefined ? undefined : numberAttr(size, TEXT_SIZE_MIN, TEXT_SIZE_MAX, out);
+  const cv = fill === undefined ? undefined : textAttr(fill, true, out);
+  const wv =
+    width === undefined
+      ? undefined
+      : numberAttr(width, TEXT_BOX_WIDTH_MIN, TEXT_BOX_WIDTH_MAX, out);
+  return {
+    ...(bv === undefined ? {} : { box: bv }),
+    ...(fv === undefined ? {} : { font: fv }),
+    ...(sv === undefined ? {} : { size: sv }),
+    ...(cv === undefined ? {} : { fill: cv }),
+    ...(wv === undefined ? {} : { boxWidth: wv }),
+  };
 }
 
 /** The measurement fields (ADR-0048): `show` (a flag) and `digits` (a whole number in [0, 10]). */

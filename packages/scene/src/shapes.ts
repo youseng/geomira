@@ -140,6 +140,9 @@ export function shapeOf(v: Value<number>, ctx: ToleranceContext = { scale: 1 }):
       return finiteVec(v.d)
         ? { kind: 'unavailable', reason: atInfinityText(v.d), atInfinity: true }
         : NOT_FINITE;
+    case 'ideal_line':
+      // The line at infinity (ADR-0086) is an object but has no position in the plane.
+      return { kind: 'unavailable', reason: 'the line at infinity', atInfinity: true };
     case 'number':
     case 'transform':
     case 'string':

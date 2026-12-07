@@ -7,6 +7,7 @@
 import type { InkStroke } from '@geomira/kernel/ink';
 import type { Vec2 } from './viewport';
 import type { LabelRun } from './label-text';
+import type { TextBoxStyle } from './text-box';
 
 export type Dash = 'solid' | 'dashed' | 'dotted';
 
@@ -99,6 +100,8 @@ export interface Primitive {
   /** The layer the object is drawn in (its highest visible layer). */
   readonly layer: string;
   readonly label: Label | null;
+  /** A text box (ADR-0085): its drawing fields; its label is its plain text at its corner. */
+  readonly box?: TextBoxStyle;
 }
 
 /** An object that would be drawn but has no value: its reason is shown, never garbage. */
@@ -154,4 +157,29 @@ export interface DisplayItem {
   readonly region: readonly Vec2[] | null;
   /** The region when it is drawn filled (a coloured polygon, ADR-0016 decision 20), or null. */
   readonly fill: readonly Vec2[] | null;
+}
+
+export interface PlacedLabel {
+  readonly id: number;
+  readonly runs: readonly LabelRun[];
+  readonly text: string;
+  /** The anchor and the label's reference point (anchor + offset), screen px. */
+  readonly anchor: Vec2;
+  readonly at: Vec2;
+  /** The offset direction actually used, degrees in [0, 360). */
+  readonly angle: number;
+  readonly align: 'left' | 'center' | 'right';
+  readonly baseline: 'top' | 'middle' | 'bottom';
+  readonly color: string | null;
+  readonly opacity: number;
+  /**
+   * A text box (ADR-0085): `at` is its top-left corner (align left, baseline top); `text` is
+   * its source string, `runs` its plain reading; `lines` that reading wrapped (wrapLines).
+   */
+  readonly box?: PlacedBox;
+}
+
+export interface PlacedBox {
+  readonly style: TextBoxStyle;
+  readonly lines: readonly string[];
 }

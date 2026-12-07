@@ -222,7 +222,7 @@ describe('keys and groups after Geomdraw (ADR-0024)', () => {
     const groups: [ToolId, string][] = [
       ['second_intersection', 'points'],
       ['ext_bisector', 'lines'],
-      ['polar', 'lines'],
+      ['polar', 'projective'],
       ['radical_axis', 'lines'],
       ['circle_radius', 'circles'],
       ['diameter_circle', 'circles'],

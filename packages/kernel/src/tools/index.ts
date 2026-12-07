@@ -18,6 +18,8 @@ import { DISPLAY_TOOLS } from './display';
 import { FUNCTION_TOOLS } from './functions';
 import { INCIRCLE_TOOLS } from './incircle';
 import { HARMONIC_TOOLS } from './harmonic';
+import { CROSS_RATIO_TOOLS } from './cross-ratio';
+import { INFINITY_TOOLS } from './infinity';
 import { INTERSECT_TOOLS } from './intersect';
 import { LINE_TOOLS } from './lines';
 import { MARK_TOOLS } from './marks';
@@ -65,6 +67,8 @@ export const BUILTIN_TOOLS: readonly ToolSpec[] = Object.freeze(
     ...FOCI_TOOLS,
     ...CONIC_MAP_TOOLS,
     ...SIMILITUDE_TOOLS,
+    ...INFINITY_TOOLS,
+    ...CROSS_RATIO_TOOLS,
   ]
     .map(withGuarantees)
     .map(withMapFacts),

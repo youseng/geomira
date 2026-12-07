@@ -15,7 +15,7 @@
  * circle) take them in either order (`anyOrder`), as Geomdraw's did.
  */
 import type { ToolId } from './tool-state';
-import { anyOrder, call, described, L, mapTool, OVAL, P, shown, type ToolUI } from './tool-ui';
+import { anyOrder, call, described, L, mapTool, OVAL, P, PP, shown, type ToolUI } from './tool-ui';
 import { CENTER_TOOLS, TRIANGLE_CIRCLE_TOOLS } from './tools-centers';
 import {
   CIRCLE_RADIUS,
@@ -35,6 +35,7 @@ import {
   V11_POINT_TOOLS,
 } from './tools-v11';
 import { INVERSION_TOOLS } from './tools-inversion';
+import { PROJECTIVE_TOOLS } from './tools-projective';
 
 export type { Build, PickKind, ToolStep, ToolUI } from './tool-ui';
 
@@ -91,8 +92,8 @@ export const TOOLS: readonly ToolUI[] = Object.freeze([
       'l',
       'line',
       'line',
-      [P('first point'), P('second point')],
-      'The line through two points.',
+      [PP('first point'), PP('second point')],
+      'The line through two points (a point at infinity from the objects panel gives the parallel through the other; two give the line at infinity).',
     ),
     { prefix: 'l', picks: 'all' },
   ),
@@ -249,6 +250,7 @@ export const TOOLS: readonly ToolUI[] = Object.freeze([
   ...MAP_TOOLS,
   APPLY_MAP_TOOL,
   ...INVERSION_TOOLS,
+  ...PROJECTIVE_TOOLS,
   {
     id: 'polygon',
     label: 'Polygon',
@@ -292,6 +294,14 @@ export const TOOLS: readonly ToolUI[] = Object.freeze([
     help: 'A text at a point: pick the point, then type the text.',
     steps: [P('where the text goes')],
     build: { kind: 'text' },
+  },
+  {
+    id: 'text_box',
+    label: 'Add Text',
+    key: '_',
+    help: 'A text box, open at once: type prose and $$…$$ formulas; drag it by its handle, double-click to edit it.',
+    steps: [],
+    build: { kind: 'textBox' },
   },
   {
     id: 'draw',

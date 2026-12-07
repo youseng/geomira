@@ -82,6 +82,11 @@ function styleItems(s: Style): string[] {
   if (s.labelDist !== undefined) out.push(`label_dist=${formatFloat(s.labelDist)}`);
   if (s.show !== undefined) out.push(s.show ? 'show' : 'show=false');
   if (s.digits !== undefined) out.push(`digits=${formatFloat(s.digits)}`);
+  if (s.box !== undefined) out.push(s.box ? 'box' : 'box=false');
+  if (s.font !== undefined) out.push(`font=${s.font}`);
+  if (s.size !== undefined) out.push(`size=${formatFloat(s.size)}`);
+  if (s.fill !== undefined) out.push(`fill=${wordOrString(s.fill)}`);
+  if (s.boxWidth !== undefined) out.push(`box_width=${formatFloat(s.boxWidth)}`);
   return out;
 }
 
