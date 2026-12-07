@@ -1,5 +1,126 @@
 # STATUS
 
+## Text boxes, the Projective Geometry group and signed cross ratios: ACCEPTED (2026-12-07)
+
+ACCEPTED once CI on the pull request is green (CI is the source of truth). Local results are below.
+
+### Done
+
+- **Add Text as a text box** ([ADR-0085](adr/0085-text-boxes.md)). Add Text (Marks group, key `_`) opens a focused box at once. Prose and `$$…$$` formulas are typed straight away. A formula is typeset by KaTeX when the box is left, and its source is shown again when the box is reopened. An unclosed `$$` stays as typed. The box is dragged by its grip, and its text stays selectable. Font, size, colour, background and width are set in the style card or the language (`[box, font=serif, size=24, fill=yellow, box_width=200]`). One typing session is one undo. A box left empty makes nothing. Old texts without `box` open, draw and export exactly as before. TikZ, Asymptote, SVG and PNG exports write the box, and formulas go to TeX only when they are surely valid.
+  - Tests:
+    - `packages/lang/test/text-box-attrs.test.ts`
+    - `packages/scene/test/text-box.test.ts`
+    - `packages/editor/test/text-box.test.ts`
+    - `packages/export/test/text-box-export.test.ts`, with the `tests/fixtures/export-boxes/text-boxes.geo` fixture for CI's TeX compile. It sits in its own folder so the frozen figure baselines of Runs 16a and 16b, which list every file of `tests/fixtures/export`, still check every existing figure unchanged
+    - `apps/web/e2e/flows-textbox.spec.ts` (Chromium: add and type, typeset, reopen, incomplete formula, drag, undo/redo, style, reload).
+- **The Projective Geometry group and the line at infinity** ([ADR-0086](adr/0086-projective-group-line-at-infinity.md)). The group holds pole, polar, harmonic conjugates (points and lines), the projective map 4→4, send a line to infinity, the cross ratios and the line at infinity. Points at infinity and ℓ∞ are picked in the objects panel.
+  - Tests:
+    - `packages/editor/test/projective-tools.test.ts`
+    - `packages/kernel/test/helpers/degenerate-infinity.ts`
+    - `apps/web/e2e/flows-projective.spec.ts`
+- **Signed ordered cross ratio** (`cross_ratio`): four collinear or concyclic points (a point at infinity by the limit), or a pencil of four concurrent lines.
+  - Acceptance results: unit square → 2; last two swapped → 1/2; a vertex moved off the circle → undefined; −1, 1, 0, ∞ → −1; a pencil equals the transversal; four non-concurrent lines → undefined with the reason.
+  - Tests:
+    - `packages/kernel/test/cross-ratio.test.ts`
+    - `packages/kernel/test/helpers/cross-ratio-properties.ts`, the property laws
+    - `packages/kernel/test/helpers/l3-plans-cross-ratio.ts`, the exact oracle
+    - `apps/web/e2e/flows-projective.spec.ts`
+- **Meaningful names** (`tagged-names.ts`): `l_AB`, `cr_ABCD`, `cr_ABDC`, `H_{ABC}`, `h_abc`, `pol_P`, `inf_l`, `l_inf`. A taken name gets the next variant, and a user's name is never changed. Names survive save and reopen.
+  - Tests:
+    - `packages/editor/test/projective-tools.test.ts` ("tagged names")
+    - `apps/web/e2e/flows-projective.spec.ts` (reload keeps `cr_ABCD`)
+
+- **Tool search ranks an exact label first.** This regression was found by `lecture-ink.spec.ts`. The Line at infinity's help says "not drawn", and that tool comes before Draw, so "Draw" then Enter chose it. A tool whose label is the query now comes first, and the rest keep palette order. The fix also repairs older cases ("Point" then Enter chose Move).
+  - Test: `apps/web/test/tool-search-rank.test.ts`
+
+### Not done
+
+- TeX compilation of the box output was not run locally (no TeX here). It runs in CI's `exports` job.
+- Firefox and WebKit were not run locally (only Chromium is installed here). They run in CI.
+
+### Known bugs
+
+None known in this change. Five local browser failures also fail on main (91c27ae) on this machine, whose Chromium is not the pinned Playwright build. CI's pinned browser is the reference.
+
+- `document-files.spec.ts:21`: the download is named `download`, not `測試-figure.geo`.
+- `flows-review.spec.ts:85`: the device pixel ratio stays 1.
+- `scene.spec.ts` mobile screenshots, internal build only, three images: 583 to 855 pixels differ.
+- `drag-frame.spec.ts`: the 8 ms budget. Over four repeats each, main measured 17.6, 16.9, 17.2 and 17.4 ms, and this branch 18.0, 16.8, 17.4 and 17.5 ms, so the text box overlay costs nothing measurable.
+
+### Uncertain
+
+- The SVG and TeX widths of a box without `box_width` are estimates (0.55 em a character), so exports wrap close to the browser, not exactly like it.
+
+### Changed frozen tests
+
+- **Under ADR-0086** (commit "Line at infinity, signed cross ratio…"). An asserted Undefined became the line at infinity in:
+  - `packages/kernel/test/helpers/degenerate-circles.ts`, `degenerate-conics.ts` and `degenerate-projective.ts` (the tables of `polar`, `other`, `apply`, `harmonic_conjugate`, `send_to_infinity` and `line`)
+  - `packages/kernel/test/proj-images-behaviour.test.ts`
+  - `packages/kernel/test/laws/l1-circles.test.ts` (the reached reason)
+  - `packages/export/test/undefined-objects.test.ts`
+
+  Polar and Pole moved to the Projective group in `packages/editor/test/geomdraw-tools-more.test.ts` and `maps-and-v11-tools.test.ts`.
+
+  The same toolbar change moved the full-workspace images:
+  - `apps/web/e2e/public-layout.spec.ts-snapshots/public-workspace-mobile-linux.png`
+  - `apps/web/e2e/flows-design.spec.ts-snapshots/claims-desktop-desktop-linux.png`
+  - `apps/web/e2e/design-mobile.spec.ts-snapshots/main-phone-mobile-linux.png`
+
+  Additive lines were added to `radical`, `exports`, `registry`, `image-kinds`, `degenerate`, `tools.property`, `ideal-points`, the `l3` helpers and `tool-groups`.
+
+- **Under ADR-0085**, additive only:
+  - the exports tests of kernel, scene and editor (new subpaths and names)
+  - `packages/lang/test/helpers/gen-doc.ts` (`randomStyle` writes the box keys)
+  - ADR-0009's grammar block (the style keys).
+
+### Acceptance command output
+
+Local results on 2026-12-07, with this machine's Chromium only (no Firefox, WebKit or TeX here).
+
+`pnpm verify`:
+
+```
+All matched files use Prettier code style!
+✔ no dependency violations found (1053 modules, 6048 dependencies cruised)
+ok   tolerance: 1566 files scanned, 0 violation(s)
+ok   file-length: 1566 files scanned, 0 violation(s)
+ok   test-count: 5149 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 1566 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 1566 files scanned, 0 violation(s)
+ Test Files  561 passed (561)
+      Tests  5149 passed (5149)
+All files          |   96.31 |    90.23 |   99.47 |   98.25 |
+```
+
+`pnpm build` exited 0, and `dist-single/index.html` measured 2,017.15 kB (632.36 kB gzip).
+
+Public build, Playwright on the desktop, mobile, file-chromium and pwa projects:
+
+```
+10 failed
+508 passed (5.5m)
+```
+
+Of those failures:
+
+- Six were `lecture-ink.spec.ts`, from the tool search regression above. After the fix, a rerun of `lecture-ink`, `persistence`, `flows-textbox`, `workspace-composed` and `interaction-layout` on desktop, mobile and file-chromium gave `124 passed (1.0m)`.
+- Three were `document-files.spec.ts:21`, which fails locally on main too (Known bugs).
+- One was the `persistence.spec.ts:160` timeout, which happened under load and passes alone.
+
+Internal (claims) build, Playwright on the desktop, mobile, file-chromium and measure projects with `--no-deps`:
+
+```
+8 failed
+480 passed (4.3m)
+```
+
+All eight fail the same way on main on this machine (Known bugs). `flows-textbox` (4) and `flows-projective` (4) pass in both builds, along with the refreshed `flows-design` and `design-mobile` screenshots.
+
+### Requests
+
+None. No new dependencies: KaTeX was already approved for the Write-up editor.
+
 ## Freehand Draw for lectures
 
 Draw adds colour presets, a custom pen and six widths. Completed strokes participate in local recovery, portable files, Fit and exports. See [ADR-0084](adr/0084-freehand-draw.md).
