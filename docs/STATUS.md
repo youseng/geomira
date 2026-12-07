@@ -35,7 +35,6 @@ ACCEPTED once CI on the pull request is green (CI is the source of truth). Local
 
 ### Not done
 
-- TeX compilation of the box output was not run locally (no TeX here). It runs in CI's `exports` job.
 - Firefox and WebKit were not run locally (only Chromium is installed here). They run in CI.
 
 ### Known bugs
@@ -75,7 +74,7 @@ None known in this change. Five local browser failures also fail on main (91c27a
 
 ### Acceptance command output
 
-Local results on 2026-12-07, with this machine's Chromium only (no Firefox, WebKit or TeX here).
+Local results on 2026-12-07, with this machine's Chromium only (no Firefox or WebKit here).
 
 `pnpm verify`:
 
@@ -116,6 +115,15 @@ Internal (claims) build, Playwright on the desktop, mobile, file-chromium and me
 ```
 
 All eight fail the same way on main on this machine (Known bugs). `flows-textbox` (4) and `flows-projective` (4) pass in both builds, along with the refreshed `flows-design` and `design-mobile` screenshots.
+
+**TeX exports.** The first CI run found a bug: an empty line in a box gave TikZ two `\\` breaks in a row, and pdflatex stopped with "There's no line here to end". An empty line is now `\mbox{}`, with a regression test in `packages/export/test/text-box-export.test.ts`. With TeX Live and Asymptote installed as in `.github/tex/Dockerfile`, `pnpm export:tex <out> --fuzz 60` compiled every file. `fixture-text-boxes` compiled as TikZ (standalone and snippet) and as Asymptote, and the typeset PDFs were checked by eye:
+
+```
+ok   fixture-text-boxes: TikZ (standalone, snippet), Asymptote; 3 variables (1 constructive), largest error 0.00e+0 of the scale
+81 inputs: 75 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+```
+
+**Screenshots.** The three refreshed full-workspace images are CI's own renders, taken from the GUI review artifact of the first CI run. This machine's Chromium renders text slightly differently.
 
 ### Requests
 
