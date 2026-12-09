@@ -1,6 +1,6 @@
 # STATUS
 
-## Finding tools (ADR-0089): NOT ACCEPTED until CI on the pull request is green
+## Finding tools (ADR-0089): ACCEPTED
 
 [ADR-0089](adr/0089-toolbar-findability.md) covers search by other names, recipes, the tool card, the quick bar, pick guidance, building from the selection, the Centers regrouping and the icon pass. CI is the source of truth; local results are below.
 
@@ -100,7 +100,21 @@ Playwright, local Chromium only (`/opt/pw-browsers/chromium`), before the last t
   - `flows-projective.spec.ts:33`: a hidden description span matched `getByText`. The descriptions moved to `aria-description`, and the spec then passed, with the 52 tests of the affected specs.
 - Internal suite: 420 passed, 8 failed.
   - Six also fail on main here: `document-files:21` ×2, `flows-review:85`, and three mobile `scene.spec.ts` screenshots.
-  - Two are screenshots this change alters on purpose, the Claims panel (`flows-design:28`) and the phone layout (`design-mobile:31`). Their baselines are taken from the CI render (see Changed frozen tests).
+  - The other two are the Claims panel (`flows-design:28`) and phone layout (`design-mobile:31`) screenshots. Both pass in CI against the existing baselines (below), so the local differences are this machine's text rendering. No baseline changed.
+
+CI on pull request #55 (`ci` run 48299106984, head 7c9c3e7), job `validate / web`:
+
+```
+✓ [desktop] › e2e/flows-findtools.spec.ts:19:1 › search finds a Kimberling centre by its name and a recipe by its title
+✓ [desktop] › e2e/flows-findtools.spec.ts:45:1 › the tool card shows a tool before it is chosen, and pins it to the quick bar
+✓ [desktop] › e2e/flows-findtools.spec.ts:75:1 › the selection offers the tools that build from it; one click builds
+  1020 passed (19.8m)
+✓ [mobile] › e2e/design-mobile.spec.ts:31:1 › screenshot baseline: the phone layout
+✓ [desktop] › e2e/flows-design.spec.ts:28:1 › screenshot baseline: the Claims panel after a local test (seed masked)
+  886 passed (17.0m)
+```
+
+`validate / verify`, `validate / exports` and `validate / candidate` also passed, and so did `deploy`'s validation of the pushed branch, `GUI review images` and `nightly`.
 
 ### Requests
 
