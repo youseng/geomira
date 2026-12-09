@@ -101,6 +101,16 @@ function duplicateDefinition(
 export function runCommand(state: EditorState, line: string, env: EditorEnv): CommandResult {
   const trimmed = line.trim();
   if (trimmed === '') return { kind: 'error', reason: 'type a statement', diagnostics: [] };
+  const move = /^move\s+(\S+)\s+such\s+that\s+(.+)$/iu.exec(trimmed);
+  if (move?.[1] && move[2]) {
+    const conditions = move[2].split(/\s+and\s+/iu);
+    if (conditions.length > 2)
+      return { kind: 'error', reason: 'Enter one or two conditions.', diagnostics: [] };
+    const result = applyEdit(state, { kind: 'tool', tool: 'move_such_that' }, env);
+    if (!result.ok) return { kind: 'error', reason: result.reason, diagnostics: [] };
+    const toolState = { ...result.state.toolState, moveRequest: { point: move[1], conditions } };
+    return { kind: 'edit', result: { ...result, state: { ...result.state, toolState } } };
+  }
   const tool = guiTool(trimmed);
   if (tool !== undefined) {
     const r = applyEdit(state, { kind: 'tool', tool: tool.id }, env);

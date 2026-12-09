@@ -7,6 +7,7 @@
 /** Every GUI tool (tools.ts holds one ToolUI per id; `move` selects and drags). */
 export type ToolId =
   | 'condition_point'
+  | 'move_such_that'
   | 'draw'
   | 'move'
   | 'point'
@@ -90,6 +91,7 @@ export type ToolId =
 export type TypedKey = ToolId | `claim:${string}`;
 
 export interface ToolState {
+  readonly moveRequest?: { point: string; conditions: readonly string[] };
   /** Objects picked for the active tool, in the order they were picked. */
   readonly picks: readonly number[];
   /**

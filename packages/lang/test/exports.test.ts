@@ -13,6 +13,7 @@ import * as portable from '../src/portable';
 import * as parse from '../src/parse';
 import * as sameConstruction from '../src/same-construction';
 import * as parseInto from '../src/parse-into';
+import * as moveCondition from '../src/move-condition';
 import * as parseText from '../src/parse-text';
 import * as print from '../src/print';
 import * as printClaim from '../src/print-claim';
@@ -29,6 +30,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   './print-short': { module: printShortMod, names: ['printShort'] },
   './statements': { module: statementsMod, names: ['splitStatements'] },
   './parse-into': { module: parseInto, names: ['parseInto'] },
+  './move-condition': { module: moveCondition, names: ['compileMoveCondition'] },
   './diagnostic': {
     module: diagnostic,
     names: ['error', 'formatDiagnostic', 'hasErrors', 'join', 'warning'],

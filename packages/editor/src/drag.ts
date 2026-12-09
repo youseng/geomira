@@ -70,7 +70,7 @@ function isLitPair(args: readonly Expr[]): boolean {
   return args.length === 2 && args.every((a) => a.kind === 'lit');
 }
 
-function isFreePoint(e: Expr): boolean {
+export function isFreePoint(e: Expr): boolean {
   return e.kind === 'call' && e.tool === 'point' && e.selectors.length === 0 && isLitPair(e.args);
 }
 

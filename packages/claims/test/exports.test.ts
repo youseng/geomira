@@ -6,6 +6,7 @@ import * as check from '../src/check';
 import * as constants from '../src/constants';
 import * as evalClaim from '../src/eval-claim';
 import * as hypotheses from '../src/hypotheses';
+import * as probes from '../src/probes';
 import * as job from '../src/job';
 import * as kind from '../src/kind';
 import * as kinds from '../src/kinds';
@@ -22,6 +23,10 @@ import * as exprPath from '../src/expr-path';
 
 /** The public modules of @geomira/claims (ADR-0002, ADR-0008) and the runtime names each exports. */
 const SURFACE: Record<string, { module: object; names: string[] }> = {
+  './probes': {
+    module: probes,
+    names: ['PROBE_PREFIX', 'addProbes', 'closureOf', 'truncate', 'isProbe', 'withoutProbes'],
+  },
   './check': { module: check, names: ['argProblem', 'claimProblem'] },
   './kinds': { module: kinds, names: ['CLAIM_KINDS', 'POLYNOMIAL_KINDS', 'claimKind'] },
   './kind': {

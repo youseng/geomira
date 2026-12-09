@@ -12,6 +12,7 @@
     "./print-short": "./src/print-short.ts",
     "./statements": "./src/statements.ts",
     "./parse-into": "./src/parse-into.ts",
+    "./move-condition": "./src/move-condition.ts",
     "./parse-text": "./src/parse-text.ts",
     "./diagnostic": "./src/diagnostic.ts",
     "./migrate": "./src/migrate.ts",

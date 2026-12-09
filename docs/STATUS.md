@@ -1,5 +1,11 @@
 # STATUS
 
+## Move such that
+
+[ADR-0090](adr/0090-move-such-that.md) adds numerical locus plotting and snapping for one free point and up to two conditions. The tangent-circle fixture checks both loci, the selected intersection branches, the two length conditions and the rescaled value of IK². Editor checks cover undo, save/reopen, assumptions, undefined measurements and stale previews. Desktop and phone Chromium checks cover the Points palette, the typed command, choosing a crossing, clicking a single locus, cancelling and loading the example file.
+
+The frozen public-export tests for `claims`, `editor`, `lang` and `num` add the new module and tolerance entries under ADR-0090.
+
 ## Kimberling triangle centers
 
 [ADR-0088](adr/0088-kimberling-centers.md) adds X(1) through X(200) to the Centers palette and the text language. Both ETC search coordinates matched for every index. The kernel tests also cover ideal points, singular triangles, and rotation of a right triangle. The editor tests check a moved vertex, a dependent midpoint, and reopening. All three desktop Chromium tests in `flows-centers.spec.ts` passed locally.

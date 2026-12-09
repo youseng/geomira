@@ -1,0 +1,78 @@
+import { fileURLToPath } from 'node:url';
+import { expect, test } from '@playwright/test';
+import { command, openApp, tool, text, clickWorld } from './helpers';
+test('plots both loci, snaps the selected intersection and reopens the same figure', async ({
+  page,
+}) => {
+  await openApp(page);
+  await command(page, 'A=(1,2); B=(-1,0); C=(1,0); M=midpoint(A,B)');
+  await tool(page, 'Move such that');
+  const form = page.getByRole('dialog', { name: 'Move such that' });
+  await form.getByLabel('Free point').selectOption('A');
+  await form.getByLabel('Condition', { exact: true }).fill('AB = AC');
+  await form.getByLabel('Second condition (optional)').fill('2AM = 2');
+  await form.getByRole('button', { name: 'Plot conditions' }).click();
+  const card = page.getByRole('region', { name: 'Move such that preview' });
+  const options = card.getByLabel('Found positions');
+  await expect(options.locator('option')).toHaveCount(2);
+  const below = await options
+    .locator('option')
+    .evaluateAll((os) => os.find((o) => o.textContent.includes(', -1.732'))?.getAttribute('value'));
+  if (!below) throw new Error('Missing lower intersection');
+  await options.selectOption(below);
+  await card.getByRole('button', { name: 'Snap point' }).click();
+  const saved = await text(page);
+  expect(saved).toMatch(/A = \([^,]+, -1\.73205/);
+  await expect(page.getByRole('status', { name: 'Local save status' })).toContainText(/saved/i);
+  await page.reload();
+  expect(await text(page)).toBe(saved);
+});
+test('runs a typed condition and cancels the preview without changing the document', async ({
+  page,
+}) => {
+  await openApp(page);
+  await command(page, 'A=(1,1); B=(-1,0); C=(1,0)');
+  const before = await text(page);
+  await command(page, 'Move A such that AB = AC');
+  const card = page.getByRole('region', { name: 'Move such that preview' });
+  await expect(card.getByRole('button', { name: 'Snap point' })).toBeEnabled();
+  await card.getByRole('button', { name: 'Cancel' }).click();
+  expect(await text(page)).toBe(before);
+});
+test('refines a click on a single locus and reports a failed search in the visible view', async ({
+  page,
+}) => {
+  await openApp(page);
+  await command(page, 'A=(1,1); B=(-1,0); C=(1,0)');
+  await command(page, 'Move A such that AB = AC');
+  const card = page.getByRole('region', { name: 'Move such that preview' });
+  await expect(card.getByRole('button', { name: 'Snap point' })).toBeEnabled();
+  await clickWorld(page, 0, -1);
+  await expect(card.getByRole('status')).toContainText(/, -/);
+  await card.getByRole('button', { name: 'Snap point' }).click();
+  expect(await text(page)).toMatch(/A = \([^,]+, -/);
+  await command(page, 'Move A such that AB = -1');
+  await expect(card.getByRole('status')).toHaveText('No solution found in this view.');
+  await expect(card.getByRole('button', { name: 'Snap point' })).toBeDisabled();
+});
+test('opens the tangent-circle diagram and snaps A at the ratio and concurrency crossing', async ({
+  page,
+}) => {
+  const errors = await openApp(page);
+  const fixture = fileURLToPath(
+    new URL('../../../packages/editor/test/fixtures/move-tangent-circles.geo', import.meta.url),
+  );
+  await page.getByLabel('Open .geo file', { exact: true }).setInputFiles(fixture);
+  await page
+    .getByRole('dialog', { name: 'Document files' })
+    .getByRole('button', { name: 'Continue', exact: true })
+    .click();
+  await command(page, 'Move A such that 3MJ = KJ and L lies on circle TAD');
+  const card = page.getByRole('region', { name: 'Move such that preview' });
+  await expect(card.getByRole('status')).toContainText('(0.1617910546, 0.8729170436)', {
+    timeout: 20000,
+  });
+  await card.getByRole('button', { name: 'Snap point' }).click();
+  expect(await text(page)).toContain('A = (0.16179105');
+  expect(errors).toEqual([]);
+});

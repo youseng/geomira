@@ -24,6 +24,10 @@ const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
     <path key="curve" d="M3 17 Q10 2 21 9 M3 12 H21" />,
     <circle key="point" cx="7" cy="12" r="2.4" fill="currentColor" />,
   ],
+  move_such_that: [
+    <path key="loci" d="M2 16 Q9 1 21 9 M3 5 Q8 18 22 16" />,
+    <circle key="snap" cx="8" cy="10" r="2.3" className="icon-accent" />,
+  ],
   draw: [<path key="ink" d="M3 18 Q5 9 8 11 T13 14 L20 5 M17 5 L20 5 L20 8" />],
   move: [
     <path

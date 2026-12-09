@@ -115,6 +115,7 @@ export function chooseTool(state: EditorState, tool: ToolId, env: EditorEnv): Ed
     tool === 'move' ||
     tool === 'draw' ||
     tool === 'condition_point' ||
+    tool === 'move_such_that' ||
     state.tool !== 'move' ||
     state.selection.length === 0
   )
