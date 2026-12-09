@@ -266,9 +266,9 @@ h3.sec {
 /* A tool button's key (bottom right) and a centre tool's letter (top left, Geomdraw's). */
 .tool .k {
   position: absolute;
-  right: 2px;
-  bottom: 0;
-  font-size: 9px;
+  right: 3px;
+  bottom: 1px;
+  font-size: 10px;
   color: var(--muted);
   font-family: var(--mono);
 }
@@ -280,9 +280,47 @@ h3.sec {
   display: flex;
   align-items: center;
   justify-content: center;
-  font: italic 600 21px/1 var(--math);
+  font: italic 600 26px/1 var(--math);
   color: var(--text);
   pointer-events: none;
+}
+
+/* A group's heading folds the group (ADR-0091); the chevron points down while it is open. */
+.pfold {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 2px 1px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.pfold::after {
+  content: '';
+  flex: none;
+  margin-inline-start: auto;
+  width: 5px;
+  height: 5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.pfold[aria-expanded='false']::after {
+  transform: rotate(-45deg);
+}
+.pfold:hover {
+  color: var(--text);
+}
+.pfold:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* ---- views (v1.1, in the Layers tab) ---- */

@@ -36,9 +36,8 @@ test('search finds a Kimberling centre by its name and a recipe by its title', a
     'aria-pressed',
     'true',
   );
-  await expect(page.getByRole('region', { name: 'Messages' })).toContainText(
-    '1. Midpoint: B and C',
-  );
+  // ADR-0091: the steps float over the canvas and stay until closed.
+  await expect(page.locator('.notice-float')).toContainText('1. Midpoint: B and C');
   expect(errors).toEqual([]);
 });
 

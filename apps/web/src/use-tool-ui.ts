@@ -19,7 +19,7 @@ import { SEARCH_TOOLS } from './tool-search';
 import type { Workspace } from './workspace';
 
 /** A function with a stable identity that always calls the latest `f` (memoised bars keep it). */
-function useLatest<A extends unknown[]>(f: (...a: A) => void): (...a: A) => void {
+export function useLatest<A extends unknown[]>(f: (...a: A) => void): (...a: A) => void {
   const ref = useRef(f);
   ref.current = f;
   return useCallback((...a: A) => {

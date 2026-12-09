@@ -26,6 +26,17 @@ export interface PaletteProps extends ToolBarProps {
   readonly card?: ToolCardControl;
   /** The quick bar, shown above the tools (ADR-0089). */
   readonly quick?: ReactNode;
+  /** The folded groups' ids (ADR-0091). */
+  readonly folded?: readonly string[];
+  /** Folds or opens a group; without it the headings are plain text. */
+  readonly onFold?: (group: string) => void;
+}
+
+type Group = (typeof AVAILABLE_GROUPS)[number];
+
+/** The keys of the toolbar's focusable buttons in page order: `fold:` a heading, else a tool. */
+function stopsOf(groups: readonly Group[], shown: (g: Group) => readonly ToolUI[], fold: boolean) {
+  return groups.flatMap((g) => [...(fold ? [`fold:${g.id}`] : []), ...shown(g).map((t) => t.id)]);
 }
 
 /**
@@ -33,48 +44,100 @@ export interface PaletteProps extends ToolBarProps {
  * tools in their labelled groups (packages/editor tool-groups), each an icon with its
  * shortcut letter, described by its label, help and key (aria-description, no text in the
  * page) and with a tool card (ADR-0089) on
- * hover, focus, a right click or a held touch; its accessible name is the tool's label.
+ * hover, focus, a right click or a held touch; its accessible name is the tool's label. A
+ * group folds to its heading (ADR-0091) and then shows only its active tool, if any. The
+ * headings and the tools share one tab stop.
  */
-export function Palette({ store, state, onChoose, card, quick }: PaletteProps) {
-  const [focus, setFocus] = useState<ToolId>('move');
+export function Palette(p: PaletteProps) {
+  const { state, folded = [], onFold } = p;
+  const [focus, setFocus] = useState<string>('move');
   const horizontal = useViewport().width <= 760;
+  const shown = (g: Group) =>
+    folded.includes(g.id) ? g.tools.filter((t) => t.id === state.tool) : g.tools;
+  const stops = stopsOf(AVAILABLE_GROUPS, shown, onFold !== undefined);
+  const stop = stops.includes(focus) ? focus : stops[0];
   return (
     <nav className="palette" aria-label="Tool palette">
-      {quick}
+      {p.quick}
       <div
         role="toolbar"
         aria-label="Tools"
         aria-orientation={horizontal ? 'horizontal' : 'vertical'}
         onKeyDown={(e) => {
-          roveFocus(e, horizontal, 'button[data-tool]');
+          roveFocus(e, horizontal, 'button[data-tool], button[data-fold]');
         }}
       >
         {AVAILABLE_GROUPS.map((g) => (
-          <div key={g.id} className="pgroup" role="group" aria-label={g.label}>
-            <h4 aria-hidden="true">{g.label}</h4>
-            <div className="pgrid">
-              {g.tools.map((t) => (
-                <PaletteTool
-                  key={t.id}
-                  tool={t}
-                  state={state}
-                  focused={focus === t.id}
-                  handlers={card?.bind(t.id)}
-                  onFocus={() => {
-                    setFocus(t.id);
-                  }}
-                  onChoose={() => {
-                    if (card?.takeClick() === true) return;
-                    if (onChoose !== undefined) onChoose(t.id);
-                    else store.run((s, env) => chooseTool(s, t.id, env));
-                  }}
-                />
-              ))}
-            </div>
-          </div>
+          <PaletteGroup
+            key={g.id}
+            group={g}
+            tools={shown(g)}
+            folded={folded.includes(g.id)}
+            stop={stop}
+            setFocus={setFocus}
+            props={p}
+          />
         ))}
       </div>
     </nav>
+  );
+}
+
+function PaletteGroup(p: {
+  readonly group: Group;
+  readonly tools: readonly ToolUI[];
+  readonly folded: boolean;
+  readonly stop: string | undefined;
+  readonly setFocus: (key: string) => void;
+  readonly props: PaletteProps;
+}) {
+  const { group: g, stop, setFocus } = p;
+  const { store, state, onChoose, card, onFold } = p.props;
+  return (
+    <div className="pgroup" role="group" aria-label={g.label}>
+      {onFold === undefined ? (
+        <h4 aria-hidden="true">{g.label}</h4>
+      ) : (
+        <h4>
+          <button
+            type="button"
+            className="pfold"
+            data-fold={g.id}
+            aria-expanded={!p.folded}
+            tabIndex={stop === `fold:${g.id}` ? 0 : -1}
+            onFocus={() => {
+              setFocus(`fold:${g.id}`);
+            }}
+            onClick={() => {
+              onFold(g.id);
+            }}
+          >
+            {g.label}
+          </button>
+        </h4>
+      )}
+      {p.tools.length > 0 && (
+        <div className="pgrid">
+          {p.tools.map((t) => (
+            <PaletteTool
+              key={t.id}
+              tool={t}
+              state={state}
+              focused={stop === t.id}
+              handlers={card?.bind(t.id)}
+              onFocus={() => {
+                setFocus(t.id);
+              }}
+              onChoose={() => {
+                if (card?.takeClick() === true) return;
+                if (onChoose !== undefined) onChoose(t.id);
+                else store.run((s, env) => chooseTool(s, t.id, env));
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

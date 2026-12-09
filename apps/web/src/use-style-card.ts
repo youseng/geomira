@@ -5,7 +5,8 @@ import type { EditorStore } from './store';
 import { sameStyle } from './style-draft';
 import { cardWrite } from './style-name';
 
-function commitPendingName(store: EditorStore, c: OpenCard | null): void {
+/** Applies a card's typed name, or leaves a refusal that stays until closed (ADR-0070, ADR-0091). */
+export function commitPendingName(store: EditorStore, c: OpenCard | null): void {
   if (c?.name === undefined) return;
   const doc = store.current().doc;
   const o = doc.objects.find((x) => x.id === c.id);
@@ -16,6 +17,7 @@ function commitPendingName(store: EditorStore, c: OpenCard | null): void {
     store.setNotice({
       tone: 'refusal',
       text: `Name “${c.name}” was not applied: ${write.message}`,
+      sticky: true, // persistent under ADR-0070, never closed by time (ADR-0091)
     });
 }
 

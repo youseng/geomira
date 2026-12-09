@@ -4,20 +4,22 @@ import { ErrorBanner } from './Dialogs';
 import { ViewBanner } from './discovery-view';
 import { reportOf, type usePage } from './page';
 import { SafeUpdate } from './SafeUpdate';
-import { NoticeLine } from './Stage';
 
 interface Props {
   readonly page: Pick<
     ReturnType<typeof usePage>,
-    'store' | 'about' | 'discovery' | 'internal' | 'setInternal' | 'snap'
+    'store' | 'about' | 'discovery' | 'internal' | 'setInternal'
   >;
   readonly command: RefObject<HTMLInputElement | null>;
   readonly showTab: (tab: 'Text') => void;
   readonly onRecoveryHost: (element: HTMLDivElement | null) => void;
 }
-/** Critical messages stay in page flow, with full copy and native actions visible. */
+/**
+ * Critical messages stay in page flow, with full copy and native actions visible. The notice
+ * line floats over the canvas instead (FloatingNotice, ADR-0091).
+ */
 export function WorkspaceNotices(p: Props) {
-  const { store, internal, setInternal, discovery, about, snap } = p.page;
+  const { store, internal, setInternal, discovery, about } = p.page;
   return (
     <section className="workspace-notices" aria-label="Messages">
       <div className="recovery-outlet" ref={p.onRecoveryHost} />
@@ -39,12 +41,6 @@ export function WorkspaceNotices(p: Props) {
         }}
       />
       {CLAIM_TESTING && <ViewBanner discovery={discovery} />}
-      <NoticeLine
-        notice={snap.notice}
-        onClose={() => {
-          store.setNotice(null);
-        }}
-      />
     </section>
   );
 }

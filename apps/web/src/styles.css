@@ -128,7 +128,7 @@ button {
 
 .app {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) 360px;
+  grid-template-columns: 124px minmax(0, 1fr) 360px;
   grid-template-rows: 46px minmax(0, 1fr) 40px;
   grid-template-areas:
     'top top top'
@@ -309,8 +309,8 @@ button {
 }
 
 .pgroup h4 {
-  margin: 5px 2px 3px;
-  font-size: 9.5px;
+  margin: 6px 2px 3px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
@@ -325,7 +325,7 @@ button {
 
 .tool {
   position: relative;
-  height: 34px;
+  height: 46px;
   border: 1px solid transparent;
   background: none;
   border-radius: 6px;
@@ -336,9 +336,10 @@ button {
   padding: 0;
 }
 
+/* ADR-0091: larger buttons and icons. */
 .tool .icon {
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
 }
 
 .icon-accent-line {
