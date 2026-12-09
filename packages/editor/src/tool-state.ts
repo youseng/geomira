@@ -37,6 +37,7 @@ export type ToolId =
   | 'excircle'
   | 'ninepoint_circle'
   | 'centroid'
+  | 'kimberling'
   | 'circumcenter'
   | 'incenter'
   | 'orthocenter'

@@ -116,6 +116,7 @@ describe('createRegistry', () => {
       'cross_ratio',
       'condition_path',
       'condition_member',
+      'kimberling',
     ]);
     for (const t of REGISTRY.tools) {
       expect(t.id).toBe(t.name);

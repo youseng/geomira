@@ -1,5 +1,11 @@
 # STATUS
 
+## Kimberling triangle centers
+
+[ADR-0088](adr/0088-kimberling-centers.md) adds X(1) through X(200) to the Centers palette and the text language. Both ETC search coordinates matched for every index. The kernel tests also cover ideal points, singular triangles, and rotation of a right triangle. The editor tests check a moved vertex, a dependent midpoint, and reopening. All three desktop Chromium tests in `flows-centers.spec.ts` passed locally.
+
+Changed frozen test under ADR-0088. The symmetry test in `construction-key.test.ts` accepts a literal index alongside its existing named arguments.
+
 ## Points satisfying a condition
 
 Saved conditional points use `condition_member(branch_P, "choose")` until a position is chosen. Generated positions on a locus use round-trip decimals. The language and editor checks passed 39 tests across `condition-position.test.ts`, `conditional-points.test.ts` and `conditional-point.test.ts`. The browser placement and dialog checks passed all four desktop and mobile cases. The IMO 2019 P2 diagram retained its intersections across 12 configurations and a save/reopen.

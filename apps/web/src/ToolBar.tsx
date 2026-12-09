@@ -169,8 +169,11 @@ function ToolValueField({ store, state, tool }: ToolBarProps & { tool: ToolUI })
     <label className="tool-value">
       {value.label}
       <input
-        type="text"
-        inputMode="decimal"
+        type={value.integerRange ? 'number' : 'text'}
+        inputMode={value.integerRange ? 'numeric' : 'decimal'}
+        min={value.integerRange?.[0]}
+        max={value.integerRange?.[1]}
+        step={value.integerRange ? 1 : undefined}
         size={6}
         value={state.toolState.value}
         onChange={(e) => {

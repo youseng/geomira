@@ -671,6 +671,26 @@ Use "choose" to show an isolated solution or await a click on a continuous locus
 - Examples:
   - `condition_member(condition_path("equal/locus/all", (0, 0), (2, 0), 1, "plane", 0, (0, 0), (0, 0), (0, 0), (0, 0)), 1/3)` → point (1, 2/3)
 
+### kimberling
+
+Kimberling triangle center X(n) of ABC, for integer n from 1 to 200. A center at infinity has a direction.
+
+- Signatures: `kimberling(point, point, point, number)`
+- Result: point, ideal_point
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry:
+  - `kimberling(point, point, point, number)`: arguments 1, 2, 3 in any order (the same value)
+- By construction: nothing
+- Degenerate cases:
+  - invalid index → Undefined
+  - coincident or collinear vertices → Undefined
+  - indeterminate coordinates → Undefined
+  - point at infinity → IdealPoint
+- Examples:
+  - `kimberling((0, 0), (4, 0), (1, 3), 2)` → point (5/3, 1)
+  - `kimberling((0, 0), (4, 0), (1, 3), 200)` → point (2.27127853669, 0.847486128686)
+
 ## Lines
 
 ### line

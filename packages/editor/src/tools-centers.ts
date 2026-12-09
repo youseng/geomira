@@ -67,6 +67,18 @@ export const TRIANGLE_CIRCLE_TOOLS: readonly ToolUI[] = [
 
 /** Centers of a triangle (the Centers group). */
 export const CENTER_TOOLS: readonly ToolUI[] = [
+  {
+    ...call(
+      'kimberling',
+      'Kimberling center',
+      '(',
+      'kimberling',
+      'point',
+      TRIANGLE,
+      'Choose a Kimberling triangle center from X(1) to X(200), then pick three vertices.',
+    ),
+    value: { label: 'Center number (1–200)', initial: '1', integerRange: [1, 200] },
+  },
   call(
     'centroid',
     'Centroid',

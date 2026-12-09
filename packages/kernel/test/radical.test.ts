@@ -110,6 +110,13 @@ function reasons<T>(
 ): string[] {
   const rng = createRng(seed);
   const out: string[] = [];
+  if (tool.name === 'kimberling') {
+    // A generic rational is usually outside the index domain. Exercise the
+    // incenter entry, whose three side lengths can require square roots.
+    const vertices = args(F, s, rng, exact).slice(0, 3);
+    const result = tool.compute(F, [...vertices, { kind: 'number', v: F.one }], { scale: 1 });
+    if (result.kind === 'inexact') out.push(result.reason);
+  }
   for (let i = 0; i < DRAWS; i++) {
     const r = tool.compute(F, args(F, s, rng, exact), { scale: 1 });
     if (r.kind === 'inexact') out.push(r.reason);
@@ -146,6 +153,7 @@ describe('Signature.radical is not set needlessly', () => {
         ...['angle', 'bisector', 'cos', 'dangle', 'excenter', 'excircle', 'ext_bisector'],
         ...['incenter', 'incircle', 'on', 'radius', 'ratio', 'sin', 'sqrt', 'tan'],
         ...['dist', 'dist'],
+        'kimberling',
         ...['sqrt_bc'],
         ...['sqrt_bc2'],
         ...['circle_to_centre'],

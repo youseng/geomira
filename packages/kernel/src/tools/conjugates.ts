@@ -73,7 +73,11 @@ function symmedian<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext):
  * exact over Q and mod p. Degenerate cases (as the other triangle centers): coincident
  * vertices → Undefined; collinear vertices → Undefined.
  */
-function symmedianPoint<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
+export function symmedianPoint<T>(
+  F: Field<T>,
+  args: readonly Value<T>[],
+  ctx: EvalContext,
+): Value<T> {
   const t = triangle(F, args, ctx, 'symmedian_point');
   if ('kind' in t) return t;
   const [b2, c2] = [vDot(F, t.v, t.v), vDot(F, t.u, t.u)];
