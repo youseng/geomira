@@ -301,6 +301,13 @@ function withSelectors(
   return { ...node, selectors: [...keep, ...sels] };
 }
 
+/** The locus is drawn dashed: a construction line, not a given of the figure. */
+const dashed = (span: Span): Attr => ({
+  key: 'dash',
+  values: [{ text: 'dashed', kind: 'word', minus: false, span }],
+  span,
+});
+
 /** Locus mode: loc_P (and loc_P_2), then P on loc_P. */
 function locusStatement(
   st: State,
@@ -352,13 +359,7 @@ function locusStatement(
   return wholeLine(st, [...locNames.map((n) => n.name), target.name], line, () => {
     const ids = pieces.map((p, i) => {
       const n = locNames[i];
-      // The locus is drawn dashed: a construction line, not a given of the figure.
-      const dashed: Attr = {
-        key: 'dash',
-        values: [{ text: 'dashed', kind: 'word', minus: false, span }],
-        span,
-      };
-      return n === undefined ? undefined : define(st, n, p, [dashed], line);
+      return n === undefined ? undefined : define(st, n, p, [dashed(span)], line);
     });
     define(st, target, glider, [], line);
     return ids.find((id) => id !== undefined);
