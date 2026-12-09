@@ -1,5 +1,138 @@
 # STATUS
 
+## Points satisfying a condition: "P on … such that …" (M1 + M2 + G1): NOT ACCEPTED until CI is green
+
+[ADR-0087](adr/0087-points-satisfying-a-condition.md). This run is ACCEPTED once CI on the pull request is green (CI is the source of truth). Local results are below. Built on PR 49 (`d31aebc`), and written independently of PR 50.
+
+### Done
+
+- **Thirteen condition tools** (M1 + M2):
+  - `equidistant`, `at_distance`, `sees` (∠APB = θ, undirected), `dsees` (∡, mod 180°);
+  - `in_ratio`, `angle_from`, `dist_line`, `equidistant_lines`;
+  - `area_point`, `sq_sum`, `sq_diff`, `equal_power`, `at_power`.
+
+  Each has a carrier overload and a locus overload:
+  - **Carrier overload:** every solution on a line, segment, ray, circle or arc, labelled structurally with `orient(±)` for the piece and `along(±)` for the position.
+  - **Locus overload:** the locus itself.
+
+  Points where the condition is undefined are excluded; the remaining solution comes from Vieta's formula, exactly. A solution that leaves its segment is Undefined and never takes another slot's name. Each tool has a registry entry, degenerate cases, property and theorem tests, L3 exact-oracle plans, export `numeric` and generated docs.
+  - Tests:
+    - `packages/kernel/test/helpers/degenerate-conditions.ts`, `degenerate-condition-fixtures.ts`
+    - `packages/kernel/test/helpers/condition-properties.ts`
+    - `packages/kernel/test/helpers/l3-plans-conditions.ts`
+    - `packages/kernel/test/laws/l3-conditions.test.ts`, the exact oracle with random selectors
+
+- **None and infinitely many**, decided per piece. A slot is "infinitely many" only when the carrier's range shares a stretch with that slot's piece. The test is exact in every ordered field: a segment behind a ray's vertex, or the mirror arc of the inscribed angle theorem, has no solution there, not infinitely many.
+  - Test: `packages/kernel/test/conditions-infinite.test.ts`, which failed before the fix
+- **G1, the universal solver** `solve(object, hint, lhs, rhs[, 1])` (ADR-0087 decision 5, SPEC §7 amended). It handles any condition on one line-like object or circle that no condition tool matches:
+  - `∠APB = ∠EPC`, `∠BAP = 2∠PAC`, `PA·PE = k`, `PA + PE = k`, and so on.
+
+  It works as follows:
+  - `unknown()` stands for the point sought.
+  - The roots are found numerically, so `solve` is Inexact over Q and mod p.
+  - Each solution stores a hint, and the editor rewrites every hint during a drag so names follow continuity.
+  - Two roots equally near the hint → Undefined (ambiguous).
+  - A whole stretch → infinitely many.
+  - Tests:
+    - `packages/kernel/test/helpers/degenerate-solve.ts`
+    - `packages/kernel/test/helpers/solve-properties.ts`
+    - `packages/editor/test/solve-hints.test.ts` (drag continuity, undo)
+
+- **The statement** `<names> on <object> such that <condition>[, selectors or phrases]`, plus locus mode `<name> such that <condition>`:
+  - A bare `BC` after `on` is the segment.
+  - `∠` is undirected and `∡` directed.
+  - `dist(P, AE)` is the distance to the line AE.
+  - `k·∠XYZ` is a side; it is not a claim.
+  - "closer to B" means `near(B)`; "farther from", "inside/outside", "on the same/opposite side of … as …" are read too.
+  - One possible solution gives P; several give P_1 … P_n, all created.
+  - Locus mode draws `loc_P` (dashed) and a glider P at a deterministic position that is not special.
+  - The grammar is in the ADR, kept verbatim with `docs/language.md`.
+  - Tests:
+    - `packages/lang/test/such-that.test.ts`
+    - `packages/lang/test/such-that-forms.test.ts`
+- **GUI**:
+  - The command bar runs the statement as one undo and answers with a notice: which solutions exist, which slot has none in this figure and why, "No solution in this figure", "infinitely many", or the locus drawn.
+  - The palette's **Point with condition** button fills the command bar, with the selected line or circle as the object.
+  - Tests:
+    - `packages/editor/test/such-that-command.test.ts`
+    - `packages/editor/test/such-that-template.test.ts`
+    - `apps/web/e2e/flows-condition.spec.ts` (Chromium)
+- **Export**: TikZ and Asymptote write the solutions numerically. An undefined slot is a comment with its reason. The fixture `tests/fixtures/export-conditions/conditions.geo` is added to the TeX job, in its own folder so the frozen figure baselines stay unchanged.
+- **SPEC** §6.2, §7 and §11.1 are amended as ADR-0087 states.
+
+### Not done
+
+- **Conics as loci (M3):**
+  - PA + PB = k, |PA − PB| = k and dist(P, ℓ) = PA have no exact condition tool.
+  - On a line or a circle they reach `solve` (numeric) instead.
+- **`PA²` notation** is not read. `PA·PA` goes to `solve`, and `sq_sum` / `sq_diff` are written as calls.
+- **Show locus** next to the solutions of an "on …" statement was not built. Locus mode (`P such that …`) works.
+- **G1 counts the solutions present when the statement is read.** A root that appears later while dragging gets no name of its own.
+- **`solve` can miss roots** closer together than a sample step (720 samples, a window of 8 figure scales on a line). Touching roots are found by a golden-section search.
+- **TeX compile was not run locally** (no TeX here). CI's TeX job compiles the new fixture.
+- **Browsers:** Firefox and WebKit were not run locally (only Chromium is installed). They run in CI.
+
+### Known bugs
+
+None known in this change.
+
+The mobile full-workspace screenshot (`public-layout.spec.ts`) fails on this machine with and without this branch (text rendering). The new palette group sits at the end of the mobile strip. If CI's render of that image changes, the image is refreshed from CI's own artifact, as in ADR-0086's run.
+
+### Uncertain
+
+- **∠APB = 2∠XYZ** is only defined while 2∠XYZ < 180°. Otherwise there is no solution, with the reason "the angle must lie strictly between 0° and 180°".
+
+### Changed frozen tests
+
+Under ADR-0087 (commit "such that statement, solve with stored hints (ADR-0087)" and the first commit), two lines were rewritten:
+
+- `packages/kernel/test/selector-check.test.ts`: the hint lists every branchable tool, generated from the registry, so the new tools change that one line.
+- `packages/kernel/test/exports.test.ts`: the `./evaluate` entry lists the new exports `UNKNOWN`, `solveHints` and `solveParameters`.
+
+Additive lines only:
+
+- `packages/kernel/test/laws/l3-oracle.test.ts`: it skips the defined-count minimum, not the comparisons, for `sees`, which needs a selector in every overload and is compared in `l3-conditions.test.ts`, and for `solve`, which is numeric by design.
+- The registry ids, the degenerate table, the property list, the radical list, the L3 plans hook, and the exports of num and editor.
+
+### Acceptance command output
+
+Local results on 2026-12-09, with this machine's Chromium only (no Firefox or WebKit here).
+
+`pnpm verify`:
+
+```
+All matched files use Prettier code style!
+✔ no dependency violations found (1083 modules, 6259 dependencies cruised)
+ok   tolerance: 1599 files scanned, 0 violation(s)
+ok   file-length: 1599 files scanned, 0 violation(s)
+ok   test-count: 5349 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 1599 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 1599 files scanned, 0 violation(s)
+ Test Files  568 passed (568)
+      Tests  5349 passed (5349)
+All files          |   95.36 |    88.84 |   98.91 |   97.46 |
+```
+
+`pnpm build` exited 0, and `dist-single/index.html` measured 2,105.47 kB (659.04 kB gzip).
+
+Playwright, public build, `flows-condition`, `workspace` and `flows-build` on the desktop, mobile and file-chromium projects:
+
+```
+40 passed (27.3s)
+```
+
+The single-file build was also opened from `file://` with the figure `A = (0, 3); B = (-2, 0); C = (6, 0); E = (4, 2)`. There were no page errors, and the two notices read:
+
+```
+Built P_1. P_2: no solution in this figure (this branch lies outside the segment); it appears when the figure allows.
+Drew the locus loc_R and loc_R_2; R moves along loc_R.
+```
+
+### Requests
+
+None. No new dependencies.
+
 ## Text boxes, the Projective Geometry group and signed cross ratios: ACCEPTED (2026-12-07)
 
 ACCEPTED once CI on the pull request is green (CI is the source of truth). Local results are below.
