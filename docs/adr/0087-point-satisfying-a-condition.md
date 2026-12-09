@@ -33,6 +33,8 @@ For `angle APB = angle APC` on a segment, ray or line along BC, the open exterio
 
 The kernel condition module exposes `componentAt` so dragging and saved placements resolve the same component key. It also exposes `sharedAngleHost` so the language reports an unsupported carrier before adding the construction, using the same diagnostic as reevaluation.
 
+The language builder, placement button and editor use `positionLiteral` from the same module to store a generated locus position as a decimal literal.
+
 ## Selection and identity
 
 `closest to B` and `near(B)` rank all admissible solutions. `PB < PC` keeps every point satisfying that inequality. The existing intersection conventions `along(+)` and `along(-)` use the line direction for line–circle pairs. `orient(+)` and `orient(-)` use the oriented pair of circle centers. Ties and inapplicable selectors give an explanation.
