@@ -110,3 +110,13 @@ it('restores a chosen exterior ray after it disappears from a moving segment', (
   expect(xyOf(s, 'P')).toEqual([-3, 0]);
   expect(xyOf(s, 'M')).toEqual([-1, 1.5]);
 });
+
+it('shows only the named locus pieces present on the selected carrier', () => {
+  const s = editorOf(
+    'A=(1,3)\nB=(-2,0)\nC=(3,0)\nP on segment BC such that angle APB = angle APC, show locus',
+  );
+  const loci = objectsByLayer(s)
+    .flatMap((l) => l.rows.map((r) => r.name))
+    .filter((n) => n.startsWith('locus_P'));
+  expect(loci).toEqual(['locus_P_3']);
+});

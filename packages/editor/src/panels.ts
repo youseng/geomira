@@ -94,7 +94,8 @@ function conditionInternals(state: EditorState): Set<number> {
   for (const o of state.doc.objects) {
     const desc =
       o.def.kind === 'call' && o.def.tool === 'condition_path' ? o.def.args[0] : undefined;
-    if (desc?.kind === 'str' && desc.value.split('/')[1] === 'region') {
+    const [family, mode] = desc?.kind === 'str' ? desc.value.split('/') : [];
+    if (mode === 'region' || (family === 'shared-angle' && mode === 'locus')) {
       const v = state.values.values.get(o.id);
       if (v?.kind === 'undefined' || v?.kind === 'inexact') hidden.add(o.id);
     }
