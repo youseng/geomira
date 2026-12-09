@@ -26,7 +26,8 @@ describe('the tool palette', () => {
     expect(html).toContain('role="toolbar" aria-label="Tools"');
     for (const t of TOOLS.filter((t) => t.id !== 'claim')) {
       expect(html.split(`<span class="sr-only">${t.label}</span>`)).toHaveLength(2);
-      expect(html).toContain(`title="${t.label}: ${t.help} (key ${keyCap(t.key)})"`);
+      // ADR-0089: the tool card replaces the title tooltip; the same text describes the button.
+      expect(html).toContain(`aria-description="${t.label}: ${t.help} (key ${keyCap(t.key)})"`);
     }
     for (const g of AVAILABLE_GROUPS)
       expect(html).toContain(`role="group" aria-label="${g.label}"`);

@@ -36,7 +36,7 @@ const GROUP_OF: Readonly<Record<ToolId, ToolGroupId>> = {
   bisector: 'lines',
   ext_bisector: 'lines',
   symmedian: 'lines',
-  symmedian_point: 'lines',
+  symmedian_point: 'centers',
   tangent: 'lines',
   polar: 'projective',
   radical_axis: 'lines',

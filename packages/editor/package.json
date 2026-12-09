@@ -42,7 +42,11 @@
     "./text-draft": "./src/text-draft.ts",
     "./text-box": "./src/text-box.ts",
     "./measurements": "./src/measurements.ts",
-    "./persistence": "./src/persistence.ts"
+    "./persistence": "./src/persistence.ts",
+    "./tool-search": "./src/tool-search.ts",
+    "./tool-form": "./src/tool-form.ts",
+    "./selection-build": "./src/selection-build.ts",
+    "./pick-targets": "./src/pick-targets.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

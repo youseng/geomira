@@ -79,3 +79,21 @@ test('opens the tangent-circle diagram and snaps A at the ratio and concurrency 
   expect(await text(page)).toContain('A = (0.16179105');
   expect(errors).toEqual([]);
 });
+test('opens Move such that from the redesigned toolbar search', async ({ page }) => {
+  await openApp(page);
+  await command(page, 'A=(1,0); B=(0,0)');
+  await page.keyboard.press('Control+k');
+  const finder = page.getByRole('combobox', { name: 'Find a tool' });
+  await finder.fill('snap point');
+  await expect(
+    page.getByRole('listbox', { name: 'Matching tools' }).getByRole('option').first(),
+  ).toContainText('Move such that');
+  await finder.press('Enter');
+  const form = page.getByRole('dialog', { name: 'Move such that' });
+  await form.getByLabel('Free point').selectOption('A');
+  await form.getByLabel('Condition', { exact: true }).fill('AB=2');
+  await form.getByRole('button', { name: 'Plot conditions' }).click();
+  const preview = page.getByRole('region', { name: 'Move such that preview' });
+  await expect(preview.getByRole('button', { name: 'Snap point' })).toBeEnabled();
+  await preview.getByRole('button', { name: 'Cancel' }).click();
+});

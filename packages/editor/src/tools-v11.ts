@@ -27,7 +27,7 @@ export const SYMMEDIAN_TOOL: ToolUI = call(
   'The symmedian of triangle ABC from A: the median from A reflected in the bisector at A.',
 );
 
-/** The symmedian (Lemoine) point, next to Symmedian (ADR-0033): ⇧D, a free Shift letter. */
+/** The symmedian (Lemoine) point (ADR-0033): ⇧D, a free Shift letter; in Centers (ADR-0089). */
 export const SYMMEDIAN_POINT_TOOL: ToolUI = call(
   'symmedian_point',
   'Symmedian point',

@@ -1,0 +1,44 @@
+import { memo, useMemo } from 'react';
+import type { EditorState } from '@geomira/editor/state';
+import { QuickBar } from './QuickBar';
+import type { EditorStore } from './store';
+import { Palette } from './ToolBar';
+import { ToolCard } from './ToolCard';
+import type { ToolUiState } from './use-tool-ui';
+import { useViewport, type Workspace } from './workspace';
+
+/** The bars do not change during a drag: they render the settled state (note F of Run 9a). */
+const Tools = memo(Palette);
+
+/** The palette with the quick bar above it (ADR-0089); both open the tool card. */
+export function ToolsView(p: { store: EditorStore; state: EditorState; tools: ToolUiState }) {
+  const { store, state, tools } = p;
+  const horizontal = useViewport().width <= 760;
+  const { quick: items, control, choose } = tools;
+  const quick = useMemo(
+    () => (
+      <QuickBar
+        items={items}
+        state={state}
+        horizontal={horizontal}
+        card={control}
+        onChoose={choose}
+      />
+    ),
+    [items, state, horizontal, control, choose],
+  );
+  return <Tools store={store} state={state} onChoose={choose} card={control} quick={quick} />;
+}
+
+/** The tool card of the palette or the quick bar, if one is open (ADR-0089). */
+export function ToolCardView({ tools, workspace }: { tools: ToolUiState; workspace: Workspace }) {
+  return (
+    <ToolCard
+      card={tools.card}
+      pinned={workspace.prefs.pinned}
+      onUse={tools.choose}
+      onPin={workspace.togglePin}
+      onClose={tools.control.close}
+    />
+  );
+}

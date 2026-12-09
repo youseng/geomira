@@ -1,14 +1,36 @@
 # Workspace controls
 
-Press Ctrl+K (⌘K on Mac) to focus **Find a tool**. Focus the empty field to see recent tools. Search by tool name, identifier or construction operation
-(for example **circumcentre**, **midpoint**, **perp** or **apply map**). Arrow keys choose a
-result; Enter selects it; Escape closes the list. Selection-first inputs work just as they
-do in the palette. Recent tools reuse the same catalog. Public builds do not expose claim
-testing or discovery through either list.
+Press Ctrl+K (⌘K on Mac) to focus **Find a tool**. Focus the empty field to see recent tools. Search by tool name, another name, identifier or construction operation
+(for example **circumcentre**, **Lemoine point**, **altitude**, **X(8)**, **Nagel point**,
+**perp** or **apply map**). A tool named by the query comes first, then other names and
+initials, then words in the names. Each result shows the tool's icon, group, key, help and
+its text form, such as `P = midpoint(A, B)`. A Kimberling centre found by its number or
+name opens the Kimberling tool with that number filled in. A **recipe** (median, altitude,
+Euler line, antipode, midline, medial and orthic triangles, Simson line, Miquel point) names
+a construction that is not a tool. Choosing it chooses its first tool and shows its numbered
+steps in a message until you close it. Arrow keys choose a result; Enter selects it;
+Escape closes the list. Selection-first inputs work just as they do in the palette. Recent
+tools reuse the same catalog. Public builds do not expose claim testing or discovery
+through either list.
+
+To adjust a free point, choose **Points → Move such that** or search for **snap point**. You can also type `Move A such that 3MJ = KJ and L lies on circle TAD`. Use one or two conditions. Click or drag near a curve or crossing, then choose **Snap point**. The plotted curves cover the visible area. The result shows the error in each condition and saves the new coordinates as one undoable edit.
 
 The complete grouped palette stays available. Tab enters its last focused tool once, then
 leaves the palette. Up/Down move within the desktop toolbar; Left/Right follow the phone
 strip; Home/End go to its ends. Native text-field arrows continue to edit text.
+
+Rest the pointer on a tool, or move the keyboard focus to it, to see its **tool card**: what
+it builds, its key and group, what to pick in order and its text form. Right-click a tool,
+press Shift+F10 or hold it on a touch screen to keep the card open. **Use tool** chooses it,
+and **Pin to quick bar** keeps it in the **Quick bar** above the palette (at the start of
+the strip on a phone), next to the tools you used recently. Escape or a press elsewhere
+closes the card.
+
+While a tool waits for a line, circle, conic or polygon side, the canvas rings the objects
+that pick can take, so a wrong tool shows at once. With Move and a selection, the selection
+bar offers the tools that build from exactly the selected objects (**Build**). Hover one to
+preview its result, and click it to build it in one undoable step; Move and the selection
+stay.
 
 Use the sidebar icon beside **View** to open or close **Figure panels** on desktop or phone. It reopens the last-used tab. **Hide panels** and **View → Show panels** also control the sidebar.
 Drag its left edge or focus the **Resize panels** separator and use arrow keys, Home or End.
@@ -34,7 +56,7 @@ from the canvas. The document title opens File. The save status opens Recovery. 
 Pan canvas, Show panels and Getting started. **More actions** (⋯) contains examples,
 help and settings. Export opens directly from the toolbar.
 
-Panel layout, recent tools and guide dismissal are best-effort preferences in this browser.
+Panel layout, recent and pinned tools and guide dismissal are best-effort preferences in this browser.
 They are separate from saved constructions, downloads and geometry history. If preference
 storage is unavailable, the controls still work during the session. Use File actions and
 the persistent local save/recovery state for document protection.

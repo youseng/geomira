@@ -76,6 +76,8 @@ export interface UiState {
   readonly selection: ReadonlySet<number>;
   /** The objects of a hovered discovery fact (ADR-0035): ringed like the hovered object. */
   readonly highlight?: ReadonlySet<number>;
+  /** The objects the active tool's next pick may take (ADR-0089): a fainter ring. */
+  readonly targets?: ReadonlySet<number>;
 }
 
 export const NO_UI: UiState = { hover: null, selection: new Set() };
@@ -114,12 +116,24 @@ function colour(ctx: Canvas2D, key: 'strokeStyle' | 'fillStyle', c: string | nul
   if (c !== null) ctx[key] = c;
 }
 
+/** Halo opacities: hovered or selected, and a pick target's fainter ring (ADR-0089). */
+const RING_ALPHA = 0.35;
+const TARGET_ALPHA = 0.16;
+
+/** An item's halo, if it has one: selected, else hovered or highlighted, else a pick target. */
+function ringOf(id: number, ui: UiState, theme: Theme): { colour: string; alpha: number } | null {
+  if (ui.selection.has(id)) return { colour: theme.selection, alpha: RING_ALPHA };
+  if (ui.hover === id || ui.highlight?.has(id) === true)
+    return { colour: theme.hover, alpha: RING_ALPHA };
+  if (ui.targets?.has(id) === true) return { colour: theme.hover, alpha: TARGET_ALPHA };
+  return null;
+}
+
 function halo(ctx: Canvas2D, item: DisplayItem, ui: UiState, theme: Theme): void {
-  const selected = ui.selection.has(item.id);
-  const hovered = ui.hover === item.id || ui.highlight?.has(item.id) === true;
-  if (!selected && !hovered) return;
-  ctx.globalAlpha = 0.35;
-  ctx.strokeStyle = selected ? theme.selection : theme.hover;
+  const ring = ringOf(item.id, ui, theme);
+  if (ring === null) return;
+  ctx.globalAlpha = ring.alpha;
+  ctx.strokeStyle = ring.colour;
   ctx.fillStyle = ctx.strokeStyle;
   ctx.setLineDash([]);
   for (const p of item.paths) {
@@ -148,13 +162,13 @@ function labelHalos(
 ): void {
   for (const item of display.items) {
     if (item.paths.length > 0 || item.fill !== null) continue;
-    const selected = ui.selection.has(item.id);
-    if (!selected && ui.hover !== item.id && ui.highlight?.has(item.id) !== true) continue;
+    const ring = ringOf(item.id, ui, theme);
+    if (ring === null) continue;
     const l = display.labels.find((x) => x.id === item.id);
     if (l === undefined) continue;
     const { box } = labelGlyphs(l, l.runs.map(measuredWidth(ctx, theme, fonts)), theme.fontSize);
-    ctx.globalAlpha = 0.35;
-    ctx.fillStyle = selected ? theme.selection : theme.hover;
+    ctx.globalAlpha = ring.alpha;
+    ctx.fillStyle = ring.colour;
     ctx.fillRect(
       box.minX - HALO,
       box.minY - HALO,

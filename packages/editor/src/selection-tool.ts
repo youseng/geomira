@@ -22,14 +22,13 @@
  * is cleared, the picks show it). A tool with a repeated step (polygon, a claim's list) takes
  * any number of objects from its step count on, and finishes.
  */
-import { NO_REMOVAL } from '@geomira/kernel/derived-edit';
 import type { EditResult } from './result';
 import { applyEdit } from './edit';
-import { toolInput } from './machine';
 import { build } from './machine-build';
+import { tryTool } from './selection-feed';
 import type { EditorEnv, EditorState } from './state';
 import type { ToolId } from './tool-state';
-import { filledSteps, instant, pendingPair, stepsOf } from './tool-steps';
+import { instant } from './tool-steps';
 import { toolUI } from './tools';
 
 /**
@@ -42,68 +41,32 @@ export const TOOL_ALTERNATIVES: Readonly<Partial<Record<ToolId, readonly ToolId[
     circle3: ['circle'],
   });
 
-/** Fit is determined by the same sequential consumption as ordinary panel picks. */
-type Fit = 'exact' | 'partial';
-type Fed = { readonly result: Extract<EditResult, { ok: true }>; readonly fit: Fit };
-
-/** Run tentatively: refusing any pick discards all tentative edits/history. */
-function feed(chosen: EditorState, ids: readonly number[], env: EditorEnv): Fed | string {
-  const ui = toolUI(chosen.tool);
-  if (ui === undefined || ui.build.kind === 'none') return 'it takes a different number of objects';
-  let r: Extract<EditResult, { ok: true }> = {
-    ok: true,
-    state: chosen,
-    removed: NO_REMOVAL,
-    added: [],
-  };
-  let complete = false;
-  for (const id of ids) {
-    if (complete) return 'it takes a different number of objects';
-    const next = toolInput(r.state, { kind: 'object', id }, env);
-    if (!next.ok) return next.reason;
-    r = next;
-    // Successful fixed-input builds reset their picks, including equivalent-object reuse.
-    complete = r.state.toolState.picks.length === 0;
-  }
-  const ts = r.state.toolState;
-  const { steps, rest } = stepsOf(ui, ts);
-  if (rest !== undefined && filledSteps(ts) >= steps.length && pendingPair(ts) === undefined) {
-    const finished = toolInput(r.state, { kind: 'finish' }, env);
-    return {
-      result: finished.ok ? finished : { ...r, notice: finished.reason },
-      fit: 'exact',
-    };
-  }
-  return { result: r, fit: complete ? 'exact' : 'partial' };
-}
-
 function names(state: EditorState): string {
   return state.selection
     .map((id) => state.doc.objects.find((o) => o.id === id)?.name ?? '?')
     .join(', ');
 }
 
-/** The selection's picks for `tool`, or why not (undefined: the selection does not fit it). */
-function tryTool(
-  state: EditorState,
-  tool: ToolId,
-  want: Fit,
-  env: EditorEnv,
-): EditResult | string | undefined {
-  const chosen = applyEdit(state, { kind: 'tool', tool }, env);
-  if (!chosen.ok) return chosen.reason;
-  const r = feed(chosen.state, state.selection, env);
-  if (typeof r === 'string') return r;
-  if (want === 'exact' && r.fit !== 'exact') return undefined;
-  return r.result;
+/** The tool edit, then its number when one is given (a refused number keeps the tool's own). */
+function chosen(state: EditorState, tool: ToolId, env: EditorEnv, value?: string): EditResult {
+  const plain = applyEdit(state, { kind: 'tool', tool }, env);
+  if (!plain.ok || value === undefined) return plain;
+  const set = applyEdit(plain.state, { kind: 'toolValue', value }, env);
+  return set.ok ? set : plain;
 }
 
 /**
  * Chooses `tool` (the UI edit) and gives it the selection as its picks (see the module
- * comment). Never throws; the result's state has `tool` active.
+ * comment). `value`, when given, goes in the tool's field first (tool search's "X(8)",
+ * ADR-0089). Never throws; the result's state has `tool` active.
  */
-export function chooseTool(state: EditorState, tool: ToolId, env: EditorEnv): EditResult {
-  const plain = applyEdit(state, { kind: 'tool', tool }, env);
+export function chooseTool(
+  state: EditorState,
+  tool: ToolId,
+  env: EditorEnv,
+  value?: string,
+): EditResult {
+  const plain = chosen(state, tool, env, value);
   // A tool with no picks (the line at infinity, ADR-0086) builds as it is chosen.
   const ui = toolUI(tool);
   if (plain.ok && ui !== undefined && instant(ui)) {
@@ -120,7 +83,7 @@ export function chooseTool(state: EditorState, tool: ToolId, env: EditorEnv): Ed
     state.selection.length === 0
   )
     return plain;
-  const own = tryTool(state, tool, 'partial', env);
+  const own = tryTool(state, tool, 'partial', env, value);
   if (typeof own === 'object' && own.ok) return withToolActive(own, tool, env);
   for (const alt of TOOL_ALTERNATIVES[tool] ?? []) {
     const r = tryTool(state, alt, 'exact', env);

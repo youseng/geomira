@@ -20,11 +20,25 @@ describe('tool search ranks a tool named by the query first', () => {
     expect(wrong).toEqual([]);
   });
 
-  it('the other results keep palette order after it', () => {
-    const all = matchingTools('point');
-    const rest = all.filter((t) => t.id !== 'point');
-    const order = rest.map((t) => SEARCH_TOOLS.indexOf(t));
-    expect(all[0]?.id).toBe('point');
-    expect(order).toEqual([...order].sort((a, b) => a - b));
+  it('names with a word starting with the query come before names containing it (ADR-0089)', () => {
+    const all = matchingTools('circle');
+    const starts = (t: (typeof all)[number]) => /(^|[\s(-])circle/iu.test(t.label);
+    const first = all.findIndex((t) => !starts(t));
+    expect(all.slice(0, first).map((t) => t.id)).toContain('circle');
+    expect(all.slice(first).map((t) => t.id)).toEqual(
+      expect.arrayContaining(['circumcircle', 'incircle', 'excircle']),
+    );
+    expect(
+      all
+        .slice(first)
+        .filter((t) => /circle/iu.test(t.label))
+        .some(starts),
+    ).toBe(false);
+    // Within each band of label matches, palette order (other names' matches come after).
+    const contain = all.slice(first).filter((t) => /circle/iu.test(t.label));
+    for (const band of [all.slice(0, first), contain]) {
+      const order = band.map((t) => SEARCH_TOOLS.indexOf(t));
+      expect(order).toEqual([...order].sort((a, b) => a - b));
+    }
   });
 });

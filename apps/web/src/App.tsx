@@ -19,11 +19,9 @@ import { CommandBar } from './CommandBar';
 import { PointDialog } from './ConditionDialog';
 import { MoveSuchThat } from './MoveSuchThat';
 import { ConditionStatus } from './ConditionStatus';
-import { TextDialog } from './Dialogs';
-import { ExportDialog } from './ExportDialog';
+import { DialogView } from './DialogView';
 import { Header, type HeaderProps } from './Header';
 import { DocumentFiles } from './DocumentFiles';
-import { ShareDialog } from './ShareDialog';
 import { PersistencePanel } from './PersistencePanel';
 import { useAutosave, useFitOnOpen, useInternalErrors, useStartup } from './hooks';
 import { useFit, useHeader, usePageShortcuts, usePage, type Dialog } from './page';
@@ -31,16 +29,15 @@ import { SidePanel } from './SidePanel';
 import { useSettled } from './settled';
 import { SelectionBar } from './SelectionBar';
 import { ClaimChips, DevBox, Stage } from './Stage';
-import type { EditorStore } from './store';
 import { StyleCard, usePreviewScene, useStyleCard } from './StyleCard';
-import { Palette, StatusLine, ToolHint } from './ToolBar';
+import { StatusLine, ToolHint } from './ToolBar';
+import { ToolCardView, ToolsView } from './ToolsView';
+import { useToolUi } from './use-tool-ui';
 import { usePanels, useWorkspace } from './workspace';
 import { ToolSearch } from './ToolSearch';
 import { WorkspaceActions } from './WorkspaceActions';
 import { GettingStarted } from './GettingStarted';
 import { WorkspaceNotices } from './WorkspaceNotices';
-import { chooseTool } from '@geomira/editor/selection-tool';
-import type { ToolId } from '@geomira/editor/tool-state';
 
 /** Catches render errors: the page shows them as internal errors with the debug report. */
 class Boundary extends Component<
@@ -63,43 +60,7 @@ class Boundary extends Component<
   }
 }
 
-function DialogView(p: {
-  dialog: Dialog;
-  onClose: () => void;
-  store: EditorStore;
-  size: Size | null;
-  onError: (m: string) => void;
-}) {
-  const { dialog, onClose } = p;
-  if (dialog === null) return null;
-  if (dialog.kind === 'export')
-    return (
-      <ExportDialog
-        state={p.store.current()}
-        registry={p.store.env.registry}
-        size={p.size}
-        initialFormat={dialog.format}
-        onClose={onClose}
-        onError={p.onError}
-      />
-    );
-  if (dialog.kind === 'share')
-    return (
-      <ShareDialog text={dialog.text} problem={dialog.problem} store={p.store} onClose={onClose} />
-    );
-  return (
-    <TextDialog
-      title="Debug report"
-      text={dialog.text}
-      copyLabel="Copy debug report"
-      multiline
-      onClose={onClose}
-    />
-  );
-}
-
 /** The bars do not change during a drag: they render the settled state (note F of Run 9a). */
-const Tools = memo(Palette);
 const Hint = memo(ToolHint);
 const Status = memo(StatusLine);
 const Commands = memo(CommandBar);
@@ -143,12 +104,8 @@ function useApp() {
   const [pen, setPen] = useState(DEFAULT_PEN);
   const panels = usePanels(workspace);
   const searchRef = useRef<HTMLInputElement>(null);
-  const choose = (id: ToolId) => {
-    workspace.setPan(false);
-    workspace.dismissGuide();
-    workspace.remember(id);
-    store.run((s, env) => chooseTool(s, id, env));
-  };
+  const tools = useToolUi(store, workspace, useSettled(snap.state));
+  const { choose } = tools;
   useEffect(() => {
     workspace.setPan(false);
   }, [workspace.setPan, snap.state.toolState]);
@@ -185,7 +142,7 @@ function useApp() {
   const found = useDiscoveryCanvas(page.discovery, store, styled, state.doc);
   return {
     ...{ page, canvasRef, commandRef, setSize, panels, dialog, setDialog, header, size },
-    ...{ workspace, searchRef, choose, pen, setPen },
+    ...{ workspace, searchRef, choose, tools, pen, setPen },
     ...useUndrawable(),
     ...{ claimBox, openClaims, style, shown: found.scene, highlight: found.highlight },
   };
@@ -225,6 +182,8 @@ function Canvas({ app }: { app: ReturnType<typeof useApp> }) {
       hover={state.hover}
       selection={state.selection}
       highlight={app.highlight}
+      targets={app.tools.targets}
+      ghost={app.tools.ghost}
       toolState={state.toolState}
       onSize={app.setSize}
       onUndrawable={app.onUndrawable}
@@ -271,6 +230,7 @@ function PageHeader({
         <ToolSearch
           inputRef={app.searchRef}
           onChoose={app.choose}
+          onRecipe={app.tools.chooseRecipe}
           recent={app.workspace.prefs.recent}
         />
       }
@@ -334,7 +294,15 @@ function StageFooter({ app }: { app: ReturnType<typeof useApp> }) {
         canvas={app.canvasRef.current}
         size={size}
       />
-      <SelectionBar store={store} state={header.settled} onProperties={app.style.open} />
+      <SelectionBar
+        store={store}
+        state={header.settled}
+        onProperties={app.style.open}
+        build={{
+          ...{ suggestions: app.tools.suggestions, onBuild: app.tools.build },
+          onPreview: app.tools.preview,
+        }}
+      />
       <Status state={settled} />
     </div>
   );
@@ -365,7 +333,7 @@ export function App() {
           onRecoveryHost={setRecoveryHost}
           showTab={app.panels.showTab}
         />
-        <Tools store={store} state={settled} onChoose={app.choose} />
+        <ToolsView store={store} state={settled} tools={app.tools} />
         <Stage>
           <Canvas app={app} />
           <MoveSuchThat state={snap.state} store={store} size={size} />
@@ -384,6 +352,7 @@ export function App() {
           <PanelView app={app} />
         </Boundary>
         <StyleCardView app={app} />
+        <ToolCardView tools={app.tools} workspace={app.workspace} />
         <PointDialog store={store} active={snap.state.tool === 'condition_point'} />
         <DialogView
           dialog={dialog}

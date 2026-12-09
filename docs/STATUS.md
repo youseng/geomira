@@ -6,6 +6,128 @@
 
 The frozen public-export tests for `claims`, `editor`, `lang` and `num` add the new module and tolerance entries under ADR-0090.
 
+Local verification before toolbar integration: `pnpm verify` passed 5,428 tests. The desktop and phone move scenarios passed all eight checks.
+
+## Finding tools (ADR-0089): ACCEPTED
+
+[ADR-0089](adr/0089-toolbar-findability.md) covers search by other names, recipes, the tool card, the quick bar, pick guidance, building from the selection, the Centers regrouping and the icon pass. CI is the source of truth; local results are below.
+
+### Done
+
+- **Search ranks by how the query names a tool.** Results show the tool's icon, group, key, the name matched, its help and its text form (`P = midpoint(A, B)`). Every tool has at least one other name (`O`, `X(3)`, `Lemoine point`, `altitude`, `mirror` …).
+  - Tests:
+    - `packages/editor/test/tool-search.test.ts`
+    - `packages/editor/test/tool-form.test.ts`: every text form parses and resolves in a document with its placeholders
+    - `apps/web/test/tool-search-rank.test.ts`
+    - `apps/web/e2e/flows-findtools.spec.ts`
+- **Kimberling centres by number and name.** "Nagel point" or "X(8)" chooses the Kimberling tool with 8 filled in.
+  - Tests:
+    - `packages/editor/test/tool-search.test.ts`
+    - `apps/web/e2e/flows-findtools.spec.ts`: three clicks give `X_8 = kimberling(A, B, C, 8)`
+- **Recipes**: median, altitude, Euler line, antipode, midline, medial triangle, orthic triangle, Simson line, Miquel point. Choosing one chooses its first tool and shows its numbered steps until closed.
+  - Tests:
+    - `packages/editor/test/tool-search.test.ts`
+    - `apps/web/test/toolbar-findability.test.tsx`
+    - `apps/web/e2e/flows-findtools.spec.ts`
+- **The tool card** replaces the `title` tooltip. A mouse resting on a tool or keyboard focus shows a passing card. A right click, Shift+F10 or a held touch keeps it open, with Use tool and Pin to quick bar. Escape or a press elsewhere closes it, and the click that ends a held touch chooses nothing.
+  - Tests:
+    - `apps/web/test/toolbar-findability.test.tsx`: the controller's rules with an injected timer
+    - `apps/web/test/design.test.tsx`
+    - `apps/web/e2e/flows-findtools.spec.ts`
+- **Quick bar**: pinned tools, then recent ones in palette order, with Move left out. Pins survive a reload and are validated on read.
+  - Tests:
+    - `apps/web/test/toolbar-findability.test.tsx`
+    - `apps/web/e2e/flows-findtools.spec.ts`
+- **Pick guidance**: the objects the next pick may take get a faint ring.
+  - Tests:
+    - `packages/editor/test/pick-targets.test.ts`
+    - `apps/web/test/toolbar-findability.test.tsx`: the target ring is fainter than hover and the figure is drawn unchanged under it
+- **Build from the selection**, with a preview on hover or focus. One click is one history entry and keeps Move and the selection. Every suggestion builds exactly what choosing the tool would.
+  - Tests:
+    - `packages/editor/test/selection-build.test.ts`
+    - `apps/web/test/toolbar-findability.test.tsx`
+    - `apps/web/e2e/flows-findtools.spec.ts`
+- **The symmedian point is in Centers**, after the excenter.
+  - Test: `packages/editor/test/symmedian-point-tool.test.ts`
+- **Icon pass.** Each centre draws its own construction and keeps its letter, now readable, and the symmedian point gets K. The symmedian, isogonal conjugate, excircle, pole/polar and √(bc)/√(bc/2) icons were redrawn.
+  - Test: `apps/web/test/toolbar-findability.test.tsx` ("no two tools share an icon", the K and X letters)
+
+### Not done
+
+- Firefox and WebKit were not run locally (only Chromium is installed here). They run in CI.
+- Renaming Text / Add Text and moving Move out of Points were considered and not done (ADR-0089, Alternatives).
+
+### Known bugs
+
+None known in this change. Locally, `document-files.spec.ts:21` and the mobile `public-layout` screenshot (text rendering only) also fail on main with this machine's Chromium.
+
+### Uncertain
+
+- The other names in `packages/editor/src/tool-aliases.ts` and the recipes in `packages/editor/src/tool-recipes.ts` are standard terms and textbook definitions written from memory. Please review them. Points to check:
+  - "pedal line" as another name of the Simson line;
+  - "Grebe point" for the symmedian point;
+  - "Euler circle" and "Feuerbach circle" for the nine-point circle;
+  - "Miquel point of a quadrilateral" for the spiral center.
+- The Kimberling names in `packages/editor/src/kimberling-names.ts` were copied verbatim from the ETC page headings on 2026-12-09. The page was not re-read for later edits.
+
+### Changed frozen tests
+
+Under ADR-0089:
+
+- `packages/editor/test/symmedian-point-tool.test.ts`: the symmedian point sits after the excenter in Centers, no longer beside the symmedian in Lines.
+- `apps/web/test/design.test.tsx`: the palette button's text is asserted in `aria-description` instead of `title`. The text is the same.
+- `packages/editor/test/exports.test.ts`: additive only (the four new subpaths).
+
+### Acceptance command output
+
+`pnpm verify` (local, at fce6614):
+
+```
+apps/web typecheck: Done
+eslint . --max-warnings 0 && prettier --check .
+All matched files use Prettier code style!
+✔ no dependency violations found (1106 modules, 6317 dependencies cruised)
+ok   tolerance: 1631 files scanned, 0 violation(s)
+ok   file-length: 1631 files scanned, 0 violation(s)
+ok   test-count: 5463 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 1631 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 1631 files scanned, 0 violation(s)
+ Test Files  571 passed (571)
+      Tests  5463 passed (5463)
+All files          |   95.76 |    89.49 |   99.42 |   97.79 |
+exit 0
+```
+
+Playwright, local Chromium only (`/opt/pw-browsers/chromium`), before the last two fixes:
+
+- Public suite: 398 passed, 5 failed.
+  - `document-files.spec.ts:21`, desktop and mobile: also fails on main here.
+  - Mobile `public-layout.spec.ts:55`: the screenshot differs only in text rendering, as on main here.
+  - `persistence.spec.ts:160`: timed out under load and passes alone.
+  - `flows-projective.spec.ts:33`: a hidden description span matched `getByText`. The descriptions moved to `aria-description`, and the spec then passed, with the 52 tests of the affected specs.
+- Internal suite: 420 passed, 8 failed.
+  - Six also fail on main here: `document-files:21` ×2, `flows-review:85`, and three mobile `scene.spec.ts` screenshots.
+  - The other two are the Claims panel (`flows-design:28`) and phone layout (`design-mobile:31`) screenshots. Both pass in CI against the existing baselines (below), so the local differences are this machine's text rendering. No baseline changed.
+
+CI on pull request #55 (`ci` run 48299106984, head 7c9c3e7), job `validate / web`:
+
+```
+✓ [desktop] › e2e/flows-findtools.spec.ts:19:1 › search finds a Kimberling centre by its name and a recipe by its title
+✓ [desktop] › e2e/flows-findtools.spec.ts:45:1 › the tool card shows a tool before it is chosen, and pins it to the quick bar
+✓ [desktop] › e2e/flows-findtools.spec.ts:75:1 › the selection offers the tools that build from it; one click builds
+  1020 passed (19.8m)
+✓ [mobile] › e2e/design-mobile.spec.ts:31:1 › screenshot baseline: the phone layout
+✓ [desktop] › e2e/flows-design.spec.ts:28:1 › screenshot baseline: the Claims panel after a local test (seed masked)
+  886 passed (17.0m)
+```
+
+`validate / verify`, `validate / exports` and `validate / candidate` also passed, and so did `deploy`'s validation of the pushed branch, `GUI review images` and `nightly`.
+
+### Requests
+
+None.
+
 ## Kimberling triangle centers
 
 [ADR-0088](adr/0088-kimberling-centers.md) adds X(1) through X(200) to the Centers palette and the text language. Both ETC search coordinates matched for every index. The kernel tests also cover ideal points, singular triangles, and rotation of a right triangle. The editor tests check a moved vertex, a dependent midpoint, and reopening. All three desktop Chromium tests in `flows-centers.spec.ts` passed locally.
