@@ -140,12 +140,21 @@ export function applyMove(
   const edit = applyEdit(state, { kind: 'redefine', id: p.id, def: coordinates(at) }, env);
   if (!edit.ok) return edit;
   const residuals = p.current(edit.state.values, edit.state.doc);
-  return withinMoveTolerance(residuals)
-    ? {
-        ...edit,
-        notice:
-          'Moved point. Relative residuals: ' +
-          residuals.map((r) => r?.toExponential(2)).join(', '),
-      }
-    : refuse(state, 'The reconstructed figure does not satisfy the conditions.');
+  if (!withinMoveTolerance(residuals))
+    return refuse(state, 'The reconstructed figure does not satisfy the conditions.');
+  const finished =
+    edit.state.tool === 'move_such_that'
+      ? applyEdit(edit.state, { kind: 'tool', tool: 'move' }, env)
+      : edit;
+  if (!finished.ok) return refuse(state, finished.reason);
+  const name = state.doc.objects.find((o) => o.id === p.id)?.name ?? 'point';
+  return {
+    ...finished,
+    notice:
+      'Moved ' +
+      name +
+      '. Scaled residuals ' +
+      residuals.map((r) => r?.toExponential(2)).join(', ') +
+      '.',
+  };
 }

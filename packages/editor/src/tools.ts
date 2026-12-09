@@ -79,7 +79,7 @@ export const TOOLS: readonly ToolUI[] = Object.freeze([
   {
     id: 'move_such_that',
     label: 'Move such that',
-    key: '&',
+    key: '+',
     help: 'Plot positions of one free point that satisfy one or two conditions, then snap to a solution.',
     steps: [],
     build: { kind: 'none' },

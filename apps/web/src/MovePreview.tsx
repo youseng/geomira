@@ -52,6 +52,18 @@ function pathData(segments: MovePlot['segments'][number], view: View) {
     })
     .join('');
 }
+function nearMarker(roots: Vec2[], pos: Vec2, zoom: number) {
+  let nearest: Vec2 | undefined,
+    radius = 8;
+  for (const q of roots) {
+    const pixels = Math.hypot(q.x - pos.x, q.y - pos.y) * zoom;
+    if (pixels <= radius) {
+      radius = pixels;
+      nearest = q;
+    }
+  }
+  return nearest;
+}
 export function MovePreview({ store, view, search, back, close }: Props) {
   const { p, lines } = search;
   const { cx, cy, zoom } = view.viewport,
@@ -78,10 +90,9 @@ export function MovePreview({ store, view, search, back, close }: Props) {
       e.currentTarget.getBoundingClientRect(),
       view.size,
     );
-    if (!local || !plot || e.button !== 0) return;
+    if (!local || !plot) return;
     const pos = toWorld(view, local);
-    const nearby = plot.roots.find((q) => Math.hypot(q.x - pos.x, q.y - pos.y) * zoom <= 8);
-    const root = nearby ?? refineMove(p.sample, box, pos);
+    const root = nearMarker(plot.roots, pos, zoom) ?? refineMove(p.sample, box, pos);
     if (root) {
       setChosen(root);
       setError('');
@@ -90,8 +101,7 @@ export function MovePreview({ store, view, search, back, close }: Props) {
   function snap() {
     if (!at) return;
     const result = store.run((state, env) => applyMove(state, env, p, at));
-    if (result.ok) close();
-    else setError(result.reason);
+    if (!result.ok) setError(result.reason);
   }
   return (
     <>
@@ -131,7 +141,20 @@ function LocusMap({
       aria-label="Condition loci"
       role="img"
       viewBox={['0', '0', width, height].join(' ')}
-      onPointerDown={pick}
+      onPointerDown={(e) => {
+        if (!e.isPrimary || e.button !== 0) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        pick(e);
+      }}
+      onPointerMove={(e) => {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) pick(e);
+      }}
+      onPointerUp={(e) => {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          pick(e);
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      }}
     >
       {paths?.map((d, i) => (
         <path key={i} className={'move-locus locus-' + String(i)} d={d} />
@@ -184,7 +207,7 @@ function PreviewCard({
           ? 'Searching the visible region…'
           : error || (at ? 'Numerical solution ' + label(at) : 'No solution found in this view.')}
       </span>
-      {plot && <small>Click the plot to refine a position.</small>}
+      {plot && <small>Click or drag on the plot to refine a position.</small>}
       {plot && plot.roots.length > 1 && (
         <label>
           Found positions{' '}

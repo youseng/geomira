@@ -6,7 +6,7 @@ An Olympiad diagram can depend on a free vertex through many intermediate inters
 
 ## Decision
 
-Expose **Move such that** in the Points group and the command bar. For example, `Move A such that 3MJ = KJ and L lies on circle TAD` plots both conditions. The user can select a candidate or click near a curve or crossing, then snap the original point. One ordinary point edit updates dependants, participates in undo and saves through the existing text format.
+Expose **Move such that** in the Points group and the command bar. For example, `Move A such that 3MJ = KJ and L lies on circle TAD` plots both conditions. The user can select a candidate or click and drag near a curve or crossing, then snap the original point. One ordinary point edit updates dependants, participates in undo and saves through the existing text format.
 
 Compile measurement expressions with the language parser and evaluate them through temporary kernel probes. Support one unlocked free Cartesian point, one or two equalities, and point-on-circle incidence. Document assumptions and intersection selectors apply. Probe the dependency closure in a scratch document and check the final position again after the editor rebuilds the actual construction. Probes and search results stay out of the saved document.
 

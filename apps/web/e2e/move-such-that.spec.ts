@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import { command, openApp, tool, text, clickWorld } from './helpers';
+import { command, openApp, tool, text, clickWorld, dragWorld } from './helpers';
 test('plots both loci, snaps the selected intersection and reopens the same figure', async ({
   page,
 }) => {
@@ -21,6 +21,7 @@ test('plots both loci, snaps the selected intersection and reopens the same figu
   if (!below) throw new Error('Missing lower intersection');
   await options.selectOption(below);
   await card.getByRole('button', { name: 'Snap point' }).click();
+  await expect(page.getByText(/Scaled residuals/).first()).toBeVisible();
   const saved = await text(page);
   expect(saved).toMatch(/A = \([^,]+, -1\.73205/);
   await expect(page.getByRole('status', { name: 'Local save status' })).toContainText(/saved/i);
@@ -49,8 +50,10 @@ test('refines a click on a single locus and reports a failed search in the visib
   await expect(card.getByRole('button', { name: 'Snap point' })).toBeEnabled();
   await clickWorld(page, 0, -1);
   await expect(card.getByRole('status')).toContainText(/, -/);
+  await dragWorld(page, [0, -1], [0, 1]);
+  await expect(card.getByRole('status')).toContainText(/, 1\./);
   await card.getByRole('button', { name: 'Snap point' }).click();
-  expect(await text(page)).toMatch(/A = \([^,]+, -/);
+  expect(await text(page)).toMatch(/A = \([^,]+, 1/);
   await command(page, 'Move A such that AB = -1');
   await expect(card.getByRole('status')).toHaveText('No solution found in this view.');
   await expect(card.getByRole('button', { name: 'Snap point' })).toBeDisabled();
