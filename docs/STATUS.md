@@ -66,6 +66,22 @@ Screenshot baselines replaced with the CI render (from the GUI review images job
 
 The phone screenshots (public-layout mobile, design-mobile phone) still matched in CI, so they are unchanged.
 
+The wider palette leaves a narrower canvas: 836 px instead of 856 px in the 1280 px desktop test window. Each figure is refitted to it, at a slightly smaller scale. The Simson figure only moves 10 px. These desktop baselines were replaced with CI's render on d3abb3d, the same in the public and internal runs:
+
+- `apps/web/e2e/scene.spec.ts-snapshots/`, internal and `public-` versions of each:
+  - `euler-line-desktop-linux.png`
+  - `nine-point-circle-desktop-linux.png`
+  - `reflection-layer-desktop-linux.png`
+- `apps/web/e2e/flows-export.spec.ts-snapshots/` (the PNG export goldens):
+  - `euler-line-desktop-linux.png`
+  - `feuerbach-desktop-linux.png`
+  - `incenter-excenter-desktop-linux.png`
+  - `miquel-desktop-linux.png`
+  - `nine-point-circle-desktop-linux.png`
+  - `radical-axes-desktop-linux.png`
+  - `reflection-layer-desktop-linux.png`
+  - `simson-desktop-linux.png`
+
 `packages/editor/test/tool-search.test.ts` is newer than run-16c, so it is not frozen. "npc" now lists the nine-point centre first, because search ties follow palette order.
 
 ### Acceptance command output

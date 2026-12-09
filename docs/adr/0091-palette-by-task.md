@@ -51,6 +51,7 @@ The maintainer found the palette hard to use after ADR-0089. Its buttons were 44
 - `tool-search.test.ts` (newer than the run-16c tag, so not frozen): "npc" now lists the nine-point centre before the nine-point circle, because search ties follow palette order.
 - `tool-groups-task.test.ts` states every group's contents and the rows of two.
 - Screenshots that show the palette or a notice change, and their baselines are taken from the CI render.
+- The wider palette leaves a narrower canvas: 836 px instead of 856 px in the 1280 px desktop test window. Each figure is refitted to it, so the desktop canvas screenshots and PNG export goldens change too. The figures themselves are unchanged.
 - A browser test that reads a refusal must read it within 3 s of the action. A test that waits longer would need the notice kept, by hovering it.
 
 ## Alternatives
