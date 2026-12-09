@@ -42,6 +42,7 @@ import * as textBoxMod from '../src/text-box';
 import * as measurementsMod from '../src/measurements';
 import * as selectionActionsMod from '../src/selection-actions';
 import * as selectionToolMod from '../src/selection-tool';
+import * as suchThatTemplateMod from '../src/such-that-template';
 
 const SURFACE: Record<string, { module: object; names: string[] }> = {
   './state': {
@@ -157,6 +158,10 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   },
   './style-card': { module: styleCardMod, names: ['cardEdit', 'cardNameProblem', 'fixedName'] },
   './measurements': { module: measurementsMod, names: ['measurementRows'] },
+  './such-that-template': {
+    module: suchThatTemplateMod,
+    names: ['conditionStem', 'conditionTemplate'],
+  },
   './selection-tool': { module: selectionToolMod, names: ['TOOL_ALTERNATIVES', 'chooseTool'] },
   './selection-actions': {
     module: selectionActionsMod,

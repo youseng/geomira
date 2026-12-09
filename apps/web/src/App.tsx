@@ -341,7 +341,7 @@ export function App() {
           onRecoveryHost={setRecoveryHost}
           showTab={app.panels.showTab}
         />
-        <Tools store={store} state={settled} onChoose={app.choose} />
+        <Tools store={store} state={settled} onChoose={app.choose} command={commandRef} />
         <Stage>
           <Canvas app={app} />
           <CanvasGuide app={app} />

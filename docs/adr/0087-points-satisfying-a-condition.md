@@ -105,6 +105,14 @@ phrase        = ( "closer" | "nearer" ) , "to" , expr     (* near(X) *)
               | "on" , "the" , ( "same" | "opposite" ) , "side" , "of" , expr , "as" , expr ;
 ```
 
+7. **Editor and GUI.** The command bar runs the statement as one edit (one undo) and answers
+   with a notice: which solutions were built, which slot has no solution in this figure and
+   why ("it appears when the figure allows"), "No solution in this figure", "infinitely many"
+   (with a pointer to "Point on object"), and, in locus mode, the locus drawn. The palette's
+   "Point with condition" button is not a picking tool: it writes `P on  such that ` (or the
+   selected line or circle as the object) into the command bar, with the first stem whose
+   numbered names are free, so the GUI and the text share one code path.
+
 ## Consequences
 
 - SPEC §6.2 (tools), §7 (labels; stored hints) and §11.1 (the statement) are updated.

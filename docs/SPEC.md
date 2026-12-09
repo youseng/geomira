@@ -220,6 +220,14 @@ conics or a conic and a circle (up to four candidates; `other(P, Q, R)` gives th
 ADR-0045: `tangent(c1, c2, selectors)` and `tangent_point(c1, c2, selectors)`, the common tangents
 of two circles, two conics or a circle and a conic (up to four; the line is the tangent of c1 at
 its touch point, which selectors judge), and `exsimilicenter(c1, c2)`, `insimilicenter(c1, c2)`.
+ADR-0087 (points satisfying a condition): the condition tools `equidistant`, `at_distance`,
+`sees` (∠APB = θ), `dsees` (∡APB = θ), `in_ratio`, `angle_from`, `dist_line`,
+`equidistant_lines`, `area_point`, `sq_sum`, `sq_diff`, `equal_power`, `at_power`, each as
+`tool(carrier, …data, selectors)` (the solutions on a line, segment, ray, circle or arc; up to
+four candidates) and `tool(…data[, orient(±)])` (the locus itself: lines, rays, circles, arcs);
+and `solve(object, hint, lhs, rhs[, 1])`, one root of `lhs = rhs` on the object nearest its
+stored hint (§7), where `unknown()` stands for the point sought (numeric: Inexact over Q and
+mod p).
 
 ### 6.3 Degenerate behaviour (each item is a test)
 Parallel / coincident lines → Undefined; coincident defining points → Undefined;
@@ -248,9 +256,18 @@ ORIENTATION DEPENDENCE (exact definition): a selector is orientation-dependent i
 `orient(±)`, or `along(±)` on a line with `chiral = true`. All other selectors are
 reflection-equivariant. Invariant (law L16): a script with no orientation-dependent
 selector can never receive the orientation verdict of §10.5.
+Condition tools (ADR-0087) label each candidate structurally with the same two selectors: for a
+two-piece locus `orient(±)` names the piece and `along(±)` the position on the carrier; for a
+one-piece locus `along(±)` on a line, `orient(±)` on a circle. Labels are computed on the full
+carrier and piece before the range check, so a solution that leaves its segment is Undefined and
+never takes another slot's name.
 Rules: a deciding quantity within BAND → Undefined("ambiguous: …"); zero survivors →
 Undefined("no intersection satisfies …"); two survivors → Undefined("ambiguous: add a
-selector"); ranker ties within BAND → Undefined. No tool reads previous values. A bare
+selector"); ranker ties within BAND → Undefined. No tool reads previous values. The one exception is a stored hint
+(ADR-0087): `solve(object, hint, …)` reads its own hint argument, which is document data (saved,
+shared, reproduced), and returns the root nearest it (two roots equally near → Undefined,
+ambiguous); the editor rewrites every hint to its root's parameter during a drag, inside the
+drag's one history entry, so names follow continuity and a saved file reopens identically. A bare
 index (`intersect(a, b, 2)`) and a two-candidate call without selectors are parse errors
 with a hint.
 GUI choice (packages/editor) when the user clicks a candidate, in this order, taking the
@@ -407,6 +424,13 @@ point names glued (`circumcenter(ABC)`) and the two branches of one call as one 
 (`X, Y = intersect(ω, AB)`, `t, u = tangents(P, ω)`), only where that reads back to the same
 definition. Files, share links and exports hold the canonical text; both read back to the same
 document. Also read: `ABC triangle`, and `centre` for `center` in a tool name.
+Points satisfying a condition (ADR-0087, read only): `<names> on <object> such that <condition>[,
+selectors or phrases]` and `<name> such that <condition>` (locus mode: `loc_P = …` and
+`P = on(loc_P, t)`). A bare `BC` after `on` is the segment BC. `∠` is undirected, `∡` directed.
+The statement expands into one canonical definition per solution slot (a condition tool, or
+`solve` with a stored hint when no condition tool matches): one possible solution → P, several →
+P_1 … P_n, all created, Undefined (with the reason) while they have no solution. A ranker
+(`near(B)`, "closer to B") gives one P.
 ### 11.2 Names and tokens
 Points: uppercase Latin letter, then digits or `_` + (digits | one letter | `{alnum+}`),
 then primes: `A`, `A1`, `A_1`, `M_a`, `M_{ab}`, `H'`, `A_1''`. A trailing `*` (or

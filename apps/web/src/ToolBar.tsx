@@ -1,6 +1,7 @@
 import { AVAILABLE_GROUPS } from './available-tools';
 import { chooseTool } from '@geomira/editor/selection-tool';
-import { useState, type KeyboardEvent } from 'react';
+import { useState, type KeyboardEvent, type RefObject } from 'react';
+import { ConditionTool } from './ConditionTool';
 import type { ToolId } from '@geomira/editor/tool-state';
 import { useViewport } from './workspace';
 import { claimToolKinds, stepsOf } from '@geomira/editor/machine';
@@ -16,6 +17,8 @@ export interface ToolBarProps {
   readonly store: EditorStore;
   readonly state: EditorState;
   readonly onChoose?: (id: ToolId) => void;
+  /** The command bar, which the "Point with condition" button fills (ADR-0087). */
+  readonly command?: RefObject<HTMLInputElement | null>;
 }
 
 /**
@@ -23,7 +26,7 @@ export interface ToolBarProps {
  * tools in their labelled groups (packages/editor tool-groups), each an icon with its
  * shortcut letter and a tooltip from the tool table; its accessible name is the tool's label.
  */
-export function Palette({ store, state, onChoose }: ToolBarProps) {
+export function Palette({ store, state, onChoose, command }: ToolBarProps) {
   const [focus, setFocus] = useState<ToolId>('move');
   const horizontal = useViewport().width <= 760;
   const navigate = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -77,6 +80,7 @@ export function Palette({ store, state, onChoose }: ToolBarProps) {
             </div>
           </div>
         ))}
+        {command !== undefined && <ConditionTool state={state} command={command} />}
       </div>
     </nav>
   );

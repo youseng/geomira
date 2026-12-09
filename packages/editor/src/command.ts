@@ -23,6 +23,7 @@ import { sameConstructionMessage } from '@geomira/lang/same-construction';
 import { splitStatements, type StatementPiece } from '@geomira/lang/statements';
 import { applyEdit } from './edit';
 import type { EditResult } from './result';
+import { suchThatNotice } from './such-that-notice';
 import type { EditorEnv, EditorState } from './state';
 import { TOOLS, type ToolUI } from './tools';
 
@@ -131,7 +132,20 @@ function statementsCommand(state: EditorState, line: string, env: EditorEnv): Co
   const result = validateBatch(state, lines, origins, line.length, env);
   if (result.kind === 'edit' && result.result.state.doc === state.doc)
     return { kind: 'error', reason: 'the statement changes nothing', diagnostics: [] };
-  return result;
+  return result.kind === 'edit' && pieces.some((p) => SUCH_THAT.test(p.text))
+    ? withSuchThatNotice(state, result.result)
+    : result;
+}
+
+const SUCH_THAT = /\bsuch\s+that\b/u;
+
+/** A `such that` statement says which solutions it built (ADR-0087, such-that-notice.ts). */
+function withSuchThatNotice(
+  state: EditorState,
+  r: Extract<EditResult, { ok: true }>,
+): CommandResult {
+  const notice = suchThatNotice(state.doc, r.state.doc, r.state.values);
+  return { kind: 'edit', result: notice === undefined ? r : { ...r, notice } };
 }
 
 function validateBatch(
