@@ -29,6 +29,8 @@ Ordinary angles accept keyboard notation. For example, `angle APB = 45` uses deg
 
 For `angle APB = angle APC` on a segment, ray or line along BC, the open exterior rays satisfy the equality. Between B and C the only possible solution is the perpendicular foot from A. The angle endpoints A, B and C are excluded. Geomira clips these pieces to the specified carrier and distance filter. **Show locus** draws the resulting pieces for this construction. This shared-angle case has moderate implementation difficulty.
 
+The kernel condition module exposes `componentAt` so dragging and saved placements resolve the same component key. It also exposes `sharedAngleHost` so the language reports an unsupported carrier before adding the construction, using the same diagnostic as reevaluation.
+
 ## Selection and identity
 
 `closest to B` and `near(B)` rank all admissible solutions. `PB < PC` keeps every point satisfying that inequality. The existing intersection conventions `along(+)` and `along(-)` use the line direction for line–circle pairs. `orient(+)` and `orient(-)` use the oriented pair of circle centers. Ties and inapplicable selectors give an explanation.

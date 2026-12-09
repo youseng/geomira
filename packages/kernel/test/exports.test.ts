@@ -42,6 +42,8 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   './condition': {
     module: condition,
     names: [
+      'componentAt',
+      'sharedAngleHost',
       'distance',
       'member',
       'dragMember',
