@@ -658,9 +658,9 @@ A stored conditional construction branch. Its geometric key survives clipping, d
 
 ### condition_member
 
-An isolated solution, or a draggable point whose relative position on a continuous solution set is saved.
+Use "choose" to show an isolated solution or await a click on a continuous locus. A draggable point saves its relative position and, when selected, its component.
 
-- Signatures: `condition_member(curve, number)`, `condition_member(point, number)`, `condition_member(curve, number, string)`, `condition_member(point, number, string)`
+- Signatures: `condition_member(curve, string)`, `condition_member(point, string)`, `condition_member(curve, number)`, `condition_member(point, number)`, `condition_member(curve, number, string)`, `condition_member(point, number, string)`
 - Result: point
 - Exact run (RationalField): can succeed
 - Export: numeric

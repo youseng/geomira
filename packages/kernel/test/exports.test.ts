@@ -47,6 +47,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
       'distance',
       'member',
       'dragMember',
+      'positionLiteral',
       'positionOnLocus',
       'trackOf',
       'solutionFamilies',

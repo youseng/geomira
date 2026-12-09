@@ -208,6 +208,18 @@ function callExpr(
     }
     argExprs = [first, ...d];
   }
+  // Older saved branches included an unused literal before "choose".
+  const [branch, position, mode] = argExprs;
+  if (
+    tool === 'condition_member' &&
+    argExprs.length === 3 &&
+    branch &&
+    position?.kind === 'lit' &&
+    mode?.kind === 'str' &&
+    mode.value === 'choose'
+  ) {
+    argExprs = [branch, mode];
+  }
   const c = call(tool, argExprs, [
     ...lifted.selectors,
     ...sels.filter((x): x is Selector => x !== undefined),
