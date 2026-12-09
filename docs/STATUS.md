@@ -1,5 +1,9 @@
 # STATUS
 
+## Points satisfying a condition
+
+[ADR-0087](adr/0087-point-satisfying-a-condition.md) covers conditional points, their persistent names and interactive locus placement. Regression coverage includes the language, editor and browser flows in `conditional-point.test.ts`, `conditional-points.test.ts` and `flows-condition.spec.ts`.
+
 ## Text boxes, the Projective Geometry group and signed cross ratios: ACCEPTED (2026-12-07)
 
 ACCEPTED once CI on the pull request is green (CI is the source of truth). Local results are below.

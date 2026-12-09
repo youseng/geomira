@@ -2,6 +2,7 @@
  * The syntax tree of one line (parse-*.ts). Names are still names here; the builder
  * (build*.ts) resolves them to object ids and turns expressions into kernel Exprs.
  */
+import type { ConditionKind } from '@geomira/kernel/condition';
 import type { InkStroke } from '@geomira/kernel/ink';
 import type { Selector } from '@geomira/kernel/expr';
 import type { Span } from './diagnostic';
@@ -81,7 +82,24 @@ export interface NameRef {
   readonly span: Span;
 }
 
+export interface PointCondition {
+  kind: 'conditionPoint';
+  target: NameRef;
+  condition: ConditionKind;
+  a: ExprNode;
+  b: ExprNode;
+  k: ExprNode;
+  third?: ExprNode;
+  host?: ExprNode;
+  hostKind?: string;
+  mode: string;
+  anchor?: ExprNode;
+  filter?: readonly [ExprNode, ExprNode];
+  show: boolean;
+}
+
 export type Statement =
+  | PointCondition
   | {
       readonly kind: 'def';
       readonly target: NameRef;

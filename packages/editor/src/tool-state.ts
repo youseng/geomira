@@ -6,6 +6,7 @@
 
 /** Every GUI tool (tools.ts holds one ToolUI per id; `move` selects and drags). */
 export type ToolId =
+  | 'condition_point'
   | 'draw'
   | 'move'
   | 'point'

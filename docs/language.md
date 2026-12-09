@@ -32,7 +32,12 @@ symbol escapes: "\angle" = "∠", "\measuredangle" = "∡", "\cdot" = "·", "\ne
 
 (* ---- statements: one per line ---- *)
 statement     = definition | claimStmt | assumeStmt | triangleStmt | styleStmt | labelStmt
-              | directive ;
+              | conditionalPoint | directive ;
+conditionalPoint = pointName , [ "lies on" , location ] , "such that" , locusCondition , { "," , choice } ;
+location      = [ "segment" | "ray" | "line" | "circle" ] , expr ;
+locusCondition: PA = PE, PA = 3, PA = BC, PA = k·PB, PA/PB = k, ∠APB = θ, ∠ABP = ∠XYZ,
+                PA ∥ BC, PA ⟂ BC, or collinear(A, P, B). A reference angle is independent of P.
+choice        : closest to B, near(B), PB < PC, along(+/-), orient(+/-), or show locus.
 definition    = name , "=" , expr , { attrGroup } ;        (* keys: style keys, layers *)
 claimStmt     = "claim" , claim , { attrGroup } ;           (* key: name *)
 assumeStmt    = "assume" , condition ;
@@ -390,6 +395,8 @@ Exactness is observed by running each tool's examples over RationalField: "can s
 | `insimilicenter` | points | `insimilicenter(round, round)` | point | can succeed | √(2) is not rational |
 | `line_at_infinity` | lines | `line_at_infinity()` | ideal_line | can succeed | — |
 | `cross_ratio` | measures | `cross_ratio(ppoint, ppoint, ppoint, ppoint)` · `cross_ratio(pline, pline, pline, pline)` | number | can succeed | — |
+| `condition_path` | points | `condition_path(string, point, point, number, curve, number, point, point, point, point)` · `condition_path(string, point, point, number, string, number, point, point, point, point)` | point, line, circle | can succeed | — |
+| `condition_member` | points | `condition_member(curve, number)` · `condition_member(point, number)` · `condition_member(curve, number, string)` · `condition_member(point, number, string)` | point | can succeed | — |
 
 ## Versions
 

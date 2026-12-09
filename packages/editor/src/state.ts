@@ -9,6 +9,7 @@
  * every document change, incrementally when the changed objects are known (evaluateFrom,
  * which equals a full evaluate, law L2).
  */
+import { bindSolutionBranches, promoteSolutionLabels } from '@geomira/kernel/condition';
 import { evalContextFor } from '@geomira/kernel/context';
 import { MAIN_LAYER_ID, type Document, type Viewport } from '@geomira/kernel/document';
 import { evaluate, evaluateFrom, type Evaluation } from '@geomira/kernel/evaluate';
@@ -137,12 +138,19 @@ function prunedTool(t: ToolState, ids: ReadonlySet<number>): ToolState {
  */
 export function withDocument(s: EditorState, doc: Document, env: EditorEnv): EditorState {
   if (doc === s.doc) return s;
+  let values = reevaluate(s.values, s.doc, doc, env);
+  const bound = bindSolutionBranches(doc, values.values);
+  if (bound !== doc) {
+    values = reevaluate(values, doc, bound, env);
+    doc = bound;
+  }
+  doc = promoteSolutionLabels(doc, values.values);
   const ids = new Set(doc.objects.map((o) => o.id));
   return {
     ...s,
     toolState: prunedTool(s.toolState, ids),
     doc,
-    values: reevaluate(s.values, s.doc, doc, env),
+    values,
     selection: s.selection.filter((id) => ids.has(id)),
     hover: s.hover !== null && ids.has(s.hover) ? s.hover : null,
     activeLayer: doc.layers.some((l) => l.id === s.activeLayer) ? s.activeLayer : MAIN_LAYER_ID,

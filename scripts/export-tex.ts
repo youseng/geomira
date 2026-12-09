@@ -137,6 +137,7 @@ function main(): void {
     ...geoFiles('examples', ''),
     ...geoFiles('tests/fixtures/export', 'fixture-'),
     ...geoFiles('tests/fixtures/export-boxes', 'fixture-'),
+    ...geoFiles('tests/fixtures/export-conditions', 'fixture-'),
     ...fuzzInputs(opt('--fuzz', 0), opt('--seed', 20261021)),
   ];
   const count: Record<Outcome, number> = { ok: 0, refused: 0, failed: 0 };

@@ -114,6 +114,8 @@ describe('createRegistry', () => {
       'insimilicenter',
       'line_at_infinity',
       'cross_ratio',
+      'condition_path',
+      'condition_member',
     ]);
     for (const t of REGISTRY.tools) {
       expect(t.id).toBe(t.name);

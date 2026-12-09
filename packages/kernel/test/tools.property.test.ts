@@ -297,6 +297,30 @@ const PROPERTIES: readonly Property[] = [
   ...SIMILITUDE_PROPERTIES,
   ...CROSS_RATIO_PROPERTIES,
   {
+    tools: ['condition_path', 'condition_member'],
+    name: 'every point on the perpendicular bisector has equal distances to its two foci',
+    build: (b, [A, B]) => {
+      const path = b.call(
+        'curve',
+        'condition_path',
+        { kind: 'str', value: 'equal/locus/all' },
+        A,
+        B,
+        num(1),
+        { kind: 'str', value: 'plane' },
+        num(0),
+        A,
+        A,
+        A,
+        A,
+      );
+      const P = b.call('P', 'condition_member', path, num('3/5'));
+      b.call('r', 'ratio', P, A, P, B);
+    },
+    required: ['r'],
+    check: (f) => numIs(f, 'r', '1'),
+  },
+  {
     tools: ['add', 'sub', 'mul', 'div', 'neg'],
     name: 'arithmetic: a − b = a + (−b), (a·b)/b = a, exact values carried',
     build: (b) => {

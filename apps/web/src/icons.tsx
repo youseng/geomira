@@ -15,6 +15,10 @@ const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
   ...INVERSION_ICONS,
   ...SIMILITUDE_ICONS,
   ...PROJECTIVE_ICONS,
+  condition_point: [
+    <path key="curve" d="M3 17 Q10 2 21 9 M3 12 H21" />,
+    <circle key="point" cx="7" cy="12" r="2.4" fill="currentColor" />,
+  ],
   draw: [<path key="ink" d="M3 18 Q5 9 8 11 T13 14 L20 5 M17 5 L20 5 L20 8" />],
   move: [
     <path

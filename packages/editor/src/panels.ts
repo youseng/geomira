@@ -11,6 +11,7 @@ import { evalClaim, type ClaimValue } from '@geomira/claims/eval-claim';
 import { hypothesesInFigure, type FigureStatus } from '@geomira/claims/figure-hypotheses';
 import type { Document } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
+import { solutionFamilies } from '@geomira/kernel/condition';
 import { atInfinityText } from '@geomira/kernel/ideal';
 import { formatExpr } from '@geomira/kernel/selector';
 import { documentStyles } from '@geomira/scene/style';
@@ -74,9 +75,37 @@ function rowOf(
 
 type Names = (id: number) => string | undefined;
 
+function conditionInternals(state: EditorState): Set<number> {
+  const hidden = new Set<number>();
+  const byId = new Map(state.doc.objects.map((o) => [o.id, o]));
+  for (const { name, members } of solutionFamilies(state.doc)) {
+    const first = members[0];
+    for (const o of members) {
+      const path = o.def.kind === 'call' ? o.def.args[0] : undefined;
+      const helper = path?.kind === 'ref' ? byId.get(path.id) : undefined;
+      if (!helper || helper.def.kind !== 'call') continue;
+      hidden.add(helper.id);
+      const desc = helper.def.args[0];
+      if (o !== first && desc?.kind === 'str' && desc.value.endsWith('/unbound')) hidden.add(o.id);
+    }
+    const alias = state.doc.objects.find((o) => o.name === name);
+    if (alias?.def.kind === 'ref' && alias.def.id === first?.id) hidden.add(alias.id);
+  }
+  for (const o of state.doc.objects) {
+    const desc =
+      o.def.kind === 'call' && o.def.tool === 'condition_path' ? o.def.args[0] : undefined;
+    if (desc?.kind === 'str' && desc.value.split('/')[1] === 'region') {
+      const v = state.values.values.get(o.id);
+      if (v?.kind === 'undefined' || v?.kind === 'inexact') hidden.add(o.id);
+    }
+  }
+  return hidden;
+}
+
 /** Every layer with its objects, in construction order (an object in two layers is in both). */
 export function objectsByLayer(state: EditorState): LayerGroup[] {
   const styles = documentStyles(state.doc);
+  const internal = conditionInternals(state);
   const byId = new Map(state.doc.objects.map((x) => [x.id, x.name]));
   const names: Names = (id) => byId.get(id);
   return state.doc.layers.map((l) => ({
@@ -85,7 +114,7 @@ export function objectsByLayer(state: EditorState): LayerGroup[] {
     derived: l.rule !== undefined,
     visible: l.visible,
     rows: state.doc.objects
-      .filter((o) => o.layers.includes(l.id))
+      .filter((o) => o.layers.includes(l.id) && !internal.has(o.id))
       .map((o) => rowOf(state, o, names, styles.effective(o), styles.restriction(o))),
   }));
 }

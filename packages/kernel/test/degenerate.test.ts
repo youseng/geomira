@@ -9,6 +9,7 @@ import { RationalField } from '@geomira/num/rational-field';
 import { describe, expect, it } from 'vitest';
 import type { Expr } from '../src/expr';
 import { REGISTRY, num, pt } from './helpers/doc';
+import { call } from '../src/expr';
 import {
   A,
   B,
@@ -51,6 +52,51 @@ import {
 import { INFINITY_CASES, INFINITY_INTERSECT_CASES } from './helpers/degenerate-infinity';
 
 const CASES: Record<string, Record<string, () => void>> = {
+  condition_path: {
+    'a disjoint carrier has no solutions': () => {
+      const O = pt(0, 0),
+        host = line(pt(0, 3), pt(1, 3));
+      expect(
+        reason(
+          at(
+            FloatField,
+            'condition_path',
+            { kind: 'str', value: 'radius/all/all' },
+            O,
+            O,
+            num(1),
+            host,
+            num(0),
+            O,
+            O,
+            O,
+            O,
+          ),
+        ),
+      ).toMatch(/No solutions/u);
+    },
+  },
+  condition_member: {
+    'excluded endpoints give an undefined point': () => {
+      const a = pt(0, 0),
+        b = pt(2, 0);
+      const path = call('condition_path', [
+        { kind: 'str', value: 'angle/locus/all' },
+        a,
+        b,
+        num(45),
+        { kind: 'str', value: 'plane' },
+        num(0),
+        a,
+        a,
+        a,
+        a,
+      ]);
+      expect(reason(at(FloatField, 'condition_member', path, num(0)))).toMatch(
+        /excluded endpoint/u,
+      );
+    },
+  },
   point: {},
   param: {
     'min ≥ max → Undefined': () => {

@@ -18,6 +18,7 @@ import type { Rng } from '@geomira/num/rng';
 import { call, lit, type Expr } from '../../src/expr';
 import type { Capability } from '../../src/value';
 import type { Builder } from './doc';
+import { num } from './doc';
 import { FUNCTION_TOOLS, functionPlan } from './l3-plans-functions';
 import { TRANSFORM_TOOLS, transformPlan } from './l3-plans-transforms';
 import { conicPlan } from './l3-plans-conics';
@@ -127,6 +128,34 @@ export function planArgs(
   tool: string,
   caps: readonly Capability[],
 ): Expr[] | undefined {
+  if (tool === 'condition_path') {
+    const [a, bPoint] = heronian(b, rng);
+    if (!a || !bPoint) return undefined;
+    const host = caps.includes('curve')
+      ? call('line', [a, bPoint])
+      : ({ kind: 'str', value: 'plane' } as const);
+    return [
+      { kind: 'str', value: caps.includes('curve') ? 'equal/all/all' : 'equal/locus/all' },
+      a,
+      bPoint,
+      num(1),
+      host,
+      num(0),
+      a,
+      a,
+      a,
+      a,
+    ];
+  }
+  if (tool === 'condition_member') {
+    const [a, bPoint] = heronian(b, rng);
+    if (!a || !bPoint) return undefined;
+    return [
+      caps[0] === 'point' ? a : call('line', [a, bPoint]),
+      num('1/3'),
+      ...(caps.length === 3 ? [{ kind: 'str', value: '0' } as const] : []),
+    ];
+  }
   const conic = conicPlan(b, rng, tool, caps);
   if (conic !== undefined) return conic;
   if (tool === 'cross_ratio') return crossRatioPlan(b, rng, tool, caps);

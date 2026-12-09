@@ -641,6 +641,36 @@ insimilicenter(c1, c2): the internal centre of similitude (r₂·O₁ + r₁·O�
   - `insimilicenter(circle((0, 0), 1), circle((6, 0), 2))` → point (2, 0)
   - `insimilicenter(circle((0, 0), 1), circle((6, 0), (7, 1)))` → point (2.48528137424, 0)
 
+### condition_path
+
+A stored conditional construction branch. Its geometric key survives clipping, dragging and file reloads.
+
+- Signatures: `condition_path(string, point, point, number, curve, number, point, point, point, point)`, `condition_path(string, point, point, number, string, number, point, point, point, point)`
+- Result: point, line, circle
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - a disjoint carrier has no solutions
+- Examples:
+  - `condition_path("equal/locus/all", (0, 0), (2, 0), 1, "plane", 0, (0, 0), (0, 0), (0, 0), (0, 0))` → line (1, 0) + t·(0, 2), t ∈ [−∞, ∞]
+
+### condition_member
+
+An isolated solution, or a draggable point whose relative position on a continuous solution set is saved.
+
+- Signatures: `condition_member(curve, number)`, `condition_member(point, number)`, `condition_member(curve, number, string)`, `condition_member(point, number, string)`
+- Result: point
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - excluded endpoints give an undefined point
+- Examples:
+  - `condition_member(condition_path("equal/locus/all", (0, 0), (2, 0), 1, "plane", 0, (0, 0), (0, 0), (0, 0), (0, 0)), 1/3)` → point (1, 2/3)
+
 ## Lines
 
 ### line

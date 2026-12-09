@@ -8,6 +8,7 @@ import { withGuarantees } from '../guarantees';
 import { withMapFacts } from '../map-facts';
 import type { ToolSpec } from '../tool';
 import { ARC_TOOLS } from './arc';
+import { CONDITION_TOOLS } from '../condition/tools';
 import { ARITHMETIC_TOOLS } from './arithmetic';
 import { CIRCLE_MEASURE_TOOLS } from './circle-measures';
 import { CIRCLE_TOOLS, NINEPOINT_CENTER_TOOL } from './circles';
@@ -69,6 +70,7 @@ export const BUILTIN_TOOLS: readonly ToolSpec[] = Object.freeze(
     ...SIMILITUDE_TOOLS,
     ...INFINITY_TOOLS,
     ...CROSS_RATIO_TOOLS,
+    ...CONDITION_TOOLS,
   ]
     .map(withGuarantees)
     .map(withMapFacts),

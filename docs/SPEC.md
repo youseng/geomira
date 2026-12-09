@@ -263,6 +263,10 @@ kept candidates meet in the clicked one → `near(P)`; conic ∩ conic has no lo
 Common tangents of two circles (ADR-0045): the tiers for four, then `along(±)` with a
 reflection-equivariant selector that separates the pair, then `along(±), orient(±)`.
 
+### 7.1 Points satisfying a condition
+
+Construct all intersections of the specified carrier with a distance, distance-ratio, ordinary-angle or incidence locus. Preserve each observed branch across clipping, dragging and serialization. A constrained continuum is drawn and awaits a user-selected position. An omitted carrier creates a named locus with a draggable representative. [ADR-0087](adr/0087-point-satisfying-a-condition.md).
+
 ## 8. Transformations, layers, views
 ### 8.1 Transformations
 Similarities in v1; Möbius maps (inversion) from Run 14 (ADR-0032: images of lines and
