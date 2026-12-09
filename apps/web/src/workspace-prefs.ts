@@ -5,14 +5,25 @@ export interface WorkspacePrefs {
   readonly compact: boolean;
   readonly guideDismissed: boolean;
   readonly recent: readonly string[];
+  /** Tools pinned to the quick bar (ADR-0089), in the order they were pinned. */
+  readonly pinned: readonly string[];
 }
+/** The most tools the quick bar keeps pinned, and recent tools remembered. */
+export const MAX_PINNED = 8;
+export const MAX_RECENT = 5;
 export const DEFAULT_WORKSPACE: WorkspacePrefs = {
   collapsed: false,
   width: 320,
   compact: true,
   guideDismissed: false,
   recent: [],
+  pinned: [],
 };
+function strings(value: object, key: 'recent' | 'pinned', max: number): readonly string[] {
+  const list: unknown = key in value ? Reflect.get(value, key) : undefined;
+  if (!Array.isArray(list)) return [];
+  return [...new Set(list.filter((id): id is string => typeof id === 'string'))].slice(0, max);
+}
 const KEY = 'geomira.workspace.v1';
 export function readWorkspace(): WorkspacePrefs {
   try {
@@ -26,10 +37,8 @@ export function readWorkspace(): WorkspacePrefs {
           : 320,
       compact: !('compact' in value) || value.compact !== false,
       guideDismissed: 'guideDismissed' in value && value.guideDismissed === true,
-      recent:
-        'recent' in value && Array.isArray(value.recent)
-          ? value.recent.filter((id): id is string => typeof id === 'string').slice(0, 5)
-          : [],
+      recent: strings(value, 'recent', MAX_RECENT),
+      pinned: strings(value, 'pinned', MAX_PINNED),
     };
   } catch {
     return DEFAULT_WORKSPACE;

@@ -27,9 +27,10 @@ const accent = (key: string, cx: number, cy: number): ReactNode => (
 );
 
 export const PROJECTIVE_ICONS: Readonly<Record<ProjectiveTool, readonly ReactNode[]>> = {
+  // ADR-0089: the polar is the line (accent), the pole the point (accent dot).
   polar: [
     <circle key="0" cx="9" cy="12" r="6" />,
-    <line key="1" x1="14.5" y1="3" x2="14.5" y2="21" />,
+    <line key="1" x1="14.5" y1="3" x2="14.5" y2="21" className="icon-accent-line" />,
     <circle key="2" cx="21" cy="12" r="1.9" fill="currentColor" stroke="none" />,
   ],
   pole: [

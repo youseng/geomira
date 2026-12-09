@@ -1,30 +1,34 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type RefObject,
-} from 'react';
+import { useEffect, useState, type KeyboardEvent, type RefObject } from 'react';
+import type { Recipe, SearchHit } from '@geomira/editor/tool-search';
 import type { ToolId } from '@geomira/editor/tool-state';
 import { HeaderIcon } from './HeaderIcon';
 import { modalOwnsInteraction } from './Modal';
-import { matchingTools, SEARCH_TOOLS } from './tool-search';
+import { searchHits, SEARCH_TOOLS } from './tool-search';
+import { Results } from './ToolSearchResults';
 
 export interface ToolSearchProps {
-  readonly onChoose: (id: ToolId) => void;
+  /** A tool chosen, with the number for its field when the hit gives one (a Kimberling X(n)). */
+  readonly onChoose: (id: ToolId, value?: string) => void;
+  /** A recipe chosen (ADR-0089): its first step's tool is chosen and its steps shown. */
+  readonly onRecipe: (recipe: Recipe) => void;
   readonly inputRef: RefObject<HTMLInputElement | null>;
   readonly recent: readonly string[];
 }
-function useSearch(onChoose: ToolSearchProps['onChoose'], recent: readonly string[]) {
+function useSearch(props: ToolSearchProps) {
+  const { onChoose, onRecipe, recent } = props;
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(-1);
-  const matches = query.trim()
-    ? matchingTools(query)
-    : recent.flatMap((id) => SEARCH_TOOLS.find((t) => t.id === id) ?? []);
-  const choose = (id: ToolId) => {
-    onChoose(id);
+  const hits: readonly SearchHit[] = query.trim()
+    ? searchHits(query)
+    : recent.flatMap((id) => {
+        const tool = SEARCH_TOOLS.find((t) => t.id === id);
+        return tool === undefined ? [] : [{ kind: 'tool' as const, tool }];
+      });
+  const choose = (hit: SearchHit) => {
+    if (hit.kind === 'recipe') onRecipe(hit.recipe);
+    else if (hit.value === undefined) onChoose(hit.tool.id);
+    else onChoose(hit.tool.id, hit.value);
     setQuery('');
     setIndex(-1);
     setOpen(false);
@@ -38,13 +42,11 @@ function useSearch(onChoose: ToolSearchProps['onChoose'], recent: readonly strin
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       setOpen(true);
-      setIndex((i) =>
-        Math.max(0, Math.min(matches.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1))),
-      );
+      setIndex((i) => Math.max(0, Math.min(hits.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1))));
     } else if (e.key === 'Enter' && open) {
       e.preventDefault();
-      const tool = matches[index] ?? matches[0];
-      if (tool !== undefined) choose(tool.id);
+      const hit = hits[index] ?? hits[0];
+      if (hit !== undefined) choose(hit);
     }
   };
   const change = (text: string) => {
@@ -52,51 +54,9 @@ function useSearch(onChoose: ToolSearchProps['onChoose'], recent: readonly strin
     setIndex(-1);
     setOpen(true);
   };
-  return { query, open, index, matches, choose, key, change, setOpen };
+  return { query, open, index, hits, choose, key, change, setOpen };
 }
-type Search = ReturnType<typeof useSearch>;
-function Results({ search: s }: { search: Search }) {
-  const active = useRef<HTMLLIElement>(null);
-  useLayoutEffect(() => {
-    active.current?.scrollIntoView({ block: 'nearest' });
-  }, [s.index]);
-  if (!s.open || (!s.query.trim() && s.matches.length === 0)) return null;
-  return (
-    <div className="tool-results">
-      <div role="status" aria-label="Tool search results">
-        {!s.query.trim()
-          ? 'Recent tools'
-          : s.matches.length === 0
-            ? 'No tools match. Try a name such as midpoint or circle.'
-            : `${String(s.matches.length)} matching tools`}
-      </div>
-      <ul
-        id="tool-search-list"
-        role="listbox"
-        aria-label={s.query.trim() ? 'Matching tools' : 'Recent tools'}
-      >
-        {s.matches.map((tool, i) => (
-          <li
-            key={tool.id}
-            ref={i === s.index ? active : undefined}
-            id={`tool-result-${String(i)}`}
-            role="option"
-            aria-selected={i === s.index}
-            onMouseDown={(e) => {
-              e.preventDefault();
-            }}
-            onClick={() => {
-              s.choose(tool.id);
-            }}
-          >
-            <strong>{tool.label}</strong>
-            <span>{tool.help}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+export type Search = ReturnType<typeof useSearch>;
 function useToolSearchShortcut(
   inputRef: ToolSearchProps['inputRef'],
   setOpen: (open: boolean) => void,
@@ -124,12 +84,13 @@ function useToolSearchShortcut(
   }, [inputRef, setOpen]);
 }
 
-export function ToolSearch({ onChoose, inputRef, recent }: ToolSearchProps) {
-  const s = useSearch(onChoose, recent);
+export function ToolSearch(props: ToolSearchProps) {
+  const { inputRef } = props;
+  const s = useSearch(props);
   const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/u.test(navigator.userAgent);
   const { setOpen } = s;
   useToolSearchShortcut(inputRef, setOpen);
-  const expanded = s.open && (s.query.trim() !== '' || s.matches.length > 0);
+  const expanded = s.open && (s.query.trim() !== '' || s.hits.length > 0);
   return (
     <div className="tool-search">
       <label className="sr-only" htmlFor="tool-search-input">
@@ -148,7 +109,7 @@ export function ToolSearch({ onChoose, inputRef, recent }: ToolSearchProps) {
         aria-controls={expanded ? 'tool-search-list' : undefined}
         aria-autocomplete="list"
         aria-activedescendant={
-          s.open && s.matches[s.index] !== undefined ? `tool-result-${String(s.index)}` : undefined
+          s.open && s.hits[s.index] !== undefined ? `tool-result-${String(s.index)}` : undefined
         }
         onClick={() => {
           s.setOpen(true);

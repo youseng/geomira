@@ -273,12 +273,13 @@ h3.sec {
   font-family: var(--mono);
 }
 
+/* A centre's letter beside its construction (ADR-0089: readable, not a muted corner mark). */
 .tool .ct {
   position: absolute;
   left: 3px;
   top: 1px;
-  font: italic 600 9px var(--math);
-  color: var(--muted);
+  font: italic 500 13px/1 var(--math);
+  color: var(--text);
 }
 
 /* ---- views (v1.1, in the Layers tab) ---- */

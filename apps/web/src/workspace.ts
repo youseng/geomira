@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Tab } from './panel-types';
-import { panelWidth, readWorkspace, writeWorkspace, type WorkspacePrefs } from './workspace-prefs';
+import {
+  MAX_PINNED,
+  MAX_RECENT,
+  panelWidth,
+  readWorkspace,
+  writeWorkspace,
+  type WorkspacePrefs,
+} from './workspace-prefs';
 
 export function useViewport() {
   const [view, setView] = useState({ width: 1440, height: 800 });
@@ -41,7 +48,19 @@ export function useWorkspace() {
   }, [update]);
   const remember = useCallback((id: string) => {
     setPrefs((old) => {
-      const next = { ...old, recent: [id, ...old.recent.filter((x) => x !== id)].slice(0, 5) };
+      const recent = [id, ...old.recent.filter((x) => x !== id)].slice(0, MAX_RECENT);
+      const next = { ...old, recent };
+      writeWorkspace(next);
+      return next;
+    });
+  }, []);
+  /** Pins a tool to the quick bar, or unpins it (ADR-0089); the oldest pin goes past the most. */
+  const togglePin = useCallback((id: string) => {
+    setPrefs((old) => {
+      const pinned = old.pinned.includes(id)
+        ? old.pinned.filter((x) => x !== id)
+        : [...old.pinned, id].slice(-MAX_PINNED);
+      const next = { ...old, pinned };
       writeWorkspace(next);
       return next;
     });
@@ -61,6 +80,7 @@ export function useWorkspace() {
     setGuide,
     dismissGuide,
     remember,
+    togglePin,
     toolsExpanded,
     setToolsExpanded,
   };

@@ -1,0 +1,198 @@
+/* ADR-0089: finding tools. Search results with icons, the quick bar, the tool card and the
+   tools that build from the selection. */
+
+/* ---- search results ---- */
+@media (min-width: 761px) {
+  .tool-results {
+    width: max(100%, 430px);
+    max-height: min(64dvh, 480px);
+  }
+}
+.tool-results li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.tool-results .hit-icon,
+.tc-icon {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+}
+.tool-results .hit-icon .icon,
+.tc-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+.tool-results .hit-recipe {
+  font-size: 18px;
+  color: var(--accent);
+}
+.tool-results .hit-body {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+}
+.hit-body strong {
+  font-size: 13.5px;
+}
+.tool-results .hit-place {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.tool-results .hit-also {
+  color: var(--accent);
+  font-style: italic;
+}
+.hit-form,
+.tc-form code {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--panel2);
+  color: var(--muted);
+  font: 11.5px var(--mono);
+}
+.hit-steps {
+  margin: 2px 0 0;
+  padding-left: 18px;
+}
+
+/* ---- the quick bar, above the palette's groups ---- */
+.quickbar {
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.tool.pinned::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+@media (max-width: 760px) {
+  .palette:has(.quickbar) {
+    display: flex;
+  }
+  .quickbar {
+    flex: none;
+    margin: 0 8px 0 0;
+    padding: 0 8px 0 0;
+    border-bottom: 0;
+    border-right: 1px solid var(--border);
+  }
+}
+
+/* ---- the tool card ---- */
+.tool-card {
+  position: fixed;
+  z-index: 95;
+  width: 290px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.tool-card.sticky {
+  pointer-events: auto;
+}
+.tc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tc-head strong {
+  flex: 1;
+  font-size: 14px;
+}
+.tc-head kbd {
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--panel2);
+  font: 12px var(--mono);
+}
+.tc-group {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tc-help {
+  margin: 4px 0 6px;
+}
+.tc-steps {
+  margin: 0 0 6px;
+  padding-left: 20px;
+}
+.tc-form {
+  color: var(--muted);
+}
+.tc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* ---- build from the selection, in the selection bar ---- */
+.selbar-build {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+}
+.selbar-build-label {
+  margin-right: 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.selbar-build .tool {
+  width: 30px;
+  height: 30px;
+}
+.selbar-build .tool .icon {
+  width: 20px;
+  height: 20px;
+}
+.tool-results .hit-steps li {
+  display: list-item;
+  padding: 0;
+  cursor: inherit;
+}
+.tool-results li[aria-selected='true'] .hit-steps li,
+.tool-results li:hover .hit-steps li {
+  background: none;
+}
+
+/* A centre's letter in the result and card icons (the palette's is panels.css's). */
+.tool-results .hit-icon .ct,
+.tc-icon .ct {
+  position: absolute;
+  left: 1px;
+  top: 0;
+  font: italic 500 11px/1 var(--math);
+  color: var(--text);
+}

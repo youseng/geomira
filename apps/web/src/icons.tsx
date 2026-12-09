@@ -7,16 +7,13 @@
  */
 import type { ReactNode } from 'react';
 import type { ToolId } from '@geomira/editor/tool-state';
+import { CENTER_ICONS } from './icons-centers';
 import { INVERSION_ICONS } from './icons-inversion';
 import { SIMILITUDE_ICONS } from './icons-similitude';
 import { PROJECTIVE_ICONS } from './icons-projective';
 
-const CENTER_ICON = [
-  <path key="0" d="M3 20 L21 20 L10 5 Z" />,
-  <circle key="1" cx="11.5" cy="14.5" r="2.4" className="icon-accent" stroke="none" />,
-];
-
 const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
+  ...CENTER_ICONS,
   ...INVERSION_ICONS,
   ...SIMILITUDE_ICONS,
   ...PROJECTIVE_ICONS,
@@ -140,16 +137,6 @@ const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
     <circle key="2" cx="12" cy="7.5" r="1.9" fill="currentColor" stroke="none" />,
     <circle key="3" cx="20" cy="16" r="2.4" className="icon-accent" stroke="none" />,
   ],
-  symmedian: [
-    <path key="0" d="M12 3 L3 20 L21 20 Z" />,
-    <line key="1" x1="12" y1="3" x2="16" y2="20" />,
-    <circle key="2" cx="16" cy="20" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  isogonal: [
-    <path key="0" d="M3 20 L21 20 L10 5 Z" />,
-    <circle key="1" cx="9" cy="16" r="1.6" fill="currentColor" stroke="none" />,
-    <circle key="2" cx="14" cy="15" r="2.4" className="icon-accent" stroke="none" />,
-  ],
   spiral_center: [
     <path key="0" d="M12 12 C14 10 16 13 14 15 C11 18 6 15 7 10 C8 5 15 4 18 7" />,
     <circle key="1" cx="12" cy="12" r="2.4" className="icon-accent" stroke="none" />,
@@ -186,7 +173,6 @@ const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
     <path key="0" d="M3 20 L21 20 L10 5 Z" />,
     <circle key="1" cx="10.6" cy="14.9" r="5" />,
   ],
-  excircle: [<path key="0" d="M7 10 L17 10 L11 3 Z" />, <circle key="1" cx="12" cy="16" r="5.5" />],
   ninepoint_circle: [
     <path key="0" d="M3 20 L21 20 L10 5 Z" />,
     <circle key="1" cx="12.3" cy="15" r="4.8" strokeDasharray="2.5 2" />,
@@ -194,13 +180,6 @@ const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
     <circle key="3" cx="15.5" cy="12.5" r="1.9" fill="currentColor" stroke="none" />,
     <circle key="4" cx="6.5" cy="12.5" r="1.9" fill="currentColor" stroke="none" />,
   ],
-  centroid: CENTER_ICON,
-  kimberling: CENTER_ICON,
-  circumcenter: CENTER_ICON,
-  incenter: CENTER_ICON,
-  orthocenter: CENTER_ICON,
-  ninepoint_center: CENTER_ICON,
-  excenter: CENTER_ICON,
   reflect: [
     <line key="0" x1="12" y1="3" x2="12" y2="21" strokeDasharray="2.5 2" />,
     <circle key="1" cx="6" cy="9" r="1.9" fill="currentColor" stroke="none" />,
@@ -298,8 +277,9 @@ const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
 };
 
 /**
- * The letter in the corner of a centre tool's button (Geomdraw's), naming the centre; the
- * triangle icons are otherwise alike.
+ * The letter in the corner of a centre tool's button (Geomdraw's), naming the centre beside
+ * its construction (icons-centers.tsx, ADR-0089); K is the symmedian point's, X a Kimberling
+ * centre's.
  */
 const CORNER: Readonly<Partial<Record<ToolId, string>>> = {
   centroid: 'G',
@@ -309,6 +289,7 @@ const CORNER: Readonly<Partial<Record<ToolId, string>>> = {
   orthocenter: 'H',
   ninepoint_center: 'N',
   excenter: 'Iₐ',
+  symmedian_point: 'K',
 };
 
 /** The icon of a GUI tool (with its corner letter, if any). */

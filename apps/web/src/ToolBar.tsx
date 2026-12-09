@@ -1,6 +1,6 @@
 import { AVAILABLE_GROUPS } from './available-tools';
 import { chooseTool } from '@geomira/editor/selection-tool';
-import { useState, type KeyboardEvent } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { ToolId } from '@geomira/editor/tool-state';
 import { useViewport } from './workspace';
 import { claimToolKinds, stepsOf } from '@geomira/editor/machine';
@@ -10,7 +10,10 @@ import type { EditorState } from '@geomira/editor/state';
 import { keyCap } from '@geomira/editor/tool-groups';
 import { toolUI, type ToolUI } from '@geomira/editor/tools';
 import { SrOnly, ToolIcon } from './icons';
+import { roveFocus } from './roving';
 import type { EditorStore } from './store';
+import type { CardHandlers, ToolCardControl } from './tool-card';
+import { toolDescription } from './ToolCard';
 
 export interface ToolBarProps {
   readonly store: EditorStore;
@@ -18,42 +21,33 @@ export interface ToolBarProps {
   readonly onChoose?: (id: ToolId) => void;
 }
 
+export interface PaletteProps extends ToolBarProps {
+  /** The tool card's control (ADR-0089); without it the buttons open no card. */
+  readonly card?: ToolCardControl;
+  /** The quick bar, shown above the tools (ADR-0089). */
+  readonly quick?: ReactNode;
+}
+
 /**
  * The tool palette (Geomdraw's left column; on a phone a strip along the bottom): the editor's
  * tools in their labelled groups (packages/editor tool-groups), each an icon with its
- * shortcut letter and a tooltip from the tool table; its accessible name is the tool's label.
+ * shortcut letter, described by its label, help and key (aria-description, no text in the
+ * page) and with a tool card (ADR-0089) on
+ * hover, focus, a right click or a held touch; its accessible name is the tool's label.
  */
-export function Palette({ store, state, onChoose }: ToolBarProps) {
+export function Palette({ store, state, onChoose, card, quick }: PaletteProps) {
   const [focus, setFocus] = useState<ToolId>('move');
   const horizontal = useViewport().width <= 760;
-  const navigate = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (!(e.target instanceof HTMLButtonElement)) return;
-    const buttons = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button[data-tool]')];
-    const index = buttons.indexOf(e.target);
-    const forward = horizontal ? 'ArrowRight' : 'ArrowDown';
-    const backward = horizontal ? 'ArrowLeft' : 'ArrowUp';
-    const next =
-      e.key === 'Home'
-        ? 0
-        : e.key === 'End'
-          ? buttons.length - 1
-          : e.key === forward
-            ? (index + 1) % buttons.length
-            : e.key === backward
-              ? (index + buttons.length - 1) % buttons.length
-              : undefined;
-    if (next !== undefined) {
-      e.preventDefault();
-      buttons[next]?.focus();
-    }
-  };
   return (
     <nav className="palette" aria-label="Tool palette">
+      {quick}
       <div
         role="toolbar"
         aria-label="Tools"
         aria-orientation={horizontal ? 'horizontal' : 'vertical'}
-        onKeyDown={navigate}
+        onKeyDown={(e) => {
+          roveFocus(e, horizontal, 'button[data-tool]');
+        }}
       >
         {AVAILABLE_GROUPS.map((g) => (
           <div key={g.id} className="pgroup" role="group" aria-label={g.label}>
@@ -65,10 +59,12 @@ export function Palette({ store, state, onChoose }: ToolBarProps) {
                   tool={t}
                   state={state}
                   focused={focus === t.id}
+                  handlers={card?.bind(t.id)}
                   onFocus={() => {
                     setFocus(t.id);
                   }}
                   onChoose={() => {
+                    if (card?.takeClick() === true) return;
                     if (onChoose !== undefined) onChoose(t.id);
                     else store.run((s, env) => chooseTool(s, t.id, env));
                   }}
@@ -86,12 +82,14 @@ function PaletteTool({
   tool: t,
   state,
   focused,
+  handlers,
   onFocus,
   onChoose,
 }: {
   readonly tool: ToolUI;
   readonly state: EditorState;
   readonly focused: boolean;
+  readonly handlers: CardHandlers | undefined;
   readonly onFocus: () => void;
   readonly onChoose: () => void;
 }) {
@@ -102,8 +100,12 @@ function PaletteTool({
       data-tool={t.id}
       tabIndex={focused ? 0 : -1}
       aria-pressed={state.tool === t.id}
-      onFocus={onFocus}
-      title={`${t.label}: ${t.help} (key ${keyCap(t.key)})`}
+      aria-description={toolDescription(t)}
+      {...handlers}
+      onFocus={(e) => {
+        onFocus();
+        handlers?.onFocus(e);
+      }}
       onClick={onChoose}
     >
       <ToolIcon tool={t.id} />
