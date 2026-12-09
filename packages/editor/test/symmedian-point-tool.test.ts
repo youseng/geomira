@@ -23,9 +23,9 @@ describe('the Symmedian point tool', () => {
     expect(valueOf(s, 'D').kind).toBe('point');
   });
 
-  it('sits right after the Excenter in the Centers group (ADR-0089), on ⇧D, bound once', () => {
-    const centers = TOOL_GROUPS.find((g) => g.id === 'centers')?.tools.map((t) => t.id) ?? [];
-    expect(centers[centers.indexOf('excenter') + 1]).toBe('symmedian_point');
+  it('sits right before the Symmedian in the Triangle group (ADR-0091), on ⇧D, bound once', () => {
+    const centers = TOOL_GROUPS.find((g) => g.id === 'triangle')?.tools.map((t) => t.id) ?? [];
+    expect(centers[centers.indexOf('symmedian_point') + 1]).toBe('symmedian');
     expect(KEYMAP.filter((k) => k.key === 'D')).toHaveLength(1);
     const keys = KEYMAP.map((k) => `${k.ctrl === true ? 'C-' : ''}${k.key}`);
     expect(new Set(keys).size).toBe(keys.length);

@@ -64,7 +64,7 @@ function num(s: EditorState, name: string): number | string {
 }
 
 describe('the Projective Geometry group', () => {
-  it('holds the projective tools, after Transform, with the polar and the pole', () => {
+  it('holds the projective tools, after Maps, with the polar and the pole', () => {
     const g = TOOL_GROUPS.find((x) => x.id === 'projective');
     expect(g?.label).toBe('Projective Geometry');
     expect(g?.tools.map((t) => t.id)).toEqual([
@@ -72,14 +72,15 @@ describe('the Projective Geometry group', () => {
       'polar',
       'harmonic_point',
       'harmonic_line',
-      'projective_map',
-      'send_to_infinity',
       'cross_ratio',
       'cross_ratio_lines',
       'line_at_infinity',
     ]);
     const order = TOOL_GROUPS.map((x) => x.id);
-    expect(order.indexOf('projective')).toBe(order.indexOf('transform') + 1);
+    expect(order.indexOf('projective')).toBe(order.indexOf('maps') + 1);
+    // ADR-0091: the projective map and the map sending a line to infinity are Maps.
+    expect(toolGroup('projective_map')).toBe('maps');
+    expect(toolGroup('send_to_infinity')).toBe('maps');
     expect(toolGroup('cross_ratio')).toBe('projective');
   });
 });

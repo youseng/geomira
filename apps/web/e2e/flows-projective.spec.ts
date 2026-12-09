@@ -14,8 +14,6 @@ const TOOLS = [
   'Polar',
   'Harmonic conjugate (points)',
   'Harmonic conjugate (lines)',
-  'Projective map (4 → 4 points)',
-  'Send line to infinity',
   'Cross ratio (points)',
   'Cross ratio (lines)',
   'Line at infinity',
@@ -27,6 +25,10 @@ test('the Projective Geometry group holds its tools', async ({ page }) => {
   await expect(group).toBeVisible();
   for (const name of TOOLS)
     await expect(group.getByRole('button', { name, exact: true })).toBeVisible();
+  // ADR-0091: the projective map and sending a line to infinity are maps.
+  const maps = page.getByRole('group', { name: 'Maps', exact: true });
+  for (const name of ['Projective map (4 → 4 points)', 'Send line to infinity'])
+    await expect(maps.getByRole('button', { name, exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

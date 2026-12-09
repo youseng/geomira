@@ -1,14 +1,24 @@
 /**
  * The GUI tools in labelled groups, as DATA for the tool palette (Run 9b, ADR-0016): every
  * tool of the tool table belongs to exactly one group (the Record makes the compiler check
- * it), and a group lists its tools in the table's order. Presentation only: the tools, their
- * keys and their help stay in tools.ts.
+ * it). A group lists its tools in the table's order, unless ORDER gives it its own: the
+ * groups by task (ADR-0091) put related tools side by side in the palette's two columns
+ * (the circumcenter beside the circumcircle, an inversion beside its variants). Presentation
+ * only: the tools, their keys and their help stay in tools.ts.
  */
 import type { ToolId } from './tool-state';
 import { TOOLS, type ToolUI } from './tools';
 
 export type ToolGroupId =
-  'points' | 'lines' | 'circles' | 'centers' | 'transform' | 'projective' | 'marks' | 'measure';
+  | 'points'
+  | 'lines'
+  | 'circles'
+  | 'triangle'
+  | 'two_circles'
+  | 'maps'
+  | 'projective'
+  | 'marks'
+  | 'measure';
 
 export interface ToolGroup {
   readonly id: ToolGroupId;
@@ -33,13 +43,13 @@ const GROUP_OF: Readonly<Record<ToolId, ToolGroupId>> = {
   parallel: 'lines',
   perpendicular: 'lines',
   perp_bisector: 'lines',
-  bisector: 'lines',
-  ext_bisector: 'lines',
-  symmedian: 'lines',
-  symmedian_point: 'centers',
-  tangent: 'lines',
+  bisector: 'triangle',
+  ext_bisector: 'triangle',
+  symmedian: 'triangle',
+  symmedian_point: 'triangle',
+  tangent: 'two_circles',
   polar: 'projective',
-  radical_axis: 'lines',
+  radical_axis: 'two_circles',
   polygon: 'lines',
   circle: 'circles',
   circle_radius: 'circles',
@@ -47,42 +57,42 @@ const GROUP_OF: Readonly<Record<ToolId, ToolGroupId>> = {
   conic5: 'circles',
   diameter_circle: 'circles',
   arc: 'circles',
-  circumcircle: 'circles',
-  incircle: 'circles',
-  excircle: 'circles',
-  ninepoint_circle: 'circles',
-  centroid: 'centers',
-  kimberling: 'centers',
-  circumcenter: 'centers',
-  incenter: 'centers',
-  orthocenter: 'centers',
-  ninepoint_center: 'centers',
-  excenter: 'centers',
-  exsimilicenter: 'centers',
-  insimilicenter: 'centers',
-  isogonal: 'centers',
-  spiral_center: 'centers',
-  radical_center: 'centers',
+  circumcircle: 'triangle',
+  incircle: 'triangle',
+  excircle: 'triangle',
+  ninepoint_circle: 'triangle',
+  centroid: 'triangle',
+  kimberling: 'triangle',
+  circumcenter: 'triangle',
+  incenter: 'triangle',
+  orthocenter: 'triangle',
+  ninepoint_center: 'triangle',
+  excenter: 'triangle',
+  exsimilicenter: 'two_circles',
+  insimilicenter: 'two_circles',
+  isogonal: 'triangle',
+  spiral_center: 'maps',
+  radical_center: 'two_circles',
   pole: 'projective',
   harmonic_point: 'projective',
   harmonic_line: 'projective',
-  projective_map: 'projective',
-  send_to_infinity: 'projective',
+  projective_map: 'maps',
+  send_to_infinity: 'maps',
   cross_ratio: 'projective',
   cross_ratio_lines: 'projective',
   line_at_infinity: 'projective',
-  reflect: 'transform',
-  rotate: 'transform',
-  translate: 'transform',
-  homothety: 'transform',
-  spiral: 'transform',
-  apply_map: 'transform',
-  inversion: 'transform',
-  sqrt_bc: 'transform',
-  sqrt_bc2: 'transform',
-  feet_inversion: 'transform',
-  inversion_fixing: 'transform',
-  derived_layer: 'transform',
+  reflect: 'maps',
+  rotate: 'maps',
+  translate: 'maps',
+  homothety: 'maps',
+  spiral: 'maps',
+  apply_map: 'maps',
+  inversion: 'maps',
+  sqrt_bc: 'maps',
+  sqrt_bc2: 'maps',
+  feet_inversion: 'maps',
+  inversion_fixing: 'maps',
+  derived_layer: 'maps',
   mark_angle: 'marks',
   mark_right: 'marks',
   mark_segment: 'marks',
@@ -100,16 +110,73 @@ const LABELS: readonly { readonly id: ToolGroupId; readonly label: string }[] = 
   { id: 'points', label: 'Points' },
   { id: 'lines', label: 'Lines' },
   { id: 'circles', label: 'Circles' },
-  { id: 'centers', label: 'Centers' },
-  { id: 'transform', label: 'Transform' },
+  { id: 'triangle', label: 'Triangle' },
+  { id: 'two_circles', label: 'Two circles' },
+  { id: 'maps', label: 'Maps' },
   { id: 'projective', label: 'Projective Geometry' },
   { id: 'marks', label: 'Marks' },
   { id: 'measure', label: 'Measure / Claim' },
 ];
 
-/** The groups in palette order, each with its tools in the tool table's order. */
+/**
+ * The groups whose order is their own (ADR-0091), read in rows of two: each centre beside
+ * its circle (O and the circumcircle, I and the incircle, Iₐ and the excircle, N and the
+ * nine-point circle), K beside the symmedian, a map beside its variant.
+ */
+const ORDER: Readonly<Partial<Record<ToolGroupId, readonly ToolId[]>>> = {
+  triangle: [
+    'circumcenter',
+    'circumcircle',
+    'incenter',
+    'incircle',
+    'excenter',
+    'excircle',
+    'ninepoint_center',
+    'ninepoint_circle',
+    'centroid',
+    'orthocenter',
+    'symmedian_point',
+    'symmedian',
+    'bisector',
+    'ext_bisector',
+    'isogonal',
+    'kimberling',
+  ],
+  two_circles: ['radical_axis', 'radical_center', 'exsimilicenter', 'insimilicenter', 'tangent'],
+  maps: [
+    'reflect',
+    'rotate',
+    'translate',
+    'homothety',
+    'spiral',
+    'spiral_center',
+    'inversion',
+    'inversion_fixing',
+    'sqrt_bc',
+    'sqrt_bc2',
+    'feet_inversion',
+    'projective_map',
+    'send_to_infinity',
+    'apply_map',
+    'derived_layer',
+  ],
+};
+
+/** A group's tools: in its own order if it has one (a tool missing from it goes last), else the table's. */
+function toolsOf(id: ToolGroupId): readonly ToolUI[] {
+  const tools = TOOLS.filter((t) => GROUP_OF[t.id] === id);
+  const order = ORDER[id];
+  if (order === undefined) return tools;
+  const rank = (t: ToolUI) => {
+    const i = order.indexOf(t.id);
+    return i < 0 ? order.length : i;
+  };
+  return [...tools].sort((a, b) => rank(a) - rank(b));
+}
+
+/** The groups in palette order, each with its tools (see ORDER). */
 export const TOOL_GROUPS: readonly ToolGroup[] = Object.freeze(
-  LABELS.map((g) => ({ ...g, tools: TOOLS.filter((t) => GROUP_OF[t.id] === g.id) })),
+  LABELS.map((g) => ({ ...g, tools: toolsOf(g.id) })),
 );
 
 /** The group of a tool. */

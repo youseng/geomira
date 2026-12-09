@@ -1,7 +1,7 @@
 /**
  * ADR-0034's GUI tools, as data: Feet inversion (`o`) and √(bc/2) inversion (`,`) build
  * feet_inversion(A, B, C) and sqrt_bc2(A, B, C) alone, named as transformations, in the
- * Transform group right after √(bc) inversion; every key is still bound once.
+ * Maps group (ADR-0091) right after √(bc) inversion; every key is still bound once.
  */
 import { describe, expect, it } from 'vitest';
 import { KEYMAP } from '../src/keymap';
@@ -28,8 +28,8 @@ describe('the Feet inversion and √(bc/2) inversion tools', () => {
     }
   });
 
-  it('sit right after √(bc) inversion in the Transform group, on o and ",", bound once', () => {
-    const group = TOOL_GROUPS.find((g) => g.id === 'transform')?.tools.map((t) => t.id) ?? [];
+  it('sit right after √(bc) inversion in the Maps group, on o and ",", bound once', () => {
+    const group = TOOL_GROUPS.find((g) => g.id === 'maps')?.tools.map((t) => t.id) ?? [];
     const i = group.indexOf('sqrt_bc');
     expect(group.slice(i, i + 3)).toEqual(['sqrt_bc', 'sqrt_bc2', 'feet_inversion']);
     for (const [key, tool] of [
