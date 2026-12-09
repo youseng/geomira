@@ -2,7 +2,7 @@
 
 ## Move such that
 
-The command bar and text editor accept the construction aliases `n()` for `intersect()`, `l()` for `line()`, `s()` for `segment()` and `c()` for `circle()`. The round-trip test in `geomdraw-notation.test.ts` covers nested calls, both intersection branches and bare object names.
+The command bar and text editor accept `n()` for `intersect()`, `l()` for `line()`, `s()` for `segment()`, `c()` for `circle()`, and either `m()` or `mid()` for `midpoint()`. Given a known common point P, `n2(u,v,P)` finds the other intersection. The round-trip tests in `geomdraw-notation.test.ts` cover nested calls, bare object names, both branches, two circles and a line with a circle.
 
 [ADR-0090](adr/0090-move-such-that.md) adds numerical locus plotting and snapping for one free point and up to two conditions. The tangent-circle fixture checks both loci, the selected intersection branches, the two length conditions and the rescaled value of IK². Editor checks cover undo, save/reopen, assumptions, undefined measurements and stale previews. Desktop and phone Chromium checks cover the Points palette, the typed command, choosing a crossing, clicking a single locus, cancelling and loading the example file.
 

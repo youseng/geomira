@@ -20,9 +20,12 @@ import type { ExprNode } from './ast';
  */
 export const TOOL_ALIASES: Readonly<Record<string, string>> = Object.freeze({
   n: 'intersect',
+  n2: 'other',
   l: 'line',
   s: 'segment',
   c: 'circle',
+  m: 'midpoint',
+  mid: 'midpoint',
   tangents: 'tangent_from',
   tangent_points: 'tangent_point',
   second_intersection: 'other',
