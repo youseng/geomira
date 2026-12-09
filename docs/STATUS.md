@@ -33,7 +33,6 @@
 ### Not done
 
 - Firefox and WebKit were not run locally; only Chromium is installed here. They run in CI.
-- The screenshot baselines were not refreshed locally: local Chromium fonts differ from CI's. They are taken from the CI render.
 
 ### Known bugs
 
@@ -58,6 +57,14 @@ These changes are only to the expected group ids or labels. Each file is listed 
 - `packages/editor/test/maps-and-v11-tools.test.ts`
 - `apps/web/e2e/flows-centers.spec.ts`
 - `apps/web/e2e/flows-projective.spec.ts`
+
+Screenshot baselines replaced with the CI render (from the GUI review images job on d063981, which installs the same browsers and fonts as validation). The palette is larger and each group heading has a fold arrow; nothing else changed:
+
+- `apps/web/e2e/public-layout.spec.ts-snapshots/public-workspace-desktop-linux.png`
+- `apps/web/e2e/flows-design.spec.ts-snapshots/main-desktop-desktop-linux.png`
+- `apps/web/e2e/flows-design.spec.ts-snapshots/claims-desktop-desktop-linux.png`
+
+The phone screenshots (public-layout mobile, design-mobile phone) still matched in CI, so they are unchanged.
 
 `packages/editor/test/tool-search.test.ts` is newer than run-16c, so it is not frozen. "npc" now lists the nine-point centre first, because search ties follow palette order.
 
