@@ -40,6 +40,27 @@ export interface Names {
   kindOf(name: string): 'point' | 'line' | 'circle' | 'other' | undefined;
 }
 
+/** Calls that make a line (the short notation's `AE` inside dist(P, AE) is line(A, E)). */
+const LINE_CALLS: readonly string[] = Object.freeze([
+  'line',
+  'segment',
+  'ray',
+  'perp',
+  'parallel',
+  'perp_bisector',
+  'bisector',
+  'ext_bisector',
+  'tangent',
+  'polar',
+  'radical_axis',
+]);
+
+/** Whether an expression is a line: a line call, or the name of a line object. */
+function isLine(e: ExprNode, n: Names): boolean {
+  if (e.kind === 'call') return LINE_CALLS.includes(e.tool);
+  return e.kind === 'name' && n.kindOf(e.name) === 'line';
+}
+
 const isName = (e: ExprNode | undefined, n: string): boolean => e?.kind === 'name' && e.name === n;
 const nameOf = (e: ExprNode | undefined): string | undefined =>
   e?.kind === 'name' ? e.name : undefined;
@@ -105,6 +126,9 @@ function angleValue(s: Side, p: string, directed: boolean): readonly ExprNode[] 
   if (n !== undefined) return [n];
   if (sideMentions(s, p)) return undefined;
   if (!directed && s.t === 'angle' && s.pts.length === 3) return s.pts;
+  // ∠APB = k·∠XYZ: θ = k·∠XYZ as a number (no solution when it is not below 180°).
+  if (!directed && s.t === 'kangle' && s.pts.length === 3)
+    return [call('mul', [s.k, call('angle', s.pts, s.span)], s.span)];
   if (directed && s.t === 'dangle' && s.n === undefined && s.pts.length === 3) return s.pts;
   return undefined;
 }
@@ -125,11 +149,11 @@ function segmentPlan(l: Side, r: Side, n: Names, span: ExprNode['span']): Plan |
   const p = n.unknown;
   const A = otherEnd(l.pts, p);
   if (A === undefined) return undefined;
-  const lineA = n.kindOf(nameOf(A) ?? '') === 'line';
+  const lineA = isLine(A, n);
   if (r.t === 'seg') {
     const B = otherEnd(r.pts, p);
     if (B !== undefined) {
-      const lineB = n.kindOf(nameOf(B) ?? '') === 'line';
+      const lineB = isLine(B, n);
       if (lineA && lineB) return tool('equidistant_lines', [A, B]);
       return lineA || lineB ? undefined : tool('equidistant', [A, B]);
     }

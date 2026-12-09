@@ -165,6 +165,13 @@ export type Side =
     }
   | { readonly t: 'dlines'; readonly pts: readonly ExprNode[]; readonly span: Span }
   | { readonly t: 'angle'; readonly pts: readonly ExprNode[]; readonly span: Span }
+  /** k·∠ABC (ADR-0087: a such-that condition such as ∠APB = 2∠XYZ; not a claim). */
+  | {
+      readonly t: 'kangle';
+      readonly k: ExprNode;
+      readonly pts: readonly ExprNode[];
+      readonly span: Span;
+    }
   | {
       readonly t: 'form';
       readonly minus: boolean;

@@ -654,7 +654,7 @@ equidistant(carrier, A, B, selectors): the point P of the carrier with PA = PB (
 - Degenerate cases:
   - A = B → Undefined
   - a carrier line with no direction or a circle with no positive radius → Undefined
-  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - the carrier shares a stretch with a piece of the locus → Undefined (infinitely many, only the slot of that piece; ranges that meet only at an end are not a stretch)
   - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
   - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
   - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
@@ -675,7 +675,7 @@ at_distance(carrier, A, r, selectors) / at_distance(carrier, A, B, C, selectors)
 - Degenerate cases:
   - r ≤ 0, or B = C → Undefined
   - a carrier line with no direction or a circle with no positive radius → Undefined
-  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - the carrier shares a stretch with a piece of the locus → Undefined (infinitely many, only the slot of that piece; ranges that meet only at an end are not a stretch)
   - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
   - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
   - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
@@ -700,7 +700,7 @@ at_distance(carrier, A, r, selectors) / at_distance(carrier, A, B, C, selectors)
   - cot θ not representable (θ not 45°, 90° or 135° as a number, over Q and mod p) → Inexact
   - P = A or P = B (the angle is undefined there) → not a solution
   - a carrier line with no direction or a circle with no positive radius → Undefined
-  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - the carrier shares a stretch with a piece of the locus → Undefined (infinitely many, only the slot of that piece; ranges that meet only at an end are not a stretch)
   - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
   - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
   - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
@@ -726,7 +726,7 @@ at_distance(carrier, A, r, selectors) / at_distance(carrier, A, B, C, selectors)
   - θ ≡ 0° (mod 180°), or parallel lines l, m → Undefined (P on line AB)
   - P = A or P = B → not a solution
   - a carrier line with no direction or a circle with no positive radius → Undefined
-  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - the carrier shares a stretch with a piece of the locus → Undefined (infinitely many, only the slot of that piece; ranges that meet only at an end are not a stretch)
   - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
   - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
   - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
@@ -751,7 +751,7 @@ at_distance(carrier, A, r, selectors) / at_distance(carrier, A, B, C, selectors)
   - cot θ not representable (θ not 45°, 90° or 135° as a number, over Q and mod p) → Inexact
   - P = A → not a solution
   - a carrier line with no direction or a circle with no positive radius → Undefined
-  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - the carrier shares a stretch with a piece of the locus → Undefined (infinitely many, only the slot of that piece; ranges that meet only at an end are not a stretch)
   - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
   - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
   - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
@@ -774,7 +774,7 @@ in_ratio(carrier, A, B, k, selectors): the point P of the carrier with PA = k·P
   - A = B, k ≤ 0 → Undefined
   - k = 1 → Undefined (use equidistant)
   - a carrier line with no direction or a circle with no positive radius → Undefined
-  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - the carrier shares a stretch with a piece of the locus → Undefined (infinitely many, only the slot of that piece; ranges that meet only at an end are not a stretch)
   - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
   - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
   - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
@@ -796,7 +796,7 @@ dist_line(carrier, ℓ, r, selectors): the point P of the carrier at distance r 
   - ℓ with no direction, r ≤ 0 → Undefined
   - the unit normal not representable → Inexact
   - a carrier line with no direction or a circle with no positive radius → Undefined
-  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - the carrier shares a stretch with a piece of the locus → Undefined (infinitely many, only the slot of that piece; ranges that meet only at an end are not a stretch)
   - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
   - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
   - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
@@ -819,7 +819,7 @@ equidistant_lines(carrier, ℓ, m, selectors): the point P of the carrier as far
   - ℓ = m → Undefined (every point)
   - a unit normal not representable → Inexact
   - a carrier line with no direction or a circle with no positive radius → Undefined
-  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - the carrier shares a stretch with a piece of the locus → Undefined (infinitely many, only the slot of that piece; ranges that meet only at an end are not a stretch)
   - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
   - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
   - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
@@ -841,7 +841,7 @@ area_point(carrier, A, B, k, selectors): the point P of the carrier with [PAB] =
 - Degenerate cases:
   - A = B, k ≤ 0 → Undefined
   - a carrier line with no direction or a circle with no positive radius → Undefined
-  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - the carrier shares a stretch with a piece of the locus → Undefined (infinitely many, only the slot of that piece; ranges that meet only at an end are not a stretch)
   - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
   - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
   - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
@@ -863,7 +863,7 @@ sq_sum(carrier, A, B, k, selectors): the point P of the carrier with PA² + PB²
 - Degenerate cases:
   - k ≤ AB²/2 → Undefined (no point, or the midpoint alone)
   - a carrier line with no direction or a circle with no positive radius → Undefined
-  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - the carrier shares a stretch with a piece of the locus → Undefined (infinitely many, only the slot of that piece; ranges that meet only at an end are not a stretch)
   - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
   - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
   - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
@@ -884,7 +884,7 @@ sq_diff(carrier, A, B, k, selectors): the point P of the carrier with PA² − P
 - Degenerate cases:
   - A = B → Undefined
   - a carrier line with no direction or a circle with no positive radius → Undefined
-  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - the carrier shares a stretch with a piece of the locus → Undefined (infinitely many, only the slot of that piece; ranges that meet only at an end are not a stretch)
   - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
   - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
   - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
@@ -905,7 +905,7 @@ equal_power(carrier, ω, γ, selectors): the point P of the carrier with equal p
 - Degenerate cases:
   - concentric circles → Undefined
   - a carrier line with no direction or a circle with no positive radius → Undefined
-  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - the carrier shares a stretch with a piece of the locus → Undefined (infinitely many, only the slot of that piece; ranges that meet only at an end are not a stretch)
   - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
   - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
   - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
@@ -926,7 +926,7 @@ at_power(carrier, ω, k, selectors): the point P of the carrier whose power with
 - Degenerate cases:
   - r² + k ≤ 0 → Undefined
   - a carrier line with no direction or a circle with no positive radius → Undefined
-  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - the carrier shares a stretch with a piece of the locus → Undefined (infinitely many, only the slot of that piece; ranges that meet only at an end are not a stretch)
   - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
   - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
   - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)

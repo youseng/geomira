@@ -224,13 +224,17 @@ function dangleSide(c: Cursor, start: Span, n?: ExprNode): Side | undefined {
   return n === undefined ? { t: 'dangle', pts, span } : { t: 'dangle', n, pts, span };
 }
 
-/** A number, k·AB, n∡ABC. */
+/** A number, k·AB, n∡ABC, k·∠ABC. */
 function numberSide(c: Cursor, start: Span): Side | undefined {
   const k = parseUnary(c);
   if (k?.kind !== 'num') return k === undefined ? undefined : { t: 'expr', e: k, span: k.span };
   const mul = isPunct(c, '·') || isPunct(c, '*');
   if (mul) next(c);
   if (isPunct(c, '∡')) return dangleSide(c, start, k);
+  if (isPunct(c, '∠') || (isWord(c, 'angle') && isPunct(c, '(', 1))) {
+    const pts = parseAngleTerm(c);
+    return pts === undefined ? undefined : { t: 'kangle', k, pts, span: since(c, start) };
+  }
   if (!mul) return { t: 'num', e: k, span: k.span };
   const pts = parseSegment(c);
   return pts === undefined ? undefined : { t: 'scaled', k, pts, span: since(c, start) };

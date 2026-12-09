@@ -46,6 +46,7 @@ import {
   type Side,
 } from '../pairs';
 import { rangeName, rangeStatus } from '../range';
+import { shareStretch } from './overlap';
 
 export type Curve<T> = Line<T> | Circle<T>;
 
@@ -69,6 +70,15 @@ export interface Locus<T> {
 export interface Slot<T> {
   readonly cand: Cand<T>;
   readonly bad?: Undefined;
+}
+
+/**
+ * The labelled candidates of every piece that meets the carrier in points, and the labels of
+ * the pieces the carrier coincides with (0: a one-piece locus, or labels by position).
+ */
+export interface Slots<T> {
+  readonly slots: readonly Slot<T>[];
+  readonly infinite: readonly (1 | -1 | 0)[];
 }
 
 /** The full curve of a ranged one (a segment's line, an arc's circle). */
@@ -161,9 +171,17 @@ function rawOf<T>(
   ctx: EvalContext,
 ): Raw<T> {
   const [a, b] = [fullCurve(carrier), fullCurve(piece)];
-  if (a.kind === 'line' && b.kind === 'line') return lineLine(F, a, b, ctx);
+  // One full curve: infinitely many only where the two ranges share a stretch (overlap.ts).
+  const same = (): Raw<T> => {
+    const s = shareStretch(F, carrier, piece, ctx);
+    return s === true ? 'infinite' : s === false ? [] : s;
+  };
+  if (a.kind === 'line' && b.kind === 'line') {
+    const r = lineLine(F, a, b, ctx);
+    return r === 'infinite' ? same() : r;
+  }
   const pair = pairOf(F, a, b, ctx);
-  if (pair === 'infinite' || pair === 'apart') return pair === 'apart' ? [] : pair;
+  if (pair === 'infinite' || pair === 'apart') return pair === 'apart' ? [] : same();
   if ('kind' in pair) return pair;
   const E = excluded.find((X) => onCurve(F, X, a, ctx) && onCurve(F, X, b, ctx));
   if (E !== undefined && pair.other !== undefined) {
@@ -217,11 +235,15 @@ export function slotsOf<T>(
   locus: Locus<T>,
   labels: Labels,
   ctx: EvalContext,
-): readonly Slot<T>[] | 'infinite' | Inexact {
+): Slots<T> | Inexact {
   const out: Slot<T>[] = [];
+  const infinite: (1 | -1 | 0)[] = [];
   for (const piece of locus.pieces) {
     const raw = rawOf(F, carrier, piece.curve, locus.excluded, ctx);
-    if (raw === 'infinite') return raw;
+    if (raw === 'infinite') {
+      infinite.push(labels === 'position' ? 0 : piece.label);
+      continue;
+    }
     if (isInexact(raw)) return raw;
     if ('kind' in raw) continue;
     for (const c of raw) {
@@ -237,7 +259,30 @@ export function slotsOf<T>(
       out.push(bad === undefined ? { cand } : { cand, bad });
     }
   }
-  return out;
+  return { slots: out, infinite };
+}
+
+/**
+ * Whether the call names a piece the carrier coincides with: a one-piece locus, or no low-level
+ * selector naming a piece (near(B) among infinitely many), or the piece selector's sign.
+ */
+function namesInfinite<T>(
+  shape: BranchShape,
+  infinite: readonly (1 | -1 | 0)[],
+  sels: readonly EvaluatedSelector<T>[],
+): boolean {
+  if (infinite.length === 0) return false;
+  if (infinite.includes(0)) return true;
+  const piece = sels.find((e) => {
+    const k = e.selector.kind;
+    return (
+      (k === 'along' || k === 'orient') && !(shape.alsoLow !== undefined && k === shape.alsoLow)
+    );
+  });
+  if (piece === undefined) return true;
+  const sign =
+    piece.selector.kind === 'along' || piece.selector.kind === 'orient' ? piece.selector.sign : 0;
+  return infinite.includes(sign);
 }
 
 const COUNTS: readonly Count[] = [1, 2, 3, 4];
@@ -269,12 +314,16 @@ export function chooseSolution<T>(
   sels: readonly EvaluatedSelector<T>[],
   ctx: EvalContext,
 ): Value<T> {
-  const slots = slotsOf(F, carrier, locus, labels, ctx);
-  if (slots === 'infinite')
+  const all = slotsOf(F, carrier, locus, labels, ctx);
+  if (isInexact(all)) return all;
+  if (namesInfinite(shape, all.infinite, sels)) {
+    // A piece that is an arc covers only part of a circle carrier: "on this branch".
+    const part = all.infinite.includes(0) ? '' : ' on this branch';
     return undef(
-      `infinitely many: every point of the ${curveName(carrier)} satisfies ${locus.what}`,
+      `infinitely many: every point of the ${curveName(carrier)}${part} satisfies ${locus.what}`,
     );
-  if (isInexact(slots)) return slots;
+  }
+  const slots = all.slots;
   const valid = slots.filter((s) => s.bad === undefined).map((s) => s.cand);
   const none = `no solution: no point of the ${curveName(carrier)} satisfies ${locus.what}`;
   const pair: Pair<T> = {

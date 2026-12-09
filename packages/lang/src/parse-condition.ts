@@ -26,6 +26,7 @@ function measure(s: Side): ExprNode | undefined {
     case 'dangle':
     case 'dlines':
     case 'form':
+    case 'kangle':
       return undefined;
     default:
       return assertNever(s, 'side');

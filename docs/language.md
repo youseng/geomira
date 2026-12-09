@@ -307,6 +307,9 @@ keywords: Triangle, Point, Points, Claim, Assume, Style, Label start a line as i
 | `P on ω such that ∠APB = 60°` | `P_1 = sees(ω, A, B, 60°, orient(+), along(+)) · P_2 = sees(ω, A, B, 60°, orient(+), along(-)) · P_3 = sees(ω, A, B, 60°, orient(-), along(+)) · P_4 = sees(ω, A, B, 60°, orient(-), along(-))` |
 | `P on BC such that PA = 2·PE` | `P_1 = in_ratio(segment(B, C), A, E, 2, along(+)) · P_2 = in_ratio(segment(B, C), A, E, 2, along(-))` |
 | `P on BC such that ∠APB = ∠EPC` | `P = solve(segment(B, C), 0.6, angle(A, unknown(), B), angle(E, unknown(), C))` |
+| `P on line BC such that dist(P, AE) = 1` | `P_1 = dist_line(line(B, C), line(A, E), 1, orient(+)) · P_2 = dist_line(line(B, C), line(A, E), 1, orient(-))` |
+| `P on BC such that ∡APB = 60°` | `P = dsees(segment(B, C), A, B, 60°, far_from(B))` |
+| `P on line BC such that ∠APB = 2∠XYZ` | `P_1 = sees(line(B, C), A, B, 2 * angle(X, Y, Z), orient(+)) · P_2 = sees(line(B, C), A, B, 2 * angle(X, Y, Z), orient(-))` |
 | `P such that ∠APB = 45°` | `loc_P = sees(A, B, 45°, orient(+)) · loc_P_2 = sees(A, B, 45°, orient(-)) · P = on(loc_P, 0.6435, 0.7655)` |
 
 ```ebnf
@@ -323,7 +326,8 @@ carrier       = ( "segment" | "ray" | "line" ) , pointName , pointName
 condition     = side , "=" , side | claim ;              (* ∠ undirected, ∡ directed (mod 180°) *)
 side          = segment | number , [ "·" | "*" ] , segment | segment , "/" , segment
               | segment , ( "·" | "*" | "+" ) , segment | angle | dangle
-              | angle , ( "+" | "-" ) , angle | number | expr ;
+              | angle , ( "+" | "-" ) , angle | number , [ "·" | "*" ] , angle
+              | number | expr ;
 phrase        = ( "closer" | "nearer" ) , "to" , expr     (* near(X) *)
               | ( "farther" | "further" ) , "from" , expr (* far_from(X) *)
               | ( "inside" | "outside" ) , expr

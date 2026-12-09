@@ -21,7 +21,8 @@ carrier       = ( "segment" | "ray" | "line" ) , pointName , pointName
 condition     = side , "=" , side | claim ;              (* ∠ undirected, ∡ directed (mod 180°) *)
 side          = segment | number , [ "·" | "*" ] , segment | segment , "/" , segment
               | segment , ( "·" | "*" | "+" ) , segment | angle | dangle
-              | angle , ( "+" | "-" ) , angle | number | expr ;
+              | angle , ( "+" | "-" ) , angle | number , [ "·" | "*" ] , angle
+              | number | expr ;
 phrase        = ( "closer" | "nearer" ) , "to" , expr     (* near(X) *)
               | ( "farther" | "further" ) , "from" , expr (* far_from(X) *)
               | ( "inside" | "outside" ) , expr
@@ -48,6 +49,9 @@ const EXAMPLES: readonly string[] = [
   'P on ω such that ∠APB = 60°',
   'P on BC such that PA = 2·PE',
   'P on BC such that ∠APB = ∠EPC',
+  'P on line BC such that dist(P, AE) = 1',
+  'P on BC such that ∡APB = 60°',
+  'P on line BC such that ∠APB = 2∠XYZ',
   'P such that ∠APB = 45°',
 ];
 

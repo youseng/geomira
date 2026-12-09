@@ -47,7 +47,7 @@ const B: ExampleArg = ['4', '3'];
 
 const CARRIER_ALL = [
   'a carrier line with no direction or a circle with no positive radius → Undefined',
-  'the carrier is a piece of the locus → Undefined (infinitely many)',
+  'the carrier shares a stretch with a piece of the locus → Undefined (infinitely many, only the slot of that piece; ranges that meet only at an end are not a stretch)',
   'no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)',
   'two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)',
   'a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)',

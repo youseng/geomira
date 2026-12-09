@@ -57,13 +57,24 @@ export const CARRIER_CASES = (tool: string, two: boolean): Record<string, () => 
           /^undefined: the (line|circle) has no/,
         );
     },
-    'the carrier is a piece of the locus → Undefined (infinitely many)': () => {
-      const carrier = call(tool, f.args, [...f.piece]);
-      for (const F of ORDERED)
-        expect(reason(sel(F, tool, [carrier, ...f.args], [...f.pick[0]]))).toMatch(
-          /^undefined: infinitely many: every point of the (line|circle|ray|arc) satisfies/,
-        );
-    },
+    'the carrier shares a stretch with a piece of the locus → Undefined (infinitely many, only the slot of that piece; ranges that meet only at an end are not a stretch)':
+      () => {
+        const carrier = call(tool, f.args, [...f.piece]);
+        // The slot of that piece (its orient label, if the locus has two pieces).
+        const keep = f.pick[0].filter((x) => f.piece.length === 0 || x.kind !== 'orient');
+        for (const F of ORDERED)
+          expect(reason(sel(F, tool, [carrier, ...f.args], [...f.piece, ...keep]))).toMatch(
+            /^undefined: infinitely many: every point of the (line|circle|ray|arc)( on this branch)? satisfies/,
+          );
+        // The mirror piece is another curve: its slot is not "infinitely many".
+        const [mirror] = f.piece;
+        if (mirror?.kind !== 'orient') return;
+        const other = [{ kind: 'orient' as const, sign: mirror.sign === 1 ? -1 : 1 } as const];
+        for (const F of ORDERED)
+          expect(reason(sel(F, tool, [carrier, ...f.args], [...other, ...keep]))).not.toMatch(
+            /infinitely many/,
+          );
+      },
     'no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)':
       () => {
         for (const F of ORDERED)
@@ -178,7 +189,7 @@ export const CONDITION_CASES: Record<string, Record<string, () => void>> = {
         const onB = line(A4, pt(0, 4));
         expect(plain(F, sel(F, 'sees', [onB, O, A4, num(90)], [OR(1)]))).toEqual([2, 2]);
         expect(reason(sel(F, 'sees', [onB, O, A4, num(90)], [OR(1), AL(-1)]))).toBe(
-          'undefined: not a solution: the angle at P is undefined at P = A or P = B',
+          'undefined: not a solution: P would be one of the two points the angle is seen from, where it is undefined',
         );
       }
     },

@@ -48,13 +48,20 @@ object) builds the locus and a free point on it.
    (ADR-0043).
 
 3. **None and infinitely many.** No valid candidate → Undefined "no solution: no point of the
-   segment BC satisfies …"; the carrier equal to a piece → Undefined "infinitely many: every
-   point of the line satisfies …".
+   segment BC satisfies …"; the carrier sharing a stretch with a piece → Undefined "infinitely
+   many: every point of the line satisfies …" for the slot of that piece only (on a circle
+   carrier and an arc piece: "… of the circle on this branch …"). Ranges of one full curve that
+   meet only at an end (a segment behind a ray's vertex; the two halves of the circle on
+   diameter AB for ∠APB = 90°) are not a stretch: that end is an excluded point. The overlap
+   test is exact (an end strictly inside the other range, or a rational interior point of one
+   range inside the other; on an arc, a second intersection through its start).
 
 4. **Statement `such that` (lang).** `<names> on <object> such that <condition>[, selectors or
 phrases]` and `<name> such that <condition>`. A bare two-letter object after `on` is the
    segment (`on BC`); `line BC`, `ray BC`, `segment BC`, `circle(ABC)` and named objects are
-   read too. `∠` is undirected (the default), `∡` directed. The statement expands into ordinary
+   read too. `∠` is undirected (the default), `∡` directed. `k·∠XYZ` is a side of a such-that
+   condition (not of a claim): `∠APB = 2∠XYZ` is `sees` with θ = 2∠XYZ (no solution unless it is
+   below 180°), any other use goes to `solve`. `dist(P, AE)` is the distance to the line AE. The statement expands into ordinary
    definitions, one per slot (`P_1 = sees(segment(B, C), A, B, 45, orient(+), along(+))`, …), so
    files and share links keep one canonical line per object and every existing law applies. One
    possible solution → P; several → P_1 … P_n, all created. A ranker (`near(B)`, "closer to B")
@@ -98,7 +105,8 @@ carrier       = ( "segment" | "ray" | "line" ) , pointName , pointName
 condition     = side , "=" , side | claim ;              (* ∠ undirected, ∡ directed (mod 180°) *)
 side          = segment | number , [ "·" | "*" ] , segment | segment , "/" , segment
               | segment , ( "·" | "*" | "+" ) , segment | angle | dangle
-              | angle , ( "+" | "-" ) , angle | number | expr ;
+              | angle , ( "+" | "-" ) , angle | number , [ "·" | "*" ] , angle
+              | number | expr ;
 phrase        = ( "closer" | "nearer" ) , "to" , expr     (* near(X) *)
               | ( "farther" | "further" ) , "from" , expr (* far_from(X) *)
               | ( "inside" | "outside" ) , expr

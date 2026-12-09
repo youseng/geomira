@@ -147,7 +147,8 @@ function angleLocus<T>(
   if (typeof cot === 'object' && cot !== null && 'kind' in cot) return cot;
   const base = {
     excluded: [A, B],
-    excludedWhy: 'not a solution: the angle at P is undefined at P = A or P = B',
+    excludedWhy:
+      'not a solution: P would be one of the two points the angle is seen from, where it is undefined',
   };
   const O = centre(F, A, B, cot, 1);
   const r2 = dist2(F, O, A);

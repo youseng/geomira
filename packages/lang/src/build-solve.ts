@@ -8,6 +8,7 @@
  * one object, Undefined with the reason, which follows the figure as it changes.
  */
 import type { CallExpr } from '@geomira/kernel/expr';
+import { assertNever } from '@geomira/num/assert';
 import { evalContextFor } from '@geomira/kernel/context';
 import { solveParameters } from '@geomira/kernel/evaluate';
 import type { ExprNode, Statement } from './ast';
@@ -72,6 +73,8 @@ function sideNode(side: Side): ExprNode | undefined {
       return two('add', d(0), d(2));
     case 'angle':
       return ang('angle', 0);
+    case 'kangle':
+      return two('mul', side.k, ang('angle', 0));
     case 'dangle':
       return side.n === undefined ? ang('dangle', 0) : two('mul', side.n, ang('dangle', 0));
     case 'form':
@@ -82,7 +85,7 @@ function sideNode(side: Side): ExprNode | undefined {
     case 'dlines':
       return undefined;
     default:
-      return undefined;
+      return assertNever(side, 'side');
   }
 }
 

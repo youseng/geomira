@@ -179,10 +179,12 @@ function candidates(f: Family): NonNullable<ToolSpec['candidates']> {
     if (m.kind === 'locus') return m.locus.pieces.map((p) => p.curve);
     if (carrierProblem(F, m.carrier, ctx) !== undefined) return [];
     const on = m.carrier.kind === 'line' ? 'linear' : 'round';
-    const slots = slotsOf(F, m.carrier, m.locus, labelsOf(f, on), ctx);
-    if (slots === 'infinite') return [];
-    if (isInexact(slots)) return [slots];
-    return slots.filter((s) => s.bad === undefined).map((s) => pointOf(s.cand.at.x, s.cand.at.y));
+    const all = slotsOf(F, m.carrier, m.locus, labelsOf(f, on), ctx);
+    if (isInexact(all)) return [all];
+    if (all.infinite.length > 0) return [];
+    return all.slots
+      .filter((s) => s.bad === undefined)
+      .map((s) => pointOf(s.cand.at.x, s.cand.at.y));
   };
 }
 

@@ -142,12 +142,20 @@ function slotNodes(st: State, plan: Plan, carrier: ExprNode, span: Span): Built 
       selectors: [],
       span,
     };
-    const through = plan.exclude.some((x) => on.includes(x));
+    const at = plan.exclude.find((x) => on.includes(x));
     const shape = shapeOf(node);
+    // One piece through an excluded point X on the carrier (∡APB with B on BC): one solution
+    // besides X, which is at distance 0 from X, so far_from(X) always takes the solution.
+    const farFrom: SelectorNode | undefined =
+      at === undefined
+        ? undefined
+        : { kind: 'far_from', args: [{ kind: 'name', name: at, span }], span };
     const slots =
       plan.tool === 'angle_from' && shape?.candidates === 2
         ? slotsOf(shape, false, span)
-        : slotsOf(shape, through, span);
+        : farFrom !== undefined && shape?.candidates === 2
+          ? [[farFrom]]
+          : slotsOf(shape, at !== undefined, span);
     return { nodes: slots.map((sel) => ({ ...node, selectors: sel })) };
   }
   const nodes: ExprNode[] = [];
