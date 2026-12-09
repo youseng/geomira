@@ -1,5 +1,92 @@
 # STATUS
 
+## Palette by task (ADR-0091): NOT ACCEPTED until CI is green and the maintainer has reviewed it
+
+[ADR-0091](adr/0091-palette-by-task.md) groups the tools by task, makes the palette larger, lets groups fold and floats the notices over the figure. CI is the source of truth; local results are below.
+
+### Done
+
+- **Groups by task.**
+  - Triangle holds everything that takes A, B, C. Each centre sits beside its circle: O with the circumcircle, I with the incircle, the excenter with the excircle and N with the nine-point circle. Then come G and H, the symmedian point with the symmedian, the internal and external bisectors, and the isogonal conjugate with the Kimberling centre.
+  - Two circles holds the radical axis and centre, the two similitude centres and the common tangents.
+  - Maps holds reflect, rotate, translate, homothety, spiral similarity and its centre, the inversions (including √(bc), √(bc/2) and the feet inversion), the projective map, sending a line to infinity, applying a map and the layer from a transform.
+  - Tests:
+    - `packages/editor/test/tool-groups-task.test.ts`
+    - `packages/editor/test/tool-groups.test.ts`
+    - `apps/web/e2e/flows-centers.spec.ts`
+    - `apps/web/e2e/flows-projective.spec.ts`
+- **Larger palette.** The palette column is 124 px wide. Buttons are 46 px tall on desktop and 48 px on phones, with 30 px icons. A centre shows one big italic letter (O, I, G, H, N …).
+  - Tests:
+    - `apps/web/test/design.test.tsx`
+    - `apps/web/e2e/public-layout.spec.ts` (screenshots)
+- **Folding groups.** A group heading is a button with `aria-expanded`. A folded group still shows its chosen tool. Folded groups survive a reload and are validated on read. The headings and tools share the palette's one tab stop.
+  - Tests: `apps/web/test/palette-notices.test.tsx`
+- **Floating notices.** A notice floats over the top of the figure, so the canvas keeps its size. Info and warning notices close themselves after 3 s, longer for long text, up to 8 s. Hovering or focusing a notice keeps it open, and leaving starts the full time again. The following stay until closed:
+  - errors;
+  - notices with parse diagnostics;
+  - recipe steps;
+  - the name refusal (ADR-0070).
+  - Tests:
+    - `apps/web/test/palette-notices.test.tsx`: the life of each kind of notice, and the timer with an injected clock
+    - `apps/web/e2e/flows-findtools.spec.ts`: recipe steps
+
+### Not done
+
+- Firefox and WebKit were not run locally; only Chromium is installed here. They run in CI.
+- The screenshot baselines were not refreshed locally: local Chromium fonts differ from CI's. They are taken from the CI render.
+
+### Known bugs
+
+None known.
+
+### Uncertain
+
+None. The change involves no mathematics.
+
+### Changed frozen tests (ADR-0091)
+
+These changes are only to the expected group ids or labels. Each file is listed in the ADR:
+
+- `packages/editor/test/tool-groups.test.ts`
+- `packages/editor/test/projective-tools.test.ts`
+- `packages/editor/test/inversion-tools.test.ts`
+- `packages/editor/test/inversion-presets-tools.test.ts`
+- `packages/editor/test/common-tangents-tool.test.ts`
+- `packages/editor/test/symmedian-point-tool.test.ts`
+- `packages/editor/test/centers.test.ts`
+- `packages/editor/test/geomdraw-tools-more.test.ts`
+- `packages/editor/test/maps-and-v11-tools.test.ts`
+- `apps/web/e2e/flows-centers.spec.ts`
+- `apps/web/e2e/flows-projective.spec.ts`
+
+`packages/editor/test/tool-search.test.ts` is newer than run-16c, so it is not frozen. "npc" now lists the nine-point centre first, because search ties follow palette order.
+
+### Acceptance command output
+
+`pnpm verify` (local, Chromium not involved):
+
+```
+✔ no dependency violations found (1118 modules, 6382 dependencies cruised)
+ok   tolerance: 1644 files scanned, 0 violation(s)
+ok   file-length: 1644 files scanned, 0 violation(s)
+ok   test-count: 5491 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 1644 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 1644 files scanned, 0 violation(s)
+ Test Files  575 passed (575)
+      Tests  5491 passed (5491)
+All files          |   95.63 |    89.38 |   99.22 |   97.72 |
+```
+
+Local Chromium e2e, on the affected specs only:
+
+- Public: 155 passed. 3 failed: the two public-layout screenshots, as expected, and the recipe check, which has since been fixed to read the floating notice.
+- Internal: 45 passed. 3 screenshot failures were expected: flows-design main and claims, and design-mobile phone.
+
+### Requests
+
+- Review the regrouping and the new screenshots.
+
 ## Move such that
 
 The command bar and text editor accept `n()` for `intersect()`, `l()` for `line()`, `s()` for `segment()`, `c()` for `circle()`, and either `m()` or `mid()` for `midpoint()`. Given a known common point P, `n2(u,v,P)` finds the other intersection. The round-trip tests in `geomdraw-notation.test.ts` cover nested calls, bare object names, both branches, two circles and a line with a circle.
