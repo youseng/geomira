@@ -8,7 +8,7 @@ The command bar and text editor accept `n()` for `intersect()`, `l()` for `line(
 
 The frozen public-export tests for `claims`, `editor`, `lang` and `num` add the new module and tolerance entries under ADR-0090.
 
-Local verification before toolbar integration: `pnpm verify` passed 5,428 tests. The desktop and phone move scenarios passed all eight checks.
+With the merged toolbar and construction aliases, `pnpm verify` passed all 5,475 tests across 573 files. The desktop and phone toolbar and move flows passed 13 checks. Chromium and Firefox both snapped and reopened the tangent-circle example at A = (0.1617910546, 0.8729170436). The command bar accepted all seven shorthand names in both browsers.
 
 ## Finding tools (ADR-0089): ACCEPTED
 
