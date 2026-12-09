@@ -42,6 +42,10 @@ import * as textBoxMod from '../src/text-box';
 import * as measurementsMod from '../src/measurements';
 import * as selectionActionsMod from '../src/selection-actions';
 import * as selectionToolMod from '../src/selection-tool';
+import * as toolSearchMod from '../src/tool-search';
+import * as toolFormMod from '../src/tool-form';
+import * as selectionBuildMod from '../src/selection-build';
+import * as pickTargetsMod from '../src/pick-targets';
 
 const SURFACE: Record<string, { module: object; names: string[] }> = {
   './state': {
@@ -199,6 +203,16 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
     ],
   },
   './text-box': { module: textBoxMod, names: ['textBoxStep', 'textOf'] },
+  './tool-search': {
+    module: toolSearchMod,
+    names: ['SEARCH_LIMIT', 'initialsOf', 'searchTools', 'searchWords'],
+  },
+  './tool-form': { module: toolFormMod, names: ['toolForm'] },
+  './selection-build': {
+    module: selectionBuildMod,
+    names: ['buildFromSelection', 'selectionPreview', 'selectionSuggestions'],
+  },
+  './pick-targets': { module: pickTargetsMod, names: ['pickTargets'] },
 };
 
 describe('@geomira/editor subpath surface', () => {

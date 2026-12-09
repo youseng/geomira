@@ -12,6 +12,7 @@
  */
 import type { NamePreference } from './conventional-names';
 import { C, call, P, type ToolStep, type ToolUI } from './tool-ui';
+import { SYMMEDIAN_POINT_TOOL } from './tools-v11';
 
 const TRIANGLE: readonly ToolStep[] = [P('first vertex'), P('second vertex'), P('third vertex')];
 
@@ -139,6 +140,8 @@ export const CENTER_TOOLS: readonly ToolUI[] = [
     'The excenter I_a of triangle ABC opposite A (the center of that excircle).',
     { kind: 'vertex', base: 'I' },
   ),
+  // In Centers since ADR-0089 (ADR-0033 had it beside Symmedian in Lines).
+  SYMMEDIAN_POINT_TOOL,
   call(
     'exsimilicenter',
     'Exsimilicenter',

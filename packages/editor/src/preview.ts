@@ -7,15 +7,13 @@
  * centers and measures after their other picks, a perpendicular once its line is picked,
  * both tangents once the circle is picked, a polygon's next vertex.
  */
-import { emptyDocument, MAIN_LAYER_ID, type DocObject } from '@geomira/kernel/document';
-import { lit, type Expr } from '@geomira/kernel/expr';
 import type { Selector } from '@geomira/kernel/expr';
 import type { Value, Vec } from '@geomira/kernel/value';
 import { FloatField } from '@geomira/num/float-field';
-import { fromInteger, parseRational, toNumber } from '@geomira/num/rational';
-import { buildScene } from '@geomira/scene/build';
+import { parseRational, toNumber } from '@geomira/num/rational';
 import type { HitResult } from '@geomira/scene/hit';
 import type { Scene } from '@geomira/scene/types';
+import { valuesScene } from './preview-scene';
 import type { EditorEnv, EditorState } from './state';
 import { openSteps, stepsOf } from './tool-steps';
 import { toolUI, type ToolUI } from './tools';
@@ -77,9 +75,6 @@ function previewValues(state: EditorState, tool: ToolUI, cursor: V, env: EditorE
   return v === undefined ? [] : [v];
 }
 
-/** The definition of a preview object (unused: its value is given). */
-const PLACEHOLDER: Expr = lit(fromInteger(0));
-
 /**
  * The preview as a scene of its own (world primitives, no labels), for the canvas to draw
  * over the figure; null when the tool previews nothing here.
@@ -92,16 +87,5 @@ export function toolPreview(
 ): Scene | null {
   const tool = toolUI(state.tool);
   if (tool === undefined || state.drag !== null) return null;
-  const values = previewValues(state, tool, cursorValue(state, hit, world), env);
-  const drawn = values.filter((v) => ['point', 'line', 'circle', 'polygon'].includes(v.kind));
-  if (drawn.length === 0) return null;
-  const objects: DocObject[] = drawn.map((_, i) => ({
-    id: i + 1,
-    name: `preview${String(i)}`,
-    def: PLACEHOLDER,
-    style: { label: '' },
-    layers: [MAIN_LAYER_ID],
-  }));
-  const doc = { ...emptyDocument(), objects, nextId: objects.length + 1 };
-  return buildScene(doc, new Map(drawn.map((v, i) => [i + 1, v])));
+  return valuesScene(previewValues(state, tool, cursorValue(state, hit, world), env));
 }
