@@ -8,6 +8,8 @@ Changed frozen test under ADR-0088. The symmetry test in `construction-key.test.
 
 ## Points satisfying a condition
 
+Saved conditional points use `condition_member(branch_P, "choose")` until a position is chosen. Generated positions on a locus use round-trip decimals. The language and editor checks passed 39 tests across `condition-position.test.ts`, `conditional-points.test.ts` and `conditional-point.test.ts`. The browser placement and dialog checks passed all four desktop and mobile cases. The IMO 2019 P2 diagram retained its intersections across 12 configurations and a save/reopen.
+
 [ADR-0087](adr/0087-point-satisfying-a-condition.md) covers conditional points, their persistent names and interactive locus placement. Regression coverage includes the language, editor and browser flows in `conditional-point.test.ts`, `conditional-points.test.ts` and `flows-condition.spec.ts`.
 
 The condition dialog accepts `angle APB` from a keyboard. The shared-arm equality `angle APB = angle APC` is supported along BC. Its exterior rays and isolated foot keep their own placement keys through dragging and reopening. The selector can be expanded in the compact dialog. Local Chromium results for `condition-dialog.spec.ts` and `flows-condition.spec.ts` were `4 passed` across desktop and phone.

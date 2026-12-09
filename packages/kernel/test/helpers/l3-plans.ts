@@ -151,6 +151,11 @@ export function planArgs(
   if (tool === 'condition_member') {
     const [a, bPoint] = heronian(b, rng);
     if (!a || !bPoint) return undefined;
+    if (caps[1] === 'string')
+      return [
+        caps[0] === 'point' ? a : call('line', [a, bPoint]),
+        { kind: 'str', value: 'choose' },
+      ];
     return [
       caps[0] === 'point' ? a : call('line', [a, bPoint]),
       num('1/3'),

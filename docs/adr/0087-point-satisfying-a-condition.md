@@ -14,6 +14,8 @@ T lies on line BC such that angle ATB = angle ATC
 
 Without a location, Geomira draws the locus and places a draggable representative at a reproducible position. With a location, a coincident solution set is highlighted. **Place P** lets the user click the desired component. Placement records the component and its relative parameter. A strict endpoint cannot be selected. **Show locus** also draws the underlying condition locus as a named construction.
 
+The script stores an isolated or pending hosted solution as `condition_member(branch_P, "choose")`. Clicking the locus records a component and a position, for example `condition_member(branch_P, 0.37, "0")`. Automatically placed and dragged points use the shortest decimal that reads back to their computed position.
+
 ## Constructions
 
 | Condition                                | Construction                                                                                                          | Implementation difficulty |
@@ -30,6 +32,8 @@ Ordinary angles accept keyboard notation. For example, `angle APB = 45` uses deg
 For `angle APB = angle APC` on a segment, ray or line along BC, the open exterior rays satisfy the equality. Between B and C the only possible solution is the perpendicular foot from A. The angle endpoints A, B and C are excluded. Geomira clips these pieces to the specified carrier and distance filter. **Show locus** draws the resulting pieces for this construction. This shared-angle case has moderate implementation difficulty.
 
 The kernel condition module exposes `componentAt` so dragging and saved placements resolve the same component key. It also exposes `sharedAngleHost` so the language reports an unsupported carrier before adding the construction, using the same diagnostic as reevaluation.
+
+The language builder, placement button and editor use `positionLiteral` from the same module to store a generated locus position as a decimal literal.
 
 ## Selection and identity
 
