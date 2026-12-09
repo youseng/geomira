@@ -191,8 +191,10 @@
 .tool-results .hit-icon .ct,
 .tc-icon .ct {
   position: absolute;
-  left: 1px;
-  top: 0;
-  font: italic 500 11px/1 var(--math);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: italic 600 20px/1 var(--math);
   color: var(--text);
 }

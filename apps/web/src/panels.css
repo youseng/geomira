@@ -273,13 +273,16 @@ h3.sec {
   font-family: var(--mono);
 }
 
-/* A centre's letter beside its construction (ADR-0089: readable, not a muted corner mark). */
+/* A centre's letter is its whole icon (ADR-0089), centred over the empty SVG. */
 .tool .ct {
   position: absolute;
-  left: 3px;
-  top: 1px;
-  font: italic 500 13px/1 var(--math);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: italic 600 21px/1 var(--math);
   color: var(--text);
+  pointer-events: none;
 }
 
 /* ---- views (v1.1, in the Layers tab) ---- */

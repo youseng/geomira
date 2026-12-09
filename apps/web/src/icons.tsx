@@ -2,7 +2,7 @@
  * Icons (Run 9b, ADR-0016): the tool icons of the maintainer's Geomdraw design, as static SVG
  * data on a 24 × 24 grid (strokes in currentColor, the accent dot in the accent colour), one
  * per GUI tool of packages/editor (the Record makes the compiler require every tool), and
- * the top bar's glyphs; the centre tools carry Geomdraw's corner letter. Decorative: every
+ * the top bar's glyphs; a centre tool's icon is its letter (ADR-0089). Decorative: every
  * button that shows one has its own accessible name.
  */
 import type { ReactNode } from 'react';
@@ -277,9 +277,8 @@ const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
 };
 
 /**
- * The letter in the corner of a centre tool's button (Geomdraw's), naming the centre beside
- * its construction (icons-centers.tsx, ADR-0089); K is the symmedian point's, X a Kimberling
- * centre's.
+ * The letter that is a centre tool's whole icon (ADR-0089), drawn large over its empty SVG
+ * (panels.css .ct); K is the symmedian point's, X a Kimberling centre's.
  */
 const CORNER: Readonly<Partial<Record<ToolId, string>>> = {
   centroid: 'G',
@@ -292,7 +291,7 @@ const CORNER: Readonly<Partial<Record<ToolId, string>>> = {
   symmedian_point: 'K',
 };
 
-/** The icon of a GUI tool (with its corner letter, if any). */
+/** The icon of a GUI tool (a centre's is its letter). */
 export function ToolIcon({ tool }: { tool: ToolId }) {
   const corner = CORNER[tool];
   return (
