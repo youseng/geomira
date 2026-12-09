@@ -1,10 +1,25 @@
 import type { DocObject, Document } from './document';
 import type { Value } from './value';
+import { lit, type LitExpr } from './expr';
+import { decimalText, pow10 } from '@geomira/num/decimal';
+import { mul, parseRational } from '@geomira/num/rational';
 export { componentAt, distance } from './condition/geometry';
 export { member, dragMember, positionOnLocus } from './condition/member';
 export { trackOf } from './condition/tools';
 export { sharedAngleHost } from './condition/locus';
 export type { ConditionKind } from './condition/locus';
+
+/** The shortest round-trip decimal for a generated locus position, expanded for .geo literals. */
+export function positionLiteral(position: number): LitExpr {
+  const [mantissa = '', exponent] = String(position).split('e');
+  const parsed = parseRational(mantissa);
+  if (!parsed.ok) throw new RangeError('A locus position must be finite.');
+  if (exponent === undefined) return lit(parsed.value, mantissa);
+  const shift = Number(exponent);
+  const value = mul(parsed.value, pow10(shift));
+  const places = mantissa.split('.')[1]?.length ?? 0;
+  return lit(value, decimalText(value, shift - places));
+}
 
 export interface SolutionFamily {
   name: string;

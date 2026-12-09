@@ -16,7 +16,7 @@ import type { DocObject, Document } from '@geomira/kernel/document';
 import { findLayer, findObject } from '@geomira/kernel/document';
 import { sourceOf } from '@geomira/kernel/derived';
 import { dragThrough } from '@geomira/kernel/drag';
-import { dragMember } from '@geomira/kernel/condition';
+import { dragMember, positionLiteral } from '@geomira/kernel/condition';
 import { componentAt, trackOf } from '@geomira/kernel/condition';
 import { evaluate, type Evaluation } from '@geomira/kernel/evaluate';
 import { call, lit, type CallExpr, type Expr } from '@geomira/kernel/expr';
@@ -163,7 +163,7 @@ export function dragDefinition(
     if (!selected) return 'Choose a position on the locus first.';
     const pos = dragMember(selected, to, values.ctx);
     return typeof pos === 'number'
-      ? call('condition_member', [path, lit(fromNumber(pos)), ...d.args.slice(2)])
+      ? call('condition_member', [path, positionLiteral(pos), ...d.args.slice(2)])
       : pos;
   }
   if (isFreePoint(d)) return at;

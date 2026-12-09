@@ -36,10 +36,16 @@ function compute<T>(
       (h?.kind === 'line' || h?.kind === 'circle' || h?.kind === 'string') &&
       slot?.kind === 'number' &&
       [third, f, g, anchor].every((v) => v?.kind === 'point')
-    : (args.length === 2 || (args.length === 3 && b?.kind === 'string')) &&
-      (desc?.kind === 'line' || desc?.kind === 'circle' || desc?.kind === 'point') &&
-      a?.kind === 'number';
+    : (desc?.kind === 'line' || desc?.kind === 'circle' || desc?.kind === 'point') &&
+      (args.length === 2
+        ? a?.kind === 'number' || (a?.kind === 'string' && a.s === 'choose')
+        : args.length === 3 && a?.kind === 'number' && b?.kind === 'string');
   if (!valid) return badArgs(isPath ? 'condition_path' : 'condition_member');
+  const placement = a?.kind === 'string' ? a : b;
+  if (!isPath && placement?.kind === 'string' && placement.s === 'choose')
+    return desc?.kind === 'point'
+      ? desc
+      : undef('Infinitely many solutions. Choose a position on the locus.');
   if (!floatArguments(F, args)) return isPath ? exactPath(F, args, ctx) : exactMember(F, args);
   const result = isPath ? path(args, ctx) : representative(args, ctx);
   return floatResult(F, result)
@@ -91,13 +97,9 @@ function representative(args: readonly Value<number>[], ctx: EvalContext): Value
   const [s, t, component] = args;
   if ((s?.kind !== 'point' && s?.kind !== 'line' && s?.kind !== 'circle') || t?.kind !== 'number')
     return undef('Invalid locus position.');
-  if (s.kind !== 'point' && component?.kind === 'string' && component.s === 'choose')
-    return undef('Infinitely many solutions. Choose a position on the locus.');
   const track: Track = s;
   const selected =
-    component?.kind === 'string' &&
-    component.s !== 'choose' &&
-    (s.kind !== 'point' || track.componentKey !== undefined)
+    component?.kind === 'string' && (s.kind !== 'point' || track.componentKey !== undefined)
       ? componentAt(track.components ?? [track], Number(component.s))
       : s;
   if (!selected) return undef('The chosen component is unavailable.');
@@ -139,6 +141,8 @@ export const CONDITION_TOOLS: readonly ToolSpec[] = [
     name: 'condition_member',
     family: 'points',
     signatures: [
+      { params: ['curve', 'string'] },
+      { params: ['point', 'string'] },
       { params: ['curve', 'number'] },
       { params: ['point', 'number'] },
       { params: ['curve', 'number', 'string'] },
@@ -147,7 +151,7 @@ export const CONDITION_TOOLS: readonly ToolSpec[] = [
     outputKinds: ['point'],
     compute: (F, args, ctx) => compute(F, args, ctx, false),
     degenerate: ['excluded endpoints give an undefined point'],
-    doc: 'An isolated solution, or a draggable point whose relative position on a continuous solution set is saved.',
+    doc: 'Use "choose" to show an isolated solution or await a click on a continuous locus. A draggable point saves its relative position and, when selected, its component.',
     export: 'numeric',
     examples: [{ args: [{ call: 'condition_path', args: example }, '1/3'] }],
   },

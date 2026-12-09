@@ -6,7 +6,7 @@ import { call, lit, ref, type Expr } from '@geomira/kernel/expr';
 import type { Style } from '@geomira/kernel/document';
 import type { Value } from '@geomira/kernel/value';
 import { member, dragMember } from '@geomira/kernel/condition';
-import { distance, sharedAngleHost } from '@geomira/kernel/condition';
+import { distance, positionLiteral, sharedAngleHost } from '@geomira/kernel/condition';
 import { expression } from './build-defs';
 import { addDefinition } from './build-objects';
 import { wholeLine, type State } from './build-state';
@@ -290,10 +290,12 @@ export function buildConditionalPoint(
         internal,
       );
       if (path === undefined) return undefined;
-      const t = nice(slot.v, evaluation.values, st, evaluation.ctx.scale);
+      const placement = s.host
+        ? str('choose')
+        : positionLiteral(nice(slot.v, evaluation.values, st, evaluation.ctx.scale));
       const id = add(
         name,
-        call('condition_member', [ref(path), num(t), ...(s.host ? [str('choose')] : [])]),
+        call('condition_member', [ref(path), placement]),
         count > 1 && i === 0 && unique ? { label: base } : {},
       );
       if (id === undefined) return undefined;

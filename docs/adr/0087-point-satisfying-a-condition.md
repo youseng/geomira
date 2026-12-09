@@ -14,6 +14,8 @@ T lies on line BC such that angle ATB = angle ATC
 
 Without a location, Geomira draws the locus and places a draggable representative at a reproducible position. With a location, a coincident solution set is highlighted. **Place P** lets the user click the desired component. Placement records the component and its relative parameter. A strict endpoint cannot be selected. **Show locus** also draws the underlying condition locus as a named construction.
 
+The script stores an isolated or pending hosted solution as `condition_member(branch_P, "choose")`. Clicking the locus records a component and a position, for example `condition_member(branch_P, 0.37, "0")`. Automatically placed and dragged points use the shortest decimal that reads back to their computed position.
+
 ## Constructions
 
 | Condition                                | Construction                                                                                                          | Implementation difficulty |

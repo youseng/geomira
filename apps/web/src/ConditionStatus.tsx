@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import type { EditorState } from '@geomira/editor/state';
 import {
   solutionFamilies,
+  positionLiteral,
   positionOnLocus,
   trackOf,
   type SolutionFamily,
 } from '@geomira/kernel/condition';
-import { call, lit } from '@geomira/kernel/expr';
-import { fromNumber } from '@geomira/num/rational';
+import { call } from '@geomira/kernel/expr';
 import { toWorld, type Size } from '@geomira/scene/viewport';
 import { logicalPoint } from './surface-coordinates';
 import type { EditorStore } from './store';
@@ -62,7 +62,7 @@ function place(p: Props, id: number, e: PointerEvent) {
     id,
     def: call('condition_member', [
       path,
-      lit(fromNumber(pos.t)),
+      positionLiteral(pos.t),
       { kind: 'str', value: String(pos.index) },
     ]),
   });
