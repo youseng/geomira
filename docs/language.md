@@ -267,7 +267,7 @@ The notation of the maintainer's earlier Geomdraw is read too (ADR-0025). The CA
 
 Style words: `@dashed`, `@dotted`, `@solid`, `@thick`, `@thin`, `@hidden`, `@nolabel`, `@noimage`, `@black`, `@red`, `@blue`, `@green`, `@orange`, `@purple`, `@brown`, `@teal`, `@gray`, `@grey`.
 
-Other names: `tangents` = `tangent_from`, `tangent_points` = `tangent_point`, `second_intersection` = `other`, `length` = `dist`, `distance` = `dist`, `slider` = `param`, `perpendicular` = `perp`.
+Other names: `n` = `intersect`, `l` = `line`, `s` = `segment`, `c` = `circle`, `tangents` = `tangent_from`, `tangent_points` = `tangent_point`, `second_intersection` = `other`, `length` = `dist`, `distance` = `dist`, `slider` = `param`, `perpendicular` = `perp`.
 
 ```ebnf
 (* ---- Geomdraw's notation (ADR-0025): read; the short notation writes runs and

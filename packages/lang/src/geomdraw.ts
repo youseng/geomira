@@ -19,6 +19,10 @@ import type { ExprNode } from './ast';
  * checks both); a key is accepted wherever its tool is, and printed as the tool.
  */
 export const TOOL_ALIASES: Readonly<Record<string, string>> = Object.freeze({
+  n: 'intersect',
+  l: 'line',
+  s: 'segment',
+  c: 'circle',
   tangents: 'tangent_from',
   tangent_points: 'tangent_point',
   second_intersection: 'other',
