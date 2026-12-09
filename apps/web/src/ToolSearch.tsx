@@ -56,7 +56,6 @@ function useSearch(props: ToolSearchProps) {
   };
   return { query, open, index, hits, choose, key, change, setOpen };
 }
-export type Search = ReturnType<typeof useSearch>;
 function useToolSearchShortcut(
   inputRef: ToolSearchProps['inputRef'],
   setOpen: (open: boolean) => void,

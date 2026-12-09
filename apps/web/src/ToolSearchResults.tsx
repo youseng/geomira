@@ -1,10 +1,9 @@
 import { useLayoutEffect, useRef } from 'react';
 import { toolForm } from '@geomira/editor/tool-form';
 import type { Recipe, SearchHit } from '@geomira/editor/tool-search';
-import type { ToolUI } from '@geomira/editor/tools';
+import { toolUI, type ToolUI } from '@geomira/editor/tools';
 import { ToolIcon } from './icons';
 import { toolPlace } from './tool-search';
-import type { Search } from './ToolSearch';
 
 /** A tool hit (ADR-0089): its icon, label, where it sits and its key, the name matched, its text form. */
 function ToolHit({ tool, value, also }: { tool: ToolUI; value?: string; also?: string }) {
@@ -28,7 +27,7 @@ function ToolHit({ tool, value, also }: { tool: ToolUI; value?: string; also?: s
   );
 }
 
-/** A recipe hit: its definition and the tools of its steps, in order. */
+/** A recipe hit: its definition and its steps in order, each with its tool and picks. */
 function RecipeHit({ recipe }: { recipe: Recipe }) {
   return (
     <>
@@ -41,7 +40,9 @@ function RecipeHit({ recipe }: { recipe: Recipe }) {
         <span className="hit-help">{recipe.summary}</span>
         <ol className="hit-steps">
           {recipe.steps.map((step, i) => (
-            <li key={i}>{step.picks}</li>
+            <li key={i}>
+              <b>{toolUI(step.tool)?.label ?? step.tool}</b>: {step.picks}
+            </li>
           ))}
         </ol>
       </span>
@@ -54,7 +55,16 @@ function hitKey(hit: SearchHit): string {
 }
 
 /** The result list under the search field: recent tools, or the hits for the query. */
-export function Results({ search: s }: { search: Search }) {
+/** What the results list reads from the search box's state (kept here so the two files do not import each other). */
+export interface SearchView {
+  readonly query: string;
+  readonly open: boolean;
+  readonly index: number;
+  readonly hits: readonly SearchHit[];
+  readonly choose: (hit: SearchHit) => void;
+}
+
+export function Results({ search: s }: { search: SearchView }) {
   const active = useRef<HTMLLIElement>(null);
   useLayoutEffect(() => {
     active.current?.scrollIntoView({ block: 'nearest' });
@@ -67,7 +77,7 @@ export function Results({ search: s }: { search: Search }) {
           ? 'Recent tools'
           : s.hits.length === 0
             ? 'No tools match. Try a name such as midpoint or circle.'
-            : `${String(s.hits.length)} matching tools and recipes`}
+            : `${String(s.hits.length)} ${s.hits.length === 1 ? 'match' : 'matches'}`}
       </div>
       <ul
         id="tool-search-list"
