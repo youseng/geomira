@@ -27,6 +27,7 @@
     "./share": "./src/share.ts",
     "./report": "./src/report.ts",
     "./command": "./src/command.ts",
+    "./move-such-that": "./src/move-such-that.ts",
     "./keymap": "./src/keymap.ts",
     "./panels": "./src/panels.ts",
     "./restore": "./src/restore.ts",

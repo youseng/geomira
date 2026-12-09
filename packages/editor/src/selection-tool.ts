@@ -78,6 +78,7 @@ export function chooseTool(
     tool === 'move' ||
     tool === 'draw' ||
     tool === 'condition_point' ||
+    tool === 'move_such_that' ||
     state.tool !== 'move' ||
     state.selection.length === 0
   )

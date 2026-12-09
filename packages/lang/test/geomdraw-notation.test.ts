@@ -268,3 +268,43 @@ describe('ADR-0025 carries the grammar of the additions verbatim', () => {
     expect(adr).toContain(`\`\`\`ebnf\n${GEOMDRAW_GRAMMAR}\n\`\`\``);
   });
 });
+it('short construction calls resolve canonically alongside objects with the same names', () => {
+  const prefix = [...T, 'l = l(A,B)', 's = s(B,C)', 'c = c(A,B,C)', 'n = 2'];
+  const abbreviated = printed(
+    ...prefix,
+    'P, Q = n(l,c)',
+    'R = n(s,l)',
+    'u = n + dist(P,Q)',
+    'v = l(C,n(l,s))',
+  );
+  const canonical = printed(
+    ...T,
+    'l = line(A,B)',
+    's = segment(B,C)',
+    'c = circle(A,B,C)',
+    'n = 2',
+    'P, Q = intersect(l,c)',
+    'R = intersect(s,l)',
+    'u = n + dist(P,Q)',
+    'v = line(C,intersect(l,s))',
+  );
+  expect(abbreviated).toEqual(canonical);
+});
+it('m and mid take midpoints, and n2 finds the other intersection of two circles or a line and circle', () => {
+  const figure = ['O = (0,0)', 'U = (2,0)', 'P = (1,1)', 'u = c(O,P)', 'v = c(U,P)'];
+  const shortcuts = ['M = m(O,U)', 'N = mid(P,U)', 'Q = n2(u,v,P)', 'R = n2(l(O,P),u,P)'];
+  expect(printed(...figure, ...shortcuts)).toEqual(
+    printed(
+      ...figure,
+      'M = midpoint(O,U)',
+      'N = midpoint(P,U)',
+      'Q = other(u,v,P)',
+      'R = other(line(O,P),u,P)',
+    ),
+  );
+  const at = values(...figure, ...shortcuts);
+  expect(at('M')).toMatchObject({ kind: 'point', x: 1, y: 0 });
+  expect(at('N')).toMatchObject({ kind: 'point', x: 1.5, y: 0.5 });
+  expect(at('Q')).toMatchObject({ kind: 'point', x: 1, y: -1 });
+  expect(at('R')).toMatchObject({ kind: 'point', x: -1, y: -1 });
+});

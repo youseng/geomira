@@ -8,6 +8,7 @@ import type { ToolId } from './tool-state';
 
 export const TOOL_ALIASES: Readonly<Record<ToolId, readonly string[]>> = Object.freeze({
   move: ['select', 'drag', 'pointer', 'arrow'],
+  move_such_that: ['snap point', 'move to locus', 'solve conditions'],
   condition_point: ['locus', 'constraint', 'equal distances', 'equal angles'],
   draw: ['freehand', 'pen', 'ink', 'sketch', 'pencil'],
   point: ['free point', 'dot', 'vertex'],

@@ -88,7 +88,7 @@ export function useSurface(
 
 /** The wheel zooms about the cursor; a native non-passive listener, so the page does not zoom. */
 export function useWheelZoom(
-  canvasRef: RefObject<HTMLCanvasElement | null>,
+  canvasRef: RefObject<HTMLCanvasElement | SVGSVGElement | null>,
   store: EditorStore,
   size: Size | null,
 ): void {
@@ -97,7 +97,9 @@ export function useWheelZoom(
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas === null) return undefined;
-    const onWheel = (e: WheelEvent) => {
+    const onWheel = (event: Event) => {
+      if (!(event instanceof WheelEvent)) return;
+      const e = event;
       e.preventDefault();
       const s = sizeRef.current;
       if (s === null) return;

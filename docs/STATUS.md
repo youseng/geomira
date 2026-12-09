@@ -1,5 +1,15 @@
 # STATUS
 
+## Move such that
+
+The command bar and text editor accept `n()` for `intersect()`, `l()` for `line()`, `s()` for `segment()`, `c()` for `circle()`, and either `m()` or `mid()` for `midpoint()`. Given a known common point P, `n2(u,v,P)` finds the other intersection. The round-trip tests in `geomdraw-notation.test.ts` cover nested calls, bare object names, both branches, two circles and a line with a circle.
+
+[ADR-0090](adr/0090-move-such-that.md) adds numerical locus plotting and snapping for one free point and up to two conditions. The tangent-circle fixture checks both loci, the selected intersection branches, the two length conditions and the rescaled value of IK². Editor checks cover undo, save/reopen, assumptions, undefined measurements and stale previews. Desktop and phone Chromium checks cover the Points palette, the typed command, choosing a crossing, clicking a single locus, cancelling and loading the example file.
+
+The frozen public-export tests for `claims`, `editor`, `lang` and `num` add the new module and tolerance entries under ADR-0090.
+
+With the merged toolbar and construction aliases, `pnpm verify` passed all 5,475 tests across 573 files. The desktop and phone toolbar and move flows passed 13 checks. Chromium and Firefox both snapped and reopened the tangent-circle example at A = (0.1617910546, 0.8729170436). The command bar accepted all seven shorthand names in both browsers.
+
 ## Finding tools (ADR-0089): ACCEPTED
 
 [ADR-0089](adr/0089-toolbar-findability.md) covers search by other names, recipes, the tool card, the quick bar, pick guidance, building from the selection, the Centers regrouping and the icon pass. CI is the source of truth; local results are below.

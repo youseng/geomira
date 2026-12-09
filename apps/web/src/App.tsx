@@ -17,6 +17,7 @@ import { Board } from './Board';
 import { useDiscoveryCanvas } from './discovery-view';
 import { CommandBar } from './CommandBar';
 import { PointDialog } from './ConditionDialog';
+import { MoveSuchThat } from './MoveSuchThat';
 import { ConditionStatus } from './ConditionStatus';
 import { DialogView } from './DialogView';
 import { Header, type HeaderProps } from './Header';
@@ -335,6 +336,7 @@ export function App() {
         <ToolsView store={store} state={settled} tools={app.tools} />
         <Stage>
           <Canvas app={app} />
+          <MoveSuchThat state={snap.state} store={store} size={size} />
           <CanvasGuide app={app} />
           <DevBox
             scene={scene}

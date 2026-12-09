@@ -26,6 +26,7 @@ import * as persistenceMod from '../src/persistence';
 import * as shareMod from '../src/share';
 import * as reportMod from '../src/report';
 import * as commandMod from '../src/command';
+import * as moveMod from '../src/move-such-that';
 import * as claimToolMod from '../src/claim-tool';
 import * as claimBarMod from '../src/claim-bar';
 import * as keymapMod from '../src/keymap';
@@ -48,6 +49,10 @@ import * as selectionBuildMod from '../src/selection-build';
 import * as pickTargetsMod from '../src/pick-targets';
 
 const SURFACE: Record<string, { module: object; names: string[] }> = {
+  './move-such-that': {
+    module: moveMod,
+    names: ['movablePoints', 'prepareMove', 'applyMove', 'refineMove', 'scanMove'],
+  },
   './state': {
     module: stateMod,
     names: ['LOG_LENGTH', 'createEditor', 'evaluationOf', 'reevaluate', 'withDocument'],
@@ -71,6 +76,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
     names: [
       'chainScale',
       'dragBase',
+      'isFreePoint',
       'dragDefinition',
       'dragGrid',
       'positionOf',

@@ -1,10 +1,10 @@
 /**
- * Probes and closures (internal). The kernel evaluates objects, not free-standing
+ * Probes and dependency closures. The kernel evaluates objects, not free-standing
  * expressions, so every expression the tester needs a value of (a claim argument, an
  * assumption argument, the line of an along(±) call, the object of a glider) is appended
  * to the document as a PROBE object. Probe names start with `#`, which no user name can
- * (SPEC §11.2), and probes never leave packages/claims: counterexample documents are built
- * from the user's objects only.
+ * (SPEC §11.2), and belong only to temporary evaluations. The editor and counterexample documents
+ * retain only the user’s objects.
  */
 import { refsOf, type Expr } from '@geomira/kernel/expr';
 import { MAIN_LAYER_ID, type DocObject, type Document } from '@geomira/kernel/document';

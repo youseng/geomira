@@ -24,6 +24,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
       'FALSE_ABS',
       'FALSE_FACTOR',
       'FLOOR_DELTA',
+      'MOVE_RESIDUAL',
       'FLOOR_MAX',
       'FLOOR_MIN',
       'FLOOR_SAMPLES',

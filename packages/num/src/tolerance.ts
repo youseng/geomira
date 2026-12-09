@@ -9,6 +9,9 @@ import { assertNever } from './assert';
 /** Relative tolerance of construction zero tests (lengths vs EPS·scale, areas vs EPS·scale²). */
 export const EPS = 1e-9;
 
+/** Relative numerical residual accepted by the one-time Move such that edit. */
+export const MOVE_RESIDUAL = 1e-11;
+
 /** Relative DECISION band: a deciding quantity inside it is AMBIGUOUS, never silently decided. */
 export const BAND = 1e-7;
 
