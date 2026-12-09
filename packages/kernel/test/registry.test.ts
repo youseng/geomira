@@ -127,6 +127,7 @@ describe('createRegistry', () => {
       'sq_diff',
       'equal_power',
       'at_power',
+      'solve',
     ]);
     for (const t of REGISTRY.tools) {
       expect(t.id).toBe(t.name);

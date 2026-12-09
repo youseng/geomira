@@ -6,6 +6,7 @@
  * overload takes (the registry's message) and the kernel's selector checks (ADR-0006
  * item 14: bare index, missing or misapplied selectors), reported at the call's position.
  */
+import { UNKNOWN } from '@geomira/kernel/evaluate';
 import {
   lit,
   call,
@@ -176,6 +177,9 @@ function callExpr(
   env: ExprEnv,
   calls: CallSite[],
 ): Expr | undefined {
+  // solve's placeholder for the point it looks for (ADR-0087): not a tool.
+  if (n.tool === UNKNOWN && n.args.length === 0 && n.selectors.length === 0)
+    return call(UNKNOWN, []);
   const tool = toolName(n.tool, env.registry);
   if (env.registry.get(tool) === undefined) {
     unknownTool(n.tool, n.span, env);

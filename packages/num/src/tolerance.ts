@@ -200,3 +200,18 @@ export function classifyResidual(residual: number, floor: number): ResidualClass
   if (residual > t.falseAbove) return 'false';
   return 'ambiguous';
 }
+
+/**
+ * The one-unknown solver solve(…) (ADR-0087). It samples the residual at SOLVE_SAMPLES
+ * parameters of the object (a line or ray within SOLVE_REACH·scale of its base point, a
+ * segment, a circle or an arc), refines every sign change by SOLVE_ITERATIONS bisections, and
+ * accepts a root only if |residual| ≤ SOLVE_ACCEPT·max(1, |lhs|, |rhs|) there (a jump, such as
+ * an angle passing 180°, is not a root). Touching roots: a sample minimum below the same bound.
+ */
+export const SOLVE_SAMPLES = 720;
+
+export const SOLVE_REACH = 8;
+
+export const SOLVE_ITERATIONS = 80;
+
+export const SOLVE_ACCEPT = 1e-7;

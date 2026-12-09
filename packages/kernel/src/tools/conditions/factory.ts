@@ -21,6 +21,7 @@ import {
   type Undefined,
   type Value,
   type ValueKind,
+  type Vec,
 } from '../../value';
 import { badArgs, degenerateCircle, degenerateLine } from '../args';
 import { chooseSolution, slotsOf, type Curve, type Labels, type Locus } from './solutions';
@@ -104,13 +105,31 @@ type Mode<T> =
   | { readonly kind: 'solution'; readonly carrier: Curve<T>; readonly locus: LocusOut<T> }
   | { readonly kind: 'locus'; readonly locus: LocusOut<T> };
 
+const vec = <T>(v: Vec<T>): Vec<T> => ({ x: v.x, y: v.y });
+
+/**
+ * A piece's curve with plain vectors: a point VALUE (kind 'point') as a centre, an anchor or an
+ * arc end would read as a value where a vector is expected ('kind' in v marks an Undefined).
+ */
+function plainCurve<T>(c: Curve<T>): Curve<T> {
+  if (c.kind === 'line') return { ...c, p: vec(c.p), d: vec(c.d) };
+  const arc = c.arc === null ? null : { from: vec(c.arc.from), to: vec(c.arc.to) };
+  const base = { kind: 'circle', c: vec(c.c), r2: c.r2, arc } as const;
+  return c.anchor === undefined ? base : { ...base, anchor: vec(c.anchor) };
+}
+
+function plainLocus<T>(l: LocusOut<T>): LocusOut<T> {
+  if (l === 'bad' || !('pieces' in l)) return l;
+  return { ...l, pieces: l.pieces.map((p) => ({ ...p, curve: plainCurve(p.curve) })) };
+}
+
 function modeOf<T>(f: Family, F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Mode<T> {
   const [first] = args;
   if (first !== undefined && (first.kind === 'line' || first.kind === 'circle')) {
-    const locus = f.locus(F, args.slice(1), ctx);
+    const locus = plainLocus(f.locus(F, args.slice(1), ctx));
     if (locus !== 'bad') return { kind: 'solution', carrier: first, locus };
   }
-  return { kind: 'locus', locus: f.locus(F, args, ctx) };
+  return { kind: 'locus', locus: plainLocus(f.locus(F, args, ctx)) };
 }
 
 /** Degenerate: a carrier with no direction or no positive radius. */

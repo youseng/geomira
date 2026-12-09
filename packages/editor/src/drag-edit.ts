@@ -21,6 +21,7 @@ import {
   withinRounding,
 } from './drag';
 import { dependentsKept } from './drag-dependents';
+import { refreshHints } from './solve-hints';
 import { amendLast, record } from './history';
 import { labelDragMove, labelDragStart } from './label-drag';
 import { lockedDrag } from './locked';
@@ -53,10 +54,12 @@ function move(state: EditorState, drag: DragState, to: Vec<number>, env: EditorE
   const r = applyDocEdit(state.doc, env.registry, { kind: 'redefine', id: drag.base, def });
   if (!r.ok) return refuse(state, r.error);
   const label = `drag ${findObject(state.doc, drag.id)?.name ?? '?'}`;
+  const moved = withDocument(state, r.doc, env);
+  // solve(…) hints follow their roots, in the same history entry (ADR-0087).
+  const next = withDocument(moved, refreshHints(moved.doc, moved.values, env.registry), env);
   const history = drag.moved
-    ? amendLast(state.history, r.doc)
-    : record(state.history, label, drag.before, r.doc);
-  const next = withDocument(state, r.doc, env);
+    ? amendLast(state.history, next.doc)
+    : record(state.history, label, drag.before, next.doc);
   return done({ ...next, history, drag: { ...drag, moved: true } });
 }
 

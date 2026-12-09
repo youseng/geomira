@@ -234,8 +234,9 @@ describe(
             `${String(tally.inexact)} not exact, ${String(tally.excluded)} excluded (band); mod p ${String(tally.modp)}\n`,
         );
         // ADR-0087: every overload of sees needs a selector (up to four candidates, ADR-0043),
-        // so its defined values are compared with selectors in l3-conditions.test.ts.
-        if (tool.name === 'sees') return;
+        // so its defined values are compared with selectors in l3-conditions.test.ts; solve is
+        // numeric by design (Inexact over Q).
+        if (['sees', 'solve'].includes(tool.name)) return;
         expect(tally.defined).toBeGreaterThanOrEqual(MIN_DEFINED);
       });
     }

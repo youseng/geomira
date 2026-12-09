@@ -294,6 +294,42 @@ symbol escapes += "\perp" = "⟂", "\parallel" = "∥".
 keywords: Triangle, Point, Points, Claim, Assume, Style, Label start a line as in lowercase.
 ```
 
+## Points satisfying a condition
+
+`P on <object> such that <condition>` creates every solution on the object (ADR-0087): P when there can be only one, else P_1, P_2, … for every possible solution, including those that do not exist in the figure now (Undefined with the reason, until a drag brings them back). Each solution is an ordinary definition: a condition tool (`equidistant`, `sees`, `in_ratio`, …) whose labels (`orient(±)` the piece of the locus, `along(±)` the place on the object) are read from the figure alone, so a name never jumps to another solution. A condition no condition tool covers is solved numerically by `solve(object, hint, lhs, rhs)`, one per solution found now, each holding the hint the editor moves with its root while dragging. A bare `BC` after `on` is the segment BC; `∠` is undirected, `∡` directed. `P such that <condition>` builds the locus (`loc_P`) and a free P on it. Examples on the figure `A = (0, 3); B = (-4, 0); C = (6, 0); D = (6, 0); E = (4, 3); X = (2, 5); Y = (0, 0); Z = (3, 1); ω = circle((0, 0), 5)`:
+
+| written | read as (canonical) |
+| --- | --- |
+| `P on segment BD such that PA = PE` | `P = equidistant(segment(B, D), A, E)` |
+| `P on BC such that ∠APB = 45°` | `P_1 = sees(segment(B, C), A, B, 45°, orient(+)) · P_2 = sees(segment(B, C), A, B, 45°, orient(-))` |
+| `P on BC such that ∠APB = 45°, closer to B` | `P = sees(segment(B, C), A, B, 45°, near(B))` |
+| `P on line BC such that ∠APB = ∠XYZ` | `P_1 = sees(line(B, C), A, B, X, Y, Z, orient(+)) · P_2 = sees(line(B, C), A, B, X, Y, Z, orient(-))` |
+| `P on ω such that ∠APB = 60°` | `P_1 = sees(ω, A, B, 60°, orient(+), along(+)) · P_2 = sees(ω, A, B, 60°, orient(+), along(-)) · P_3 = sees(ω, A, B, 60°, orient(-), along(+)) · P_4 = sees(ω, A, B, 60°, orient(-), along(-))` |
+| `P on BC such that PA = 2·PE` | `P_1 = in_ratio(segment(B, C), A, E, 2, along(+)) · P_2 = in_ratio(segment(B, C), A, E, 2, along(-))` |
+| `P on BC such that ∠APB = ∠EPC` | `P = solve(segment(B, C), 0.6, angle(A, unknown(), B), angle(E, unknown(), C))` |
+| `P such that ∠APB = 45°` | `loc_P = sees(A, B, 45°, orient(+)) · loc_P_2 = sees(A, B, 45°, orient(-)) · P = on(loc_P, 0.6435, 0.7655)` |
+
+```ebnf
+(* ---- points satisfying a condition (ADR-0087): read; each solution is written as
+        one canonical definition ---- *)
+statement    += suchThatStmt ;
+suchThatStmt  = name , { "," , name } , "on" , carrier , "such" , "that" , condition ,
+                { "," , ( selector | phrase ) }
+              | name , "such" , "that" , condition ;   (* locus mode: loc_P (and loc_P_2), P on it *)
+carrier       = ( "segment" | "ray" | "line" ) , pointName , pointName
+              | "circle" , pointName , pointName , pointName
+              | pointName , pointName                    (* glued: BC after "on" is segment BC *)
+              | expr ;                                   (* a named object, circle(…), arc(…), … *)
+condition     = side , "=" , side | claim ;              (* ∠ undirected, ∡ directed (mod 180°) *)
+side          = segment | number , [ "·" | "*" ] , segment | segment , "/" , segment
+              | segment , ( "·" | "*" | "+" ) , segment | angle | dangle
+              | angle , ( "+" | "-" ) , angle | number | expr ;
+phrase        = ( "closer" | "nearer" ) , "to" , expr     (* near(X) *)
+              | ( "farther" | "further" ) , "from" , expr (* far_from(X) *)
+              | ( "inside" | "outside" ) , expr
+              | "on" , "the" , ( "same" | "opposite" ) , "side" , "of" , expr , "as" , expr ;
+```
+
 ## Tools
 
 Exactness is observed by running each tool's examples over RationalField: "can succeed" means some example is exact (otherwise the reason it is not); the last column gives the reason of each example that is Inexact over Q (√ or trigonometry off the rational values).
@@ -390,6 +426,20 @@ Exactness is observed by running each tool's examples over RationalField: "can s
 | `insimilicenter` | points | `insimilicenter(round, round)` | point | can succeed | √(2) is not rational |
 | `line_at_infinity` | lines | `line_at_infinity()` | ideal_line | can succeed | — |
 | `cross_ratio` | measures | `cross_ratio(ppoint, ppoint, ppoint, ppoint)` · `cross_ratio(pline, pline, pline, pline)` | number | can succeed | — |
+| `equidistant` | points | `equidistant(linear, point, point)` · `equidistant(round, point, point)` · `equidistant(point, point)` | point, line | can succeed | — |
+| `at_distance` | points | `at_distance(linear, point, number)` · `at_distance(round, point, number)` · `at_distance(point, number)` · `at_distance(linear, point, point, point)` · `at_distance(round, point, point, point)` · `at_distance(point, point, point)` | point, circle | can succeed | — |
+| `sees` | points | `sees(linear, point, point, number)` · `sees(round, point, point, number)` · `sees(point, point, number)` · `sees(linear, point, point, point, point, point)` · `sees(round, point, point, point, point, point)` · `sees(point, point, point, point, point)` | point, circle | can succeed | — |
+| `dsees` | points | `dsees(linear, point, point, number)` · `dsees(round, point, point, number)` · `dsees(point, point, number)` · `dsees(linear, point, point, point, point, point)` · `dsees(round, point, point, point, point, point)` · `dsees(point, point, point, point, point)` · `dsees(linear, point, point, linear, linear)` · `dsees(round, point, point, linear, linear)` · `dsees(point, point, linear, linear)` | point, circle | can succeed | — |
+| `angle_from` | points | `angle_from(linear, point, point, number)` · `angle_from(round, point, point, number)` · `angle_from(point, point, number)` · `angle_from(linear, point, point, point, point, point)` · `angle_from(round, point, point, point, point, point)` · `angle_from(point, point, point, point, point)` | point, line | can succeed | — |
+| `in_ratio` | points | `in_ratio(linear, point, point, number)` · `in_ratio(round, point, point, number)` · `in_ratio(point, point, number)` | point, circle | can succeed | — |
+| `dist_line` | points | `dist_line(linear, linear, number)` · `dist_line(round, linear, number)` · `dist_line(linear, number)` | point, line | can succeed | √(6/25) is not rational |
+| `equidistant_lines` | points | `equidistant_lines(linear, linear, linear)` · `equidistant_lines(round, linear, linear)` · `equidistant_lines(linear, linear)` | point, line | can succeed | — |
+| `area_point` | points | `area_point(linear, point, point, number)` · `area_point(round, point, point, number)` · `area_point(point, point, number)` | point, line | can succeed | — |
+| `sq_sum` | points | `sq_sum(linear, point, point, number)` · `sq_sum(round, point, point, number)` · `sq_sum(point, point, number)` | point, circle | can succeed | — |
+| `sq_diff` | points | `sq_diff(linear, point, point, number)` · `sq_diff(round, point, point, number)` · `sq_diff(point, point, number)` | point, line | can succeed | — |
+| `equal_power` | points | `equal_power(linear, round, round)` · `equal_power(round, round, round)` · `equal_power(round, round)` | point, line | can succeed | — |
+| `at_power` | points | `at_power(linear, round, number)` · `at_power(round, round, number)` · `at_power(round, number)` | point, circle | can succeed | √(7/20) is not rational |
+| `solve` | points | `solve(linear, number, number, number)` · `solve(linear, number, number, number, number)` · `solve(round, number, number, number)` · `solve(round, number, number, number, number)` | point | not in the examples: solve finds its roots numerically: not exact over Q | solve finds its roots numerically: not exact over Q |
 
 ## Versions
 

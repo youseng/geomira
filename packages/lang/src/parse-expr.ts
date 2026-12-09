@@ -277,7 +277,7 @@ function otherWidth(c: Cursor): number {
   return 0;
 }
 
-function parseSelector(c: Cursor): SelectorNode | undefined {
+export function parseSelector(c: Cursor): SelectorNode | undefined {
   const head = next(c);
   next(c);
   const syntax = head === undefined ? undefined : selectorSyntax(head.value);

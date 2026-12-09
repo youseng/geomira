@@ -12,6 +12,7 @@ import { CLAIM_KINDS } from '@geomira/claims/kinds';
 import { DOCUMENT_VERSION } from '@geomira/kernel/document';
 import { DASHES } from './attr-values';
 import { geomdrawSection } from './geomdraw-docs';
+import { suchThatSection } from './such-that-docs';
 import { GRAMMAR } from './grammar';
 import { MIGRATIONS } from './migrate';
 import { ASSUMPTION_NOTATION, CLAIM_NOTATION, NOTATION_FIGURE } from './notation';
@@ -187,6 +188,7 @@ export function renderLanguageDocs(registry: Registry): string {
     ...intro(),
     ...notation(),
     ...geomdrawSection(registry),
+    ...suchThatSection(registry),
     '## Tools',
     '',
     'Exactness is observed by running each tool\'s examples over RationalField: "can succeed" means some example is exact (otherwise the reason it is not); the last column gives the reason of each example that is Inexact over Q (√ or trigonometry off the rational values).',

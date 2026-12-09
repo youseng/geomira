@@ -37,7 +37,10 @@ const d2 = <T>(F: Field<T>, a: Vec<T>, b: Vec<T>): T => dot(F, sub(F, a, b), sub
 const absF = <T>(F: Field<T>, x: T): T => (F.toNumber(x) < 0 ? F.neg(x) : x);
 
 /** The named points. */
-function pts<T, N extends readonly string[]>(f: Figure<T>, ...names: N): { [K in keyof N]: Vec<T> } {
+function pts<T, N extends readonly string[]>(
+  f: Figure<T>,
+  ...names: N
+): { [K in keyof N]: Vec<T> } {
   // The mapped tuple has one Vec per name, in order: what map returns.
   return names.map((n) => asPoint(f.get(n))) as { [K in keyof N]: Vec<T> };
 }

@@ -103,6 +103,15 @@ export type Statement =
       readonly attrs: readonly Attr[];
       readonly span: Span;
     }
+  /** `P on BD such that PA = PE`, `P such that ∠APB = 45°` (ADR-0087). */
+  | {
+      readonly kind: 'such_that';
+      readonly targets: readonly NameRef[];
+      readonly carrier?: ExprNode;
+      readonly condition: SuchCondition;
+      readonly selectors: readonly SelectorNode[];
+      readonly span: Span;
+    }
   | { readonly kind: 'claim'; readonly claim: Condition; readonly attrs: readonly Attr[] }
   | { readonly kind: 'assume'; readonly condition: Condition }
   | {
@@ -133,3 +142,39 @@ export interface Line {
   readonly failed: boolean;
   readonly comment?: string;
 }
+
+/** A side of a notation claim or a such-that condition (parse-notation.ts reads it). */
+export type Side =
+  | { readonly t: 'seg'; readonly pts: readonly ExprNode[]; readonly span: Span }
+  | {
+      readonly t: 'scaled';
+      readonly k: ExprNode;
+      readonly pts: readonly ExprNode[];
+      readonly span: Span;
+    }
+  | { readonly t: 'ratio'; readonly pts: readonly ExprNode[]; readonly span: Span }
+  /** AB·CD (ADR-0051). */
+  | { readonly t: 'prod'; readonly pts: readonly ExprNode[]; readonly span: Span }
+  /** AB + CD (ADR-0051). */
+  | { readonly t: 'sum'; readonly pts: readonly ExprNode[]; readonly span: Span }
+  | {
+      readonly t: 'dangle';
+      readonly n?: ExprNode;
+      readonly pts: readonly ExprNode[];
+      readonly span: Span;
+    }
+  | { readonly t: 'dlines'; readonly pts: readonly ExprNode[]; readonly span: Span }
+  | { readonly t: 'angle'; readonly pts: readonly ExprNode[]; readonly span: Span }
+  | {
+      readonly t: 'form';
+      readonly minus: boolean;
+      readonly pts: readonly ExprNode[];
+      readonly span: Span;
+    }
+  | { readonly t: 'num'; readonly e: ExprNode; readonly span: Span }
+  | { readonly t: 'expr'; readonly e: ExprNode; readonly span: Span };
+
+/** The condition of a such-that statement (ADR-0087): two sides, or a claim. */
+export type SuchCondition =
+  | { readonly kind: 'sides'; readonly l: Side; readonly r: Side; readonly span: Span }
+  | { readonly kind: 'claim'; readonly claim: Condition };

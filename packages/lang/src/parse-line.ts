@@ -29,6 +29,7 @@ import { parseStroke } from './parse-stroke';
 import { parseExpr } from './parse-expr';
 import { parseCondition } from './parse-condition';
 import { parseClaim } from './parse-notation';
+import { isSuchThat, suchThat } from './parse-such-that';
 import type { Token } from './token';
 
 export interface ParsedLine {
@@ -77,6 +78,7 @@ function nameRef(c: Cursor, what: string): NameRef | undefined {
 function statement(c: Cursor): Statement | undefined {
   const t = peek(c);
   if (t?.kind === 'directive') return directive(c);
+  if (isSuchThat(c)) return suchThat(c);
   if (t?.kind === 'name' && !isPunct(c, '=', 1)) {
     switch (t.value) {
       case 'claim':

@@ -14,17 +14,28 @@ import type { Document } from './document';
 import { refsOf, selectorExprs, type CallExpr, type Expr } from './expr';
 import type { Registry } from './registry';
 import { bareIndexProblem } from './selector-check';
+import { solveValues, UNKNOWN } from './tools/solve-tools';
+
+/** The name of solve's placeholder unknown() (ADR-0087), for the language. */
+export { UNKNOWN };
+import { parameterOf, solveRoots, type Residual } from './tools/solve';
+import { FloatField } from '@geomira/num/float-field';
 import { formatExpr, formatSelector, type EvaluatedSelector } from './selector';
 import type { EvalContext } from './tool';
 import {
   isKnownKind,
   isUnavailable,
   numOf,
+  pointOf,
   undef,
   type Inexact,
   type Undefined,
   type Value,
 } from './value';
+
+/** Why solve's placeholder unknown() (ADR-0087) has no value outside solve. */
+const UNKNOWN_OUTSIDE =
+  'unknown() stands for the point solve(…) looks for: it has a value only inside solve';
 
 export interface Evaluation<T> {
   readonly field: Field<T>;
@@ -40,6 +51,8 @@ interface Env<T> {
   readonly registry: Registry;
   readonly values: ReadonlyMap<number, Value<T>>;
   readonly names: ReadonlyMap<number, string>;
+  /** Inside solve(…): the trial point unknown() stands for (ADR-0087). */
+  readonly unknown?: Value<T>;
 }
 
 /**
@@ -168,6 +181,10 @@ function evalSelectors<T>(e: CallExpr, env: Env<T>): EvaluatedSelector<T>[] | Un
 }
 
 function evalCall<T>(e: CallExpr, env: Env<T>): Value<T> {
+  if (e.tool === UNKNOWN && e.args.length === 0 && e.selectors.length === 0)
+    return env.unknown ?? undef(UNKNOWN_OUTSIDE);
+  if (e.tool === 'solve' && e.selectors.length === 0 && env.registry.get('solve') !== undefined)
+    return evalSolve(e, env);
   const tool = env.registry.get(e.tool);
   if (tool === undefined) return undef(`unknown tool "${e.tool}"`);
   if (e.selectors.length > 0 && tool.candidates === undefined) {
@@ -193,6 +210,91 @@ function evalCall<T>(e: CallExpr, env: Env<T>): Value<T> {
   return inFloatRange(env.F, out, Infinity)
     ? out
     : inexact(`${e.tool}: the result is beyond the double range`);
+}
+
+/**
+ * solve(object, hint, lhs, rhs[, mode]) (ADR-0087): the object, hint and mode are evaluated
+ * once; lhs and rhs at every trial point, with unknown() bound to it. Their arguments must
+ * still match a signature (numbers), checked on the sides at the first trial point.
+ */
+function evalSolve<T>(e: CallExpr, env: Env<T>): Value<T> {
+  const head = solveHead(e, env);
+  if ('kind' in head) return head;
+  return solveValues(env.F, head.args, env.ctx, head.residual);
+}
+
+/** The residual of lhs = rhs with unknown() bound to the trial point. */
+function residualOf<T>(env: Env<T>, lhs: Expr, rhs: Expr): Residual<T> {
+  return (X) => {
+    const inner: Env<T> = { ...env, unknown: pointOf(X.x, X.y) };
+    const [l, r] = [evalExpr(lhs, inner), evalExpr(rhs, inner)];
+    if (l.kind === 'inexact' || l.kind === 'undefined') return l;
+    if (r.kind === 'inexact' || r.kind === 'undefined') return r;
+    if (l.kind !== 'number' || r.kind !== 'number')
+      return undef('solve: the sides must be numbers');
+    return { l: l.v, r: r.v };
+  };
+}
+
+/** The checked arguments of solve (sides as at a probe point) and its residual. */
+function solveHead<T>(
+  e: CallExpr,
+  env: Env<T>,
+): { readonly args: Value<T>[]; readonly residual: Residual<T> } | Undefined | Inexact {
+  const [on, hint, lhs, rhs, mode, ...more] = e.args;
+  if (
+    on === undefined ||
+    hint === undefined ||
+    lhs === undefined ||
+    rhs === undefined ||
+    more.length > 0
+  )
+    return undef('solve(object, hint, lhs, rhs) takes four or five arguments');
+  const head = evalAll(mode === undefined ? [on, hint] : [on, hint, mode], env);
+  if (!Array.isArray(head)) return head;
+  const [carrier, h, m] = head;
+  if (carrier === undefined || h === undefined) return undef('solve: missing arguments');
+  const inner: Env<T> = { ...env, unknown: pointOf(env.F.zero, env.F.zero) };
+  // The signature check, with the sides at a probe point (a side undefined there: a number).
+  const probe = [lhs, rhs].map((x) => evalExpr(x, inner)).map((v) => (isUnavailable(v) ? h : v));
+  const args = [carrier, h, ...probe, ...(m === undefined ? [] : [m])];
+  const r = env.registry.resolve('solve', args);
+  if (!r.ok) return undef(atInfinity(e, args, env) ?? conicArgument(e, args, env) ?? r.reason);
+  return { args, residual: residualOf(env, lhs, rhs) };
+}
+
+/**
+ * Every root's carrier parameter of a solve(…) call in the figure of `doc` (FloatField; the
+ * call's hint is ignored), or why there are none to give, infinitely many or none (ADR-0087): the place
+ * the language gives each solution when a such-that statement is read.
+ */
+export function solveParameters(
+  doc: Document,
+  registry: Registry,
+  ctx: EvalContext,
+  e: CallExpr,
+): readonly number[] | { readonly why: string; readonly infinite: boolean } {
+  const ev = evaluate(doc, registry, FloatField, ctx);
+  const names = new Map(doc.objects.map((o) => [o.id, o.name]));
+  const env: Env<number> = { F: FloatField, ctx, registry, values: ev.values, names };
+  const head = solveHead(e, env);
+  if ('kind' in head) return { why: head.reason, infinite: false };
+  const [carrier, , , , m] = head.args;
+  if (carrier?.kind !== 'line' && carrier?.kind !== 'circle')
+    return { why: 'the object is not a line or circle', infinite: false };
+  const found = solveRoots(
+    FloatField,
+    carrier,
+    head.residual,
+    m?.kind === 'number' && m.v === 1 ? 1 : 0,
+    ctx,
+  );
+  if ('kind' in found) return { why: found.reason, infinite: false };
+  if (typeof found.roots !== 'string') return found.roots;
+  return {
+    why: `infinitely many: every point of ${found.roots === 'stretch' ? 'a stretch of ' : ''}the ${found.what} satisfies the condition`,
+    infinite: true,
+  };
 }
 
 /**
@@ -239,4 +341,31 @@ function inFloatRange<T>(F: Field<T>, v: Value<T>, limit: number): boolean {
       return Number.isFinite(n) && Math.abs(n) <= limit;
     })
   );
+}
+
+/**
+ * The stored hint each solve(…) object of `doc` should carry now (ADR-0087): the carrier
+ * parameter of its current value (FloatField `values` of the same document), for the objects
+ * defined as solve(…) whose value is a point. The editor writes them during a drag, so each
+ * solution's hint follows its root and names stay attached by continuity.
+ */
+export function solveHints(
+  doc: Document,
+  registry: Registry,
+  ctx: EvalContext,
+  values: ReadonlyMap<number, Value<number>>,
+): ReadonlyMap<number, number> {
+  const names = new Map(doc.objects.map((o) => [o.id, o.name]));
+  const env: Env<number> = { F: FloatField, ctx, registry, values, names };
+  const out = new Map<number, number>();
+  for (const o of doc.objects) {
+    const [on] = o.def.kind === 'call' && o.def.tool === 'solve' ? o.def.args : [];
+    const v = values.get(o.id);
+    if (on === undefined || v?.kind !== 'point') continue;
+    const carrier = evalExpr(on, env);
+    if (carrier.kind !== 'line' && carrier.kind !== 'circle') continue;
+    const t = parameterOf(carrier, v);
+    if (Number.isFinite(t)) out.set(o.id, t);
+  }
+  return out;
 }

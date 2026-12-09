@@ -10,7 +10,7 @@
  * ∡(X, Y, Z).
  * Assumptions (parse-condition.ts) compare the sides of this notation.
  */
-import type { Condition, ExprNode } from './ast';
+import type { Condition, ExprNode, Side } from './ast';
 import { join, type Span } from './diagnostic';
 import {
   describe,
@@ -29,35 +29,7 @@ import { geomdrawClaim, geomdrawProblem } from './parse-geomdraw';
 import { crossRatioClaim } from './parse-cross-ratio';
 import { TOOL_ALIASES } from './geomdraw';
 
-export type Side =
-  | { readonly t: 'seg'; readonly pts: readonly ExprNode[]; readonly span: Span }
-  | {
-      readonly t: 'scaled';
-      readonly k: ExprNode;
-      readonly pts: readonly ExprNode[];
-      readonly span: Span;
-    }
-  | { readonly t: 'ratio'; readonly pts: readonly ExprNode[]; readonly span: Span }
-  /** AB·CD (ADR-0051). */
-  | { readonly t: 'prod'; readonly pts: readonly ExprNode[]; readonly span: Span }
-  /** AB + CD (ADR-0051). */
-  | { readonly t: 'sum'; readonly pts: readonly ExprNode[]; readonly span: Span }
-  | {
-      readonly t: 'dangle';
-      readonly n?: ExprNode;
-      readonly pts: readonly ExprNode[];
-      readonly span: Span;
-    }
-  | { readonly t: 'dlines'; readonly pts: readonly ExprNode[]; readonly span: Span }
-  | { readonly t: 'angle'; readonly pts: readonly ExprNode[]; readonly span: Span }
-  | {
-      readonly t: 'form';
-      readonly minus: boolean;
-      readonly pts: readonly ExprNode[];
-      readonly span: Span;
-    }
-  | { readonly t: 'num'; readonly e: ExprNode; readonly span: Span }
-  | { readonly t: 'expr'; readonly e: ExprNode; readonly span: Span };
+export type { Side } from './ast';
 
 const FORMS =
   'AB = k·CD, AB/CD = EF/GH, AB/CD = k, AB·CD = EF·GH, AB + CD = EF, n∡ABC = ∡DEF, ∡(l, m) = θ, ∠ABC = ∠DEF, ∠ABC ± ∠DEF = θ, P = Q, or a call such as collinear(A, B, C)';

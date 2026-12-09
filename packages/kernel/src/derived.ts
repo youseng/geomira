@@ -12,6 +12,7 @@
  * imaging never depends on evaluation: a definition with an unknown tool, or with
  * arguments no overload takes, is imaged (its image is Undefined, like the object).
  */
+import { UNKNOWN } from './tools/solve-tools';
 import { assertNever } from '@geomira/num/assert';
 import { findLayer, type DocObject, type Document, type Layer, type LayerRule } from './document';
 import { applyRemoval, dependents, fail, type EditResult, type Removal } from './edit';
@@ -62,6 +63,7 @@ export function exprKinds(
     case 'ref':
       return kinds.get(e.id);
     case 'call': {
+      if (e.tool === UNKNOWN && e.args.length === 0) return ['point'];
       const tool = registry.get(e.tool);
       return tool === undefined
         ? undefined

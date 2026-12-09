@@ -4,6 +4,7 @@
  * layers follow); then claims and assumptions. Every statement with an error is left out
  * and reported; the rest is built, so the result is always a valid document (I1–I8).
  */
+import { suchThatStatement } from './build-such-that';
 import { strokeProblem } from '@geomira/kernel/ink';
 import { checkInvariants } from '@geomira/kernel/invariants';
 import { DOCUMENT_VERSION, type CommentAnchor } from '@geomira/kernel/document';
@@ -98,6 +99,10 @@ function lineStep(st: State, l: Line, s: Statement, p: Pass): CommentAnchor | 't
     }
     case 'def': {
       const id = definition(st, s, l.line);
+      return id === undefined ? undefined : { kind: 'object', id };
+    }
+    case 'such_that': {
+      const id = suchThatStatement(st, s, l.line);
       return id === undefined ? undefined : { kind: 'object', id };
     }
     case 'points':

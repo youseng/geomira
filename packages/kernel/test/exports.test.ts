@@ -111,7 +111,10 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   './context': { module: context, names: ['contextProblem', 'evalContextFor'] },
   './figure-size': { module: figureSize, names: ['figureDiameter'] },
   './limits': { module: limits, names: ['FLOAT_ARG_LIMIT', 'MAX_EXPR_DEPTH', 'exprDepth'] },
-  './evaluate': { module: evaluate, names: ['evaluate', 'evaluateFrom'] },
+  './evaluate': {
+    module: evaluate,
+    names: ['UNKNOWN', 'evaluate', 'evaluateFrom', 'solveHints', 'solveParameters'],
+  },
   './docs': {
     module: docs,
     names: ['exactness', 'exampleDocument', 'formatValue', 'renderToolDocs', 'runExample'],

@@ -934,6 +934,30 @@ at_power(carrier, ω, k, selectors): the point P of the carrier whose power with
   - `at_power(line((-4, -1), (6, -1)), circle((0, 0), 5), 11, along(+))` → point (5.9160797831, -1)
   - `at_power(circle((0, 0), 5), 11)` → circle center (0, 0), r² = 36
 
+### solve
+
+solve(l, t, lhs, rhs) / solve(c, θ, lhs, rhs): the point P of the object where lhs = rhs, with unknown() standing for P in lhs and rhs, the root nearest the stored hint (the parameter t of p + t·d on a line, the angle θ in degrees on a circle); a fifth argument 1 compares mod 180° (directed angles). Found numerically.
+
+- Signatures: `solve(linear, number, number, number)`, `solve(linear, number, number, number, number)`, `solve(round, number, number, number)`, `solve(round, number, number, number, number)`
+- Result: point
+- Exact run (RationalField): not in the examples: solve finds its roots numerically: not exact over Q
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - an exact field (Q, mod p) → Inexact (the roots are found numerically)
+  - a circle of radius 0 or a line without direction → Undefined
+  - the condition holds at every sampled point → Undefined (infinitely many)
+  - the condition holds on a whole stretch of the object → Undefined (infinitely many)
+  - no root → Undefined (no solution)
+  - two roots equally near the hint → Undefined (ambiguous)
+  - a side undefined at a trial point → that point is skipped
+  - mode other than 0 or 1 → Undefined
+  - unknown() outside solve(…) → Undefined
+- Examples:
+  - `solve(segment((-4, -1), (6, -1)), 0.5, dist(unknown(), (0, 3)), dist(unknown(), (4, 3)))` → point (2, -1)
+  - `solve(circle((0, 0), 5), 30, angle((-1, 0), unknown(), (1, 0)), 20)` → point (2.43386447318, 4.36764281119)
+
 ## Lines
 
 ### line
