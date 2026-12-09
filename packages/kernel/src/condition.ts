@@ -1,8 +1,9 @@
 import type { DocObject, Document } from './document';
 import type { Value } from './value';
-export { distance } from './condition/geometry';
+export { componentAt, distance } from './condition/geometry';
 export { member, dragMember, positionOnLocus } from './condition/member';
 export { trackOf } from './condition/tools';
+export { sharedAngleHost } from './condition/locus';
 export type { ConditionKind } from './condition/locus';
 
 export interface SolutionFamily {

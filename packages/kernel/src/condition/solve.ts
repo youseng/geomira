@@ -2,6 +2,7 @@ import { bandThreshold, zeroThreshold } from '@geomira/num/tolerance';
 import type { EvalContext } from '../tool';
 import {
   allowed,
+  componentAt,
   at,
   distance,
   ends,
@@ -92,6 +93,19 @@ function nearest(items: Candidate[], anchor: V, ctx: EvalContext): Track | strin
     ? 'Ambiguous: two solutions are equally near.'
     : point(win.p);
 }
+// The two exterior rays, the foot and the coincident-endpoint case keep distinct keys.
+// A transformed line can also exclude an interval. Its far half uses the next four keys.
+function keyed(candidate: Candidate, key: number, host: Curve | undefined): Candidate {
+  const s = candidate.shape;
+  const right =
+    host?.kind === 'line' &&
+    host.outside &&
+    host.hi !== null &&
+    (s.kind === 'point'
+      ? parameter(host, s) >= host.hi
+      : s.kind === 'line' && s.lo !== null && s.lo >= host.hi);
+  return { ...candidate, shape: { ...s, componentKey: key + (right ? 4 : 0) } };
+}
 export function solve(
   locus: Locus,
   host: Curve | undefined,
@@ -100,7 +114,7 @@ export function solve(
   ctx: EvalContext,
 ): Track | string {
   if (locus.problem) return locus.problem;
-  if (choice.mode === 'locus')
+  if (choice.mode === 'locus' && !locus.onHost)
     return locus.parts[slot] ?? (locus.plane ? 'Infinitely many solutions in the plane.' : NONE);
   if (locus.plane && !host) return 'Infinitely many solutions in the plane.';
   const parts =
@@ -111,13 +125,15 @@ export function solve(
   for (const [i, p] of parts.entries()) {
     const result = meet(p, host, i, choice, ctx);
     if (typeof result === 'string') return result;
-    all.push(...result);
+    for (const r of result)
+      all.push(p.componentKey === undefined ? r : keyed(r, p.componentKey, host));
   }
   const firstCandidate = all[0];
   if (!firstCandidate) return NONE;
   const components = all.map((c) => c.shape);
+  if (choice.mode === 'locus') return componentAt(components, slot) ?? NONE;
   const continuum = components.find((shape) => shape.kind !== 'point');
-  if (choice.mode === 'region') return continuum ? (components[slot] ?? NONE) : NONE;
+  if (choice.mode === 'region') return continuum ? (componentAt(components, slot) ?? NONE) : NONE;
   if (choice.mode === 'near' && choice.anchor) return nearest(all, choice.anchor, ctx);
   if (/^(along|orient)[+-]$/u.test(choice.mode)) {
     const low = choice.mode.slice(0, -1),

@@ -6,7 +6,7 @@ import { badArgs } from '../tools/args';
 import { knownKind, makeLocus } from './locus';
 import { member } from './member';
 import { solve } from './solve';
-import type { Track } from './geometry';
+import { componentAt, type Track } from './geometry';
 
 /** FloatField and its instrumented wrappers all represent scalars as numbers. */
 function floatArguments<T>(
@@ -72,7 +72,7 @@ function path(args: readonly Value<number>[], ctx: EvalContext): Value<number> {
     return undef('Expected a segment, ray, line or circle.');
   if (f?.kind !== 'point' || g?.kind !== 'point' || anchor?.kind !== 'point')
     return undef('Invalid condition reference points.');
-  const loc = makeLocus(kind, a, b, k.v, third, ctx);
+  const loc = makeLocus(kind, a, b, k.v, third, ctx, h.kind === 'string' ? undefined : h);
   const res = solve(
     loc,
     h.kind === 'string' ? undefined : h,
@@ -95,8 +95,10 @@ function representative(args: readonly Value<number>[], ctx: EvalContext): Value
     return undef('Infinitely many solutions. Choose a position on the locus.');
   const track: Track = s;
   const selected =
-    component?.kind === 'string' && s.kind !== 'point'
-      ? (track.components ?? [track])[Number(component.s)]
+    component?.kind === 'string' &&
+    component.s !== 'choose' &&
+    (s.kind !== 'point' || track.componentKey !== undefined)
+      ? componentAt(track.components ?? [track], Number(component.s))
       : s;
   if (!selected) return undef('The chosen component is unavailable.');
   const result = member(selected, t.v, ctx);

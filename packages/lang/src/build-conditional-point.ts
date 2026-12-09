@@ -6,7 +6,7 @@ import { call, lit, ref, type Expr } from '@geomira/kernel/expr';
 import type { Style } from '@geomira/kernel/document';
 import type { Value } from '@geomira/kernel/value';
 import { member, dragMember } from '@geomira/kernel/condition';
-import { distance } from '@geomira/kernel/condition';
+import { distance, sharedAngleHost } from '@geomira/kernel/condition';
 import { expression } from './build-defs';
 import { addDefinition } from './build-objects';
 import { wholeLine, type State } from './build-state';
@@ -131,6 +131,19 @@ function inputs(st: State, s: PointCondition) {
       g,
       anchor,
     ]);
+  if (s.condition === 'shared-angle') {
+    const probe = val(build('all', -1));
+    if (probe?.kind === 'undefined' && probe.reason === sharedAngleHost) {
+      st.diags.push(
+        error(
+          s.target.span,
+          sharedAngleHost,
+          'For angle APB = angle APC, use line BC, ray BC or segment BC.',
+        ),
+      );
+      return undefined;
+    }
+  }
   return { build, val, evaluation, type };
 }
 function nice(
@@ -189,17 +202,20 @@ function addLoci(
   // the angle arc, and a strict distance comparison). Unused regions never draw.
   if (s.host && s.mode === 'all') {
     const max =
-      type === 'segment' || type === 'ray' || type === 'line'
-        ? two
-          ? 4
-          : 2
-        : (two ? 2 : 1) * (s.filter ? 6 : 3);
+      s.condition === 'shared-angle'
+        ? 8
+        : type === 'segment' || type === 'ray' || type === 'line'
+          ? two
+            ? 4
+            : 2
+          : (two ? 2 : 1) * (s.filter ? 6 : 3);
     for (let i = 0; i < max; i++)
       add('region_' + base + '_' + String(i + 1), build('region', i), regionStyle);
   }
+  const pieces = s.condition === 'shared-angle' ? 8 : two ? 2 : 1;
   if (s.show)
-    for (let i = 0; i < (two ? 2 : 1); i++)
-      add('locus_' + base + (two ? '_' + String(i + 1) : ''), build('locus', i));
+    for (let i = 0; i < pieces; i++)
+      add('locus_' + base + (pieces > 1 ? '_' + String(i + 1) : ''), build('locus', i));
 }
 function helperName(name: string) {
   return name.replaceAll("'", '_prime').replaceAll('{', '_sub_').replaceAll('}', '_end');
@@ -246,7 +262,7 @@ export function buildConditionalPoint(
   const { build, evaluation, type } = data,
     base = s.target.name;
   const two = s.condition === 'angle' || s.condition === 'vertex';
-  const single = s.mode !== 'all' || !s.host;
+  const single = s.mode !== 'all' || !s.host || s.condition === 'shared-angle';
   const lineOnly = ['equal', 'parallel', 'perpendicular', 'collinear'].includes(s.condition);
   const count = single
     ? 1

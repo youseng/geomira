@@ -100,3 +100,54 @@ describe('ordinary conditions on bounded carriers', () => {
     expect(empty?.kind).toBe('undefined');
   });
 });
+
+describe('keyboard and shared-vertex angles', () => {
+  const abc = 'A=(1,3)\nB=(-2,0)\nC=(3,0)\n';
+  it.each(['angle APB = angle APC', '∠BPA = angle CPA', 'angle(A,P,C) = ∠BPA'])(
+    'intersects the shared-arm equality %s with the actual carrier',
+    (condition) => {
+      const segment = figure(abc + 'P on segment BC such that ' + condition);
+      expect(segment.value('P')).toMatchObject({ kind: 'point', x: 1, y: 0 });
+      expect(figure(segment.text).value('P')).toEqual(segment.value('P'));
+      const line = figure(abc + 'P on line BC such that ' + condition);
+      const p = line.value('P');
+      expect(p?.kind === 'undefined' && p.reason).toMatch(/Infinitely many/);
+      expect(line.value('region_P_1')?.kind).toBe('line');
+      expect(line.value('region_P_2')?.kind).toBe('line');
+      expect(line.value('region_P_3')).toMatchObject({ kind: 'point', x: 1, y: 0 });
+    },
+  );
+  it.each(['A=(4,2)', 'A=(-2,2)', 'A=(1,0)'])('excludes invalid feet for %s', (a) => {
+    const s = figure(a + '\nB=(-2,0)\nC=(3,0)\nP on segment BC such that angle APB = angle APC');
+    const p = s.value('P');
+    expect(p?.kind === 'undefined' && p.reason).toMatch(/No solutions/i);
+  });
+  it('clips a reversed named ray and preserves excluded endpoints', () => {
+    const s = figure(abc + 'r=ray(C,B)\nP on ray r such that angle APB = angle APC, show locus');
+    expect(s.value('locus_P_1')?.kind).toBe('line');
+    expect(s.value('locus_P_2')?.kind).toBe('undefined');
+    expect(s.value('locus_P_3')).toMatchObject({ kind: 'point', x: 1, y: 0 });
+    const nearB = figure(abc + 'P on line BC such that angle APB = angle APC, closest to B').value(
+      'P',
+    );
+    expect(nearB?.kind === 'undefined' && nearB.reason).toMatch(/excluded/);
+  });
+  it.each([
+    ['P on line AB such that angle APB = angle APC', /segment, ray or line along/],
+    ['P such that angle APB = angle APC', /segment, ray or line along/],
+    ['P on line BC such that angle APB = angle BCP', /shared vertex and arm/],
+  ] as const)('explains the unsupported form %s', (command, diagnostic) => {
+    const r = parse('@version 1\n' + abc + command, registry);
+    expect(r.diagnostics.map((d) => d.message).join(' ')).toMatch(diagnostic);
+  });
+  it('accepts a typed reference angle and a bare number of degrees', () => {
+    const s = figure(abc + 'P on segment BC such that angle APB = 90');
+    const p = s.value('P');
+    expect(p?.kind === 'point' && p.x).toBeCloseTo(1);
+    expect(p?.kind === 'point' && p.y).toBe(0);
+    const q = figure(abc + 'Q on segment BC such that angle AQB = angle ACB');
+    expect(q.value('Q')?.kind).toBe('point');
+    const measured = figure(abc + 'v = angle ACB\nw = angle(A,C,B)');
+    expect(measured.value('v')).toEqual(measured.value('w'));
+  });
+});

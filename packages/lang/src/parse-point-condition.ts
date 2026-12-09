@@ -139,6 +139,37 @@ function collinearInput(c: Cursor, p: string): Input | undefined {
   }
   return { condition: 'collinear', a, b, k: { kind: 'num', text: '1', span: a.span } };
 }
+function sharedAngle(
+  c: Cursor,
+  left: readonly ExprNode[],
+  right: readonly ExprNode[],
+  p: string,
+): Input | undefined {
+  if (named(left[1], p) && named(right[1], p)) {
+    for (const i of [0, 2]) {
+      const a = left[i],
+        b = left[2 - i];
+      if (a?.kind !== 'name' || named(a, p) || !b || named(b, p)) continue;
+      for (const j of [0, 2]) {
+        const third = right[2 - j];
+        if (named(right[j], a.name) && third && !named(third, p))
+          return {
+            condition: 'shared-angle',
+            a,
+            b,
+            third,
+            k: { kind: 'num', text: '1', span: a.span },
+          };
+      }
+    }
+  }
+  fail(
+    c,
+    'Two angles containing the new point need a shared vertex and arm on the supported carrier.',
+    'For example, write P on line BC such that angle APB = angle APC.',
+  );
+  return undefined;
+}
 function relation(c: Cursor, p: string): Input | undefined {
   if (isWord(c, 'collinear') || (peek(c)?.kind === 'point' && isPunct(c, ',', 1))) {
     return collinearInput(c, p);
@@ -153,6 +184,8 @@ function relation(c: Cursor, p: string): Input | undefined {
   const r = parseSide(c);
   if (!r) return undefined;
   if (op.value === '=') {
+    if (l.t === 'angle' && r.t === 'angle' && [l, r].every((s) => s.pts.some((e) => named(e, p))))
+      return sharedAngle(c, l.pts, r.pts, p);
     const result = input(l, r, p) ?? input(r, l, p);
     if (result) return result;
     fail(

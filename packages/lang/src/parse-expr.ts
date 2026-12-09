@@ -119,6 +119,14 @@ function parsePrimary(c: Cursor): ExprNode | undefined {
     case 'point':
       return parsePointName(c);
     case 'name':
+      if (t.value === 'angle' && peek(c, 1)?.kind === 'point') {
+        next(c);
+        const run = parsePointName(c);
+        if (run?.kind === 'call' && run.args.length === 3)
+          return { kind: 'call', tool: 'angle', args: run.args, selectors: [], span: since(c, t) };
+        fail(c, 'angle needs three point names.', 'Write angle APB for the angle at P.', t);
+        return undefined;
+      }
       return isPunct(c, '(', 1)
         ? parseCall(c)
         : (next(c), { kind: 'name', name: t.value, span: t });

@@ -1,18 +1,130 @@
+.dialog.condition-dialog {
+  box-sizing: border-box;
+  width: min(448px, calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: clamp(16px, 4vw, 24px);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.dialog.condition-dialog h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  font-size: 18px;
+  line-height: 1.25;
+}
+.condition-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.condition-icon svg {
+  width: 22px;
+  height: 22px;
+}
 .condition-fields {
   display: grid;
-  gap: 0.75rem;
+  gap: 16px;
 }
 .condition-fields label {
   display: grid;
-  gap: 0.25rem;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 550;
 }
-.condition-fields input:not([type='checkbox']) {
-  min-width: 0;
+.condition-location {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+}
+.condition-dialog input:not([type='checkbox']) {
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
+  height: 38px;
+  margin: 0;
+  padding: 0 10px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text);
+}
+.condition-dialog input::placeholder {
+  color: var(--muted);
+}
+.condition-selection {
+  padding: 11px 0;
+  border-block: 1px solid var(--border);
+  font-size: 13px;
+}
+.condition-selection summary {
+  cursor: pointer;
+}
+.condition-selection summary span {
+  float: right;
+  color: var(--muted);
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.condition-selection[open] label {
+  margin-top: 12px;
 }
 .condition-fields .condition-check {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  gap: 8px;
+  justify-self: start;
+  min-height: 26px;
+  cursor: pointer;
+}
+.condition-dialog .condition-check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.condition-fields [role='alert'] {
+  margin: 0;
+  padding: 9px 12px;
+  background: var(--bad-soft);
+  color: var(--bad);
+  border-radius: 6px;
+  font-size: 13px;
+}
+.condition-fields footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.condition-dialog footer button {
+  height: 36px;
+  margin: 0;
+  padding-inline: 14px;
+  font-weight: 550;
+}
+.condition-dialog button[type='submit'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+@media (max-width: 480px) {
+  .condition-dialog input:not([type='checkbox']) {
+    font-size: 16px;
+  }
+  .condition-dialog footer button {
+    min-height: 42px;
+  }
 }
 .condition-status {
   padding: 0.25rem 0.5rem;

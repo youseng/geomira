@@ -4,6 +4,8 @@
 
 [ADR-0087](adr/0087-point-satisfying-a-condition.md) covers conditional points, their persistent names and interactive locus placement. Regression coverage includes the language, editor and browser flows in `conditional-point.test.ts`, `conditional-points.test.ts` and `flows-condition.spec.ts`.
 
+The condition dialog accepts `angle APB` from a keyboard. The shared-arm equality `angle APB = angle APC` is supported along BC. Its exterior rays and isolated foot keep their own placement keys through dragging and reopening. The selector can be expanded in the compact dialog. Local Chromium results for `condition-dialog.spec.ts` and `flows-condition.spec.ts` were `4 passed` across desktop and phone.
+
 ## Text boxes, the Projective Geometry group and signed cross ratios: ACCEPTED (2026-12-07)
 
 ACCEPTED once CI on the pull request is green (CI is the source of truth). Local results are below.

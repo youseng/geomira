@@ -17,7 +17,7 @@ import { findLayer, findObject } from '@geomira/kernel/document';
 import { sourceOf } from '@geomira/kernel/derived';
 import { dragThrough } from '@geomira/kernel/drag';
 import { dragMember } from '@geomira/kernel/condition';
-import { trackOf } from '@geomira/kernel/condition';
+import { componentAt, trackOf } from '@geomira/kernel/condition';
 import { evaluate, type Evaluation } from '@geomira/kernel/evaluate';
 import { call, lit, type CallExpr, type Expr } from '@geomira/kernel/expr';
 import { dragParameter, type GliderForm } from '@geomira/kernel/glider';
@@ -158,7 +158,8 @@ export function dragDefinition(
     const track = path?.kind === 'ref' ? trackOf(values.values.get(path.id)) : undefined;
     if (!path || !track || t?.kind !== 'lit') return 'The locus is unavailable.';
     const part = d.args[2];
-    const selected = part?.kind === 'str' ? track.components?.[Number(part.value)] : track;
+    const selected =
+      part?.kind === 'str' ? componentAt(track.components ?? [track], Number(part.value)) : track;
     if (!selected) return 'Choose a position on the locus first.';
     const pos = dragMember(selected, to, values.ctx);
     return typeof pos === 'number'
