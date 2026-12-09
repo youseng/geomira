@@ -1,7 +1,7 @@
 /**
- * The maintainer's request after Run 13 (ADR-0033): a Symmedian point GUI tool next to
- * Symmedian (in the Lines group, right after it), on a free Shift letter (⇧D), building
- * K = symmedian_point(A, B, C).
+ * The maintainer's request after Run 13 (ADR-0033): a Symmedian point GUI tool on a free Shift
+ * letter (⇧D), building K = symmedian_point(A, B, C); in the Centers group, right after the
+ * Excenter, since ADR-0089 (ADR-0033 put it after Symmedian in the Lines group).
  */
 import { describe, expect, it } from 'vitest';
 import { KEYMAP } from '../src/keymap';
@@ -23,9 +23,9 @@ describe('the Symmedian point tool', () => {
     expect(valueOf(s, 'D').kind).toBe('point');
   });
 
-  it('sits right after Symmedian in the Lines group, on ⇧D, bound once', () => {
-    const lines = TOOL_GROUPS.find((g) => g.id === 'lines')?.tools.map((t) => t.id) ?? [];
-    expect(lines[lines.indexOf('symmedian') + 1]).toBe('symmedian_point');
+  it('sits right after the Excenter in the Centers group (ADR-0089), on ⇧D, bound once', () => {
+    const centers = TOOL_GROUPS.find((g) => g.id === 'centers')?.tools.map((t) => t.id) ?? [];
+    expect(centers[centers.indexOf('excenter') + 1]).toBe('symmedian_point');
     expect(KEYMAP.filter((k) => k.key === 'D')).toHaveLength(1);
     const keys = KEYMAP.map((k) => `${k.ctrl === true ? 'C-' : ''}${k.key}`);
     expect(new Set(keys).size).toBe(keys.length);

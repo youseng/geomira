@@ -1,0 +1,148 @@
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import { keyCap } from '@geomira/editor/tool-groups';
+import { toolForm } from '@geomira/editor/tool-form';
+import type { ToolId } from '@geomira/editor/tool-state';
+import { toolUI, type ToolUI } from '@geomira/editor/tools';
+import { placeCard } from './card-place';
+import { ToolIcon } from './icons';
+import { toolSteps, type CardState } from './tool-card';
+import { groupLabel } from './tool-search';
+
+/** The text a tool button is described by (its card's first lines, for screen readers). */
+export function toolDescription(t: ToolUI): string {
+  return `${t.label}: ${t.help} (key ${keyCap(t.key)})`;
+}
+
+/** A kept card closes on Escape (the focus goes back to its tool) and on a press elsewhere. */
+function useDismiss(card: CardState, onClose: () => void, ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    if (!card.sticky) return;
+    ref.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+      card.from.focus();
+    };
+    const press = (e: PointerEvent) => {
+      const t = e.target;
+      if (t instanceof Node && (ref.current?.contains(t) === true || card.from.contains(t))) return;
+      onClose();
+    };
+    window.addEventListener('keydown', key, true);
+    window.addEventListener('pointerdown', press, true);
+    return () => {
+      window.removeEventListener('keydown', key, true);
+      window.removeEventListener('pointerdown', press, true);
+    };
+  }, [card, onClose, ref]);
+}
+
+function CardBody({ tool }: { tool: ToolUI }) {
+  const form = toolForm(tool);
+  return (
+    <>
+      <div className="tc-head">
+        <span className="tc-icon" aria-hidden="true">
+          <ToolIcon tool={tool.id} />
+        </span>
+        <strong>{tool.label}</strong>
+        <kbd aria-label={`key ${keyCap(tool.key)}`}>{keyCap(tool.key)}</kbd>
+      </div>
+      <div className="tc-group">{groupLabel(tool.id)}</div>
+      <p className="tc-help">{tool.help}</p>
+      {tool.steps.length + (tool.rest === undefined ? 0 : 1) > 0 && (
+        <ol className="tc-steps" aria-label="Picks">
+          {toolSteps(tool).map((s, i) => (
+            <li key={i}>{s}</li>
+          ))}
+        </ol>
+      )}
+      {form !== undefined && (
+        <div className="tc-form">
+          As text: <code>{form}</code>
+        </div>
+      )}
+    </>
+  );
+}
+
+export interface ToolCardProps {
+  readonly card: CardState | null;
+  readonly pinned: readonly string[];
+  readonly onUse: (id: ToolId) => void;
+  readonly onPin: (id: ToolId) => void;
+  readonly onClose: () => void;
+}
+
+/** The tool card (ADR-0089, tool-card.ts): next to its tool, inside the viewport. */
+export function ToolCard({ card, pinned, onUse, onPin, onClose }: ToolCardProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (card === null || el === null) return;
+    const view = { width: window.innerWidth, height: window.innerHeight };
+    setPlace(placeCard(card.anchor, { width: el.offsetWidth, height: el.offsetHeight }, view));
+  }, [card]);
+  const tool = card === null ? undefined : toolUI(card.tool);
+  if (card === null || tool === undefined) return null;
+  return (
+    <Card card={card} cardRef={ref} onClose={onClose}>
+      <div
+        ref={ref}
+        className={`tool-card${card.sticky ? ' sticky' : ''}`}
+        id="tool-card"
+        role={card.sticky ? 'dialog' : 'tooltip'}
+        aria-label={card.sticky ? `${tool.label} tool` : undefined}
+        style={place === null ? { visibility: 'hidden', left: 0, top: 0 } : place}
+      >
+        <CardBody tool={tool} />
+        {card.sticky && (
+          <div className="tc-actions">
+            <button
+              type="button"
+              className="tb small-tb"
+              onClick={() => {
+                onClose();
+                onUse(tool.id);
+              }}
+            >
+              Use tool
+            </button>
+            <button
+              type="button"
+              className="tb small-tb"
+              onClick={() => {
+                onPin(tool.id);
+              }}
+            >
+              {pinned.includes(tool.id) ? 'Unpin from quick bar' : 'Pin to quick bar'}
+            </button>
+            <button type="button" className="tb small-tb" aria-label="Close" onClick={onClose}>
+              ×
+            </button>
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function Card(p: {
+  card: CardState;
+  cardRef: RefObject<HTMLElement | null>;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  useDismiss(p.card, p.onClose, p.cardRef);
+  return p.children;
+}

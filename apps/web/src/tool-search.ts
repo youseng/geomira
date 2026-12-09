@@ -1,29 +1,33 @@
 /** The same public tool metadata drives search, the palette and recent tools. */
 import { AVAILABLE_GROUPS } from './available-tools';
+import { keyCap } from '@geomira/editor/tool-groups';
+import { searchTools, type SearchHit } from '@geomira/editor/tool-search';
+import type { ToolId } from '@geomira/editor/tool-state';
 import type { ToolUI } from '@geomira/editor/tools';
 
 export const SEARCH_TOOLS: readonly ToolUI[] = AVAILABLE_GROUPS.flatMap((group) => group.tools);
-function words(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .replace(/centre/gu, 'center')
-    .replace(/[_-]/gu, ' ');
-}
+
 /**
- * The tools whose label, id, operation or help hold every word of the query, in palette order,
- * except that a tool whose label is the query itself comes first (so "Draw" then Enter is Draw,
- * not an earlier tool whose help says "drawn").
+ * The hits for a query among the public tools in palette order (ADR-0089: the editor's ranking
+ * over labels, other names, Kimberling centers and recipes).
  */
+export function searchHits(query: string): readonly SearchHit[] {
+  return searchTools(SEARCH_TOOLS, query);
+}
+
+/** The tools among the hits, in their order (recipes and Kimberling indices left out). */
 export function matchingTools(query: string): readonly ToolUI[] {
-  const parts = words(query).trim().split(/\s+/u).filter(Boolean);
-  if (parts.length === 0) return [];
-  const found = SEARCH_TOOLS.filter((tool) => {
-    const operation = tool.build.kind === 'call' ? tool.build.tool : '';
-    const content = words(`${tool.label} ${tool.id} ${operation} ${tool.help}`);
-    return parts.every((part) => content.includes(part));
-  });
-  const named = (tool: ToolUI) => words(tool.label).trim() === parts.join(' ');
-  return [...found.filter(named), ...found.filter((tool) => !named(tool))].slice(0, 12);
+  return searchHits(query).flatMap((h) =>
+    h.kind === 'tool' && h.value === undefined ? [h.tool] : [],
+  );
+}
+
+/** The palette group label of a public tool ("Measure" in public builds). */
+export function groupLabel(id: ToolId): string {
+  return AVAILABLE_GROUPS.find((g) => g.tools.some((t) => t.id === id))?.label ?? '';
+}
+
+/** "Centers · key 2": where a tool sits and its key, for a result's detail line. */
+export function toolPlace(tool: ToolUI): string {
+  return `${groupLabel(tool.id)} · key ${keyCap(tool.key)}`;
 }

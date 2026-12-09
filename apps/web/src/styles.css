@@ -341,6 +341,10 @@ button {
   height: 24px;
 }
 
+.icon-accent-line {
+  stroke: var(--accent);
+}
+
 .icon-accent {
   fill: var(--accent);
 }

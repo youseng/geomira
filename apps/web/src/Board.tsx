@@ -45,6 +45,10 @@ export interface BoardProps {
   readonly highlight: readonly number[];
   /** The active tool's state: the live preview follows it (ADR-0024). */
   readonly toolState: ToolState;
+  /** The objects the next pick may take, faintly ringed (pick guidance, ADR-0089). */
+  readonly targets?: ReadonlySet<number>;
+  /** What a hovered "build from the selection" tool would build, drawn as a preview. */
+  readonly ghost?: Scene | null;
   readonly onSize: (s: Size) => void;
   /** The curves of the current display that cannot be placed at its zoom (ADR-0023). */
   readonly onUndrawable: (u: readonly Undrawable[]) => void;
@@ -124,16 +128,29 @@ function usePreview(
  * preview at the cursor; returns the cursor and its setter for the pointer handlers.
  */
 function useFrame(props: BoardProps, display: DisplayList | null) {
-  const { canvasRef, store, hover, selection, toolState, highlight } = props;
+  const { canvasRef, store, hover, selection, toolState, highlight, targets, ghost } = props;
   const selected = useMemo(() => new Set(selection), [selection]);
   const ringed = useMemo(() => new Set(highlight), [highlight]);
   const fonts = useLabelFace();
   const [cursor, setCursor] = useState<Vec2 | null>(null);
-  const preview = usePreview(store, display, cursor, toolState);
+  const tool = usePreview(store, display, cursor, toolState);
+  const built = useMemo(
+    () =>
+      ghost === undefined || ghost === null || display === null
+        ? null
+        : layout(ghost, display.view),
+    [ghost, display],
+  );
+  const preview = tool ?? built;
   useEffect(() => {
     const ctx = canvasRef.current?.getContext('2d');
     if (display === null || ctx === null || ctx === undefined) return;
-    const ui: UiState = { hover, selection: selected, highlight: ringed };
+    const ui: UiState = {
+      hover,
+      selection: selected,
+      highlight: ringed,
+      ...(targets === undefined ? {} : { targets }),
+    };
     const canvas = canvasRef.current;
     if (canvas === null) return;
     const scale = {
@@ -143,7 +160,7 @@ function useFrame(props: BoardProps, display: DisplayList | null) {
     // Text boxes are the overlay's (TextBoxes.tsx, ADR-0085).
     drawDisplay(ctx, display, ui, LIGHT_THEME, scale, 'dom');
     if (preview !== null) drawPreview(ctx, preview, LIGHT_THEME, scale);
-  }, [canvasRef, display, hover, selected, ringed, fonts, preview]);
+  }, [canvasRef, display, hover, selected, ringed, targets, fonts, preview]);
   return { cursor, setCursor };
 }
 

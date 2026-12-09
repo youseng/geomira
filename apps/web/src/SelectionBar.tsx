@@ -6,6 +6,7 @@ import {
 import type { Box } from './card-place';
 import type { EditorState } from '@geomira/editor/state';
 import type { EditorStore } from './store';
+import { SelectionBuild, type SelectionBuildProps } from './SelectionBuild';
 
 /** An eye, open or struck through: shown or hidden. */
 export function EyeIcon({ open }: { open: boolean }) {
@@ -27,6 +28,8 @@ export interface SelectionBarProps {
   readonly store: EditorStore;
   readonly state: EditorState;
   readonly onProperties?: (id: number, anchor: Box) => void;
+  /** The tools that build from the selection (ADR-0089), shown after its actions. */
+  readonly build?: SelectionBuildProps;
 }
 
 type Run = (action: SelectionAction) => void;
@@ -76,7 +79,7 @@ function LayerSelect({ state, run }: { state: EditorState; run: Run }) {
  * decisions are packages/editor's (selection-actions.ts); a refusal (a locked layer) is the
  * store's notice, as for any edit.
  */
-export function SelectionBar({ store, state, onProperties }: SelectionBarProps) {
+export function SelectionBar({ store, state, onProperties, build }: SelectionBarProps) {
   const sum = selectionSummary(state);
   if (sum.count === 0) return null;
   const run: Run = (action) => {
@@ -124,6 +127,7 @@ export function SelectionBar({ store, state, onProperties }: SelectionBarProps) 
       >
         ✕
       </button>
+      {build !== undefined && <SelectionBuild key={state.selection.join(' ')} {...build} />}
     </div>
   );
 }
