@@ -144,13 +144,19 @@ function evalExpr<T>(e: Expr, env: Env<T>): Value<T> {
 }
 
 /** The values of `exprs`, or the first unavailable one ("A is undefined" for a named A). */
-function evalAll<T>(exprs: readonly Expr[], env: Env<T>): Value<T>[] | Undefined | Inexact {
+function evalAll<T>(
+  exprs: readonly Expr[],
+  env: Env<T>,
+  preserveReason = false,
+): Value<T>[] | Undefined | Inexact {
   const values = exprs.map((a) => evalExpr(a, env));
   for (const [i, a] of values.entries()) {
     if (!isUnavailable(a)) continue;
     const src = exprs[i];
     const name = src?.kind === 'ref' ? env.names.get(src.id) : undefined;
-    return a.kind === 'undefined' && name !== undefined ? undef(`${name} is undefined`) : a;
+    return a.kind === 'undefined' && name !== undefined && !preserveReason
+      ? undef(`${name} is undefined`)
+      : a;
   }
   return values;
 }
@@ -173,7 +179,7 @@ function evalCall<T>(e: CallExpr, env: Env<T>): Value<T> {
   if (e.selectors.length > 0 && tool.candidates === undefined) {
     return undef(`${e.tool} takes no selectors`);
   }
-  const args = evalAll(e.args, env);
+  const args = evalAll(e.args, env, e.tool === 'condition_member');
   if (!Array.isArray(args)) return args;
   const r = env.registry.resolve(e.tool, args);
   if (!r.ok)

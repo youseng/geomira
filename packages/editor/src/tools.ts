@@ -76,6 +76,14 @@ export const TOOLS: readonly ToolUI[] = Object.freeze([
     build: { kind: 'intersection' },
   },
   SECOND_INTERSECTION,
+  {
+    id: 'condition_point',
+    label: 'Point satisfying a condition',
+    key: '=',
+    help: 'Construct all points on a segment, ray, line or circle satisfying a distance or angle condition, or draw the locus.',
+    steps: [],
+    build: { kind: 'none' },
+  },
   call(
     'midpoint',
     'Midpoint',

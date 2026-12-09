@@ -16,6 +16,8 @@ import type { DocObject, Document } from '@geomira/kernel/document';
 import { findLayer, findObject } from '@geomira/kernel/document';
 import { sourceOf } from '@geomira/kernel/derived';
 import { dragThrough } from '@geomira/kernel/drag';
+import { dragMember } from '@geomira/kernel/condition';
+import { trackOf } from '@geomira/kernel/condition';
 import { evaluate, type Evaluation } from '@geomira/kernel/evaluate';
 import { call, lit, type CallExpr, type Expr } from '@geomira/kernel/expr';
 import { dragParameter, type GliderForm } from '@geomira/kernel/glider';
@@ -31,6 +33,13 @@ import { decimalText, gridExponent, parameterStep, roundTo, ROUNDING_PX } from '
 export function dragBase(doc: Document, id: number, values: Evaluation<number>): number | string {
   const o = findObject(doc, id);
   if (o === undefined) return `there is no object #${String(id)}`;
+  if (o.def.kind === 'call' && o.def.tool === 'condition_member') {
+    const [path, t] = o.def.args;
+    const track = path?.kind === 'ref' ? trackOf(values.values.get(path.id)) : undefined;
+    return t?.kind === 'lit' && track && track.kind !== 'point'
+      ? id
+      : 'An isolated solution is determined by its parents.';
+  }
   if (o.managedBy !== undefined) {
     const v = values.values.get(id);
     if (v?.kind === 'ideal_point') return `${o.name} is a point at infinity: it is not drawn`;
@@ -144,6 +153,18 @@ export function dragDefinition(
   const at = point(fromNumber(to.x), fromNumber(to.y));
   const d = b.def;
   if (d.kind !== 'call') return `${b.name} is not draggable`;
+  if (d.tool === 'condition_member') {
+    const [path, t] = d.args;
+    const track = path?.kind === 'ref' ? trackOf(values.values.get(path.id)) : undefined;
+    if (!path || !track || t?.kind !== 'lit') return 'The locus is unavailable.';
+    const part = d.args[2];
+    const selected = part?.kind === 'str' ? track.components?.[Number(part.value)] : track;
+    if (!selected) return 'Choose a position on the locus first.';
+    const pos = dragMember(selected, to, values.ctx);
+    return typeof pos === 'number'
+      ? call('condition_member', [path, lit(fromNumber(pos)), ...d.args.slice(2)])
+      : pos;
+  }
   if (isFreePoint(d)) return at;
   if (isLiteralText(d)) return call('text', [at, ...d.args.slice(1)]);
   if (isComputedGlider(d)) return computed(b.name);

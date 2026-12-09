@@ -16,6 +16,8 @@ import { DEFAULT_PEN, PenControls } from './DrawTool';
 import { Board } from './Board';
 import { useDiscoveryCanvas } from './discovery-view';
 import { CommandBar } from './CommandBar';
+import { PointDialog } from './ConditionDialog';
+import { ConditionStatus } from './ConditionStatus';
 import { TextDialog } from './Dialogs';
 import { ExportDialog } from './ExportDialog';
 import { Header, type HeaderProps } from './Header';
@@ -315,6 +317,27 @@ function PanelView({ app }: { app: ReturnType<typeof useApp> }) {
   );
 }
 
+function StageFooter({ app }: { app: ReturnType<typeof useApp> }) {
+  const { page, header, size } = app;
+  const { snap, store } = page;
+  const settled = useSettled(snap.state);
+  return (
+    <div className="stage-footer">
+      {settled.tool === 'draw' && !app.workspace.pan && (
+        <PenControls pen={app.pen} change={app.setPen} />
+      )}
+      <Hint store={store} state={header.settled} />
+      <ConditionStatus
+        state={snap.state}
+        store={store}
+        canvas={app.canvasRef.current}
+        size={size}
+      />
+      <SelectionBar store={store} state={header.settled} onProperties={app.style.open} />
+      <Status state={settled} />
+    </div>
+  );
+}
 /**
  * Geomira (SPEC §15) in Geomdraw's layout (Run 9b): the top bar, the tool palette, the canvas
  * with its tool controls, status line and live claim chips, the command line, the panels
@@ -352,20 +375,14 @@ export function App() {
             times={header.times}
           />
           {CLAIM_TESTING && <ClaimChips store={store} state={snap.state} onOpen={app.openClaims} />}
-          <div className="stage-footer">
-            {settled.tool === 'draw' && !app.workspace.pan && (
-              <PenControls pen={app.pen} change={app.setPen} />
-            )}
-            <Hint store={store} state={header.settled} />
-            <SelectionBar store={store} state={header.settled} onProperties={app.style.open} />
-            <Status state={settled} />
-          </div>
+          <StageFooter app={app} />
         </Stage>
         <Commands store={store} inputRef={commandRef} onApplied={app.workspace.dismissGuide} />
         <Boundary onError={page.onInternal}>
           <PanelView app={app} />
         </Boundary>
         <StyleCardView app={app} />
+        <PointDialog store={store} active={snap.state.tool === 'condition_point'} />
         <DialogView
           dialog={dialog}
           store={store}

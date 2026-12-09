@@ -53,10 +53,10 @@ function move(state: EditorState, drag: DragState, to: Vec<number>, env: EditorE
   const r = applyDocEdit(state.doc, env.registry, { kind: 'redefine', id: drag.base, def });
   if (!r.ok) return refuse(state, r.error);
   const label = `drag ${findObject(state.doc, drag.id)?.name ?? '?'}`;
-  const history = drag.moved
-    ? amendLast(state.history, r.doc)
-    : record(state.history, label, drag.before, r.doc);
   const next = withDocument(state, r.doc, env);
+  const history = drag.moved
+    ? amendLast(state.history, next.doc)
+    : record(state.history, label, drag.before, next.doc);
   return done({ ...next, history, drag: { ...drag, moved: true } });
 }
 
@@ -101,7 +101,7 @@ function end(state: EditorState, drag: DragState, env: EditorEnv): EditResult {
     [drag.id, drag.base].every((id) => withinRounding(before.get(id), after.get(id), zoom)) &&
     dependentsKept(before, after, zoom, new Set([drag.id, drag.base]));
   if (!kept) return done(finished);
-  return done({ ...rounded, history: amendLast(state.history, r.doc) });
+  return done({ ...rounded, history: amendLast(state.history, rounded.doc) });
 }
 
 function cancel(state: EditorState, drag: DragState, env: EditorEnv): EditResult {

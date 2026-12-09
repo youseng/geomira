@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import pkg from '../package.json' with { type: 'json' };
 import * as ink from '../src/ink';
 import * as context from '../src/context';
+import * as condition from '../src/condition';
 import * as constructionKey from '../src/construction-key';
 import * as guarantees from '../src/guarantees';
 import * as mapFacts from '../src/map-facts';
@@ -38,6 +39,19 @@ import * as conic from '../src/conic';
 
 /** The public modules of @geomira/kernel (ADR-0002) and the runtime names each exports. */
 const SURFACE: Record<string, { module: object; names: string[] }> = {
+  './condition': {
+    module: condition,
+    names: [
+      'distance',
+      'member',
+      'dragMember',
+      'positionOnLocus',
+      'trackOf',
+      'solutionFamilies',
+      'promoteSolutionLabels',
+      'bindSolutionBranches',
+    ],
+  },
   './value': {
     module: value,
     names: [

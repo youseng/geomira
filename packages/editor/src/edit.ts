@@ -183,7 +183,7 @@ function commit(state: EditorState, step: Step, label: string, env: EditorEnv): 
   if (!step.ok) return refuse(state, step.error, step.diagnostics);
   const doc = textComments(textOrder(step.doc));
   const next = withDocument(state, doc, env);
-  const history = record(state.history, label, state.doc, doc);
+  const history = record(state.history, label, state.doc, next.doc);
   const extra = {
     ...(step.id === undefined ? {} : { id: step.id }),
     ...(step.layerId === undefined ? {} : { layerId: step.layerId }),
@@ -205,8 +205,9 @@ function commitText(state: EditorState, e: ReplaceText, env: EditorEnv): EditRes
   const step = textStep(state.doc, e, env);
   if (!step.ok) return refuse(state, step.error, step.diagnostics);
   const doc = textComments(textOrder(step.doc));
-  const c = typingCommit(state.history, labelOf(state, e), state.doc, doc, e.typing);
-  const next = withDocument(state, c.doc, env);
+  const applied = withDocument(state, doc, env);
+  const c = typingCommit(state.history, labelOf(state, e), state.doc, applied.doc, e.typing);
+  const next = c.doc === applied.doc ? applied : withDocument(state, c.doc, env);
   return { ok: true, state: { ...next, history: c.history }, removed: NO_REMOVAL, added: [] };
 }
 

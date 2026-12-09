@@ -44,6 +44,7 @@ export function collectNames(st: State, lines: readonly Line[]): Map<number, str
   for (const l of lines) {
     const s = l.statement;
     if (s?.kind === 'def') note(s.target.name, l.line);
+    if (s?.kind === 'conditionPoint') note(s.target.name, l.line);
     if (s?.kind === 'triangle' || s?.kind === 'points')
       for (const p of s.points) note(p.name, l.line);
     if (s?.kind === 'branches') for (const t of s.targets) note(t.name, l.line);

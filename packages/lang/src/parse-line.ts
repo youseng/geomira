@@ -28,6 +28,7 @@ import { parseAttrs } from './parse-attrs';
 import { parseStroke } from './parse-stroke';
 import { parseExpr } from './parse-expr';
 import { parseCondition } from './parse-condition';
+import { parsePointCondition } from './parse-point-condition';
 import { parseClaim } from './parse-notation';
 import type { Token } from './token';
 
@@ -76,6 +77,8 @@ function nameRef(c: Cursor, what: string): NameRef | undefined {
 
 function statement(c: Cursor): Statement | undefined {
   const t = peek(c);
+  if (t?.kind === 'point' && ['lies', 'on', 'such'].some((w) => isWord(c, w, 1)))
+    return parsePointCondition(c);
   if (t?.kind === 'directive') return directive(c);
   if (t?.kind === 'name' && !isPunct(c, '=', 1)) {
     switch (t.value) {

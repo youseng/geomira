@@ -1,0 +1,123 @@
+import type { DocObject, Document } from './document';
+import type { Value } from './value';
+export { distance } from './condition/geometry';
+export { member, dragMember, positionOnLocus } from './condition/member';
+export { trackOf } from './condition/tools';
+export type { ConditionKind } from './condition/locus';
+
+export interface SolutionFamily {
+  name: string;
+  members: DocObject[];
+}
+export function solutionFamilies(doc: Document): SolutionFamily[] {
+  const paths = new Map<number, string>(),
+    groups = new Map<string, DocObject[]>();
+  for (const o of doc.objects) {
+    const d = o.def;
+    if (d.kind !== 'call') continue;
+    const arg = d.args[0];
+    if (d.tool === 'condition_path' && arg?.kind === 'str') {
+      const name = arg.value.split('/')[3];
+      if (name) paths.set(o.id, name);
+    }
+    if (d.tool === 'condition_member' && arg?.kind === 'ref') {
+      const name = paths.get(arg.id);
+      if (!name) continue;
+      const list = groups.get(name) ?? [];
+      list.push(o);
+      groups.set(name, list);
+    }
+  }
+  return [...groups].map(([name, members]) => ({ name, members }));
+}
+export function promoteSolutionLabels(
+  doc: Document,
+  values: ReadonlyMap<number, Value<number>>,
+): Document {
+  const promoted = new Set<number>();
+  for (const { name, members } of solutionFamilies(doc)) {
+    const first = members[0];
+    if (!first || first.style.label !== name || members.length < 2) continue;
+    const v = values.get(first.id);
+    if (
+      members.slice(1).some((o) => {
+        const q = values.get(o.id);
+        return q?.kind === 'point' && (v?.kind !== 'point' || q.x !== v.x || q.y !== v.y);
+      })
+    )
+      promoted.add(first.id);
+  }
+  if (!promoted.size) return doc;
+  return {
+    ...doc,
+    objects: doc.objects.map((o) => {
+      if (!promoted.has(o.id)) return o;
+      const style = { ...o.style };
+      delete style.label;
+      return { ...o, style };
+    }),
+  };
+}
+
+/** Only unused branch names can change their geometric key. Once observed, a branch's
+ * descriptor is permanently bound, even when that branch later leaves its carrier. */
+export function bindSolutionBranches(
+  doc: Document,
+  values: ReadonlyMap<number, Value<number>>,
+): Document {
+  const changes = new Map<number, DocObject['def']>();
+  const groups = new Map<string, DocObject[]>();
+  for (const o of doc.objects) {
+    const d = o.def;
+    if (d.kind !== 'call' || d.tool !== 'condition_path') continue;
+    const a = d.args[0];
+    if (a?.kind !== 'str') continue;
+    const [, mode, , name] = a.value.split('/');
+    if (!name || mode !== 'all') continue;
+    const group = groups.get(name) ?? [];
+    group.push(o);
+    groups.set(name, group);
+  }
+  for (const group of groups.values()) {
+    const unbound = group.flatMap((o) => {
+      const d = o.def;
+      if (d.kind !== 'call') return [];
+      const a = d.args[0];
+      return a?.kind === 'str' && a.value.endsWith('/unbound') ? [{ id: o.id, d, a }] : [];
+    });
+    if (!unbound.length) continue;
+    const key = (id: number) => {
+      const p = values.get(id);
+      return p?.kind === 'point'
+        ? [p.x, p.y].join(',')
+        : p?.kind === 'circle' || p?.kind === 'line'
+          ? 'continuum'
+          : undefined;
+    };
+    const pending = new Set(unbound.map((x) => x.id));
+    const seen = new Set(group.filter((o) => !pending.has(o.id)).map((o) => key(o.id)));
+    const ordered = unbound
+      .map((x) => {
+        const k = key(x.id),
+          assign = k !== undefined && !seen.has(k);
+        seen.add(k);
+        return { ...x, assign };
+      })
+      .sort((a, b) => Number(b.assign) - Number(a.assign));
+    for (const [i, x] of ordered.entries()) {
+      const id = unbound[i]?.id;
+      if (id === undefined || (!x.assign && id === x.id)) continue;
+      const arg = x.assign ? { ...x.a, value: x.a.value.slice(0, -'/unbound'.length) } : x.a;
+      changes.set(id, { ...x.d, args: [arg, ...x.d.args.slice(1)] });
+    }
+  }
+  return changes.size
+    ? {
+        ...doc,
+        objects: doc.objects.map((o) => {
+          const def = changes.get(o.id);
+          return def ? { ...o, def } : o;
+        }),
+      }
+    : doc;
+}

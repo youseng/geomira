@@ -51,7 +51,12 @@ symbol escapes: "\angle" = "∠", "\measuredangle" = "∡", "\cdot" = "·", "\ne
 
 (* ---- statements: one per line ---- *)
 statement     = definition | claimStmt | assumeStmt | triangleStmt | styleStmt | labelStmt
-              | directive ;
+              | conditionalPoint | directive ;
+conditionalPoint = pointName , [ "lies on" , location ] , "such that" , locusCondition , { "," , choice } ;
+location      = [ "segment" | "ray" | "line" | "circle" ] , expr ;
+locusCondition: PA = PE, PA = 3, PA = BC, PA = k·PB, PA/PB = k, ∠APB = θ, ∠ABP = ∠XYZ,
+                PA ∥ BC, PA ⟂ BC, or collinear(A, P, B). A reference angle is independent of P.
+choice        : closest to B, near(B), PB < PC, along(+/-), orient(+/-), or show locus.
 definition    = name , "=" , expr , { attrGroup } ;        (* keys: style keys, layers *)
 claimStmt     = "claim" , claim , { attrGroup } ;           (* key: name *)
 assumeStmt    = "assume" , condition ;

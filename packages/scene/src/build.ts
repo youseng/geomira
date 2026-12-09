@@ -17,6 +17,7 @@
  */
 import type { DocObject, Document, Style } from '@geomira/kernel/document';
 import { evalContextFor } from '@geomira/kernel/context';
+import { solutionFamilies } from '@geomira/kernel/condition';
 import { undef, type Value } from '@geomira/kernel/value';
 import type { ToleranceContext } from '@geomira/num/tolerance';
 import { coincides } from './coincide';
@@ -55,6 +56,14 @@ function candidate(
   const style = effectiveStyle(index, o);
   if (layer === undefined || style.hidden === true) return undefined;
   const value = values.get(o.id) ?? NOT_EVALUATED;
+  const description =
+    o.def.kind === 'call' && o.def.tool === 'condition_path' ? o.def.args[0] : undefined;
+  if (
+    description?.kind === 'str' &&
+    description.value.split('/')[1] === 'region' &&
+    (value.kind === 'undefined' || value.kind === 'inexact')
+  )
+    return undefined;
   const s = shapeFor(o, style, value, values, ctx);
   if (s.kind === 'none') return undefined;
   if (s.kind === 'unavailable') {
@@ -142,6 +151,17 @@ export function buildScene(doc: Document, values: ReadonlyMap<number, Value<numb
     if (c !== undefined) candidates.push(c);
   }
   const coincident = coincidentImages(index, candidates, ctx);
+  const visibleIds = new Set(candidates.map((c) => c.o.id));
+  for (const { members } of solutionFamilies(doc)) {
+    const seen = new Set<string>();
+    for (const o of members) {
+      const v = values.get(o.id);
+      if (v?.kind !== 'point' || !visibleIds.has(o.id)) continue;
+      const key = String(v.x) + ',' + String(v.y);
+      if (seen.has(key)) coincident.add(o.id);
+      seen.add(key);
+    }
+  }
   const sorted = [...candidates].sort(
     (a, b) => compare(a.key, b.key) || compare(stableKey(index, a.o), stableKey(index, b.o)),
   );

@@ -12,6 +12,7 @@ import type { Line, Statement } from './ast';
 import { buildDeferred, type Deferred } from './build-claims';
 import { collectNames, collectStyles, definition } from './build-defs';
 import { triangle } from './build-triangle';
+import { buildConditionalPoint } from './build-conditional-point';
 import { branchesStatement, pointsStatement } from './build-geomdraw';
 import { directives } from './build-layers';
 import { newState, type State } from './build-state';
@@ -98,6 +99,10 @@ function lineStep(st: State, l: Line, s: Statement, p: Pass): CommentAnchor | 't
     }
     case 'def': {
       const id = definition(st, s, l.line);
+      return id === undefined ? undefined : { kind: 'object', id };
+    }
+    case 'conditionPoint': {
+      const id = buildConditionalPoint(st, s, l.line);
       return id === undefined ? undefined : { kind: 'object', id };
     }
     case 'points':

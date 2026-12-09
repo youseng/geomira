@@ -22,6 +22,7 @@
     "./evaluate": "./src/evaluate.ts",
     "./docs": "./src/docs.ts",
     "./glider": "./src/glider.ts",
+    "./condition": "./src/condition.ts",
     "./selector": "./src/selector.ts",
     "./selector-check": "./src/selector-check.ts",
     "./similarity": "./src/similarity.ts",

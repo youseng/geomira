@@ -18,6 +18,7 @@ export interface ToolGroup {
 
 const GROUP_OF: Readonly<Record<ToolId, ToolGroupId>> = {
   move: 'points',
+  condition_point: 'points',
   draw: 'marks',
   point: 'points',
   glider: 'points',
