@@ -11,6 +11,11 @@ import { INVERSION_ICONS } from './icons-inversion';
 import { SIMILITUDE_ICONS } from './icons-similitude';
 import { PROJECTIVE_ICONS } from './icons-projective';
 
+const CENTER_ICON = [
+  <path key="0" d="M3 20 L21 20 L10 5 Z" />,
+  <circle key="1" cx="11.5" cy="14.5" r="2.4" className="icon-accent" stroke="none" />,
+];
+
 const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
   ...INVERSION_ICONS,
   ...SIMILITUDE_ICONS,
@@ -189,30 +194,13 @@ const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
     <circle key="3" cx="15.5" cy="12.5" r="1.9" fill="currentColor" stroke="none" />,
     <circle key="4" cx="6.5" cy="12.5" r="1.9" fill="currentColor" stroke="none" />,
   ],
-  centroid: [
-    <path key="0" d="M3 20 L21 20 L10 5 Z" />,
-    <circle key="1" cx="11.5" cy="14.5" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  circumcenter: [
-    <path key="0" d="M3 20 L21 20 L10 5 Z" />,
-    <circle key="1" cx="11.5" cy="14.5" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  incenter: [
-    <path key="0" d="M3 20 L21 20 L10 5 Z" />,
-    <circle key="1" cx="11.5" cy="14.5" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  orthocenter: [
-    <path key="0" d="M3 20 L21 20 L10 5 Z" />,
-    <circle key="1" cx="11.5" cy="14.5" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  ninepoint_center: [
-    <path key="0" d="M3 20 L21 20 L10 5 Z" />,
-    <circle key="1" cx="11.5" cy="14.5" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  excenter: [
-    <path key="0" d="M3 20 L21 20 L10 5 Z" />,
-    <circle key="1" cx="11.5" cy="14.5" r="2.4" className="icon-accent" stroke="none" />,
-  ],
+  centroid: CENTER_ICON,
+  kimberling: CENTER_ICON,
+  circumcenter: CENTER_ICON,
+  incenter: CENTER_ICON,
+  orthocenter: CENTER_ICON,
+  ninepoint_center: CENTER_ICON,
+  excenter: CENTER_ICON,
   reflect: [
     <line key="0" x1="12" y1="3" x2="12" y2="21" strokeDasharray="2.5 2" />,
     <circle key="1" cx="6" cy="9" r="1.9" fill="currentColor" stroke="none" />,
@@ -315,6 +303,7 @@ const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
  */
 const CORNER: Readonly<Partial<Record<ToolId, string>>> = {
   centroid: 'G',
+  kimberling: 'X',
   circumcenter: 'O',
   incenter: 'I',
   orthocenter: 'H',

@@ -14,6 +14,21 @@ const CLICKS = [
   [1, 3],
 ] as const;
 
+test('places just the selected Kimberling center and reloads its numbered construction', async ({
+  page,
+}) => {
+  const errors = await openApp(page);
+  await tool(page, 'Kimberling center');
+  await page.getByRole('spinbutton', { name: 'Center number (1–200)' }).fill('200');
+  for (const [x, y] of CLICKS) await clickWorld(page, x, y);
+  await expectLines(page, 'X_200 = kimberling(A, B, C, 200)');
+  expect((await text(page)).match(/= kimberling\(/gu)).toHaveLength(1);
+  await expect(page.getByRole('status', { name: 'Local save status' })).toContainText(/saved/i);
+  await page.reload();
+  await expectLines(page, 'X_200 = kimberling(A, B, C, 200)');
+  expect(errors).toEqual([]);
+});
+
 test('the circumcenter O and the incircle ω by clicks; the same text as by command', async ({
   page,
   browser,

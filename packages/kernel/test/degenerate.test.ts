@@ -52,6 +52,28 @@ import {
 import { INFINITY_CASES, INFINITY_INTERSECT_CASES } from './helpers/degenerate-infinity';
 
 const CASES: Record<string, Record<string, () => void>> = {
+  kimberling: {
+    'invalid index → Undefined': () => {
+      for (const n of [0, '3/2', 201])
+        expect(reason(at(FloatField, 'kimberling', A, B, C, num(n)))).toMatch(
+          /integer from 1 to 200/u,
+        );
+    },
+    'coincident or collinear vertices → Undefined': () => {
+      expect(reason(at(FloatField, 'kimberling', A, A, C, num(10)))).toMatch(/coincident/u);
+      expect(reason(at(FloatField, 'kimberling', pt(0, 0), pt(1, 1), pt(2, 2), num(10)))).toMatch(
+        /collinear/u,
+      );
+    },
+    'indeterminate coordinates → Undefined': () => {
+      expect(
+        reason(at(FloatField, 'kimberling', pt(0, 0), pt(2, 0), pt(1, Math.sqrt(3)), num(30))),
+      ).toMatch(/undefined/u);
+    },
+    'point at infinity → IdealPoint': () => {
+      expect(at(FloatField, 'kimberling', A, B, pt(3, -1), num(30)).kind).toBe('ideal_point');
+    },
+  },
   condition_path: {
     'a disjoint carrier has no solutions': () => {
       const O = pt(0, 0),

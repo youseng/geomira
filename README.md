@@ -21,6 +21,8 @@ for **Properties**. See the [workspace guide](docs/workspace.md) for keyboard an
 - **Portable documents.** File offers named New/Open/Save/Save As using `.geo` files.
   [Document and sharing guide](docs/document-files.md) explains drafts, local recovery and link limits.
 
+- **Kimberling triangle centers.** In **Centers → Kimberling center**, enter a number from 1 to 200 and pick three vertices. For example, `X_200 = kimberling(A, B, C, 200)` follows the triangle as you drag. Each selected center is computed locally and works offline.
+
 - **The text is the figure.** Every figure is a short text (`M_a = midpoint(B, C)`), edited in the Text panel or one line at a time in
   the command line; a share link holds the whole text and opens the same figure again.
 - **Tools in groups** (points, lines, circles, triangle centres, transformations, marks,

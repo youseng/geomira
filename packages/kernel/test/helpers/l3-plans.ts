@@ -128,6 +128,7 @@ export function planArgs(
   tool: string,
   caps: readonly Capability[],
 ): Expr[] | undefined {
+  if (tool === 'kimberling') return [...heronian(b, rng), num(1 + rng.nextInt(6))];
   if (tool === 'condition_path') {
     const [a, bPoint] = heronian(b, rng);
     if (!a || !bPoint) return undefined;

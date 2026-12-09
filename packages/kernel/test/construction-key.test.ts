@@ -166,7 +166,7 @@ describe('every declared symmetry gives the same key and the same exact value', 
     it(tool.name, () => {
       const names = SAMPLES[tool.name] ?? CONIC.samples[tool.name] ?? [];
       const b = fixture();
-      const args = names.map((n) => b.ref(n));
+      const args = names.map((n) => (/^\d+$/u.test(n) ? num(n) : b.ref(n)));
       const sels = SAMPLE_SELECTORS[tool.name] ?? [];
       const base = b.add('base', call(tool.name, args, sels));
       const kinds = () => objectKinds(b.doc, REGISTRY);

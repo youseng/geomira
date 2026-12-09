@@ -80,13 +80,17 @@ export function circumcenterOf<T>(F: Field<T>, t: Triangle<T>): Point<T> {
  * The circumcenter (circumcenterOf). Degenerate cases: coincident vertices → Undefined;
  * collinear vertices → Undefined (use cline).
  */
-function circumcenter<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
+export function circumcenter<T>(
+  F: Field<T>,
+  args: readonly Value<T>[],
+  ctx: EvalContext,
+): Value<T> {
   const t = triangle(F, args, ctx, 'circumcenter');
   return 'kind' in t ? t : circumcenterOf(F, t);
 }
 
 /** Degenerate: none; a flat or repeated triangle still has its vertex mean. */
-function centroid<T>(F: Field<T>, args: readonly Value<T>[]): Value<T> {
+export function centroid<T>(F: Field<T>, args: readonly Value<T>[]): Value<T> {
   const [a, b, c] = pointsOf(args, 3) ?? [];
   if (a === undefined || b === undefined || c === undefined) return badArgs('centroid');
   const third = F.div(F.one, F.add(two(F), F.one));
@@ -99,7 +103,7 @@ function centroid<T>(F: Field<T>, args: readonly Value<T>[]): Value<T> {
  * h = k·rot90(C − B) / cross(C − B, C − A) with k = (B − A)·(C − A). Degenerate cases:
  * coincident vertices → Undefined; collinear vertices → Undefined.
  */
-function orthocenter<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
+export function orthocenter<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
   const t = triangle(F, args, ctx, 'orthocenter');
   if ('kind' in t) return t;
   const w = vSub(F, t.c, t.b);

@@ -221,6 +221,8 @@ ADR-0045: `tangent(c1, c2, selectors)` and `tangent_point(c1, c2, selectors)`, t
 of two circles, two conics or a circle and a conic (up to four; the line is the tangent of c1 at
 its touch point, which selectors judge), and `exsimilicenter(c1, c2)`, `insimilicenter(c1, c2)`.
 
+ADR-0088 adds `kimberling(A,B,C,n)` for triangle centers X(1) through X(200).
+
 ### 6.3 Degenerate behaviour (each item is a test)
 Parallel / coincident lines → Undefined; coincident defining points → Undefined;
 collinear circumcircle → Undefined (use cline); concentric circles → Undefined; tangency

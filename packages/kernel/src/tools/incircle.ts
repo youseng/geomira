@@ -69,7 +69,7 @@ function centreOf<T>(
   return { t, centre: pointOf(F.mul(sum.x, k), F.mul(sum.y, k)), r: F.mul(t.cross, k) };
 }
 
-function incenter<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
+export function incenter<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
   const x = centreOf(F, args, ctx, 'incenter', 1);
   return 'kind' in x ? x : x.centre;
 }

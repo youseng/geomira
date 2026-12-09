@@ -11,6 +11,7 @@ import { ARC_TOOLS } from './arc';
 import { CONDITION_TOOLS } from '../condition/tools';
 import { ARITHMETIC_TOOLS } from './arithmetic';
 import { CIRCLE_MEASURE_TOOLS } from './circle-measures';
+import { KIMBERLING_TOOL } from './kimberling';
 import { CIRCLE_TOOLS, NINEPOINT_CENTER_TOOL } from './circles';
 import { CONIC_TOOLS } from './conics';
 import { FOCI_TOOLS } from './foci';
@@ -71,6 +72,7 @@ export const BUILTIN_TOOLS: readonly ToolSpec[] = Object.freeze(
     ...INFINITY_TOOLS,
     ...CROSS_RATIO_TOOLS,
     ...CONDITION_TOOLS,
+    KIMBERLING_TOOL,
   ]
     .map(withGuarantees)
     .map(withMapFacts),

@@ -10,13 +10,13 @@ import type { DocumentEdit } from './edit';
 import { sameConstruction } from '@geomira/kernel/construction-key';
 import { exprKinds, objectKinds } from '@geomira/kernel/derived';
 import type { DocObject, Document, Style } from '@geomira/kernel/document';
-import { call, lit, ref, type Expr } from '@geomira/kernel/expr';
+import { call, ref, type Expr } from '@geomira/kernel/expr';
 import { onConicSign } from '@geomira/kernel/conic';
 import { requireOnCircle } from '@geomira/kernel/incidence';
 import type { Value, Vec } from '@geomira/kernel/value';
 import { assertNever } from '@geomira/num/assert';
 import { FloatField } from '@geomira/num/float-field';
-import { parseRational, toNumber } from '@geomira/num/rational';
+import { toNumber } from '@geomira/num/rational';
 import { alreadyMessage } from '@geomira/lang/same-construction';
 import { pointsCoincide } from '@geomira/scene/coincide';
 import { chooseSelectors } from './choice';
@@ -32,7 +32,7 @@ import type { EditorEnv, EditorState } from './state';
 import { idleTool, type ToolState } from './tool-state';
 import { claimArgs } from './claim-tool';
 import { withFields } from './style-fields';
-import { TYPE_IN_BOX, type ToolUI, type ToolValue } from './tool-ui';
+import { TYPE_IN_BOX, typedValue, type ToolUI } from './tool-ui';
 
 /** The idle tool after a build: no picks; the claim kind and the typed number stay. */
 export function reset(state: EditorState): ToolState {
@@ -320,13 +320,6 @@ function tangentStays(state: EditorState, p: number, c: number, env: EditorEnv):
   });
 }
 
-/** The tool's typed number as an exact literal, or why it is not one. */
-function typedValue(value: ToolValue, text: string): Expr | string {
-  const t = text.trim().replace(/°$/u, '');
-  const r = parseRational(t);
-  return r.ok ? lit(r.value, t) : `${value.label}: ${r.reason}`;
-}
-
 function callBuild(
   state: EditorState,
   tool: ToolUI,
@@ -335,11 +328,14 @@ function callBuild(
   env: EditorEnv,
 ): EditResult {
   const names = picks.map((id) => nameOf(state, id));
-  const conventional = conventionalName(b.prefer, names[0]);
-  const wanted = wantedName(state.doc, conventional, b.describe, names);
   const value =
     tool.value === undefined ? undefined : typedValue(tool.value, state.toolState.value);
   if (typeof value === 'string') return refuse(state, value);
+  const conventional =
+    tool.id === 'kimberling' && value?.kind === 'lit'
+      ? `X_${String(value.value.num)}`
+      : conventionalName(b.prefer, names[0]);
+  const wanted = wantedName(state.doc, conventional, b.describe, names);
   const args = [...picks.map(ref), ...(value === undefined ? [] : [value])];
   // A map tool that builds the map alone (reflect(l)) names it as a transformation.
   const kind = tool.map === true && state.toolState.mapOnly === true ? 'transform' : b.name;

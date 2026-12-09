@@ -3,6 +3,8 @@
  * centers and circles, tools-more.ts the tools after Geomdraw's palette) and the helpers that
  * write table entries.
  */
+import { lit, type Expr } from '@geomira/kernel/expr';
+import { parseRational } from '@geomira/num/rational';
 import type { ToolId } from './tool-state';
 import type { NamePreference } from './conventional-names';
 import type { Description } from './descriptive-names';
@@ -76,6 +78,8 @@ export const TYPE_IN_BOX = 'type in the text box';
 
 /** A number a tool asks for: typed in the tool's field, an exact literal (2, -1/2, 0.5). */
 export interface ToolValue {
+  /** Inclusive bounds for a whole-number field, e.g. the triangle center index. */
+  readonly integerRange?: readonly [number, number];
   /** What the number is, shown beside its field ("Angle (degrees)"). */
   readonly label: string;
   /** The field's text when the tool is chosen. */
@@ -163,4 +167,18 @@ export function described(t: ToolUI, describe: Description): ToolUI {
 /** `call` with a number typed in the tool's field, written last (rotate(X, O, 60)). */
 export function withValue(t: ToolUI, label: string, initial: string): ToolUI {
   return { ...t, value: { label, initial } };
+}
+
+/** The tool's typed number as an exact literal, or why it is not one. */
+export function typedValue(value: ToolValue, text: string): Expr | string {
+  if (value.integerRange) {
+    const [min, max] = value.integerRange;
+    const r = parseRational(text.trim());
+    if (!r.ok || r.value.den !== 1n || r.value.num < BigInt(min) || r.value.num > BigInt(max))
+      return `Enter a whole number from ${String(min)} to ${String(max)}`;
+    return lit(r.value, String(r.value.num));
+  }
+  const t = text.trim().replace(/°$/u, '');
+  const r = parseRational(t);
+  return r.ok ? lit(r.value, t) : `${value.label}: ${r.reason}`;
 }

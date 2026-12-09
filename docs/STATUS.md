@@ -1,5 +1,11 @@
 # STATUS
 
+## Kimberling triangle centers
+
+[ADR-0088](adr/0088-kimberling-centers.md) adds X(1) through X(200) to the Centers palette and the text language. Both ETC search coordinates matched for every index. The kernel tests also cover ideal points, singular triangles, and rotation of a right triangle. The editor tests check a moved vertex, a dependent midpoint, and reopening. All three desktop Chromium tests in `flows-centers.spec.ts` passed locally.
+
+Changed frozen test under ADR-0088. The symmetry test in `construction-key.test.ts` accepts a literal index alongside its existing named arguments.
+
 ## Points satisfying a condition
 
 [ADR-0087](adr/0087-point-satisfying-a-condition.md) covers conditional points, their persistent names and interactive locus placement. Regression coverage includes the language, editor and browser flows in `conditional-point.test.ts`, `conditional-points.test.ts` and `flows-condition.spec.ts`.

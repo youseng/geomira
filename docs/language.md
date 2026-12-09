@@ -398,6 +398,7 @@ Exactness is observed by running each tool's examples over RationalField: "can s
 | `cross_ratio` | measures | `cross_ratio(ppoint, ppoint, ppoint, ppoint)` · `cross_ratio(pline, pline, pline, pline)` | number | can succeed | — |
 | `condition_path` | points | `condition_path(string, point, point, number, curve, number, point, point, point, point)` · `condition_path(string, point, point, number, string, number, point, point, point, point)` | point, line, circle | can succeed | — |
 | `condition_member` | points | `condition_member(curve, number)` · `condition_member(point, number)` · `condition_member(curve, number, string)` · `condition_member(point, number, string)` | point | can succeed | — |
+| `kimberling` | points | `kimberling(point, point, point, number)` | point, ideal_point | can succeed | This Kimberling center uses numerical barycentric coordinates |
 
 ## Versions
 

@@ -51,6 +51,7 @@ const GROUP_OF: Readonly<Record<ToolId, ToolGroupId>> = {
   excircle: 'circles',
   ninepoint_circle: 'circles',
   centroid: 'centers',
+  kimberling: 'centers',
   circumcenter: 'centers',
   incenter: 'centers',
   orthocenter: 'centers',

@@ -140,7 +140,11 @@ function ninepointCircle<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalCon
  * The centre of the nine-point circle (the midpoint of OH). Degenerate cases: coincident
  * vertices → Undefined; collinear vertices → Undefined.
  */
-function ninepointCenter<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
+export function ninepointCenter<T>(
+  F: Field<T>,
+  args: readonly Value<T>[],
+  ctx: EvalContext,
+): Value<T> {
   const c = ninepointOf(F, args, ctx, 'ninepoint_center');
   return c.kind === 'circle' ? pointOf(c.c.x, c.c.y) : c;
 }

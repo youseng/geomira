@@ -297,6 +297,16 @@ const PROPERTIES: readonly Property[] = [
   ...SIMILITUDE_PROPERTIES,
   ...CROSS_RATIO_PROPERTIES,
   {
+    tools: ['kimberling'],
+    name: 'Kimberling X(2) coincides with the intersection of the medians',
+    build: (b, [A, B, C]) => {
+      b.call('K', 'kimberling', A, B, C, num(2));
+      b.call('G', 'centroid', A, B, C);
+    },
+    required: ['K'],
+    check: (f) => samePoints(f, 'K', 'G'),
+  },
+  {
     tools: ['condition_path', 'condition_member'],
     name: 'every point on the perpendicular bisector has equal distances to its two foci',
     build: (b, [A, B]) => {

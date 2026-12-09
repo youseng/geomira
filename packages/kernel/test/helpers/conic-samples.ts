@@ -12,6 +12,7 @@ const eq = (x: Rational, y: Rational): boolean => Q.isZero(Q.sub(x, y));
 
 export const CONIC = {
   samples: {
+    kimberling: ['A', 'B', 'C', '1'],
     conic: ['A', 'B', 'C', 'D', 'P'],
     exsimilicenter: ['c', 'd'],
     insimilicenter: ['c', 'd'],
