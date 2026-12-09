@@ -49,6 +49,7 @@ import {
   V11_CASES,
 } from './helpers/degenerate-v11';
 import { INFINITY_CASES, INFINITY_INTERSECT_CASES } from './helpers/degenerate-infinity';
+import { CONDITION_CASES } from './helpers/degenerate-conditions';
 
 const CASES: Record<string, Record<string, () => void>> = {
   point: {},
@@ -300,6 +301,7 @@ const CASES: Record<string, Record<string, () => void>> = {
   ...SIMILITUDE_CASES,
   ...COMMON_TANGENT_CASES,
   ...INFINITY_CASES,
+  ...CONDITION_CASES,
 };
 
 describe('degenerate cases (ToolSpec.degenerate), each a test', () => {

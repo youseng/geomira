@@ -114,6 +114,19 @@ describe('createRegistry', () => {
       'insimilicenter',
       'line_at_infinity',
       'cross_ratio',
+      'equidistant',
+      'at_distance',
+      'sees',
+      'dsees',
+      'angle_from',
+      'in_ratio',
+      'dist_line',
+      'equidistant_lines',
+      'area_point',
+      'sq_sum',
+      'sq_diff',
+      'equal_power',
+      'at_power',
     ]);
     for (const t of REGISTRY.tools) {
       expect(t.id).toBe(t.name);

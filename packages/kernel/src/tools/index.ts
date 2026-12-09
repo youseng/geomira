@@ -19,6 +19,7 @@ import { FUNCTION_TOOLS } from './functions';
 import { INCIRCLE_TOOLS } from './incircle';
 import { HARMONIC_TOOLS } from './harmonic';
 import { CROSS_RATIO_TOOLS } from './cross-ratio';
+import { CONDITION_TOOLS } from './conditions';
 import { INFINITY_TOOLS } from './infinity';
 import { INTERSECT_TOOLS } from './intersect';
 import { LINE_TOOLS } from './lines';
@@ -69,6 +70,7 @@ export const BUILTIN_TOOLS: readonly ToolSpec[] = Object.freeze(
     ...SIMILITUDE_TOOLS,
     ...INFINITY_TOOLS,
     ...CROSS_RATIO_TOOLS,
+    ...CONDITION_TOOLS,
   ]
     .map(withGuarantees)
     .map(withMapFacts),

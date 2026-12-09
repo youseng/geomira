@@ -233,6 +233,9 @@ describe(
           `L3 ${tool.name}: ${String(tally.defined)} defined + ${String(tally.undefinedAgree)} Undefined agree, ` +
             `${String(tally.inexact)} not exact, ${String(tally.excluded)} excluded (band); mod p ${String(tally.modp)}\n`,
         );
+        // ADR-0087: every overload of sees needs a selector (up to four candidates, ADR-0043),
+        // so its defined values are compared with selectors in l3-conditions.test.ts.
+        if (tool.name === 'sees') return;
         expect(tally.defined).toBeGreaterThanOrEqual(MIN_DEFINED);
       });
     }

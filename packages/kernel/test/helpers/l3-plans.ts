@@ -22,6 +22,7 @@ import { FUNCTION_TOOLS, functionPlan } from './l3-plans-functions';
 import { TRANSFORM_TOOLS, transformPlan } from './l3-plans-transforms';
 import { conicPlan } from './l3-plans-conics';
 import { crossRatioPlan } from './l3-plans-cross-ratio';
+import { conditionPlan } from './l3-plans-conditions';
 
 type XY = readonly [Rational, Rational];
 
@@ -130,6 +131,8 @@ export function planArgs(
   const conic = conicPlan(b, rng, tool, caps);
   if (conic !== undefined) return conic;
   if (tool === 'cross_ratio') return crossRatioPlan(b, rng, tool, caps);
+  const condition = conditionPlan(b, rng, tool, caps);
+  if (condition !== undefined) return condition;
   if (tool === 'text')
     return [pointAt(b, [dyadic(rng), dyadic(rng)]), { kind: 'str', value: 'P_1' }];
   if (HERONIAN.includes(tool)) return rng.nextFloat() < 0.5 ? heronian(b, rng) : undefined;

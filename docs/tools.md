@@ -641,6 +641,299 @@ insimilicenter(c1, c2): the internal centre of similitude (r₂·O₁ + r₁·O�
   - `insimilicenter(circle((0, 0), 1), circle((6, 0), 2))` → point (2, 0)
   - `insimilicenter(circle((0, 0), 1), circle((6, 0), (7, 1)))` → point (2.48528137424, 0)
 
+### equidistant
+
+equidistant(carrier, A, B, selectors): the point P of the carrier with PA = PB (the perpendicular bisector of AB meets it: once on a line, along(±) on a carrier line, orient(±) or along(±) on a carrier circle (as intersect) on a circle). equidistant(A, B): that locus, the perpendicular bisector.
+
+- Signatures: `equidistant(linear, point, point)`, `equidistant(round, point, point)`, `equidistant(point, point)`
+- Result: point, line
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - A = B → Undefined
+  - a carrier line with no direction or a circle with no positive radius → Undefined
+  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
+  - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
+  - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
+- Examples:
+  - `equidistant(segment((-4, -1), (6, -1)), (0, 3), (4, 3))` → point (2, -1)
+  - `equidistant((0, 3), (4, 3))` → line (2, 3) + t·(0, 4), t ∈ [−∞, ∞]
+
+### at_distance
+
+at_distance(carrier, A, r, selectors) / at_distance(carrier, A, B, C, selectors): the point P of the carrier with PA = r, or PA = BC (exact: r² = |BC|²); along(±) on a carrier line, orient(±) or along(±) on a carrier circle (as intersect). at_distance(A, r): that circle.
+
+- Signatures: `at_distance(linear, point, number)`, `at_distance(round, point, number)`, `at_distance(point, number)`, `at_distance(linear, point, point, point)`, `at_distance(round, point, point, point)`, `at_distance(point, point, point)`
+- Result: point, circle
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - r ≤ 0, or B = C → Undefined
+  - a carrier line with no direction or a circle with no positive radius → Undefined
+  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
+  - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
+  - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
+- Examples:
+  - `at_distance(segment((-4, -1), (6, -1)), (0, 3), 5, along(+))` → point (3, -1)
+  - `at_distance((0, 3), 5)` → circle center (0, 3), r² = 25
+
+### sees
+
+∠APB = θ, undirected (0° < θ < 180°), θ in degrees or the angle ∠XYZ of three points. sees(carrier, A, B, θ, selectors): a point P of the carrier; the locus is two arcs through A and B, mirror images in AB: orient(+) names the arc on the left of A → B, along(±) the position on it (on a carrier line, further along its direction). A and B themselves are never solutions; when the carrier passes through one, the other common point comes from Vieta (exact). sees(A, B, θ, orient(±)): that arc.
+
+- Signatures: `sees(linear, point, point, number)`, `sees(round, point, point, number)`, `sees(point, point, number)`, `sees(linear, point, point, point, point, point)`, `sees(round, point, point, point, point, point)`, `sees(point, point, point, point, point)`
+- Result: point, circle
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - A = B → Undefined
+  - θ a number outside (0°, 180°) → Undefined
+  - an angle of three points with coincident points, or flat → Undefined
+  - cot θ not representable (θ not 45°, 90° or 135° as a number, over Q and mod p) → Inexact
+  - P = A or P = B (the angle is undefined there) → not a solution
+  - a carrier line with no direction or a circle with no positive radius → Undefined
+  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
+  - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
+  - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
+  - a locus call (no carrier) of two pieces without orient(±) → Undefined (ambiguous)
+- Examples:
+  - `sees(segment((-4, -1), (6, -1)), (0, 3), (4, 3), 45, orient(-), along(+))` → point (4, -1)
+  - `sees((0, 3), (4, 3), 45, orient(+))` → circle center (2, 5), r² = 8, arc counter-clockwise from (4, 3) to (0, 3), anchor (4, 3)
+
+### dsees
+
+∡APB = θ, directed mod 180° (counter-clockwise from line PA to line PB), θ in degrees, the directed angle ∡XYZ of three points, or the angle from line l to line m (∡PAB = ∡PCD is ∡APC = ∡(AB, CD)). dsees(carrier, A, B, θ, selectors): a point P of the carrier on the circle through A and B of that angle; along(±) on a carrier line, orient(±) or along(±) on a carrier circle (as intersect). A and B are never solutions (Vieta gives the other point when the carrier passes through one). dsees(A, B, θ): that circle.
+
+- Signatures: `dsees(linear, point, point, number)`, `dsees(round, point, point, number)`, `dsees(point, point, number)`, `dsees(linear, point, point, point, point, point)`, `dsees(round, point, point, point, point, point)`, `dsees(point, point, point, point, point)`, `dsees(linear, point, point, linear, linear)`, `dsees(round, point, point, linear, linear)`, `dsees(point, point, linear, linear)`
+- Result: point, circle
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - A = B → Undefined
+  - an angle of three points with coincident points, or flat → Undefined
+  - cot θ not representable (θ not 45°, 90° or 135° as a number, over Q and mod p) → Inexact
+  - θ ≡ 0° (mod 180°), or parallel lines l, m → Undefined (P on line AB)
+  - P = A or P = B → not a solution
+  - a carrier line with no direction or a circle with no positive radius → Undefined
+  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
+  - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
+  - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
+- Examples:
+  - `dsees(line((-4, -1), (6, -1)), (0, 3), (4, 3), 135, along(+))` → point (4, -1)
+  - `dsees((0, 3), (4, 3), 135)` → circle center (2, 1), r² = 8, anchor (0, 3)
+
+### angle_from
+
+∠PAB = θ (vertex A, undirected, 0° < θ < 180°), θ in degrees or ∠XYZ. angle_from(carrier, A, B, θ, selectors): a point P of the carrier on one of the two rays from A that make the angle θ with ray AB; orient(+) names the ray on the left of A → B, along(±) the position on a carrier circle. A is never a solution. angle_from(A, B, θ, orient(±)): that ray.
+
+- Signatures: `angle_from(linear, point, point, number)`, `angle_from(round, point, point, number)`, `angle_from(point, point, number)`, `angle_from(linear, point, point, point, point, point)`, `angle_from(round, point, point, point, point, point)`, `angle_from(point, point, point, point, point)`
+- Result: point, line
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - A = B → Undefined
+  - θ a number outside (0°, 180°) → Undefined
+  - an angle of three points with coincident points, or flat → Undefined
+  - cot θ not representable (θ not 45°, 90° or 135° as a number, over Q and mod p) → Inexact
+  - P = A → not a solution
+  - a carrier line with no direction or a circle with no positive radius → Undefined
+  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
+  - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
+  - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
+  - a locus call (no carrier) of two pieces without orient(±) → Undefined (ambiguous)
+- Examples:
+  - `angle_from(line((-4, -1), (6, -1)), (0, 3), (4, 3), 45, orient(-))` → point (4, -1)
+  - `angle_from((0, 3), (4, 3), 45, orient(+))` → line (0, 3) + t·(4, 4), t ∈ [0, ∞]
+
+### in_ratio
+
+in_ratio(carrier, A, B, k, selectors): the point P of the carrier with PA = k·PB (k > 0, k ≠ 1), on the Apollonius circle of A, B and k; along(±) on a carrier line, orient(±) or along(±) on a carrier circle (as intersect). in_ratio(A, B, k): that circle.
+
+- Signatures: `in_ratio(linear, point, point, number)`, `in_ratio(round, point, point, number)`, `in_ratio(point, point, number)`
+- Result: point, circle
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - A = B, k ≤ 0 → Undefined
+  - k = 1 → Undefined (use equidistant)
+  - a carrier line with no direction or a circle with no positive radius → Undefined
+  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
+  - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
+  - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
+- Examples:
+  - `in_ratio(line((-4, 3), (6, 3)), (0, 3), (4, 3), 2, along(+))` → point (8, 3)
+  - `in_ratio((0, 3), (4, 3), 2)` → circle center (16/3, 3), r² = 64/9
+
+### dist_line
+
+dist_line(carrier, ℓ, r, selectors): the point P of the carrier at distance r > 0 from line ℓ, on one of the two parallels: orient(+) on the left of ℓ’s direction, along(±) the position on a carrier circle. dist_line(ℓ, r, orient(±)): that parallel.
+
+- Signatures: `dist_line(linear, linear, number)`, `dist_line(round, linear, number)`, `dist_line(linear, number)`
+- Result: point, line
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - ℓ with no direction, r ≤ 0 → Undefined
+  - the unit normal not representable → Inexact
+  - a carrier line with no direction or a circle with no positive radius → Undefined
+  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
+  - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
+  - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
+  - a locus call (no carrier) of two pieces without orient(±) → Undefined (ambiguous)
+- Examples:
+  - `dist_line(circle((0, 0), 5), line((-4, -1), (6, -1)), 2, orient(+), along(+))` → point (4.89897948557, 1)
+  - `dist_line(line((-4, -1), (6, -1)), 2, orient(+))` → line (-4, 1) + t·(10, 0), t ∈ [−∞, ∞]
+
+### equidistant_lines
+
+equidistant_lines(carrier, ℓ, m, selectors): the point P of the carrier as far from line ℓ as from line m, on one of the two angle bisectors: orient(+) where the signed distances (along the unit normals rot90(d)/|d|) are equal, orient(−) where they are opposite; parallel lines: the midline alone, orient(+). equidistant_lines(ℓ, m, orient(±)): that bisector.
+
+- Signatures: `equidistant_lines(linear, linear, linear)`, `equidistant_lines(round, linear, linear)`, `equidistant_lines(linear, linear)`
+- Result: point, line
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - ℓ = m → Undefined (every point)
+  - a unit normal not representable → Inexact
+  - a carrier line with no direction or a circle with no positive radius → Undefined
+  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
+  - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
+  - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
+  - a locus call (no carrier) of two pieces without orient(±) → Undefined (ambiguous)
+- Examples:
+  - `equidistant_lines(circle((0, 0), 5), line((-4, -1), (6, -1)), line((0, 0), (0, 1)), orient(+), along(+))` → point (-4, 3)
+  - `equidistant_lines(line((-4, -1), (6, -1)), line((0, 0), (0, 1)), orient(+))` → line (0, -1) + t·(-1, 1), t ∈ [−∞, ∞]
+
+### area_point
+
+area_point(carrier, A, B, k, selectors): the point P of the carrier with [PAB] = k > 0 (unsigned area), on one of the two parallels to AB: orient(+) on the left of A → B, along(±) the position on a carrier circle. area_point(A, B, k, orient(±)): that parallel.
+
+- Signatures: `area_point(linear, point, point, number)`, `area_point(round, point, point, number)`, `area_point(point, point, number)`
+- Result: point, line
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - A = B, k ≤ 0 → Undefined
+  - a carrier line with no direction or a circle with no positive radius → Undefined
+  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
+  - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
+  - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
+  - a locus call (no carrier) of two pieces without orient(±) → Undefined (ambiguous)
+- Examples:
+  - `area_point(segment((0, -6), (0, 6)), (0, 3), (4, 3), 4, orient(+))` → point (0, 5)
+  - `area_point((0, 3), (4, 3), 4, orient(+))` → line (0, 5) + t·(4, 0), t ∈ [−∞, ∞]
+
+### sq_sum
+
+sq_sum(carrier, A, B, k, selectors): the point P of the carrier with PA² + PB² = k, on the circle centred at the midpoint of AB; along(±) on a carrier line, orient(±) or along(±) on a carrier circle (as intersect). sq_sum(A, B, k): that circle.
+
+- Signatures: `sq_sum(linear, point, point, number)`, `sq_sum(round, point, point, number)`, `sq_sum(point, point, number)`
+- Result: point, circle
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - k ≤ AB²/2 → Undefined (no point, or the midpoint alone)
+  - a carrier line with no direction or a circle with no positive radius → Undefined
+  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
+  - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
+  - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
+- Examples:
+  - `sq_sum(line((-4, -1), (6, -1)), (0, 3), (4, 3), 58, along(+))` → point (5, -1)
+  - `sq_sum((0, 3), (4, 3), 58)` → circle center (2, 3), r² = 25
+
+### sq_diff
+
+sq_diff(carrier, A, B, k, selectors): the point P of the carrier with PA² − PB² = k, on a line perpendicular to AB; along(±) on a carrier line, orient(±) or along(±) on a carrier circle (as intersect). sq_diff(A, B, k): that line.
+
+- Signatures: `sq_diff(linear, point, point, number)`, `sq_diff(round, point, point, number)`, `sq_diff(point, point, number)`
+- Result: point, line
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - A = B → Undefined
+  - a carrier line with no direction or a circle with no positive radius → Undefined
+  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
+  - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
+  - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
+- Examples:
+  - `sq_diff(line((-4, -1), (6, -1)), (0, 3), (4, 3), 8)` → point (3, -1)
+  - `sq_diff((0, 3), (4, 3), 8)` → line (3, 3) + t·(0, 4), t ∈ [−∞, ∞]
+
+### equal_power
+
+equal_power(carrier, ω, γ, selectors): the point P of the carrier with equal powers with respect to ω and γ, on their radical axis; along(±) on a carrier line, orient(±) or along(±) on a carrier circle (as intersect). equal_power(ω, γ): the radical axis.
+
+- Signatures: `equal_power(linear, round, round)`, `equal_power(round, round, round)`, `equal_power(round, round)`
+- Result: point, line
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - concentric circles → Undefined
+  - a carrier line with no direction or a circle with no positive radius → Undefined
+  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
+  - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
+  - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
+- Examples:
+  - `equal_power(line((-4, -1), (6, -1)), circle((0, 0), 5), circle((6, 0), 3))` → point (13/3, -1)
+  - `equal_power(circle((0, 0), 5), circle((6, 0), 3))` → line (13/3, 0) + t·(0, 6), t ∈ [−∞, ∞]
+
+### at_power
+
+at_power(carrier, ω, k, selectors): the point P of the carrier whose power with respect to ω is k, on the circle concentric with ω of radius² r² + k; along(±) on a carrier line, orient(±) or along(±) on a carrier circle (as intersect). at_power(ω, k): that circle.
+
+- Signatures: `at_power(linear, round, number)`, `at_power(round, round, number)`, `at_power(round, number)`
+- Result: point, circle
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - r² + k ≤ 0 → Undefined
+  - a carrier line with no direction or a circle with no positive radius → Undefined
+  - the carrier is a piece of the locus → Undefined (infinitely many)
+  - no candidate satisfies the selectors → Undefined: the reason of the branch they name (outside the segment, ray or arc; its own side left; at an excluded point; does not meet)
+  - two or more solutions and no selector that singles one out → Undefined (ambiguous: add a selector)
+  - a candidate within the band of an end of a segment, ray or arc, or of its side → that candidate Undefined (ambiguous)
+- Examples:
+  - `at_power(line((-4, -1), (6, -1)), circle((0, 0), 5), 11, along(+))` → point (5.9160797831, -1)
+  - `at_power(circle((0, 0), 5), 11)` → circle center (0, 0), r² = 36
+
 ## Lines
 
 ### line

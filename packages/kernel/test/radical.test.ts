@@ -151,6 +151,7 @@ describe('Signature.radical is not set needlessly', () => {
         ...['circle_to_centre'],
         ...['exsimilicenter', 'insimilicenter'],
         ...Array<string>(4).fill('rotate'),
+        ...['dsees'],
       ].sort(),
     );
   });

@@ -26,6 +26,7 @@ import { CONIC_PROPERTIES } from './helpers/conic-properties';
 import { CONIC_CONIC_PROPERTIES } from './helpers/conic-conic-properties';
 import { SIMILITUDE_PROPERTIES } from './helpers/similitude-properties';
 import { CROSS_RATIO_PROPERTIES } from './helpers/cross-ratio-properties';
+import { CONDITION_PROPERTIES } from './helpers/condition-properties';
 
 interface Property {
   readonly tools: readonly string[];
@@ -296,6 +297,7 @@ const PROPERTIES: readonly Property[] = [
   ...CONIC_CONIC_PROPERTIES,
   ...SIMILITUDE_PROPERTIES,
   ...CROSS_RATIO_PROPERTIES,
+  ...CONDITION_PROPERTIES,
   {
     tools: ['add', 'sub', 'mul', 'div', 'neg'],
     name: 'arithmetic: a − b = a + (−b), (a·b)/b = a, exact values carried',
