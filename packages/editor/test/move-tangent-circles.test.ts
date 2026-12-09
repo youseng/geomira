@@ -27,5 +27,7 @@ it('snaps the tangent-circle construction with the selected H and both second in
   expect(q.y).toBeCloseTo(0.8729170436285, 9);
   expect(length('F', 'G')).toBeCloseTo(length('F', 'H'), 10);
   expect(3 * length('M', 'J')).toBeCloseTo(length('K', 'J'), 10);
+  const displayed = a.state.values.values.get(idOf(a.state, 'ik_squared'));
+  expect(displayed?.kind === 'number' && displayed.v).toBeCloseTo(1440, 6);
   expect(900 * (length('I', 'K') / length('L', 'J')) ** 2).toBeCloseTo(1440, 6);
 });
