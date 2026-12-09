@@ -67,7 +67,12 @@ describe('tool search ranking', () => {
 
   it('initials find the tool ("pb", "npc")', () => {
     expect(first('pb')).toBe('perp_bisector');
-    expect(first('npc')).toBe('ninepoint_circle');
+    // Nine-point center and circle share the initials: the tie goes to palette order,
+    // where the Triangle group puts each center before its circle (ADR-0091).
+    expect(ids(searchTools(PUBLIC, 'npc')).slice(0, 2)).toEqual([
+      'ninepoint_center',
+      'ninepoint_circle',
+    ]);
   });
 
   it('a recipe named by the query comes before tools that take part in it', () => {

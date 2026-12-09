@@ -23,7 +23,7 @@ The maintainer found the palette hard to use after ADR-0089. Its buttons were 44
 
 2. **A larger palette.** On desktop the buttons are 52 × 46 px with 30 px icons and 26 px centre letters, the key text 10 px, the headings 11 px, and the column 124 px. On a phone the strip's buttons are 48 px with 28 px icons.
 
-3. **Groups fold.** A group's heading is a button with `aria-expanded`. Clicking it folds or opens the group. Folded groups are kept in the workspace preferences (`folded`, validated on read like `pinned`), and every group starts open. A folded group's tools stay reachable by search, the quick bar and their keys. Choosing a tool of a folded group (by key, search or the quick bar) opens its group, so the chosen tool is always visible and pressed.
+3. **Groups fold.** A group's heading is a button with `aria-expanded`. Clicking it folds or opens the group. Folded groups are kept in the workspace preferences (`folded`, validated on read like `pinned`), and every group starts open. A folded group's tools stay reachable by search, the quick bar and their keys. A folded group still shows its active tool, so a tool chosen by key, search or the quick bar is always visible and pressed, without unfolding the group. The headings join the toolbar's single tab stop and its arrow keys, Home and End (SPEC §15).
 
 4. **Notices float.** The notice (refusals, information, errors) is drawn over the top of the canvas, so the workspace keeps its size when one appears or goes. The error banner, the update banner and the recovery panel are critical notices with their own actions. They stay in page flow, as SPEC §15 requires.
 
@@ -45,6 +45,10 @@ The maintainer found the palette hard to use after ADR-0089. Its buttons were 44
   - `symmedian-point-tool.test.ts`: the symmedian point sits before the symmedian in Triangle;
   - `flows-centers.spec.ts`: the centres and their circles are found in Triangle;
   - `flows-projective.spec.ts`: the two moved tools are checked in Maps.
+  - `centers.test.ts`: the centres and the four triangle circles are in Triangle;
+  - `geomdraw-tools-more.test.ts`: the external bisector is in Triangle, the radical axis in Two circles, rotation, translation, homothety and spiral similarity in Maps;
+  - `maps-and-v11-tools.test.ts`: the symmedian and isogonal conjugate are in Triangle, the radical centre in Two circles, the spiral centre and applying a map in Maps.
+- `tool-search.test.ts` (newer than the run-16c tag, so not frozen): "npc" now lists the nine-point centre before the nine-point circle, because search ties follow palette order.
 - `tool-groups-task.test.ts` states every group's contents and the rows of two.
 - Screenshots that show the palette or a notice change, and their baselines are taken from the CI render.
 - A browser test that reads a refusal must read it within 3 s of the action. A test that waits longer would need the notice kept, by hovering it.

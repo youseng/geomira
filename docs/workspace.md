@@ -15,9 +15,22 @@ through either list.
 
 To adjust a free point, choose **Points → Move such that** or search for **snap point**. You can also type `Move A such that 3MJ = KJ and L lies on circle TAD`. Use one or two conditions. Click or drag near a curve or crossing, then choose **Snap point**. The plotted curves cover the visible area. The result shows the error in each condition and saves the new coordinates as one undoable edit.
 
-The complete grouped palette stays available. Tab enters its last focused tool once, then
+The complete grouped palette stays available. Its groups follow the task: **Points**,
+**Lines**, **Circles**, **Triangle** (each centre beside its circle: O and the circumcircle,
+I and the incircle, Iₐ and the excircle, N and the nine-point circle; K beside the
+symmedian; the bisectors, the isogonal conjugate and Kimberling centres), **Two circles**
+(radical axis and centre, similitude centres, tangents), **Maps** (every transformation,
+the √(bc) inversions included), **Projective Geometry**, **Marks** and **Measure**. Click a
+group's heading to fold it; a folded group still shows its active tool, and the folded
+groups are remembered. Tab enters the palette's last focused tool or heading once, then
 leaves the palette. Up/Down move within the desktop toolbar; Left/Right follow the phone
 strip; Home/End go to its ends. Native text-field arrows continue to edit text.
+
+Messages about the figure (a refused pick, information) float over the top of the canvas
+and close by themselves after about 3 seconds, longer for a long message. Move the pointer
+over one, or focus it, to keep it open. Errors, messages that list lines of text, recipe
+steps and a refused name in Properties stay until you close them. Messages that need an
+action, such as recovery, an update or an internal error, stay above the workspace.
 
 Rest the pointer on a tool, or move the keyboard focus to it, to see its **tool card**: what
 it builds, its key and group, what to pick in order and its text form. Right-click a tool,

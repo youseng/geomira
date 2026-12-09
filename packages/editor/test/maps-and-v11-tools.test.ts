@@ -144,12 +144,12 @@ describe('GUI tools over the v1.1 kernel tools', () => {
   it('each new tool has its group and its Shift key, and no key is taken twice', () => {
     const keys: [ToolId, string, string][] = [
       ['arc', 'K', 'circles'],
-      ['symmedian', 'Y', 'lines'],
-      ['isogonal', 'I', 'centers'],
-      ['spiral_center', 'Z', 'centers'],
+      ['symmedian', 'Y', 'triangle'],
+      ['isogonal', 'I', 'triangle'],
+      ['spiral_center', 'Z', 'maps'],
       ['pole', 'E', 'projective'],
-      ['radical_center', 'X', 'centers'],
-      ['apply_map', 'G', 'transform'],
+      ['radical_center', 'X', 'two_circles'],
+      ['apply_map', 'G', 'maps'],
     ];
     for (const [tool, key, group] of keys) {
       expect(keyAction({ key, ctrl: false, shift: true, alt: false })).toEqual({
