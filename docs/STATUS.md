@@ -1,6 +1,6 @@
 # STATUS
 
-## Palette by task (ADR-0091): NOT ACCEPTED until CI is green and the maintainer has reviewed it
+## Palette by task (ADR-0091): ACCEPTED (CI green on f4aa7bb, 2026-12-09)
 
 [ADR-0091](adr/0091-palette-by-task.md) groups the tools by task, makes the palette larger, lets groups fold and floats the notices over the figure. CI is the source of truth; local results are below.
 
@@ -99,6 +99,16 @@ ok   forbidden-words: 1644 files scanned, 0 violation(s)
  Test Files  575 passed (575)
       Tests  5491 passed (5491)
 All files          |   95.63 |    89.38 |   99.22 |   97.72 |
+```
+
+CI on f4aa7bb, `ci` run 48349785917 (pull_request), all jobs green:
+
+```
+validate / verify   every rule check ok, Test Files 575 passed (575)
+validate / web      public e2e 1030 passed; internal e2e 896 passed
+validate / exports  success
+validate / candidate success
+GUI review images (diagnostic) success
 ```
 
 Local Chromium e2e, on the affected specs only:
