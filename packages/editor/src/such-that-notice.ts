@@ -46,7 +46,9 @@ export function suchThatNotice(
   }
   const parts: string[] = [];
   if (loci.length > 0)
-    parts.push(`Drew the locus ${joined(loci)}; ${joined(built)} moves along it.`);
+    parts.push(
+      `Drew the locus ${joined(loci)}; ${joined(built)} moves along ${loci.length > 1 ? (loci[0] ?? 'it') : 'it'}.`,
+    );
   else if (built.length > 0) parts.push(`Built ${joined(built)}.`);
   if (built.length === 0 && loci.length === 0 && missing.length > 0)
     parts.push('No solution in this figure.');

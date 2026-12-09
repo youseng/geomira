@@ -15,7 +15,7 @@
  */
 import type { CallExpr } from '@geomira/kernel/expr';
 import type { BranchShape } from '@geomira/kernel/tool';
-import type { ExprNode, NameRef, SelectorNode, Statement } from './ast';
+import type { Attr, ExprNode, NameRef, SelectorNode, Statement } from './ast';
 import { branchShapes } from './branches';
 import { convert } from './build-expr';
 import { define } from './build-defs';
@@ -352,7 +352,13 @@ function locusStatement(
   return wholeLine(st, [...locNames.map((n) => n.name), target.name], line, () => {
     const ids = pieces.map((p, i) => {
       const n = locNames[i];
-      return n === undefined ? undefined : define(st, n, p, [], line);
+      // The locus is drawn dashed: a construction line, not a given of the figure.
+      const dashed: Attr = {
+        key: 'dash',
+        values: [{ text: 'dashed', kind: 'word', minus: false, span }],
+        span,
+      };
+      return n === undefined ? undefined : define(st, n, p, [dashed], line);
     });
     define(st, target, glider, [], line);
     return ids.find((id) => id !== undefined);

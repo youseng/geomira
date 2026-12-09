@@ -310,7 +310,7 @@ keywords: Triangle, Point, Points, Claim, Assume, Style, Label start a line as i
 | `P on line BC such that dist(P, AE) = 1` | `P_1 = dist_line(line(B, C), line(A, E), 1, orient(+)) · P_2 = dist_line(line(B, C), line(A, E), 1, orient(-))` |
 | `P on BC such that ∡APB = 60°` | `P = dsees(segment(B, C), A, B, 60°, far_from(B))` |
 | `P on line BC such that ∠APB = 2∠XYZ` | `P_1 = sees(line(B, C), A, B, 2 * angle(X, Y, Z), orient(+)) · P_2 = sees(line(B, C), A, B, 2 * angle(X, Y, Z), orient(-))` |
-| `P such that ∠APB = 45°` | `loc_P = sees(A, B, 45°, orient(+)) · loc_P_2 = sees(A, B, 45°, orient(-)) · P = on(loc_P, 0.6435, 0.7655)` |
+| `P such that ∠APB = 45°` | `loc_P = sees(A, B, 45°, orient(+)) [dash=dashed] · loc_P_2 = sees(A, B, 45°, orient(-)) [dash=dashed] · P = on(loc_P, 0.6435, 0.7655)` |
 
 ```ebnf
 (* ---- points satisfying a condition (ADR-0087): read; each solution is written as
