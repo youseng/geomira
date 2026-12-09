@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { isPointName } from '@geomira/kernel/names';
+import { ToolIcon } from './icons';
 import { Modal } from './Modal';
 import type { EditorStore } from './store';
 import './condition.css';
@@ -40,14 +41,16 @@ interface Fields {
 function ConditionFields(p: Fields) {
   return (
     <>
-      <Field label="Point name" value={p.name} change={p.setName} required />
-      <Field
-        label="Where it lies (optional)"
-        value={p.host}
-        change={p.setHost}
-        list="condition-hosts"
-        placeholder="segment BC, ray BA, line DE, or circle ω"
-      />
+      <div className="condition-location">
+        <Field label="Point name" value={p.name} change={p.setName} required />
+        <Field
+          label="Where it lies (optional)"
+          value={p.host}
+          change={p.setHost}
+          list="condition-hosts"
+          placeholder="e.g. segment BC"
+        />
+      </div>
       <datalist id="condition-hosts">
         {p.curves.map((o) => (
           <option key={o.id} value={o.name} />
@@ -57,21 +60,28 @@ function ConditionFields(p: Fields) {
         label="Condition"
         value={p.condition}
         change={p.setCondition}
-        placeholder="PA = PE or ∠APB = ∠XYZ"
+        placeholder="e.g. PA = PE or angle APB = 45"
         required
       />
-      <Field
-        label="Which solutions"
-        value={p.selector}
-        change={p.setSelector}
-        list="condition-selectors"
-        placeholder="All solutions"
-      />
-      <datalist id="condition-selectors">
-        {['closest to B', 'PB < PC', 'along(+)', 'along(-)', 'orient(+)', 'orient(-)'].map((x) => (
-          <option key={x} value={x} />
-        ))}
-      </datalist>
+      <details className="condition-selection">
+        <summary>
+          Which solutions <span>{p.selector.trim() || 'All solutions'}</span>
+        </summary>
+        <Field
+          label="Intersection selector"
+          value={p.selector}
+          change={p.setSelector}
+          list="condition-selectors"
+          placeholder="e.g. closest to B"
+        />
+        <datalist id="condition-selectors">
+          {['closest to B', 'PB < PC', 'along(+)', 'along(-)', 'orient(+)', 'orient(-)'].map(
+            (x) => (
+              <option key={x} value={x} />
+            ),
+          )}
+        </datalist>
+      </details>
     </>
   );
 }
@@ -102,6 +112,22 @@ function submitCondition(
   else
     setError(r?.diagnostics[0]?.message ?? r?.reason ?? 'The construction could not be created.');
 }
+function visibleCurves(state: ReturnType<EditorStore['current']>) {
+  return state.doc.objects.filter((o) => {
+    const v = state.values.values.get(o.id);
+    return !o.style.hidden && (v?.kind === 'line' || v?.kind === 'circle');
+  });
+}
+function ConditionHeading() {
+  return (
+    <h2>
+      <span className="condition-icon">
+        <ToolIcon tool="condition_point" />
+      </span>
+      Point satisfying a condition
+    </h2>
+  );
+}
 export function ConditionDialog({ store, close }: { store: EditorStore; close: () => void }) {
   const state = store.current();
   const [name, setName] = useState(
@@ -113,15 +139,15 @@ export function ConditionDialog({ store, close }: { store: EditorStore; close: (
   const [selector, setSelector] = useState('');
   const [show, setShow] = useState(false);
   const [error, setError] = useState('');
-  const curves = state.doc.objects.filter((o) => {
-    const v = state.values.values.get(o.id);
-    return !o.style.hidden && (v?.kind === 'line' || v?.kind === 'circle');
-  });
+  const curves = visibleCurves(state);
   return (
-    <Modal title="Point satisfying a condition" onClose={close}>
-      <h2>Point satisfying a condition</h2>
+    <Modal title="Point satisfying a condition" className="condition-dialog" onClose={close}>
+      <ConditionHeading />
       <form
         className="condition-fields"
+        onChange={() => {
+          setError('');
+        }}
         onSubmit={(e) => {
           e.preventDefault();
           submitCondition(store, { name, host, condition, selector, show }, close, setError);
@@ -147,15 +173,15 @@ export function ConditionDialog({ store, close }: { store: EditorStore; close: (
               setShow(e.target.checked);
             }}
           />
-          Show locus
+          <span>Show locus</span>
         </label>
         {error && <p role="alert">{error}</p>}
-        <div>
-          <button type="submit">Construct</button>{' '}
+        <footer>
           <button type="button" onClick={close}>
             Cancel
           </button>
-        </div>
+          <button type="submit">Construct</button>
+        </footer>
       </form>
     </Modal>
   );

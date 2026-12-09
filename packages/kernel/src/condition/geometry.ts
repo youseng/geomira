@@ -7,8 +7,12 @@ export type Curve = Line<number> | Circle<number>;
 export type Shape = Curve | Point<number>;
 export type Track = Shape & {
   readonly excluded?: readonly V[];
+  readonly componentKey?: number;
   readonly components?: readonly Track[];
 };
+export function componentAt(parts: readonly Track[], key: number): Track | undefined {
+  return parts.find((p, i) => (p.componentKey ?? i) === key);
+}
 export const TAU = 2 * Math.PI;
 export const plus = (a: V, b: V): V => ({ x: a.x + b.x, y: a.y + b.y });
 export const minus = (a: V, b: V): V => ({ x: a.x - b.x, y: a.y - b.y });

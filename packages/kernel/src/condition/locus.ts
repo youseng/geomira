@@ -2,6 +2,10 @@ import { zeroThreshold } from '@geomira/num/tolerance';
 import type { EvalContext } from '../tool';
 import {
   circle,
+  at,
+  parameter,
+  sameCarrier,
+  type Curve,
   distance,
   line,
   minus,
@@ -17,6 +21,7 @@ import {
 export type Locus = {
   readonly parts: readonly Track[];
   readonly plane?: true;
+  readonly onHost?: true;
   readonly exclude?: V;
   readonly problem?: string;
 };
@@ -26,6 +31,7 @@ export type ConditionKind =
   | 'ratio'
   | 'quotient'
   | 'angle'
+  | 'shared-angle'
   | 'vertex'
   | 'parallel'
   | 'perpendicular'
@@ -37,6 +43,7 @@ export function knownKind(s: string): s is ConditionKind {
     'ratio',
     'quotient',
     'angle',
+    'shared-angle',
     'vertex',
     'parallel',
     'perpendicular',
@@ -87,6 +94,37 @@ function angle(a: V, b: V, k: number, same: boolean): Locus {
     }),
   };
 }
+export const sharedAngleHost =
+  'Use a segment, ray or line along the two unshared endpoints of these angles.';
+
+/** On BC the rays PB and PC either coincide, or are opposite and PA must be perpendicular. */
+function sharedAngle(
+  a: V,
+  b: V,
+  c: V | undefined,
+  host: Curve | undefined,
+  ctx: EvalContext,
+): Locus {
+  if (!host || host.kind !== 'line' || !c) return { parts: [], problem: sharedAngleHost };
+  const eps = zeroThreshold('length', ctx);
+  if (distance(b, c) === 0)
+    return { parts: [{ ...host, componentKey: 3, excluded: [a, b, c] }], onHost: true };
+  if (distance(b, c) <= eps)
+    return { parts: [], problem: 'The unshared endpoints are too close to determine their line.' };
+  const d = minus(c, b),
+    axis = line(b, d);
+  if (!sameCarrier(host, axis)) return { parts: [], problem: sharedAngleHost };
+  const excluded = [a, b, c];
+  const parts: Track[] = [
+    { ...line(b, times(d, -1), 0), excluded, componentKey: 0 },
+    { ...line(c, d, 0), excluded, componentKey: 1 },
+  ];
+  const t = parameter(axis, a),
+    foot = at(axis, t);
+  if (t > 0 && t < 1 && excluded.every((p) => distance(foot, p) > eps))
+    parts.push({ ...point(foot), componentKey: 2 });
+  return { parts, onHost: true };
+}
 export function makeLocus(
   kind: ConditionKind,
   a: V,
@@ -94,9 +132,11 @@ export function makeLocus(
   k: number,
   third: V | undefined,
   ctx: EvalContext,
+  host?: Curve,
 ): Locus {
   const d = minus(b, a),
     same = norm(d) <= zeroThreshold('length', ctx);
+  if (kind === 'shared-angle') return sharedAngle(a, b, third, host, ctx);
   if (kind === 'angle') return angle(a, b, k, same);
   if (kind === 'vertex') {
     if (same) return { parts: [], problem: 'The reference ray of the angle is undefined.' };

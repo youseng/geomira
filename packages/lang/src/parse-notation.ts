@@ -211,8 +211,14 @@ function isSegmentAhead(c: Cursor): boolean {
   return pair && !(d?.kind === 'point' && !d.spaceBefore);
 }
 
+function ordinaryAngleAhead(c: Cursor): boolean {
+  return (
+    isPunct(c, '∠') || (isWord(c, 'angle') && (isPunct(c, '(', 1) || peek(c, 1)?.kind === 'point'))
+  );
+}
+
 function parseAngleTerm(c: Cursor): ExprNode[] | undefined {
-  if (isWord(c, 'angle')) {
+  if (isWord(c, 'angle') && isPunct(c, '(', 1)) {
     const start = here(c);
     next(c);
     const args = spreadArgs(c, 'angle(X, Y, Z)', 3);
@@ -221,8 +227,8 @@ function parseAngleTerm(c: Cursor): ExprNode[] | undefined {
     fail(c, 'angle takes three points', 'write angle(X, Y, Z)', since(c, start));
     return undefined;
   }
-  next(c);
-  return anglePoints(c, '∠', false);
+  const symbol = next(c)?.value ?? '∠';
+  return anglePoints(c, symbol, false);
 }
 
 function angleSide(c: Cursor, start: Span): Side | undefined {
@@ -231,7 +237,7 @@ function angleSide(c: Cursor, start: Span): Side | undefined {
   const t = peek(c);
   if (t?.kind === 'punct' && (t.value === '+' || t.value === '-')) {
     next(c);
-    if (!(isPunct(c, '∠') || (isWord(c, 'angle') && isPunct(c, '(', 1)))) {
+    if (!ordinaryAngleAhead(c)) {
       fail(c, 'expected a second angle', 'write ∠ABC + ∠DEF = θ');
       return undefined;
     }
@@ -270,7 +276,7 @@ export function parseSide(c: Cursor): Side | undefined {
   if (t?.kind === 'number' || (isPunct(c, '-') && peek(c, 1)?.kind === 'number'))
     return numberSide(c, start);
   if (isPunct(c, '∡')) return dangleSide(c, start);
-  if (isPunct(c, '∠') || (isWord(c, 'angle') && isPunct(c, '(', 1))) return angleSide(c, start);
+  if (ordinaryAngleAhead(c)) return angleSide(c, start);
   if (isDistAhead(c) || isSegmentAhead(c)) {
     const pts = parseSegment(c);
     return pts === undefined ? undefined : segOrRatio(c, pts, start);

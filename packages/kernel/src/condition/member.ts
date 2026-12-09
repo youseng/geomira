@@ -53,7 +53,7 @@ export function positionOnLocus(track: Track, where: V, ctx: EvalContext) {
     const p = member(s, t, ctx);
     if (typeof p === 'string' || p.kind !== 'point') continue;
     const gap = distance(p, where);
-    if (!best || gap < best.gap) best = { index, t, gap };
+    if (!best || gap < best.gap) best = { index: s.componentKey ?? index, t, gap };
   }
   return best;
 }

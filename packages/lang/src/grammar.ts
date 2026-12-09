@@ -32,7 +32,7 @@ statement     = definition | claimStmt | assumeStmt | triangleStmt | styleStmt |
 conditionalPoint = pointName , [ "lies on" , location ] , "such that" , locusCondition , { "," , choice } ;
 location      = [ "segment" | "ray" | "line" | "circle" ] , expr ;
 locusCondition: PA = PE, PA = 3, PA = BC, PA = k·PB, PA/PB = k, ∠APB = θ, ∠ABP = ∠XYZ,
-                PA ∥ BC, PA ⟂ BC, or collinear(A, P, B). A reference angle is independent of P.
+                PA ∥ BC, PA ⟂ BC, or collinear(A, P, B). On BC, angle APB = angle APC is also supported.
 choice        : closest to B, near(B), PB < PC, along(+/-), orient(+/-), or show locus.
 definition    = name , "=" , expr , { attrGroup } ;        (* keys: style keys, layers *)
 claimStmt     = "claim" , claim , { attrGroup } ;           (* key: name *)
@@ -69,7 +69,8 @@ expr          = product , { ( "+" | "-" ) , product } ;
 product       = unary , { ( "*" | "·" | "/" ) , unary } ;
 unary         = "-" , number                                (* glued: a negative literal *)
               | "-" , unary | primary ;
-primary       = number | name | call | "(" , expr , ")" | "(" , expr , "," , expr , ")" ;
+primary       = number | name | call | "angle" , pointName , pointName , pointName
+              | "(" , expr , ")" | "(" , expr , "," , expr , ")" ;
                                                             (* (x, y) is point(x, y) *)
 call          = tool , "(" , [ args ] , ")" ;               (* tool: a registry name *)
 args          = arg , { "," , arg } , { "," , selector } | selector , { "," , selector } ;
@@ -104,7 +105,7 @@ claim         = kind , "(" , expr , { "," , expr } , ")"    (* every kind by nam
               | expr , "=" , expr ;                                          (* equal *)
 segment       = pointName , pointName                       (* glued: AB *)
               | "dist" , "(" , expr , "," , expr , ")" ;
-angle         = "∠" , pointName , pointName , pointName     (* glued: ∠ABC, the angle at B *)
+angle         = ( "∠" | "angle" ) , pointName , pointName , pointName  (* ∠ABC or angle ABC *)
               | "∠" , "(" , expr , "," , expr , "," , expr , ")"
               | "angle" , "(" , expr , "," , expr , "," , expr , ")" ;
 dangle        = "∡" , pointName , pointName , pointName

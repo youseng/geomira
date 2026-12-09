@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { lit } from '@geomira/kernel/expr';
 import { fromNumber } from '@geomira/num/rational';
+import { positionOnLocus, trackOf } from '@geomira/kernel/condition';
 import { print } from '@geomira/lang/print';
 import { objectsByLayer } from '../src/panels';
 import { buildScene } from '@geomira/scene/build';
@@ -73,4 +74,39 @@ it('retains assigned names through a tangent and filters private branch objects 
     ),
   ).toHaveLength(1);
   expect(print(edit(restored, { kind: 'redo' }).doc)).toBe(print(s.doc));
+});
+
+it('restores a chosen exterior ray after it disappears from a moving segment', () => {
+  let s = editorOf(
+    'A=(1,3)\nB=(-2,0)\nC=(3,0)\nD=(-4,0)\nE=(5,0)\nP on segment DE such that angle APB = angle APC\nM=midpoint(P,A)',
+  );
+  const path = idOf(s, 'branch_P');
+  const track = trackOf(s.values.values.get(path));
+  if (!track) throw new Error('Expected a locus');
+  const pos = positionOnLocus(track, { x: -3, y: 0 }, s.values.ctx);
+  if (!pos) throw new Error('Expected a placeable exterior ray');
+  s = edit(s, {
+    kind: 'redefine',
+    id: idOf(s, 'P'),
+    def: call('condition_member', [
+      ref(path),
+      lit(fromNumber(pos.t)),
+      { kind: 'str', value: String(pos.index) },
+    ]),
+  });
+  expect(xyOf(s, 'P')).toEqual([-3, 0]);
+  const move = (x: number) => {
+    s = edit(s, {
+      kind: 'redefine',
+      id: idOf(s, 'D'),
+      def: call('point', [lit(fromNumber(x)), lit(fromNumber(0))]),
+    });
+  };
+  move(0);
+  expect(valueOf(s, 'P').kind).toBe('undefined');
+  expect(valueOf(s, 'M').kind).toBe('undefined');
+  s = editorOf(print(s.doc));
+  move(-4);
+  expect(xyOf(s, 'P')).toEqual([-3, 0]);
+  expect(xyOf(s, 'M')).toEqual([-1, 1.5]);
 });
