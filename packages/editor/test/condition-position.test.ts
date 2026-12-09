@@ -34,10 +34,8 @@ it('saves isolated branches without a position and reads the same IMO-style bran
 it('waits for a click on a continuous branch and keeps automatic placements away from the start', () => {
   const pending = open(segment + 'P on segment BC such that collinear(B,P,C)');
   expect(pending.text).toContain('condition_member(branch_P, "choose")');
-  expect(open(pending.text).value('P')).toMatchObject({
-    kind: 'undefined',
-    reason: expect.stringContaining('Choose a position'),
-  });
+  const waiting = open(pending.text).value('P');
+  expect(waiting.kind === 'undefined' && waiting.reason).toContain('Choose a position');
   const auto = open('A=(0,0)\nP such that PA = 2');
   expect(auto.text).toMatch(/condition_member\(branch_P, 0\.\d+\)/u);
   expect(auto.value('P')).toEqual(open(auto.text).value('P'));
