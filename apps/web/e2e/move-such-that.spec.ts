@@ -70,6 +70,13 @@ test('opens the tangent-circle diagram and snaps A at the ratio and concurrency 
     .getByRole('dialog', { name: 'Document files' })
     .getByRole('button', { name: 'Continue', exact: true })
     .click();
+  await expect(page.getByRole('dialog', { name: 'Document files' })).toHaveCount(0);
+  await expect(
+    page.getByRole('button', {
+      name: 'File: Move A on the ratio and concurrency loci',
+      exact: true,
+    }),
+  ).toBeVisible();
   await command(page, 'Move A such that 3MJ = KJ and L lies on circle TAD');
   const card = page.getByRole('region', { name: 'Move such that preview' });
   await expect(card.getByRole('status')).toContainText('(0.1617910546, 0.8729170436)', {
