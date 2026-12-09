@@ -18,6 +18,7 @@ import type { Locus } from './locus';
 export interface Choice {
   mode: string;
   anchor?: V;
+  primary?: boolean;
   filter?: Filter;
 }
 interface Candidate {
@@ -138,7 +139,7 @@ export function solve(
       : first;
   }
   if (continuum)
-    return slot === -1 || slot === 0
+    return (choice.primary ?? (slot === -1 || slot === 0))
       ? { ...continuum, components }
       : 'Inactive branch: infinitely many solutions.';
   if (slot === -1) return firstCandidate.shape;

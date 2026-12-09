@@ -53,11 +53,12 @@ describe('point satisfying a condition', () => {
 });
 
 describe('ordinary conditions on bounded carriers', () => {
-  const axis = 'A=(0,0)\nB=(4,0)\nC=(0,3)\nD=(4,3)\n';
+  const axis = 'A=(0,0)\nB=(4,0)\nC=(0,3)\nD=(4,3)\nk=2\n';
   it.each([
     ['PA = PB', 2],
     ['PA = AC', 3],
     ['PA = 2·PB', 8 / 3],
+    ['PA = k·PB', 8 / 3],
     ['PA/PB = 2', 8 / 3],
     ['PA/PB = AC/AB', 12 / 7],
   ] as const)('constructs %s on a segment', (condition, x) => {

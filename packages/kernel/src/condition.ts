@@ -59,13 +59,7 @@ export function promoteSolutionLabels(
   };
 }
 
-/** Only unused branch names can change their geometric key. Once observed, a branch's
- * descriptor is permanently bound, even when that branch later leaves its carrier. */
-export function bindSolutionBranches(
-  doc: Document,
-  values: ReadonlyMap<number, Value<number>>,
-): Document {
-  const changes = new Map<number, DocObject['def']>();
+function branchGroups(doc: Document) {
   const groups = new Map<string, DocObject[]>();
   for (const o of doc.objects) {
     const d = o.def;
@@ -78,7 +72,16 @@ export function bindSolutionBranches(
     group.push(o);
     groups.set(name, group);
   }
-  for (const group of groups.values()) {
+  return groups.values();
+}
+/** Only unused branch names can change their geometric key. Once observed, a branch's
+ * descriptor is permanently bound, even when that branch later leaves its carrier. */
+export function bindSolutionBranches(
+  doc: Document,
+  values: ReadonlyMap<number, Value<number>>,
+): Document {
+  const changes = new Map<number, DocObject['def']>();
+  for (const group of branchGroups(doc)) {
     const unbound = group.flatMap((o) => {
       const d = o.def;
       if (d.kind !== 'call') return [];
@@ -105,10 +108,16 @@ export function bindSolutionBranches(
       })
       .sort((a, b) => Number(b.assign) - Number(a.assign));
     for (const [i, x] of ordered.entries()) {
-      const id = unbound[i]?.id;
-      if (id === undefined || (!x.assign && id === x.id)) continue;
-      const arg = x.assign ? { ...x.a, value: x.a.value.slice(0, -'/unbound'.length) } : x.a;
-      changes.set(id, { ...x.d, args: [arg, ...x.d.args.slice(1)] });
+      const target = unbound[i],
+        branch = x.d.args[5];
+      if (!target || !branch || (!x.assign && target.id === x.id)) continue;
+      const arg = x.assign
+        ? { ...target.a, value: target.a.value.slice(0, -'/unbound'.length) }
+        : target.a;
+      const args = [...target.d.args];
+      args[0] = arg;
+      args[5] = branch;
+      changes.set(target.id, { ...target.d, args });
     }
   }
   return changes.size

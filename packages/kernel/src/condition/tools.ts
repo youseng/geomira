@@ -60,7 +60,7 @@ function path(args: readonly Value<number>[], ctx: EvalContext): Value<number> {
     !h
   )
     return undef('Invalid condition arguments.');
-  const [kind = '', mode = '', filter = ''] = description.s.split('/');
+  const [kind = '', mode = '', filter = '', , role] = description.s.split('/');
   if (
     !knownKind(kind) ||
     !['region', 'locus', 'all', 'near', 'orient+', 'orient-', 'along+', 'along-'].includes(mode) ||
@@ -77,7 +77,12 @@ function path(args: readonly Value<number>[], ctx: EvalContext): Value<number> {
     loc,
     h.kind === 'string' ? undefined : h,
     slot.v,
-    { mode, anchor, ...(filter === 'less' ? { filter: { a: f, b: g } } : {}) },
+    {
+      mode,
+      anchor,
+      ...(role === 'primary' || role === 'secondary' ? { primary: role === 'primary' } : {}),
+      ...(filter === 'less' ? { filter: { a: f, b: g } } : {}),
+    },
     ctx,
   );
   return typeof res === 'string' ? undef(res) : res;

@@ -14,6 +14,8 @@ function lengthOf(pts: readonly ExprNode[], span: ExprNode['span']): ExprNode {
 }
 function measure(s: Side): ExprNode | undefined {
   if (s.t === 'num' || s.t === 'expr') return s.e;
+  if (s.t === 'scaled')
+    return { kind: 'binary', op: 'mul', left: s.k, right: lengthOf(s.pts, s.span), span: s.span };
   if (s.t === 'seg' || s.t === 'angle')
     return {
       kind: 'call',
@@ -23,6 +25,14 @@ function measure(s: Side): ExprNode | undefined {
       span: s.span,
     };
   return undefined;
+}
+function scaledExpression(r: Side): Side {
+  if (r.t !== 'expr' || r.e.kind !== 'binary' || r.e.op !== 'mul') return r;
+  const { left, right } = r.e;
+  if (right.kind === 'call' && right.args.length === 2 && (right.glued || right.tool === 'dist')) {
+    return { t: 'scaled', k: left, pts: right.args, span: r.span };
+  }
+  return r;
 }
 function input(l: Side, r: Side, p: string): Input | undefined {
   const k: ExprNode = { kind: 'num', text: '1', span: l.span };
@@ -54,6 +64,7 @@ function input(l: Side, r: Side, p: string): Input | undefined {
   if (l.t !== 'seg') return undefined;
   const a = other(l.pts, p);
   if (!a) return undefined;
+  r = scaledExpression(r);
   if (r.t === 'seg' || r.t === 'scaled') {
     const b = other(r.pts, p);
     if (b)
@@ -65,7 +76,7 @@ function input(l: Side, r: Side, p: string): Input | undefined {
       };
   }
   const radius = measure(r);
-  return radius && (r.t === 'seg' || r.t === 'num' || r.t === 'expr')
+  return radius && (r.t === 'seg' || r.t === 'scaled' || r.t === 'num' || r.t === 'expr')
     ? { condition: 'radius', a, b: a, k: radius }
     : undefined;
 }

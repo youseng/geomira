@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { lit } from '@geomira/kernel/expr';
 import { fromNumber } from '@geomira/num/rational';
 import { print } from '@geomira/lang/print';
+import { objectsByLayer } from '../src/panels';
 import { buildScene } from '@geomira/scene/build';
 import { edit, editorOf, idOf, valueOf, xyOf } from './helpers/editor';
 import { call, ref } from '@geomira/kernel/expr';
@@ -48,4 +49,28 @@ it('plots a coincident segment and accepts a saved placement only within the val
   });
   expect(xyOf(s, 'P')).toEqual([-1, 0]);
   expect(xyOf(editorOf(print(s.doc)), 'P')).toEqual([-1, 0]);
+});
+
+it('retains assigned names through a tangent and filters private branch objects out of the panel', () => {
+  let s = editorOf('O=(0,0)\nA=(-3,2)\nB=(3,2)\nP on line AB such that PO = 2');
+  let visible = buildScene(s.doc, s.values.values).primitives.filter((p) =>
+    p.name.startsWith('P_'),
+  );
+  expect(visible).toHaveLength(1);
+  expect(visible[0]?.label?.text).toBe('P');
+  const names = objectsByLayer(s).flatMap((l) => l.rows.map((r) => r.name));
+  expect(names).not.toContain('branch_P_1');
+  expect(names).not.toContain('P_2');
+  s = edit(s, { kind: 'dragStart', id: idOf(s, 'O') });
+  s = edit(s, { kind: 'dragMove', to: { x: 0, y: 1 } });
+  s = edit(s, { kind: 'dragEnd' });
+  visible = buildScene(s.doc, s.values.values).primitives.filter((p) => p.name.startsWith('P_'));
+  expect(visible.map((p) => p.name)).toEqual(['P_1', 'P_2']);
+  const restored = edit(s, { kind: 'undo' });
+  expect(
+    buildScene(restored.doc, restored.values.values).primitives.filter((p) =>
+      p.name.startsWith('P_'),
+    ),
+  ).toHaveLength(1);
+  expect(print(edit(restored, { kind: 'redo' }).doc)).toBe(print(s.doc));
 });

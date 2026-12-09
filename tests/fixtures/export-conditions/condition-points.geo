@@ -8,4 +8,3 @@ P lies on segment BC such that PA = 2
 left = segment(D,P_1)
 right = segment(D,P_2)
 Q such that QA = QD
-

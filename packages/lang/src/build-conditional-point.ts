@@ -5,7 +5,7 @@ import { evaluate, evaluateFrom } from '@geomira/kernel/evaluate';
 import { call, lit, ref, type Expr } from '@geomira/kernel/expr';
 import type { Style } from '@geomira/kernel/document';
 import type { Value } from '@geomira/kernel/value';
-import { member } from '@geomira/kernel/condition';
+import { member, dragMember } from '@geomira/kernel/condition';
 import { distance } from '@geomira/kernel/condition';
 import { expression } from './build-defs';
 import { addDefinition } from './build-objects';
@@ -109,7 +109,7 @@ function inputs(st: State, s: PointCondition) {
   const h = val(host),
     type = carrierKind(h);
   if (!validInputs(st, s, h, type, val, [a, b, third, f, g, anchor], k)) return undefined;
-  const build = (mode: string, key: number, pending = false) =>
+  const build = (mode: string, key: number, pending = false, primary?: boolean) =>
     call('condition_path', [
       str(
         [
@@ -117,6 +117,7 @@ function inputs(st: State, s: PointCondition) {
           mode,
           s.filter ? 'less' : 'all',
           s.target.name,
+          ...(primary === undefined ? [] : [primary ? 'primary' : 'secondary']),
           ...(pending ? ['unbound'] : []),
         ].join('/'),
       ),
@@ -144,7 +145,14 @@ function nice(
   const existing = [...values.values()].filter((p) => p.kind === 'point');
   let best = 0.37,
     score = -Infinity;
-  for (const t of [0.37, 0.63, 0.22, 0.78, 0.12, 0.88, -0.37, 1.37]) {
+  const samples = [0.37, 0.63, 0.22, 0.78, 0.12, 0.88, -0.37, 1.37];
+  if (track.kind === 'line' && (track.lo === null || track.hi === null)) {
+    const center = dragMember(track, pos, { scale }),
+      step = 50 / (vp.zoom * Math.hypot(track.d.x, track.d.y));
+    if (typeof center === 'number')
+      samples.push(center, center + step, center - step, center + 2 * step);
+  }
+  for (const t of samples) {
     const p = member(track, t, { scale });
     if (typeof p === 'string' || p.kind !== 'point') continue;
     const gap = existing.reduce((m, v) => Math.min(m, distance(p, v)), scale);
@@ -262,7 +270,7 @@ export function buildConditionalPoint(
       const name = count === 1 ? base : suffix(i + 1);
       const path = add(
         'branch_' + helperName(name),
-        build(s.mode, slot.key, count > 1 && !slot.assigned),
+        build(s.mode, slot.key, count > 1 && !slot.assigned, i === 0),
         internal,
       );
       if (path === undefined) return undefined;
