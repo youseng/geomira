@@ -19,4 +19,4 @@ Do not solve this by re-enabling a public experimental setting.
 
 ADR-0093 moves current-figure verdicts to a dedicated worker and coalesces drag updates. Circular distinctness remains pairwise. The non-collinearity guard searches for a witness and short-circuits, with a strip-width bound for collinear input. The regression suite compares it with exhaustive triples around the tolerance boundaries and exercises 50, 150 and 300 points.
 
-On narrow screens the results occupy their own space beneath the canvas. Mobile browser tests cover editing and dragging while results are visible. Desktop, mobile and offline builds also exercise multiple claims, undefined results and reopening.
+Three-second result notices appear near the focused command line or over the drawing and leave the canvas size unchanged. Mobile browser tests cover editing and dragging while results are visible. Desktop, mobile and offline builds also exercise multiple claims, undefined results and reopening.

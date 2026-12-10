@@ -33,60 +33,50 @@
   min-height: 0;
 }
 
-/* The canvas takes the focus from code only (after an example opens): no ring. */
-.stage {
-  display: flex;
-  flex-direction: column;
-}
-.stage-surface {
+/* Position the notices over the grid so showing a result never moves the figure. */
+.app {
   position: relative;
-  flex: 1;
-  min-height: 0;
 }
-.claim-strip {
-  flex: none;
-  max-height: 35%;
-  overflow: auto;
-}
-.claim-results {
+.claim-notices {
+  position: absolute;
+  grid-area: stage;
+  bottom: 28px;
+  left: 8px;
+  right: 8px;
+  z-index: 6;
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 0;
-  padding: 4px 10px;
-  list-style: none;
-  border-top: 1px solid var(--border);
-  background: var(--panel);
-  font-size: 13px;
+  gap: 4px;
+  pointer-events: none;
 }
-.claim-results li,
-.claim-results li button {
+.app:has(.cmdbar input:focus) > .claim-notices {
+  grid-area: cmd;
+  bottom: 100%;
+}
+.claim-notices > span {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: baseline;
   gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 13px;
 }
-.claim-results li button {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-}
-.claim-results li button:focus-visible {
-  outline: 2px solid var(--accent);
-}
-.claim-results strong {
-  font: 600 12px var(--sans, system-ui);
+.claim-notices strong {
   color: var(--muted);
 }
-.claim-results [data-result='true'] {
+.claim-notices [data-result='true'] {
   color: var(--ok);
 }
-.claim-results [data-result='false'] {
+.claim-notices [data-result='false'] {
   color: var(--bad);
 }
+
+/* The canvas takes the focus from code only (after an example opens): no ring. */
 .board:focus {
   outline: none;
 }

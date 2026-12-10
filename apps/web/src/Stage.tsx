@@ -60,11 +60,6 @@ export function DevBox(p: {
 }
 
 /** The stage: the canvas and what floats on it. */
-export function Stage({ children, results }: { children: ReactNode; results?: ReactNode }) {
-  return (
-    <main className="stage">
-      <div className="stage-surface">{children}</div>
-      {results}
-    </main>
-  );
+export function Stage({ children }: { children: ReactNode }) {
+  return <main className="stage">{children}</main>;
 }

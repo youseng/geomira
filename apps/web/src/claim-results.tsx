@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Document } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
 import type { ClaimValue } from '@geomira/claims/eval-claim';
 import { printClaim } from '@geomira/lang/print-claim';
 import { MathText } from './MathText';
+import { ClaimAnnouncements } from './claim-announcements';
 import { currentClaims } from './claim-current';
 import CurrentWorker from './worker/current-figure.ts?worker&inline';
 
@@ -68,78 +69,48 @@ function judge(registry: Registry, receive: (r: Judged) => void) {
   };
 }
 
-function useCurrentResults(doc: Document, registry: Registry) {
-  const [result, setResult] = useState<Judged | null>(null);
+export function ClaimFeedback({ doc, registry }: { doc: Document; registry: Registry }) {
+  const [visible, setVisible] = useState<ReadonlyMap<number, ClaimValue>>(new Map());
+  const [history] = useState(() => new ClaimAnnouncements(doc.claims, setVisible));
+  const latest = useRef(doc);
   const runner = useRef<ReturnType<typeof judge> | null>(null);
+  const enabled = doc.claims.length > 0;
   useEffect(() => {
-    const job = judge(registry, setResult);
+    if (!enabled) return;
+    const job = judge(registry, (r) => {
+      if (r.doc === latest.current) history.accept(r.doc.claims, r.values);
+      else history.seed(r.doc.claims, r.values);
+    });
     runner.current = job;
     return () => {
       job.close();
       runner.current = null;
     };
-  }, [registry]);
+  }, [enabled, registry, history]);
   useEffect(() => {
+    latest.current = doc;
+    history.follow(doc.claims);
     runner.current?.submit(doc);
-  }, [doc, registry]);
-  return result?.doc === doc ? result.values : undefined;
-}
-
-export function ClaimResults({
-  doc,
-  registry,
-  onOpen,
-}: {
-  doc: Document;
-  registry: Registry;
-  onOpen: (() => void) | undefined;
-}) {
-  const results = useCurrentResults(doc, registry);
-  const statements = useMemo(
-    () => doc.claims.map((c) => ({ id: c.id, text: printClaim(doc, c.kind, c.args) })),
-    [doc],
-  );
+  }, [doc, registry, history]);
+  useEffect(() => {
+    return () => {
+      history.close();
+    };
+  }, [history]);
   return (
-    <div
-      className="claim-strip"
-      role={onOpen ? 'group' : undefined}
-      aria-label={onOpen ? 'Live claim badges' : undefined}
-    >
-      <ul className="claim-results" aria-label="Claims in this figure">
-        {statements.map((c) => {
-          const badge = results?.get(c.id);
-          const status = badge?.value ?? 'checking';
-          const reason = badge?.value === 'undefined' ? badge.reason : badge?.rung;
-          const content = (
-            <>
-              <MathText text={c.text} />
-              <strong data-result={status}>
-                {
-                  { true: 'True', false: 'False', undefined: 'Undefined', checking: 'Checking…' }[
-                    status
-                  ]
-                }
-              </strong>
-            </>
-          );
-          return (
-            <li key={c.id} title={reason}>
-              {onOpen ? (
-                <button
-                  type="button"
-                  className={`chip-${status}`}
-                  aria-label={c.text}
-                  onClick={onOpen}
-                >
-                  {content}
-                </button>
-              ) : (
-                content
-              )}
-            </li>
-          );
-        })}
-      </ul>
+    <div className="claim-notices" role="status" aria-label="Claim results" aria-atomic="false">
+      {doc.claims.map((claim) => {
+        const result = visible.get(claim.id);
+        if (!result) return null;
+        return (
+          <span key={claim.id}>
+            <MathText text={printClaim(doc, claim.kind, claim.args)} />
+            <strong data-result={result.value}>
+              {{ true: 'True', false: 'False', undefined: 'Undefined' }[result.value]}
+            </strong>
+          </span>
+        );
+      })}
     </div>
   );
 }

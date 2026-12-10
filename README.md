@@ -102,8 +102,8 @@ pnpm e2e      # Playwright against the built app
 ```
 
 Type `claim angle ABC = angle DEF`, `claim AB = CD`, or `claim ABCD cyclic` to mark the
-figure. Each statement shows **True**, **False**, or **Undefined** directly under the canvas
-as the figure moves. Claims survive saves, shares and reopening. Automated testing across
+figure. Entering a claim shows **True**, **False**, or **Undefined** for three seconds.
+The marks stay on the figure. A change in that claim’s result shows it again for three seconds. Claims survive saves, shares and reopening. Automated testing across
 other figures and discovery are available in the internal development build.
 
 Internal engine development only (never release these output directories):
