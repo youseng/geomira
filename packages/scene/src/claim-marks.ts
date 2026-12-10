@@ -9,34 +9,37 @@ import type { ToleranceContext } from '@geomira/num/tolerance';
 import { shapeOf } from './shapes';
 import type { Dash, Primitive } from './types';
 
-type V = Value<number>;
+type GeometryValue = Value<number>;
+function markCount(count: number) {
+  return numOf(count, fromInteger(count));
+}
 type Arrow = NonNullable<Primitive['arrow']>;
 const COLORS = ['#c43d44', '#995519', '#854a96', '#326a8f'];
 
-class Marks {
-  readonly out: Primitive[] = [];
-  readonly a: V[];
-  readonly count: V;
+class ClaimDrawing {
+  readonly marks: Primitive[] = [];
+  readonly args: GeometryValue[];
+  readonly count: GeometryValue;
   constructor(
     readonly claim: Claim,
-    readonly ev: Evaluation<number>,
+    readonly evaluation: Evaluation<number>,
     readonly group: number,
   ) {
-    this.a = claim.args.map((e) => expressionValue(e, ev));
+    this.args = claim.args.map((e) => expressionValue(e, evaluation));
     const n = 1 + (group % 3);
-    this.count = numOf(n, fromInteger(n));
+    this.count = markCount(n);
   }
 
-  tool(name: string, args: V[]): V {
-    const r = this.ev.registry.resolve(name, args);
-    return r.ok ? r.tool.compute(FloatField, args, this.ev.ctx, []) : undef(r.reason);
+  tool(name: string, args: GeometryValue[]): GeometryValue {
+    const r = this.evaluation.registry.resolve(name, args);
+    return r.ok ? r.tool.compute(FloatField, args, this.evaluation.ctx, []) : undef(r.reason);
   }
 
-  draw(value: V, dash: Dash = 'solid', arrow?: Arrow): boolean {
-    const r = shapeOf(value, this.ev.ctx);
+  draw(value: GeometryValue, dash: Dash = 'solid', arrow?: Arrow): boolean {
+    const r = shapeOf(value, this.evaluation.ctx);
     if (r.kind !== 'shape') return false;
     const width = r.shape.kind === 'point' ? 4 : 1.7;
-    this.out.push({
+    this.marks.push({
       id: this.claim.id,
       name: 'claim ' + this.claim.kind,
       layer: 'main',
@@ -54,7 +57,7 @@ class Marks {
   }
 
   angles(i: number, directed = false, count = this.count) {
-    const points = this.a.slice(i, i + 3);
+    const points = this.args.slice(i, i + 3);
     const [a, b, c] = points;
     const cross =
       a?.kind === 'point' && b?.kind === 'point' && c?.kind === 'point'
@@ -67,16 +70,16 @@ class Marks {
     );
   }
 
-  segment(i: number, j: number, ticks?: V) {
-    const p = this.a[i],
-      q = this.a[j];
+  segment(i: number, j: number, ticks?: GeometryValue) {
+    const p = this.args[i],
+      q = this.args[j];
     if (!p || !q) return;
     this.draw(this.tool('segment', [p, q]), 'dashed');
     if (ticks) this.draw(this.tool('mark_segment', [p, q, ticks]));
   }
 
   reference(curve: 'line' | 'circle') {
-    const pts = this.a.filter(
+    const pts = this.args.filter(
       (p) => p.kind === 'point' || (curve === 'line' && p.kind === 'ideal_point'),
     );
     const first = pts[0];
@@ -92,18 +95,20 @@ class Marks {
   triangle(congruent: boolean) {
     for (const i of [0, 3])
       for (const k of [0, 1, 2]) {
-        const n = numOf(k + 1, fromInteger(k + 1));
+        const n = markCount(k + 1);
         const j = (k + 1) % 3,
           h = (k + 2) % 3;
         this.segment(i + k, i + j, congruent ? n : undefined);
         if (!congruent) {
-          const pts = [this.a[i + j], this.a[i + k], this.a[i + h]];
-          this.draw(this.tool('mark_angle', [...pts.filter((p): p is V => p !== undefined), n]));
+          const pts = [this.args[i + j], this.args[i + k], this.args[i + h]];
+          this.draw(
+            this.tool('mark_angle', [...pts.filter((p): p is GeometryValue => p !== undefined), n]),
+          );
         }
       }
   }
 
-  contact(a: V, b: V, at: V) {
+  contact(a: GeometryValue, b: GeometryValue, at: GeometryValue) {
     if (
       (a.kind === 'line' && b.kind === 'line') ||
       (a.kind === 'conic' && b.kind !== 'line') ||
@@ -120,7 +125,7 @@ class Marks {
         vCross(FloatField, u.d, v.d),
         norm,
         'dimensionless',
-        this.ev.ctx,
+        this.evaluation.ctx,
       ) === 0
     )
       this.draw(at);
@@ -128,7 +133,7 @@ class Marks {
 
   carriers(kind: string) {
     // Lines are compared on their carrier for parallelism, perpendicularity and concurrency.
-    const lines = this.a.map((v) =>
+    const lines = this.args.map((v) =>
       v.kind === 'line'
         ? { kind: v.kind, p: v.p, d: v.d, chiral: v.chiral, lo: null, hi: null }
         : v.kind === 'circle' && kind === 'tangent'
@@ -164,7 +169,7 @@ class Marks {
   }
 }
 
-function drawRelation(m: Marks) {
+function drawRelation(m: ClaimDrawing) {
   const k = m.claim.kind;
   if (k.startsWith('similar') || k.startsWith('congruent')) {
     m.triangle(k.startsWith('congruent'));
@@ -178,28 +183,22 @@ function drawRelation(m: Marks) {
       m.reference('circle');
       break;
     case 'conconic':
-      m.draw(m.tool('conic', m.a.slice(0, 5)), 'dashed');
+      m.draw(m.tool('conic', m.args.slice(0, 5)), 'dashed');
       break;
     case 'angle_eq':
     case 'angle_sum':
     case 'angle_diff':
       m.angles(0);
-      m.angles(
-        3,
-        false,
-        k === 'angle_eq'
-          ? m.count
-          : numOf(1 + ((m.group + 1) % 3), fromInteger(1 + ((m.group + 1) % 3))),
-      );
+      m.angles(3, false, k === 'angle_eq' ? m.count : markCount(1 + ((m.group + 1) % 3)));
       break;
     case 'dangle':
       m.angles(1, true);
       m.angles(
         4,
         true,
-        m.a[0]?.kind === 'number' && m.a[0].v === 1
+        m.args[0]?.kind === 'number' && m.args[0].v === 1
           ? m.count
-          : numOf(1 + ((m.group + 1) % 3), fromInteger(1 + ((m.group + 1) % 3))),
+          : markCount(1 + ((m.group + 1) % 3)),
       );
       break;
     case 'parallel':
@@ -214,25 +213,25 @@ function drawRelation(m: Marks) {
     case 'length_sum':
     case 'length_product':
     case 'ratio': {
-      const unit = m.a[4];
+      const unit = m.args[4];
       const ticks =
         (k === 'length' || k === 'ratio_value') && unit?.kind === 'number' && unit.v === 1
           ? m.count
           : undefined;
-      for (let i = 0; i + 1 < m.a.length; i += 2) m.segment(i, i + 1, ticks);
+      for (let i = 0; i + 1 < m.args.length; i += 2) m.segment(i, i + 1, ticks);
       break;
     }
     default:
-      for (const a of m.a) m.draw(a, 'dashed');
+      for (const a of m.args) m.draw(a, 'dashed');
   }
   // Even an undefined reference circle or angle identifies the participating finite geometry.
-  if (!m.out.length) for (const a of m.a) m.draw(a, 'dashed');
+  if (!m.marks.length) for (const a of m.args) m.draw(a, 'dashed');
 }
 
 /** Draw the assertion independently of its truth, using only current values. */
 export function claimMarks(
   doc: Document,
-  values: ReadonlyMap<number, V>,
+  values: ReadonlyMap<number, GeometryValue>,
   ctx: ToleranceContext,
   registry: Registry = createRegistry(),
 ): Primitive[] {
@@ -242,8 +241,8 @@ export function claimMarks(
     const family = c.kind.startsWith('angle') ? 'angle' : c.kind;
     const group = groups.get(family) ?? 0;
     groups.set(family, group + 1);
-    const m = new Marks(c, ev, group);
+    const m = new ClaimDrawing(c, ev, group);
     drawRelation(m);
-    return m.out;
+    return m.marks;
   });
 }

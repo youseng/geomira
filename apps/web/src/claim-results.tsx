@@ -68,15 +68,7 @@ function judge(registry: Registry, receive: (r: Judged) => void) {
   };
 }
 
-export function ClaimResults({
-  doc,
-  registry,
-  onOpen,
-}: {
-  doc: Document;
-  registry: Registry;
-  onOpen: (() => void) | undefined;
-}) {
+function useCurrentResults(doc: Document, registry: Registry) {
   const [result, setResult] = useState<Judged | null>(null);
   const runner = useRef<ReturnType<typeof judge> | null>(null);
   useEffect(() => {
@@ -90,6 +82,19 @@ export function ClaimResults({
   useEffect(() => {
     runner.current?.submit(doc);
   }, [doc, registry]);
+  return result?.doc === doc ? result.values : undefined;
+}
+
+export function ClaimResults({
+  doc,
+  registry,
+  onOpen,
+}: {
+  doc: Document;
+  registry: Registry;
+  onOpen: (() => void) | undefined;
+}) {
+  const results = useCurrentResults(doc, registry);
   const statements = useMemo(
     () => doc.claims.map((c) => ({ id: c.id, text: printClaim(doc, c.kind, c.args) })),
     [doc],
@@ -102,7 +107,7 @@ export function ClaimResults({
     >
       <ul className="claim-results" aria-label="Claims in this figure">
         {statements.map((c) => {
-          const badge = result?.doc === doc ? result.values.get(c.id) : undefined;
+          const badge = results?.get(c.id);
           const status = badge?.value ?? 'checking';
           const reason = badge?.value === 'undefined' ? badge.reason : badge?.rung;
           const content = (

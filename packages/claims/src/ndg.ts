@@ -215,8 +215,9 @@ function someNoncollinear<T>(
         if (s === 'ok') return s;
         if (s === 'ambiguous') best = s;
       }
-      // Pairwise distinctness was checked first. Exact collinearity with this pair is transitive.
-      if (F.kind !== 'float') return best;
+      // Exact collinearity with any distinct pair is transitive.
+      if (F.kind !== 'float' && ndgStatus(F, { kind: 'distinct', a, b, what: '' }, ctx) === 'ok')
+        return best;
     }
   return best;
 }
@@ -229,7 +230,7 @@ function anyStatus(all: readonly NdgStatus[]): NdgStatus {
 /** The first item that does not hold (degenerate before ambiguous), or undefined. */
 export function ndgFailure<T>(
   F: Field<T>,
-  items: readonly Ndg<T>[],
+  items: Iterable<Ndg<T>>,
   ctx: ToleranceContext,
 ): NdgFailure | undefined {
   let ambiguous: NdgFailure | undefined;

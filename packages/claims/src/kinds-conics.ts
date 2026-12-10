@@ -124,21 +124,20 @@ function points<T>(args: ClaimArgs<T>): readonly Vec<T>[] | undefined {
 }
 
 /** "A, B and C are collinear" for every triple of the points. */
-function noThreeCollinear<T>(pts: readonly Vec<T>[]): Ndg<T>[] {
-  const out: Ndg<T>[] = [];
+function* conicGuards<T>(pts: readonly Vec<T>[]): IterableIterator<Ndg<T>> {
+  yield* distinctAll(pts, argLabel);
   for (const [i, j] of pairs(pts.length))
     for (let m = j + 1; m < pts.length; m++) {
       const [p, r, s] = [pts[i], pts[j], pts[m]];
       if (p !== undefined && r !== undefined && s !== undefined)
-        out.push({
+        yield {
           kind: 'noncollinear',
           a: p,
           b: r,
           c: s,
           what: `${argLabel(i)}, ${argLabel(j)} and ${argLabel(m)} are collinear`,
-        });
+        };
     }
-  return out;
 }
 
 function conconicAlgebra<T>(F: Field<T>, args: ClaimArgs<T>): Algebra<T> | Undefined {
@@ -149,7 +148,7 @@ function conconicAlgebra<T>(F: Field<T>, args: ClaimArgs<T>): Algebra<T> | Undef
   if (d === undefined || e === undefined) return badClaim('conconic');
   const q = pencilCoeffs(F, a, b, c, d, e);
   const conditions = pts.slice(5).map((x) => qValue(F, q, x));
-  return { conditions, ndg: [...distinctAll(pts, argLabel), ...noThreeCollinear(pts)], order: [] };
+  return { conditions, ndg: { [Symbol.iterator]: () => conicGuards(pts) }, order: [] };
 }
 
 /** The largest distance from a sixth (or later) point to the conic through A…E, over the diameter. */
@@ -159,7 +158,12 @@ function conconicResidual(args: ClaimArgs<number>): number {
   if (pts === undefined || a === undefined || b === undefined || c === undefined) return Infinity;
   if (d === undefined || e === undefined) return Infinity;
   const q = pencilCoeffs(FloatField, a, b, c, d, e);
-  const diam = Math.max(...pts.flatMap((p, i) => pts.slice(i + 1).map((r) => f.dist(p, r))));
+  let diam = 0;
+  for (const [i, p] of pts.entries())
+    for (let j = i + 1; j < pts.length; j++) {
+      const q = pts[j];
+      if (q) diam = Math.max(diam, f.dist(p, q));
+    }
   return f.maxOf(
     pts.slice(5).map((x) => {
       const g = halfGradient(FloatField, q, x);

@@ -75,7 +75,7 @@ export function usePreviewScene(
   return useMemo(() => {
     if (card === null) return scene;
     const preview = previewDocument(doc, registry, card.id, card.draft, card.name);
-    return preview === doc ? scene : buildScene(preview, values);
+    return preview === doc ? scene : buildScene(preview, values, registry);
   }, [scene, doc, values, card, registry]);
 }
 
