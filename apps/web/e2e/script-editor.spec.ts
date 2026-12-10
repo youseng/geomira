@@ -13,6 +13,64 @@ async function caret(field: Locator, at: number) {
   }, at);
 }
 
+test('soft wrap follows the panel width, reveals diagnostics and remembers the setting', async ({
+  page,
+}) => {
+  await openApp(page, './index.html');
+  const long = 'word '.repeat(100);
+  const value = '# ' + long + '\nA=(0,0)\nB=midpoint(A,' + '1 + '.repeat(90) + 'missing)\n';
+  const field = await source(page, value);
+  const view = page.getByRole('button', { name: 'View', exact: true });
+  const toggle = page.getByRole('checkbox', { name: 'Wrap script lines' });
+  const first = page.locator('.script-line').first();
+  const lineHeight = await field.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
+  await expect(field).toHaveAttribute('wrap', 'soft');
+  expect((await first.boundingBox())?.height).toBeGreaterThan(3 * lineHeight);
+  expect(
+    await field.evaluate((el: HTMLTextAreaElement) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThanOrEqual(1);
+  await page
+    .getByRole('list', { name: 'Diagnostics' })
+    .getByRole('button', { name: /unknown name "missing"/u })
+    .click();
+  const box = await field.boundingBox();
+  const token = await page
+    .locator('.script-code span')
+    .filter({ hasText: /^missing$/u })
+    .boundingBox();
+  if (!box || !token) throw Error('Missing source bounds');
+  expect(token.y).toBeGreaterThanOrEqual(box.y);
+  expect(token.y + token.height).toBeLessThanOrEqual(box.y + box.height);
+  await view.click();
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  await expect(field).toHaveAttribute('wrap', 'off');
+  expect((await first.boundingBox())?.height).toBeLessThanOrEqual(lineHeight + 1);
+  expect(await field.evaluate((el: HTMLTextAreaElement) => el.scrollWidth)).toBeGreaterThan(
+    box.width,
+  );
+  await expect(field).toHaveValue(value);
+  await page.reload();
+  await textArea(page);
+  await expect(field).toHaveAttribute('wrap', 'off');
+  await view.click();
+  await toggle.check();
+  await expect(field).toHaveAttribute('wrap', 'soft');
+});
+
+test('command bar constructs a triangle and reuses its automatically assigned names', async ({
+  page,
+}) => {
+  await openApp(page, './index.html');
+  await command(page, 'A B C acute');
+  await command(page, 'circle(ABC); on(c_ABC); mark_angle(B, A, C); line AB');
+  const field = await textArea(page);
+  const text = await field.inputValue();
+  for (const line of ['D = on(c_ABC,', 'angle_BAC = mark_angle(BAC)', 'l_AB = line(A, B)']) {
+    expect(text).toContain(line);
+  }
+});
+
 test('source assistance highlights and numbers exact text; blur preserves source until explicit formatting', async ({
   page,
 }, testInfo) => {
@@ -20,7 +78,7 @@ test('source assistance highlights and numbers exact text; blur preserves source
   const value = '# geometry 🟢\nA=(0,0)\nB=(4,0)\nω=circle(A,2)\n';
   const field = await source(page, value);
   await expect(page.locator('.editor-help')).toHaveJSProperty('open', false);
-  await expect(page.locator('.script-gutter')).toHaveText('1\n2\n3\n4\n5');
+  await expect(page.locator('.script-number')).toHaveText(['1', '2', '3', '4', '5']);
   await expect(page.locator('.script-highlight')).toContainText('# geometry 🟢');
   await expect(field).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(page.locator('.script-overlay')).toHaveCSS('pointer-events', 'none');
@@ -61,7 +119,7 @@ test('diagnostic activation scrolls to and selects the exact Unicode source span
   ).toBe('Missing');
   expect(await field.evaluate((e: HTMLTextAreaElement) => e.scrollTop)).toBeGreaterThan(0);
   const top = await field.evaluate((e: HTMLTextAreaElement) => e.scrollTop);
-  await expect(page.locator('.script-gutter pre')).toHaveCSS(
+  await expect(page.locator('.script-highlight')).toHaveCSS(
     'transform',
     `matrix(1, 0, 0, 1, 0, ${String(-top)})`,
   );

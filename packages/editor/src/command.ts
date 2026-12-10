@@ -21,6 +21,9 @@ import { error, type Diagnostic } from '@geomira/lang/diagnostic';
 import { print } from '@geomira/lang/print';
 import { sameConstructionMessage } from '@geomira/lang/same-construction';
 import { splitStatements, type StatementPiece } from '@geomira/lang/statements';
+import type { Size } from '@geomira/scene/viewport';
+import { commandName, unnamedRhs } from './command-names';
+import { triangleCommand, triangleRequest } from './command-triangle';
 import { applyEdit } from './edit';
 import type { EditResult } from './result';
 import type { EditorEnv, EditorState } from './state';
@@ -98,7 +101,12 @@ function duplicateDefinition(
 }
 
 /** Runs one command (see the module comment). Never throws. */
-export function runCommand(state: EditorState, line: string, env: EditorEnv): CommandResult {
+export function runCommand(
+  state: EditorState,
+  line: string,
+  env: EditorEnv,
+  size?: Size,
+): CommandResult {
   const trimmed = line.trim();
   if (trimmed === '') return { kind: 'error', reason: 'type a statement', diagnostics: [] };
   const move = /^move\s+(\S+)\s+such\s+that\s+(.+)$/iu.exec(trimmed);
@@ -118,25 +126,45 @@ export function runCommand(state: EditorState, line: string, env: EditorEnv): Co
       ? { kind: 'edit', result: r }
       : { kind: 'error', reason: r.reason, diagnostics: [] };
   }
-  return statementsCommand(state, line, env);
+  return statementsCommand(state, line, env, size);
 }
 
-/** Parse ordinary batches once; validate a prefix only before hiding a repeated singleton. */
-function statementsCommand(state: EditorState, line: string, env: EditorEnv): CommandResult {
+type CommandOrigin = StatementPiece & { prefix?: number };
+/** Parse ordinary batches once. Shorthands use earlier statements to resolve names and positions. */
+function statementsCommand(
+  state: EditorState,
+  line: string,
+  env: EditorEnv,
+  size?: Size,
+): CommandResult {
   const lines = print(state.doc).trimEnd().split('\n');
-  const origins = new Map<number, StatementPiece>();
+  const origins = new Map<number, CommandOrigin>();
   const pieces = splitStatements(line);
   if (pieces.length === 0)
     return { kind: 'error', reason: 'the statement changes nothing', diagnostics: [] };
   for (const piece of pieces) {
     const index = replacedLine(lines, piece.text) ?? lines.length;
-    if (origins.has(index + 1)) {
-      // A later title/author/viewport must not conceal an earlier malformed value.
+    const tri = triangleRequest(piece.text);
+    const rhs = unnamedRhs(piece.text);
+    let current = state;
+    if (origins.has(index + 1) || (origins.size > 0 && (tri || rhs !== undefined))) {
+      // Allocate names and locate vertices against the valid prefix, without committing it.
       const prefix = validateBatch(state, lines, origins, line.length, env);
       if (prefix.kind === 'error') return prefix;
+      current = prefix.result.state;
     }
-    lines[index] = piece.text;
-    origins.set(index + 1, piece);
+    if (tri) {
+      const result = triangleCommand(current, tri, size ?? { width: 600, height: 400 });
+      if (typeof result === 'string') return { kind: 'error', reason: result, diagnostics: [] };
+      for (const definition of result) origins.set(lines.push(definition), piece);
+    } else if (rhs !== undefined) {
+      const prefix = commandName(current.doc, rhs, env.registry) + ' = ';
+      lines[index] = prefix + rhs;
+      origins.set(index + 1, { ...piece, prefix: prefix.length });
+    } else {
+      lines[index] = piece.text;
+      origins.set(index + 1, piece);
+    }
   }
   const result = validateBatch(state, lines, origins, line.length, env);
   if (result.kind === 'edit' && result.result.state.doc === state.doc)
@@ -147,15 +175,16 @@ function statementsCommand(state: EditorState, line: string, env: EditorEnv): Co
 function validateBatch(
   state: EditorState,
   lines: readonly string[],
-  origins: ReadonlyMap<number, StatementPiece>,
+  origins: ReadonlyMap<number, CommandOrigin>,
   width: number,
   env: EditorEnv,
 ): CommandResult {
   const result = applyEdit(state, { kind: 'replaceText', text: `${lines.join('\n')}\n` }, env);
   if (!result.ok) {
     const diagnostics = (result.diagnostics ?? []).map((d) => {
-      const offset = origins.get(d.line)?.start ?? 0;
-      return { ...d, line: 1, column: d.column + offset, endColumn: d.endColumn + offset };
+      const origin = origins.get(d.line);
+      const column = (n: number) => (origin?.start ?? 0) + Math.max(1, n - (origin?.prefix ?? 0));
+      return { ...d, line: 1, column: column(d.column), endColumn: column(d.endColumn) };
     });
     return { kind: 'error', reason: result.reason, diagnostics };
   }

@@ -21,10 +21,14 @@ describe('script source assistance', () => {
     const text = 'ω = circle(A, 2) # radius\n@title "🟢 geometry"\n';
     expect(
       highlightSource(text)
-        .map((p) => p.text)
-        .join(''),
+        .map((line) => line.map((part) => part.text).join(''))
+        .join('\n'),
     ).toBe(text);
-    expect(highlightSource(text).some((p) => p.kind === 'comment')).toBe(true);
+    expect(
+      highlightSource(text)
+        .flat()
+        .some((p) => p.kind === 'comment'),
+    ).toBe(true);
   });
   it('selects a diagnostic span in UTF-16 units on another line', () => {
     const text = '# 🟢\nω = midpoint(A, Missing)\n';

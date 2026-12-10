@@ -1,7 +1,8 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { EditorState } from '@geomira/editor/state';
 import type { TextApplier } from './text-apply';
-import { highlightSource, signatureAt } from './script-source';
+import { signatureAt } from './script-source';
+import { SourceBackdrop } from './ScriptBackdrop';
 import {
   useScriptField,
   useScriptCompletion,
@@ -14,35 +15,9 @@ interface EditorProps {
   readonly applier: TextApplier;
   readonly field: RefObject<HTMLTextAreaElement | null>;
   readonly text: string;
+  readonly wrapScript: boolean;
   readonly onLeave: (target: EventTarget | null) => void;
   readonly onApply: (field: HTMLTextAreaElement) => void;
-}
-function SourceBackdrop({ text, scroll }: { text: string; scroll: { top: number; left: number } }) {
-  return (
-    <>
-      <div className="script-gutter" aria-hidden="true">
-        <pre style={{ transform: `translateY(${String(-scroll.top)}px)` }}>
-          {text
-            .split('\n')
-            .map((_, i) => i + 1)
-            .join('\n')}
-        </pre>
-      </div>
-      <div className="script-overlay" aria-hidden="true">
-        <pre
-          className="script-highlight"
-          style={{ transform: `translate(${String(-scroll.left)}px, ${String(-scroll.top)}px)` }}
-        >
-          {highlightSource(text).map((part, i) => (
-            <span key={i} className={`syntax-${part.kind}`}>
-              {part.text}
-            </span>
-          ))}
-          {'\n'}
-        </pre>
-      </div>
-    </>
-  );
 }
 function Choices({ c, field }: { c: ScriptCompletion; field: EditorProps['field'] }) {
   const list = useRef<HTMLUListElement>(null);
@@ -87,13 +62,13 @@ export function ScriptEditor(p: EditorProps) {
   const signature = signatureAt(text, c.cursor, p.applier.env.registry);
   return (
     <>
-      <div className="script-editor">
+      <div className="script-editor" data-wrap={p.wrapScript}>
         <SourceBackdrop text={text} scroll={input.scroll} />
         <textarea
           ref={p.field}
           aria-label="Text"
           spellCheck={false}
-          wrap="off"
+          wrap={p.wrapScript ? 'soft' : 'off'}
           value={text}
           aria-describedby={signature === null ? 'script-help' : 'script-help script-signature'}
           aria-autocomplete="list"

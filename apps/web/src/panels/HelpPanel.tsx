@@ -26,6 +26,12 @@ export function HelpPanel() {
         </section>
       ))}
       <p className="muted">
+        In the command bar, try <code>A B C acute</code>, <code>A B C right</code> or{' '}
+        <code>A B C isosceles</code>. The first letter is the right-angle vertex or the isosceles
+        apex. You can also enter <code>line AB</code> or <code>mark_angle(B, A, C)</code> and use
+        the assigned name in your next command.
+      </p>
+      <p className="muted">
         Type statements of the language in the command bar or the text panel; see the language
         reference for every tool. Right-click an object, on the canvas or in the Objects panel (or
         hold a finger on it), to change its style or its name. In the Move tool, drag a label to

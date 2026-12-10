@@ -1,5 +1,11 @@
 # Workspace controls
 
+In the command bar, `A B C acute` creates an acute scalene triangle near the current figure. On an empty canvas it fits the current view. `A B C right` puts the right angle at A, and `A B C isosceles` makes AB and AC equal. Change the order of the letters to choose another vertex. Existing vertices keep their positions.
+
+You can omit the name of a command-bar construction. For example, after creating triangle ABC, `circle(ABC)` creates `c_ABC`, `on(c_ABC)` creates D, `line AB` creates `l_AB`, and `mark_angle(B, A, C)` creates `angle_BAC`. The Text panel shows the assigned names for later constructions.
+
+Long lines wrap in the script editor. Toggle **View → Settings → Wrap script lines** to switch to horizontal scrolling. Geomira remembers the setting in this browser.
+
 Press Ctrl+K (⌘K on Mac) to focus **Find a tool**. Focus the empty field to see recent tools. Search by tool name, another name, identifier or construction operation
 (for example **circumcentre**, **Lemoine point**, **altitude**, **X(8)**, **Nagel point**,
 **perp** or **apply map**). A tool named by the query comes first, then other names and
