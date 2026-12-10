@@ -13,6 +13,7 @@ import { CLAIM_TESTING, CLAIMS_UNAVAILABLE } from './features';
 import { useSyncExternalStore } from 'react';
 import type { Origin } from '@geomira/editor/autosave';
 import { runCommand, type CommandResult } from '@geomira/editor/command';
+import type { Size } from '@geomira/scene/viewport';
 import { runClaimText } from '@geomira/editor/claim-bar';
 import { applyEdit, type Edit } from '@geomira/editor/edit';
 import { toolInput, type ToolInput } from '@geomira/editor/machine';
@@ -255,7 +256,7 @@ export class EditorStore {
   }
 
   /** Runs a command-bar line; its errors are returned (shown under the bar), not noticed. */
-  command(line: string): CommandResult | undefined {
+  command(line: string, size?: Size): CommandResult | undefined {
     const s = this.current();
     if (
       !CLAIM_TESTING &&
@@ -265,7 +266,7 @@ export class EditorStore {
     )
       return { kind: 'error', reason: CLAIMS_UNAVAILABLE, diagnostics: [] };
     try {
-      const r = runCommand(s, line, this.env);
+      const r = runCommand(s, line, this.env, size);
       if (r.kind === 'edit') this.commit(r.result, s);
       return r;
     } catch (e) {

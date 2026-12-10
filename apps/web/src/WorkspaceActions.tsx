@@ -27,6 +27,24 @@ export function usePanelCeiling() {
   return ref;
 }
 
+function WorkspaceSettings({ workspace }: { workspace: Workspace }) {
+  return (
+    <fieldset className="workspace-settings">
+      <legend>Settings</legend>
+      <label>
+        <input
+          type="checkbox"
+          checked={workspace.prefs.wrapScript}
+          onChange={(e) => {
+            workspace.update({ wrapScript: e.target.checked });
+          }}
+        />
+        Wrap script lines
+      </label>
+    </fieldset>
+  );
+}
+
 export function WorkspaceActions({
   workspace,
   showPanels,
@@ -76,6 +94,7 @@ export function WorkspaceActions({
       >
         Getting started
       </MenuItem>
+      <WorkspaceSettings workspace={workspace} />
     </>
   );
 }

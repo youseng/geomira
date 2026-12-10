@@ -10,8 +10,8 @@ export interface SourcePart {
   readonly kind: string;
 }
 
-export function highlightSource(text: string): readonly SourcePart[] {
-  return text.split('\n').flatMap((line, index, lines) => {
+export function highlightSource(text: string): readonly (readonly SourcePart[])[] {
+  return text.split('\n').map((line, index) => {
     const result: SourcePart[] = [];
     let end = 0;
     const lexed = lexLine(line, index + 1);
@@ -26,7 +26,6 @@ export function highlightSource(text: string): readonly SourcePart[] {
         text: line.slice(end),
         kind: lexed.comment === undefined ? 'plain' : 'comment',
       });
-    if (index < lines.length - 1) result.push({ text: '\n', kind: 'plain' });
     return result;
   });
 }

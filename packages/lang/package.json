@@ -11,6 +11,7 @@
     "./print": "./src/print.ts",
     "./print-short": "./src/print-short.ts",
     "./statements": "./src/statements.ts",
+    "./command-expression": "./src/command-expression.ts",
     "./parse-into": "./src/parse-into.ts",
     "./move-condition": "./src/move-condition.ts",
     "./parse-text": "./src/parse-text.ts",

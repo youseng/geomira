@@ -3,6 +3,7 @@ export interface WorkspacePrefs {
   readonly collapsed: boolean;
   readonly width: number;
   readonly compact: boolean;
+  readonly wrapScript: boolean;
   readonly guideDismissed: boolean;
   readonly recent: readonly string[];
   /** Tools pinned to the quick bar (ADR-0089), in the order they were pinned. */
@@ -19,6 +20,7 @@ export const DEFAULT_WORKSPACE: WorkspacePrefs = {
   collapsed: false,
   width: 320,
   compact: true,
+  wrapScript: true,
   guideDismissed: false,
   recent: [],
   pinned: [],
@@ -49,6 +51,7 @@ export function readWorkspace(): WorkspacePrefs {
           ? Math.max(240, Math.min(560, value.width))
           : 320,
       compact: !('compact' in value) || value.compact !== false,
+      wrapScript: !('wrapScript' in value) || value.wrapScript !== false,
       guideDismissed: 'guideDismissed' in value && value.guideDismissed === true,
       recent: strings(value, 'recent', MAX_RECENT),
       pinned: strings(value, 'pinned', MAX_PINNED),

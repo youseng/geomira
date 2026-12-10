@@ -8,11 +8,13 @@ import { parseText } from '@geomira/lang/parse-text';
 import { lineColumnOf, offsetOf, type LineColumn } from '../caret';
 import type { TextApplier } from '../text-apply';
 import { ScriptEditor } from '../ScriptEditor';
+import { revealDiagnostic } from '../ScriptBackdrop';
 import { commandLines, diagnosticRange } from '../script-source';
 import { insertCompletion } from '../native-completion';
 
 export interface TextPanelProps {
   readonly state: EditorState;
+  readonly wrapScript: boolean;
   /** The draft and its applies (kept by the side panel while another tab is shown). */
   readonly applier: TextApplier;
 }
@@ -149,7 +151,7 @@ function TextActions(p: {
  * that were not applied: they are kept, with a note, and applied only by Apply text (also
  * while another tab is shown; Run 10 audit, W4).
  */
-export function TextPanel({ state, applier }: TextPanelProps) {
+export function TextPanel({ state, applier, wrapScript }: TextPanelProps) {
   const draft = useSyncExternalStore(applier.subscribe, applier.getSnapshot, applier.getSnapshot);
   const doc = state.doc;
   useEffect(() => {
@@ -165,6 +167,7 @@ export function TextPanel({ state, applier }: TextPanelProps) {
         applier={applier}
         field={field}
         text={draft.text}
+        wrapScript={wrapScript}
         onLeave={(target) => {
           if (target instanceof Element && target.closest('[data-document-files]') !== null) return;
           applier.leave();
@@ -191,8 +194,7 @@ export function TextPanel({ state, applier }: TextPanelProps) {
           const [start, end] = diagnosticRange(draft.text, d);
           element.focus();
           element.setSelectionRange(start, end);
-          const height = parseFloat(getComputedStyle(element).lineHeight);
-          element.scrollTop = Math.max(0, (d.line - 1) * height - element.clientHeight / 2);
+          revealDiagnostic(element, d);
           element.dispatchEvent(new Event('scroll', { bubbles: true }));
         }}
       />

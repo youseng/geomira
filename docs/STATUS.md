@@ -1,5 +1,11 @@
 # STATUS
 
+## Script wrapping and command shorthand (ADR-0092)
+
+The editor defaults to soft wrapping and remembers the View setting. The command bar assigns construction names and creates acute, right and isosceles triangles. [ADR-0092](adr/0092-script-wrapping-and-command-shorthand.md) records the naming and placement conventions.
+
+Local checks on 2026-12-10 passed for the web build, the nine command shorthand tests, and 21 browser cases covering wrapped diagnostics, preference persistence and dependent command-bar constructions across the web and single-file builds.
+
 ## Palette by task (ADR-0091): ACCEPTED (CI green on f4aa7bb, 2026-12-09)
 
 [ADR-0091](adr/0091-palette-by-task.md) groups the tools by task, makes the palette larger, lets groups fold and floats the notices over the figure. CI is the source of truth; local results are below.

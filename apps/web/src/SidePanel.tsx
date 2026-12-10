@@ -70,6 +70,7 @@ type BodyProps = Pick<
 > & {
   readonly coincident: number;
   readonly applier: TextApplier;
+  readonly wrapScript: boolean;
 };
 
 function PanelWriteUp({ store, tab }: Pick<SidePanelProps, 'store' | 'tab'>) {
@@ -89,6 +90,7 @@ const Body = memo(function Body({
   claimBox,
   coincident,
   applier,
+  wrapScript,
   undrawable,
   onStyle,
 }: BodyProps) {
@@ -96,13 +98,14 @@ const Body = memo(function Body({
     case 'Write-up':
       return null;
     case 'Text':
-      return <TextPanel state={state} applier={applier} />;
+      return <TextPanel state={state} applier={applier} wrapScript={wrapScript} />;
     case 'Objects':
       return <ObjectsPanel store={store} state={state} undrawable={undrawable} onStyle={onStyle} />;
     case 'Layers':
       return <LayersPanel store={store} state={state} coincident={coincident} />;
     case 'Claims':
-      if (!CLAIM_TESTING) return <TextPanel state={state} applier={applier} />;
+      if (!CLAIM_TESTING)
+        return <TextPanel state={state} applier={applier} wrapScript={wrapScript} />;
       return (
         <ClaimsPanel
           store={store}
@@ -175,6 +178,7 @@ export function SidePanel(props: SidePanelProps) {
           claimBox={claimBox}
           coincident={scene.coincident.length}
           applier={applier}
+          wrapScript={props.workspace?.prefs.wrapScript ?? true}
           undrawable={undrawable}
           onStyle={onStyle}
         />

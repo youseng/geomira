@@ -321,6 +321,7 @@ export function App() {
   const { store, snap, scene } = page;
   const settled = useSettled(snap.state);
   const [recoveryHost, setRecoveryHost] = useState<HTMLDivElement | null>(null);
+  const commands = { store, size, inputRef: commandRef, onApplied: app.workspace.dismissGuide };
   return (
     <AboutContext.Provider value={page.about}>
       <div
@@ -354,7 +355,7 @@ export function App() {
           {CLAIM_TESTING && <ClaimChips store={store} state={snap.state} onOpen={app.openClaims} />}
           <StageFooter app={app} />
         </Stage>
-        <Commands store={store} inputRef={commandRef} onApplied={app.workspace.dismissGuide} />
+        <Commands {...commands} />
         <Boundary onError={page.onInternal}>
           <PanelView app={app} />
         </Boundary>

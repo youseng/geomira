@@ -11,6 +11,8 @@ export type NameKind =
   | 'point'
   | 'line'
   | 'circle'
+  | 'conic'
+  | 'curve'
   | 'polygon'
   | 'distance'
   | 'angle'
@@ -23,6 +25,8 @@ export type NameKind =
 const BASES: Readonly<Record<Exclude<NameKind, 'point'>, string>> = Object.freeze({
   line: 'l',
   circle: 'c',
+  conic: 'conic',
+  curve: 'curve',
   polygon: 'poly',
   distance: 'd',
   angle: 'α',

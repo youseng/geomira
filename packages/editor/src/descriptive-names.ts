@@ -32,7 +32,8 @@ export interface Description {
    * tagged families (tagged-names.ts): cr (cross ratio), H (harmonic point), h (harmonic
    * line), pol (polar), P (pole), proj (projective map), inf (a line sent to infinity).
    */
-  readonly prefix: 'l' | 's' | 'r' | 'c' | 't' | TaggedPrefix;
+  readonly prefix:
+    'l' | 's' | 'r' | 'c' | 't' | 'angle' | 'right' | 'tick' | 'd' | 'poly' | TaggedPrefix;
   /** Every pick names it (line AC, circle ABC), or the first only (the center, the point). */
   readonly picks: 'all' | 'first';
   /** One name whatever the picks (the line at infinity: l_inf), with the usual variants. */

@@ -14,6 +14,7 @@ import * as parse from '../src/parse';
 import * as sameConstruction from '../src/same-construction';
 import * as parseInto from '../src/parse-into';
 import * as moveCondition from '../src/move-condition';
+import * as commandExpression from '../src/command-expression';
 import * as parseText from '../src/parse-text';
 import * as print from '../src/print';
 import * as printClaim from '../src/print-claim';
@@ -31,6 +32,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   './statements': { module: statementsMod, names: ['splitStatements'] },
   './parse-into': { module: parseInto, names: ['parseInto'] },
   './move-condition': { module: moveCondition, names: ['compileMoveCondition'] },
+  './command-expression': { module: commandExpression, names: ['commandExpression'] },
   './diagnostic': {
     module: diagnostic,
     names: ['error', 'formatDiagnostic', 'hasErrors', 'join', 'warning'],
