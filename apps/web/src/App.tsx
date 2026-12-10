@@ -19,6 +19,7 @@ import { CommandBar } from './CommandBar';
 import { PointDialog } from './ConditionDialog';
 import { MoveSuchThat } from './MoveSuchThat';
 import { ConditionStatus } from './ConditionStatus';
+import { ClaimResults } from './claim-results';
 import { DialogView } from './DialogView';
 import { Header, type HeaderProps } from './Header';
 import { DocumentFiles } from './DocumentFiles';
@@ -279,6 +280,13 @@ function PanelView({ app }: { app: ReturnType<typeof useApp> }) {
   );
 }
 
+function publicResults(app: ReturnType<typeof useApp>) {
+  const { doc, values } = app.page.snap.state;
+  return !CLAIM_TESTING && doc.claims.length ? (
+    <ClaimResults doc={doc} registry={values.registry} />
+  ) : undefined;
+}
+
 function StageFooter({ app }: { app: ReturnType<typeof useApp> }) {
   const { page, header, size } = app;
   const { snap, store } = page;
@@ -336,7 +344,7 @@ export function App() {
           showTab={app.panels.showTab}
         />
         <ToolsView store={store} state={settled} tools={app.tools} workspace={app.workspace} />
-        <Stage>
+        <Stage results={publicResults(app)}>
           <Canvas app={app} />
           <FloatingNotice
             notice={snap.notice}

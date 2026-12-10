@@ -101,10 +101,10 @@ pnpm build    # apps/web → apps/web/dist
 pnpm e2e      # Playwright against the built app
 ```
 
-Claim and assumption statements in existing documents are preserved in text, saves, shares
-and exports. The public app does not evaluate claims or offer automated testing or discovery.
-The shared sampler defects are repaired (ADR-0073); the retained engine still has
-documented [reactivation gates](docs/claims-reactivation.md) before public use.
+Type `claim angle ABC = angle DEF`, `claim AB = CD`, or `claim ABCD cyclic` to mark the
+figure. Each statement shows **True**, **False**, or **Undefined** directly under the canvas
+as the figure moves. Claims survive saves, shares and reopening. Automated testing across
+other figures and discovery are available in the internal development build.
 
 Internal engine development only (never release these output directories):
 
@@ -115,7 +115,7 @@ pnpm --filter @geomira/web e2e:claims
 ```
 
 These explicitly opted-in modes write `dist-claims/` and `dist-single-claims/`; normal
-`pnpm build` always writes disabled builds. Unit tests run both public-default assertions
+`pnpm build` writes the public workspace. Unit tests run both public-default assertions
 and the existing engine suite. `pnpm e2e` covers the public builds; `e2e:claims` retains the
 legacy interface and worker flows against the internal builds. See
 [ADR-0065](docs/adr/0065-retire-public-claim-testing.md).

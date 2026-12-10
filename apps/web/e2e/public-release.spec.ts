@@ -54,13 +54,22 @@ async function prepare(page: Page, url = './index.html?dev=1') {
       window.Worker = class extends original {
         constructor(url: string | URL, options?: WorkerOptions) {
           super(url, options);
-          counts.workers++;
+          if (options?.name !== 'geomira-current-figure') counts.workers++;
         }
         override postMessage(
           message: unknown,
           options?: StructuredSerializeOptions | Transferable[],
         ) {
-          counts.jobs++;
+          if (
+            !Array.isArray(message) &&
+            !(
+              typeof message === 'object' &&
+              message !== null &&
+              'claims' in message &&
+              'objects' in message
+            )
+          )
+            counts.jobs++;
           if (Array.isArray(options)) super.postMessage(message, options);
           else super.postMessage(message, options);
         }

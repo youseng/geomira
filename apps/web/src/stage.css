@@ -34,6 +34,46 @@
 }
 
 /* The canvas takes the focus from code only (after an example opens): no ring. */
+.stage {
+  display: flex;
+  flex-direction: column;
+}
+.stage-surface {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.claim-results {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  max-height: 35%;
+  overflow: auto;
+  margin: 0;
+  padding: 4px 10px;
+  list-style: none;
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 13px;
+}
+.claim-results li {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+.claim-results strong {
+  font: 600 12px var(--sans, system-ui);
+  color: var(--muted);
+}
+.claim-results [data-result='true'] {
+  color: var(--ok);
+}
+.claim-results [data-result='false'] {
+  color: var(--bad);
+}
 .board:focus {
   outline: none;
 }

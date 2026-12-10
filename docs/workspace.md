@@ -19,6 +19,8 @@ Escape closes the list. Selection-first inputs work just as they do in the palet
 tools reuse the same catalog. Public builds do not expose claim testing or discovery
 through either list.
 
+Type `claim angle ABC = angle DEF` for matching arcs, `claim AB = CD` for matching ticks, or `claim ABCD cyclic` for a dashed circle. Each statement appears with its current result directly below the diagram. A false claim keeps its marks so you can see how the geometry differs. An undefined result can occur when a needed point or angle degenerates. The marks follow the construction through dragging and reopening and appear in figure exports.
+
 To adjust a free point, choose **Points → Move such that** or search for **snap point**. You can also type `Move A such that 3MJ = KJ and L lies on circle TAD`. Use one or two conditions. Click or drag near a curve or crossing, then choose **Snap point**. The plotted curves cover the visible area. The result shows the error in each condition and saves the new coordinates as one undoable edit.
 
 The complete grouped palette stays available. Its groups follow the task: **Points**,

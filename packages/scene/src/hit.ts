@@ -69,7 +69,7 @@ function insidePolygon(pts: readonly Vec2[], q: Vec2): boolean {
 
 /** The hit of one item, or undefined. */
 export function hitItem(item: DisplayItem, q: Vec2, radius: number): Hit | undefined {
-  if (item.kind === 'ink') return undefined;
+  if (item.kind === 'ink' || item.claimMark) return undefined;
   const kind = item.kind;
   let best: Hit | undefined;
   const consider = (part: Hit['part'], distance: number) => {

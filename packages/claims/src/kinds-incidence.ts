@@ -80,18 +80,9 @@ function concyclicAlgebra<T>(
   // A, B, C, P concyclic (or collinear) iff ∡ACB = ∡APB (directed, mod 180°).
   const zc = angleZ(F, a, c, b);
   const conditions = pts.slice(3).map((p) => imMulConj(F, zc, angleZ(F, a, p, b)));
-  const triples: Ndg<T>[] = [];
-  for (const [i, j] of pairs(pts.length)) {
-    for (let k = j + 1; k < pts.length; k++) {
-      const [x, y, z] = [pts[i], pts[j], pts[k]];
-      if (x !== undefined && y !== undefined && z !== undefined) {
-        triples.push({ kind: 'noncollinear', a: x, b: y, c: z, what: 'the points are collinear' });
-      }
-    }
-  }
   const allCollinear: Ndg<T> = {
-    kind: 'any',
-    items: triples,
+    kind: 'some_noncollinear',
+    points: pts,
     what: 'all the points are collinear',
   };
   return noOrder(conditions, [...distinctAll(pts, argLabel), allCollinear]);

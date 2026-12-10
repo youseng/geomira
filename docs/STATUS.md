@@ -1,5 +1,9 @@
 # STATUS
 
+## Visible claim annotations (ADR-0093)
+
+Claims gain figure marks and a current-figure result under the canvas. The public release tests retain their checks against running local/global testing and discovery and distinguish the dedicated current-figure worker. See [ADR-0093](adr/0093-visible-claim-annotations.md).
+
 ## Script wrapping and command shorthand (ADR-0092)
 
 The editor defaults to soft wrapping and remembers the View setting. The command bar assigns construction names and creates acute, right and isosceles triangles. [ADR-0092](adr/0092-script-wrapping-and-command-shorthand.md) records the naming and placement conventions.

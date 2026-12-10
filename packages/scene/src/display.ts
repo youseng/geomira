@@ -24,6 +24,7 @@
  */
 import { assertNever } from '@geomira/num/assert';
 import { inkItem } from './ink';
+import { claimArrow } from './claim-arrow';
 import { conicPaths, conicPlacement } from './conic-paths';
 import { clipCircle, clipLine, clipPolygon, inside, type Span } from './clip';
 import { placeLabels, type PlacedLabel } from './labels';
@@ -198,6 +199,11 @@ export function layout(scene: Scene, view: View): DisplayList {
     if (item !== null) items.push(item);
   }
   const labels = placeLabels(scene, items, view);
+  for (const mark of scene.claimMarks ?? []) {
+    if (placement(mark.shape, rect, view.viewport.zoom) !== 'ok') continue;
+    const item = itemOf(view, mark, rect);
+    if (item) items.push({ ...item, paths: claimArrow(item.paths, mark.arrow), claimMark: true });
+  }
   for (const [i, stroke] of (scene.strokes ?? []).entries()) {
     const item = inkItem(stroke, i, view, rect);
     if (item) items.push(item);

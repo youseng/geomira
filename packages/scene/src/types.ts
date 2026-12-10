@@ -92,6 +92,7 @@ export interface Label {
 }
 
 export interface Primitive {
+  readonly arrow?: 'parallel' | 'forward' | 'reverse';
   /** The document object's id and name. */
   readonly id: number;
   readonly name: string;
@@ -120,6 +121,8 @@ export interface Undrawable {
 }
 
 export interface Scene {
+  /** Derived claim annotations have no construction identity or hit targets. */
+  readonly claimMarks?: readonly Primitive[];
   readonly strokes?: readonly InkStroke[];
   /** In draw order (back to front). */
   readonly primitives: readonly Primitive[];
@@ -144,6 +147,7 @@ export type Path =
     };
 
 export interface DisplayItem {
+  readonly claimMark?: true;
   readonly id: number;
   readonly name: string;
   readonly kind: ShapeKind | 'ink';
