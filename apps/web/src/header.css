@@ -394,15 +394,3 @@
     display: none;
   }
 }
-.workspace-settings {
-  margin: 5px 0 0;
-  border: 0;
-  border-top: 1px solid var(--border);
-  padding: 0;
-}
-.workspace-settings legend {
-  margin-inline-start: 6px;
-  padding-inline: 3px;
-  font-size: 12px;
-  color: var(--muted);
-}
