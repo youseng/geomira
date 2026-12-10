@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { selectExample, claimItem, openApp, RESERVED, tab } from './helpers';
+import { command, selectExample, claimItem, openApp, RESERVED, tab } from './helpers';
 
 /**
  * Run 9b (ADR-0016): the design pass on the desktop: screenshot baselines of the main screen
- * and the Claims panel, the claim box, the live chips, the developer items, names
+ * and the Claims panel, the claim box, claim notices, the developer items, names
  * and focus. Desktop project.
  */
 
@@ -42,7 +42,7 @@ test('screenshot baseline: the Claims panel after a local test (seed masked)', a
   expect(await page.locator('.claims').innerText()).not.toMatch(RESERVED);
 });
 
-test('the claim box adds the claim, opens Claims and tests it; the chip follows', async ({
+test('the claim box adds the claim, opens Claims and tests it; the result appears briefly', async ({
   page,
 }) => {
   await openApp(page);
@@ -57,21 +57,14 @@ test('the claim box adds the claim, opens Claims and tests it; the chip follows'
     'aria-selected',
     'true',
   );
+  const notice = page.getByRole('status', { name: 'Claim results' });
+  await expect(notice).toContainText('True');
   const card = claimItem(page, 'collinear(H, G, O)');
   await expect(card.locator('.badge')).toHaveText('true in this figure');
   await expect(card.locator('.verdict-line')).toHaveText(/^Holds in this configuration/u, {
     timeout: 60_000,
   });
-  const chip = page.getByRole('group', { name: 'Live claim badges' }).getByRole('button', {
-    name: 'collinear(H, G, O)',
-  });
-  await expect(chip).toHaveClass(/chip-true/u);
-  await tab(page, 'Text');
-  await chip.click();
-  await expect(page.getByRole('tab', { name: 'Claims', exact: true })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
+  await expect(notice.locator('strong')).toHaveCount(0);
 });
 
 test('developer items: in More actions, or on from the start with ?dev=1', async ({ page }) => {
@@ -137,6 +130,8 @@ for (const scheme of ['light', 'dark'] as const)
     await tab(page, 'Claims');
     await claimItem(page, 'GH').getByRole('button', { name: 'Test', exact: true }).click();
     await expect(page.locator('.verdict-detail')).toBeVisible({ timeout: 60_000 });
+    await command(page, 'claim AB = AB');
+    await expect(page.locator('.claim-notices [data-result="true"]')).toBeVisible();
     const found = await contrasts(page, [
       '.brand',
       '.tabs [role="tab"]:not([aria-selected="true"])',
@@ -146,7 +141,7 @@ for (const scheme of ['light', 'dark'] as const)
       '.verdict-line',
       '.verdict-detail',
       '.line-no',
-      '.chip-true',
+      '.claim-notices [data-result="true"]',
       '.statusbar span',
       '.cmdbar .pr',
       'h3.sec',

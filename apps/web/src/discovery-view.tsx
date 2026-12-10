@@ -34,7 +34,7 @@ export function useDiscoveryCanvas(
     if (view === null) return scene;
     const c = evalContextFor(view.doc);
     const values = evaluate(view.doc, store.env.registry, FloatField, c.ok ? c.ctx : { scale: 0 });
-    return buildScene(view.doc, values.values);
+    return buildScene(view.doc, values.values, store.env.registry);
   }, [view, scene, store]);
   return { scene: shown, highlight: view?.objects ?? snap.highlight, view };
 }

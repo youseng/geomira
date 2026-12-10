@@ -124,6 +124,12 @@ function run<T>(
   return { field: F, ctx, registry, values };
 }
 
+/** Evaluate an inline expression against values already computed for the current figure. */
+export function expressionValue<T>(expr: Expr, evaluation: Evaluation<T>): Value<T> {
+  if (exprDepth(expr) > MAX_EXPR_DEPTH) return undef('expression is nested too deeply');
+  return evalExpr(expr, { ...evaluation, F: evaluation.field, names: new Map() });
+}
+
 function evalExpr<T>(e: Expr, env: Env<T>): Value<T> {
   switch (e.kind) {
     case 'ref':

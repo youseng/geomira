@@ -29,6 +29,18 @@
 <g data-id="12" data-name="H*">
 <circle cx="295.22" cy="388.679" r="3.5" fill="#1B1F24" fill-opacity="0.6" stroke="#fbfbf8" stroke-opacity="0.6" stroke-width="1"/>
 </g>
+<g data-id="14" data-name="claim on">
+<circle cx="295.22" cy="388.679" r="4" fill="#C43D44" fill-opacity="1" stroke="#fbfbf8" stroke-opacity="1" stroke-width="1"/>
+</g>
+<g data-id="14" data-name="claim on">
+<path d="M495.22,215.22 A175.22 175.22 0 1 0 144.78,215.22 A175.22 175.22 0 1 0 495.22,215.22" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="15" data-name="claim on">
+<circle cx="295.22" cy="91.321" r="4" fill="#C43D44" fill-opacity="1" stroke="#fbfbf8" stroke-opacity="1" stroke-width="1"/>
+</g>
+<g data-id="15" data-name="claim on">
+<path d="M495.22,264.78 A175.22 175.22 0 1 0 144.78,264.78 A175.22 175.22 0 1 0 495.22,264.78" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
 <g font-family="&quot;Geomira Math&quot;, &quot;Latin Modern Roman&quot;, &quot;CMU Serif&quot;, &quot;Liberation Serif&quot;, &quot;Times New Roman&quot;, serif" font-style="italic">
 <text data-id="2" x="288.856" y="32.397" text-anchor="end" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">A</tspan></text>
 <text data-id="3" x="152.905" y="230.636" text-anchor="start" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">B</tspan></text>

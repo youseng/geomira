@@ -8,6 +8,7 @@ pen gm_paper = rgb("FBFBF8");
 // The region the screen draws (the view and a margin): lines are cut to it.
 pair gm_lo = (-5.409645292680986, -5.117632119799227), gm_hi = (8.518409456484985, 5.938658763559328);
 pen gmc0 = rgb("1B1F24");
+pen gmc1 = rgb("C43D44");
 
 // ---- helpers ----
 // A circle: center c, radius r.
@@ -79,6 +80,12 @@ gm_dot(E, 0.0628198, gmc0, 1);
 gm_dot(F, 0.0628198, gmc0, 1);
 // M
 gm_dot(M, 0.0628198, gmc0, 1);
+// claim on
+gm_dot((0.224777, -0.594052), 0.0717941, gmc1, 1);
+// claim on
+draw(arc((2.666667, -0.733333), 2.4458582, 0, 360), gmc1 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim concyclic
+draw(arc((2.666667, -0.733333), 2.4458582, 0, 360), gmc1 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
 label("$A$", (0.885776, 4.114224), (-1, 1), gmc0); // label of A
 label("$B$", (-2.114224, 0.114224), (-1, 1), gmc0); // label of B
 label("$C$", (5.114224, 0.114224), (1, 1), gmc0); // label of C

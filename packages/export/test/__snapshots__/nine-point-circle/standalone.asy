@@ -9,6 +9,7 @@ pen gm_paper = rgb("FBFBF8");
 pair gm_lo = (-3.35, -1.8588834764831845), gm_hi = (6.35, 5.841116523516815);
 pen gmc0 = rgb("1B1F24");
 pen gmc1 = rgb("1F6FD1");
+pen gmc2 = rgb("C43D44");
 
 // ---- helpers ----
 // A line p + t*d, t in [lo, hi] where haslo / hashi (a segment: [0, 1]; a ray: [0, oo)).
@@ -84,6 +85,16 @@ gm_dot(X, 0.04375, gmc0, 1);
 gm_dot(Y, 0.04375, gmc0, 1);
 // Z
 gm_dot(Z, 0.04375, gmc0, 1);
+// claim concyclic
+draw(arc((1.25, 1.75), 1.767767, 0, 360), gmc2 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim on
+gm_dot((1, 0), 0.05, gmc2, 1);
+// claim on
+draw(arc((1.25, 1.75), 1.767767, 0, 360), gmc2 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim on
+gm_dot((1, 3.5), 0.05, gmc2, 1);
+// claim on
+draw(arc((1.25, 1.75), 1.767767, 0, 360), gmc2 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
 label("$A$", (1.07955, 4.07955), (1, 1), gmc0); // label of A
 label("$B$", (-2.07955, 0.07955), (-1, 1), gmc0); // label of B
 label("$C$", (5.07955, 0.07955), (1, 1), gmc0); // label of C

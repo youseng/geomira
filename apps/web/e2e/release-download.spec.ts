@@ -12,12 +12,12 @@ test('the advertised offline file is the tested public build and preserves old c
   expect(readFileSync(download)).toEqual(original);
   await page.addInitScript(() => {
     const worker = window.Worker;
-    let count = 0;
-    Object.defineProperty(window, '__offlineWorkers', { get: () => count });
+    const names: string[] = [];
+    Object.defineProperty(window, '__offlineWorkers', { value: names });
     window.Worker = class extends worker {
       constructor(url: string | URL, options?: WorkerOptions) {
         super(url, options);
-        count++;
+        names.push(options?.name ?? '');
       }
     };
   });
@@ -41,9 +41,9 @@ test('the advertised offline file is the tested public build and preserves old c
   await page.waitForTimeout(650);
   expect(
     await page.evaluate(() => {
-      const count: unknown = Reflect.get(window, '__offlineWorkers');
-      return count;
+      const names: unknown = Reflect.get(window, '__offlineWorkers');
+      return names;
     }),
-  ).toBe(0);
+  ).toEqual(['geomira-current-figure']);
   expect(errors).toEqual([]);
 });

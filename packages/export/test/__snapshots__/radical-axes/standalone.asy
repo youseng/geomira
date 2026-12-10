@@ -8,6 +8,7 @@ pen gm_paper = rgb("FBFBF8");
 // The region the screen draws (the view and a margin): lines are cut to it.
 pair gm_lo = (-8.185, -5.835), gm_hi = (12.185, 10.335);
 pen gmc0 = rgb("1B1F24");
+pen gmc1 = rgb("C43D44");
 
 // ---- helpers ----
 // A line p + t*d, t in [lo, hi] where haslo / hashi (a segment: [0, 1]; a ray: [0, oo)).
@@ -67,6 +68,20 @@ gm_dot(P, 0.091875, gmc0, 1);
 gm_dot(Q, 0.091875, gmc0, 1);
 // R
 gm_dot(R, 0.091875, gmc0, 1);
+// claim concurrent
+draw((4.267, -5.835)--(1.033, 10.335), gmc1 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim concurrent
+draw((12.185, 9.2325)--(-7.905, -5.835), gmc1 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim concurrent
+draw((12.185, -1.699)--(-8.185, 6.449), gmc1 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim concurrent
+gm_dot((2.679348, 2.103261), 0.105, gmc1, 1);
+// claim perpendicular
+draw((4.267, -5.835)--(1.033, 10.335), gmc1 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim perpendicular
+draw((-8.185, -1.637)--(12.185, 2.437), gmc1 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim perpendicular
+draw((3.263912, 0.652782)--(3.207283, 0.935925)--(2.924141, 0.879297), gmc1 + linewidth(1.275));
 label("$P$", (-0.167054, 0.167054), (-1, 1), gmc0); // label of P
 label("$Q$", (5.167054, 1.167054), (1, 1), gmc0); // label of Q
 label("$R$", (2.167054, 5.167054), (1, 1), gmc0); // label of R

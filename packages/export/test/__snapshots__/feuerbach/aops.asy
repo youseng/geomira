@@ -9,6 +9,7 @@ pen gm_paper = rgb("FBFBF8");
 pair gm_lo = (-20.710764773832476, -21.83208511739212), gm_hi = (26.124978336205576, 15.34680374315355);
 pen gmc0 = rgb("1B1F24");
 pen gmc1 = rgb("1F6FD1");
+pen gmc2 = rgb("C43D44");
 
 // ---- helpers ----
 // A circle: center c, radius r.
@@ -54,6 +55,24 @@ gm_dot(A, 0.2112437, gmc0, 1);
 gm_dot(B, 0.2112437, gmc0, 1);
 // C
 gm_dot(C, 0.2112437, gmc0, 1);
+// claim tangent
+draw(arc((1.25, 1.75), 1.767767, 0, 360), gmc2 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim tangent
+draw(arc((1.171573, 1.585786), 1.5857864, 0, 360), gmc2 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim tangent
+gm_dot((0.488155, 0.154822), 0.2414214, gmc2, 1);
+// claim tangent
+draw(arc((1.25, 1.75), 1.767767, 0, 360), gmc2 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim tangent
+draw(arc((1.828427, -7.656854), 7.6568542, 0, 360), gmc2 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim tangent
+gm_dot((1.358495, -0.014434), 0.2414214, gmc2, 1);
+// claim tangent
+draw(arc((1.25, 1.75), 1.767767, 0, 360), gmc2 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim tangent
+draw(arc((6.828427, 4.414214), 4.4142136, 0, 360), gmc2 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim tangent
+gm_dot((2.845178, 2.511845), 0.2414214, gmc2, 1);
 label("$A$", (1.384099, 4.384099), (1, 1), gmc0); // label of A
 label("$B$", (-2.384099, 0.384099), (-1, 1), gmc0); // label of B
 label("$C$", (5.384099, 0.384099), (1, 1), gmc0); // label of C

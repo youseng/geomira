@@ -21,6 +21,8 @@ import { solutionFamilies } from '@geomira/kernel/condition';
 import { undef, type Value } from '@geomira/kernel/value';
 import type { ToleranceContext } from '@geomira/num/tolerance';
 import { coincides } from './coincide';
+import { claimMarks } from './claim-marks';
+import type { Registry } from '@geomira/kernel/registry';
 import { indexDocument, type DocIndex } from './doc-index';
 import { compare, drawingLayer, drawKey } from './order';
 import { digitsOf, formatMeasure, inDegrees, measureRuns, measureShape } from './measure';
@@ -141,7 +143,11 @@ function coincidentImages(
 }
 
 /** The scene of `doc` with the float values of its objects (SPEC §13). */
-export function buildScene(doc: Document, values: ReadonlyMap<number, Value<number>>): Scene {
+export function buildScene(
+  doc: Document,
+  values: ReadonlyMap<number, Value<number>>,
+  registry?: Registry,
+): Scene {
   const index = indexDocument(doc);
   const ctx = contextOf(doc);
   const unavailable: Unavailable[] = [];
@@ -167,6 +173,7 @@ export function buildScene(doc: Document, values: ReadonlyMap<number, Value<numb
   );
   return {
     ...(doc.strokes ? { strokes: doc.strokes } : {}),
+    ...(doc.claims.length ? { claimMarks: claimMarks(doc, values, ctx, registry) } : {}),
     primitives: sorted.filter((c) => !coincident.has(c.o.id)).map((c) => c.primitive),
     unavailable: unavailable.sort((a, b) => compare(unavailableKey(a), unavailableKey(b))),
     coincident: sorted.filter((c) => coincident.has(c.o.id)).map((c) => c.o.id),

@@ -52,15 +52,24 @@ async function prepare(page: Page, url = './index.html?dev=1') {
     Object.defineProperty(window, '__retiredJobs', { value: counts });
     if (original !== undefined) {
       window.Worker = class extends original {
+        private readonly currentFigure: boolean;
         constructor(url: string | URL, options?: WorkerOptions) {
           super(url, options);
-          counts.workers++;
+          this.currentFigure = options?.name === 'geomira-current-figure';
+          if (!this.currentFigure) counts.workers++;
         }
         override postMessage(
           message: unknown,
           options?: StructuredSerializeOptions | Transferable[],
         ) {
-          counts.jobs++;
+          if (
+            !this.currentFigure ||
+            typeof message !== 'object' ||
+            message === null ||
+            !('claims' in message) ||
+            !('objects' in message)
+          )
+            counts.jobs++;
           if (Array.isArray(options)) super.postMessage(message, options);
           else super.postMessage(message, options);
         }

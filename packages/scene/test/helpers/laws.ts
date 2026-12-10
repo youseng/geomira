@@ -100,13 +100,21 @@ export function checkL8(d: DisplayList, cursors: readonly Vec2[], counts: L8Coun
         if (!onSurface(d, q)) continue;
         counts.samples++;
         const ids = hitTest(d, q).hits.map((h) => h.id);
-        expect(ids, `L8: a drawn point of ${item.name} is not hit`).toContain(item.id);
+        if (item.claimMark)
+          expect(ids, 'claim decorations do not intercept construction picks').not.toContain(
+            item.id,
+          );
+        else expect(ids, `L8: a drawn point of ${item.name} is not hit`).toContain(item.id);
       }
   for (const q of cursors) {
     counts.cursors++;
     const r = hitTest(d, q);
     const hit = new Set(r.hits.map((h) => h.id));
     for (const item of d.items) {
+      if (item.claimMark) {
+        expect(hit.has(item.id)).toBe(false);
+        continue;
+      }
       const dist = sampledDistance(item, q);
       const reach = HIT_RADIUS + item.style.width / 2;
       const fill = item.fill !== null && windingInside(item.fill, q);

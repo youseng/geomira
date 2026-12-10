@@ -1,4 +1,3 @@
-import { CLAIM_TESTING } from './features';
 import {
   Component,
   memo,
@@ -19,6 +18,7 @@ import { CommandBar } from './CommandBar';
 import { PointDialog } from './ConditionDialog';
 import { MoveSuchThat } from './MoveSuchThat';
 import { ConditionStatus } from './ConditionStatus';
+import { ClaimFeedback } from './claim-results';
 import { DialogView } from './DialogView';
 import { Header, type HeaderProps } from './Header';
 import { DocumentFiles } from './DocumentFiles';
@@ -28,7 +28,7 @@ import { useFit, useHeader, usePageShortcuts, usePage, type Dialog } from './pag
 import { SidePanel } from './SidePanel';
 import { useSettled } from './settled';
 import { SelectionBar } from './SelectionBar';
-import { ClaimChips, DevBox, Stage } from './Stage';
+import { DevBox, Stage } from './Stage';
 import { StyleCard, usePreviewScene, useStyleCard } from './StyleCard';
 import { StatusLine, ToolHint } from './ToolBar';
 import { ToolCardView, ToolsView } from './ToolsView';
@@ -126,9 +126,6 @@ function useApp() {
     showTab: panels.showTab,
   });
   const claimBox = useClaimBox(header.props.claimBox);
-  const openClaims = useStable(() => {
-    panels.showTab('Claims');
-  });
   const style = useStyleCard(store);
   const { state } = snap;
   // The canvas previews the style card's draft (ADR-0029): a render override, not an edit.
@@ -145,7 +142,7 @@ function useApp() {
     ...{ page, canvasRef, commandRef, setSize, panels, dialog, setDialog, header, size },
     ...{ workspace, searchRef, choose, tools, pen, setPen },
     ...useUndrawable(),
-    ...{ claimBox, openClaims, style, shown: found.scene, highlight: found.highlight },
+    ...{ claimBox, style, shown: found.scene, highlight: found.highlight },
   };
 }
 
@@ -310,7 +307,7 @@ function StageFooter({ app }: { app: ReturnType<typeof useApp> }) {
 }
 /**
  * Geomira (SPEC §15) in Geomdraw's layout (Run 9b): the top bar, the tool palette, the canvas
- * with its tool controls, status line and live claim chips, the command line, the panels
+ * with its tool controls, status line and brief claim feedback, the command line, the panels
  * and an object's style card (ADR-0029); over packages/editor (every change is an edit),
  * packages/scene (drawing, hit-testing) and packages/claims (badges here, tests in a Web
  * Worker).
@@ -352,9 +349,9 @@ export function App() {
             stats={header.stats}
             times={header.times}
           />
-          {CLAIM_TESTING && <ClaimChips store={store} state={snap.state} onOpen={app.openClaims} />}
           <StageFooter app={app} />
         </Stage>
+        <ClaimFeedback key={snap.openCount} doc={snap.state.doc} registry={store.env.registry} />
         <Commands {...commands} />
         <Boundary onError={page.onInternal}>
           <PanelView app={app} />

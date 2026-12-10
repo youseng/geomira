@@ -52,7 +52,7 @@ export function figureOf(
     doc,
     diagnostics,
     evaluation,
-    scene: buildScene(doc, evaluation.values),
+    scene: buildScene(doc, evaluation.values, registry),
   };
   return figure;
 }
@@ -72,7 +72,7 @@ export function setLayerVisible(
 ): Figure {
   const r = applyDocEdit(f.doc, registry, { kind: 'updateLayer', id, patch: { visible } });
   if (!r.ok) return f;
-  return { ...f, doc: r.doc, scene: buildScene(r.doc, f.evaluation.values) };
+  return { ...f, doc: r.doc, scene: buildScene(r.doc, f.evaluation.values, registry) };
 }
 
 /**
@@ -93,7 +93,7 @@ export function movePoint(f: Figure, registry: Registry, id: number, x: number, 
   const c = evalContextFor(r.doc);
   const ctx = c.ok ? c.ctx : { scale: 0 };
   const evaluation = evaluateFrom(f.evaluation, r.doc, registry, FloatField, ctx, [id]);
-  return { ...f, doc: r.doc, evaluation, scene: buildScene(r.doc, evaluation.values) };
+  return { ...f, doc: r.doc, evaluation, scene: buildScene(r.doc, evaluation.values, registry) };
 }
 
 /** The viewport to show: the document's, else the scene fitted into `size` with `margin`. */

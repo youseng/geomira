@@ -13,11 +13,16 @@
  */
 import { assertNever } from '@geomira/num/assert';
 import { isInexact, type Field, type FieldSign } from '@geomira/num/field';
-import type { Dim, ToleranceContext } from '@geomira/num/tolerance';
+import { zeroThreshold, type Dim, type ToleranceContext } from '@geomira/num/tolerance';
 import { vCross, vDot, vSub } from '@geomira/kernel/geom';
 import type { Vec } from '@geomira/kernel/value';
 
 export type Ndg<T> =
+  | {
+      readonly kind: 'some_noncollinear';
+      readonly points: readonly Vec<T>[];
+      readonly what: string;
+    }
   | { readonly kind: 'distinct'; readonly a: Vec<T>; readonly b: Vec<T>; readonly what: string }
   | {
       readonly kind: 'noncollinear';
@@ -147,6 +152,8 @@ export function ndgStatus<T>(F: Field<T>, item: Ndg<T>, ctx: ToleranceContext): 
       return radiiStatus(F, item.r2a, item.r2b, ctx);
     case 'nonzero':
       return decide(F, item.value, () => root(F, item.norm), item.dim, ctx);
+    case 'some_noncollinear':
+      return someNoncollinear(F, item.points, ctx);
     case 'any':
       return anyStatus(item.items.map((x) => ndgStatus(F, x, ctx)));
     default:
@@ -164,6 +171,57 @@ function radiiStatus<T>(F: Field<T>, a: T, b: T, ctx: ToleranceContext): NdgStat
   return decide(F, diff, () => sum, 'length', ctx);
 }
 
+/** The smallest altitude of a triangle cannot exceed the width of a strip containing it.
+ * Reserve a rounding margin before admitting collinear float inputs to this shortcut. */
+function inZeroStrip<T>(F: Field<T>, pts: readonly Vec<T>[], ctx: ToleranceContext): boolean {
+  const a = pts[0];
+  if (!a || F.kind !== 'float') return false;
+  const offsets = pts.map((p) => ({
+    x: F.toNumber(p.x) - F.toNumber(a.x),
+    y: F.toNumber(p.y) - F.toNumber(a.y),
+  }));
+  const far = offsets.reduce(
+    (best, p) => (Math.hypot(p.x, p.y) > Math.hypot(best.x, best.y) ? p : best),
+    { x: 0, y: 0 },
+  );
+  const n = Math.hypot(far.x, far.y);
+  if (n === 0) return true;
+  let lo = 0,
+    hi = 0;
+  for (const p of offsets) {
+    const d = (far.x / n) * p.y - (far.y / n) * p.x;
+    lo = Math.min(lo, d);
+    hi = Math.max(hi, d);
+  }
+  return hi - lo + 32 * Number.EPSILON * n < zeroThreshold('length', ctx);
+}
+
+function someNoncollinear<T>(
+  F: Field<T>,
+  pts: readonly Vec<T>[],
+  ctx: ToleranceContext,
+): NdgStatus {
+  if (inZeroStrip(F, pts, ctx)) return 'degenerate';
+  let best: NdgStatus = 'degenerate';
+  for (let i = 0; i < pts.length - 2; i++)
+    for (let j = i + 1; j < pts.length - 1; j++) {
+      const a = pts[i],
+        b = pts[j];
+      if (!a || !b) continue;
+      for (let k = j + 1; k < pts.length; k++) {
+        const c = pts[k];
+        if (!c) continue;
+        const s = ndgStatus(F, { kind: 'noncollinear', a, b, c, what: '' }, ctx);
+        if (s === 'ok') return s;
+        if (s === 'ambiguous') best = s;
+      }
+      // Exact collinearity with any distinct pair is transitive.
+      if (F.kind !== 'float' && ndgStatus(F, { kind: 'distinct', a, b, what: '' }, ctx) === 'ok')
+        return best;
+    }
+  return best;
+}
+
 function anyStatus(all: readonly NdgStatus[]): NdgStatus {
   if (all.includes('ok')) return 'ok';
   return all.includes('ambiguous') ? 'ambiguous' : 'degenerate';
@@ -172,7 +230,7 @@ function anyStatus(all: readonly NdgStatus[]): NdgStatus {
 /** The first item that does not hold (degenerate before ambiguous), or undefined. */
 export function ndgFailure<T>(
   F: Field<T>,
-  items: readonly Ndg<T>[],
+  items: Iterable<Ndg<T>>,
   ctx: ToleranceContext,
 ): NdgFailure | undefined {
   let ambiguous: NdgFailure | undefined;

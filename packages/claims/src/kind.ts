@@ -37,7 +37,7 @@ export interface OrderItem<T> {
 
 export interface Algebra<T> {
   readonly conditions: readonly T[];
-  readonly ndg: readonly Ndg<T>[];
+  readonly ndg: Iterable<Ndg<T>>;
   readonly order: readonly OrderItem<T>[];
 }
 

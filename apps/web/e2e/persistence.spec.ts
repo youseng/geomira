@@ -244,11 +244,14 @@ test('legacy migration and keyboard recovery preserve the full figure and canoni
   await page.getByRole('button', { name: 'Download .geo backup', exact: true }).click();
   const file = await (await downloading).path();
   expect(await readFile(file, 'utf8')).toBe(original);
+  const names = await Promise.all(page.workers().map((w) => w.evaluate(() => self.name)));
+  expect(names.filter((name) => name === 'geomira-current-figure')).toHaveLength(1);
+  const otherWorkers = names.filter((name) => name !== 'geomira-current-figure');
   if (process.env['GEOMIRA_ENGINE_E2E'] === '1') {
-    expect(page.workers()).toHaveLength(1);
+    expect(otherWorkers).toHaveLength(1);
     await expect(page.getByRole('tab', { name: 'Claims', exact: true })).toBeVisible();
   } else {
-    expect(page.workers()).toEqual([]);
+    expect(otherWorkers).toEqual([]);
     await expect(page.getByRole('tab', { name: 'Claims', exact: true })).toHaveCount(0);
   }
   await page.reload();

@@ -28,6 +28,51 @@
 <g data-id="8" data-name="M">
 <circle cx="320" cy="281.903" r="3.5" fill="#1B1F24" fill-opacity="1" stroke="#fbfbf8" stroke-opacity="1" stroke-width="1"/>
 </g>
+<g data-id="9" data-name="claim length">
+<polyline points="320,281.903 200.264,178.057" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="9" data-name="claim length">
+<polyline points="256.856,233.757 263.408,226.203" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7"/>
+</g>
+<g data-id="9" data-name="claim length">
+<polyline points="320,281.903 439.736,178.057" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="9" data-name="claim length">
+<polyline points="376.592,226.203 383.144,233.757" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7"/>
+</g>
+<g data-id="10" data-name="claim length">
+<polyline points="320,281.903 200.264,178.057" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="10" data-name="claim length">
+<polyline points="258.367,235.068 264.919,227.513" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7"/>
+<polyline points="255.345,232.447 261.897,224.892" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7"/>
+</g>
+<g data-id="10" data-name="claim length">
+<polyline points="320,281.903 308.764,123.807" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="10" data-name="claim length">
+<polyline points="309.537,205.204 319.511,204.495" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7"/>
+<polyline points="309.253,201.214 319.228,200.506" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7"/>
+</g>
+<g data-id="11" data-name="claim length">
+<polyline points="320,281.903 308.764,123.807" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="11" data-name="claim length">
+<polyline points="309.678,207.199 319.653,206.49" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7"/>
+<polyline points="309.395,203.209 319.37,202.5" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7"/>
+<polyline points="309.111,199.219 319.086,198.511" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7"/>
+</g>
+<g data-id="11" data-name="claim length">
+<polyline points="320,281.903 331.236,440" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="11" data-name="claim length">
+<polyline points="330.322,356.607 320.347,357.316" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7"/>
+<polyline points="330.605,360.597 320.63,361.306" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7"/>
+<polyline points="330.889,364.587 320.914,365.296" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7"/>
+</g>
+<g data-id="12" data-name="claim collinear">
+<polyline points="295.133,-68 338.911,548" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
 <g font-family="&quot;Geomira Math&quot;, &quot;Latin Modern Roman&quot;, &quot;CMU Serif&quot;, &quot;Liberation Serif&quot;, &quot;Times New Roman&quot;, serif" font-style="italic">
 <text data-id="1" x="296.531" y="31.852" text-anchor="end" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">A</tspan></text>
 <text data-id="2" x="193.9" y="196.421" text-anchor="end" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">B</tspan></text>

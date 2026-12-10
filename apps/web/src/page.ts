@@ -108,7 +108,7 @@ export function usePage() {
   }, [runs]);
   const snap = useSnapshot(store);
   const scene = useMemo(
-    () => buildScene(snap.state.doc, snap.state.values.values),
+    () => buildScene(snap.state.doc, snap.state.values.values, snap.state.values.registry),
     [snap.state.doc, snap.state.values],
   );
   const sceneRef = useRef<Scene>(scene);

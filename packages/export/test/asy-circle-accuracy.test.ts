@@ -101,10 +101,16 @@ P = intersect(c, line(O, (${Math.cos(a).toFixed(6)}, ${Math.sin(a).toFixed(6)}))
     it(`${input.name}: every circle drawn as one is within ARC_BEZIER_PX`, () => {
       const f = frameOf(input.text);
       const text = toAsymptote(f, REGISTRY, 'standalone').text;
+      // A claim may draw several items under one statement name. Match each in drawing order.
+      const lines = text.split('\n');
+      let next = 0;
       for (const item of f.display.items) {
+        const pos = lines.indexOf(`// ${item.name}`, next);
+        expect(pos).toBeGreaterThanOrEqual(next);
+        next = pos + 1;
         const arc = item.paths.find((p) => p.kind === 'arc');
         if (item.kind !== 'circle' || arc?.kind !== 'arc') continue;
-        const draw = drawOf(text, item.name);
+        const draw = lines[next] ?? '';
         if (draw.startsWith('draw(circle(') || draw.startsWith('draw(arc('))
           expect(arc.r * bezierArcError(Math.PI / 2)).toBeLessThanOrEqual(ARC_BEZIER_PX);
         else expect(pieces(draw).length).toBeGreaterThan(0);
