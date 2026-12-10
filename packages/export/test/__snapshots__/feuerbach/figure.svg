@@ -28,6 +28,33 @@
 <g data-id="3" data-name="C">
 <circle cx="357.99" cy="186.274" r="3.5" fill="#1B1F24" fill-opacity="1" stroke="#fbfbf8" stroke-opacity="1" stroke-width="1"/>
 </g>
+<g data-id="9" data-name="claim tangent">
+<path d="M325.147,157.279 A29.289 29.289 0 1 0 266.569,157.279 A29.289 29.289 0 1 0 325.147,157.279" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="9" data-name="claim tangent">
+<path d="M320.833,160 A26.274 26.274 0 1 0 268.284,160 A26.274 26.274 0 1 0 320.833,160" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="9" data-name="claim tangent">
+<circle cx="283.235" cy="183.709" r="4" fill="#C43D44" fill-opacity="1" stroke="#fbfbf8" stroke-opacity="1" stroke-width="1"/>
+</g>
+<g data-id="10" data-name="claim tangent">
+<path d="M325.147,157.279 A29.289 29.289 0 1 0 266.569,157.279 A29.289 29.289 0 1 0 325.147,157.279" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="10" data-name="claim tangent">
+<path d="M432.304,313.137 A126.863 126.863 0 1 0 178.579,313.137 A126.863 126.863 0 1 0 432.304,313.137" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="10" data-name="claim tangent">
+<circle cx="297.655" cy="186.513" r="4" fill="#C43D44" fill-opacity="1" stroke="#fbfbf8" stroke-opacity="1" stroke-width="1"/>
+</g>
+<g data-id="11" data-name="claim tangent">
+<path d="M325.147,157.279 A29.289 29.289 0 1 0 266.569,157.279 A29.289 29.289 0 1 0 325.147,157.279" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="11" data-name="claim tangent">
+<path d="M461.421,113.137 A73.137 73.137 0 1 0 315.147,113.137 A73.137 73.137 0 1 0 461.421,113.137" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="11" data-name="claim tangent">
+<circle cx="322.288" cy="144.657" r="4" fill="#C43D44" fill-opacity="1" stroke="#fbfbf8" stroke-opacity="1" stroke-width="1"/>
+</g>
 <g font-family="&quot;Geomira Math&quot;, &quot;Latin Modern Roman&quot;, &quot;CMU Serif&quot;, &quot;Liberation Serif&quot;, &quot;Times New Roman&quot;, serif" font-style="italic">
 <text data-id="1" x="298.08" y="110.636" text-anchor="start" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">A</tspan></text>
 <text data-id="2" x="235.646" y="176.91" text-anchor="end" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">B</tspan></text>

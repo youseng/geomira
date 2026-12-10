@@ -1,8 +1,6 @@
 # Retained engine: reactivation gates
 
-The public release does not expose claim testing, discovery or live verdicts
-(ADR-0065). ADR-0073 corrects shared sampling and strict circular distinctness;
-it does not declare the retained engine ready for public reactivation.
+ADR-0093 enables marks and current-figure verdicts. Multi-figure testing and discovery remain internal under ADR-0065 and ADR-0073.
 
 ## Discovery result identity — unresolved
 
@@ -17,30 +15,8 @@ claim identity and test regime. Test assumption-only and claim-only edits throug
 DiscoveryRuns and its presentation/actions; retain harmless style-only behavior.
 Do not solve this by re-enabling a public experimental setting.
 
-## Large live concyclicity cost — unresolved
+## Current-figure evaluation
 
-`packages/claims/src/kinds-incidence.ts:concyclicAlgebra` eagerly constructs all
-point triples for existential non-collinearity, in addition to pairwise distinctness.
-This is cubic allocation before NDG evaluation can short-circuit. Public builds
-unmount live verdict components, so this is not part of public dragging.
+ADR-0093 moves current-figure verdicts to a dedicated worker and coalesces drag updates. Circular distinctness remains pairwise. The non-collinearity guard searches for a witness and short-circuits, with a strip-width bound for collinear input. The regression suite compares it with exhaustive triples around the tolerance boundaries and exercises 50, 150 and 300 points.
 
-Before reactivation, benchmark representative isolated 50/150/300-point claims,
-including collinear and late-noncollinear inputs, in the intended main-thread path.
-Replace eager triples with a mathematically equivalent bounded/short-circuit
-approach, retaining pairwise distinctness and exact-field behavior. Establish and
-record a main-thread budget against the repository's existing interaction gates;
-measure it on an otherwise idle supported runtime. No busy-machine timing is
-claimed here as an accepted baseline. Add regression/performance evidence and
-retest worker cancellation, live drag and retained local/global verdict equivalence.
-
-## Narrow-screen verdict overlays — unresolved
-
-In the explicit internal build at 390×664, retained verdict chips cover the lower
-labels of the reflection-layer and nine-point-circle examples after the responsive
-workspace change. The independent final reviewer confirmed this in the internal
-screenshots and confirmed that the matching public examples keep those labels
-visible: public builds contain no verdict chips. Before any public reactivation,
-reserve layout space for verdicts or provide a reachable disclosure without covering
-the construction; retest the width matrix and actual mobile keyboards.
-
-Reactivation requires a separate product decision and completed evidence for all gates.
+On narrow screens the results occupy their own space beneath the canvas. Mobile browser tests cover editing and dragging while results are visible. Desktop, mobile and offline builds also exercise multiple claims, undefined results and reopening.

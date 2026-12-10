@@ -2,7 +2,7 @@
 
 ## Visible claim annotations (ADR-0093)
 
-Claims gain figure marks and a current-figure result under the canvas. The public release tests retain their checks against running local/global testing and discovery and distinguish the dedicated current-figure worker. See [ADR-0093](adr/0093-visible-claim-annotations.md).
+Claims gain figure marks and a current-figure result under the canvas. The public release tests retain their checks against running local/global testing and discovery and distinguish the dedicated current-figure worker. Frozen-test updates cover the new expression evaluator export and the claim-owned drawing paths in export comparisons and picking laws. See [ADR-0093](adr/0093-visible-claim-annotations.md).
 
 ## Script wrapping and command shorthand (ADR-0092)
 

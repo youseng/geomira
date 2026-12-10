@@ -9,6 +9,7 @@ pen gm_paper = rgb("FBFBF8");
 pair gm_lo = (-5.809467888754756, -5.070128060534577), gm_hi = (8.809467888754755, 6.534594154601839);
 pen gmc0 = rgb("1B1F24");
 pen gmc1 = rgb("B3261E");
+pen gmc2 = rgb("C43D44");
 
 // ---- helpers ----
 // A line p + t*d, t in [lo, hi] where haslo / hashi (a segment: [0, 1]; a ray: [0, oo)).
@@ -80,6 +81,8 @@ gm_dot(D, 0.0659359, gmc0, 1);
 gm_dot(E, 0.0659359, gmc0, 1);
 // F
 gm_dot(F, 0.0659359, gmc0, 1);
+// claim collinear
+draw((-2.690043, -5.070128)--(1.178198, 6.534594), gmc2 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
 label("$A$", (0.88011, 4.11989), (-1, 1), gmc0); // label of A
 label("$B$", (-2.11989, -0.11989), (-1, -1), gmc0); // label of B
 label("$C$", (5.11989, -0.11989), (1, -1), gmc0); // label of C

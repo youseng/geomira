@@ -8,6 +8,7 @@
 \definecolor{gmc0}{HTML}{1B1F24}
 \definecolor{gmc1}{HTML}{FBFBF8}
 \definecolor{gmc2}{HTML}{777777}
+\definecolor{gmc3}{HTML}{C43D44}
 \clip (-4.9569,-4.8426) rectangle (7.9569,4.8426);
 % ω
 \draw[gmc0, line width=1.125bp] (5.0355,0.5) arc[start angle=0, end angle=360, radius=3.53553];
@@ -27,6 +28,14 @@
 \filldraw[fill=gmc2, draw=gmc1, line width=0.75bp, opacity=0.6] (1,-4) circle[radius=2.625bp];
 % H*
 \filldraw[fill=gmc0, draw=gmc1, line width=0.75bp, opacity=0.6] (1,-3) circle[radius=2.625bp];
+% claim on
+\filldraw[fill=gmc3, draw=gmc1, line width=0.75bp] (1,-3) circle[radius=3bp];
+% claim on
+\draw[gmc3, line width=1.275bp, dash pattern=on 7.05bp off 5.55bp] (5.0355,0.5) arc[start angle=0, end angle=360, radius=3.53553];
+% claim on
+\filldraw[fill=gmc3, draw=gmc1, line width=0.75bp] (1,3) circle[radius=3bp];
+% claim on
+\draw[gmc3, line width=1.275bp, dash pattern=on 7.05bp off 5.55bp] (5.0355,-0.5) arc[start angle=0, end angle=360, radius=3.53553];
 \node[anchor=south east, inner sep=0pt, text=gmc0] at (0.8716,4.1284) {$A$}; % label of A
 \node[anchor=south west, inner sep=0pt, text=gmc0] at (-1.8716,0.1284) {$B$}; % label of B
 \node[anchor=south west, inner sep=0pt, text=gmc0] at (5.1284,0.1284) {$C$}; % label of C

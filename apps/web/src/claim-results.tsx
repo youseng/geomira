@@ -68,7 +68,15 @@ function judge(registry: Registry, receive: (r: Judged) => void) {
   };
 }
 
-export function ClaimResults({ doc, registry }: { doc: Document; registry: Registry }) {
+export function ClaimResults({
+  doc,
+  registry,
+  onOpen,
+}: {
+  doc: Document;
+  registry: Registry;
+  onOpen: (() => void) | undefined;
+}) {
   const [result, setResult] = useState<Judged | null>(null);
   const runner = useRef<ReturnType<typeof judge> | null>(null);
   useEffect(() => {
@@ -87,24 +95,46 @@ export function ClaimResults({ doc, registry }: { doc: Document; registry: Regis
     [doc],
   );
   return (
-    <ul className="claim-results" aria-label="Claims in this figure">
-      {statements.map((c) => {
-        const badge = result?.doc === doc ? result.values.get(c.id) : undefined;
-        const status = badge?.value ?? 'checking';
-        const reason = badge?.value === 'undefined' ? badge.reason : badge?.rung;
-        return (
-          <li key={c.id} title={reason}>
-            <MathText text={c.text} />
-            <strong data-result={status}>
-              {
-                { true: 'True', false: 'False', undefined: 'Undefined', checking: 'Checking…' }[
-                  status
-                ]
-              }
-            </strong>
-          </li>
-        );
-      })}
-    </ul>
+    <div
+      className="claim-strip"
+      role={onOpen ? 'group' : undefined}
+      aria-label={onOpen ? 'Live claim badges' : undefined}
+    >
+      <ul className="claim-results" aria-label="Claims in this figure">
+        {statements.map((c) => {
+          const badge = result?.doc === doc ? result.values.get(c.id) : undefined;
+          const status = badge?.value ?? 'checking';
+          const reason = badge?.value === 'undefined' ? badge.reason : badge?.rung;
+          const content = (
+            <>
+              <MathText text={c.text} />
+              <strong data-result={status}>
+                {
+                  { true: 'True', false: 'False', undefined: 'Undefined', checking: 'Checking…' }[
+                    status
+                  ]
+                }
+              </strong>
+            </>
+          );
+          return (
+            <li key={c.id} title={reason}>
+              {onOpen ? (
+                <button
+                  type="button"
+                  className={`chip-${status}`}
+                  aria-label={c.text}
+                  onClick={onOpen}
+                >
+                  {content}
+                </button>
+              ) : (
+                content
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

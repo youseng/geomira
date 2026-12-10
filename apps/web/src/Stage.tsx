@@ -1,51 +1,12 @@
-import { memo, useDeferredValue, useMemo, type ReactNode } from 'react';
-import { claimRows, type ClaimRow } from '@geomira/editor/panels';
-import type { EditorState } from '@geomira/editor/state';
+import type { ReactNode } from 'react';
 import type { Scene } from '@geomira/scene/types';
 import type { FrameTimes } from './bench';
-import { MathText } from './MathText';
-import { useSettled } from './settled';
-import type { EditorStore, Notice } from './store';
+import type { Notice } from './store';
 
 /** The claim's statement without the `claim` keyword (the chip and the card show it as math). */
 export function claimStatement(text: string): string {
   return text.replace(/^claim\s+/u, '');
 }
-
-function chipTitle(row: ClaimRow): string {
-  const b = row.badge;
-  return b.value === 'undefined' ? `undefined: ${b.reason}` : `${b.value} in this figure`;
-}
-
-/**
- * Live claim chips (bottom left of the canvas, Geomdraw's claim strip): each claim's badge in
- * the current figure, three-valued (SPEC §10.2). They show the settled figure, so a drag frame
- * does not evaluate every claim (note F of Run 9a); a click opens the Claims panel.
- */
-export const ClaimChips = memo(function ClaimChips(p: {
-  readonly store: EditorStore;
-  readonly state: EditorState;
-  readonly onOpen: () => void;
-}) {
-  const deferred = useDeferredValue(useSettled(p.state));
-  const rows = useMemo(() => claimRows(deferred, p.store.env), [deferred, p.store]);
-  if (rows.length === 0) return null;
-  return (
-    <div className="claim-chips" role="group" aria-label="Live claim badges">
-      {rows.map((r) => (
-        <button
-          key={r.id}
-          type="button"
-          className={`chip chip-${r.badge.value}`}
-          title={chipTitle(r)}
-          onClick={p.onOpen}
-        >
-          <MathText text={claimStatement(r.text)} />
-        </button>
-      ))}
-    </div>
-  );
-});
 
 /**
  * A refusal, an error or information about the figure, until dismissed or answered, or until its

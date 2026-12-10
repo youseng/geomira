@@ -7,6 +7,7 @@
 \begin{tikzpicture}[x=41.786165bp, y=41.786165bp, line cap=round, line join=round]
 \definecolor{gmc0}{HTML}{1B1F24}
 \definecolor{gmc1}{HTML}{FBFBF8}
+\definecolor{gmc2}{HTML}{C43D44}
 \clip (-4.1891,-3.8971) rectangle (7.2979,4.7182);
 % abc
 \draw[gmc0, line width=1.125bp] (1,4) -- (-2,0);
@@ -32,6 +33,12 @@
 \filldraw[fill=gmc0, draw=gmc1, line width=0.75bp] (-1.25,1) circle[radius=2.625bp];
 % M
 \filldraw[fill=gmc0, draw=gmc1, line width=0.75bp] (0.2248,-0.5941) circle[radius=2.625bp];
+% claim on
+\filldraw[fill=gmc2, draw=gmc1, line width=0.75bp] (0.2248,-0.5941) circle[radius=3bp];
+% claim on
+\draw[gmc2, line width=1.275bp, dash pattern=on 7.05bp off 5.55bp] (5.1125,-0.7333) arc[start angle=0, end angle=360, radius=2.44586];
+% claim concyclic
+\draw[gmc2, line width=1.275bp, dash pattern=on 7.05bp off 5.55bp] (5.1125,-0.7333) arc[start angle=0, end angle=360, radius=2.44586];
 \node[anchor=south east, inner sep=0pt, text=gmc0] at (0.8858,4.1142) {$A$}; % label of A
 \node[anchor=south east, inner sep=0pt, text=gmc0] at (-2.1142,0.1142) {$B$}; % label of B
 \node[anchor=south west, inner sep=0pt, text=gmc0] at (5.1142,0.1142) {$C$}; % label of C

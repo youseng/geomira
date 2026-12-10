@@ -35,6 +35,7 @@ function canvas(text: string, view: View): Drawn {
 function fromSvg(svg: string, text: string): Drawn {
   const { doc } = figure(text);
   const byId = new Map(doc.objects.map((o) => [String(o.id), o.name]));
+  for (const c of doc.claims) byId.set(String(c.id), 'claim ' + c.kind);
   return {
     items: [...svg.matchAll(/<g data-id="(\d+)" data-name="([^"]*)">/gu)].map((m) => {
       expect(byId.get(m[1] ?? '')).toBe(
@@ -102,6 +103,7 @@ describe('the exported objects are the drawn objects (note A)', () => {
       for (const dialect of ['standalone', 'aops'] as const)
         expect(fromComments(toAsymptote(f, REGISTRY, dialect).text, '//', ASY_START)).toEqual(want);
       const ids = new Map(f.scene.primitives.map((p) => [p.id, p.name]));
+      for (const mark of f.scene.claimMarks ?? []) ids.set(mark.id, mark.name);
       expect(pngPlan(f).drawn.map((id) => ids.get(id))).toEqual(want.items);
     });
 

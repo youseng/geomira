@@ -29,6 +29,27 @@
 <g data-id="3" data-name="R">
 <circle cx="320" cy="135.238" r="3.5" fill="#1B1F24" fill-opacity="1" stroke="#fbfbf8" stroke-opacity="1" stroke-width="1"/>
 </g>
+<g data-id="10" data-name="claim concurrent">
+<polyline points="406.362,548 283.162,-68" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="10" data-name="claim concurrent">
+<polyline points="708,-26 -57.333,548" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="10" data-name="claim concurrent">
+<polyline points="708,390.438 -68,80.038" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="10" data-name="claim concurrent">
+<circle cx="345.88" cy="245.59" r="4" fill="#C43D44" fill-opacity="1" stroke="#fbfbf8" stroke-opacity="1" stroke-width="1"/>
+</g>
+<g data-id="11" data-name="claim perpendicular">
+<polyline points="406.362,548 283.162,-68" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="11" data-name="claim perpendicular">
+<polyline points="-68,388.076 708,232.876" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7" stroke-dasharray="9.4 7.4"/>
+</g>
+<g data-id="11" data-name="claim perpendicular">
+<polyline points="368.149,300.846 365.992,290.06 355.205,292.217" fill="none" stroke="#C43D44" stroke-opacity="1" stroke-width="1.7"/>
+</g>
 <g font-family="&quot;Geomira Math&quot;, &quot;Latin Modern Roman&quot;, &quot;CMU Serif&quot;, &quot;Liberation Serif&quot;, &quot;Times New Roman&quot;, serif" font-style="italic">
 <text data-id="1" x="237.446" y="316.35" text-anchor="end" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">P</tspan></text>
 <text data-id="2" x="440.65" y="278.255" text-anchor="start" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">Q</tspan></text>

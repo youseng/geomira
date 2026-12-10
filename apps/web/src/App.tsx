@@ -29,7 +29,7 @@ import { useFit, useHeader, usePageShortcuts, usePage, type Dialog } from './pag
 import { SidePanel } from './SidePanel';
 import { useSettled } from './settled';
 import { SelectionBar } from './SelectionBar';
-import { ClaimChips, DevBox, Stage } from './Stage';
+import { DevBox, Stage } from './Stage';
 import { StyleCard, usePreviewScene, useStyleCard } from './StyleCard';
 import { StatusLine, ToolHint } from './ToolBar';
 import { ToolCardView, ToolsView } from './ToolsView';
@@ -280,10 +280,14 @@ function PanelView({ app }: { app: ReturnType<typeof useApp> }) {
   );
 }
 
-function publicResults(app: ReturnType<typeof useApp>) {
+function figureResults(app: ReturnType<typeof useApp>) {
   const { doc, values } = app.page.snap.state;
-  return !CLAIM_TESTING && doc.claims.length ? (
-    <ClaimResults doc={doc} registry={values.registry} />
+  return doc.claims.length ? (
+    <ClaimResults
+      doc={doc}
+      registry={values.registry}
+      onOpen={CLAIM_TESTING ? app.openClaims : undefined}
+    />
   ) : undefined;
 }
 
@@ -344,7 +348,7 @@ export function App() {
           showTab={app.panels.showTab}
         />
         <ToolsView store={store} state={settled} tools={app.tools} workspace={app.workspace} />
-        <Stage results={publicResults(app)}>
+        <Stage results={figureResults(app)}>
           <Canvas app={app} />
           <FloatingNotice
             notice={snap.notice}
@@ -360,7 +364,6 @@ export function App() {
             stats={header.stats}
             times={header.times}
           />
-          {CLAIM_TESTING && <ClaimChips store={store} state={snap.state} onOpen={app.openClaims} />}
           <StageFooter app={app} />
         </Stage>
         <Commands {...commands} />

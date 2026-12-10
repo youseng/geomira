@@ -8,6 +8,7 @@ pen gm_paper = rgb("FBFBF8");
 // The region the screen draws (the view and a margin): lines are cut to it.
 pair gm_lo = (-9.841616510762364, -10.813799051457162), gm_hi = (12.841616510762364, 7.19247870789752);
 pen gmc0 = rgb("1B1F24");
+pen gmc1 = rgb("C43D44");
 
 // ---- helpers ----
 // A line p + t*d, t in [lo, hi] where haslo / hashi (a segment: [0, 1]; a ray: [0, oo)).
@@ -78,6 +79,38 @@ gm_dot(I, 0.1023084, gmc0, 1);
 gm_dot(I_a, 0.1023084, gmc0, 1);
 // M
 gm_dot(M, 0.1023084, gmc0, 1);
+// claim length
+draw((1.5, -3.035534)--(-2, 0), gmc1 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim length
+draw((-0.345761, -1.62818)--(-0.154239, -1.407354), gmc1 + linewidth(1.275));
+// claim length
+draw((1.5, -3.035534)--(5, 0), gmc1 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim length
+draw((3.154239, -1.407354)--(3.345761, -1.62818), gmc1 + linewidth(1.275));
+// claim length
+draw((1.5, -3.035534)--(-2, 0), gmc1 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim length
+draw((-0.301596, -1.666485)--(-0.110074, -1.445658), gmc1 + linewidth(1.275));
+draw((-0.389926, -1.589876)--(-0.198404, -1.369049), gmc1 + linewidth(1.275));
+// claim length
+draw((1.5, -3.035534)--(1.171573, 1.585786), gmc1 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim length
+draw((1.194144, -0.793549)--(1.485718, -0.772828), gmc1 + linewidth(1.275));
+draw((1.185855, -0.67692)--(1.477429, -0.656198), gmc1 + linewidth(1.275));
+// claim length
+draw((1.5, -3.035534)--(1.171573, 1.585786), gmc1 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim length
+draw((1.198288, -0.851864)--(1.489862, -0.831143), gmc1 + linewidth(1.275));
+draw((1.189999, -0.735235)--(1.481574, -0.714513), gmc1 + linewidth(1.275));
+draw((1.181711, -0.618605)--(1.473285, -0.597883), gmc1 + linewidth(1.275));
+// claim length
+draw((1.5, -3.035534)--(1.828427, -7.656854), gmc1 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim length
+draw((1.801712, -5.219204)--(1.510138, -5.239925), gmc1 + linewidth(1.275));
+draw((1.810001, -5.335833)--(1.518426, -5.356555), gmc1 + linewidth(1.275));
+draw((1.818289, -5.452463)--(1.526715, -5.473185), gmc1 + linewidth(1.275));
+// claim collinear
+draw((0.773118, 7.192479)--(2.052784, -10.813799), gmc1 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
 label("$A$", (0.813975, 4.186025), (-1, 1), gmc0); // label of A
 label("$B$", (-2.186025, -0.186025), (-1, -1), gmc0); // label of B
 label("$C$", (5.186025, -0.186025), (1, -1), gmc0); // label of C

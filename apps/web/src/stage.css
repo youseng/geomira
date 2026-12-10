@@ -43,14 +43,16 @@
   flex: 1;
   min-height: 0;
 }
-.claim-results {
+.claim-strip {
   flex: none;
+  max-height: 35%;
+  overflow: auto;
+}
+.claim-results {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
   gap: 4px 16px;
-  max-height: 35%;
-  overflow: auto;
   margin: 0;
   padding: 4px 10px;
   list-style: none;
@@ -58,11 +60,22 @@
   background: var(--panel);
   font-size: 13px;
 }
-.claim-results li {
+.claim-results li,
+.claim-results li button {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 6px;
+}
+.claim-results li button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+}
+.claim-results li button:focus-visible {
+  outline: 2px solid var(--accent);
 }
 .claim-results strong {
   font: 600 12px var(--sans, system-ui);
@@ -192,70 +205,6 @@
 .devbox output {
   display: block;
   margin: 0;
-}
-
-/* Bottom left: live claim chips above the status line. */
-.claim-chips {
-  position: absolute;
-  left: 10px;
-  bottom: calc(var(--status-h) + 6px);
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  max-width: calc(100% - 70px);
-}
-
-.chip {
-  display: block;
-  max-width: 100%;
-  font: 12.5px var(--mono);
-  padding: 2px 9px;
-  border-radius: 11px;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--muted);
-  box-shadow: var(--shadow);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: left;
-}
-
-.chip .math {
-  font-size: 13.5px;
-}
-
-.chip::before {
-  font-family: var(--mono);
-  font-style: normal;
-  margin-right: 5px;
-}
-
-.chip-true {
-  background: var(--ok-soft);
-  color: var(--ok);
-  border-color: color-mix(in srgb, var(--ok) 35%, transparent);
-}
-
-.chip-true::before {
-  content: '✓';
-}
-
-.chip-false {
-  background: var(--bad-soft);
-  color: var(--bad);
-  border-color: color-mix(in srgb, var(--bad) 45%, transparent);
-  font-weight: 600;
-}
-
-.chip-false::before {
-  content: '✗';
-}
-
-.chip-undefined::before {
-  content: '?';
 }
 
 .statusbar span {

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { command, openApp, textArea } from './helpers';
+import { command, openApp, screenOf, textArea } from './helpers';
 
 test('claim entry immediately shows independent current-figure results and restores them from source', async ({
   page,
@@ -24,4 +24,28 @@ test('claim entry immediately shows independent current-figure results and resto
   await expect(list.getByText('True', { exact: true })).toHaveCount(3);
   await command(page, 'claim angle AAB = angle ACB');
   await expect(list.getByText('Undefined', { exact: true })).toHaveCount(1);
+});
+
+test('a verdict changes before releasing a dragged point and clears when the claim is removed', async ({
+  page,
+}) => {
+  await openApp(page, './index.html');
+  await command(page, 'A=(-2,0); B=(2,0); M=(0,0); claim AM = MB');
+  const results = page.getByRole('list', { name: 'Claims in this figure' });
+  await expect(results).toContainText('True');
+  const start = await screenOf(page, 0, 0);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 20, start.y, { steps: 4 });
+  await expect(results).toContainText('False');
+  await page.mouse.up();
+  const source = await textArea(page);
+  await source.fill(
+    (await source.inputValue())
+      .split('\n')
+      .filter((l) => !l.startsWith('claim '))
+      .join('\n'),
+  );
+  await source.press('Control+Enter');
+  await expect(results).toHaveCount(0);
 });

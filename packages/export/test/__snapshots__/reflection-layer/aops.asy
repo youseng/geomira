@@ -9,6 +9,7 @@ pen gm_paper = rgb("FBFBF8");
 pair gm_lo = (-6.328935777509512, -6.214722215136416), gm_hi = (9.328935777509512, 6.214722215136416);
 pen gmc0 = rgb("1B1F24");
 pen gmc1 = rgb("777777");
+pen gmc2 = rgb("C43D44");
 
 // ---- helpers ----
 // A line p + t*d, t in [lo, hi] where haslo / hashi (a segment: [0, 1]; a ray: [0, oo)).
@@ -86,6 +87,14 @@ draw(circle(omegas.c, omegas.r), gmc0 + linewidth(1.125) + opacity(0.6));
 gm_dot(As, 0.0706218, gmc1, 0.6);
 // H*
 gm_dot(Hs, 0.0706218, gmc0, 0.6);
+// claim on
+gm_dot((1, -3), 0.0807107, gmc2, 1);
+// claim on
+draw(arc((1.5, 0.5), 3.5355339, 0, 360), gmc2 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
+// claim on
+gm_dot((1, 3), 0.0807107, gmc2, 1);
+// claim on
+draw(arc((1.5, -0.5), 3.5355339, 0, 360), gmc2 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
 label("$A$", (0.87159, 4.12841), (-1, 1), gmc0); // label of A
 label("$B$", (-1.87159, 0.12841), (1, 1), gmc0); // label of B
 label("$C$", (5.12841, 0.12841), (1, 1), gmc0); // label of C

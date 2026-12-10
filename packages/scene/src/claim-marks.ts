@@ -1,5 +1,6 @@
 import type { Claim, Document } from '@geomira/kernel/document';
 import { expressionValue, type Evaluation } from '@geomira/kernel/evaluate';
+import { signNormalized, vCross, vDot } from '@geomira/kernel/geom';
 import { createRegistry, type Registry } from '@geomira/kernel/registry';
 import { numOf, pointOf, undef, type Value } from '@geomira/kernel/value';
 import { FloatField } from '@geomira/num/float-field';
@@ -102,12 +103,37 @@ class Marks {
       }
   }
 
+  contact(a: V, b: V, at: V) {
+    if (
+      (a.kind === 'line' && b.kind === 'line') ||
+      (a.kind === 'conic' && b.kind !== 'line') ||
+      (b.kind === 'conic' && a.kind !== 'line')
+    )
+      return;
+    const u = a.kind === 'line' ? a : this.tool('tangent', [at, a]);
+    const v = b.kind === 'line' ? b : this.tool('tangent', [at, b]);
+    if (u.kind !== 'line' || v.kind !== 'line') return;
+    const norm = vDot(FloatField, u.d, u.d) * vDot(FloatField, v.d, v.d);
+    if (
+      signNormalized(
+        FloatField,
+        vCross(FloatField, u.d, v.d),
+        norm,
+        'dimensionless',
+        this.ev.ctx,
+      ) === 0
+    )
+      this.draw(at);
+  }
+
   carriers(kind: string) {
     // Lines are compared on their carrier for parallelism, perpendicularity and concurrency.
     const lines = this.a.map((v) =>
       v.kind === 'line'
         ? { kind: v.kind, p: v.p, d: v.d, chiral: v.chiral, lo: null, hi: null }
-        : v,
+        : v.kind === 'circle' && kind === 'tangent'
+          ? { ...v, arc: null }
+          : v,
     );
     for (const line of lines)
       this.draw(line, 'dashed', kind === 'parallel' ? 'parallel' : undefined);
@@ -115,7 +141,11 @@ class Marks {
     if (!a || !b || kind === 'parallel') return;
     const intersection = this.tool('intersect', [a, b]);
     if (intersection.kind !== 'point') return;
-    if (kind === 'concurrent' || kind === 'tangent') {
+    if (kind === 'tangent') {
+      this.contact(a, b, intersection);
+      return;
+    }
+    if (kind === 'concurrent') {
       this.draw(intersection);
       return;
     }
@@ -164,7 +194,13 @@ function drawRelation(m: Marks) {
       break;
     case 'dangle':
       m.angles(1, true);
-      m.angles(4, true);
+      m.angles(
+        4,
+        true,
+        m.a[0]?.kind === 'number' && m.a[0].v === 1
+          ? m.count
+          : numOf(1 + ((m.group + 1) % 3), fromInteger(1 + ((m.group + 1) % 3))),
+      );
       break;
     case 'parallel':
     case 'perpendicular':
