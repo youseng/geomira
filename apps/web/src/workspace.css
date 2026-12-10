@@ -1,6 +1,7 @@
 /* ADR-0074: workspace preferences and responsive controls do not enter figure history. */
 .app {
-  grid-template-columns: 104px minmax(300px, 1fr) var(--sidebar-width, 320px);
+  /* ADR-0091: the palette column holds two 52 px tools. */
+  grid-template-columns: 124px minmax(300px, 1fr) var(--sidebar-width, 320px);
   grid-template-rows: max-content max-content minmax(230px, 1fr) 44px;
   grid-template-areas: 'top top top' 'alerts alerts alerts' 'pal stage side' 'pal cmd side';
   height: var(--workspace-height, 100dvh);

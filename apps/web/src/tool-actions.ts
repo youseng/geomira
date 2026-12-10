@@ -2,7 +2,7 @@ import { chooseTool } from '@geomira/editor/selection-tool';
 import type { Recipe } from '@geomira/editor/tool-search';
 import type { ToolId } from '@geomira/editor/tool-state';
 import { toolUI } from '@geomira/editor/tools';
-import type { EditorStore } from './store';
+import type { EditorStore, Notice } from './store';
 import type { Workspace } from './workspace';
 
 /**
@@ -14,6 +14,11 @@ export function recipeText(recipe: Recipe): string {
     (step, i) => `${String(i + 1)}. ${toolUI(step.tool)?.label ?? step.tool}: ${step.picks}`,
   );
   return `${recipe.title}: ${recipe.summary} ${steps.join(' ')}`;
+}
+
+/** A recipe's notice: information kept until closed, since its steps are followed while drawing (ADR-0091). */
+export function recipeNotice(recipe: Recipe): Notice {
+  return { tone: 'info', text: recipeText(recipe), sticky: true };
 }
 
 /**
@@ -33,7 +38,7 @@ export function useToolActions(store: EditorStore, workspace: Workspace) {
     const first = recipe.steps[0];
     if (first === undefined) return;
     choose(first.tool);
-    store.setNotice({ tone: 'info', text: recipeText(recipe) });
+    store.setNotice(recipeNotice(recipe));
   };
   return { choose, chooseRecipe };
 }

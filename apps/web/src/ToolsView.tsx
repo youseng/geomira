@@ -10,9 +10,18 @@ import { useViewport, type Workspace } from './workspace';
 /** The bars do not change during a drag: they render the settled state (note F of Run 9a). */
 const Tools = memo(Palette);
 
-/** The palette with the quick bar above it (ADR-0089); both open the tool card. */
-export function ToolsView(p: { store: EditorStore; state: EditorState; tools: ToolUiState }) {
+/**
+ * The palette with the quick bar above it (ADR-0089); both open the tool card. Its groups fold
+ * (ADR-0091), kept in the workspace preferences.
+ */
+export function ToolsView(p: {
+  store: EditorStore;
+  state: EditorState;
+  tools: ToolUiState;
+  workspace: Workspace;
+}) {
   const { store, state, tools } = p;
+  const { prefs, toggleFold } = p.workspace;
   const horizontal = useViewport().width <= 760;
   const { quick: items, control, choose } = tools;
   const quick = useMemo(
@@ -27,7 +36,17 @@ export function ToolsView(p: { store: EditorStore; state: EditorState; tools: To
     ),
     [items, state, horizontal, control, choose],
   );
-  return <Tools store={store} state={state} onChoose={choose} card={control} quick={quick} />;
+  return (
+    <Tools
+      store={store}
+      state={state}
+      onChoose={choose}
+      card={control}
+      quick={quick}
+      folded={prefs.folded}
+      onFold={toggleFold}
+    />
+  );
 }
 
 /** The tool card of the palette or the quick bar, if one is open (ADR-0089). */

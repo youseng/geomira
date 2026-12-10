@@ -116,6 +116,28 @@
   flex: 1 1 200px;
 }
 
+/* ADR-0091: the notice floats over the top of the canvas, so the workspace keeps its size. */
+.notice-float {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: max-content;
+  max-width: min(560px, calc(100% - 16px));
+  overflow-wrap: anywhere;
+}
+.notice-float .notice {
+  flex-wrap: nowrap;
+}
+.notice-float .notice-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.notice-float .notice .tb {
+  flex: none;
+}
+
 .devbox {
   position: absolute;
   right: 10px;

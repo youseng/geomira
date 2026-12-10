@@ -47,7 +47,10 @@ export const ClaimChips = memo(function ClaimChips(p: {
   );
 });
 
-/** A refusal, an error or information about the figure, until dismissed or answered. */
+/**
+ * A refusal, an error or information about the figure, until dismissed or answered, or until its
+ * time is up (FloatingNotice, ADR-0091).
+ */
 export function NoticeLine({ notice, onClose }: { notice: Notice | null; onClose: () => void }) {
   if (notice === null) return null;
   return (

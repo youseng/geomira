@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, Dispatch, SetStateAction } from 'react';
 import type { Tab } from './panel-types';
 import {
+  MAX_FOLDED,
   MAX_PINNED,
   MAX_RECENT,
   panelWidth,
   readWorkspace,
+  toggled,
   writeWorkspace,
   type WorkspacePrefs,
 } from './workspace-prefs';
@@ -28,6 +30,35 @@ export function useViewport() {
     };
   }, []);
   return view;
+}
+/**
+ * Pins a tool to the quick bar or unpins it (ADR-0089); folds a palette group to its heading or
+ * opens it (ADR-0091).
+ */
+function useToggles(setPrefs: Dispatch<SetStateAction<WorkspacePrefs>>) {
+  const toggle = useCallback(
+    (key: 'pinned' | 'folded', id: string, max: number) => {
+      setPrefs((old) => {
+        const next = { ...old, [key]: toggled(old[key], id, max) };
+        writeWorkspace(next);
+        return next;
+      });
+    },
+    [setPrefs],
+  );
+  const togglePin = useCallback(
+    (id: string) => {
+      toggle('pinned', id, MAX_PINNED);
+    },
+    [toggle],
+  );
+  const toggleFold = useCallback(
+    (group: string) => {
+      toggle('folded', group, MAX_FOLDED);
+    },
+    [toggle],
+  );
+  return { togglePin, toggleFold };
 }
 export function useWorkspace() {
   const [prefs, setPrefs] = useState(readWorkspace);
@@ -54,17 +85,7 @@ export function useWorkspace() {
       return next;
     });
   }, []);
-  /** Pins a tool to the quick bar, or unpins it (ADR-0089); the oldest pin goes past the most. */
-  const togglePin = useCallback((id: string) => {
-    setPrefs((old) => {
-      const pinned = old.pinned.includes(id)
-        ? old.pinned.filter((x) => x !== id)
-        : [...old.pinned, id].slice(-MAX_PINNED);
-      const next = { ...old, pinned };
-      writeWorkspace(next);
-      return next;
-    });
-  }, []);
+  const { togglePin, toggleFold } = useToggles(setPrefs);
   const style: CSSProperties & Record<string, string> = {
     '--sidebar-width': `${String(panelWidth(prefs.width, view.width))}px`,
     '--workspace-height': `${String(view.height)}px`,
@@ -81,6 +102,7 @@ export function useWorkspace() {
     dismissGuide,
     remember,
     togglePin,
+    toggleFold,
     toolsExpanded,
     setToolsExpanded,
   };

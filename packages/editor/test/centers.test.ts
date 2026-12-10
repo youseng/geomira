@@ -64,7 +64,7 @@ function pickABC(tool: ToolId, fig = FIG) {
   return { s, name: added[0] ?? '?' };
 }
 
-describe('the Centers group: click A, B, C', () => {
+describe('the centers (Triangle group, ADR-0091): click A, B, C', () => {
   for (const [tool, conventional, def, [x, y]] of CENTERS)
     it(`${tool}: ${conventional} = ${def}`, () => {
       const { s, name } = pickABC(tool);
@@ -73,7 +73,7 @@ describe('the Centers group: click A, B, C', () => {
       const [px, py] = xyOf(s, name);
       expect(px).toBeCloseTo(x, 12);
       expect(py).toBeCloseTo(y, 12);
-      expect(toolGroup(tool)).toBe('centers');
+      expect(toolGroup(tool)).toBe('triangle');
     });
 });
 
@@ -88,7 +88,7 @@ describe('the triangle circles: click A, B, C', () => {
       expect(v.c.x).toBeCloseTo(x, 12);
       expect(v.c.y).toBeCloseTo(y, 12);
       expect(Math.sqrt(v.r2)).toBeCloseTo(r, 12);
-      expect(toolGroup(tool)).toBe('circles');
+      expect(toolGroup(tool)).toBe('triangle');
     });
 });
 

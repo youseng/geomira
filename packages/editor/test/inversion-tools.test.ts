@@ -48,7 +48,7 @@ describe('the inversion GUI tools build the map alone', () => {
       expect(addedNames(before, s), tool).toEqual(['f']);
       expect(defText(s, 'f'), tool).toBe(def);
       expect(valueOf(s, 'f').kind).toBe('transform');
-      expect(toolGroup(tool)).toBe('transform');
+      expect(toolGroup(tool)).toBe('maps'); // ADR-0091
     }
   });
 

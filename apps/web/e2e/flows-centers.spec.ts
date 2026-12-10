@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { clickWorld, command, expectLines, openApp, text, tool } from './helpers';
 
 /**
- * ADR-0016 decisions 21, 23: the Centers group and the triangle circles, built by clicks: the
+ * ADR-0016 decisions 21, 23: the Triangle group (ADR-0091) and its circles, built by clicks: the
  * circumcenter from an empty canvas (the clicks create A, B, C), then the incircle on the
  * same three points, each under its olympiad name (O, ω). The text is the one the command
  * bar writes. Desktop project.
@@ -34,7 +34,7 @@ test('the circumcenter O and the incircle ω by clicks; the same text as by comm
   browser,
 }) => {
   const errors = await openApp(page);
-  const centers = page.getByRole('group', { name: 'Centers', exact: true });
+  const centers = page.getByRole('group', { name: 'Triangle', exact: true });
   for (const name of [
     'Centroid',
     'Circumcenter',
@@ -44,7 +44,7 @@ test('the circumcenter O and the incircle ω by clicks; the same text as by comm
     'Excenter',
   ])
     await expect(centers.getByRole('button', { name, exact: true })).toBeVisible();
-  const circles = page.getByRole('group', { name: 'Circles', exact: true });
+  const circles = page.getByRole('group', { name: 'Triangle', exact: true });
   for (const name of ['Circumcircle', 'Incircle', 'Excircle', 'Nine-point circle'])
     await expect(circles.getByRole('button', { name, exact: true })).toBeVisible();
 

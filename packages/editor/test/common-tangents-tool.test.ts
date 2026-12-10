@@ -163,7 +163,7 @@ describe('the Exsimilicenter and Insimilicenter tools (ADR-0045)', () => {
         kind: 'tool',
         tool,
       });
-      const centers = TOOL_GROUPS.find((g) => g.id === 'centers');
+      const centers = TOOL_GROUPS.find((g) => g.id === 'two_circles'); // ADR-0091
       expect(centers?.tools.map((t) => t.id)).toContain(tool);
       expect(idOf(s, 'c')).toBeGreaterThanOrEqual(0);
     });

@@ -31,6 +31,8 @@ export interface Notice {
   readonly diagnostics?: readonly Diagnostic[];
   /** Answered like a refusal by the next document edit or tool action (ADR-0029). */
   readonly transient?: boolean;
+  /** Stays until closed, whatever its tone: a recipe's steps, a persistent refusal (ADR-0091). */
+  readonly sticky?: boolean;
 }
 
 export interface Snapshot {

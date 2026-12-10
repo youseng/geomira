@@ -32,6 +32,7 @@ import { ClaimChips, DevBox, Stage } from './Stage';
 import { StyleCard, usePreviewScene, useStyleCard } from './StyleCard';
 import { StatusLine, ToolHint } from './ToolBar';
 import { ToolCardView, ToolsView } from './ToolsView';
+import { FloatingNotice } from './FloatingNotice';
 import { useToolUi } from './use-tool-ui';
 import { usePanels, useWorkspace } from './workspace';
 import { ToolSearch } from './ToolSearch';
@@ -333,9 +334,15 @@ export function App() {
           onRecoveryHost={setRecoveryHost}
           showTab={app.panels.showTab}
         />
-        <ToolsView store={store} state={settled} tools={app.tools} />
+        <ToolsView store={store} state={settled} tools={app.tools} workspace={app.workspace} />
         <Stage>
           <Canvas app={app} />
+          <FloatingNotice
+            notice={snap.notice}
+            onClose={() => {
+              store.setNotice(null);
+            }}
+          />
           <MoveSuchThat state={snap.state} store={store} size={size} />
           <CanvasGuide app={app} />
           <DevBox
