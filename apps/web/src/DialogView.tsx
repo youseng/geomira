@@ -1,5 +1,5 @@
 import type { Size } from '@geomira/scene/viewport';
-import { TextDialog } from './Dialogs';
+import { DebugReportDialog } from './Dialogs';
 import { ExportDialog } from './ExportDialog';
 import type { Dialog } from './page';
 import { ShareDialog } from './ShareDialog';
@@ -28,15 +28,12 @@ export function DialogView(p: {
     );
   if (dialog.kind === 'share')
     return (
-      <ShareDialog text={dialog.text} problem={dialog.problem} store={p.store} onClose={onClose} />
+      <ShareDialog
+        key={p.store.getSnapshot().openCount}
+        problem={dialog.problem}
+        store={p.store}
+        onClose={onClose}
+      />
     );
-  return (
-    <TextDialog
-      title="Debug report"
-      text={dialog.text}
-      copyLabel="Copy debug report"
-      multiline
-      onClose={onClose}
-    />
-  );
+  return <DebugReportDialog text={dialog.text} onClose={onClose} />;
 }
