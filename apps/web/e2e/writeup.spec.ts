@@ -331,6 +331,7 @@ test('an oversized figure shares its write-up in the downloaded file only by con
   page,
 }) => {
   await openApp(page, './index.html');
+  await tab(page, 'Objects');
   const privateText = 'Private teacher notes';
   const stroke = '@stroke "#334455" 3 0 0 1 1';
   const comment = '# ' + 'x'.repeat(2 * 1024 * 1024);
