@@ -6,6 +6,9 @@ import { FileSession } from '../src/file-session';
 import { installStorage, removeStorage } from './fake-storage';
 import { MemoryRevisions } from './memory-revisions';
 import { downloadGeo } from '../src/backup';
+import { printPortable } from '@geomira/lang/portable';
+import { readDocumentFile } from '../src/document-file';
+import { downloadDraft } from '../src/file-actions';
 
 vi.mock('../src/backup', () => ({ downloadGeo: vi.fn(), downloadText: vi.fn() }));
 const registry = createRegistry();
@@ -23,6 +26,37 @@ async function fixture() {
   return { storage, store, files: new FileSession(store) };
 }
 describe('file workflow lifecycle', () => {
+  it('saves and recovers the complete ink and notes when applying an ink-free script', async () => {
+    const { store, files, storage } = await fixture();
+    const stroke = '@stroke "#334455" 3 0 0 1 1';
+    const notes = '@writeup "Lesson notes"';
+    store.openText(['@version 2', notes, 'A=(1,2)', stroke].join('\n'), 'file');
+    store.textDraft.type('A=(3,4)');
+    files.save();
+    const full = vi.mocked(downloadGeo).mock.lastCall?.[0];
+    if (!full) throw new Error('Save did not request a figure download');
+    const contents = printPortable(full);
+    expect(contents).toContain(stroke);
+    expect(contents).toContain(notes);
+    expect(contents).toContain('A = (3, 4)');
+    expect(files.snapshot().downloaded).toBe(contents);
+    const reopened = await readDocumentFile(new File([contents], 'lesson.geo'), registry);
+    expect(printPortable(reopened)).toBe(contents);
+    expect(await store.retrySaving()).toBe(true);
+    const next = new EditorStore({ registry }, () => undefined, storage);
+    expect(await next.autosave.initialize()).toBe(contents);
+
+    store.textDraft.type('A=(');
+    files.save();
+    expect(downloadGeo).toHaveBeenCalledTimes(1);
+    expect(store.textDraft.unappliedText()).toBe('A=(');
+    const { downloadText } = await import('../src/backup');
+    downloadDraft(store);
+    expect(downloadText).toHaveBeenCalledWith('A=(', 'geomira-draft.txt');
+    expect(files.backup()).toBe(true);
+    expect(files.snapshot().downloaded).toBe(contents);
+    store.textDraft.revert();
+  });
   it('Cancel is a read-only choice for document, history, draft and recovery', async () => {
     const { storage, store, files } = await fixture();
     store.textDraft.type('A=(1,2)\nB=(');
