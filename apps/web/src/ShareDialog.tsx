@@ -5,24 +5,25 @@ import { downloadDraft } from './file-actions';
 import { Modal } from './Modal';
 import type { EditorStore } from './store';
 
-export function ShareDialog({
-  problem,
-  store,
-  onClose,
-}: {
+interface ShareDialogProps {
   readonly problem: string | undefined;
   readonly store: EditorStore;
   readonly onClose: () => void;
-}) {
+}
+
+export function ShareDialog({ problem, store, onClose }: ShareDialogProps) {
   const [include, setInclude] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  function download(action: () => void) {
-    try {
-      action();
-      setError(null);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    }
+  function download(kind: 'figure' | 'draft') {
+    return () => {
+      try {
+        if (kind === 'draft') downloadDraft(store);
+        else downloadGeo(include ? store.document() : store.current().doc);
+        setError(null);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+      }
+    };
   }
   return (
     <Modal title="Share .geo file" onClose={onClose}>
@@ -46,26 +47,12 @@ export function ShareDialog({
           <p>
             The .geo file contains the current valid figure. You can save your draft separately.
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              download(() => {
-                downloadDraft(store);
-              });
-            }}
-          >
+          <button type="button" onClick={download('draft')}>
             Download draft text
           </button>
         </>
       )}
-      <button
-        type="button"
-        onClick={() => {
-          download(() => {
-            downloadGeo(include ? store.document() : store.current().doc);
-          });
-        }}
-      >
+      <button type="button" onClick={download('figure')}>
         Download .geo file
       </button>
       {error !== null && <p role="alert">{error}</p>}
