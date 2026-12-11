@@ -1,7 +1,7 @@
 /** File operations coordinate the shared draft and transactional recovery, never the filesystem. */
 import { type PortableDocument, printPortable } from '@geomira/lang/portable';
 import { hasEdits, isStale } from '@geomira/editor/text-draft';
-import { downloadableGeo, downloadGeo, downloadText } from './backup';
+import { downloadGeo, downloadText } from './backup';
 import { namedDocument } from './document-file';
 import type { EditorStore } from './store';
 
@@ -51,7 +51,6 @@ export async function duplicateDocument(
   mayReplace: () => boolean = () => true,
 ): Promise<boolean> {
   const duplicate = namedDocument(store.document(), name);
-  if (duplicate.writeUp || duplicate.strokes?.length) downloadableGeo(duplicate);
   if (!(await replaceDocument(store, duplicate, discardUnsaved, mayReplace))) return false;
   downloadGeo(store.document());
   return true;

@@ -21,7 +21,6 @@ import type { EditResult } from '@geomira/editor/result';
 import { createEditor, type EditorEnv, type EditorState } from '@geomira/editor/state';
 import { emptyDocument } from '@geomira/kernel/document';
 import type { Diagnostic } from '@geomira/lang/diagnostic';
-import { downloadableGeo } from './backup';
 import { parsePortable, printPortable, type PortableDocument } from '@geomira/lang/portable';
 import { Autosave } from './persist';
 import type { RevisionStorage } from './revision-storage';
@@ -232,18 +231,7 @@ export class EditorStore {
   }
 
   apply(e: Edit): EditResult {
-    return this.guarded(() => {
-      const before = this.current();
-      const result = applyEdit(before, e, this.env);
-      if (result.ok && e.kind === 'addStroke') {
-        try {
-          downloadableGeo(this.document(result.state.doc));
-        } catch (error) {
-          return { ok: false, state: before, reason: errorText(error) };
-        }
-      }
-      return result;
-    });
+    return this.guarded(() => applyEdit(this.current(), e, this.env));
   }
 
   /** An editor action built of edits (the views actions of @geomira/editor/views). */

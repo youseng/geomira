@@ -6,7 +6,7 @@ import {
   readDocumentText,
   namedDocument,
   documentFileName,
-  MAX_FILE_BYTES,
+  LARGE_FILE_BYTES,
 } from '../src/document-file';
 
 const registry = createRegistry();
@@ -15,8 +15,10 @@ describe('portable document files', () => {
     for (const text of ['A=(1,2)\nB=(', '@version 999\nA=(1,2)', 'A=circle('])
       expect(() => readDocumentText(text, registry)).toThrow();
   });
-  it('refuses unreasonable input before parsing', () => {
-    expect(() => readDocumentText('#'.repeat(MAX_FILE_BYTES + 1), registry)).toThrow(/large/u);
+  it('validates the entire text even above the local file warning threshold (ADR-0095)', () => {
+    const source = '# large comment ' + 'x'.repeat(LARGE_FILE_BYTES) + '\nA=(1,2)\n';
+    expect(readDocumentText(source, registry).objects).toHaveLength(1);
+    expect(() => readDocumentText(source + 'B=(', registry)).toThrow(/Line 3/u);
   });
   it('round trips full language data including Unicode and inert claims', () => {
     const text =
@@ -26,15 +28,12 @@ describe('portable document files', () => {
     expect(doc.claims).toHaveLength(1);
     expect(doc.assumptions).toHaveLength(1);
   });
-  it('preserves read errors and checks the native file size before reading', async () => {
+  it('preserves read errors when reading a selected file', async () => {
     const denied = new File([], 'denied.geo');
     Object.defineProperty(denied, 'text', {
       value: () => Promise.reject(new DOMException('Permission denied', 'NotReadableError')),
     });
     await expect(readDocumentFile(denied, registry)).rejects.toThrow('Permission denied');
-    const huge = new File([], 'huge.geo');
-    Object.defineProperty(huge, 'size', { value: MAX_FILE_BYTES + 1 });
-    await expect(readDocumentFile(huge, registry)).rejects.toThrow(/large/u);
   });
   it('names a duplicate without mutating the original and creates a safe filename', () => {
     const original = readDocumentText('A=(1,2)', registry);

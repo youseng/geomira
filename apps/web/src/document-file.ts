@@ -2,10 +2,8 @@
 import { type PortableDocument, parsePortable } from '@geomira/lang/portable';
 import type { Registry } from '@geomira/kernel/registry';
 
-export const MAX_FILE_BYTES = 2 * 1024 * 1024;
+export const LARGE_FILE_BYTES = 2 * 1024 * 1024;
 export function readDocumentText(text: string, registry: Registry): PortableDocument {
-  if (new TextEncoder().encode(text).length > MAX_FILE_BYTES)
-    throw new Error('This file is too large. The .geo limit is 2 MiB.');
   const result = parsePortable(text, registry, { sameConstruction: 'warning' });
   const errors = result.diagnostics.filter((d) => d.severity === 'error');
   if (errors.length > 0)
@@ -13,8 +11,6 @@ export function readDocumentText(text: string, registry: Registry): PortableDocu
   return result.doc;
 }
 export async function readDocumentFile(file: File, registry: Registry): Promise<PortableDocument> {
-  if (file.size > MAX_FILE_BYTES)
-    throw new Error('This file is too large. The .geo limit is 2 MiB.');
   return readDocumentText(await file.text(), registry);
 }
 export function documentFileName(doc: PortableDocument): string {
