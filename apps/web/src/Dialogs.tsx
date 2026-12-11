@@ -47,7 +47,19 @@ export function DebugReportDialog({
   return (
     <Modal title="Debug report" onClose={onClose}>
       <h2>Debug report</h2>
-      <textarea readOnly value={text} aria-label="Debug report content" rows={12} />
+      <textarea
+        readOnly
+        value={text}
+        aria-label="Debug report content"
+        rows={12}
+        onKeyDown={(e) => {
+          // WebKitGTK does not select a read-only textarea's contents on Ctrl+A.
+          if (e.key.toLowerCase() === 'a' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) {
+            e.preventDefault();
+            e.currentTarget.select();
+          }
+        }}
+      />
       <div>
         <CopyButton key={text} text={text} label="Copy debug report" />
         <button type="button" onClick={onClose}>

@@ -68,18 +68,35 @@ function restoreFocus(before: Element | null): void {
   fallback?.focus({ preventScroll: true });
 }
 
-/** A named native modal with one shared focus, keyboard and restoration policy. */
-export function Modal({
-  title,
-  onClose,
-  className = '',
-  children,
-}: {
+/** WebKit can navigate Back on Backspace outside a writable text control. */
+function canDeleteText(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  if (target instanceof HTMLTextAreaElement) return !target.readOnly;
+  if (!(target instanceof HTMLInputElement) || target.readOnly) return false;
+  return ![
+    'button',
+    'checkbox',
+    'color',
+    'file',
+    'hidden',
+    'image',
+    'radio',
+    'range',
+    'reset',
+    'submit',
+  ].includes(target.type);
+}
+
+interface ModalProps {
   readonly title: string;
   readonly onClose: () => void;
   readonly className?: string;
   readonly children: ReactNode;
-}) {
+}
+
+/** A named native modal with one shared focus, keyboard and restoration policy. */
+export function Modal({ title, onClose, className = '', children }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -96,8 +113,9 @@ export function Modal({
         event.preventDefault();
         event.stopImmediatePropagation();
         close.current();
-      } else if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey) {
-        cycleFocus(event, dialog);
+      } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+        if (event.key === 'Tab') cycleFocus(event, dialog);
+        if (event.key === 'Backspace' && !canDeleteText(event.target)) event.preventDefault();
       }
     };
     const cancel = (event: Event) => {

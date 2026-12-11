@@ -215,6 +215,28 @@ test('native dialog text editing, selection, copying and undo keep their default
   await unchangedHistory(page, before);
 });
 
+test('Backspace on a modal control cannot navigate away from the current document', async ({
+  page,
+}) => {
+  await page.goto('data:text/html,<title>Previous page</title>');
+  await openApp(page, './index.html');
+  const url = page.url();
+  const dialog = await openModal(page, 'Debug report');
+  await dialog.evaluate((d) => {
+    d.addEventListener('keydown', (e) => {
+      d.dataset.backspaceHandled = String(e.defaultPrevented);
+    });
+  });
+  for (const control of [
+    dialog.getByRole('button', { name: 'Close' }),
+    dialog.getByRole('textbox'),
+  ]) {
+    await control.press('Backspace');
+    await expect(dialog).toHaveAttribute('data-backspace-handled', 'true');
+    await expect(page).toHaveURL(url);
+  }
+});
+
 test('Escape and close restore the menu invoker; repeated opening and a removed invoker stay usable', async ({
   page,
 }) => {
