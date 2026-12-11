@@ -22,6 +22,16 @@ function figure(source: string) {
 }
 
 const axis = 'A=(0,0)\nB=(3,0)\n';
+it.each(['0.9999999999999999', '1.0000000000000002'])(
+  'places the unhosted near-unit ratio for diagonal foci, k=%s',
+  (k) => {
+    for (const selector of ['', ', closest to A']) {
+      const p = figure('A=(0,0)\nB=(2,2)\nP such that PA/PB=' + k + selector).point('P');
+      expect(p.x).toBeCloseTo(1, 13);
+      expect(p.y).toBeCloseTo(1, 13);
+    }
+  },
+);
 it.each([154, 310])(
   'keeps finite intersections when the squared locus radius overflows at 10^-%i',
   (digits) => {

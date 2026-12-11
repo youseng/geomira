@@ -59,6 +59,10 @@ function meet(
     return (!host || allowed(host, p, ctx)) && passes(p, choice.filter, ctx)
       ? [{ key: base, shape: p }]
       : [];
+  // No boundaries partition an unfiltered, unhosted ratio circle. Sampling it
+  // at a distant angle merely introduces a radius-sized rounding error.
+  if (!host && !choice.filter && p.kind === 'circle' && p.ratio?.nearUnit)
+    return [{ key: base, shape: p }];
   if (!host || sameCarrier(p, host)) {
     const spans = overlap(host ?? p, host ? [host, p] : [p], choice.filter, ctx);
     return typeof spans === 'string' ? spans : spans.map((shape) => ({ key: base, shape }));
