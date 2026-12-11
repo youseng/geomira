@@ -33,7 +33,9 @@ export function ShareDialog({
           <input
             type="checkbox"
             checked={include}
-            onChange={(event) => setInclude(event.target.checked)}
+            onChange={(event) => {
+              setInclude(event.target.checked);
+            }}
           />{' '}
           Include write-up
         </label>
@@ -44,16 +46,25 @@ export function ShareDialog({
           <p>
             The .geo file contains the current valid figure. You can save your draft separately.
           </p>
-          <button type="button" onClick={() => download(() => downloadDraft(store))}>
+          <button
+            type="button"
+            onClick={() => {
+              download(() => {
+                downloadDraft(store);
+              });
+            }}
+          >
             Download draft text
           </button>
         </>
       )}
       <button
         type="button"
-        onClick={() =>
-          download(() => downloadGeo(include ? store.document() : store.current().doc))
-        }
+        onClick={() => {
+          download(() => {
+            downloadGeo(include ? store.document() : store.current().doc);
+          });
+        }}
       >
         Download .geo file
       </button>
