@@ -7,7 +7,8 @@ The original stays in Recovery. The document name is its `@title` metadata.
 
 `.geo` files use Geomira's existing versioned language. They preserve geometry, styles,
 layers, views, viewport, metadata, claims and assumptions. Public builds keep claim data
-inert. Files up to 2 MiB of UTF-8 text are accepted only when the entire document parses.
+inert. Local files larger than 2 MiB show a warning before Geomira reads them. Choose
+**Open anyway** to continue. Every file must parse in full before it replaces the current figure.
 Malformed/truncated files, unavailable reads and unsupported versions leave the figure open.
 The existing language migration chain is used; the first format is version 1, so there is
 currently no genuine version-0 format to migrate. Unversioned legacy text remains readable.
@@ -28,21 +29,18 @@ message to **Changed since download**. An unapplied draft has a separate visible
 is never included in a downloaded-revision acknowledgement. Downloads and clipboard copies do not resolve conflicts.
 Keep independent copies of important work; clearing browser storage can remove local recovery.
 
-Share links carry compressed canonical text in the URL fragment. Before offering Copy link,
-the encoder checks the decoder's existing 100,000-character text and 20,000-character payload
-limits, including checksum characters. A too-large figure gets a complete `.geo` download
-instead. Old valid links, checksums and bounded decompression remain supported.
+Choose **Export → Share .geo file** to download a copy for someone else. It includes the
+construction and drawing. Select **Include write-up** to add the text from the Write-up panel.
+The recipient opens the downloaded file with **File → Open .geo file**.
 
-Hosted HTTP(S) links preserve the current deployment path. Links created from the standalone
-HTML use `SITE_URL` from build-info.ts: the recipient opens the public HTTPS app, without
-requiring the sender's local directory or an existing service worker. Query parameters and old
-fragments are removed. Sharing and downloading perform no upload and use no shortening service.
+Figures sent previously as `#s=` links still open. The reader checks the encoded payload,
+checksum, and decompressed size before loading the figure.
 
 Implementation contracts: `EditorStore.textDraft` is the shared TextApplier. Its `hold()` method
 returns a release callback for a pending automatic apply while file choices are open. FileSession
 coordinates intent, validation and explicit replacement; `replaceDocument` awaits existing
-recovery and checks the figure did not change. `encodeShareChecked` is the public offer API;
-`downloadGeo` is shared with storage-error backup. New file dialogs reuse Modal.
+recovery and checks the figure did not change. `downloadGeo` is shared with storage-error backup.
+New file dialogs reuse Modal.
 
 PWA updates also protect transient source and unfinished commands. **Reload to update**
 pauses if there is an unapplied/stale/invalid draft, active IME composition, an unfinished
@@ -63,4 +61,4 @@ confirm that independent write. Storage-denied sessions can still keep the downl
 
 Open **Write-up** in the figure panels to type Markdown and LaTeX. The live preview updates as you type. Use `$…$` for inline formulas and `$$…$$` for display math. An invalid formula remains editable and autosaves. Select its diagnostic to return to the formula.
 
-A document with a write-up downloads as version 2 with one JSON-quoted `@writeup` field. Geometry alone continues to use version 1. **Download .md** saves just the source. Share links start with the figure alone. Select **Include write-up** to send the notes too. The local save indicator covers geometry and write-up together.
+A document with a write-up downloads as version 2 with one JSON-quoted `@writeup` field. Geometry alone continues to use version 1. **Download .md** saves just the write-up source. The local save indicator covers geometry and write-up together.

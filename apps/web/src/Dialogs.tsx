@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Modal } from './Modal';
 
 /** Copies text to the clipboard when the browser allows it; the text stays selectable anyway. */
@@ -37,45 +37,31 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
-export interface TextDialogProps {
-  readonly title: string;
-  readonly text: string;
-  readonly copyLabel: string;
-  readonly onClose: () => void;
-  readonly multiline: boolean;
-  readonly description?: string;
-  readonly children?: ReactNode;
-}
-
-/** A dialog showing a text to copy (share link, debug report). */
-export function TextDialog({
-  title,
+export function DebugReportDialog({
   text,
-  copyLabel,
   onClose,
-  multiline,
-  description,
-  children,
-}: TextDialogProps) {
+}: {
+  readonly text: string;
+  readonly onClose: () => void;
+}) {
   return (
-    <Modal title={title} onClose={onClose}>
-      <h2>{title}</h2>
-      {description !== undefined && <p>{description}</p>}
-      {children}
-      {multiline ? (
-        <textarea readOnly value={text} aria-label={`${title} content`} rows={12} />
-      ) : (
-        <input
-          readOnly
-          value={text}
-          aria-label={`${title} content`}
-          onFocus={(e) => {
-            e.target.select();
-          }}
-        />
-      )}
+    <Modal title="Debug report" onClose={onClose}>
+      <h2>Debug report</h2>
+      <textarea
+        readOnly
+        value={text}
+        aria-label="Debug report content"
+        rows={12}
+        onKeyDown={(e) => {
+          // WebKitGTK does not select a read-only textarea's contents on Ctrl+A.
+          if (e.key.toLowerCase() === 'a' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) {
+            e.preventDefault();
+            e.currentTarget.select();
+          }
+        }}
+      />
       <div>
-        <CopyButton key={text} text={text} label={copyLabel} />
+        <CopyButton key={text} text={text} label="Copy debug report" />
         <button type="button" onClick={onClose}>
           Close
         </button>

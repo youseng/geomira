@@ -126,6 +126,29 @@ function formOf(obj: Value<number>, n: number): GliderForm | undefined {
   return undefined;
 }
 
+function dragCondition(d: CallExpr, to: Vec<number>, values: Evaluation<number>): Expr | string {
+  const [path, t, part] = d.args;
+  const track = path?.kind === 'ref' ? trackOf(values.values.get(path.id)) : undefined;
+  if (!path || !track || t?.kind !== 'lit') return 'The locus is unavailable.';
+  const focal = part?.kind === 'str' && part.value === 'ratio';
+  const selected =
+    part?.kind === 'str' && !focal
+      ? componentAt(track.components ?? [track], Number(part.value))
+      : track;
+  if (!selected) return 'Choose a position on the locus first.';
+  const useFocal =
+    focal ||
+    (!part && selected.kind === 'circle' && selected.ratio?.nearUnit === true && !selected.arc);
+  const pos = dragMember(selected, to, values.ctx, useFocal);
+  return typeof pos === 'number'
+    ? call('condition_member', [
+        path,
+        positionLiteral(pos),
+        ...(useFocal ? [{ kind: 'str' as const, value: 'ratio' }] : d.args.slice(2)),
+      ])
+    : pos;
+}
+
 /**
  * The new definition of `base` when its dragged object is at `to` (world), or why not.
  * Exact cursor coordinates (fromNumber); a drag-through goes through the kernel.
@@ -153,19 +176,7 @@ export function dragDefinition(
   const at = point(fromNumber(to.x), fromNumber(to.y));
   const d = b.def;
   if (d.kind !== 'call') return `${b.name} is not draggable`;
-  if (d.tool === 'condition_member') {
-    const [path, t] = d.args;
-    const track = path?.kind === 'ref' ? trackOf(values.values.get(path.id)) : undefined;
-    if (!path || !track || t?.kind !== 'lit') return 'The locus is unavailable.';
-    const part = d.args[2];
-    const selected =
-      part?.kind === 'str' ? componentAt(track.components ?? [track], Number(part.value)) : track;
-    if (!selected) return 'Choose a position on the locus first.';
-    const pos = dragMember(selected, to, values.ctx);
-    return typeof pos === 'number'
-      ? call('condition_member', [path, positionLiteral(pos), ...d.args.slice(2)])
-      : pos;
-  }
+  if (d.tool === 'condition_member') return dragCondition(d, to, values);
   if (isFreePoint(d)) return at;
   if (isLiteralText(d)) return call('text', [at, ...d.args.slice(1)]);
   if (isComputedGlider(d)) return computed(b.name);

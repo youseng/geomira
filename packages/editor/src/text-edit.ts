@@ -13,11 +13,14 @@ import { stable } from '@geomira/lang/canonical';
 import { parseInto } from '@geomira/lang/parse-into';
 import { rebase, type ParsedText } from '@geomira/lang/parse-text';
 import { dropLast, record, type History } from './history';
+import { withScriptInk } from './script-ink';
 import type { EditorEnv } from './state';
 
 export interface ReplaceText {
   readonly kind: 'replaceText';
   readonly text: string;
+  /** The script editor edits geometry while retaining board ink (including its undo history). */
+  readonly keepInk?: true;
   /** The text panel's typing session (ADR-0047); absent: an entry of its own. */
   readonly typing?: 'start' | 'continue';
   /** A parse of `text` already made (used only when its text and registry are these). */
@@ -35,10 +38,11 @@ export type TextStep =
  */
 export function textStep(doc: Document, e: ReplaceText, env: EditorEnv): TextStep {
   const p = e.parsed;
-  const r =
+  const parsed =
     p !== undefined && p.text === e.text && p.registry === env.registry
       ? rebase(doc, p.result)
       : parseInto(doc, e.text, env.registry);
+  const r = e.keepInk ? withScriptInk(doc, parsed) : parsed;
   const errors = r.diagnostics.filter((d) => d.severity === 'error');
   if (errors.length > 0)
     return { ok: false, error: 'the text has errors; nothing was changed', diagnostics: errors };

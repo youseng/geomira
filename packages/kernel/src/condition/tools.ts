@@ -78,7 +78,7 @@ function path(args: readonly Value<number>[], ctx: EvalContext): Value<number> {
     return undef('Expected a segment, ray, line or circle.');
   if (f?.kind !== 'point' || g?.kind !== 'point' || anchor?.kind !== 'point')
     return undef('Invalid condition reference points.');
-  const loc = makeLocus(kind, a, b, k.v, third, ctx, h.kind === 'string' ? undefined : h);
+  const loc = makeLocus(kind, a, b, k, third, ctx, h.kind === 'string' ? undefined : h);
   const res = solve(
     loc,
     h.kind === 'string' ? undefined : h,
@@ -98,12 +98,15 @@ function representative(args: readonly Value<number>[], ctx: EvalContext): Value
   if ((s?.kind !== 'point' && s?.kind !== 'line' && s?.kind !== 'circle') || t?.kind !== 'number')
     return undef('Invalid locus position.');
   const track: Track = s;
+  const focal = component?.kind === 'string' && component.s === 'ratio';
   const selected =
-    component?.kind === 'string' && (s.kind !== 'point' || track.componentKey !== undefined)
+    component?.kind === 'string' &&
+    !focal &&
+    (s.kind !== 'point' || track.componentKey !== undefined)
       ? componentAt(track.components ?? [track], Number(component.s))
       : s;
   if (!selected) return undef('The chosen component is unavailable.');
-  const result = member(selected, t.v, ctx);
+  const result = member(selected, t.v, ctx, focal);
   return typeof result === 'string' ? undef(result) : result;
 }
 const a: ExampleArg = ['0', '0'],

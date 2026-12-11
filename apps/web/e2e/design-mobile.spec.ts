@@ -106,5 +106,6 @@ test('the export menu fits on a phone', async ({ page }) => {
   await openApp(page);
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   await inside(page, '.menu');
-  await expect(page.getByRole('button', { name: 'Share link' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Share .geo file', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Share link', exact: true })).toHaveCount(0);
 });

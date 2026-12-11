@@ -131,7 +131,7 @@ function MoveForm(props: FormProps) {
             onChange={(e) => {
               setFirst(e.target.value);
             }}
-            placeholder="FG = FH"
+            placeholder="angle ABC = angle DEF"
           />
         </label>
         <label>

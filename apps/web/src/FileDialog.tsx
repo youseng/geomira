@@ -85,7 +85,7 @@ function ConfirmActions({ session, state }: { session: FileSession; state: FileS
       <p>
         {choice.kind === 'save'
           ? 'Download the last valid figure; this does not save the visible draft.'
-          : 'Continue preserves the current valid figure in local recovery before replacing it. Unapplied draft text is discarded only when you continue.'}
+          : 'Opening or replacing a document first saves the current valid figure in local recovery. Continuing discards unapplied draft text.'}
       </p>
       {state.failedRecovery && (
         <p role="alert">
@@ -101,14 +101,18 @@ function ConfirmActions({ session, state }: { session: FileSession; state: FileS
       >
         Download current valid figure
       </button>
-      {(choice.kind !== 'open' || choice.doc !== undefined) && (
+      {(choice.kind !== 'open' || choice.doc !== undefined || choice.file !== undefined) && (
         <button
           type="button"
           onClick={() => {
             void session.confirm();
           }}
         >
-          {choice.kind === 'save' ? 'Download last valid figure' : 'Continue'}
+          {choice.kind === 'save'
+            ? 'Download last valid figure'
+            : choice.kind === 'open' && choice.file
+              ? 'Open anyway'
+              : 'Continue'}
         </button>
       )}
       {state.failedRecovery && (
@@ -147,11 +151,18 @@ export function FileDialog({ session, state }: { session: FileSession; state: Fi
       </h2>
       {state.busy && (
         <p role="status">
-          Saving before replacement… Please wait. This confirmed operation cannot be cancelled while
-          saving.
+          {choice.kind === 'open' && choice.file
+            ? 'Reading and checking the selected file…'
+            : 'Saving before replacement… Please wait. This confirmed operation cannot be cancelled while saving.'}
         </p>
       )}
       <fieldset disabled={state.busy} className="file-controls">
+        {choice.kind === 'open' && choice.file && (
+          <p>
+            {choice.file.name} is larger than 2 MiB. Reading and checking this file may take some
+            time.
+          </p>
+        )}
         {state.error !== null && <p role="alert">{state.error}</p>}
         {state.error && session.store.getSnapshot().writeUp && (
           <SeparateBackups session={session} />

@@ -113,13 +113,8 @@ test('a link opened while a pause is pending wins: the typed text is kept, not a
 }) => {
   const errors = await openApp(page);
   for (const line of ['A = (0, 0)', 'B = (4, 0)']) await command(page, line);
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
-  await page.getByRole('button', { name: 'Share link' }).click();
-  const link = await page
-    .getByRole('dialog', { name: 'Share link' })
-    .getByRole('textbox')
-    .inputValue();
-  await page.getByRole('button', { name: 'Close' }).click();
+  // Legacy link for the figure at this point, before adding C.
+  const fragment = '#s=Dd6XAINwpgTgzglg9gOwAQEYBQBBJBeJAKABgBokCBKNAIR3wBYTy0g';
   await command(page, 'C = (1, 3)');
   const area = await textArea(page);
   const typed = (await area.inputValue()).replace('A = (0, 0)', 'A = (0, 1)');
@@ -127,7 +122,7 @@ test('a link opened while a pause is pending wins: the typed text is kept, not a
   // The link opens (hashchange) while the field keeps the focus and the pause is pending.
   await page.evaluate((h) => {
     location.hash = h;
-  }, new URL(link).hash);
+  }, fragment);
   await expect(page.getByText('The figure changed meanwhile')).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(area).toHaveValue(typed);

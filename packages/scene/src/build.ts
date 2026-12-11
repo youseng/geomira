@@ -17,7 +17,7 @@
  */
 import type { DocObject, Document, Style } from '@geomira/kernel/document';
 import { evalContextFor } from '@geomira/kernel/context';
-import { solutionFamilies } from '@geomira/kernel/condition';
+import { solutionFamilies, trackOf } from '@geomira/kernel/condition';
 import { undef, type Value } from '@geomira/kernel/value';
 import type { ToleranceContext } from '@geomira/num/tolerance';
 import { coincides } from './coincide';
@@ -104,6 +104,16 @@ function shapeFor(
   ctx: ToleranceContext,
 ): ShapeResult {
   const s = shapeOf(value, ctx);
+  if (o.def.kind === 'call' && o.def.tool === 'condition_path' && s.kind === 'shape') {
+    const track = trackOf(value);
+    if (
+      s.shape.kind === 'circle' &&
+      s.shape.arc === null &&
+      track?.kind === 'circle' &&
+      track.ratio?.nearUnit
+    )
+      return { kind: 'shape', shape: { ...s.shape, fitAnchor: track.ratio.origin } };
+  }
   if (s.kind !== 'none' || value.kind !== 'number' || style.show !== true) return s;
   return measureShape(o.def, value.v, values);
 }

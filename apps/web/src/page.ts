@@ -22,7 +22,6 @@ import { cycleView } from '@geomira/editor/views';
 import type { ExportFormat } from '@geomira/export/formats';
 import type { KeyAction } from '@geomira/editor/keymap';
 import { debugReport } from '@geomira/editor/report';
-import { encodeShareChecked } from '@geomira/editor/share';
 import { VERSION } from '@geomira/kernel';
 import { createRegistry } from '@geomira/kernel/registry';
 import { printPortable } from '@geomira/lang/portable';
@@ -38,7 +37,6 @@ import { fitMargin, useShortcuts } from './hooks';
 import type { HeaderProps } from './Header';
 import { LIGHT_THEME } from './render';
 import { useSettled } from './settled';
-import { shareUrl } from './share-url';
 import { EditorStore, useSnapshot, type Snapshot } from './store';
 import { TestRuns } from './test-runs';
 import { DiscoveryRuns } from './discovery-runs';
@@ -50,7 +48,7 @@ const BENCH_FRAMES = 120;
 const WARM_MS = 300;
 
 export type Dialog =
-  | { readonly kind: 'share'; readonly text: string; readonly problem?: string }
+  | { readonly kind: 'share'; readonly problem?: string }
   | { readonly kind: 'report'; readonly text: string }
   | { readonly kind: 'export'; readonly format: ExportFormat }
   | null;
@@ -284,14 +282,9 @@ function actions(env: HeaderEnv) {
     onShare: () => {
       try {
         applyValidDraft(store);
-        const offer = encodeShareChecked(store.current().doc);
-        env.setDialog(
-          offer.ok
-            ? { kind: 'share', text: shareUrl(location.href, offer.fragment) }
-            : { kind: 'share', text: '', problem: offer.reason },
-        );
+        env.setDialog({ kind: 'share' });
       } catch (e) {
-        env.setDialog({ kind: 'share', text: '', problem: String(e) });
+        env.setDialog({ kind: 'share', problem: e instanceof Error ? e.message : String(e) });
       }
     },
     onReport: () => {

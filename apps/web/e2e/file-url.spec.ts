@@ -1,5 +1,4 @@
-import { recipientUrl } from './share-recipient';
-import { SITE_URL } from '../src/build-info';
+import { downloadSharedGeo, hostedRecipient, openSharedGeo } from './share-recipient';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { nativeWorldPoint, pointText } from './native-pointer';
@@ -19,7 +18,7 @@ import {
  * Run 12 (SPEC §1 v1.1, §16): the single-file build opened from file://, in Chromium, Firefox and
  * WebKit (projects file-chromium, file-firefox, file-webkit). One HTML file and nothing else:
  * open, draw with the mouse, the local test and the global test that follows it, export, and a
- * share link that opens the same figure. Without Web Workers the page runs the tests itself in
+ * shared .geo file that opens the same figure. Without Web Workers the page runs the tests itself in
  * short slices, and the verdicts are the same.
  */
 
@@ -129,30 +128,26 @@ test('export from the file: SVG shown and downloaded, TikZ shown', async ({ page
   expect(errors).toEqual([]);
 });
 
-test('a share link from the file opens the same figure', async ({ page, context }) => {
+test('a .geo shared from the offline app opens the same figure in the hosted app', async ({
+  page,
+  context,
+}) => {
   await openSingle(page);
   await drawTriangle(page);
   await command(page, 'M = midpoint(A, B)');
   await command(page, 'claim collinear(A, B, C)');
   await expectLines(page, 'M = midpoint(A, B)', 'claim collinear(A, B, C)');
   const figure = await text(page);
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
-  await page.getByRole('button', { name: 'Share link' }).click();
-  const link = await page
-    .getByRole('dialog', { name: 'Share link' })
-    .getByRole('textbox')
-    .inputValue();
-  const self = page.url().split('#')[0] ?? '';
-  expect(self.startsWith('file://')).toBe(true);
-  expect(link.startsWith(`${SITE_URL}#s=`)).toBe(true);
-  expect(link).toMatch(/#s=[A-Za-z0-9+\-$]+$/u);
+  expect(new URL(page.url()).protocol).toBe('file:');
+  const file = await downloadSharedGeo(page);
   const other = await context.newPage();
-  const errors = await openApp(other, recipientUrl(link));
+  const errors = await openApp(other, hostedRecipient());
+  await openSharedGeo(other, file);
   await expect(await textArea(other)).toHaveValue(figure);
   expect(errors).toEqual([]);
 });
 
-test('views from the file: save and switch; the share link and a reload keep them (Run 13)', async ({
+test('saved views survive a reload and sharing a .geo from the offline app', async ({
   page,
   context,
 }) => {
@@ -177,15 +172,10 @@ test('views from the file: save and switch; the share link and a reload keep the
   // edits, which would save its own figure).
   await page.reload();
   await expect(await textArea(page)).toHaveValue(figure);
-  // The share link carries the views.
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
-  await page.getByRole('button', { name: 'Share link' }).click();
-  const link = await page
-    .getByRole('dialog', { name: 'Share link' })
-    .getByRole('textbox')
-    .inputValue();
+  const file = await downloadSharedGeo(page);
   const other = await context.newPage();
-  const otherErrors = await openApp(other, recipientUrl(link));
+  const otherErrors = await openApp(other, hostedRecipient());
+  await openSharedGeo(other, file);
   await expect(await textArea(other)).toHaveValue(figure);
   await tab(other, 'Layers');
   await other.getByRole('button', { name: 'Show view bare', exact: true }).click();

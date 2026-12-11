@@ -1,5 +1,7 @@
 import { bandThreshold, zeroThreshold } from '@geomira/num/tolerance';
 import type { EvalContext } from '../tool';
+import { FloatField } from '@geomira/num/float-field';
+import { degenerateCircle } from '../tools/args';
 import {
   allowed,
   componentAt,
@@ -8,13 +10,17 @@ import {
   ends,
   parameter,
   point,
+  ratioAt,
+  ratioParameter,
   sameCarrier,
   type Curve,
+  type RatioEquation,
   type Track,
   type V,
 } from './geometry';
 import { crossings, overlap, passes, type Filter } from './domains';
 import type { Locus } from './locus';
+import { ratioCrossings } from './ratio';
 
 export interface Choice {
   mode: string;
@@ -30,6 +36,17 @@ interface Candidate {
   double?: boolean;
 }
 const NONE = 'No solutions.';
+function ratioHits(q: RatioEquation, host: Curve, choice: Choice, ctx: EvalContext): Candidate[] {
+  return ratioCrossings(q, host, ctx)
+    .filter((r) => allowed(host, r.p, ctx) && passes(r.p, choice.filter, ctx))
+    .map((r) => ({
+      key: r.side > 0 ? 1 : 0,
+      shape: point(r.p),
+      low: host.kind === 'line' ? 'along' : 'orient',
+      sign: r.side,
+      double: r.side === 0,
+    }));
+}
 function meet(
   p: Track,
   host: Curve | undefined,
@@ -42,9 +59,18 @@ function meet(
     return (!host || allowed(host, p, ctx)) && passes(p, choice.filter, ctx)
       ? [{ key: base, shape: p }]
       : [];
+  // No boundaries partition an unfiltered, unhosted ratio circle. Sampling it
+  // at a distant angle merely introduces a radius-sized rounding error.
+  if (!host && !choice.filter && p.kind === 'circle' && p.ratio?.nearUnit)
+    return [{ key: base, shape: p }];
   if (!host || sameCarrier(p, host)) {
     const spans = overlap(host ?? p, host ? [host, p] : [p], choice.filter, ctx);
     return typeof spans === 'string' ? spans : spans.map((shape) => ({ key: base, shape }));
+  }
+  const ratio = p.kind === 'circle' ? p.ratio : undefined;
+  if (p.kind === 'circle' && ratio?.nearUnit) {
+    const bad = degenerateCircle(FloatField, p, ctx);
+    return bad ? bad.reason : ratioHits(ratio, host, choice, ctx);
   }
   const roots = crossings(host, p, ctx);
   if (typeof roots === 'string') return roots;
@@ -73,7 +99,10 @@ function nearest(items: Candidate[], anchor: V, ctx: EvalContext): Track | strin
       continue;
     }
     const central = s.kind === 'circle' && distance(s.c, anchor) <= zeroThreshold('length', ctx);
-    const p = at(s, parameter(s, anchor));
+    const p =
+      s.kind === 'circle' && s.ratio?.nearUnit
+        ? ratioAt(s.ratio, ratioParameter(s.ratio, anchor) * s.ratio.rate)
+        : at(s, parameter(s, anchor));
     const tests = [...ends(s)];
     if (allowed({ ...s, excluded: [] }, p, ctx)) tests.push(p);
     if (central) {
@@ -106,6 +135,25 @@ function keyed(candidate: Candidate, key: number, host: Curve | undefined): Cand
       : s.kind === 'line' && s.lo !== null && s.lo >= host.hi);
   return { ...candidate, shape: { ...s, componentKey: key + (right ? 4 : 0) } };
 }
+function oriented(all: Candidate[], mode: string, ctx: EvalContext): Track | string {
+  const low = mode.slice(0, -1);
+  const sign = mode.endsWith('+') ? 1 : -1;
+  const survivors = all.filter((c) => c.low === low && (c.sign === sign || c.double));
+  const selected = survivors[0];
+  if (!selected)
+    return all.some((c) => c.low === low)
+      ? NONE
+      : 'This orientation selector does not apply to these curves.';
+  const first = selected.shape;
+  return survivors.some(
+    (c) =>
+      c.shape.kind !== 'point' ||
+      first.kind !== 'point' ||
+      distance(c.shape, first) > zeroThreshold('length', ctx),
+  )
+    ? 'Ambiguous: this selector matches several solutions.'
+    : first;
+}
 export function solve(
   locus: Locus,
   host: Curve | undefined,
@@ -114,6 +162,8 @@ export function solve(
   ctx: EvalContext,
 ): Track | string {
   if (locus.problem) return locus.problem;
+  if (locus.oversizedRatio && (!host || choice.mode === 'locus'))
+    return 'The ratio locus exceeds the supported numerical range.';
   if (choice.mode === 'locus' && !locus.onHost)
     return locus.parts[slot] ?? (locus.plane ? 'Infinitely many solutions in the plane.' : NONE);
   if (locus.plane && !host) return 'Infinitely many solutions in the plane.';
@@ -121,7 +171,8 @@ export function solve(
     locus.plane && host
       ? [{ ...host, excluded: locus.exclude ? [locus.exclude] : [] }]
       : locus.parts;
-  const all: Candidate[] = [];
+  const all: Candidate[] =
+    locus.oversizedRatio && host ? ratioHits(locus.oversizedRatio, host, choice, ctx) : [];
   for (const [i, p] of parts.entries()) {
     const result = meet(p, host, i, choice, ctx);
     if (typeof result === 'string') return result;
@@ -135,25 +186,7 @@ export function solve(
   const continuum = components.find((shape) => shape.kind !== 'point');
   if (choice.mode === 'region') return continuum ? (componentAt(components, slot) ?? NONE) : NONE;
   if (choice.mode === 'near' && choice.anchor) return nearest(all, choice.anchor, ctx);
-  if (/^(along|orient)[+-]$/u.test(choice.mode)) {
-    const low = choice.mode.slice(0, -1),
-      sign = choice.mode.endsWith('+') ? 1 : -1;
-    const survivors = all.filter((c) => c.low === low && (c.sign === sign || c.double));
-    const selected = survivors[0];
-    if (!selected)
-      return all.some((c) => c.low === low)
-        ? NONE
-        : 'This orientation selector does not apply to these curves.';
-    const first = selected.shape;
-    return survivors.some(
-      (c) =>
-        c.shape.kind !== 'point' ||
-        first.kind !== 'point' ||
-        distance(c.shape, first) > zeroThreshold('length', ctx),
-    )
-      ? 'Ambiguous: this selector matches several solutions.'
-      : first;
-  }
+  if (/^(along|orient)[+-]$/u.test(choice.mode)) return oriented(all, choice.mode, ctx);
   if (continuum)
     return (choice.primary ?? (slot === -1 || slot === 0))
       ? { ...continuum, components }

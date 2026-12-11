@@ -21,6 +21,7 @@ function pointsOf(s: Shape): Vec2[] {
       return ends.length > 0 ? ends : [s.p];
     }
     case 'circle':
+      if (s.fitAnchor) return [s.fitAnchor];
       return [
         { x: s.c.x - s.r, y: s.c.y - s.r },
         { x: s.c.x + s.r, y: s.c.y + s.r },

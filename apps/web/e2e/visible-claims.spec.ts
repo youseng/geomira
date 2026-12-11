@@ -50,3 +50,18 @@ test('a verdict changes before releasing a dragged point and clears when the cla
   await source.press('Control+Enter');
   await expect(results.locator('strong')).toHaveCount(0);
 });
+
+test('a near-unit segment ratio agrees with the displayed distances and claim', async ({
+  page,
+}) => {
+  const errors = await openApp(page, './index.html');
+  await command(page, 'A=(0,0); B=(3,0)');
+  await command(page, 'P on segment AB such that PA/PB = 1.0000000000000002');
+  await command(page, 'u=dist(P,A); v=dist(P,B); r=u/v');
+  await page.getByRole('tab', { name: 'Objects', exact: true }).click();
+  const measurements = page.getByRole('region', { name: 'Measurements' });
+  await expect(measurements.locator('.measurement-value')).toHaveText(['1.50', '1.50', '1.00']);
+  await command(page, 'claim PA/PB = 1.0000000000000002');
+  await expect(page.getByRole('status', { name: 'Claim results' })).toContainText('True');
+  expect(errors).toEqual([]);
+});

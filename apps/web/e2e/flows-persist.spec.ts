@@ -48,14 +48,8 @@ test('opening a share link keeps the autosave; Restore previous figure brings it
   for (const line of ['P = (1, 1)', 'Q = (3, 2)', 's = segment(P, Q)']) await command(page, line);
   await expectLines(page, 's = segment(P, Q)');
   const linked = await text(page);
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
-  await page.getByRole('button', { name: 'Share link' }).click();
-  const link = await page
-    .getByRole('dialog', { name: 'Share link' })
-    .getByRole('textbox')
-    .inputValue();
-  expect(link).toMatch(/#s=[A-Za-z0-9+\-$]+$/u);
-  await page.getByRole('button', { name: 'Close' }).click();
+  // A fragment produced by the previous release for exactly P, Q and their segment.
+  const link = './#s=hJ0WAINwpgTgzglg9gOwAQEYBQAFJBeJAKFAGlQEo0BFHfAZmICYyoqowBzAWzAQBc8NjyZIA';
   // The user's own figure, autosaved.
   await command(page, 'R = midpoint(P, Q)');
   await expectLines(page, 'R = midpoint(P, Q)');

@@ -47,7 +47,7 @@ async function unchangedHistory(page: Page, before: string) {
   await expect(redo).toBeDisabled();
 }
 
-for (const name of ['Export', 'Share link', 'Debug report']) {
+for (const name of ['Export', 'Share .geo file', 'Debug report']) {
   test(`${name}: Delete behind the modal preserves the canonical figure and history`, async ({
     page,
   }) => {
@@ -103,7 +103,7 @@ test('Tab stays inside visible enabled controls; backdrop and assistive navigati
   browserName,
 }, testInfo) => {
   const before = await fixture(page);
-  const dialog = await openModal(page, 'Share link');
+  const dialog = await openModal(page, 'Debug report');
   await expect.poll(() => dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
   await dialog.evaluate((d) => {
     const disabled = document.createElement('button');
@@ -115,7 +115,7 @@ test('Tab stays inside visible enabled controls; backdrop and assistive navigati
     d.append(disabled, hidden);
   });
   const field = dialog.getByRole('textbox');
-  const copy = dialog.getByRole('button', { name: 'Copy link', exact: true });
+  const copy = dialog.getByRole('button', { name: 'Copy debug report', exact: true });
   const close = dialog.getByRole('button', { name: 'Close', exact: true });
   await field.focus();
   for (const target of [copy, close, field]) {
@@ -164,7 +164,7 @@ test('native dialog text editing, selection, copying and undo keep their default
   page,
 }) => {
   const before = await fixture(page);
-  const dialog = await openModal(page, 'Share link');
+  const dialog = await openModal(page, 'Debug report');
   const field = dialog.getByRole('textbox');
   const original = await field.inputValue();
   await field.focus();
@@ -175,7 +175,7 @@ test('native dialog text editing, selection, copying and undo keep their default
     ),
   ).toBe(original);
   await page.keyboard.press('Delete');
-  await expect(field).toHaveValue(original); // The product's share field remains read-only.
+  await expect(field).toHaveValue(original); // The debug report remains read-only.
   // Exercise the same boundary with a future editable field, without adding a product UI.
   await dialog.evaluate((d) => {
     const edit = document.createElement('textarea');
@@ -215,6 +215,28 @@ test('native dialog text editing, selection, copying and undo keep their default
   await unchangedHistory(page, before);
 });
 
+test('Backspace on a modal control cannot navigate away from the current document', async ({
+  page,
+}) => {
+  await page.goto('data:text/html,<title>Previous page</title>');
+  await openApp(page, './index.html');
+  const url = page.url();
+  const dialog = await openModal(page, 'Debug report');
+  await dialog.evaluate((d) => {
+    d.addEventListener('keydown', (e) => {
+      d.dataset.backspaceHandled = String(e.defaultPrevented);
+    });
+  });
+  for (const control of [
+    dialog.getByRole('button', { name: 'Close' }),
+    dialog.getByRole('textbox'),
+  ]) {
+    await control.press('Backspace');
+    await expect(dialog).toHaveAttribute('data-backspace-handled', 'true');
+    await expect(page).toHaveURL(url);
+  }
+});
+
 test('Escape and close restore the menu invoker; repeated opening and a removed invoker stay usable', async ({
   page,
 }) => {
@@ -242,7 +264,7 @@ test('Escape and close restore the menu invoker; repeated opening and a removed 
   });
   await fixture(page);
   const listeners = await page.evaluate(() => Reflect.get(window, '__modalKeyListeners') as number);
-  for (const name of ['Export', 'Share link', 'Debug report', 'Export']) {
+  for (const name of ['Export', 'Share .geo file', 'Debug report', 'Export']) {
     const trigger = page.getByRole('button', {
       name: name === 'Debug report' ? 'More actions' : 'Export',
       exact: true,

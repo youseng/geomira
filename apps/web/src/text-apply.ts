@@ -17,6 +17,7 @@
  */
 import type { Edit } from '@geomira/editor/edit';
 import type { EditResult } from '@geomira/editor/result';
+import { onlyInkChanged, scriptDocument, withScriptInk } from '@geomira/editor/script-ink';
 import type { EditorEnv, EditorState } from '@geomira/editor/state';
 import {
   applied,
@@ -52,8 +53,10 @@ export interface TextHost {
 export class TextApplier {
   private draft: TextDraft;
   private parsed: ParsedText | null = null;
+  private checkedInk: { doc: Document; source: ParsedText; checked: ParsedText } | null = null;
   private composition: string | null = null;
   private sourceMessage: string | null = null;
+  private followedDoc: Document;
   private shownDoc: Document | null = null;
   private shownText = '';
   private cancel: (() => void) | null = null;
@@ -65,17 +68,17 @@ export class TextApplier {
     private readonly now: () => number,
   ) {
     const doc = host.current().doc;
+    this.followedDoc = doc;
     this.draft = draftOf(doc, this.shown(doc));
   }
 
   /**
-   * The figure as the panel shows it: the short notation (ADR-0061), which reads back to the
-   * same document as the canonical text that files and links hold.
+   * The figure as the panel shows it: construction commands in the short notation (ADR-0061).
    */
   private shown(doc: Document): string {
     if (this.shownDoc !== doc) {
       this.shownDoc = doc;
-      this.shownText = printShort(doc, this.host.env.registry);
+      this.shownText = printShort(scriptDocument(doc), this.host.env.registry);
     }
     return this.shownText;
   }
@@ -88,10 +91,23 @@ export class TextApplier {
   readonly getSnapshot = (): TextDraft => this.draft;
 
   /** The parse of the field's text: one per text, shared by the diagnostics and the apply. */
-  parse(): ParsedText {
+  private sourceParse(): ParsedText {
     const text = this.draft.text;
     if (this.parsed?.text !== text) this.parsed = parseText(text, this.host.env.registry);
     return this.parsed;
+  }
+
+  parse(): ParsedText {
+    const source = this.sourceParse();
+    const doc = this.host.current().doc;
+    if (!source.result.doc.strokes?.length || !doc.strokes?.length) return source;
+    if (this.checkedInk?.source !== source || this.checkedInk.doc !== doc)
+      this.checkedInk = {
+        doc,
+        source,
+        checked: { ...source, result: withScriptInk(doc, source.result) },
+      };
+    return this.checkedInk.checked;
   }
 
   /** Registry and editor environment used by source assistance; never a second registry. */
@@ -167,6 +183,12 @@ export class TextApplier {
       this.stop();
       return;
     }
+    const previous = this.followedDoc;
+    this.followedDoc = doc;
+    if (!replacement && previous === this.draft.doc && onlyInkChanged(previous, doc)) {
+      this.set({ ...this.draft, doc, session: null });
+      return;
+    }
     if (replacement) this.sourceMessage = null;
     else if (
       doc !== this.draft.doc &&
@@ -205,8 +227,13 @@ export class TextApplier {
     if (d.kind === 'none') return;
     const text = this.draft.text;
     const typing = d.typing === undefined ? {} : { typing: d.typing };
-    const r = this.host.apply({ kind: 'replaceText', text, parsed: this.parse(), ...typing });
-    if (r.ok) this.set(applied(this.draft, text, r.state.doc, this.now()));
+    const parsed = this.sourceParse();
+    const r = this.host.apply({ kind: 'replaceText', text, parsed, keepInk: true, ...typing });
+    if (r.ok) {
+      const shown = parsed.result.doc.strokes?.length ? this.shown(r.state.doc) : text;
+      const draft = this.draft.text === text ? typedInto(this.draft, shown) : this.draft;
+      this.set(applied(draft, shown, r.state.doc, this.now()));
+    }
   }
 
   private settle(): void {

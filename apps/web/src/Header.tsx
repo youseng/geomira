@@ -200,7 +200,7 @@ function ExportMenu(p: HeaderProps) {
           ))}
           <hr />
           <MenuItem onClick={p.onShare} close={close}>
-            Share link
+            Share .geo file
           </MenuItem>
           <MenuItem
             onClick={p.onRestore}

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { command, openApp, textArea } from './helpers';
+import { clickWorld, command, openApp, textArea } from './helpers';
 import { readRecovery, holdConnections } from './recovery-helpers';
 
 async function fileAction(page: Page, action: string) {
@@ -109,9 +109,7 @@ for (const bad of ['A=(1,2)\nB=(', '@version 999\nA=(1,2)']) {
   });
 }
 
-test('files: too-large sharing offers complete .geo download rather than a broken link', async ({
-  page,
-}) => {
+test('files: sharing downloads the complete .geo for a 500-circle figure', async ({ page }) => {
   await openApp(page, './index.html');
   const circles = Array.from(
     { length: 500 },
@@ -122,13 +120,14 @@ test('files: too-large sharing offers complete .geo download rather than a broke
   await area.fill(circles);
   await area.press('ControlOrMeta+Enter');
   await page.getByRole('button', { name: 'Export', exact: true }).click();
-  await page.getByRole('button', { name: 'Share link', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Share link', exact: true });
-  await expect(dialog).toContainText('too large');
+  await page.getByRole('button', { name: 'Share .geo file', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Share .geo file', exact: true });
   await expect(dialog.getByRole('button', { name: 'Copy link', exact: true })).toHaveCount(0);
   const download = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Download .geo file', exact: true }).click();
-  expect(readFileSync(await (await download).path(), 'utf8')).toContain('w_499 = circle(');
+  const contents = readFileSync(await (await download).path(), 'utf8');
+  expect(contents.match(/^w_\d+ = circle\(/gmu)).toHaveLength(500);
+  expect(contents).toContain('w_499 = circle(');
 });
 
 test('files: replacement modal blocks Delete and Escape preserves pending construction', async ({
@@ -236,3 +235,91 @@ for (const valid of [true, false]) {
     expect((await readRecovery(page)).revisions.some((r) => r.text === original)).toBe(true);
   });
 }
+
+test('opening another file during placement preserves an unrelated midpoint using the same id', async ({
+  page,
+}) => {
+  await openApp(page, './index.html');
+  await command(page, 'A=(-1,0); B=(1,0)');
+  await command(page, 'P lies on line AB such that ∠APB = 0°');
+  await page.getByRole('button', { name: 'Place P', exact: true }).click();
+  const lesson = [
+    'A=(-2,0)',
+    'B=(2,0)',
+    'C=(0,2)',
+    'D=(0,-1)',
+    'E=(1,1)',
+    'F=(-1,1)',
+    'G=(1,2)',
+    'M=midpoint(A,B)',
+  ].join('\n');
+  await upload(page, lesson, 'lesson.geo');
+  const dialog = page.getByRole('dialog', { name: 'Document files' });
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  const source = await textArea(page);
+  await expect(source).toHaveValue(/M = midpoint/u);
+  const original = await source.inputValue();
+  await clickWorld(page, -2, 0);
+  await expect(source).toHaveValue(original);
+  const downloading = page.waitForEvent('download');
+  await fileAction(page, 'Save / Download .geo');
+  const portable = readFileSync(await (await downloading).path(), 'utf8');
+  expect(portable).toContain('M = midpoint(A, B)');
+  expect(portable).not.toContain('condition_member');
+});
+
+test('reopening a near-unit ratio construction keeps its reference points distinguishable', async ({
+  page,
+}) => {
+  await openApp(page, './index.html');
+  await command(page, 'A=(0,0); B=(3,0)');
+  await command(page, 'P such that PA/PB=1.0000000000000002, closest to A');
+  const download = page.waitForEvent('download');
+  await fileAction(page, 'Save / Download .geo');
+  const source = readFileSync(await (await download).path(), 'utf8');
+  expect(source).toContain('condition_path');
+  expect(source).not.toContain('@viewport');
+  await upload(page, source, 'ratio.geo');
+  const dialog = page.getByRole('dialog', { name: 'Document files' });
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  const canvas = page.getByLabel('Geometry canvas');
+  await expect(canvas).toHaveAttribute('data-cx', '1.5');
+  expect(3 * Number(await canvas.getAttribute('data-zoom'))).toBeGreaterThan(40);
+});
+
+test('a file at the warning threshold can be saved, then reopened with its full comment', async ({
+  page,
+}) => {
+  await openApp(page, './index.html');
+  // Inspect the downloaded bytes without also laying out a 2 MiB line in the script editor.
+  await page.getByRole('tab', { name: 'Objects', exact: true }).click();
+  const limit = 2 * 1024 * 1024;
+  const prefix = 'A=(0,0)\n# ';
+  const source = prefix + 'x'.repeat(limit - Buffer.byteLength(prefix) - 1) + '\n';
+  const dialog = page.getByRole('dialog', { name: 'Document files' });
+  await upload(page, source);
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+
+  async function downloadedFigure() {
+    const saving = page.waitForEvent('download');
+    await fileAction(page, 'Save / Download .geo');
+    return readFileSync(await (await saving).path(), 'utf8');
+  }
+  const canonical = await downloadedFigure();
+  expect(Buffer.byteLength(canonical)).toBeGreaterThan(limit);
+  expect(canonical.endsWith(source.slice(prefix.indexOf('#')))).toBe(true);
+  await upload(page, 'B=(1,1)\n');
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await upload(page, canonical);
+  await expect(dialog.getByRole('button', { name: 'Open anyway' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  expect(await downloadedFigure()).toBe('@version 1\nB = (1, 1)\n');
+  await upload(page, canonical);
+  await dialog.getByRole('button', { name: 'Open anyway' }).click();
+  await expect(dialog).toHaveCount(0);
+  expect((await downloadedFigure()) === canonical).toBe(true);
+});

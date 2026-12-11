@@ -1,11 +1,15 @@
 import { zeroThreshold } from '@geomira/num/tolerance';
+import { tryToNumber } from '@geomira/num/rational';
 import type { EvalContext } from '../tool';
+import type { Num } from '../value';
+import { ratioEquation } from './ratio';
 import {
   circle,
   at,
   parameter,
   sameCarrier,
   type Curve,
+  type RatioEquation,
   distance,
   line,
   minus,
@@ -24,6 +28,7 @@ export type Locus = {
   readonly onHost?: true;
   readonly exclude?: V;
   readonly problem?: string;
+  readonly oversizedRatio?: RatioEquation;
 };
 export type ConditionKind =
   | 'equal'
@@ -52,18 +57,40 @@ export function knownKind(s: string): s is ConditionKind {
 }
 /** At a zero radius the locus is a point. A repeated focus may give the entire plane,
  * one point, or a punctured plane. Division always excludes its denominator's zero. */
-function lengths(kind: ConditionKind, a: V, b: V, k: number, same: boolean): Locus {
+function lengths(
+  kind: ConditionKind,
+  a: V,
+  b: V,
+  value: Num<number>,
+  same: boolean,
+  hosted: boolean,
+): Locus {
+  const k = value.v;
   if (kind === 'radius') return { parts: k < 0 ? [] : [k === 0 ? point(a) : circle(a, k)] };
-  const ratio = kind === 'equal' ? 1 : k,
+  const ratio = kind === 'equal' ? 1 : value.exact ? tryToNumber(value.exact) : k,
     quotient = kind === 'quotient';
-  if (same && ratio === 1) return { parts: [], plane: true, ...(quotient ? { exclude: b } : {}) };
+  if (ratio === undefined)
+    return { parts: [], problem: 'The ratio exceeds the supported numerical range.' };
+  const unit =
+    kind === 'equal' || (value.exact ? value.exact.num === value.exact.den : ratio === 1);
+  if (same && unit) return { parts: [], plane: true, ...(quotient ? { exclude: b } : {}) };
   if (same) return { parts: quotient ? [] : [point(a)] };
   if (ratio < 0) return { parts: [] };
   if (ratio === 0) return { parts: [point(a)] };
   const d = minus(b, a);
-  if (ratio === 1) return { parts: [line(plus(a, times(d, 0.5)), rot(d))] };
-  const den = (1 - ratio) * (1 + ratio);
-  return { parts: [circle(plus(b, times(d, -1 / den)), (ratio * norm(d)) / Math.abs(den))] };
+  if (unit) return { parts: [line(plus(a, times(d, 0.5)), rot(d))] };
+  const q = ratioEquation(a, b, ratio, value.exact);
+  if (q.h === 0) return { parts: [], problem: 'The ratio exceeds the supported numerical range.' };
+  if (!q.nearUnit) {
+    const den = (1 - ratio) * (1 + ratio);
+    const ordinary = circle(plus(b, times(d, -1 / den)), (ratio * norm(d)) / Math.abs(den));
+    return { parts: [hosted || !Number.isFinite(q.rate) ? ordinary : { ...ordinary, ratio: q }] };
+  }
+  const radius = norm(q.g) / Math.abs(q.h);
+  if (radius > Math.sqrt(Number.MAX_VALUE)) return { parts: [], oversizedRatio: q };
+  return {
+    parts: [{ ...circle(minus(q.origin, { x: q.g.x / q.h, y: q.g.y / q.h }), radius), ratio: q }],
+  };
 }
 /** For an unknown vertex use the two open inscribed-angle arcs. At 0 and 180
  * degrees they become two exterior rays and the open chord, respectively. */
@@ -129,11 +156,12 @@ export function makeLocus(
   kind: ConditionKind,
   a: V,
   b: V,
-  k: number,
+  value: Num<number>,
   third: V | undefined,
   ctx: EvalContext,
   host?: Curve,
 ): Locus {
+  const k = value.v;
   const d = minus(b, a),
     same = norm(d) <= zeroThreshold('length', ctx);
   if (kind === 'shared-angle') return sharedAngle(a, b, third, host, ctx);
@@ -158,5 +186,5 @@ export function makeLocus(
     return { parts: [{ ...line(a, kind === 'parallel' ? v : rot(v)), excluded: [a] }] };
   }
   if (kind === 'collinear') return same ? { parts: [], plane: true } : { parts: [line(a, d)] };
-  return lengths(kind, a, b, k, same);
+  return lengths(kind, a, b, value, same, host !== undefined);
 }

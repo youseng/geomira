@@ -1,3 +1,4 @@
+import { sceneBounds } from '@geomira/scene/bounds';
 import { describe, expect, it } from 'vitest';
 import { EXAMPLES } from '../src/examples';
 import { loadFigure, movePoint, setLayerVisible, viewportFor } from '../src/figure';
@@ -55,5 +56,23 @@ describe('the development page model', () => {
     expect(viewportFor(f, size)).toEqual({ cx: 1, cy: 2, zoom: 30 });
     const g = loadFigure('@version 1\nA = (0, 0)\nB = (4, 2)\n', registry);
     expect(viewportFor(g, size)).toEqual({ cx: 2, cy: 1, zoom: 80 });
+  });
+
+  it('fits the local branch of a near-unit ratio locus and the full extent of ordinary circles', () => {
+    const base = '@version 1\nA=(0,0)\nB=(3,0)\n';
+    const bounds = (source: string) => {
+      const f = loadFigure(base + source, registry);
+      expect(f.diagnostics).toEqual([]);
+      return sceneBounds(f.scene);
+    };
+    const near = 'P such that PA/PB=1.0000000000000002, closest to A\n';
+    expect(bounds(near)).toEqual(bounds(''));
+    expect(bounds('P such that PA/PB=0.9999999999999999\n')).toEqual(bounds(''));
+    expect(bounds('P such that PA/PB=2\n')).toEqual({ minX: 0, maxX: 6, minY: -2, maxY: 2 });
+    const circle = 'c=circle(A,10000000000000000)\n';
+    expect(bounds(near + circle)).toEqual({ minX: -1e16, maxX: 1e16, minY: -1e16, maxY: 1e16 });
+    const f = loadFigure(base + near + '@viewport -3 5 17\n', registry);
+    expect(f.scene.primitives.find((p) => p.name === 'locus_P')?.shape.kind).toBe('circle');
+    expect(viewportFor(f, { width: 400, height: 300 })).toEqual({ cx: -3, cy: 5, zoom: 17 });
   });
 });

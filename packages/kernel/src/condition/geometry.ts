@@ -3,7 +3,15 @@ import type { EvalContext } from '../tool';
 import type { Circle, Line, Point, Vec } from '../value';
 
 export type V = Vec<number>;
-export type Curve = Line<number> | Circle<number>;
+/** In local coordinates z = X − origin the ratio circle satisfies h |z|² + 2 g·z = 0. */
+export interface RatioEquation {
+  origin: V;
+  h: number;
+  g: V;
+  rate: number;
+  nearUnit: boolean;
+}
+export type Curve = Line<number> | (Circle<number> & { readonly ratio?: RatioEquation });
 export type Shape = Curve | Point<number>;
 export type Track = Shape & {
   readonly excluded?: readonly V[];
@@ -36,11 +44,42 @@ export const circle = (c: V, r: number): Circle<number> => ({
   arc: null,
 });
 export const wrap = (a: number): number => ((a % TAU) + TAU) % TAU;
+
+/** Rotate from the known internal division point without subtracting the centre and radius. */
+export function ratioAt(q: RatioEquation, angle: number): V {
+  const half = Math.sin(angle / 2);
+  return plus(
+    q.origin,
+    plus(times(q.g, (-2 * half * half) / q.h), times(rot(q.g), Math.sin(angle) / q.h)),
+  );
+}
+
+/** Arc length from the internal division point in units of the distance between the foci.
+ * This coordinate remains well conditioned on the finite branch as the ratio crosses one. */
+export function ratioParameter(q: RatioEquation, where: V): number {
+  const z = minus(where, q.origin);
+  const length = norm(q.g);
+  const unit = times(q.g, 1 / length);
+  return Math.atan2(q.h * cross(unit, z), length + q.h * dot(unit, z)) / q.rate;
+}
+
+export function ratioGap(q: RatioEquation, p: V): number {
+  const z = minus(p, q.origin);
+  return (q.h * dot(z, z) + 2 * dot(q.g, z)) / (norm(plus(times(z, q.h), q.g)) + norm(q.g));
+}
+
 export function parameter(c: Curve, p: V): number {
   if (c.kind === 'circle') return wrap(Math.atan2(p.y - c.c.y, p.x - c.c.x));
   return dot(minus(p, c.p), c.d) / dot(c.d, c.d);
 }
 export function at(c: Curve, t: number): V {
+  if (c.kind === 'circle' && c.ratio?.nearUnit) {
+    // Legacy documents measure the angle from the positive x-axis.
+    const q = c.ratio;
+    const sign = Math.sign(q.h);
+    const delta = t - Math.atan2(sign * q.g.y, sign * q.g.x);
+    return ratioAt(q, delta - TAU * Math.round(delta / TAU));
+  }
   return c.kind === 'line'
     ? plus(c.p, times(c.d, t))
     : plus(c.c, times({ x: Math.cos(t), y: Math.sin(t) }, Math.sqrt(c.r2)));
@@ -53,7 +92,8 @@ export function contains(s: Shape, p: V, ctx: EvalContext): boolean {
   const eps = zeroThreshold('length', ctx);
   if (s.kind === 'point') return distance(s, p) <= eps;
   if (s.kind === 'circle') {
-    if (Math.abs(distance(p, s.c) - Math.sqrt(s.r2)) > eps) return false;
+    const gap = s.ratio?.nearUnit ? ratioGap(s.ratio, p) : distance(p, s.c) - Math.sqrt(s.r2);
+    if (Math.abs(gap) > eps) return false;
     if (!s.arc) return true;
     const { from, to } = s.arc;
     return cross(minus(to, from), minus(p, from)) <= eps * distance(from, to);
