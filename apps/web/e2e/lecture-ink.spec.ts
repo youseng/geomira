@@ -6,6 +6,12 @@ async function fileAction(page: Page, name: string) {
   await page.getByRole('button', { name: /^File: /u }).click();
   await page.getByRole('button', { name, exact: true }).click();
 }
+async function downloadSource(page: Page) {
+  const saving = page.waitForEvent('download');
+  await fileAction(page, 'Save / Download .geo');
+  return readFile(await (await saving).path(), 'utf8');
+}
+const strokeLines = (source: string) => source.match(/^[\t ]*@stroke\b.*$/gmu) ?? [];
 async function selectDraw(page: Page) {
   const search = page.getByPlaceholder('Find a tool');
   await search.fill('Draw');
@@ -55,26 +61,38 @@ test('lecture strokes keep their colour, width and position through undo, autosa
   );
   await page.reload();
   const area = await textArea(page);
-  await expect(area).toHaveValue(/@stroke "#215dcc" 12 /u);
+  expect(strokeLines(await area.inputValue())).toEqual([]);
+  await expect.poll(() => pixel(page, 0, 0)).toEqual([199, 37, 55]);
+  await expect.poll(() => pixel(page, 0, 0.5)).toEqual([33, 93, 204]);
+  const strokes = strokeLines(await downloadSource(page));
+  expect(strokes).toHaveLength(2);
+  expect(strokes[0]).toMatch(/^@stroke "#c72537" 8 /u);
+  expect(strokes[1]).toMatch(/^@stroke "#215dcc" 12 /u);
+  await area.fill((await area.inputValue()).trimEnd() + '\nA = (2, 2)\n');
+  await page.getByRole('button', { name: 'Apply text', exact: true }).click();
+  await expect.poll(() => pixel(page, 0, 0)).toEqual([199, 37, 55]);
+  await expect.poll(() => pixel(page, 0, 0.5)).toEqual([33, 93, 204]);
   const savedText = await area.inputValue();
-  expect(savedText.match(/^@stroke /gmu)).toHaveLength(2);
-  const saving = page.waitForEvent('download');
-  await fileAction(page, 'Save / Download .geo');
-  const file = await saving;
-  const source = await readFile(await file.path(), 'utf8');
-  expect(source).toContain('@stroke "#c72537" 8 ');
+  expect(strokeLines(savedText)).toEqual([]);
+  const source = await downloadSource(page);
+  expect(source).toMatch(/^A = \(2, 2\)$/mu);
+  expect(strokeLines(source)).toEqual(strokes);
   await fileAction(page, 'New document');
   const confirm = page
     .getByRole('dialog', { name: 'Document files' })
     .getByRole('button', { name: 'Continue', exact: true });
   await confirm.click();
-  await expect(area).not.toHaveValue(/@stroke/u);
+  await expect(area).not.toHaveValue(/^A = /mu);
+  await expect.poll(() => pixel(page, 0, 0)).not.toEqual([199, 37, 55]);
   await page
     .getByLabel('Open .geo file', { exact: true })
     .setInputFiles({ name: 'lecture.geo', mimeType: 'text/plain', buffer: Buffer.from(source) });
   await confirm.click();
   await expect(area).toHaveValue(savedText);
+  expect(strokeLines(await area.inputValue())).toEqual([]);
+  await expect.poll(() => pixel(page, 0, 0)).toEqual([199, 37, 55]);
   await expect.poll(() => pixel(page, 0, 0.5)).toEqual([33, 93, 204]);
+  expect(strokeLines(await downloadSource(page))).toEqual(strokes);
   expect(errors).toEqual([]);
 });
 
@@ -88,5 +106,6 @@ test('escaping an unfinished stroke leaves the document alone', async ({ page })
   await expect(page.locator('.ink-preview polyline')).toHaveAttribute('points', /\d/u);
   await page.keyboard.press('Escape');
   await page.mouse.up();
-  await expect(await textArea(page)).not.toHaveValue(/@stroke/u);
+  expect(strokeLines(await (await textArea(page)).inputValue())).toEqual([]);
+  expect(strokeLines(await downloadSource(page))).toEqual([]);
 });
