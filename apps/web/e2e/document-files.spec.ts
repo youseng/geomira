@@ -289,3 +289,36 @@ test('reopening a near-unit ratio construction keeps its reference points distin
   await expect(canvas).toHaveAttribute('data-cx', '1.5');
   expect(3 * Number(await canvas.getAttribute('data-zoom'))).toBeGreaterThan(40);
 });
+
+test('a file at the warning threshold can be saved, then reopened with its full comment', async ({
+  page,
+}) => {
+  await openApp(page, './index.html');
+  const limit = 2 * 1024 * 1024;
+  const prefix = 'A=(0,0)\n# ';
+  const source = prefix + 'x'.repeat(limit - Buffer.byteLength(prefix) - 1) + '\n';
+  const dialog = page.getByRole('dialog', { name: 'Document files' });
+  await upload(page, source);
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+
+  async function downloadedFigure() {
+    const saving = page.waitForEvent('download');
+    await fileAction(page, 'Save / Download .geo');
+    return readFileSync(await (await saving).path(), 'utf8');
+  }
+  const canonical = await downloadedFigure();
+  expect(Buffer.byteLength(canonical)).toBeGreaterThan(limit);
+  expect(canonical.endsWith(source.slice(prefix.indexOf('#')))).toBe(true);
+  await upload(page, 'B=(1,1)\n');
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await upload(page, canonical);
+  await expect(dialog.getByRole('button', { name: 'Open anyway' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(await textArea(page)).toHaveValue(/B = \(1, 1\)/u);
+  await upload(page, canonical);
+  await dialog.getByRole('button', { name: 'Open anyway' }).click();
+  await expect(dialog).toHaveCount(0);
+  expect((await downloadedFigure()) === canonical).toBe(true);
+});

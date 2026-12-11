@@ -7,7 +7,8 @@ The original stays in Recovery. The document name is its `@title` metadata.
 
 `.geo` files use Geomira's existing versioned language. They preserve geometry, styles,
 layers, views, viewport, metadata, claims and assumptions. Public builds keep claim data
-inert. Files up to 2 MiB of UTF-8 text are accepted only when the entire document parses.
+inert. Local files larger than 2 MiB show a warning before Geomira reads them. Choose
+**Open anyway** to continue. Every file must parse in full before it replaces the current figure.
 Malformed/truncated files, unavailable reads and unsupported versions leave the figure open.
 The existing language migration chain is used; the first format is version 1, so there is
 currently no genuine version-0 format to migrate. Unversioned legacy text remains readable.
