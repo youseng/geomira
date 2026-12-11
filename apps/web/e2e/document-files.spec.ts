@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { command, openApp, textArea } from './helpers';
+import { clickWorld, command, openApp, textArea } from './helpers';
 import { readRecovery, holdConnections } from './recovery-helpers';
 
 async function fileAction(page: Page, action: string) {
@@ -236,3 +236,36 @@ for (const valid of [true, false]) {
     expect((await readRecovery(page)).revisions.some((r) => r.text === original)).toBe(true);
   });
 }
+
+test('opening another file during placement preserves an unrelated midpoint using the same id', async ({
+  page,
+}) => {
+  await openApp(page, './index.html');
+  await command(page, 'A=(-1,0); B=(1,0)');
+  await command(page, 'P lies on line AB such that ∠APB = 0°');
+  await page.getByRole('button', { name: 'Place P', exact: true }).click();
+  const lesson = [
+    'A=(-2,0)',
+    'B=(2,0)',
+    'C=(0,2)',
+    'D=(0,-1)',
+    'E=(1,1)',
+    'F=(-1,1)',
+    'G=(1,2)',
+    'M=midpoint(A,B)',
+  ].join('\n');
+  await upload(page, lesson, 'lesson.geo');
+  const dialog = page.getByRole('dialog', { name: 'Document files' });
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  const source = await textArea(page);
+  await expect(source).toHaveValue(/M = midpoint/u);
+  const original = await source.inputValue();
+  await clickWorld(page, -2, 0);
+  await expect(source).toHaveValue(original);
+  const downloading = page.waitForEvent('download');
+  await fileAction(page, 'Save / Download .geo');
+  const portable = readFileSync(await (await downloading).path(), 'utf8');
+  expect(portable).toContain('M = midpoint(A, B)');
+  expect(portable).not.toContain('condition_member');
+});
