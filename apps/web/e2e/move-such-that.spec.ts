@@ -104,3 +104,17 @@ test('opens Move such that from the redesigned toolbar search', async ({ page })
   await expect(preview.getByRole('button', { name: 'Snap point' })).toBeEnabled();
   await preview.getByRole('button', { name: 'Cancel' }).click();
 });
+
+test('plots the spelled-out angle example shown in Move such that', async ({ page }) => {
+  await openApp(page);
+  await command(page, 'A=(1,1); B=(0,0); C=(2,0); D=(0,2); E=(1,2); F=(1,3)');
+  await tool(page, 'Move such that');
+  const dialog = page.getByRole('dialog', { name: 'Move such that' });
+  const condition = dialog.getByLabel('Condition', { exact: true });
+  const example = 'angle ABC = angle DEF';
+  await expect(condition).toHaveAttribute('placeholder', example);
+  await condition.fill(example);
+  await dialog.getByRole('button', { name: 'Plot conditions' }).click();
+  const preview = page.getByRole('region', { name: 'Move such that preview' });
+  await expect(preview.getByRole('button', { name: 'Snap point' })).toBeEnabled();
+});
