@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { command, openApp, selectExample, tab } from './helpers';
+import { command, expectLines, openApp, selectExample, tab } from './helpers';
 import { holdConnections } from './recovery-helpers';
 
 async function writer(page: Page) {
@@ -17,6 +17,15 @@ async function expectSource(page: Page, expected: string) {
   const path = await (await downloading).path();
   if (!path) throw new Error('Missing write-up source download');
   expect(await readFile(path, 'utf8')).toBe(expected);
+}
+
+async function sharedFile(page: Page) {
+  const dialog = page.getByRole('dialog', { name: 'Share .geo file', exact: true });
+  const downloading = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Download .geo file', exact: true }).click();
+  const file = await downloading;
+  expect(file.suggestedFilename()).toMatch(/\.geo$/u);
+  return readFile(await file.path(), 'utf8');
 }
 
 test('write-up typesets during input and retains malformed source across tabs, download and reload', async ({
@@ -69,12 +78,17 @@ test('construction editing and sharing preserve write-up privacy and portable fi
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expectSource(page, raw);
   await page.getByRole('button', { name: 'Export', exact: true }).click();
-  await page.getByRole('button', { name: 'Share link', exact: true }).click();
-  const field = page.getByRole('textbox', { name: 'Share link content' });
-  const privateLink = await field.inputValue();
+  await expect(page.getByRole('button', { name: 'Share link', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Share .geo file', exact: true }).click();
+  const geometry = await sharedFile(page);
+  expect(geometry).toContain('A = (1, 2)');
+  expect(geometry).not.toContain('@writeup');
+  expect(geometry).not.toContain(raw.trim());
   await page.getByLabel('Include write-up').check();
-  const fullLink = await field.inputValue();
-  expect(fullLink).not.toBe(privateLink);
+  const full = await sharedFile(page);
+  expect(full).toContain('@writeup ' + JSON.stringify(raw));
+  await page.getByLabel('Include write-up').uncheck();
+  expect(await sharedFile(page)).toBe(geometry);
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('button', { name: /^File: /u }).click();
   const saving = page.waitForEvent('download');
@@ -83,6 +97,7 @@ test('construction editing and sharing preserve write-up privacy and portable fi
   if (!path) throw new Error('Missing portable file');
   const text = await readFile(path, 'utf8');
   expect(text).toContain('@writeup ' + JSON.stringify(raw));
+  expect(text).toBe(full);
   await (await writer(page)).fill('temporary');
   await page.getByLabel('Open .geo file', { exact: true }).setInputFiles({
     name: 'reopen.geo',
@@ -94,14 +109,20 @@ test('construction editing and sharing preserve write-up privacy and portable fi
     .getByRole('button', { name: 'Continue', exact: true })
     .click();
   await expectSource(page, raw);
-  for (const [link, expected] of [
-    [privateLink, ''],
-    [fullLink, raw],
+});
+
+test('previously issued links open with their original write-up choices', async ({ page }) => {
+  // Fixed fragments produced by the released encoder before file-only sharing (ADR-0096).
+  for (const [hash, expected] of [
+    ['#s=AvYQAINwpgTgzglg9gOwAQEYBQBBJBeJAKFAGiQCYBKNIA', ''],
+    [
+      '#s=Pk8WAINwpgTgzglg9gOwAQCYBQwDuEYBcwCuADkgEQAKOIAhvkhGNVIjAgOZIAk1AeipwB0EpNAEEkAXiQAKAIwAaVAEo0QA',
+      'Private reasoning $a^2$\n',
+    ],
   ] as const) {
     const recipient = await page.context().newPage();
-    const url = new URL(page.url());
-    url.hash = new URL(link).hash;
-    await recipient.goto(url.href);
+    await openApp(recipient, './index.html' + hash);
+    await expectLines(recipient, 'A = (1, 2)');
     await expectSource(recipient, expected);
     await recipient.close();
   }
@@ -312,7 +333,8 @@ test('an oversized figure shares its write-up in the downloaded file only by con
   await openApp(page, './index.html');
   const privateText = 'Private teacher notes';
   const stroke = '@stroke "#334455" 3 0 0 1 1';
-  const geometry = ['A = (1, 2)', 't = text(A, "' + 'x'.repeat(100_001) + '") [hidden]', stroke];
+  const comment = '# ' + 'x'.repeat(2 * 1024 * 1024);
+  const geometry = ['A = (1, 2)', stroke, comment];
   const portable = ['@version 2', '@writeup ' + JSON.stringify(privateText), ...geometry].join(
     '\n',
   );
@@ -323,29 +345,23 @@ test('an oversized figure shares its write-up in the downloaded file only by con
   });
   await page
     .getByRole('dialog', { name: 'Document files' })
-    .getByRole('button', { name: 'Continue' })
+    .getByRole('button', { name: 'Open anyway' })
     .click();
   await page.getByRole('button', { name: 'Export', exact: true }).click();
-  await page.getByRole('button', { name: 'Share link', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Share link' });
-  await expect(dialog).toContainText('too large');
-  async function sharedFile() {
-    const downloading = page.waitForEvent('download');
-    await dialog.getByRole('button', { name: 'Download .geo file' }).click();
-    const path = await (await downloading).path();
-    if (!path) throw new Error('Missing shared figure download');
-    return readFile(path, 'utf8');
-  }
-  const first = await sharedFile();
+  await page.getByRole('button', { name: 'Share .geo file', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Share .geo file', exact: true });
+  const first = await sharedFile(page);
   expect(first.includes(privateText)).toBe(false);
+  expect(first.includes(comment)).toBe(true);
   expect(first).toContain('@version 1');
   expect(first).toContain(stroke);
   const consent = dialog.getByLabel('Include write-up');
   await expect(consent).not.toBeChecked();
   await consent.check();
-  const full = await sharedFile();
+  const full = await sharedFile(page);
   expect(full).toContain('@writeup ' + JSON.stringify(privateText));
   expect(full).toContain(stroke);
+  expect(full.includes(comment)).toBe(true);
   await consent.uncheck();
-  expect(await sharedFile()).toBe(first);
+  expect((await sharedFile(page)) === first).toBe(true);
 });

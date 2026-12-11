@@ -109,9 +109,7 @@ for (const bad of ['A=(1,2)\nB=(', '@version 999\nA=(1,2)']) {
   });
 }
 
-test('files: too-large sharing offers complete .geo download rather than a broken link', async ({
-  page,
-}) => {
+test('files: sharing downloads the complete .geo for a 500-circle figure', async ({ page }) => {
   await openApp(page, './index.html');
   const circles = Array.from(
     { length: 500 },
@@ -122,13 +120,14 @@ test('files: too-large sharing offers complete .geo download rather than a broke
   await area.fill(circles);
   await area.press('ControlOrMeta+Enter');
   await page.getByRole('button', { name: 'Export', exact: true }).click();
-  await page.getByRole('button', { name: 'Share link', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Share link', exact: true });
-  await expect(dialog).toContainText('too large');
+  await page.getByRole('button', { name: 'Share .geo file', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Share .geo file', exact: true });
   await expect(dialog.getByRole('button', { name: 'Copy link', exact: true })).toHaveCount(0);
   const download = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Download .geo file', exact: true }).click();
-  expect(readFileSync(await (await download).path(), 'utf8')).toContain('w_499 = circle(');
+  const contents = readFileSync(await (await download).path(), 'utf8');
+  expect(contents.match(/^w_\d+ = circle\(/gmu)).toHaveLength(500);
+  expect(contents).toContain('w_499 = circle(');
 });
 
 test('files: replacement modal blocks Delete and Escape preserves pending construction', async ({
