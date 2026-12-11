@@ -188,9 +188,6 @@ function ExportMenu(p: HeaderProps) {
     <Menu label="Export" glyph="export" title="Export, share, restore">
       {(close) => (
         <>
-          <MenuItem onClick={p.onHandout} close={close}>
-            PDF handout…
-          </MenuItem>
           {FORMATS.map((f) => (
             <MenuItem
               key={f.format}
@@ -203,6 +200,9 @@ function ExportMenu(p: HeaderProps) {
             </MenuItem>
           ))}
           <hr />
+          <MenuItem onClick={p.onHandout} close={close}>
+            PDF handout…
+          </MenuItem>
           <MenuItem onClick={p.onShare} close={close}>
             Share .geo file
           </MenuItem>

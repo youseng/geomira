@@ -2,7 +2,7 @@
 
 ## PDF handouts (ADR-0097)
 
-The handout composer supports a title block, per-diagram layers and framing, and Markdown sections between figures. Local browser checks covered the hosted and standalone builds in Chromium, Firefox and WebKit, including a saved inversion view. A Chromium PDF regression checks page count and landscape Letter dimensions. [Design](adr/0097-pdf-handouts.md) · [Browser scenarios](../apps/web/e2e/handout.spec.ts) · [PDF regression](../apps/web/e2e/flows-handoutpdf.spec.ts)
+The handout composer supports a title block, per-diagram layers and framing, and Markdown sections between figures. Local browser checks covered the hosted and standalone builds in Chromium, Firefox and WebKit, including a saved inversion view. A Chromium PDF regression checks page count, landscape Letter dimensions and label height after resizing. Local acceptance results were `pnpm verify` (584 test files, 5,544 tests passed) and the handout browser suite (15 passed). [Design](adr/0097-pdf-handouts.md) · [Browser scenarios](../apps/web/e2e/handout.spec.ts) · [PDF regression](../apps/web/e2e/flows-handoutpdf.spec.ts)
 
 ## Reopening large local downloads (ADR-0095)
 
