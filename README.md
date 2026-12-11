@@ -39,6 +39,7 @@ for **Properties**. See the [workspace guide](docs/workspace.md) for keyboard an
 - **Colors by name** (`color=red`, `blue`, `green`, `orange`, `purple`, `grey`, …) in
   Geomdraw's palette, the same on the canvas and in every export; hex colours as written.
   Polygons are outlines unless they are coloured.
+- **PDF handouts.** Choose **Export → PDF handout…** to arrange a title, author, date, diagrams and typeset write-up. Insert a second diagram between claims and select its layers independently. [Handout guide](docs/document-files.md#pdf-handouts).
 - **Exports** of what you see: SVG, PNG (with the figure's text inside), TikZ, and Asymptote,
   constructive where possible, with an AoPS form that uses `olympiad.asy`.
 - **On a phone** too: a tool strip, the panels as a drawer, pan, pinch and drag by touch.

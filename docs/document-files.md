@@ -62,3 +62,11 @@ confirm that independent write. Storage-denied sessions can still keep the downl
 Open **Write-up** in the figure panels to type Markdown and LaTeX. The live preview updates as you type. Use `$…$` for inline formulas and `$$…$$` for display math. An invalid formula remains editable and autosaves. Select its diagnostic to return to the formula.
 
 A document with a write-up downloads as version 2 with one JSON-quoted `@writeup` field. Geometry alone continues to use version 1. **Download .md** saves just the write-up source. The local save indicator covers geometry and write-up together.
+
+## PDF handouts
+
+Choose **Export → PDF handout…** to lay out the current figure and write-up on printable pages. The title, author and date have separate switches. Change paper, orientation, margins, type size, spacing and page numbers in the settings. Click a heading or paragraph on a page to edit that section’s Markdown. These edits belong to the handout. Reopening the preview restores the layout in the same tab while the source document is unchanged.
+
+For an inversion argument, click the claim that needs the second diagram, then choose **Insert diagram at cursor**. This splits the write-up there. In the new diagram, select the inversion layer or apply a saved view. Drag to frame a detail, zoom or use **Fit layers**. Each diagram has its own width, caption, layers, labels, drawing, text boxes and claim marks. Use **Move up** and **Move down** to reorder sections.
+
+**Print / Save PDF…** opens the browser’s print dialog. Choose **Save as PDF**, use the preview’s paper size and 100% scale, and turn off browser headers and footers. Both the hosted app and the downloaded HTML can compose handouts offline.

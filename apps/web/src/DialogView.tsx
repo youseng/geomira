@@ -1,4 +1,5 @@
 import type { Size } from '@geomira/scene/viewport';
+import { HandoutDialog } from './HandoutDialog';
 import { DebugReportDialog } from './Dialogs';
 import { ExportDialog } from './ExportDialog';
 import type { Dialog } from './page';
@@ -15,6 +16,10 @@ export function DialogView(p: {
 }) {
   const { dialog, onClose } = p;
   if (dialog === null) return null;
+  if (dialog.kind === 'handout')
+    return (
+      <HandoutDialog store={p.store} size={p.size} problem={dialog.problem} onClose={onClose} />
+    );
   if (dialog.kind === 'export')
     return (
       <ExportDialog

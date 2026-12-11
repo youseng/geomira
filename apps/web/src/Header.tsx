@@ -24,6 +24,7 @@ export interface HeaderProps {
   readonly onZoom: (factor: number) => void;
   readonly onUndo: () => void;
   readonly onRedo: () => void;
+  readonly onHandout: () => void;
   readonly onShare: () => void;
   readonly onRestore: () => void;
   readonly onReport: () => void;
@@ -199,6 +200,9 @@ function ExportMenu(p: HeaderProps) {
             </MenuItem>
           ))}
           <hr />
+          <MenuItem onClick={p.onHandout} close={close}>
+            PDF handout…
+          </MenuItem>
           <MenuItem onClick={p.onShare} close={close}>
             Share .geo file
           </MenuItem>
