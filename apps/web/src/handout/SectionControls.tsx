@@ -1,0 +1,325 @@
+import { useRef } from 'react';
+import type { EditorState } from '@geomira/editor/state';
+import { sceneBounds } from '@geomira/scene/bounds';
+import { fitViewport, zoomViewport, type Size } from '@geomira/scene/viewport';
+import { diagramFrame } from './DiagramFigure';
+import type { Diagram, Section } from './model';
+
+export function Check({
+  label,
+  on,
+  change,
+}: {
+  label: string;
+  on: boolean;
+  change: (on: boolean) => void;
+}) {
+  return (
+    <label className="pdf-check">
+      <input
+        type="checkbox"
+        checked={on}
+        onChange={(e) => {
+          change(e.target.checked);
+        }}
+      />
+      {label}
+    </label>
+  );
+}
+
+function FigureLayers({
+  block,
+  state,
+  patch,
+}: {
+  block: Diagram;
+  state: EditorState;
+  patch: (p: Partial<Diagram>) => void;
+}) {
+  return (
+    <>
+      <fieldset>
+        <legend>Diagram layers</legend>
+        {state.doc.layers.map((l) => (
+          <Check
+            key={l.id}
+            label={'Layer ' + l.name}
+            on={block.layers.includes(l.id)}
+            change={(on) => {
+              patch({
+                layers: on ? [...block.layers, l.id] : block.layers.filter((id) => id !== l.id),
+              });
+            }}
+          />
+        ))}
+      </fieldset>
+      {state.doc.views.length > 0 && (
+        <label>
+          Apply saved view
+          <select
+            value=""
+            onChange={(e) => {
+              const view = state.doc.views.find((v) => v.name === e.target.value);
+              if (view)
+                patch({
+                  viewport: view.viewport ?? block.viewport,
+                  layers: state.doc.layers
+                    .filter((l) => view.layerVisibility[l.id] ?? l.visible)
+                    .map((l) => l.id),
+                });
+            }}
+          >
+            <option value="">Choose a view…</option>
+            {state.doc.views.map((v) => (
+              <option key={v.name}>{v.name}</option>
+            ))}
+          </select>
+        </label>
+      )}
+    </>
+  );
+}
+function FigureFraming({
+  block,
+  size,
+  state,
+  patch,
+}: {
+  block: Diagram;
+  size: Size;
+  state: EditorState;
+  patch: (p: Partial<Diagram>) => void;
+}) {
+  const zoom = (factor: number) => {
+    patch({
+      viewport: zoomViewport(
+        { viewport: block.viewport, size },
+        { x: size.width / 2, y: size.height / 2 },
+        factor,
+      ),
+    });
+  };
+  function fit() {
+    const result = diagramFrame(state, size, block);
+    if (result.ok) patch({ viewport: fitViewport(sceneBounds(result.frame.scene), size, 40) });
+  }
+  return (
+    <>
+      <FigureSize block={block} patch={patch} />
+      <div className="pdf-buttons">
+        <button
+          onClick={() => {
+            zoom(1.25);
+          }}
+        >
+          Zoom in
+        </button>
+        <button
+          onClick={() => {
+            zoom(0.8);
+          }}
+        >
+          Zoom out
+        </button>
+        <button onClick={fit}>Fit layers</button>
+        <button
+          onClick={() => {
+            patch({ viewport: state.viewport });
+          }}
+        >
+          Reset framing
+        </button>
+      </div>
+      <p className="pdf-hint">
+        Drag to frame the diagram. Drag its lower-right corner to resize it. Arrow keys pan a
+        focused diagram.
+      </p>
+    </>
+  );
+}
+function FigureControls({
+  block,
+  change,
+  state,
+  size,
+}: {
+  block: Diagram;
+  change: (s: Section) => void;
+  state: EditorState;
+  size: Size;
+}) {
+  const patch = (p: Partial<Diagram>) => {
+    change({ ...block, ...p });
+  };
+  return (
+    <>
+      <FigureFraming {...{ block, size, state, patch }} />
+      <FigureLayers block={block} state={state} patch={patch} />
+      <div className="pdf-checks">
+        {(
+          [
+            ['ink', 'Freehand drawing'],
+            ['labels', 'Labels'],
+            ['boxes', 'Diagram text boxes'],
+            ['marks', 'Claim marks'],
+          ] as const
+        ).map(([key, label]) => (
+          <Check
+            key={key}
+            label={label}
+            on={block[key]}
+            change={(v) => {
+              patch({ [key]: v });
+            }}
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
+interface SectionsProps {
+  sections: Section[];
+  selected: number;
+  select: (id: number) => void;
+  change: (s: Section) => void;
+  add: (kind: Section['kind'], at?: number) => void;
+  move: (offset: number) => void;
+  remove: () => void;
+  state: EditorState;
+  size: Size;
+}
+export function SectionControls(p: SectionsProps) {
+  const editor = useRef<HTMLTextAreaElement>(null);
+  const index = p.sections.findIndex((s) => s.id === p.selected),
+    block = p.sections[index];
+  return (
+    <fieldset id="pdf-sections">
+      <legend>Sections</legend>
+      {block && (
+        <>
+          <SectionOrder p={p} block={block} index={index} />
+          {block.kind === 'diagram' ? (
+            <FigureControls block={block} state={p.state} size={p.size} change={p.change} />
+          ) : (
+            <>
+              <label>
+                Section Markdown
+                <textarea
+                  id="pdf-section-editor"
+                  rows={6}
+                  ref={editor}
+                  value={block.source}
+                  onChange={(e) => {
+                    p.change({ ...block, source: e.target.value });
+                  }}
+                />
+              </label>
+              <button
+                onClick={() => {
+                  p.add('diagram', editor.current?.selectionStart ?? block.source.length);
+                }}
+              >
+                Insert diagram at cursor
+              </button>
+            </>
+          )}
+        </>
+      )}
+      <div className="pdf-buttons">
+        <button
+          onClick={() => {
+            p.add('diagram');
+          }}
+        >
+          Add diagram
+        </button>
+        <button
+          onClick={() => {
+            p.add('writing');
+          }}
+        >
+          Add write-up
+        </button>
+      </div>
+    </fieldset>
+  );
+}
+
+function SectionOrder({ p, block, index }: { p: SectionsProps; block: Section; index: number }) {
+  return (
+    <>
+      <label>
+        Edit section
+        <select
+          value={block.id}
+          onChange={(e) => {
+            p.select(Number(e.target.value));
+          }}
+        >
+          {p.sections.map((s, i) => (
+            <option key={s.id} value={s.id}>
+              {i + 1}. {s.kind === 'writing' ? 'Write-up' : 'Diagram'}
+              {s.visible ? '' : ' (hidden)'}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="pdf-buttons">
+        <button
+          disabled={index === 0}
+          onClick={() => {
+            p.move(-1);
+          }}
+        >
+          Move up
+        </button>
+        <button
+          disabled={index === p.sections.length - 1}
+          onClick={() => {
+            p.move(1);
+          }}
+        >
+          Move down
+        </button>
+        <button onClick={p.remove}>Remove section</button>
+      </div>
+      <Check
+        label={block.kind === 'diagram' ? 'Include diagram' : 'Include write-up'}
+        on={block.visible}
+        change={(visible) => {
+          p.change({ ...block, visible });
+        }}
+      />
+    </>
+  );
+}
+
+function FigureSize({ block, patch }: { block: Diagram; patch: (p: Partial<Diagram>) => void }) {
+  return (
+    <>
+      <label>
+        Figure caption
+        <input
+          value={block.caption}
+          onChange={(e) => {
+            patch({ caption: e.target.value });
+          }}
+        />
+      </label>
+      <label>
+        Figure width · {block.width}%
+        <input
+          type="range"
+          min="25"
+          max="100"
+          value={block.width}
+          onChange={(e) => {
+            patch({ width: e.target.valueAsNumber });
+          }}
+        />
+      </label>
+    </>
+  );
+}

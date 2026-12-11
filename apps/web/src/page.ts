@@ -48,6 +48,7 @@ const BENCH_FRAMES = 120;
 const WARM_MS = 300;
 
 export type Dialog =
+  | { readonly kind: 'handout'; readonly problem?: string }
   | { readonly kind: 'share'; readonly problem?: string }
   | { readonly kind: 'report'; readonly text: string }
   | { readonly kind: 'export'; readonly format: ExportFormat }
@@ -285,6 +286,17 @@ function actions(env: HeaderEnv) {
         env.setDialog({ kind: 'share' });
       } catch (e) {
         env.setDialog({ kind: 'share', problem: e instanceof Error ? e.message : String(e) });
+      }
+    },
+    onHandout: () => {
+      try {
+        applyValidDraft(store);
+        env.setDialog({ kind: 'handout' });
+      } catch (error) {
+        env.setDialog({
+          kind: 'handout',
+          problem: error instanceof Error ? error.message : String(error),
+        });
       }
     },
     onReport: () => {

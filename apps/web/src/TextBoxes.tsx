@@ -88,7 +88,7 @@ function Formula({ tex }: { readonly tex: string }) {
 }
 
 /** The box's content: prose and typeset formulas, in order. */
-function Content({ text }: { readonly text: string }) {
+export function BoxContent({ text }: { readonly text: string }) {
   const parts = useMemo(() => boxSegments(text), [text]);
   return (
     <>
@@ -100,7 +100,7 @@ function Content({ text }: { readonly text: string }) {
 }
 
 /** The CSS of a box: corner, font, colours, width (CSS px of the overlay). */
-function boxCss(at: Vec2, s: TextBoxStyle, color: string | null, k: number): CSSProperties {
+export function boxCss(at: Vec2, s: TextBoxStyle, color: string | null, k: number): CSSProperties {
   const fill = paletteColour(s.fill);
   return {
     left: at.x * k,
@@ -194,7 +194,7 @@ function ShownBox(p: TextBoxesProps & { readonly l: PlacedLabel; readonly k: num
         {...drag}
       />
       <div className="tb-body">
-        <Content text={l.text} />
+        <BoxContent text={l.text} />
       </div>
     </div>
   );

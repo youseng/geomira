@@ -24,6 +24,7 @@ export interface HeaderProps {
   readonly onZoom: (factor: number) => void;
   readonly onUndo: () => void;
   readonly onRedo: () => void;
+  readonly onHandout: () => void;
   readonly onShare: () => void;
   readonly onRestore: () => void;
   readonly onReport: () => void;
@@ -187,6 +188,9 @@ function ExportMenu(p: HeaderProps) {
     <Menu label="Export" glyph="export" title="Export, share, restore">
       {(close) => (
         <>
+          <MenuItem onClick={p.onHandout} close={close}>
+            PDF handout…
+          </MenuItem>
           {FORMATS.map((f) => (
             <MenuItem
               key={f.format}

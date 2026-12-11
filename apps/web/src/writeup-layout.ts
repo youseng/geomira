@@ -126,3 +126,30 @@ export function createWriteUpFormatter() {
 }
 
 export type WriteUpLayout = ReturnType<ReturnType<typeof createWriteUpFormatter>>;
+
+/** Static article markup from the same parser, formula rules and limits as the editor. */
+export function renderWriteUp(source: string): string {
+  const md = markdown();
+  const literal = () => '<pre>' + md.utils.escapeHtml(source) + '</pre>';
+  if (source.length > MAX_SOURCE) return literal();
+  let count = 0,
+    size = 0;
+  md.renderer.rules['formula'] = (tokens, index) => {
+    const token = tokens[index];
+    if (!token) return '';
+    if (++count > MAX_FORMULAS) throw new RangeError('formula count');
+    const result = typeset(token);
+    const html = result.html || md.utils.escapeHtml(token.markup + token.content + token.markup);
+    size += html.length;
+    if (size > MAX_OUTPUT) throw new RangeError('formula output');
+    return token.markup === '$$' ? '<span class="pdf-equation">' + html + '</span>' : html;
+  };
+  try {
+    const tokens = md.parse(source, {});
+    for (const token of tokens)
+      if (token.map && token.nesting === 1) token.attrSet('data-source-line', String(token.map[0]));
+    return md.renderer.render(tokens, md.options, {});
+  } catch {
+    return literal();
+  }
+}

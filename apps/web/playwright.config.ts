@@ -20,8 +20,8 @@ const INTERNAL =
   'flows-claimtool|flows-geomdraw|flows-claims|flows-review|flows-discovery|flows-design|design-mobile|drawer-notice-mobile';
 const internalOnly = engine ? '|public-release|visible-claims|public-layout' : `|${INTERNAL}`;
 const fileSpecs = engine
-  ? /(file-url|lecture-ink|writeup|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u
-  : /(public-release|visible-claims|lecture-ink|writeup|persistence|modal-safety|release-download|document-files|script-editor|workspace-composed|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u;
+  ? /(file-url|lecture-ink|handout|writeup|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u
+  : /(public-release|visible-claims|lecture-ink|handout|writeup|persistence|modal-safety|release-download|document-files|script-editor|workspace-composed|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -57,7 +57,7 @@ export default defineConfig({
         name: `desktop-${browserName}`,
         use: { browserName, viewport: { width: 1280, height: 720 } },
         testMatch:
-          /(lecture-ink|writeup|flows-build|flows-persist|flows-keyboard|public-release|visible-claims|modal-safety|script-editor|workspace|workspace-composed|document-files|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u,
+          /(lecture-ink|handout|writeup|flows-build|flows-persist|flows-keyboard|public-release|visible-claims|modal-safety|script-editor|workspace|workspace-composed|document-files|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u,
       })),
       // Run 9b: the static site's smoke test (locally built, or the deployed Pages site).
       {

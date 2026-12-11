@@ -1,0 +1,354 @@
+@font-face {
+  font-family: 'Handout Roman';
+  src: url('../../node_modules/katex/dist/fonts/KaTeX_Main-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Handout Roman';
+  font-weight: bold;
+  src: url('../../node_modules/katex/dist/fonts/KaTeX_Main-Bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Handout Roman';
+  font-style: italic;
+  src: url('../../node_modules/katex/dist/fonts/KaTeX_Main-Italic.woff2') format('woff2');
+}
+.dialog.pdf-dialog {
+  inset: 3vh auto auto 50%;
+  width: min(1240px, 96vw);
+  height: 94dvh;
+  max-height: 94dvh;
+  padding: 0;
+  overflow: hidden;
+}
+.pdf-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.pdf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+}
+.pdf-bar h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.pdf-bar span,
+.pdf-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+.pdf-dialog .pdf-print-button {
+  background: var(--accent);
+  color: var(--panel);
+  font-weight: 650;
+}
+.pdf-workspace {
+  display: grid;
+  grid-template-columns: minmax(245px, 300px) minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+  position: relative;
+}
+.pdf-settings,
+.pdf-stage {
+  overflow: auto;
+  min-width: 0;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.pdf-settings {
+  padding: 12px 14px;
+  border-right: 1px solid var(--border);
+}
+.pdf-settings fieldset {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 14px 0 0;
+  padding: 8px 0;
+  min-width: 0;
+}
+.pdf-settings legend {
+  font-weight: 650;
+  padding-right: 8px;
+}
+.pdf-settings label {
+  display: block;
+  font-size: 12px;
+  margin: 4px 0;
+}
+.pdf-settings select,
+.pdf-settings input:not([type='checkbox']),
+.pdf-settings textarea {
+  display: block;
+  width: 100%;
+  margin: 3px 0 8px;
+}
+.pdf-settings textarea {
+  white-space: pre-wrap;
+}
+.pdf-settings select {
+  border: 1px solid var(--border);
+  background: var(--panel2);
+  padding: 3px;
+  border-radius: 4px;
+}
+.pdf-settings .pdf-check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.pdf-settings input[type='checkbox'] {
+  width: auto;
+  margin: 0;
+}
+.pdf-grid,
+.pdf-checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 8px;
+}
+.pdf-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0;
+}
+.pdf-dialog .pdf-buttons button {
+  margin: 0;
+}
+.pdf-stage {
+  padding: 12px 0;
+  background: #dcdedc;
+}
+.pdf-error {
+  position: absolute;
+  bottom: 0;
+  right: 8px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px;
+  max-width: 75%;
+}
+.pdf-pages {
+  color: #151515;
+  font: var(--article-font)/var(--article-leading) var(--article-family);
+  text-align: left;
+  color-scheme: light;
+}
+.pdf-slot {
+  width: calc(var(--paper-w) * var(--page-scale));
+  height: calc(var(--paper-h) * var(--page-scale));
+  margin: 0 auto 12px;
+  position: relative;
+}
+.pdf-sheet {
+  position: absolute;
+  transform: scale(var(--page-scale));
+  transform-origin: top left;
+  width: var(--paper-w);
+  height: var(--paper-h);
+  padding: var(--page-pad);
+  background: white;
+  box-shadow: 0 2px 8px #0003;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.pdf-content {
+  display: flow-root;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.pdf-sheet footer {
+  position: absolute;
+  inset: auto 0 calc(var(--page-pad) / 2 - 0.5em);
+  text-align: center;
+  font-size: 0.85em;
+}
+.pdf-title-block {
+  text-align: center;
+  margin: 0 0 1.8em;
+}
+.pdf-title-block h1 {
+  font: normal 2em/1.15 var(--article-family);
+  margin: 0 0 0.4em;
+}
+.pdf-title-block div {
+  margin: 0.25em 0;
+  font-size: 1.12em;
+}
+.pdf-content figure {
+  margin: 0 auto 1.25em;
+}
+.pdf-art {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.pdf-art:active {
+  cursor: grabbing;
+}
+.pdf-vector,
+.pdf-vector svg,
+.pdf-boxes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pdf-box {
+  position: absolute;
+  width: max-content;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pdf-content figcaption {
+  text-align: center;
+  font-size: 0.9em;
+  margin-top: 0.5em;
+}
+.pdf-content :is(p, ul, ol, blockquote, pre, table) {
+  margin: 0 0 0.65em;
+}
+.pdf-content :is(h1, h2, h3, h4, h5, h6):not(.pdf-title-block h1) {
+  font-family: inherit;
+  font-weight: bold;
+  line-height: 1.2;
+  margin: 0.7em 0 0.35em;
+}
+.pdf-content h1 {
+  font-size: 1.55em;
+}
+.pdf-content h2 {
+  font-size: 1.3em;
+}
+.pdf-content h3 {
+  font-size: 1.12em;
+}
+.pdf-content pre {
+  white-space: pre-wrap;
+  font-size: 0.9em;
+}
+.pdf-content blockquote {
+  padding-left: 1em;
+  border-left: 2px solid #aaa;
+}
+.pdf-content table {
+  border-collapse: collapse;
+  max-width: 100%;
+}
+.pdf-content th,
+.pdf-content td {
+  padding: 0.18em 0.4em;
+  border: 1px solid #aaa;
+}
+.pdf-equation {
+  display: block;
+  text-align: center;
+  margin: 0.5em 0;
+}
+.pdf-content [data-field]:hover,
+.pdf-content [data-section]:not(figure):hover {
+  cursor: text;
+}
+#pdf-print {
+  display: none;
+}
+@media screen and (max-width: 680px) {
+  .dialog.pdf-dialog {
+    width: 100vw;
+    height: 100dvh;
+    max-width: 100vw;
+    max-height: 100dvh;
+    top: 0;
+    border-radius: 0;
+  }
+  .pdf-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 0.85fr);
+  }
+  .pdf-stage {
+    grid-row: 1;
+  }
+  .pdf-settings {
+    grid-row: 2;
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+@media print {
+  html:has(#pdf-print),
+  body:has(> #pdf-print) {
+    height: auto !important;
+    overflow: visible !important;
+    background: white;
+    margin: 0;
+  }
+  body:has(> #pdf-print) > :not(#pdf-print),
+  body:has(> #pdf-print) dialog {
+    display: none !important;
+  }
+  dialog.pdf-dialog::backdrop {
+    display: none;
+  }
+  #pdf-print {
+    display: block;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  #pdf-print .pdf-slot {
+    width: var(--paper-w);
+    height: var(--paper-h);
+    margin: 0;
+    break-after: page;
+  }
+  #pdf-print .pdf-slot:last-child {
+    break-after: auto;
+  }
+  #pdf-print .pdf-sheet {
+    position: relative;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+.pdf-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+  background: white;
+  color: #35453e;
+  border: 1px solid #99a69f;
+  border-radius: 3px;
+  cursor: nwse-resize;
+  font: 16px/1 sans-serif;
+  user-select: none;
+}
+.pdf-art:hover .pdf-resize,
+figure:focus .pdf-resize {
+  opacity: 1;
+}
+@media (hover: none) {
+  .pdf-resize {
+    opacity: 1;
+  }
+}
+@media print {
+  .pdf-resize {
+    display: none;
+  }
+}
