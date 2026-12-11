@@ -29,6 +29,8 @@ The script stores an isolated or pending hosted solution as `condition_member(br
 
 Ordinary angles accept keyboard notation. For example, `angle APB = 45` uses degrees, and `angle APB = angle XYZ` compares two ordinary angles.
 
+When a ratio is close enough to one that the Apollonius circle needs the kernel’s local equation, fitting the view uses the circle’s internal division point on AB. This keeps the reference points visible when a file opens. Other full circles contribute their whole extent.
+
 For `angle APB = angle APC` on a segment, ray or line along BC, the open exterior rays satisfy the equality. Between B and C the only possible solution is the perpendicular foot from A. The angle endpoints A, B and C are excluded. Geomira clips these pieces to the specified carrier and distance filter. **Show locus** draws the resulting pieces for this construction. This shared-angle case has moderate implementation difficulty.
 
 The kernel condition module exposes `componentAt` so dragging and saved placements resolve the same component key. It also exposes `sharedAngleHost` so the language reports an unsupported carrier before adding the construction, using the same diagnostic as reevaluation.

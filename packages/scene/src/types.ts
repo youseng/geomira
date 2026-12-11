@@ -29,6 +29,8 @@ export type Shape =
   /** A circle, or the counter-clockwise arc from angle `from` to `to` (radians). */
   | {
       readonly kind: 'circle';
+      /** The local point used to fit a nearly linear Apollonius locus (ADR-0087). */
+      readonly fitAnchor?: Vec2;
       readonly c: Vec2;
       readonly r: number;
       readonly arc: { readonly from: number; readonly to: number } | null;

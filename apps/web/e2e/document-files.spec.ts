@@ -269,3 +269,23 @@ test('opening another file during placement preserves an unrelated midpoint usin
   expect(portable).toContain('M = midpoint(A, B)');
   expect(portable).not.toContain('condition_member');
 });
+
+test('reopening a near-unit ratio construction keeps its reference points distinguishable', async ({
+  page,
+}) => {
+  await openApp(page, './index.html');
+  await command(page, 'A=(0,0); B=(3,0)');
+  await command(page, 'P such that PA/PB=1.0000000000000002, closest to A');
+  const download = page.waitForEvent('download');
+  await fileAction(page, 'Save / Download .geo');
+  const source = readFileSync(await (await download).path(), 'utf8');
+  expect(source).toContain('condition_path');
+  expect(source).not.toContain('@viewport');
+  await upload(page, source, 'ratio.geo');
+  const dialog = page.getByRole('dialog', { name: 'Document files' });
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  const canvas = page.getByLabel('Geometry canvas');
+  await expect(canvas).toHaveAttribute('data-cx', '1.5');
+  expect(3 * Number(await canvas.getAttribute('data-zoom'))).toBeGreaterThan(40);
+});
