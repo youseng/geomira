@@ -293,6 +293,8 @@ test('a file at the warning threshold can be saved, then reopened with its full 
   page,
 }) => {
   await openApp(page, './index.html');
+  // Inspect the downloaded bytes without also laying out a 2 MiB line in the script editor.
+  await page.getByRole('tab', { name: 'Objects', exact: true }).click();
   const limit = 2 * 1024 * 1024;
   const prefix = 'A=(0,0)\n# ';
   const source = prefix + 'x'.repeat(limit - Buffer.byteLength(prefix) - 1) + '\n';
@@ -315,7 +317,7 @@ test('a file at the warning threshold can be saved, then reopened with its full 
   await upload(page, canonical);
   await expect(dialog.getByRole('button', { name: 'Open anyway' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Cancel' }).click();
-  await expect(await textArea(page)).toHaveValue(/B = \(1, 1\)/u);
+  expect(await downloadedFigure()).toBe('@version 1\nB = (1, 1)\n');
   await upload(page, canonical);
   await dialog.getByRole('button', { name: 'Open anyway' }).click();
   await expect(dialog).toHaveCount(0);
