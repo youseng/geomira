@@ -2,6 +2,7 @@ import { hasEdits } from '@geomira/editor/text-draft';
 import { downloadDraft } from './file-actions';
 import { useMemo, useState, type ReactNode } from 'react';
 import { encodeShareChecked } from '@geomira/editor/share';
+import type { PortableDocument } from '@geomira/lang/portable';
 import { shareUrl } from './share-url';
 import { TextDialog } from './Dialogs';
 import { Modal } from './Modal';
@@ -22,26 +23,26 @@ export function ShareDialog({
   const [include, setInclude] = useState(false);
   const source = store.getSnapshot().writeUp;
   const geometry = store.current().doc;
-  const offer = useMemo(
-    () =>
-      include && source && problem === undefined
-        ? encodeShareChecked({ ...geometry, writeUp: source })
-        : undefined,
-    [include, source, geometry, problem],
+  const shared = useMemo(
+    () => (include && source ? { ...geometry, writeUp: source } : geometry),
+    [geometry, include, source],
   );
-  const choice =
-    source && problem === undefined ? (
-      <label>
-        <input
-          type="checkbox"
-          checked={include}
-          onChange={(event) => {
-            setInclude(event.target.checked);
-          }}
-        />{' '}
-        Include write-up
-      </label>
-    ) : null;
+  const offer = useMemo(
+    () => (include && problem === undefined ? encodeShareChecked(shared) : undefined),
+    [include, shared, problem],
+  );
+  const choice = source ? (
+    <label>
+      <input
+        type="checkbox"
+        checked={include}
+        onChange={(event) => {
+          setInclude(event.target.checked);
+        }}
+      />{' '}
+      Include write-up
+    </label>
+  ) : null;
   const issue = offer && !offer.ok ? offer.reason : problem;
   if (issue === undefined)
     return (
@@ -56,17 +57,21 @@ export function ShareDialog({
         {choice}
       </TextDialog>
     );
-  return <ShareFailure choice={choice} issue={issue} store={store} onClose={onClose} />;
+  return (
+    <ShareFailure choice={choice} issue={issue} doc={shared} store={store} onClose={onClose} />
+  );
 }
 
 function ShareFailure({
   choice,
   issue,
+  doc,
   store,
   onClose,
 }: {
   choice: ReactNode;
   issue: string;
+  doc: PortableDocument;
   store: EditorStore;
   onClose: () => void;
 }) {
@@ -85,7 +90,8 @@ function ShareFailure({
         type="button"
         onClick={() => {
           try {
-            downloadGeo(store.document());
+            downloadGeo(doc);
+            setError(null);
           } catch (e) {
             setError(String(e));
           }

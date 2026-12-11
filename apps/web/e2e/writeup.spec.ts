@@ -305,3 +305,47 @@ test('composition leaves input in place and typesets after commit', async ({
   await expect(live.locator('math')).toHaveCount(1);
   await expectSource(page, data);
 });
+
+test('an oversized figure shares its write-up in the downloaded file only by consent', async ({
+  page,
+}) => {
+  await openApp(page, './index.html');
+  const privateText = 'Private teacher notes';
+  const stroke = '@stroke "#334455" 3 0 0 1 1';
+  const geometry = ['A = (1, 2)', 't = text(A, "' + 'x'.repeat(100_001) + '") [hidden]', stroke];
+  const portable = ['@version 2', '@writeup ' + JSON.stringify(privateText), ...geometry].join(
+    '\n',
+  );
+  await page.getByLabel('Open .geo file', { exact: true }).setInputFiles({
+    name: 'lesson.geo',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(portable),
+  });
+  await page
+    .getByRole('dialog', { name: 'Document files' })
+    .getByRole('button', { name: 'Continue' })
+    .click();
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'Share link', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Share link' });
+  await expect(dialog).toContainText('too large');
+  async function sharedFile() {
+    const downloading = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Download .geo file' }).click();
+    const path = await (await downloading).path();
+    if (!path) throw new Error('Missing shared figure download');
+    return readFile(path, 'utf8');
+  }
+  const first = await sharedFile();
+  expect(first.includes(privateText)).toBe(false);
+  expect(first).toContain('@version 1');
+  expect(first).toContain(stroke);
+  const consent = dialog.getByLabel('Include write-up');
+  await expect(consent).not.toBeChecked();
+  await consent.check();
+  const full = await sharedFile();
+  expect(full).toContain('@writeup ' + JSON.stringify(privateText));
+  expect(full).toContain(stroke);
+  await consent.uncheck();
+  expect(await sharedFile()).toBe(first);
+});
