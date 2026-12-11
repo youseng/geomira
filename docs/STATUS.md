@@ -1,5 +1,13 @@
 # STATUS
 
+## December 11 release blocker fixes
+
+- Pending conditional-point placement follows the open document and the original construction. A replacement file can reuse the same numeric ID for a midpoint, and saving that file preserves its midpoint definition. [Document replacement regression](../apps/web/e2e/document-files.spec.ts) · [Placement lifecycle tests](../apps/web/e2e/flows-placement.spec.ts)
+- For `A=(0,0)`, `B=(3,0)`, and `P on segment AB such that PA/PB = 1.0000000000000002`, the board now shows distances of 1.50 and 1.50. Their displayed ratio of 1.00 agrees with the exact claim at the displayed precision. [Public claim regression](../apps/web/e2e/visible-claims.spec.ts) · [Numerical regressions](../packages/lang/test/ratio-conditioning.test.ts)
+- When a figure is too large for a share link, its shared `.geo` download includes private notes only while **Include write-up** is checked. Ink is retained on each download. [Share and save regressions](../apps/web/e2e/writeup.spec.ts)
+
+All three browser regressions failed on the previously published build (`1be9d73`) and passed on the local corrected site in Chromium, Firefox, and WebKit.
+
 ## Visible claim annotations (ADR-0093)
 
 Claims gain figure marks and three-second current-figure feedback on entry and on changes of truth value. The public release tests retain their checks against running local/global testing and discovery and distinguish the dedicated current-figure worker. Frozen-test updates cover the new expression evaluator export and the claim-owned drawing paths in export comparisons and picking laws. See [ADR-0093](adr/0093-visible-claim-annotations.md).
