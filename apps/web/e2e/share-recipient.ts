@@ -1,13 +1,39 @@
-import { SITE_URL } from '../src/build-info';
+import { readFile } from 'node:fs/promises';
+import { expect, type Page } from '@playwright/test';
 
-/** Test the canonical offline recipient against this run's hosted artifact, never live Pages. */
-export function recipientUrl(link: string): string {
-  if (!link.startsWith(SITE_URL)) return link;
-  const source = new URL(link);
+/** Open the recipient on this run's hosted artifact, including for files produced offline. */
+export function hostedRecipient(): string {
   const port =
     process.env['GEOMIRA_PREVIEW_PORT'] ??
     (process.env['GEOMIRA_ENGINE_E2E'] === '1' ? '4174' : '4173');
-  const hosted = new URL(`http://localhost:${port}${process.env['GEOMIRA_BASE'] ?? '/'}`);
-  hosted.hash = source.hash;
-  return hosted.href;
+  return `http://localhost:${port}${process.env['GEOMIRA_BASE'] ?? '/'}`;
+}
+
+export async function downloadSharedGeo(page: Page) {
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Share link', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Share .geo file', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Share .geo file' });
+  await expect(dialog.getByRole('textbox')).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Copy link' })).toHaveCount(0);
+  const pending = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Download .geo file', exact: true }).click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toMatch(/\.geo$/u);
+  return {
+    name: download.suggestedFilename(),
+    mimeType: 'text/plain',
+    buffer: await readFile(await download.path()),
+  };
+}
+
+export async function openSharedGeo(
+  page: Page,
+  file: Awaited<ReturnType<typeof downloadSharedGeo>>,
+) {
+  await page.getByLabel('Open .geo file', { exact: true }).setInputFiles(file);
+  await page
+    .getByRole('dialog', { name: 'Document files' })
+    .getByRole('button', { name: 'Continue' })
+    .click();
 }

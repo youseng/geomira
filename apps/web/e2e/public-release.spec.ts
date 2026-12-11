@@ -1,4 +1,4 @@
-import { recipientUrl } from './share-recipient';
+import { downloadSharedGeo, hostedRecipient, openSharedGeo } from './share-recipient';
 import { readFileSync } from 'node:fs';
 import { pngFigureText } from '@geomira/export/png';
 import { expect, test, type Page } from '@playwright/test';
@@ -187,17 +187,33 @@ test('release: claim-bearing shares and exports preserve data; measurements and 
     } else await expect(dialog.getByLabel('Export content')).not.toHaveValue('');
     await page.keyboard.press('Escape');
   }
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
-  await page.getByRole('button', { name: 'Share link' }).click();
-  const link = await page
-    .getByRole('dialog', { name: 'Share link' })
-    .getByRole('textbox')
-    .inputValue();
+  const file = await downloadSharedGeo(page);
   const other = await context.newPage();
-  const otherErrors = await prepare(other, recipientUrl(link));
+  const otherErrors = await prepare(other, hostedRecipient());
+  await openSharedGeo(other, file);
   await expect(await textArea(other)).toHaveValue(before);
   await idle(other);
   await idle(page);
   expect(errors).toEqual([]);
   expect(otherErrors).toEqual([]);
+});
+
+test('a legacy claim-bearing fragment opens and is cleared only after editing', async ({
+  page,
+}) => {
+  // Created by the previous release from A, B, M = midpoint(A, B) and the collinearity claim.
+  const fragment =
+    '#s=nsi0AINwpgTgzglg9gOwAQEYBQBBJBeJAKABgBokCBKNAIR3wBYTy0BZGgWxgBMAHOGBAFzwYSlCgGMANgEMYrJGLgSJfMFIhCSTERSA';
+  await openApp(page, './index.html' + fragment);
+  await expectLines(
+    page,
+    'A = (0, 0)',
+    'B = (4, 0)',
+    'M = midpoint(A, B)',
+    'claim collinear(A, M, B)',
+  );
+  expect(new URL(page.url()).hash).toBe(fragment);
+  await command(page, 'C = (1, 3)');
+  await expectLines(page, 'C = (1, 3)', 'claim collinear(A, M, B)');
+  await expect.poll(() => new URL(page.url()).hash).toBe('');
 });
