@@ -6,6 +6,8 @@ import {
   distance,
   parameter,
   point,
+  ratioAt,
+  ratioParameter,
   wrap,
   TAU,
   type Curve,
@@ -22,18 +24,27 @@ function frame(s: Curve): { start: number; span: number } {
   return { start: s.lo ?? s.hi ?? 0, span: s.hi !== null ? -1 : 1 };
 }
 /** Relative position along the actual segment or arc. A finite solution ignores t. */
-export function member(s: Track, t: number, ctx: EvalContext): Track | string {
+export function member(s: Track, t: number, ctx: EvalContext, focal = false): Track | string {
   if (s.kind === 'point') return s;
   const { start, span } = frame(s);
-  const p = at(s, start + span * t);
+  const p =
+    focal && s.kind === 'circle' && s.ratio && !s.arc
+      ? ratioAt(s.ratio, t * s.ratio.rate)
+      : at(s, start + span * t);
+  if (!Number.isFinite(p.x) || !Number.isFinite(p.y))
+    return 'This position is outside numerical range.';
+  // On a full circle the rotation itself establishes incidence. Rechecking it
+  // at the distant end of a near-bisector circle can discard a valid saved angle.
+  if (s.kind === 'circle' && s.ratio?.nearUnit && !s.arc && !s.excluded?.length) return point(p);
   return allowed(s, p, ctx)
     ? point(p)
     : 'This position is outside the locus or at an excluded endpoint.';
 }
-export function dragMember(s: Track, where: V, ctx: EvalContext): number | string {
+export function dragMember(s: Track, where: V, ctx: EvalContext, focal = false): number | string {
   if (s.kind === 'point') return 'An isolated solution is determined by its parents.';
   if (s.kind === 'circle' && distance(where, s.c) <= zeroThreshold('length', ctx))
     return 'The circle center has no nearest direction.';
+  if (focal && s.kind === 'circle' && s.ratio && !s.arc) return ratioParameter(s.ratio, where);
   const { start, span } = frame(s);
   const raw = parameter(s, where);
   let t = (s.kind === 'circle' ? wrap(raw - start) : raw - start) / span;

@@ -6,7 +6,7 @@ import { call, lit, ref, type Expr } from '@geomira/kernel/expr';
 import type { Style } from '@geomira/kernel/document';
 import type { Value } from '@geomira/kernel/value';
 import { member, dragMember } from '@geomira/kernel/condition';
-import { distance, positionLiteral, sharedAngleHost } from '@geomira/kernel/condition';
+import { distance, positionLiteral, sharedAngleHost, trackOf } from '@geomira/kernel/condition';
 import { expression } from './build-defs';
 import { addDefinition } from './build-objects';
 import { wholeLine, type State } from './build-state';
@@ -151,6 +151,7 @@ function nice(
   values: ReadonlyMap<number, Value<number>>,
   st: State,
   scale: number,
+  focal = false,
 ): number {
   if (track?.kind !== 'line' && track?.kind !== 'circle') return 0.37;
   const vp = st.doc.viewport ?? { cx: 0, cy: 0, zoom: 50 };
@@ -159,6 +160,10 @@ function nice(
   let best = 0.37,
     score = -Infinity;
   const samples = [0.37, 0.63, 0.22, 0.78, 0.12, 0.88, -0.37, 1.37];
+  if (focal) {
+    const center = dragMember(track, pos, { scale }, true);
+    if (typeof center === 'number') samples.unshift(center);
+  }
   if (track.kind === 'line' && (track.lo === null || track.hi === null)) {
     const center = dragMember(track, pos, { scale }),
       step = 50 / (vp.zoom * Math.hypot(track.d.x, track.d.y));
@@ -166,7 +171,7 @@ function nice(
       samples.push(center, center + step, center - step, center + 2 * step);
   }
   for (const t of samples) {
-    const p = member(track, t, { scale });
+    const p = member(track, t, { scale }, focal);
     if (typeof p === 'string' || p.kind !== 'point') continue;
     const gap = existing.reduce((m, v) => Math.min(m, distance(p, v)), scale);
     const rank = Math.min(gap, scale / 3) - distance(p, pos) / 4;
@@ -290,12 +295,15 @@ export function buildConditionalPoint(
         internal,
       );
       if (path === undefined) return undefined;
+      const track = trackOf(slot.v);
+      const focal =
+        !s.host && track?.kind === 'circle' && track.ratio?.nearUnit === true && !track.arc;
       const placement = s.host
         ? str('choose')
-        : positionLiteral(nice(slot.v, evaluation.values, st, evaluation.ctx.scale));
+        : positionLiteral(nice(slot.v, evaluation.values, st, evaluation.ctx.scale, focal));
       const id = add(
         name,
-        call('condition_member', [ref(path), placement]),
+        call('condition_member', [ref(path), placement, ...(focal ? [str('ratio')] : [])]),
         count > 1 && i === 0 && unique ? { label: base } : {},
       );
       if (id === undefined) return undefined;

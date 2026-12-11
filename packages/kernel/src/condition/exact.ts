@@ -117,7 +117,11 @@ export function exactMember<T>(F: Field<T>, args: readonly Value<T>[]): Value<T>
   const [s, t] = args;
   if (s?.kind === 'point') return s;
   const component = args[2];
-  if (component && !(component.kind === 'string' && component.s === '0')) return unresolved();
+  if (
+    component &&
+    !(component.kind === 'string' && (component.s === '0' || component.s === 'ratio'))
+  )
+    return unresolved();
   if (t?.kind !== 'number' || s?.kind !== 'line' || F.kind === 'modp') return unresolved();
   if (s.lo !== null || s.hi !== null) return unresolved();
   const q = vAdd(F, s.p, vScale(F, s.d, t.v));
