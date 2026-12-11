@@ -87,7 +87,23 @@ export function DiagramFigure({
   number: number;
   maxWidth: number;
 }) {
-  const result = useMemo(() => figureContent(state, size, block), [state, size, block]);
+  const widthMm = (maxWidth * block.width) / 100;
+  const printSize = useMemo(() => {
+    const width = (widthMm * 96) / 25.4;
+    return { width, height: (width * size.height) / size.width };
+  }, [widthMm, size]);
+  // Keep the world's visible rectangle, but lay out labels and strokes in paper pixels.
+  const result = useMemo(
+    () =>
+      figureContent(state, printSize, {
+        ...block,
+        viewport: {
+          ...block.viewport,
+          zoom: (block.viewport.zoom * printSize.width) / size.width,
+        },
+      }),
+    [state, printSize, block, size],
+  );
   if (!result.ok)
     return (
       <p data-section={block.id} data-problem={result.problem}>
@@ -95,17 +111,14 @@ export function DiagramFigure({
       </p>
     );
   return (
-    <figure
-      data-section={block.id}
-      style={{ width: `min(${String(block.width)}%, ${String((maxWidth * block.width) / 100)}mm)` }}
-    >
+    <figure data-section={block.id} style={{ width: `${String(widthMm)}mm` }}>
       <div
         className="pdf-art"
         aria-label={`Diagram ${String(number)}`}
         style={{ aspectRatio: `${String(size.width)}/${String(size.height)}` }}
       >
         <div className="pdf-vector" dangerouslySetInnerHTML={{ __html: result.svg }} />
-        <FigureBoxes boxes={result.boxes} size={size} />
+        <FigureBoxes boxes={result.boxes} size={printSize} />
         <span className="pdf-resize" aria-hidden="true" title="Drag to resize diagram">
           ↘
         </span>

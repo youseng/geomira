@@ -103,7 +103,7 @@ export function HandoutPreview(p: Props) {
     <div className="pdf-stage" ref={stage} style={vars}>
       <style>{`@page {size:${String(width)}mm ${String(height)}mm; margin:0}`}</style>
       <div ref={source} hidden>
-        <Article {...p} height={height} />
+        <Article {...p} paper={{ width, height }} />
       </div>
       <div
         className="pdf-pages"
@@ -116,7 +116,7 @@ export function HandoutPreview(p: Props) {
   );
 }
 
-function Article({ sections, page, state, size, height }: Props & { height: number }) {
+function Article({ sections, page, state, size, paper }: Props & { paper: Size }) {
   let number = 0;
   return (
     <>
@@ -141,7 +141,10 @@ function Article({ sections, page, state, size, height }: Props & { height: numb
               number={++number}
               size={size}
               state={state}
-              maxWidth={((height - page.margin * 2) * 0.9 * size.width) / size.height}
+              maxWidth={Math.min(
+                paper.width - page.margin * 2,
+                ((paper.height - page.margin * 2) * 0.9 * size.width) / size.height,
+              )}
             />
           ),
         )}

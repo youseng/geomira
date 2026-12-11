@@ -14,6 +14,12 @@ test('the PDF uses the preview page count, paper dimensions and content in the s
   await dialog
     .getByRole('combobox', { name: 'Orientation', exact: true })
     .selectOption('Landscape');
+  const labelHeight = () =>
+    preview
+      .locator('.pdf-vector text')
+      .first()
+      .evaluate((node) => node.getBoundingClientRect().height);
+  const originalLabel = await labelHeight();
   const handle = preview.locator('.pdf-resize');
   await handle.scrollIntoViewIfNeeded();
   const box = await handle.boundingBox();
@@ -27,6 +33,7 @@ test('the PDF uses the preview page count, paper dimensions and content in the s
   expect(
     Number(await dialog.getByRole('slider', { name: /Figure width/u }).inputValue()),
   ).toBeLessThan(85);
+  expect(await labelHeight()).toBeCloseTo(originalLabel, 1);
   await dialog.getByLabel('Edit section').selectOption('2');
   const words = Array.from({ length: 1350 }, (_, i) => 'step' + String(i));
   await dialog
