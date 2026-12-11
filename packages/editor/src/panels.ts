@@ -17,6 +17,7 @@ import { formatExpr } from '@geomira/kernel/selector';
 import { documentStyles } from '@geomira/scene/style';
 import { print } from '@geomira/lang/print';
 import { printShort } from '@geomira/lang/print-short';
+import { scriptDocument } from './script-ink';
 import type { EditorEnv, EditorState } from './state';
 
 export interface ObjectRow {
@@ -138,10 +139,11 @@ export function statementLines(
   claims: Map<number, StatementLine>;
   assumptions: Map<number, StatementLine>;
 } {
-  const lines = print(doc).split('\n');
+  const script = scriptDocument(doc);
+  const lines = print(script).split('\n');
   // The text panel shows the short notation (ADR-0061), where two branches may share a line:
   // the line NUMBERS are that text's; the statements' own text is the same in both.
-  const shown = registry === undefined ? lines : printShort(doc, registry).split('\n');
+  const shown = registry === undefined ? lines : printShort(script, registry).split('\n');
   const numbers = (prefix: string) =>
     shown.flatMap((text, i) => (text.startsWith(prefix) ? [i + 1] : []));
   const at = (prefix: string) => {

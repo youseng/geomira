@@ -39,6 +39,7 @@ import * as viewsMod from '../src/views';
 import * as discoveryMod from '../src/discovery';
 import * as styleCardMod from '../src/style-card';
 import * as textDraftMod from '../src/text-draft';
+import * as scriptInkMod from '../src/script-ink';
 import * as textBoxMod from '../src/text-box';
 import * as measurementsMod from '../src/measurements';
 import * as selectionActionsMod from '../src/selection-actions';
@@ -219,6 +220,10 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
     names: ['buildFromSelection', 'selectionPreview', 'selectionSuggestions'],
   },
   './pick-targets': { module: pickTargetsMod, names: ['pickTargets'] },
+  './script-ink': {
+    module: scriptInkMod,
+    names: ['onlyInkChanged', 'scriptDocument', 'withScriptInk'],
+  },
 };
 
 describe('@geomira/editor subpath surface', () => {

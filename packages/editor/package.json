@@ -40,6 +40,7 @@
     "./claim-bar": "./src/claim-bar.ts",
     "./style-card": "./src/style-card.ts",
     "./text-draft": "./src/text-draft.ts",
+    "./script-ink": "./src/script-ink.ts",
     "./text-box": "./src/text-box.ts",
     "./measurements": "./src/measurements.ts",
     "./persistence": "./src/persistence.ts",

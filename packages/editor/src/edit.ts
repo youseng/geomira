@@ -275,6 +275,7 @@ function withoutParse(e: ReplaceText): ReplaceText {
   return {
     kind: e.kind,
     text: e.text,
+    ...(e.keepInk ? { keepInk: true } : {}),
     ...(e.typing === undefined ? {} : { typing: e.typing }),
   };
 }
