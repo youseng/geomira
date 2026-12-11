@@ -87,7 +87,7 @@ test('the completion list goes when the command bar loses the focus, and comes b
 test('a dialog takes the focus, and Escape closes it', async ({ page }) => {
   await openApp(page);
   const exportButton = page.getByRole('button', { name: 'Export', exact: true });
-  for (const item of ['Share link', 'SVG']) {
+  for (const item of ['Share .geo file', 'SVG']) {
     await exportButton.click();
     await page.getByRole('button', { name: item, exact: true }).click();
     const dialog = page.getByRole('dialog');
