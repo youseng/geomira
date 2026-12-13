@@ -131,5 +131,11 @@ export function usePanels(workspace: Workspace) {
     if (window.innerWidth > 760) workspace.update({ collapsed: true });
   }, [workspace.update]);
   const expanded = workspace.view.width <= 760 ? open : !workspace.prefs.collapsed;
-  return { tab, open, expanded, showTab, toggleHelp, close };
+  function showProblem() {
+    // Keep the full drawing area on phones. The selected tab is one tap away.
+    setTab('Write-up');
+    if (window.innerWidth <= 760) setOpen(false);
+    else workspace.update({ collapsed: false });
+  }
+  return { tab, open, expanded, showTab, showProblem, toggleHelp, close };
 }

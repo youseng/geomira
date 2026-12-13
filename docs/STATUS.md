@@ -1,5 +1,13 @@
 # STATUS
 
+## IMO examples and claim results in Objects (ADR-0098)
+
+**More actions → Examples** includes 17 IMO geometry problems from 2015–2026. Each opens with a question in Write-up and a link to the original paper. [Source index and numerical placements](examples-source.md) · [Saved diagrams](../apps/web/test/imo-examples.test.ts) · [Geometric hypotheses](../apps/web/test/imo-constructions.test.ts)
+
+**Objects → Claims** retains each current result after its notice disappears. A saved claim is reevaluated quietly on opening. Write-up also accepts Ctrl+Shift+Z for redo on Windows. [Decision](adr/0098-imo-examples-and-object-claims.md) · [Claim lifecycle](../apps/web/e2e/object-claims.spec.ts) · [Example browsing and dragging](../apps/web/e2e/imo-examples.spec.ts) · [Offline use](../apps/web/e2e/imo-pwa.spec.ts)
+
+Local `pnpm verify` passed with 587 files and 5,597 tests, including 52 example checks. The public Playwright selection passed 155 cases across Chromium, Firefox, WebKit, phone layout, local HTML and offline use. These include saving 2023 P6, reopening it on the triangle and fitting its full circles. No frozen tests changed.
+
 ## Interactive About page
 
 The About page opens with a draggable Simson line. The optional orthocenter and trace give two ways to explore the figure. Four links open the corresponding bundled constructions in the editor. The page describes current-figure checks, editable file sharing and handout export.

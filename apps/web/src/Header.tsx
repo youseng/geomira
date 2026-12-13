@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { CLAIM_TESTING } from './features';
 import { FORMATS, type ExportFormat } from '@geomira/export/formats';
 import { SINGLE_FILE, SITE_URL } from './build-info';
-import { EXAMPLES } from './examples';
+import { EXAMPLES, IMO_EXAMPLES } from './examples';
 import { HeaderIcon } from './HeaderIcon';
 import { usePanelCeiling } from './WorkspaceActions';
 import { SrOnly, ZoomIcon } from './icons';
@@ -173,12 +173,22 @@ function Examples(p: { onExample: (id: string) => void }) {
         }}
       >
         <option value="">Choose a figure…</option>
-        {EXAMPLES.map((e) => (
-          <option key={e.id} value={e.id}>
-            {e.id}
-          </option>
-        ))}
+        <optgroup label="IMO geometry">
+          {IMO_EXAMPLES.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.title}
+            </option>
+          ))}
+        </optgroup>
+        <optgroup label="Other figures">
+          {EXAMPLES.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.id}
+            </option>
+          ))}
+        </optgroup>
       </select>
+      <small className="muted">IMO statements are in Write-up.</small>
     </label>
   );
 }

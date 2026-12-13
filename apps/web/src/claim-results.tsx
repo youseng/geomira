@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { Document } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
 import type { ClaimValue } from '@geomira/claims/eval-claim';
@@ -69,24 +77,36 @@ function judge(registry: Registry, receive: (r: Judged) => void) {
   };
 }
 
-export function ClaimFeedback({ doc, registry }: { doc: Document; registry: Registry }) {
+const verdict = { true: 'True', false: 'False', undefined: 'Undefined' };
+
+interface ClaimProps {
+  doc: Document;
+  registry: Registry;
+}
+
+function Notices({ doc, registry, publish }: ClaimProps & { publish: (r?: Judged) => void }) {
   const [visible, setVisible] = useState<ReadonlyMap<number, ClaimValue>>(new Map());
   const [history] = useState(() => new ClaimAnnouncements(doc.claims, setVisible));
   const latest = useRef(doc);
   const runner = useRef<ReturnType<typeof judge> | null>(null);
   const enabled = doc.claims.length > 0;
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      publish();
+      return;
+    }
     const job = judge(registry, (r) => {
-      if (r.doc === latest.current) history.accept(r.doc.claims, r.values);
-      else history.seed(r.doc.claims, r.values);
+      if (r.doc === latest.current) {
+        publish(r);
+        history.accept(r.doc.claims, r.values);
+      } else history.seed(r.doc.claims, r.values);
     });
     runner.current = job;
     return () => {
       job.close();
       runner.current = null;
     };
-  }, [enabled, registry, history]);
+  }, [enabled, registry, history, publish]);
   useEffect(() => {
     latest.current = doc;
     history.follow(doc.claims);
@@ -105,12 +125,59 @@ export function ClaimFeedback({ doc, registry }: { doc: Document; registry: Regi
         return (
           <span key={claim.id}>
             <MathText text={printClaim(doc, claim.kind, claim.args)} />
-            <strong data-result={result.value}>
-              {{ true: 'True', false: 'False', undefined: 'Undefined' }[result.value]}
-            </strong>
+            <strong data-result={result.value}>{verdict[result.value]}</strong>
           </span>
         );
       })}
     </div>
+  );
+}
+
+const Current = createContext<{ doc: Document; values: Results | undefined } | null>(null);
+
+/** One evaluator supplies both views. Only the announcements reset when a file opens. */
+export function ClaimFeedback({
+  doc,
+  registry,
+  openCount,
+  children,
+}: ClaimProps & { openCount: number; children: ReactNode }) {
+  const [result, publish] = useState<Judged>();
+  const values = result?.doc === doc ? result.values : undefined;
+  const current = useMemo(() => (doc.claims.length ? { doc, values } : null), [doc, values]);
+  return (
+    <>
+      <Notices key={openCount} doc={doc} registry={registry} publish={publish} />
+      <Current.Provider value={current}>{children}</Current.Provider>
+    </>
+  );
+}
+
+/** Keep this small part of Objects live during a drag without rebuilding the object rows. */
+export function ClaimList() {
+  const current = useContext(Current);
+  if (!current) return null;
+  const { doc, values } = current;
+  return (
+    <section className="object-group object-claims" aria-label="Claims">
+      <header>
+        <h3>Claims</h3>
+        <span>In this figure</span>
+      </header>
+      <ul>
+        {doc.claims.map((claim) => {
+          const result = values?.get(claim.id);
+          return (
+            <li key={claim.id}>
+              <MathText text={printClaim(doc, claim.kind, claim.args)} />
+              <strong data-result={result?.value}>
+                {result ? verdict[result.value] : 'Checking…'}
+              </strong>
+              {result?.value === 'undefined' && <small>{result.reason}</small>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

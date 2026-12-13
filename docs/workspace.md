@@ -1,5 +1,7 @@
 # Workspace controls
 
+Open **More actions (⋯) → Examples** for [IMO geometry from 2015 to 2026](examples-source.md). The problem opens beside the figure in **Write-up**. On a phone, tap **Write-up** to read it. You can edit the statement, add your own notes and save them with the construction. **Official IMO paper** opens the English original. In 2018 P6 and 2026 P2, the numerical placements can change when you drag. The **Text** comments include the corresponding **Move such that** commands.
+
 In the command bar, `A B C acute` creates an acute scalene triangle near the current figure. On an empty canvas it fits the current view. `A B C right` puts the right angle at A, and `A B C isosceles` makes AB and AC equal. Change the order of the letters to choose another vertex. Existing vertices keep their positions.
 
 You can omit the name of a command-bar construction. For example, after creating triangle ABC, `circle(ABC)` creates `c_ABC`, `on(c_ABC)` creates D, `line AB` creates `l_AB`, and `mark_angle(B, A, C)` creates `angle_BAC`. The Text panel shows the assigned names for later constructions.
@@ -19,7 +21,7 @@ Escape closes the list. Selection-first inputs work just as they do in the palet
 tools reuse the same catalog. Public builds do not expose claim testing or discovery
 through either list.
 
-Type `claim angle ABC = angle DEF` for matching arcs, `claim AB = CD` for matching ticks, or `claim ABCD cyclic` for a dashed circle. Entering a claim shows its statement and current result for three seconds. Each claim has its own timer. Its message returns when its result changes, including during a drag. Opening a saved figure restores its marks quietly. A false claim keeps its marks so you can see how the geometry differs. An undefined result can occur when a needed point or angle degenerates. The marks follow the construction through dragging and reopening and appear in figure exports.
+Type `claim angle ABC = angle DEF` for matching arcs, `claim AB = CD` for matching ticks, or `claim ABCD cyclic` for a dashed circle. Entering a claim shows its statement and current result for three seconds. **Objects → Claims** keeps each statement and its **True**, **False** or **Undefined** result available for the current figure. Undefined results include a reason. Each claim has its own timer. Its message returns when its result changes, including during a drag. Opening a saved figure restores its marks quietly. A false claim keeps its marks so you can see how the geometry differs. An undefined result can occur when a needed point or angle degenerates. The marks follow the construction through dragging and reopening and appear in figure exports.
 
 To adjust a free point, choose **Points → Move such that** or search for **snap point**. You can also type `Move A such that 3MJ = KJ and L lies on circle TAD`. Use one or two conditions. Click or drag near a curve or crossing, then choose **Snap point**. The plotted curves cover the visible area. The result shows the error in each condition and saves the new coordinates as one undoable edit.
 

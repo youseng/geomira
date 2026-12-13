@@ -7,6 +7,7 @@ import type { EditorState } from '@geomira/editor/state';
 import { assertNever } from '@geomira/num/assert';
 import type { EditorStore } from '../store';
 import { EyeIcon } from '../SelectionBar';
+import { ClaimList } from '../claim-results';
 import { MeasurementsList } from './MeasurementsList';
 
 export interface ObjectsPanelProps {
@@ -131,13 +132,14 @@ function Row(p: { row: ObjectRow } & ObjectsPanelProps) {
  * wrong figure), and a curve the canvas cannot place at its zoom as "not drawable at this
  * zoom" (ADR-0023). A click selects the object, or gives it to a tool that waits for a pick
  * (with Shift or Ctrl it joins or leaves the selection, ADR-0060); the eye hides or shows it;
- * a right-click or a long press opens its style card (ADR-0029). The figure's numbers are
- * also listed first, with their values, under "Measurements" (ADR-0048).
+ * a right-click or a long press opens its style card (ADR-0029). Current claim results and
+ * measurements (ADR-0048) appear above the layers.
  */
 export function ObjectsPanel({ store, state, undrawable, onStyle }: ObjectsPanelProps) {
   const groups = useMemo(() => objectsByLayer(state), [state]);
   return (
     <div className="objects">
+      <ClaimList />
       <MeasurementsList
         store={store}
         state={state}

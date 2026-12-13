@@ -1,0 +1,135 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test } from '@playwright/test';
+import { command, dragWorld, openApp, selectExample, text, tab } from './helpers';
+
+test('IMO examples open with a typeset question and preserve the previous document', async ({
+  page,
+}) => {
+  const errors = await openApp(page, './index.html');
+  await command(page, 'Z=(1,2)');
+  await tab(page, 'Write-up');
+  const editor = page.getByRole('textbox', { name: 'Write-up editor', exact: true });
+  await editor.fill('My own notes');
+  await tab(page, 'Text');
+  await selectExample(page, 'imo-2023-p6');
+  const phone = (page.viewportSize()?.width ?? 0) <= 760;
+  const canvas = page.getByLabel('Geometry canvas');
+  if (phone) {
+    await expect.poll(async () => (await canvas.boundingBox())?.height).toBeGreaterThan(270);
+    await tab(page, 'Write-up');
+  }
+  await expect(editor).toContainText('IMO 2023 P6');
+  await expect(page.getByText(/placed numerically/u)).toHaveCount(0);
+  await expect(editor.locator('math').first()).toBeVisible();
+  await expect(editor.locator('.writeup-error')).toHaveCount(0);
+  const paper = page.getByRole('link', { name: /Official IMO paper/u });
+  await expect(paper).toHaveAttribute('href', /\/2023\/2023_eng\.pdf#page=2$/u);
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('Missing canvas');
+  // Even with its large circumcircles, the equilateral triangle should fill the view.
+  await expect
+    .poll(async () => Number(await canvas.getAttribute('data-zoom')) * 6.93)
+    .toBeLessThan(box.height);
+  const scale = Number(await canvas.getAttribute('data-zoom'));
+  expect(scale * 8).toBeGreaterThan(Math.min(box.width, box.height) / 2);
+  expect(await text(page)).toContain('A_2 = intersect');
+  await selectExample(page, 'imo-2026-p2');
+  if (phone) await tab(page, 'Write-up');
+  await expect(editor).toContainText('IMO 2026 P2');
+  await expect(page.getByText(/K was placed numerically/u)).toBeVisible();
+  await expect(editor).not.toContainText('placed numerically');
+  await expect(editor).not.toContainText('IMO 2023 P6');
+  await expect(paper).toHaveAttribute('href', /\/2026\/2026_eng\.pdf#page=1$/u);
+  await tab(page, 'Objects');
+  await expect(page.getByRole('region', { name: 'Claims' })).toHaveCount(0);
+  await page.reload();
+  expect(await text(page)).toContain('Z = (1, 2)');
+  await tab(page, 'Write-up');
+  await expect(editor).toContainText('My own notes');
+  await expect(paper).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('the IMO catalogue is geometry only and an explicit zoom survives a resize', async ({
+  page,
+}) => {
+  const errors = await openApp(page, './index.html');
+  await page.getByRole('button', { name: 'More actions', exact: true }).click();
+  const examples = page.getByLabel('Example', { exact: true });
+  await expect(examples.locator('optgroup[label="IMO geometry"] option')).toHaveCount(17);
+  await expect(examples.locator('option[value^="imo-"]')).toHaveCount(17);
+  await examples.selectOption('imo-2025-p2');
+  const canvas = page.getByLabel('Geometry canvas');
+  await expect(page.getByRole('tab', { name: 'Write-up' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  const before = Number(await canvas.getAttribute('data-zoom'));
+  await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await expect
+    .poll(async () => Number(await canvas.getAttribute('data-zoom')))
+    .toBeGreaterThan(before);
+  const after = await canvas.getAttribute('data-zoom');
+  const size = page.viewportSize();
+  if (!size || !after) throw new Error('Missing canvas size');
+  await page.setViewportSize({ ...size, height: size.height + 150, width: size.width + 105 });
+  await tab(page, 'Write-up');
+  const editor = page.getByRole('textbox', { name: 'Write-up editor', exact: true });
+  await expect(editor).toContainText('IMO 2025 P2');
+  await expect(editor).toContainText('orthocentre');
+  await expect(canvas).toHaveAttribute('data-zoom', after);
+  expect(errors).toEqual([]);
+});
+
+test('a glider on the 2023 P6 diagram changes the third angle and keeps the sum', async ({
+  page,
+}) => {
+  const errors = await openApp(page, './index.html');
+  await selectExample(page, 'imo-2023-p6');
+  await command(page, 'total=angle(B,A_1,C)+angle(C,B_1,A)+angle(A,C_1,B)');
+  await tab(page, 'Objects');
+  const values = page.getByRole('region', { name: 'Measurements' }).locator('.measurement-value');
+  await expect(values.last()).toContainText('480.00');
+  const original = await values.first().innerText();
+  if ((page.viewportSize()?.width ?? 0) <= 760)
+    await page.getByRole('button', { name: 'Hide panels', exact: true }).click();
+  await dragWorld(page, [0, Math.sqrt(48) * 0.07], [0, 0.73]);
+  await tab(page, 'Objects');
+  await expect(values.first()).not.toHaveText(original);
+  await expect(values.last()).toContainText('480.00');
+  expect(errors).toEqual([]);
+});
+
+test('a saved 2023 P6 reopens on the points and Fit still shows the full circles', async ({
+  page,
+}) => {
+  const errors = await openApp(page, './index.html');
+  await selectExample(page, 'imo-2023-p6');
+  const canvas = page.getByLabel('Geometry canvas');
+  const baseWidth = async () => Number(await canvas.getAttribute('data-zoom')) * 8;
+  const size = await canvas.boundingBox();
+  if (!size) throw new Error('Missing canvas');
+  const span = Math.min(size.width, size.height);
+  await expect.poll(baseWidth).toBeGreaterThan(span / 2);
+  await page.getByRole('button', { name: /^File: /u }).click();
+  const saving = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save / Download .geo', exact: true }).click();
+  const file = await saving;
+  const data = await readFile(await file.path());
+  await page.getByRole('button', { name: 'Fit', exact: true }).click();
+  await expect.poll(baseWidth).toBeLessThan(span / 4);
+  await page.getByLabel('Open .geo file', { exact: true }).setInputFiles({
+    name: file.suggestedFilename(),
+    mimeType: 'text/plain',
+    buffer: data,
+  });
+  const dialog = page.getByRole('dialog', { name: 'Document files' });
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(baseWidth).toBeGreaterThan(span / 2);
+  await tab(page, 'Write-up');
+  await expect(page.getByRole('textbox', { name: 'Write-up editor', exact: true })).toContainText(
+    'IMO 2023 P6',
+  );
+  expect(errors).toEqual([]);
+});

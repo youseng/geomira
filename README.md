@@ -16,6 +16,7 @@ See [document and update safety](docs/document-files.md).
 Use **Find a tool**, **Pan**, **Panels** and **Guide** above the canvas; select an object
 for **Properties**. See the [workspace guide](docs/workspace.md) for keyboard and phone controls.
 
+- **IMO geometry, 2015–2026.** Open **More actions (⋯) → Examples** and choose a problem. Its statement is in **Write-up**. [Browse the diagrams and original papers](docs/examples-source.md).
 - **Point satisfying a condition.** In Points, enter a location and condition, or type `P lies on segment BC such that ∠APB = 45°`. Add `, closest to B` to select the nearest solution. When the valid locations form a curve, choose **Place P** and click the highlighted locus. [Conditions and examples](docs/adr/0087-point-satisfying-a-condition.md).
 - **Draw during a lecture.** Choose **Draw** from Marks or Find a tool. Pick a pen colour and width, then drag on the canvas or tap for a dot. Undo removes one stroke. Marks follow the figure as you pan or zoom and travel with **File → Save / Download .geo**.
 - **Portable documents.** File offers named New/Open/Save/Save As using `.geo` files.
@@ -104,7 +105,9 @@ pnpm e2e      # Playwright against the built app
 
 Type `claim angle ABC = angle DEF`, `claim AB = CD`, or `claim ABCD cyclic` to mark the
 figure. Entering a claim shows **True**, **False**, or **Undefined** for three seconds.
-The marks stay on the figure. A change in that claim’s result shows it again for three seconds. Claims survive saves, shares and reopening. Automated testing across
+The marks stay on the figure. A change in that claim’s result shows it again for three seconds.
+Open **Objects → Claims** at any time to see each statement and its current result, including
+the reason for an undefined value. Claims survive saves, shares and reopening. Automated testing across
 other figures and discovery are available in the internal development build.
 
 Internal engine development only (never release these output directories):

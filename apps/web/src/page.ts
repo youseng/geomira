@@ -31,7 +31,7 @@ import { zoomViewport, type Size } from '@geomira/scene/viewport';
 import { measureFrames, type FrameTimes } from './bench';
 import { BUILD } from './build-info';
 import { browserPwa, startPwa } from './pwa-browser';
-import { EXAMPLES } from './examples';
+import { EXAMPLES, IMO_EXAMPLES } from './examples';
 import { figureOf, viewportFor } from './figure';
 import { fitMargin, useShortcuts } from './hooks';
 import type { HeaderProps } from './Header';
@@ -213,6 +213,7 @@ export interface HeaderEnv {
   readonly canvas: () => HTMLCanvasElement | null;
   readonly setDialog: (d: Dialog) => void;
   readonly showTab: (tab: 'Claims' | 'Help') => void;
+  readonly showProblem: () => void;
 }
 
 /**
@@ -313,12 +314,19 @@ function actions(env: HeaderEnv) {
  * edit, so browsing examples never pushes the user's own figure out (ADR-0028). False when
  * there is no such example.
  */
-export function openExample(store: EditorStore, runs: { clear(): void }, id: string): boolean {
-  const e = EXAMPLES.find((x) => x.id === id);
+export function openExample(
+  store: EditorStore,
+  runs: { clear(): void },
+  id: string,
+  showProblem?: () => void,
+): boolean {
+  const problem = IMO_EXAMPLES.find((x) => x.id === id);
+  const e = problem ?? EXAMPLES.find((x) => x.id === id);
   if (e === undefined) return false;
   store.beforeBrowse(() => {
     runs.clear();
     store.openText(e.text, 'example');
+    if (problem) showProblem?.();
   });
   return true;
 }
@@ -344,7 +352,7 @@ export function useHeader(env: HeaderEnv) {
     canRestore: ready && store.autosave.canRestore(printed),
     stats,
     onExample: (id) => {
-      if (!openExample(store, runs, id)) return;
+      if (!openExample(store, runs, id, env.showProblem)) return;
       setTimes(null);
       // Off the hidden list, so a letter is a shortcut, not another example (ADR-0028).
       env.canvas()?.focus({ preventScroll: true });

@@ -1,4 +1,4 @@
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, redo } from '@codemirror/commands';
 import { EditorState, Transaction } from '@codemirror/state';
 import {
   EditorView,
@@ -48,7 +48,13 @@ export class WriteUpLive {
           highlightActiveLine(),
           EditorView.lineWrapping,
           presentation,
-          keymap.of([...mathKeys, ...historyKeymap, ...defaultKeymap]),
+          keymap.of([
+            ...mathKeys,
+            ...historyKeymap,
+            // CodeMirror supplies Ctrl+Y on Windows. Also accept the geometry editor's redo key.
+            { win: 'Ctrl-Shift-z', run: redo, preventDefault: true },
+            ...defaultKeymap,
+          ]),
           placeholder('Write your solution…'),
           EditorView.updateListener.of((update) => {
             this.changed(update);
