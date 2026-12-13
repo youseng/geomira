@@ -35,10 +35,27 @@ function MarkdownDownload({ store }: { store: EditorStore }) {
   );
 }
 
+function ProblemSource({ store, source }: Pick<WriteUpProps, 'store' | 'source'>) {
+  const problem = problemForWriteUp(source);
+  if (!problem) return null;
+  const moved = store.autosave.origin() === 'example' ? problem.moved : undefined;
+  return (
+    <>
+      {moved && (
+        <p className="writeup-message">
+          {moved} was placed numerically. Dragging can change the angle equalities. See Text for the
+          Move command.
+        </p>
+      )}
+      <a className="writeup-paper" href={problem.paper} target="_blank" rel="noopener noreferrer">
+        Official IMO paper <span aria-hidden="true">↗</span>
+      </a>
+    </>
+  );
+}
+
 export const WriteUpPanel = memo(function WriteUpPanel({ store, source, active }: WriteUpProps) {
   const editor = useWriteUpEditor(store, source, active);
-  const problem = problemForWriteUp(source);
-  const moved = store.autosave.origin() === 'example' ? problem?.moved : undefined;
   return (
     <div aria-hidden={!active} className="writeup">
       <div className="writeup-heading">
@@ -79,17 +96,7 @@ export const WriteUpPanel = memo(function WriteUpPanel({ store, source, active }
           }}
         />
       )}
-      {moved && (
-        <p className="writeup-message">
-          {moved} was placed numerically. Dragging can change the angle equalities. See Text for the
-          Move command.
-        </p>
-      )}
-      {problem && (
-        <a className="writeup-paper" href={problem.paper} target="_blank" rel="noopener noreferrer">
-          Official IMO paper <span aria-hidden="true">↗</span>
-        </a>
-      )}
+      <ProblemSource store={store} source={source} />
       {editor.message && (
         <p className="writeup-message" role="status">
           {editor.message}
