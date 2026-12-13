@@ -57,7 +57,7 @@ export default defineConfig({
         name: `desktop-${browserName}`,
         use: { browserName, viewport: { width: 1280, height: 720 } },
         testMatch:
-          /(lecture-ink|handout|writeup|flows-build|flows-persist|flows-keyboard|public-release|visible-claims|modal-safety|script-editor|workspace|workspace-composed|document-files|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u,
+          /(about-page|lecture-ink|handout|writeup|flows-build|flows-persist|flows-keyboard|public-release|visible-claims|modal-safety|script-editor|workspace|workspace-composed|document-files|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u,
       })),
       // Run 9b: the static site's smoke test (locally built, or the deployed Pages site).
       {

@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { aboutExamples } from './build/about';
 import { pwaPlugin } from './build/pwa';
 import { singleFileHtmlPlugin } from './build/singlefile';
 
@@ -44,7 +45,11 @@ export default defineConfig(({ mode }) => {
           singleFileHtmlPlugin(path('public/favicon.svg')),
           viteSingleFile({ deleteInlinedFiles: false }),
         ]
-      : [react(), pwaPlugin({ template: path('src/sw/service-worker.ts'), build })],
+      : [
+          react(),
+          aboutExamples(path('../../examples')),
+          pwaPlugin({ template: path('src/sw/service-worker.ts'), build }),
+        ],
     ...(single
       ? {
           publicDir: false,
@@ -54,6 +59,7 @@ export default defineConfig(({ mode }) => {
         }
       : {}),
     build: {
+      ...(!single && { rollupOptions: { input: [path('index.html'), path('about.html')] } }),
       outDir: claims
         ? single
           ? 'dist-single-claims'

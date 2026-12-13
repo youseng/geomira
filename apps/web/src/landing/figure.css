@@ -1,0 +1,258 @@
+#drawing {
+  width: 100%;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+figure {
+  min-width: 0;
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+}
+figure::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 14%;
+  z-index: -1;
+  background: radial-gradient(circle, var(--ink) 1px, transparent 1.2px) center / 22px 22px;
+  opacity: 0.19;
+  mask-image: radial-gradient(ellipse, #000 25%, transparent 74%);
+}
+#drawing text,
+.study text {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font: italic 26px var(--serif);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.circumcircle {
+  stroke: var(--blue);
+  stroke-width: 1.8;
+}
+#triangle {
+  fill: var(--blue);
+  fill-opacity: 0.055;
+  stroke-width: 2.2;
+}
+#extensions,
+#drops,
+#squares {
+  stroke: var(--blue);
+  stroke-width: 1.5;
+}
+#extensions,
+#drops {
+  stroke-dasharray: 6 6;
+  opacity: 0.75;
+}
+#extensions {
+  stroke: var(--ink);
+}
+#simson-line,
+#trace {
+  stroke: var(--red);
+  stroke-width: 2.5;
+}
+#trace {
+  stroke-width: 0.8;
+  opacity: 0.38;
+}
+#vertices,
+#feet {
+  stroke: none;
+  fill: var(--ink);
+}
+#feet {
+  fill: var(--red);
+}
+#drawing #feet text {
+  fill: var(--red);
+  font-size: 24px;
+}
+#handle {
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  stroke: none;
+}
+#handle:active {
+  cursor: grabbing;
+}
+#handle .knob {
+  fill: var(--blue);
+  stroke: var(--paper);
+  stroke-width: 2.5;
+}
+#handle .halo {
+  fill: var(--blue);
+  fill-opacity: 0.17;
+  stroke: var(--blue);
+  stroke-opacity: 0.36;
+  stroke-width: 1.2;
+}
+#handle:hover .halo,
+#handle:focus-visible .halo {
+  stroke-opacity: 1;
+  fill-opacity: 0.26;
+  stroke-width: 2;
+}
+#drawing #handle text {
+  fill: var(--blue);
+  font-weight: bold;
+}
+#hint {
+  stroke: var(--blue);
+  stroke-width: 1.6;
+}
+#drawing #hint text {
+  font:
+    22px 'Segoe Print',
+    'Bradley Hand',
+    cursive;
+  fill: var(--blue);
+  text-anchor: start;
+}
+.figure-bar,
+.figure-link,
+.controls,
+button {
+  display: flex;
+  align-items: center;
+}
+.figure-bar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 0 6%;
+  gap: 8px;
+}
+.figure-link {
+  white-space: nowrap;
+  gap: 10px;
+  font: 23px var(--serif);
+  letter-spacing: -0.02em;
+}
+.figure-link span {
+  font: italic 18px var(--serif);
+  color: var(--text);
+  margin-right: 4px;
+}
+.figure-link svg {
+  width: 15px;
+  height: 15px;
+  color: var(--blue);
+}
+.controls {
+  gap: 8px;
+}
+button {
+  touch-action: manipulation;
+  color: var(--ink);
+  background: transparent;
+  height: 40px;
+  width: 40px;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  font:
+    500 14px system-ui,
+    sans-serif;
+  cursor: pointer;
+  justify-content: center;
+}
+button svg {
+  width: 19px;
+  height: 19px;
+}
+button:hover,
+button[aria-pressed='true'] {
+  border-color: var(--blue);
+}
+button[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--blue);
+}
+#show-h,
+#toggle {
+  width: auto;
+  gap: 8px;
+  border-radius: 24px;
+  padding-inline: 15px;
+}
+#play svg {
+  fill: currentColor;
+  stroke-width: 1;
+  width: 17px;
+}
+#play[aria-label='Play'] path:last-child,
+#play[aria-label='Pause'] path:first-child {
+  display: none;
+}
+#question {
+  margin: 10px 6% 0;
+  font-size: 15px;
+}
+.study {
+  display: block;
+  height: clamp(175px, 16vw, 224px);
+  width: 100%;
+  margin-bottom: 22px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+.study .blue {
+  stroke: var(--blue);
+  fill: var(--blue);
+  fill-opacity: 0.045;
+}
+.study .line {
+  stroke: var(--red);
+}
+.study .guides {
+  stroke: var(--blue);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+}
+.study .dot {
+  fill: var(--ink);
+  stroke: none;
+}
+.study .red {
+  fill: var(--red);
+  stroke: none;
+}
+.study text {
+  font-size: 19px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .study {
+    transition: transform 0.25s;
+  }
+  .examples a:hover .study {
+    transform: translateY(-5px);
+  }
+}
+#orthocenter circle {
+  fill: var(--ink);
+  stroke: none;
+}
+#ph {
+  stroke-width: 1.7;
+}
+#show-h {
+  gap: 4px;
+}
+#show-h i {
+  font-size: 18px;
+}
