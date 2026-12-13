@@ -13,7 +13,6 @@ import { assertNever } from '@geomira/num/assert';
 /** What drawBox uses of a 2D context (render.ts's Canvas2D has it all). */
 type BoxCanvas = Pick<
   CanvasRenderingContext2D,
-  | 'font'
   | 'measureText'
   | 'globalAlpha'
   | 'fillStyle'
@@ -48,10 +47,12 @@ export function drawBox(
   l: PlacedLabel,
   box: PlacedBox,
   theme: { readonly foreground: string },
+  fonts: { set(font: string): void },
 ): void {
   const s = box.style;
   const pad = boxPadding(s);
-  ctx.font = boxFont(s);
+  // Later layers can draw point labels after this box. Keep their font cache in sync.
+  fonts.set(boxFont(s));
   const widest = Math.max(0, ...box.lines.map((line) => ctx.measureText(line).width));
   const width = (s.width ?? widest) + 2 * pad;
   const height = box.lines.length * lineHeight(s) + 2 * pad;
