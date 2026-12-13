@@ -1,0 +1,278 @@
+:root {
+  color-scheme: light;
+  --paper: #faf9f5;
+  --ink: #172037;
+  --text: #424b5c;
+  --rule: #d5d7d6;
+  --blue: #204dbe;
+  --red: #c53f22;
+  --serif: 'Times New Roman', 'Liberation Serif', Times, serif;
+  --mono: ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #121928;
+    --ink: #f5f2e9;
+    --text: #bbc5d6;
+    --rule: #39445b;
+    --blue: #93baff;
+    --red: #ff8867;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  background: var(--paper);
+  margin: 0;
+  color: var(--ink);
+  font:
+    16px/1.6 system-ui,
+    sans-serif;
+}
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font: normal 1em/1.1 var(--serif);
+  letter-spacing: -0.04em;
+}
+h2 {
+  font-size: clamp(36px, 3.6vw, 54px);
+}
+h3 {
+  font-size: clamp(27px, 2.3vw, 34px);
+  letter-spacing: -0.03em;
+}
+p {
+  color: var(--text);
+  text-wrap: pretty;
+}
+i {
+  font-family: var(--serif);
+  font-size: 1.08em;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:hover,
+button:hover {
+  color: var(--blue);
+}
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 5px;
+}
+.symbols {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+a svg,
+button svg {
+  width: 1.05em;
+  height: 1.05em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vertical-align: -0.12em;
+}
+.wrap {
+  width: min(86%, 1220px);
+  margin-inline: auto;
+}
+header,
+nav,
+.actions,
+.section-title,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  height: 88px;
+  border-bottom: 1px solid var(--rule);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+.brand em {
+  font-weight: normal;
+}
+.brand svg {
+  color: var(--blue);
+  margin-right: 10px;
+}
+nav {
+  gap: clamp(22px, 3vw, 48px);
+}
+nav,
+.section-title a,
+footer {
+  font-size: 15px;
+  font-weight: 500;
+}
+nav svg,
+.section-title svg {
+  width: 0.85em;
+  height: 0.85em;
+  vertical-align: -0.02em;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  align-items: center;
+  padding-block: clamp(48px, 4.5vw, 80px) clamp(54px, 5.5vw, 92px);
+}
+#title {
+  font-size: clamp(76px, 7.7vw, 114px);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  margin-left: -0.035em;
+}
+#title em {
+  color: var(--blue);
+  letter-spacing: -0.045em;
+}
+.intro p {
+  margin-block: 28px 32px;
+  max-width: 24em;
+  padding-right: 12px;
+  font-size: clamp(17px, 1.35vw, 20px);
+  line-height: 1.55;
+}
+.actions {
+  justify-content: flex-start;
+  gap: 26px;
+  flex-wrap: wrap;
+}
+.primary,
+.download {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 550;
+}
+.primary {
+  padding: 15px 23px;
+  gap: 20px;
+  border-radius: 7px;
+  color: var(--paper);
+  background: var(--blue);
+  font-size: 16px;
+}
+.primary svg {
+  height: 20px;
+  width: 20px;
+}
+.primary:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+.download {
+  gap: 8px;
+  font-size: 15px;
+}
+.download svg {
+  width: 20px;
+  height: 20px;
+}
+#examples,
+#features,
+footer {
+  border-top: 1px solid var(--rule);
+}
+#examples,
+#features {
+  padding-block: clamp(46px, 5vw, 78px);
+}
+.section-title {
+  align-items: baseline;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.section-title a,
+.guide,
+footer p a {
+  color: var(--blue);
+}
+.section-title a:hover,
+.guide:hover,
+footer p a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.examples {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 40px;
+}
+.examples a {
+  padding-inline: clamp(20px, 3vw, 48px);
+  border-left: 1px solid var(--rule);
+}
+.examples a:first-child {
+  padding-left: 0;
+  border: 0;
+}
+.examples a:last-child {
+  padding-right: 0;
+}
+.examples h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.examples h3 svg {
+  color: var(--blue);
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.examples p,
+.notes p {
+  margin-top: 12px;
+}
+#features {
+  display: grid;
+  grid-template-columns: 38% 62%;
+}
+.notes article + article {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid var(--rule);
+}
+code {
+  font: 0.97em var(--mono);
+  color: var(--blue);
+}
+footer {
+  padding-block: 36px;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.guide {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: 15px;
+}
+.guide svg {
+  width: 0.85em;
+  height: 0.85em;
+}

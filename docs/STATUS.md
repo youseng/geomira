@@ -1,5 +1,11 @@
 # STATUS
 
+## Interactive About page
+
+The About page opens with a draggable Simson line. The optional orthocenter and trace give two ways to explore the figure. Four links open the corresponding bundled constructions in the editor. The page describes current-figure checks, editable file sharing and handout export.
+
+Local checks passed for `pnpm verify` (585 files, 5,545 tests), the public build under `/geomira/` and 26 Playwright cases across the About, Pages smoke, PWA and release download suites. [Geometric checks at 360 positions](../apps/web/test/landing-geometry.test.ts) · [Browser interactions, examples and commands](../apps/web/e2e/about-page.spec.ts)
+
 ## PDF handouts (ADR-0097)
 
 The handout composer supports a title block, per-diagram layers and framing, and Markdown sections between figures. Local browser checks covered the hosted and standalone builds in Chromium, Firefox and WebKit, including a saved inversion view. A Chromium PDF regression checks page count, landscape Letter dimensions and label height after resizing. Local acceptance results were `pnpm verify` (584 test files, 5,544 tests passed) and the handout browser suite (15 passed). [Design](adr/0097-pdf-handouts.md) · [Browser scenarios](../apps/web/e2e/handout.spec.ts) · [PDF regression](../apps/web/e2e/flows-handoutpdf.spec.ts)
