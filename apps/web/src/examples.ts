@@ -61,9 +61,13 @@ export function problemForWriteUp(source: string) {
   return IMO_EXAMPLES.find((example) => source.startsWith('## ' + example.title + '\n'));
 }
 
-/** Large circumcircles can dwarf the triangle. Frame the points on first open.
- * The complete circles remain on the canvas and Fit still shows their full extent. */
+/** Frame the triangle when the example opens or is restored from a file.
+ * Keep any student additions in view. Fit still includes the three large circles. */
 export function openingScene(title: string | undefined, scene: Scene): Scene {
   if (title !== 'IMO 2023 P6') return scene;
-  return { ...scene, primitives: scene.primitives.filter((p) => p.shape.kind === 'point') };
+  const circles = ['a', 'b', 'c'];
+  const primitives = scene.primitives.filter(
+    (p) => p.shape.kind !== 'circle' || !circles.includes(p.name),
+  );
+  return primitives.length === 0 ? scene : { ...scene, primitives };
 }

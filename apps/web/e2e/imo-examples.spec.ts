@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { command, dragWorld, openApp, selectExample, text, tab } from './helpers';
 
@@ -96,5 +97,39 @@ test('a glider on the 2023 P6 diagram changes the third angle and keeps the sum'
   await tab(page, 'Objects');
   await expect(values.first()).not.toHaveText(original);
   await expect(values.last()).toContainText('480.00');
+  expect(errors).toEqual([]);
+});
+
+test('a saved 2023 P6 reopens on the points and Fit still shows the full circles', async ({
+  page,
+}) => {
+  const errors = await openApp(page, './index.html');
+  await selectExample(page, 'imo-2023-p6');
+  const canvas = page.getByLabel('Geometry canvas');
+  const baseWidth = async () => Number(await canvas.getAttribute('data-zoom')) * 8;
+  const size = await canvas.boundingBox();
+  if (!size) throw new Error('Missing canvas');
+  const span = Math.min(size.width, size.height);
+  await expect.poll(baseWidth).toBeGreaterThan(span / 2);
+  await page.getByRole('button', { name: /^File: /u }).click();
+  const saving = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save / Download .geo', exact: true }).click();
+  const file = await saving;
+  const data = await readFile(await file.path());
+  await page.getByRole('button', { name: 'Fit', exact: true }).click();
+  await expect.poll(baseWidth).toBeLessThan(span / 4);
+  await page.getByLabel('Open .geo file', { exact: true }).setInputFiles({
+    name: file.suggestedFilename(),
+    mimeType: 'text/plain',
+    buffer: data,
+  });
+  const dialog = page.getByRole('dialog', { name: 'Document files' });
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(baseWidth).toBeGreaterThan(span / 2);
+  await tab(page, 'Write-up');
+  await expect(page.getByRole('textbox', { name: 'Write-up editor', exact: true })).toContainText(
+    'IMO 2023 P6',
+  );
   expect(errors).toEqual([]);
 });

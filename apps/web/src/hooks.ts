@@ -12,7 +12,7 @@ import { assertNever } from '@geomira/num/assert';
 import type { Scene } from '@geomira/scene/types';
 import type { Size, Viewport } from '@geomira/scene/viewport';
 import { FIT_MARGIN, viewportFor, WIDE_FIT_MARGIN } from './figure';
-import { openingScene } from './examples';
+import { openingScene, problemForWriteUp } from './examples';
 import { watchRecovery } from './watch-recovery';
 import { modalOwnsInteraction } from './Modal';
 import type { EditorStore, Notice, Snapshot } from './store';
@@ -192,10 +192,9 @@ export function useFitOnOpen(
   useEffect(() => {
     if (size === null) return;
     const { doc, viewport } = store.current();
+    const problem = problemForWriteUp(store.getSnapshot().writeUp);
     const browsing =
-      store.autosave.origin() === 'example' &&
-      !store.autosave.wasEdited() &&
-      store.getSnapshot().writeUp !== '';
+      problem !== undefined && problem.title === doc.meta.title && !store.autosave.wasEdited();
     // Opening or folding the statement changes the canvas size. Follow that resize
     // only while the reader is still using the original, automatically fitted view.
     if (fits === fitted.current.id && (!browsing || viewport !== fitted.current.view)) return;

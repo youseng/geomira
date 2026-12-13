@@ -6,7 +6,7 @@
 
 **Objects → Claims** retains each current result after its notice disappears. A saved claim is reevaluated quietly on opening. Write-up also accepts Ctrl+Shift+Z for redo on Windows. [Decision](adr/0098-imo-examples-and-object-claims.md) · [Claim lifecycle](../apps/web/e2e/object-claims.spec.ts) · [Example browsing and dragging](../apps/web/e2e/imo-examples.spec.ts) · [Offline use](../apps/web/e2e/imo-pwa.spec.ts)
 
-Local `pnpm verify` passed with 588 files and 5,624 tests, including 79 example checks. The public Playwright selection passed 148 cases across Chromium, Firefox, WebKit, phone layout, local HTML and offline use. No frozen tests changed.
+Local `pnpm verify` passed with 588 files and 5,624 tests, including 79 example checks. The public Playwright selection passed 155 cases across Chromium, Firefox, WebKit, phone layout, local HTML and offline use. These include saving 2023 P6, reopening it on the triangle and fitting its full circles. No frozen tests changed.
 
 ## Interactive About page
 

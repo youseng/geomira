@@ -21,6 +21,6 @@ The year links below point to papers in the [International Mathematical Olympiad
 
 ## Moving the points
 
-- In **2023 P6**, drag $A_1$ or $B_1$ along its median. The third angle is determined by the required sum. The initial view frames the points. **Fit** shows the three full circles.
+- In **2023 P6**, drag $A_1$ or $B_1$ along its median. The third angle is determined by the required sum. Opening the example or its saved file frames the triangle. **Fit** shows all three circles in full.
 - In **2018 P6** and **2026 P2**, **Move such that** supplied numerical positions for $X$ and $K$, respectively. Dragging can invalidate the angle conditions. Reopen the example to reset it or use the command in its **Text** comments to find a fresh position.
 - In any example, moving a point too far can change an assumed order or take a point outside the required region. The [geometry checks](../apps/web/test/imo-constructions.test.ts) and [starting position checks](../apps/web/test/imo-setups.test.ts) cover the supplied configurations.
