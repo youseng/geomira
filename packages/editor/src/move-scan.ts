@@ -13,9 +13,11 @@ interface Vertex extends Vec2 {
 const whole = (v: number | null | undefined): v is number =>
   typeof v === 'number' && Number.isFinite(v);
 
+const satisfied = (v: number | null | undefined) => whole(v) && Math.abs(v) <= MOVE_RESIDUAL;
+
 function promising(v: Vertex[], i: number): boolean {
   const vals = v.map((p) => p.r[i]).filter(whole);
-  if (!vals.length || vals.every((n) => n === 0)) return false;
+  if (!vals.length || vals.every(satisfied)) return false;
   const mid = v[4]?.r[i],
     corners = v
       .slice(0, 4)
@@ -35,8 +37,8 @@ function crossing(a: Vertex, b: Vertex, i: number, read: (p: Vec2) => Vertex): V
     lo = a.r[i],
     hi = b.r[i];
   if (!whole(lo) || !whole(hi)) return;
-  if (Math.abs(lo) <= MOVE_RESIDUAL) return a;
-  if (Math.abs(hi) <= MOVE_RESIDUAL) return b;
+  if (satisfied(lo)) return a;
+  if (satisfied(hi)) return b;
   if (Math.sign(lo) === Math.sign(hi)) return;
   const target = Math.min(Math.abs(lo), Math.abs(hi)) / 8;
   for (let k = 0; k < 9; k++) {
@@ -62,7 +64,7 @@ function contour(v: Vertex[], i: number, read: (p: Vec2) => Vertex, out: Segment
     const a = v[k],
       b = v[(k + 1) % 4];
     if (!a || !b || !whole(a.r[i]) || !whole(b.r[i])) continue;
-    if ([a, b, center].every((p) => p.r[i] === 0)) continue;
+    if ([a, b, center].every((p) => satisfied(p.r[i]))) continue;
     const hits = [
       crossing(a, b, i, read),
       crossing(b, center, i, read),
@@ -86,6 +88,14 @@ function cachedSamples(sample: Sample) {
     return v;
   };
 }
+/** Conditions already satisfied across a cell need no contour of their own. */
+function sharedCrossing(v: Vertex[], possible: boolean[]) {
+  return (
+    possible.some(Boolean) &&
+    possible.every((crosses, i) => crosses || v.every(({ r }) => satisfied(r[i])))
+  );
+}
+
 /** Bounded adaptive search. Yield between cells so the browser can repaint and cancel.
  * Roots are numerical witnesses, and undiscovered or out-of-view components are possible. */
 export function* scanMove(
@@ -133,11 +143,8 @@ export function* scanMove(
     }
     const low = (p: Vertex) => (p.r.every(whole) ? Math.hypot(...p.r) : Infinity);
     const minimum = s === 4 && low(center) < Math.min(...v.slice(0, 4).map(low));
-    if (
-      roots.length < 48 &&
-      (count > 1 || !roots.length) &&
-      (minimum || (s === 1 && possible.every(Boolean)))
-    )
+    const crossingCell = s === 1 && sharedCrossing(v, possible);
+    if (roots.length < 48 && (count > 1 || !roots.length) && (minimum || crossingCell))
       find(center);
     yield;
   }

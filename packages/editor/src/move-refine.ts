@@ -1,6 +1,7 @@
 import { MOVE_RESIDUAL } from '@geomira/num/tolerance';
 import type { Rect, Vec2 } from '@geomira/scene/viewport';
 
+export const MOVE_DECIMALS = 10;
 export type Sample = (p: Vec2) => readonly (number | null)[];
 export function withinMoveTolerance(r: readonly (number | null)[]): boolean {
   return r.length > 0 && r.every((v) => v !== null && Math.abs(v) <= MOVE_RESIDUAL);
@@ -27,23 +28,87 @@ function derivative(
   const span = (a === r ? p : hi)[axis] - (b === r ? p : lo)[axis];
   return r.map((_, i) => (span ? ((a[i] ?? 0) - (b[i] ?? 0)) / span : 0));
 }
+interface Row {
+  x: number;
+  y: number;
+  residual: number;
+}
+
+/** A Givens rotation eliminates one derivative while preserving the sum of squares. */
+function eliminate(pivot: Row, row: Row, axis: 'x' | 'y') {
+  if (row[axis] === 0) return;
+  const norm = Math.hypot(pivot[axis], row[axis]);
+  const c = pivot[axis] / norm,
+    s = row[axis] / norm;
+  for (const key of ['x', 'y', 'residual'] as const) {
+    const u = pivot[key],
+      v = row[key];
+    pivot[key] = c * u + s * v;
+    row[key] = c * v - s * u;
+  }
+  row[axis] = 0;
+}
+
 function direction(
   a: readonly number[],
   b: readonly number[],
   r: readonly number[],
 ): Vec2 | undefined {
-  const [x = 0, u = 0] = a,
-    [y = 0, v = 0] = b,
-    [first = 0, second = 0] = r;
-  // Solve the Jacobian directly. Normal equations square the condition number and
-  // can discard distinct loci that meet at a small angle.
+  const rows = r.map((residual, i) => ({ x: a[i] ?? 0, y: b[i] ?? 0, residual }));
+  const [top, bottom = { x: 0, y: 0, residual: 0 }, ...remaining] = rows;
+  if (!top) return;
+  // Reduce a taller Jacobian to two rows by QR. The remaining residuals are
+  // independent of the step. The line search still checks every original row.
+  if (remaining.length) {
+    eliminate(top, bottom, 'x');
+    for (const row of remaining) {
+      eliminate(top, row, 'x');
+      eliminate(bottom, row, 'y');
+    }
+  }
+  const { x, y, residual: first } = top,
+    { x: u, y: v, residual: second } = bottom;
+  // Solve directly. Normal equations can lose a shallow crossing.
   const det = x * v - y * u;
-  if (Math.abs(det) > Number.EPSILON * 16 * Math.hypot(x, y) * Math.hypot(u, v))
+  const scale = remaining.length
+    ? Math.hypot(...a) * Math.hypot(...b)
+    : Math.hypot(x, y) * Math.hypot(u, v);
+  if (Math.abs(det) > Number.EPSILON * 16 * scale)
     return { x: (y * second - v * first) / det, y: (u * first - x * second) / det };
-  // Minimum-norm least-squares correction for one row or parallel rows.
+  // Minimum-norm correction for a single condition or parallel rows.
   const norm2 = x * x + y * y + u * u + v * v;
   if (!(norm2 > 0 && Number.isFinite(norm2))) return;
   return { x: -(x * first + u * second) / norm2, y: -(y * first + v * second) / norm2 };
+}
+
+function improve(at: Sample, p: Vec2, r: readonly number[]): Vec2 | undefined {
+  const d = direction(derivative(at, p, 'x', r), derivative(at, p, 'y', r), r);
+  if (!d) return;
+  const norm = Math.hypot(...r);
+  let t = Math.min(1, 0.25 / Math.hypot(d.x, d.y));
+  for (let retry = 0; retry < 16; retry++) {
+    const next = { x: clip(p.x + d.x * t), y: clip(p.y + d.y * t) };
+    if (next.x === p.x && next.y === p.y) return;
+    const trial = at(next);
+    if (valid(trial) && Math.hypot(...trial) < norm) return next;
+    t /= 2;
+  }
+  return;
+}
+
+/** The view transform can turn 1 into 0.9999999999999996. Try the displayed
+ * coordinates only within roundoff, in view, and with zero error in every row. */
+function witness(sample: Sample, box: Rect, p: Vec2): Vec2 {
+  function display(value: number, min: number, max: number) {
+    const q = Number(value.toFixed(MOVE_DECIMALS));
+    const roundoff = Number.EPSILON * 16 * Math.max(Math.abs(min), Math.abs(max));
+    return q >= min && q <= max && Math.abs(q - value) <= roundoff ? q : value;
+  }
+  const x = display(p.x, box.minX, box.maxX),
+    y = display(p.y, box.minY, box.maxY);
+  if (x === p.x && y === p.y) return p;
+  const r = sample({ x, y });
+  return r.length > 0 && r.every((v) => v === 0) ? { x, y } : p;
 }
 
 /** Damped local least squares in viewport coordinates. Undefined includes stationary nonzero
@@ -58,22 +123,18 @@ export function refineMove(sample: Sample, box: Rect, seed: Vec2): Vec2 | undefi
   for (let n = 0; n < 48; n++) {
     const r = at(p);
     if (!valid(r)) return;
-    if (withinMoveTolerance(r)) return world(p);
-    const d = direction(derivative(at, p, 'x', r), derivative(at, p, 'y', r), r);
-    if (!d) return;
-    const norm = Math.hypot(...r);
-    let moved = false;
-    let t = Math.min(1, 0.25 / Math.hypot(d.x, d.y));
-    for (let retry = 0; retry < 16 && !moved; retry++) {
-      const next = { x: clip(p.x + d.x * t), y: clip(p.y + d.y * t) };
-      if (next.x === p.x && next.y === p.y) break;
-      const trial = at(next);
-      if (valid(trial) && Math.hypot(...trial) < norm) {
-        p = next;
-        moved = true;
-      } else t /= 2;
+    if (withinMoveTolerance(r)) {
+      // Nearly parallel conditions can give a tiny residual before the position
+      // has settled. Try one more correction, keeping an already valid witness.
+      if (r.length > 2 && n > 0 && r.some((v) => v !== 0)) {
+        const q = improve(at, p, r);
+        if (q && withinMoveTolerance(at(q))) return witness(sample, box, world(q));
+      }
+      return witness(sample, box, world(p));
     }
-    if (!moved) return;
+    const next = improve(at, p, r);
+    if (!next) return;
+    p = next;
   }
   return;
 }

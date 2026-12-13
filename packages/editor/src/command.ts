@@ -27,6 +27,7 @@ import { triangleCommand, triangleRequest } from './command-triangle';
 import { applyEdit } from './edit';
 import type { EditResult } from './result';
 import type { EditorEnv, EditorState } from './state';
+import { moveCountError } from './tool-state';
 import { TOOLS, type ToolUI } from './tools';
 
 export type CommandResult =
@@ -112,8 +113,8 @@ export function runCommand(
   const move = /^move\s+(\S+)\s+such\s+that\s+(.+)$/iu.exec(trimmed);
   if (move?.[1] && move[2]) {
     const conditions = move[2].split(/\s+and\s+/iu);
-    if (conditions.length > 2)
-      return { kind: 'error', reason: 'Enter one or two conditions.', diagnostics: [] };
+    const reason = moveCountError(conditions.length);
+    if (reason) return { kind: 'error', reason, diagnostics: [] };
     const result = applyEdit(state, { kind: 'tool', tool: 'move_such_that' }, env);
     if (!result.ok) return { kind: 'error', reason: result.reason, diagnostics: [] };
     const toolState = { ...result.state.toolState, moveRequest: { point: move[1], conditions } };
