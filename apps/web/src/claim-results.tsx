@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { Document } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
 import type { ClaimValue } from '@geomira/claims/eval-claim';
@@ -136,12 +144,11 @@ export function ClaimFeedback({
 }: ClaimProps & { openCount: number; children: ReactNode }) {
   const [result, publish] = useState<Judged>();
   const values = result?.doc === doc ? result.values : undefined;
+  const current = useMemo(() => (doc.claims.length ? { doc, values } : null), [doc, values]);
   return (
     <>
       <Notices key={openCount} doc={doc} registry={registry} publish={publish} />
-      <Current.Provider value={doc.claims.length ? { doc, values } : null}>
-        {children}
-      </Current.Provider>
+      <Current.Provider value={current}>{children}</Current.Provider>
     </>
   );
 }
