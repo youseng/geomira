@@ -123,14 +123,14 @@ figure::before {
   fill: var(--blue);
   text-anchor: start;
 }
-figcaption,
+.figure-bar,
 .figure-link,
 .controls,
 button {
   display: flex;
   align-items: center;
 }
-figcaption {
+.figure-bar {
   justify-content: space-between;
   flex-wrap: wrap;
   margin: 0 6%;

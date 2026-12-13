@@ -30,6 +30,7 @@ test('the Simson line responds to dragging, keys and playback without horizontal
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('./about.html');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Geomira');
   const point = page.getByRole('slider', { name: 'Point P on the circumcircle' });
   const line = page.locator('#simson-line');
   const original = await line.getAttribute('d');

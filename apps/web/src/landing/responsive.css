@@ -154,7 +154,7 @@
   }
 }
 @container (max-width: 575px) {
-  figcaption {
+  .figure-bar {
     margin-inline: 2%;
   }
   #question {
@@ -186,7 +186,7 @@
   #drawing #hint text {
     font-size: 25px;
   }
-  figcaption,
+  .figure-bar,
   #question {
     margin-inline: 0;
   }
@@ -218,5 +218,19 @@
   }
   .controls {
     margin-top: 6px;
+  }
+}
+@media (scripting: none) {
+  #drawing,
+  .controls,
+  figure::before {
+    display: none;
+  }
+  .figure-bar,
+  #question {
+    margin-inline: 0;
+  }
+  figcaption p {
+    margin-top: 12px;
   }
 }
