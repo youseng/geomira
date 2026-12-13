@@ -257,22 +257,33 @@ function PageHeader({
 }
 
 function PanelView({ app }: { app: ReturnType<typeof useApp> }) {
+  const { store, snap } = app.page;
   return (
-    <SidePanel
-      store={app.page.store}
-      workspace={app.workspace}
-      state={app.page.snap.state}
-      scene={app.page.scene}
-      undrawable={app.undrawable}
-      runs={app.page.runs}
-      discovery={app.page.discovery}
-      tab={app.panels.tab}
-      onTab={app.panels.showTab}
-      open={app.panels.open}
-      onClose={app.panels.close}
-      claimBox={app.claimBox}
-      onStyle={app.style.open}
-    />
+    <ClaimFeedback openCount={snap.openCount} doc={snap.state.doc} registry={store.env.registry}>
+      <Commands
+        store={store}
+        size={app.size}
+        inputRef={app.commandRef}
+        onApplied={app.workspace.dismissGuide}
+      />
+      <Boundary onError={app.page.onInternal}>
+        <SidePanel
+          store={store}
+          workspace={app.workspace}
+          state={snap.state}
+          scene={app.page.scene}
+          undrawable={app.undrawable}
+          runs={app.page.runs}
+          discovery={app.page.discovery}
+          tab={app.panels.tab}
+          onTab={app.panels.showTab}
+          open={app.panels.open}
+          onClose={app.panels.close}
+          claimBox={app.claimBox}
+          onStyle={app.style.open}
+        />
+      </Boundary>
+    </ClaimFeedback>
   );
 }
 
@@ -318,7 +329,6 @@ export function App() {
   const { store, snap, scene } = page;
   const settled = useSettled(snap.state);
   const [recoveryHost, setRecoveryHost] = useState<HTMLDivElement | null>(null);
-  const commands = { store, size, inputRef: commandRef, onApplied: app.workspace.dismissGuide };
   return (
     <AboutContext.Provider value={page.about}>
       <div
@@ -351,16 +361,7 @@ export function App() {
           />
           <StageFooter app={app} />
         </Stage>
-        <ClaimFeedback
-          openCount={snap.openCount}
-          doc={snap.state.doc}
-          registry={store.env.registry}
-        >
-          <Commands {...commands} />
-          <Boundary onError={page.onInternal}>
-            <PanelView app={app} />
-          </Boundary>
-        </ClaimFeedback>
+        <PanelView app={app} />
         <StyleCardView app={app} />
         <ToolCardView tools={app.tools} workspace={app.workspace} />
         <PointDialog store={store} active={snap.state.tool === 'condition_point'} />
