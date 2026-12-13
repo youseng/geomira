@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import {
   applyMove,
+  MOVE_DECIMALS,
   refineMove,
   scanMove,
   type MoveProblem,
   type MovePlot,
 } from '@geomira/editor/move-such-that';
 import { toWorld, toScreen, worldRect, type View, type Vec2 } from '@geomira/scene/viewport';
+import { pathData } from './move-path';
 import { useWheelZoom } from './surface';
 import { logicalPoint } from './surface-coordinates';
 import type { EditorStore } from './store';
@@ -40,17 +42,14 @@ function usePlot(p: MoveProblem, box: ReturnType<typeof worldRect>, count: numbe
   }, [p, box, count]);
   return plot;
 }
-const label = (q: Vec2) => '(' + q.x.toFixed(10) + ', ' + q.y.toFixed(10) + ')';
-function pathData(segments: MovePlot['segments'][number], view: View) {
-  return segments
-    .map(([a, b]) => {
-      const p = toScreen(view, a),
-        q = toScreen(view, b);
-      return (
-        'M' + p.x.toFixed(2) + ' ' + p.y.toFixed(2) + 'L' + q.x.toFixed(2) + ' ' + q.y.toFixed(2)
-      );
-    })
-    .join('');
+const label = (q: Vec2) =>
+  '(' + q.x.toFixed(MOVE_DECIMALS) + ', ' + q.y.toFixed(MOVE_DECIMALS) + ')';
+export function LocusSwatch({ index }: { index: number }) {
+  return (
+    <svg aria-hidden="true" width="36" height="8" className="move-swatch">
+      <path className={'locus-' + String(index)} d="M2 4H34" />
+    </svg>
+  );
 }
 function nearMarker(roots: Vec2[], pos: Vec2, zoom: number) {
   let nearest: Vec2 | undefined,
@@ -64,7 +63,21 @@ function nearMarker(roots: Vec2[], pos: Vec2, zoom: number) {
   }
   return nearest;
 }
-export function MovePreview({ store, view, search, back, close }: Props) {
+interface Expansion {
+  expanded: boolean;
+  toggle: () => void;
+}
+// Zooming changes the search domain. Reset the plot and selection, but keep
+// the legend out of the way if the user minimized it to see a crossing.
+export function MovePreview(props: Props) {
+  const [expanded, setExpanded] = useState(true);
+  const toggle = () => {
+    setExpanded((value) => !value);
+  };
+  return <Plot key={JSON.stringify(props.view)} {...props} expanded={expanded} toggle={toggle} />;
+}
+
+function Plot({ store, view, search, back, close, expanded, toggle }: Props & Expansion) {
   const { p, lines } = search;
   const { cx, cy, zoom } = view.viewport,
     { width, height } = view.size;
@@ -107,7 +120,7 @@ export function MovePreview({ store, view, search, back, close }: Props) {
     <>
       <LocusMap {...{ view, paths, plot, screen, pick, store }} />
       <PreviewCard
-        {...{ store, p, lines, plot, at, chosen, error, back, close, snap }}
+        {...{ store, p, lines, plot, at, chosen, error, back, close, snap, expanded, toggle }}
         select={(q) => {
           setChosen(q);
           setError('');
@@ -156,6 +169,7 @@ function LocusMap({
         }
       }}
     >
+      <rect className="move-veil" width="100%" height="100%" />
       {paths?.map((d, i) => (
         <path key={i} className={'move-locus locus-' + String(i)} d={d} />
       ))}
@@ -167,7 +181,7 @@ function LocusMap({
     </svg>
   );
 }
-interface CardProps {
+interface CardProps extends Expansion {
   store: EditorStore;
   p: MoveProblem;
   lines: string[];
@@ -180,60 +194,97 @@ interface CardProps {
   snap: () => void;
   select: (q: Vec2 | undefined) => void;
 }
-function PreviewCard({
-  store,
-  p,
-  lines,
+function FoundPositions({
   plot,
   at,
   chosen,
-  error,
-  back,
-  close,
-  snap,
   select,
-}: CardProps) {
+}: Pick<CardProps, 'plot' | 'at' | 'chosen' | 'select'>) {
+  if (!plot || plot.roots.length < 2) return null;
+  return (
+    <label>
+      Found positions{' '}
+      <select
+        aria-label="Found positions"
+        value={at ? plot.roots.indexOf(at) : -1}
+        onChange={(e) => {
+          select(plot.roots[Number(e.target.value)]);
+        }}
+      >
+        {chosen && !plot.roots.includes(chosen) && <option value={-1}>Clicked position</option>}
+        {plot.roots.map((q, i) => (
+          <option key={i} value={i}>
+            {label(q)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function PreviewHeader({ name, expanded, toggle }: Expansion & { name: string | undefined }) {
+  return (
+    <header>
+      <strong>
+        Move {name}
+        {expanded && ' such that'}
+      </strong>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-label={expanded ? 'Minimize preview' : 'Expand preview'}
+        onClick={toggle}
+      >
+        <svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16">
+          <path
+            d={expanded ? 'M3 10l5-5 5 5' : 'M3 6l5 5 5-5'}
+            stroke="currentColor"
+            strokeWidth="1.6"
+            fill="none"
+          />
+        </svg>
+      </button>
+    </header>
+  );
+}
+function PreviewCard(props: CardProps) {
+  const { store, p, lines, plot, at, error, back, close, snap, expanded, toggle } = props;
+  const name = store.current().doc.objects.find((o) => o.id === p.id)?.name;
   return (
     <section className="move-preview" aria-label="Move such that preview">
-      <strong>Move {store.current().doc.objects.find((o) => o.id === p.id)?.name} such that</strong>
-      {lines.map((line, i) => (
-        <div className="move-key" key={i}>
-          <i className={'locus-' + String(i)} />
-          {line}
-        </div>
-      ))}
-      <span role="status">
-        {!plot
-          ? 'Searching the visible region…'
-          : error || (at ? 'Numerical solution ' + label(at) : 'No solution found in this view.')}
-      </span>
-      {plot && <small>Click or drag on the plot to refine a position.</small>}
-      {plot && plot.roots.length > 1 && (
-        <label>
-          Found positions{' '}
-          <select
-            aria-label="Found positions"
-            value={at ? plot.roots.indexOf(at) : -1}
-            onChange={(e) => {
-              select(plot.roots[Number(e.target.value)]);
-            }}
-          >
-            {chosen && !plot.roots.includes(chosen) && <option value={-1}>Clicked position</option>}
-            {plot.roots.map((q, i) => (
-              <option key={i} value={i}>
-                {label(q)}
-              </option>
+      <PreviewHeader name={name} expanded={expanded} toggle={toggle} />
+      {expanded && (
+        <>
+          <div className="move-legend">
+            {lines.map((line, i) => (
+              <div className="move-key" key={i}>
+                <LocusSwatch index={i} />
+                <span>
+                  {line}
+                  {plot?.segments[i]?.length === 0 && (
+                    <span className="move-empty"> (no curve found)</span>
+                  )}
+                </span>
+              </div>
             ))}
-          </select>
-        </label>
+          </div>
+          <span role="status">
+            {!plot
+              ? 'Searching the visible region…'
+              : error ||
+                (at ? 'Numerical solution ' + label(at) : 'No solution found in this view.')}
+          </span>
+          {plot && <small>Click or drag on the plot to refine a position.</small>}
+          <FoundPositions {...props} />
+          <footer>
+            <button onClick={back}>Edit conditions</button>
+            <button onClick={close}>Cancel</button>
+            <button className="move-snap" disabled={!at || !!error} onClick={snap}>
+              Snap point
+            </button>
+          </footer>
+        </>
       )}
-      <footer>
-        <button onClick={back}>Edit conditions</button>
-        <button onClick={close}>Cancel</button>
-        <button className="move-snap" disabled={!at || !!error} onClick={snap}>
-          Snap point
-        </button>
-      </footer>
     </section>
   );
 }

@@ -23,7 +23,15 @@ through either list.
 
 Type `claim angle ABC = angle DEF` for matching arcs, `claim AB = CD` for matching ticks, or `claim ABCD cyclic` for a dashed circle. Entering a claim shows its statement and current result for three seconds. **Objects → Claims** keeps each statement and its **True**, **False** or **Undefined** result available for the current figure. Undefined results include a reason. Each claim has its own timer. Its message returns when its result changes, including during a drag. Opening a saved figure restores its marks quietly. A false claim keeps its marks so you can see how the geometry differs. An undefined result can occur when a needed point or angle degenerates. The marks follow the construction through dragging and reopening and appear in figure exports.
 
-To adjust a free point, choose **Points → Move such that** or search for **snap point**. You can also type `Move A such that 3MJ = KJ and L lies on circle TAD`. Use one or two conditions. Click or drag near a curve or crossing, then choose **Snap point**. The plotted curves cover the visible area. The result shows the error in each condition and saves the new coordinates as one undoable edit.
+To adjust a free point, choose **Points → Move such that** or search for **snap point**. Enter one condition, then use **Add condition** for up to four in total. Use **×** to remove a row. In the command bar, join conditions with `and`. Try this in **IMO 2026 P2** after dragging K a short distance.
+
+```text
+Move K such that angle KBA = angle ACL and angle LBK = angle LNC and angle LCK = angle BMK
+```
+
+Choose **Plot conditions** in the dialog. The construction fades while each locus takes the colour and line pattern beside its condition. Minimize the legend if it covers the crossing. A condition that already holds throughout the view may have no curve to draw, as with the first angle above. Geomira still checks it when you snap.
+
+Click or drag near a curve or crossing, then choose **Snap point**. The numerical search covers the visible area and can miss positions. Geomira checks all conditions on the rebuilt figure, reports each error and saves the coordinates as one undoable edit. Dragging the point later can change the measurements.
 
 The complete grouped palette stays available. Its groups follow the task: **Points**,
 **Lines**, **Circles**, **Triangle** (each centre beside its circle: O and the circumcircle,
