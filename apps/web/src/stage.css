@@ -66,13 +66,16 @@
   box-shadow: var(--shadow);
   font-size: 13px;
 }
-.claim-notices strong {
+.claim-notices strong,
+.object-claims strong {
   color: var(--muted);
 }
-.claim-notices [data-result='true'] {
+.claim-notices [data-result='true'],
+.object-claims [data-result='true'] {
   color: var(--ok);
 }
-.claim-notices [data-result='false'] {
+.claim-notices [data-result='false'],
+.object-claims [data-result='false'] {
   color: var(--bad);
 }
 

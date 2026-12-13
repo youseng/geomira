@@ -351,11 +351,16 @@ export function App() {
           />
           <StageFooter app={app} />
         </Stage>
-        <ClaimFeedback key={snap.openCount} doc={snap.state.doc} registry={store.env.registry} />
-        <Commands {...commands} />
-        <Boundary onError={page.onInternal}>
-          <PanelView app={app} />
-        </Boundary>
+        <ClaimFeedback
+          openCount={snap.openCount}
+          doc={snap.state.doc}
+          registry={store.env.registry}
+        >
+          <Commands {...commands} />
+          <Boundary onError={page.onInternal}>
+            <PanelView app={app} />
+          </Boundary>
+        </ClaimFeedback>
         <StyleCardView app={app} />
         <ToolCardView tools={app.tools} workspace={app.workspace} />
         <PointDialog store={store} active={snap.state.tool === 'condition_point'} />

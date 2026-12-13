@@ -7,6 +7,7 @@ import type { EditorState } from '@geomira/editor/state';
 import { assertNever } from '@geomira/num/assert';
 import type { EditorStore } from '../store';
 import { EyeIcon } from '../SelectionBar';
+import { ClaimList } from '../claim-results';
 import { MeasurementsList } from './MeasurementsList';
 
 export interface ObjectsPanelProps {
@@ -138,6 +139,7 @@ export function ObjectsPanel({ store, state, undrawable, onStyle }: ObjectsPanel
   const groups = useMemo(() => objectsByLayer(state), [state]);
   return (
     <div className="objects">
+      <ClaimList />
       <MeasurementsList
         store={store}
         state={state}
