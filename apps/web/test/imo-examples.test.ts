@@ -24,23 +24,9 @@ const geometry = [
   '2015-p3',
   '2015-p4',
 ];
-const setups = [
-  '2026-p3',
-  '2026-p4',
-  '2025-p1',
-  '2020-p6',
-  '2018-p4',
-  '2017-p3',
-  '2016-p3',
-  '2016-p6',
-  '2015-p1',
-];
 
-it('lists the IMO constructions and starting positions separately in contest order', () => {
-  for (const setup of [true, false]) {
-    const ids = IMO_EXAMPLES.filter((e) => e.setup === setup).map((e) => e.id);
-    expect(ids).toEqual((setup ? setups : geometry).map((id) => 'imo-' + id));
-  }
+it('lists only the IMO geometry constructions in contest order', () => {
+  expect(IMO_EXAMPLES.map((e) => e.id)).toEqual(geometry.map((id) => 'imo-' + id));
   expect(problemForWriteUp('## IMO 2026 P20\n')).toBeUndefined();
   expect(problemForWriteUp('## IMO 2026 P2 [link](https://example.org/)\n')).toBeUndefined();
 });
@@ -76,7 +62,7 @@ describe.each(IMO_EXAMPLES)('$title', ({ title, text, year, number, paper }) => 
   it('renders all the math in the question and identifies the official paper and day', () => {
     const source = parsePortable(text, registry).doc.writeUp ?? '';
     expect(source.startsWith('## ' + title + '\n\n')).toBe(true);
-    expect(source).toMatch(/show that|determine|find|what is|can the hunter/iu);
+    expect(source).toMatch(/show that/iu);
     expect(source).not.toMatch(/solution|hint|answer/iu);
     expect(source.length).toBeGreaterThan(130);
     const { formulas } = createWriteUpFormatter()(source);

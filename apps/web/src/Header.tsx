@@ -158,18 +158,6 @@ export function ignoredOnExamples(key: string, modified: boolean): boolean {
   return (key.length === 1 && key !== ' ') || moves.includes(key);
 }
 
-function ProblemGroup({ setup }: { setup: boolean }) {
-  return (
-    <optgroup label={setup ? 'IMO games and point sets' : 'IMO geometry'}>
-      {IMO_EXAMPLES.filter((e) => e.setup === setup).map((e) => (
-        <option key={e.id} value={e.id}>
-          {e.title}
-        </option>
-      ))}
-    </optgroup>
-  );
-}
-
 function Examples(p: { onExample: (id: string) => void }) {
   return (
     <label className="examples">
@@ -185,8 +173,13 @@ function Examples(p: { onExample: (id: string) => void }) {
         }}
       >
         <option value="">Choose a figure…</option>
-        <ProblemGroup setup={false} />
-        <ProblemGroup setup />
+        <optgroup label="IMO geometry">
+          {IMO_EXAMPLES.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.title}
+            </option>
+          ))}
+        </optgroup>
         <optgroup label="Other figures">
           {EXAMPLES.map((e) => (
             <option key={e.id} value={e.id}>

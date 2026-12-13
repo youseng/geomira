@@ -50,15 +50,15 @@ test('IMO examples open with a typeset question and preserve the previous docume
   expect(errors).toEqual([]);
 });
 
-test('the catalogue lists both groups and an explicit zoom survives a resize', async ({ page }) => {
+test('the IMO catalogue is geometry only and an explicit zoom survives a resize', async ({
+  page,
+}) => {
   const errors = await openApp(page, './index.html');
   await page.getByRole('button', { name: 'More actions', exact: true }).click();
   const examples = page.getByLabel('Example', { exact: true });
   await expect(examples.locator('optgroup[label="IMO geometry"] option')).toHaveCount(17);
-  await expect(examples.locator('optgroup[label="IMO games and point sets"] option')).toHaveCount(
-    9,
-  );
-  await examples.selectOption('imo-2025-p1');
+  await expect(examples.locator('option[value^="imo-"]')).toHaveCount(17);
+  await examples.selectOption('imo-2025-p2');
   const canvas = page.getByLabel('Geometry canvas');
   await expect(page.getByRole('tab', { name: 'Write-up' })).toHaveAttribute(
     'aria-selected',
@@ -75,8 +75,8 @@ test('the catalogue lists both groups and an explicit zoom survives a resize', a
   await page.setViewportSize({ ...size, height: size.height + 150, width: size.width + 105 });
   await tab(page, 'Write-up');
   const editor = page.getByRole('textbox', { name: 'Write-up editor', exact: true });
-  await expect(editor).toContainText('IMO 2025 P1');
-  await expect(editor).toContainText('sunny');
+  await expect(editor).toContainText('IMO 2025 P2');
+  await expect(editor).toContainText('orthocentre');
   await expect(canvas).toHaveAttribute('data-zoom', after);
   expect(errors).toEqual([]);
 });

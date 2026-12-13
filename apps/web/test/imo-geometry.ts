@@ -14,7 +14,7 @@ const size = (a: Point) => Math.hypot(a.x, a.y);
 const distance = (a: Point, b: Point) => size(sub(a, b));
 const direction = (a: Point) => Math.atan2(a.y, a.x);
 
-export function nextInCycle<T>(items: T[], i: number): T {
+function nextInCycle<T>(items: T[], i: number): T {
   const next = items[(i + 1) % items.length];
   if (next === undefined) throw new Error('Empty cycle');
   return next;

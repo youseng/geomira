@@ -8,7 +8,7 @@ const files = import.meta.glob<string>('../../../examples/*.geo', {
   import: 'default',
   eager: true,
 });
-const problems = import.meta.glob<string>('../../../examples/imo/**/*.geo', {
+const problems = import.meta.glob<string>('../../../examples/imo/*.geo', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -48,7 +48,7 @@ function problem([path, text]: [string, string]) {
     day;
   // Numerical placements carry a reproducible Move command in the construction.
   const moved = /^# Move (\w+) such that /mu.exec(text)?.[1];
-  return { id, text, title, paper, moved, setup: path.includes('/setups/'), year, number };
+  return { id, text, title, paper, moved, year, number };
 }
 
 /** Recent contests first, in problem order within the year. */
