@@ -13,7 +13,9 @@ import { applyEdit } from './edit';
 import { refuse, type EditResult } from './result';
 import { lockOf } from './locked';
 import { isFreePoint } from './drag';
+import { moveCountError } from './move-config';
 import { withinMoveTolerance, type Sample } from './move-refine';
+export { MAX_MOVE_CONDITIONS, MOVE_DECIMALS } from './move-config';
 export { refineMove } from './move-refine';
 export { scanMove, type MovePlot } from './move-scan';
 
@@ -114,11 +116,13 @@ export function prepareMove(
   const target = movablePoints(doc).find((o) => o.id === id);
   const start = values.values.get(id);
   if (!target || start?.kind !== 'point') return 'Choose an unlocked free point.';
-  if (lines.length < 1 || lines.length > 2) return 'Enter one or two conditions.';
+  const reason = moveCountError(lines.length);
+  if (reason) return reason;
   const conditions: MoveCondition[] = [];
-  for (const line of lines) {
-    const c = compileMoveCondition(doc, env.registry, line);
-    if (typeof c === 'string') return c;
+  for (const [index, line] of lines.entries()) {
+    const c = line.trim() ? compileMoveCondition(doc, env.registry, line) : 'Enter a condition.';
+    if (typeof c === 'string')
+      return lines.length === 1 ? c : 'Condition ' + String(index + 1) + ' · ' + c;
     conditions.push(c);
   }
   const refs = conditions.flatMap((c) => c.sides.flatMap(refsOf));

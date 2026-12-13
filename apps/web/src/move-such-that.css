@@ -8,17 +8,33 @@
   cursor: crosshair;
   z-index: 3;
 }
-.move-locus {
-  fill: none;
-  stroke-width: 2.3;
+.move-veil {
+  fill: var(--canvas);
+  fill-opacity: 0.56;
   pointer-events: none;
 }
-.move-locus.locus-0 {
-  stroke: #097599;
+.move-locus,
+.move-swatch path {
+  fill: none;
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
 }
-.move-locus.locus-1 {
-  stroke: #bd512c;
-  stroke-dasharray: 6 3;
+.locus-0 {
+  stroke: #006bc2;
+}
+.locus-1 {
+  stroke: #c34b14;
+  stroke-dasharray: 9 6;
+}
+.locus-2 {
+  stroke: #008464;
+  stroke-dasharray: 1 5;
+}
+.locus-3 {
+  stroke: #8b3cb0;
+  stroke-dasharray: 12 5 2 5;
 }
 .move-root {
   fill: #fff;
@@ -27,8 +43,70 @@
 }
 .move-chosen {
   fill: none;
-  stroke: #25394a;
-  stroke-width: 2;
+  stroke: #142c46;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 1px white);
+}
+.move-dialog .condition-fields,
+.move-condition label {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.move-dialog select {
+  height: 38px;
+  min-width: 0;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel2);
+  color: var(--text);
+  font-weight: 400;
+}
+.move-condition {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+}
+.move-condition label {
+  flex: 1;
+}
+.move-dialog button.remove-condition,
+.move-dialog button.add-condition {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  margin: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+}
+.move-dialog button.remove-condition {
+  flex: none;
+  width: 38px;
+  font-size: 21px;
+}
+.move-dialog button.add-condition {
+  justify-self: start;
+  color: var(--accent);
+  font-weight: 550;
+  margin: -8px 0 -4px -8px;
+}
+.move-dialog .add-condition span {
+  font-size: 18px;
+}
+.move-dialog button.add-condition:hover {
+  background: var(--accent-soft);
+}
+.move-dialog button.remove-condition:hover {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+@media (max-height: 600px) {
+  .move-dialog .condition-fields {
+    gap: 10px;
+  }
 }
 .move-preview {
   position: absolute;
@@ -36,7 +114,9 @@
   top: 8px;
   left: 8px;
   box-sizing: border-box;
-  max-width: calc(100% - 16px);
+  max-width: min(380px, calc(100% - 16px));
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   max-height: calc(100% - var(--status-h) - 12px);
   overflow: auto;
   display: grid;
@@ -49,8 +129,33 @@
   box-shadow: var(--shadow);
   font-size: 13px;
 }
+.move-preview header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: -5px -7px -3px 0;
+}
+.move-preview header button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+}
+.move-preview header button:hover {
+  background: var(--panel2);
+  color: var(--text);
+}
 .move-preview strong {
   font-size: 15px;
+}
+.move-legend {
+  display: grid;
+  gap: 5px;
 }
 .move-key {
   display: flex;
@@ -58,14 +163,19 @@
   gap: 8px;
   overflow-wrap: anywhere;
 }
-.move-key i {
+.move-swatch {
   flex: none;
-  width: 20px;
-  border-top: 2px solid #097599;
 }
-.move-key .locus-1 {
-  border-top: 2px dashed #bd512c;
+.move-preview select {
+  max-width: 100%;
 }
+.move-preview [role='status'] {
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.move-empty,
 .move-preview small {
   color: var(--muted);
 }
@@ -75,7 +185,77 @@
   flex-wrap: wrap;
   margin-top: 4px;
 }
+.move-preview footer button {
+  min-height: 32px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel2);
+}
+.move-preview footer button:hover:enabled {
+  border-color: var(--accent);
+}
 .move-preview .move-snap {
+  border-color: var(--accent);
+  font-weight: 550;
   background: var(--accent);
-  color: var(--accent-ink);
+  color: white;
+}
+
+.move-preview button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.move-dialog {
+  --accent-ink: white;
+}
+/* The controls follow the available drawing width, including with a wide side
+ * panel. Reuse the hint strip without resizing the canvas or restarting a scan. */
+.stage:has(.move-map) {
+  container: move-stage / inline-size;
+}
+@container move-stage (max-width: 760px) {
+  .stage-footer {
+    visibility: hidden;
+  }
+  .move-preview {
+    inset: auto 0 0;
+    max-width: none;
+    max-height: max(130px, calc(100% - 120px));
+    padding: 6px 10px 8px;
+    gap: 3px;
+    border-radius: 8px 8px 0 0;
+  }
+  .move-preview header {
+    margin: -3px -3px -3px 0;
+  }
+  .move-preview header button {
+    width: 44px;
+    height: 38px;
+  }
+  .move-preview small {
+    display: none;
+  }
+  .move-legend {
+    grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+    max-height: 72px;
+    overflow: auto;
+    gap: 2px 6px;
+  }
+  .move-key {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .move-preview [role='status'] {
+    font-size: 12px;
+    padding-top: 3px;
+  }
+  .move-preview footer {
+    justify-content: flex-end;
+    margin-top: 2px;
+  }
+  .move-preview footer button {
+    padding-inline: 7px;
+    min-height: 38px;
+  }
 }

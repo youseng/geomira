@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import { command, openApp, tool, text, clickWorld, dragWorld } from './helpers';
+import { command, openApp, tool, text, clickWorld, dragWorld, selectExample } from './helpers';
 test('plots both loci, snaps the selected intersection and reopens the same figure', async ({
   page,
 }) => {
@@ -10,7 +10,8 @@ test('plots both loci, snaps the selected intersection and reopens the same figu
   const form = page.getByRole('dialog', { name: 'Move such that' });
   await form.getByLabel('Free point').selectOption('A');
   await form.getByLabel('Condition', { exact: true }).fill('AB = AC');
-  await form.getByLabel('Second condition (optional)').fill('2AM = 2');
+  await form.getByRole('button', { name: 'Add condition' }).click();
+  await form.getByLabel('Condition 2', { exact: true }).fill('2AM = 2');
   await form.getByRole('button', { name: 'Plot conditions' }).click();
   const card = page.getByRole('region', { name: 'Move such that preview' });
   const options = card.getByLabel('Found positions');
@@ -117,4 +118,32 @@ test('plots the spelled-out angle example shown in Move such that', async ({ pag
   await dialog.getByRole('button', { name: 'Plot conditions' }).click();
   const preview = page.getByRole('region', { name: 'Move such that preview' });
   await expect(preview.getByRole('button', { name: 'Snap point' })).toBeEnabled();
+});
+
+test('IMO 2026 P2 checks all three angles without drawing a grid for the built-in equality', async ({
+  page,
+}) => {
+  const errors = await openApp(page, './index.html');
+  await selectExample(page, 'imo-2026-p2');
+  await command(
+    page,
+    'Move K such that angle KBA = angle ACL and angle LBK = angle LNC and angle LCK = angle BMK',
+  );
+  const card = page.getByRole('region', { name: 'Move such that preview' });
+  await expect(card.getByRole('button', { name: 'Snap point' })).toBeEnabled({ timeout: 20000 });
+  const paths = page.getByRole('img', { name: 'Condition loci' }).locator('path.move-locus');
+  await expect(paths).toHaveCount(3);
+  await expect(paths.nth(0)).toHaveAttribute('d', '');
+  await expect(card.locator('.move-key').first()).toContainText('no curve found');
+  for (const i of [1, 2]) await expect(paths.nth(i)).toHaveAttribute('d', /^M.+L/u);
+  await card.getByRole('button', { name: 'Minimize preview' }).click();
+  const zoom = page.getByLabel('Geometry canvas');
+  const previous = await zoom.getAttribute('data-zoom');
+  await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await expect(zoom).not.toHaveAttribute('data-zoom', previous ?? '');
+  await expect(paths).toHaveCount(3);
+  await card.getByRole('button', { name: 'Expand preview' }).click();
+  await expect(card.getByRole('button', { name: 'Snap point' })).toBeEnabled({ timeout: 20000 });
+  await card.getByRole('button', { name: 'Cancel' }).click();
+  expect(errors).toEqual([]);
 });

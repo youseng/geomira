@@ -95,6 +95,18 @@ function displayOf(doc: Document): DisplayList {
 }
 
 describe('L8 for labels: drawn = hit, through the renderer', () => {
+  it('keeps the point label font after a text box in a canvas export', () => {
+    const source = [
+      '@layer later',
+      'A = (-2, 0)',
+      't = text(A, "Note") [box, font=mono, size=24]',
+      'B = (2, 0) [layers=later]',
+    ].join('\n');
+    const display = displayOf(loadFigure(source, registry).doc);
+    expect(display.labels.map((l) => l.text)).toEqual(['A', 'Note', 'B']);
+    expect(checkLabels(display)).toBe(2);
+  });
+
   it('the examples', () => {
     let checked = 0;
     for (const ex of EXAMPLES) {

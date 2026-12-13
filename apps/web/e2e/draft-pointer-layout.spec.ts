@@ -57,6 +57,8 @@ for (const transition of ['title', 'download feedback']) {
   test(`${transition} applied on native pointer-down preserves the input layout and history`, async ({
     page,
   }) => {
+    const start = new Date();
+    await page.clock.install({ time: start });
     await page.setViewportSize({ width: 1024, height: 800 });
     await openApp(page, './index.html');
     await command(page, 'A=(0,3)');
@@ -70,7 +72,12 @@ for (const transition of ['title', 'download feedback']) {
     const title = transition === 'title' ? `@title "${LONG_TITLE}"\n` : '';
     const extra = transition === 'download feedback' ? 'B = (4, 0)\n' : '';
     const applied = `@version 1\n${title}A = (0, 3)\n${extra}`;
-    await (await textArea(page)).fill(applied);
+    // We are testing a press before the 500 ms automatic apply. Measuring the
+    // canvas and installing the native listeners can take longer on a busy runner.
+    const area = await textArea(page);
+    await page.clock.pauseAt(new Date(start.getTime() + 60_000));
+    await area.fill(applied);
+    await expect(page.locator('.document-draft')).toHaveAttribute('data-active', 'true');
     const canvas = page.getByLabel('Geometry canvas');
     await canvas.scrollIntoViewIfNeeded();
     const header = page.locator('.topbar');
@@ -91,6 +98,7 @@ for (const transition of ['title', 'download feedback']) {
       const from = await screenOf(page, 0, 3);
       await page.mouse.move(from.x, from.y);
       await page.mouse.down();
+      await page.clock.resume();
       await page.mouse.move(from.x + 25, from.y + 15, { steps: 4 });
       await page.mouse.up();
     });

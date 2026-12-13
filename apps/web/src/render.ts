@@ -297,7 +297,7 @@ export function drawDisplay(
   for (const item of display.items) drawItem(ctx, item, theme);
   for (const l of display.labels) {
     if (l.box === undefined) drawLabel(ctx, l, theme, fonts);
-    else if (boxes === 'canvas') drawBox(ctx, l, l.box, theme);
+    else if (boxes === 'canvas') drawBox(ctx, l, l.box, theme, fonts);
   }
   ctx.globalAlpha = 1;
 }
