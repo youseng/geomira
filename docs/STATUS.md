@@ -1,5 +1,15 @@
 # STATUS
 
+## Move such that with up to four conditions (ADR-0099)
+
+**Points → Move such that** starts with one condition. **Add condition** appends another, up to four. Type the same conditions with `and` in the command bar. Each row matches its locus by colour and stroke pattern. The drawing fades during preview. Minimize the legend to see a crossing and zoom without reopening it. [Walkthrough with IMO 2026 P2](workspace.md) · [Decision](adr/0099-four-move-conditions.md) · [Form and preview tests](../apps/web/e2e/move-conditions.spec.ts)
+
+Snapping checks every condition again after rebuilding the figure. The search can miss positions in the visible area. A condition that holds throughout a region produces no mesh there. [Numerical checks and all 24 orderings](../packages/editor/test/move-multiple.test.ts) · [Joining adjacent samples](../apps/web/test/move-path.test.ts) · [Three angle conditions and zoom](../apps/web/e2e/move-such-that.spec.ts)
+
+Verification also caught a stale canvas font after a text box, and a Firefox run in which the 500 ms automatic apply fired before the native press. Box text and subsequent point labels now share one font cache. The browser test pauses its clock until pointer-down. The application timer is unchanged. [Layered label regression](../apps/web/test/laws/label-hit-laws.test.ts) · [Native input](../apps/web/e2e/draft-pointer-layout.spec.ts)
+
+The editor [surface check](../packages/editor/test/exports.test.ts) lists two additional constants on the Move subpath introduced after `run-16c`. No frozen assertion was removed. Local `pnpm verify` passed all 5,611 tests in 589 files. A separate run with the original failing seed passed 600 generated label examples. The public Playwright selection passed 189 cases and the internal selection passed 112, including phone and standalone builds.
+
 ## IMO examples and claim results in Objects (ADR-0098)
 
 **More actions → Examples** includes 17 IMO geometry problems from 2015–2026. Each opens with a question in Write-up and a link to the original paper. [Source index and numerical placements](examples-source.md) · [Saved diagrams](../apps/web/test/imo-examples.test.ts) · [Geometric hypotheses](../apps/web/test/imo-constructions.test.ts)
