@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
 import { downloadText } from '../backup';
 import { documentFileName } from '../document-file';
+import { problemForWriteUp } from '../examples';
 import type { EditorStore } from '../store';
 import { useWriteUpEditor } from '../use-writeup-editor';
 import '../writeup.css';
@@ -36,6 +37,8 @@ function MarkdownDownload({ store }: { store: EditorStore }) {
 
 export const WriteUpPanel = memo(function WriteUpPanel({ store, source, active }: WriteUpProps) {
   const editor = useWriteUpEditor(store, source, active);
+  const problem = problemForWriteUp(source);
+  const moved = store.autosave.origin() === 'example' ? problem?.moved : undefined;
   return (
     <div aria-hidden={!active} className="writeup">
       <div className="writeup-heading">
@@ -75,6 +78,17 @@ export const WriteUpPanel = memo(function WriteUpPanel({ store, source, active }
             store.setWriteUp(e.currentTarget.value);
           }}
         />
+      )}
+      {moved && (
+        <p className="writeup-message">
+          {moved} was placed numerically. Dragging can change the angle equalities. See Text for the
+          Move command.
+        </p>
+      )}
+      {problem && (
+        <a className="writeup-paper" href={problem.paper} target="_blank" rel="noopener noreferrer">
+          Official IMO paper <span aria-hidden="true">↗</span>
+        </a>
       )}
       {editor.message && (
         <p className="writeup-message" role="status">

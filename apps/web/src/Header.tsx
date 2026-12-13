@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { CLAIM_TESTING } from './features';
 import { FORMATS, type ExportFormat } from '@geomira/export/formats';
 import { SINGLE_FILE, SITE_URL } from './build-info';
-import { EXAMPLES } from './examples';
+import { EXAMPLES, IMO_EXAMPLES } from './examples';
 import { HeaderIcon } from './HeaderIcon';
 import { usePanelCeiling } from './WorkspaceActions';
 import { SrOnly, ZoomIcon } from './icons';
@@ -158,6 +158,18 @@ export function ignoredOnExamples(key: string, modified: boolean): boolean {
   return (key.length === 1 && key !== ' ') || moves.includes(key);
 }
 
+function ProblemGroup({ setup }: { setup: boolean }) {
+  return (
+    <optgroup label={setup ? 'IMO games and point sets' : 'IMO geometry'}>
+      {IMO_EXAMPLES.filter((e) => e.setup === setup).map((e) => (
+        <option key={e.id} value={e.id}>
+          {e.title}
+        </option>
+      ))}
+    </optgroup>
+  );
+}
+
 function Examples(p: { onExample: (id: string) => void }) {
   return (
     <label className="examples">
@@ -173,12 +185,17 @@ function Examples(p: { onExample: (id: string) => void }) {
         }}
       >
         <option value="">Choose a figure…</option>
-        {EXAMPLES.map((e) => (
-          <option key={e.id} value={e.id}>
-            {e.id}
-          </option>
-        ))}
+        <ProblemGroup setup={false} />
+        <ProblemGroup setup />
+        <optgroup label="Other figures">
+          {EXAMPLES.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.id}
+            </option>
+          ))}
+        </optgroup>
       </select>
+      <small className="muted">IMO statements are in Write-up.</small>
     </label>
   );
 }

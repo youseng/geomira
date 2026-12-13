@@ -124,6 +124,7 @@ function useApp() {
   const header = useHeader({
     ...{ store, runs: page.runs, snap, size, ready, fit, canvas, setDialog },
     showTab: panels.showTab,
+    showProblem: panels.showProblem,
   });
   const claimBox = useClaimBox(header.props.claimBox);
   const style = useStyleCard(store);

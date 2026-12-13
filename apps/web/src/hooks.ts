@@ -10,8 +10,9 @@ import { decodeShare, SHARE_PREFIX } from '@geomira/editor/share';
 import { emptyDocument } from '@geomira/kernel/document';
 import { assertNever } from '@geomira/num/assert';
 import type { Scene } from '@geomira/scene/types';
-import type { Size } from '@geomira/scene/viewport';
+import type { Size, Viewport } from '@geomira/scene/viewport';
 import { FIT_MARGIN, viewportFor, WIDE_FIT_MARGIN } from './figure';
+import { openingScene } from './examples';
 import { watchRecovery } from './watch-recovery';
 import { modalOwnsInteraction } from './Modal';
 import type { EditorStore, Notice, Snapshot } from './store';
@@ -187,16 +188,21 @@ export function useFitOnOpen(
   size: Size | null,
   sceneOf: () => Scene,
 ): void {
-  const fitted = useRef(0);
+  const fitted = useRef<{ id: number; view?: Viewport }>({ id: 0 });
   useEffect(() => {
-    // Only a newly opened document is fitted (once the canvas has a size); edits keep the view.
-    if (size === null || fits === fitted.current) return;
-    fitted.current = fits;
-    const doc = store.current().doc;
-    store.apply({
-      kind: 'viewport',
-      viewport: viewportFor({ doc, scene: sceneOf() }, size, fitMargin()),
-    });
+    if (size === null) return;
+    const { doc, viewport } = store.current();
+    const browsing =
+      store.autosave.origin() === 'example' &&
+      !store.autosave.wasEdited() &&
+      store.getSnapshot().writeUp !== '';
+    // Opening or folding the statement changes the canvas size. Follow that resize
+    // only while the reader is still using the original, automatically fitted view.
+    if (fits === fitted.current.id && (!browsing || viewport !== fitted.current.view)) return;
+    const scene = browsing ? openingScene(doc.meta.title, sceneOf()) : sceneOf();
+    const view = viewportFor({ doc, scene }, size, fitMargin());
+    fitted.current = { id: fits, view };
+    store.apply({ kind: 'viewport', viewport: view });
   }, [store, fits, size, sceneOf]);
 }
 
