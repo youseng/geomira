@@ -52,7 +52,15 @@ import * as pickTargetsMod from '../src/pick-targets';
 const SURFACE: Record<string, { module: object; names: string[] }> = {
   './move-such-that': {
     module: moveMod,
-    names: ['movablePoints', 'prepareMove', 'applyMove', 'refineMove', 'scanMove'],
+    names: [
+      'movablePoints',
+      'prepareMove',
+      'applyMove',
+      'refineMove',
+      'scanMove',
+      'MAX_MOVE_CONDITIONS',
+      'MOVE_DECIMALS',
+    ],
   },
   './state': {
     module: stateMod,

@@ -13,9 +13,10 @@ import { applyEdit } from './edit';
 import { refuse, type EditResult } from './result';
 import { lockOf } from './locked';
 import { isFreePoint } from './drag';
-import { moveCountError } from './tool-state';
+import { moveCountError } from './move-config';
 import { withinMoveTolerance, type Sample } from './move-refine';
-export { MOVE_DECIMALS, refineMove } from './move-refine';
+export { MAX_MOVE_CONDITIONS, MOVE_DECIMALS } from './move-config';
+export { refineMove } from './move-refine';
 export { scanMove, type MovePlot } from './move-scan';
 
 export function movablePoints(doc: Document): DocObject[] {

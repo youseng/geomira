@@ -1,6 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { movablePoints, prepareMove, type MoveProblem } from '@geomira/editor/move-such-that';
-import { MAX_MOVE_CONDITIONS } from '@geomira/editor/tool-state';
+import {
+  MAX_MOVE_CONDITIONS,
+  movablePoints,
+  prepareMove,
+  type MoveProblem,
+} from '@geomira/editor/move-such-that';
 import type { EditorState } from '@geomira/editor/state';
 import { viewProblem, type Size } from '@geomira/scene/viewport';
 import { Modal } from './Modal';

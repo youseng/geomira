@@ -6,7 +6,7 @@ A free point has two coordinates, yet a problem can specify more than two measur
 
 ## Decision
 
-Extend [ADR-0090](0090-move-such-that.md) to accept one through four conditions. The form starts with one row. **Add condition** appends a row, **×** removes one, and **Edit conditions** returns to the entries. The command bar accepts the same conditions joined with `and`.
+Extend [ADR-0090](0090-move-such-that.md) to accept one through four conditions. The form starts with one row. **Add condition** appends a row, **×** removes one, and **Edit conditions** returns to the entries. The command bar accepts the same conditions joined with `and`. The `@geomira/editor/move-such-that` module exports `MAX_MOVE_CONDITIONS` and `MOVE_DECIMALS` so the form and solver share the same limits. The editor surface test lists the two additional names for this subpath.
 
 For three or four measurements, reduce the linearized least-squares problem to two rows using Givens rotations. This retains contributions from every measurement even when the first two are dependent. Keep the direct solve for two rows and the minimum-norm step for parallel rows. Accept a step only if the full residual norm decreases. A candidate must pass the existing `MOVE_RESIDUAL` check on each measurement, including after the document rebuild. If transforming from the viewport introduces roundoff, try the displayed coordinates only within machine roundoff and the visible box. Keep the rounded result only if all sampled residuals are exactly zero there.
 

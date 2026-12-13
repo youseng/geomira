@@ -27,7 +27,7 @@ import { triangleCommand, triangleRequest } from './command-triangle';
 import { applyEdit } from './edit';
 import type { EditResult } from './result';
 import type { EditorEnv, EditorState } from './state';
-import { moveCountError } from './tool-state';
+import { moveCountError } from './move-config';
 import { TOOLS, type ToolUI } from './tools';
 
 export type CommandResult =

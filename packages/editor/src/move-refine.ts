@@ -1,7 +1,7 @@
 import { MOVE_RESIDUAL } from '@geomira/num/tolerance';
 import type { Rect, Vec2 } from '@geomira/scene/viewport';
+import { MOVE_DECIMALS } from './move-config';
 
-export const MOVE_DECIMALS = 10;
 export type Sample = (p: Vec2) => readonly (number | null)[];
 export function withinMoveTolerance(r: readonly (number | null)[]): boolean {
   return r.length > 0 && r.every((v) => v !== null && Math.abs(v) <= MOVE_RESIDUAL);
