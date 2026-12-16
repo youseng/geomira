@@ -99,7 +99,7 @@ export function reevaluate(
 ): Evaluation<number> {
   const c = evalContextFor(doc);
   return c.ok
-    ? evaluateFrom(prev, doc, env.registry, FloatField, c.ctx, changedDefs(prevDoc, doc))
+    ? evaluateFrom(prev, doc, env.registry, FloatField, c.ctx, changedDefs(prevDoc, doc), prevDoc)
     : evaluationOf(doc, env);
 }
 
@@ -126,7 +126,14 @@ export function createEditor(doc: Document, env: EditorEnv): EditorState {
  * was refused, or bound to another object that later took the freed id).
  */
 function prunedTool(t: ToolState, ids: ReadonlySet<number>): ToolState {
-  return t.picks.every((id) => ids.has(id))
+  const trace = t.trace;
+  const tracing =
+    trace === undefined
+      ? []
+      : 'id' in trace
+        ? [trace.id]
+        : [...trace.targets, trace.driver, trace.path];
+  return t.picks.every((id) => ids.has(id)) && tracing.every((id) => id === null || ids.has(id))
     ? t
     : idleTool(t.claimKind, t.value, t.typed, t.mapOnly === true);
 }

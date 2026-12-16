@@ -62,6 +62,19 @@ export const RECIPES: readonly Recipe[] = Object.freeze([
     steps: [{ tool: 'reflect', picks: 'A, then the center O as the mirror' }],
   },
   {
+    id: 'arc_midpoint',
+    title: 'Arc midpoint',
+    aliases: ['midpoint of arc', 'midpoint of an arc', 'midpoint of the arc'],
+    summary: 'The perpendicular bisector of chord AB meets the circle at the two arc midpoints.',
+    steps: [
+      { tool: 'perp_bisector', picks: 'pick the endpoints A and B on the circle' },
+      {
+        tool: 'intersection',
+        picks: 'pick the bisector and the circle, then use the point on the desired arc',
+      },
+    ],
+  },
+  {
     id: 'midline',
     title: 'Midline',
     aliases: ['midsegment', 'midparallel'],

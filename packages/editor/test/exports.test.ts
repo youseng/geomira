@@ -27,6 +27,7 @@ import * as shareMod from '../src/share';
 import * as reportMod from '../src/report';
 import * as commandMod from '../src/command';
 import * as moveMod from '../src/move-such-that';
+import * as traceMod from '../src/trace';
 import * as claimToolMod from '../src/claim-tool';
 import * as claimBarMod from '../src/claim-bar';
 import * as keymapMod from '../src/keymap';
@@ -50,6 +51,22 @@ import * as selectionBuildMod from '../src/selection-build';
 import * as pickTargetsMod from '../src/pick-targets';
 
 const SURFACE: Record<string, { module: object; names: string[] }> = {
+  './trace': {
+    module: traceMod,
+    names: [
+      'EMPTY_TRACE',
+      'traceOptions',
+      'configureTrace',
+      'traceSelection',
+      'drawTraces',
+      'addTraceFit',
+      'traceInput',
+      'moveTrace',
+      'traceFraction',
+      'traceHints',
+      'restoreTrace',
+    ],
+  },
   './move-such-that': {
     module: moveMod,
     names: [

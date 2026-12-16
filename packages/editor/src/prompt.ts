@@ -17,6 +17,15 @@ function finishable(state: EditorState): boolean {
 }
 
 export function toolPrompt(state: EditorState): string {
+  if (state.tool === 'trace') {
+    const t = state.toolState.trace;
+    if (t && 'id' in t)
+      return 'Trace · Click the path to recover a position. Sweep to see the motion.';
+    if (!t?.targets.length || t.adding)
+      return 'Trace · Pick a point for its locus or a line for its envelope.';
+    if (t.driver === null) return 'Trace · Pick the moving point. Shift-click adds another target.';
+    return 'Trace · Check the path and choose Draw. Press Escape to clear the picks.';
+  }
   const tool = toolUI(state.tool);
   if (tool === undefined) return '';
   const ts = state.toolState;

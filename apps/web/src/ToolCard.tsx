@@ -78,13 +78,27 @@ function CardBody({ tool }: { tool: ToolUI }) {
 export interface ToolCardProps {
   readonly card: CardState | null;
   readonly pinned: readonly string[];
+  readonly hasQuick: boolean;
   readonly onUse: (id: ToolId) => void;
   readonly onPin: (id: ToolId) => void;
   readonly onClose: () => void;
 }
 
+/** A palette pick keeps its position. A jump to Quick is an explicit action (ADR-0101). */
+function showQuick(card: CardState, close: () => void) {
+  const palette = card.from.closest('.palette');
+  if (palette === null) return;
+  const items = [...palette.querySelectorAll<HTMLButtonElement>('button[data-quick]')];
+  const button = items.find((item) => item.dataset['quick'] === card.tool) ?? items[0];
+  if (button === undefined) return;
+  close();
+  palette.scrollTo(0, 0);
+  button.focus();
+}
+
 /** The tool card (ADR-0089, tool-card.ts): next to its tool, inside the viewport. */
-export function ToolCard({ card, pinned, onUse, onPin, onClose }: ToolCardProps) {
+export function ToolCard(props: ToolCardProps) {
+  const { card, pinned, hasQuick, onClose } = props;
   const ref = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
   useLayoutEffect(() => {
@@ -92,7 +106,7 @@ export function ToolCard({ card, pinned, onUse, onPin, onClose }: ToolCardProps)
     if (card === null || el === null) return;
     const view = { width: window.innerWidth, height: window.innerHeight };
     setPlace(placeCard(card.anchor, { width: el.offsetWidth, height: el.offsetHeight }, view));
-  }, [card]);
+  }, [card, hasQuick, pinned]);
   const tool = card === null ? undefined : toolUI(card.tool);
   if (card === null || tool === undefined) return null;
   return (
@@ -106,34 +120,56 @@ export function ToolCard({ card, pinned, onUse, onPin, onClose }: ToolCardProps)
         style={place === null ? { visibility: 'hidden', left: 0, top: 0 } : place}
       >
         <CardBody tool={tool} />
-        {card.sticky && (
-          <div className="tc-actions">
-            <button
-              type="button"
-              className="tb small-tb"
-              onClick={() => {
-                onClose();
-                onUse(tool.id);
-              }}
-            >
-              Use tool
-            </button>
-            <button
-              type="button"
-              className="tb small-tb"
-              onClick={() => {
-                onPin(tool.id);
-              }}
-            >
-              {pinned.includes(tool.id) ? 'Unpin from quick bar' : 'Pin to quick bar'}
-            </button>
-            <button type="button" className="tb small-tb" aria-label="Close" onClick={onClose}>
-              ×
-            </button>
-          </div>
-        )}
+        {card.sticky && <CardActions {...props} card={card} />}
       </div>
     </Card>
+  );
+}
+
+function CardActions({
+  card,
+  pinned,
+  hasQuick,
+  onUse,
+  onPin,
+  onClose,
+}: ToolCardProps & { card: CardState }) {
+  return (
+    <div className="tc-actions">
+      <button
+        type="button"
+        className="tb small-tb"
+        onClick={() => {
+          onClose();
+          onUse(card.tool);
+        }}
+      >
+        Use tool
+      </button>
+      <button
+        type="button"
+        className="tb small-tb"
+        onClick={() => {
+          onPin(card.tool);
+        }}
+      >
+        {pinned.includes(card.tool) ? 'Unpin from quick bar' : 'Pin to quick bar'}
+      </button>
+      <button type="button" className="tb small-tb" aria-label="Close" onClick={onClose}>
+        ×
+      </button>
+      {hasQuick && card.from.hasAttribute('data-tool') && (
+        <button
+          type="button"
+          className="tb small-tb tc-quick"
+          onClick={() => {
+            showQuick(card, onClose);
+          }}
+        >
+          Show quick bar
+        </button>
+      )}
+    </div>
   );
 }
 

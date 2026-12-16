@@ -108,6 +108,7 @@ export function cardKindOf(v: ValueKind, fixed: ValueKind | null): CardKind {
     case 'ideal_line':
     case 'circle':
     case 'conic':
+    case 'trace':
     case 'polygon':
     case 'angle_mark':
     case 'segment_mark':
@@ -139,6 +140,8 @@ export function kindName(v: Value<number> | undefined, fixed: ValueKind | null):
       return v.arc === null ? 'circle' : 'arc';
     case 'angle_mark':
       return 'angle mark';
+    case 'trace':
+      return v.envelope ? 'line envelope' : 'point locus';
     case 'segment_mark':
       return 'segment mark';
     case 'transform':

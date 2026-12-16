@@ -16,9 +16,10 @@ import type { DocObject, Document } from '@geomira/kernel/document';
 import { findLayer, findObject } from '@geomira/kernel/document';
 import { sourceOf } from '@geomira/kernel/derived';
 import { dragThrough } from '@geomira/kernel/drag';
+import { nearestTrace } from '@geomira/kernel/trace';
 import { dragMember, positionLiteral } from '@geomira/kernel/condition';
 import { componentAt, trackOf } from '@geomira/kernel/condition';
-import { evaluate, type Evaluation } from '@geomira/kernel/evaluate';
+import { evaluate, expressionValue, type Evaluation } from '@geomira/kernel/evaluate';
 import { call, lit, type CallExpr, type Expr } from '@geomira/kernel/expr';
 import { dragParameter, type GliderForm } from '@geomira/kernel/glider';
 import { localScale } from '@geomira/kernel/transform/apply-map';
@@ -159,6 +160,7 @@ export function dragDefinition(
   base: number,
   to: Vec<number>,
   values: Evaluation<number>,
+  traceParameter?: number,
 ): Expr | string {
   if (!Number.isFinite(to.x) || !Number.isFinite(to.y))
     return 'the cursor is not a finite position';
@@ -183,6 +185,20 @@ export function dragDefinition(
   if (!isGlider(d)) return `${b.name} is not draggable`;
   const [objExpr, ...params] = d.args;
   const obj = objExpr === undefined ? undefined : argValue(doc, b, objExpr, values);
+  if (obj?.kind === 'trace' && objExpr) {
+    // A sweep or reverse lookup already selected one visit to the stroke. A
+    // folded path can reach the same coordinate at several distinct parameters.
+    if (traceParameter !== undefined) {
+      if (!(traceParameter >= 0 && traceParameter <= 1)) return 'Invalid trace parameter.';
+      const def = call('on', [objExpr, positionLiteral(traceParameter)]);
+      const p = expressionValue(def, values);
+      return p.kind === 'point' && p.x === to.x && p.y === to.y
+        ? def
+        : 'The trace does not reach this position at that parameter.';
+    }
+    const p = nearestTrace(obj, to);
+    return p ? call('on', [objExpr, positionLiteral(p.t)]) : 'There is no trace here.';
+  }
   const form = obj === undefined ? undefined : formOf(obj, params.length);
   if (obj === undefined || objExpr === undefined || form === undefined)
     return `the object ${b.name} glides on is undefined`;

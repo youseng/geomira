@@ -21,6 +21,36 @@ Escape closes the list. Selection-first inputs work just as they do in the palet
 tools reuse the same catalog. Public builds do not expose claim testing or discovery
 through either list.
 
+## Trace a point or a line
+
+Choose **Points → Trace** or press `*`. Pick a dependent point, then the point that moves. If the moving point is free, also choose an independent path. **+ Target** or Shift-click adds another output to the same sweep. Pick a line to draw its envelope. You can also pick the objects in **Move** first, with the moving point last. **Draw trace** creates one named object per target in one undoable edit. Drawing leaves the moving point in place.
+
+For example, open **IMO 2018 P1** and enter this in the command bar.
+
+```text
+X=midpoint(F,G); O=circumcenter(A,B,C); k=trace(X,D)
+```
+
+Choose **Trace → Explore → k**. The line fitted to the samples of X passes through O and is parallel to the bisector of ∠BAC in this figure. Click **Draw line** to construct the whole line, or **+ Claim** to record a suggested relation on the fit. The traced subset can be shorter than its fitted line. Both the recognition and clues are numerical.
+
+For a line envelope, start in a blank document and try this construction. The red Simson line sweeps out a three-cusped curve and the midpoint follows a circle.
+
+```text
+A=(1,4); B=(-2,0); C=(5,0); abc=polygon(A,B,C)
+w=circumcircle(A,B,C); P=on(w,3,1)
+D=foot(P,B,C); E=foot(P,C,A); s=line(D,E) [color=red]; M=midpoint(A,P)
+trace s,M by P
+```
+
+- Press `0` to fit the drawing. In **Trace**, choose a saved trace under **Explore**. Drag the slider or choose **Sweep** to preview the full motion. A complete sweep or **Escape** returns to the start. Choose **Pause** to keep a position, then **Undo** to go back. Click a stroke to recover a nearby configuration. If several positions are found, use the numbered buttons to try them.
+- Click the **Trace** heading to fold the controls or the arrows to move them. Closing the tool keeps your constructions. In **Move**, select a trace to style, label, hide, delete or explore it again.
+- A trace redraws when its inputs change. Use **Point on object** on the stroke or type `Q=on(k,1/4)` to put Q a quarter of the way through the source motion. The parameter follows the moving point, so it can fall in a gap. For intersections or tangents, construct a supporting figure with `h=trace_fit(k)` when one is recognized.
+- A free point can follow an independent path while staying free. Try `trace X by P along segment(A,B)` or the definition `k=trace(X,P,segment(A,B))`.
+
+Segments and arcs include both endpoints. A line spans parameters −2 to 3 in its defining direction and a ray spans four direction vectors. Use a segment to specify a different interval. For a moving segment or ray the envelope uses its full supporting line. A trace is sampled and can miss small components. Undefined positions, abrupt changes and poles may leave gaps. The `.geo` file saves the construction. Figure exports keep the visible strokes.
+
+## Claims and Move
+
 Type `claim angle ABC = angle DEF` for matching arcs, `claim AB = CD` for matching ticks, or `claim ABCD cyclic` for a dashed circle. Entering a claim shows its statement and current result for three seconds. **Objects → Claims** keeps each statement and its **True**, **False** or **Undefined** result available for the current figure. Undefined results include a reason. Each claim has its own timer. Its message returns when its result changes, including during a drag. Opening a saved figure restores its marks quietly. A false claim keeps its marks so you can see how the geometry differs. An undefined result can occur when a needed point or angle degenerates. The marks follow the construction through dragging and reopening and appear in figure exports.
 
 To adjust a free point, choose **Points → Move such that** or search for **snap point**. Enter one condition, then use **Add condition** for up to four in total. Use **×** to remove a row. In the command bar, join conditions with `and`. Try this in **IMO 2026 P2** after dragging K a short distance.

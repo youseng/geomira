@@ -30,6 +30,7 @@ import type { EditorEnv, EditorState } from './state';
 import type { ToolId } from './tool-state';
 import { instant } from './tool-steps';
 import { toolUI } from './tools';
+import { traceSelection } from './trace';
 
 /**
  * Tools whose selection may go to another tool when it fits that one exactly and not this one.
@@ -67,6 +68,7 @@ export function chooseTool(
   value?: string,
 ): EditResult {
   const plain = chosen(state, tool, env, value);
+  if (plain.ok && tool === 'trace' && state.tool === 'move') return traceSelection(plain.state);
   // A tool with no picks (the line at infinity, ADR-0086) builds as it is chosen.
   const ui = toolUI(tool);
   if (plain.ok && ui !== undefined && instant(ui)) {
@@ -79,6 +81,7 @@ export function chooseTool(
     tool === 'draw' ||
     tool === 'condition_point' ||
     tool === 'move_such_that' ||
+    tool === 'trace' ||
     state.tool !== 'move' ||
     state.selection.length === 0
   )

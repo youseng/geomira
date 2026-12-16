@@ -6,6 +6,8 @@
  * ROUNDING_PX of the click and its definition prints as short decimals.
  */
 import { evalContextFor } from '@geomira/kernel/context';
+import { nearestTrace } from '@geomira/kernel/trace';
+import { positionLiteral } from '@geomira/kernel/condition';
 import type { DocObject } from '@geomira/kernel/document';
 import { call, lit, ref, type Expr } from '@geomira/kernel/expr';
 import { dragParameter, gliderPoint, type GliderParameter } from '@geomira/kernel/glider';
@@ -40,6 +42,10 @@ function paramExprs(p: GliderParameter<number>): Expr[] {
 /** on(curve, …) at the point of the curve nearest to `at`, parameters rounded. */
 export function gliderAt(state: EditorState, curve: number, at: Vec<number>): Expr | string {
   const c = state.values.values.get(curve);
+  if (c?.kind === 'trace') {
+    const p = nearestTrace(c, at);
+    return p ? call('on', [ref(curve), positionLiteral(p.t)]) : 'There is no trace here.';
+  }
   if (c?.kind !== 'line' && c?.kind !== 'circle' && c?.kind !== 'conic')
     return 'there is no curve there';
   // A conic glider is on(k, u, v) from its known point (ADR-0042): none, no glider.

@@ -28,6 +28,7 @@
     "./report": "./src/report.ts",
     "./command": "./src/command.ts",
     "./move-such-that": "./src/move-such-that.ts",
+    "./trace": "./src/trace.ts",
     "./keymap": "./src/keymap.ts",
     "./panels": "./src/panels.ts",
     "./restore": "./src/restore.ts",

@@ -1,6 +1,6 @@
 import { AVAILABLE_GROUPS } from './available-tools';
 import { chooseTool } from '@geomira/editor/selection-tool';
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { ToolId } from '@geomira/editor/tool-state';
 import { useViewport } from './workspace';
 import { claimToolKinds, stepsOf } from '@geomira/editor/machine';
@@ -34,6 +34,32 @@ export interface PaletteProps extends ToolBarProps {
 
 type Group = (typeof AVAILABLE_GROUPS)[number];
 
+/**
+ * Quick gains and loses rows as tools enter the recent list. Keep a palette pick at its
+ * previous position in the scroller through the same commit, including when other groups
+ * fold away their active tool. Only a direct pick sets an anchor. Never scroll the page.
+ */
+function usePickAnchor(horizontal: boolean) {
+  const pending = useRef<{ button: HTMLButtonElement; position: number } | null>(null);
+  const position = (button: HTMLButtonElement) => {
+    const rect = button.getBoundingClientRect();
+    return horizontal ? rect.left : rect.top;
+  };
+  useLayoutEffect(() => {
+    const anchor = pending.current;
+    pending.current = null;
+    if (anchor === null || !anchor.button.isConnected) return;
+    const palette = anchor.button.closest('.palette');
+    if (palette === null) return;
+    const delta = position(anchor.button) - anchor.position;
+    if (horizontal) palette.scrollLeft += delta;
+    else palette.scrollTop += delta;
+  });
+  return (button: HTMLButtonElement) => {
+    pending.current = { button, position: position(button) };
+  };
+}
+
 /** The keys of the toolbar's focusable buttons in page order: `fold:` a heading, else a tool. */
 function stopsOf(groups: readonly Group[], shown: (g: Group) => readonly ToolUI[], fold: boolean) {
   return groups.flatMap((g) => [...(fold ? [`fold:${g.id}`] : []), ...shown(g).map((t) => t.id)]);
@@ -52,6 +78,7 @@ export function Palette(p: PaletteProps) {
   const { state, folded = [], onFold } = p;
   const [focus, setFocus] = useState<string>('move');
   const horizontal = useViewport().width <= 760;
+  const anchor = usePickAnchor(horizontal);
   const shown = (g: Group) =>
     folded.includes(g.id) ? g.tools.filter((t) => t.id === state.tool) : g.tools;
   const stops = stopsOf(AVAILABLE_GROUPS, shown, onFold !== undefined);
@@ -75,6 +102,7 @@ export function Palette(p: PaletteProps) {
             folded={folded.includes(g.id)}
             stop={stop}
             setFocus={setFocus}
+            anchor={anchor}
             props={p}
           />
         ))}
@@ -89,6 +117,7 @@ function PaletteGroup(p: {
   readonly folded: boolean;
   readonly stop: string | undefined;
   readonly setFocus: (key: string) => void;
+  readonly anchor: (button: HTMLButtonElement) => void;
   readonly props: PaletteProps;
 }) {
   const { group: g, stop, setFocus } = p;
@@ -128,8 +157,9 @@ function PaletteGroup(p: {
               onFocus={() => {
                 setFocus(t.id);
               }}
-              onChoose={() => {
+              onChoose={(button) => {
                 if (card?.takeClick() === true) return;
+                p.anchor(button);
                 if (onChoose !== undefined) onChoose(t.id);
                 else store.run((s, env) => chooseTool(s, t.id, env));
               }}
@@ -154,7 +184,7 @@ function PaletteTool({
   readonly focused: boolean;
   readonly handlers: CardHandlers | undefined;
   readonly onFocus: () => void;
-  readonly onChoose: () => void;
+  readonly onChoose: (button: HTMLButtonElement) => void;
 }) {
   return (
     <button
@@ -169,7 +199,9 @@ function PaletteTool({
         onFocus();
         handlers?.onFocus(e);
       }}
-      onClick={onChoose}
+      onClick={(e) => {
+        onChoose(e.currentTarget);
+      }}
     >
       <ToolIcon tool={t.id} />
       <span className="k" aria-hidden="true">

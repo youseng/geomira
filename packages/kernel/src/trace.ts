@@ -47,10 +47,7 @@ function candidate(p: Vec<number>, a: TraceVertex, b: TraceVertex): Interval {
 /** A closed driver's two ends are neighbours. An endpoint on the far side of
  * the join is not a second local minimum when the adjacent edge is closer. */
 function seamDistance(plan: TracePlan, trace: Locus, at: Vec<number>, tolerance: number): number {
-  if (plan.parameterDriver) return Infinity;
-  const a = plan.position(0),
-    b = plan.position(1);
-  if (!a || !b || Math.hypot(a.x - b.x, a.y - b.y) > tolerance) return Infinity;
+  if (plan.parameterDriver || !plan.cyclic) return Infinity;
   const run = trace.paths[0],
     end = trace.paths.at(-1);
   const head = run?.[0],
@@ -65,10 +62,7 @@ function seamDistance(plan: TracePlan, trace: Locus, at: Vec<number>, tolerance:
     return Infinity;
   return (
     tolerance +
-    Math.min(
-      candidate(at, head, run?.[1] ?? head).gap,
-      candidate(at, end?.at(-2) ?? tail, tail).gap,
-    )
+    Math.min(candidate(at, head, run[1] ?? head).gap, candidate(at, end?.at(-2) ?? tail, tail).gap)
   );
 }
 

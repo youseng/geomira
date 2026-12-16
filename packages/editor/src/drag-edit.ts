@@ -30,8 +30,8 @@ import { withDocument, type DragState, type EditorEnv, type EditorState } from '
 export type DragEdit =
   /** `part: 'label'` drags the object's label (ADR-0049); absent, the object itself. */
   | { readonly kind: 'dragStart'; readonly id: number; readonly part?: 'label' }
-  /** The dragged object's new position, world coordinates. */
-  | { readonly kind: 'dragMove'; readonly to: Vec<number> }
+  /** World coordinates. Trace playback can also identify a specific visit to that position. */
+  | { readonly kind: 'dragMove'; readonly to: Vec<number>; readonly traceParameter?: number }
   /** The dragged label's new offset: degrees counter-clockwise as seen, CSS px (ADR-0049). */
   | { readonly kind: 'dragLabel'; readonly angle: number; readonly dist: number }
   | { readonly kind: 'dragEnd' }
@@ -47,8 +47,13 @@ function start(state: EditorState, id: number): EditResult {
   return done({ ...state, drag });
 }
 
-function move(state: EditorState, drag: DragState, to: Vec<number>, env: EditorEnv): EditResult {
-  const def = dragDefinition(state.doc, drag.id, drag.base, to, state.values);
+function move(
+  state: EditorState,
+  drag: DragState,
+  e: Extract<DragEdit, { kind: 'dragMove' }>,
+  env: EditorEnv,
+): EditResult {
+  const def = dragDefinition(state.doc, drag.id, drag.base, e.to, state.values, e.traceParameter);
   if (typeof def === 'string') return refuse(state, def);
   const r = applyDocEdit(state.doc, env.registry, { kind: 'redefine', id: drag.base, def });
   if (!r.ok) return refuse(state, r.error);
@@ -123,7 +128,7 @@ export function dragEdit(state: EditorState, e: DragEdit, env: EditorEnv): EditR
     case 'dragMove':
       return drag.part === 'label'
         ? refuse(state, 'a label drag moves the label: dragLabel')
-        : move(state, drag, e.to, env);
+        : move(state, drag, e, env);
     case 'dragLabel':
       return drag.part === 'label'
         ? labelDragMove(state, drag, e.angle, e.dist, env)

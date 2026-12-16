@@ -1,6 +1,7 @@
 /** Evaluation of a dependent trace is a bounded family of substitutions, never a replay of
  * edits. Only ancestors of the target reached by the driver must be recomputed. */
 import { inexact, type Field } from '@geomira/num/field';
+import { BAND } from '@geomira/num/tolerance';
 import { findObject, type Document, type DocObject } from './document';
 import { refsOf, type Expr, type CallExpr } from './expr';
 import { dependentClosure } from './graph';
@@ -34,6 +35,7 @@ interface Slice {
 }
 export interface TracePlan {
   readonly driver: number;
+  readonly cyclic: boolean;
   /** A point on a sampled path may visit the same position on distinct branches. */
   readonly parameterDriver?: boolean;
   readonly position: Motion;
@@ -122,7 +124,10 @@ function buildPlan(g: Graph<number>, s: Slice): TracePlan | string {
   const d = s.source.def;
   const host = d.kind === 'call' && d.tool === 'on' ? d.args[0] : undefined;
   const parameterDriver = host?.kind === 'ref' && g.values.get(host.id)?.kind === 'trace';
-  return { position, at, contact, driver: s.source.id, envelope, budget, parameterDriver };
+  const a = position(0),
+    b = position(1);
+  const cyclic = !!a && !!b && Math.hypot(a.x - b.x, a.y - b.y) <= BAND * g.ctx.scale;
+  return { position, at, contact, driver: s.source.id, envelope, budget, parameterDriver, cyclic };
 }
 
 /** A plan for inverse lookup and playback. Invalid drivers and paths carry a user-facing reason. */

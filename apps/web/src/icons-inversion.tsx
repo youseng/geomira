@@ -1,52 +1,116 @@
-/**
- * Icons of Run 14's GUI tools (ADR-0032 decision 16, ADR-0034; the symmedian point's moved
- * to icons-centers.tsx, ADR-0089), in the style of icons.tsx (24 × 24, strokes in currentColor, the accent dot in
- * the accent colour); icons.tsx spreads them into its Record, so the compiler still requires
- * one per tool. Decorative.
- */
-import type { ReactNode } from 'react';
-import type { ToolId } from '@geomira/editor/tool-state';
+/** Similarities, inversions and their images (ADR-0101). */
+import { dot, guide, resultDot, resultPath } from './icon-parts';
 
-export const INVERSION_ICONS: Readonly<
-  Record<
-    Extract<ToolId, 'inversion' | 'sqrt_bc' | 'sqrt_bc2' | 'feet_inversion' | 'inversion_fixing'>,
-    readonly ReactNode[]
-  >
-> = {
-  inversion: [
-    <circle key="0" cx="12" cy="12" r="7.5" strokeDasharray="2.5 2" />,
-    <circle key="1" cx="12" cy="12" r="1.9" fill="currentColor" stroke="none" />,
-    <line key="2" x1="12" y1="12" x2="21" y2="6" />,
-    <circle key="3" cx="15.8" cy="9.5" r="1.6" fill="currentColor" stroke="none" />,
-    <circle key="4" cx="20.2" cy="6.5" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  sqrt_bc: [
-    <path key="0" d="M4 20 L12 4 L20 20" />,
-    <path key="1" d="M7.5 13 Q12 21 16.5 13" strokeDasharray="2.5 2" />,
-    <circle key="2" cx="12" cy="4" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="3" cx="7.5" cy="13" r="2.4" className="icon-accent" stroke="none" />,
-    <circle key="4" cx="16.5" cy="13" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  // ADR-0034: the √(bc/2) map sends B and C to the midpoints of the sides at A.
-  sqrt_bc2: [
-    <path key="0" d="M4 20 L12 4 L20 20" />,
-    <path key="1" d="M8 12 Q12 17 16 12" strokeDasharray="2.5 2" />,
-    <circle key="2" cx="12" cy="4" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="3" cx="8" cy="12" r="2.4" className="icon-accent" stroke="none" />,
-    <circle key="4" cx="16" cy="12" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  // ADR-0034: the feet inversion sends B and C to the feet of the altitudes from C and B.
-  feet_inversion: [
-    <path key="0" d="M12 4 L4 20 L20 20 Z" />,
-    <path key="1" d="M4 20 L16.8 13.6 M20 20 L7.2 13.6" strokeDasharray="2 1.6" />,
-    <circle key="2" cx="12" cy="4" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="3" cx="16.8" cy="13.6" r="2.2" className="icon-accent" stroke="none" />,
-    <circle key="4" cx="7.2" cy="13.6" r="2.2" className="icon-accent" stroke="none" />,
-  ],
-  inversion_fixing: [
-    <circle key="0" cx="10" cy="13" r="7" />,
-    <circle key="1" cx="20" cy="5" r="1.9" fill="currentColor" stroke="none" />,
-    <path key="2" d="M20 5 L15 8.5" strokeDasharray="2 1.6" />,
-    <circle key="3" cx="15" cy="8.5" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-};
+const spiral = 'M12 12C14 9 18 12 16 15C13 21 4 17 5 10C6 3 15 1 21 7';
+const arms = <path d="M4 20L12 4 20 20" />;
+
+export const MAP_ICONS = {
+  reflect: (
+    <>
+      {guide('M12 2V22 M5 11H19')}
+      {dot(5, 11)}
+      {resultDot(19, 11)}
+      {resultPath('M6 16Q12 22 18 16 M14 16H18V20')}
+    </>
+  ),
+  rotate: (
+    <>
+      {dot(12, 12)}
+      {resultPath('M18.4 16.8A8 8 0 1 1 18.4 7.2 M14 7.2H18.4V2.8')}
+    </>
+  ),
+  translate: (
+    <>
+      {dot(4, 19)}
+      <path d="M7 16.6L16.2 8.55 M12 9L16.2 8.55 15.4 12.7" />
+      {resultDot(20, 5)}
+    </>
+  ),
+  homothety: (
+    <>
+      <path d="M19 8L3 20H19 M11 14V20" />
+      {dot(3, 20)}
+      {dot(11, 14, 1.55)}
+      {dot(11, 20, 1.55)}
+      {resultPath('M19 8V20')}
+      {resultDot(19, 8, 1.85)}
+      {resultDot(19, 20, 1.85)}
+    </>
+  ),
+  spiral: (
+    <>
+      {resultPath(spiral + ' M16.5 7H21V2.5')}
+      {dot(12, 12)}
+    </>
+  ),
+  spiral_center: (
+    <>
+      <path d={spiral} />
+      {resultDot(12, 12)}
+    </>
+  ),
+  // Distances 5 and 10 from the centre multiply to the square of this radius.
+  inversion: (
+    <>
+      <circle cx="12" cy="12" r="7.071" strokeDasharray="2.5 2" />
+      <path d="M12 12L20 6" />
+      {dot(12, 12)}
+      {dot(16, 9, 1.55)}
+      {resultDot(20, 6, 2.15)}
+    </>
+  ),
+  inversion_fixing: (
+    <>
+      {guide('M21 4L7.404 7.184')}
+      <circle cx="9" cy="14" r="7" className="icon-accent-line" />
+      {dot(21, 4)}
+      {dot(7.404, 7.184, 1.5)}
+    </>
+  ),
+  sqrt_bc: (
+    <>
+      {arms}
+      {guide('M12 4V20')}
+      {dot(12, 4)}
+      {resultPath('M4 20Q12 12 20 20')}
+      {resultDot(4, 20, 2.1)}
+      {resultDot(20, 20, 2.1)}
+    </>
+  ),
+  sqrt_bc2: (
+    <>
+      {arms}
+      {dot(12, 4)}
+      {dot(4, 20, 1.5)}
+      {dot(20, 20, 1.5)}
+      {resultPath('M8 12H16')}
+      {resultDot(8, 12, 2.1)}
+      {resultDot(16, 12, 2.1)}
+    </>
+  ),
+  feet_inversion: (
+    <>
+      <path d="M12 4L4 20H20Z" />
+      {guide('M4 20L16.8 13.6 M20 20L7.2 13.6')}
+      {dot(12, 4, 1.5)}
+      {resultDot(16.8, 13.6, 2.1)}
+      {resultDot(7.2, 13.6, 2.1)}
+    </>
+  ),
+  apply_map: (
+    <>
+      <text x="4" y="11" fontSize="12" fontStyle="italic" fill="currentColor" stroke="none">
+        f
+      </text>
+      {dot(4, 16)}
+      <path d="M8 16H16 M13 13L16 16 13 19" />
+      {resultDot(20, 16)}
+    </>
+  ),
+  derived_layer: (
+    <>
+      <path d="M3 8L12 3.5 21 8 12 12.5Z" />
+      {resultPath('M3 13L12 17.5 21 13 M3 17L12 21.5 21 17')}
+    </>
+  ),
+} as const;

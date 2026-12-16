@@ -8,6 +8,7 @@
 export type ToolId =
   | 'condition_point'
   | 'move_such_that'
+  | 'trace'
   | 'draw'
   | 'move'
   | 'point'
@@ -90,7 +91,19 @@ export type ToolId =
  */
 export type TypedKey = ToolId | `claim:${string}`;
 
+export interface TraceSetup {
+  readonly targets: readonly number[];
+  readonly driver: number | null;
+  readonly path: number | null;
+  readonly adding: boolean;
+}
+export interface TraceView {
+  readonly id: number;
+  readonly solutions?: readonly number[];
+  readonly fraction?: number;
+}
 export interface ToolState {
+  readonly trace?: TraceSetup | TraceView;
   readonly moveRequest?: { point: string; conditions: readonly string[] };
   /** Objects picked for the active tool, in the order they were picked. */
   readonly picks: readonly number[];
