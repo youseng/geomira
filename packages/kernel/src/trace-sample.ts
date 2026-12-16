@@ -243,6 +243,44 @@ function runs(spans: readonly Span[], scale: number): TracePaths {
 }
 
 /**
+ * At a turning point, dividing by a small angular speed amplifies roundoff in
+ * the contact of concurrent lines. Intersect two well-separated members instead. Only
+ * use that point when all the lines (including the difference probes) contain it to
+ * rounding accuracy AND every contact already lies within the decision band. Preserve
+ * the parameter and gaps of each contact. A parallel family cannot pass the angle test.
+ */
+function stableContacts(
+  paths: TracePaths,
+  lines: readonly Line<number>[],
+  scale: number,
+): TracePaths {
+  const first = lines[0];
+  if (!first || paths.flat().length < 8) return paths;
+  const d = direction(first);
+  if (!d) return paths;
+  let separation = Math.sqrt(BAND);
+  let pivot: Vec<number> | undefined;
+  for (const l of lines) {
+    const v = direction(l);
+    if (!v) return paths;
+    const det = d.x * v.y - d.y * v.x;
+    if (Math.abs(det) <= separation) continue;
+    separation = Math.abs(det);
+    const t = ((l.p.x - first.p.x) * v.y - (l.p.y - first.p.y) * v.x) / det;
+    pivot = { x: first.p.x + t * d.x, y: first.p.y + t * d.y };
+  }
+  if (!pivot || !usable(pivot)) return paths;
+  const { x, y } = pivot;
+  for (const { p, d: v } of lines) {
+    const cross = (p.x - x) * v.y - (p.y - y) * v.x;
+    if (Math.abs(cross) > 64 * Number.EPSILON * scale * Math.hypot(v.x, v.y)) return paths;
+  }
+  for (const path of paths)
+    for (const p of path) if (Math.hypot(p.x - x, p.y - y) > BAND * scale) return paths;
+  return paths.map((path) => path.map(({ t }) => ({ x, y, t })));
+}
+
+/**
  * Start with a sweep of the entire domain, then bisect the most suspect span first. Slightly
  * offset alternate subdivision points to reduce periodic aliasing. Retain the mid-sweep
  * break of two-ray drivers and cardinal points on full circles.
@@ -255,9 +293,12 @@ export function sampleTrace(at: At, { scale, envelope, budget = 297 }: Options):
   if (!(limit >= 3 && scale >= 1 && scale <= MAX_SCALE))
     return { paths: [], evaluations: 0, truncated: true };
   let evaluations = 0;
+  const lines: Line<number>[] = [];
   const evaluate: At = (t) => {
     evaluations++;
-    return at(t);
+    const value = at(t);
+    if (envelope && value?.kind === 'line') lines.push(value);
+    return value;
   };
   const get = (t: number): Knot => {
     const q = envelope ? traceContact(evaluate, t, scale) : evaluate(t);
@@ -275,5 +316,6 @@ export function sampleTrace(at: At, { scale, envelope, budget = 297 }: Options):
     a = b;
   }
   const truncated = refine(spans, get, goal, limit);
-  return { paths: runs(spans, scale), evaluations, truncated };
+  const paths = runs(spans, scale);
+  return { paths: envelope ? stableContacts(paths, lines, scale) : paths, evaluations, truncated };
 }

@@ -215,6 +215,31 @@ describe('The contact point of a moving line', () => {
     expect(traceContact((t) => (t > 0.5 ? undefined : line(0, 1, t, 1)), 0.5, 8)).toBeUndefined();
     expect(traceContact((t) => line(0, 1, t, 1), 1.1, 8)).toBeUndefined();
   });
+  it('recognises a common pivot when the moving endpoint represents the line', () => {
+    // Near the two tangents from (-5,1), successive lines turn very slowly. The
+    // derivative alone amplifies roundoff even though every line contains the pivot.
+    const sample = sampleTrace((t) => {
+      const { x, y } = orbit(t);
+      return line(x, y, -5 - x, 1 - y);
+    }, envelope);
+    const fit = fitTrace(sample.paths, envelope.scale);
+    expect(fit.kind).toBe('point');
+    for (const p of sample.paths.flat()) {
+      expect(p.x).toBeCloseTo(-5, 12);
+      expect(p.y).toBeCloseTo(1, 12);
+    }
+  });
+  it('preserves a small moving contact when the sampled lines do not concur', () => {
+    const r = 4e-8;
+    const sample = sampleTrace((t) => {
+      const c = Math.cos(tau * t),
+        s = Math.sin(tau * t);
+      return line(1 + r * c, 2 + r * s, -s, c);
+    }, envelope);
+    const xs = sample.paths.flat().map((p) => p.x);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(r);
+    expect(fitTrace(sample.paths, envelope.scale).kind).not.toBe('point');
+  });
   it('does not turn an abrupt switch of supporting lines into a spurious contact', () => {
     for (const at of [
       (t: number) => line(0, t < 0.5 ? 1 : 2, 1, t),
