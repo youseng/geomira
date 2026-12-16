@@ -55,6 +55,7 @@ export function ToolCardView({ tools, workspace }: { tools: ToolUiState; workspa
     <ToolCard
       card={tools.card}
       pinned={workspace.prefs.pinned}
+      hasQuick={tools.quick.length > 0}
       onUse={tools.choose}
       onPin={workspace.togglePin}
       onClose={tools.control.close}

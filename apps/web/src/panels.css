@@ -286,24 +286,32 @@ h3.sec {
   background: var(--panel2);
 }
 
-/* A tool button's key (bottom right) and a centre tool's letter (top left, Geomdraw's). */
+/* Give two-character shortcuts clear space below the construction. */
 .tool .k {
   position: absolute;
   right: 3px;
-  bottom: 1px;
+  bottom: 2px;
   font-size: 10px;
+  line-height: 1;
   color: var(--muted);
   font-family: var(--mono);
 }
 
-/* A centre's letter is its whole icon (ADR-0089), centred over the empty SVG. */
+@media (min-width: 761px) {
+  .tool[data-tool] .icon,
+  .tool[data-tool] .ct {
+    transform: translate(-2px, -3px);
+  }
+}
+
+/* A centre's letter sits beside its point (ADR-0101). */
 .tool .ct {
   position: absolute;
-  inset: 0;
+  inset: 0 0 5px 5px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font: italic 600 26px/1 var(--math);
+  font: italic 600 23px/1 var(--math);
   color: var(--text);
   pointer-events: none;
 }

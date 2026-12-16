@@ -92,6 +92,8 @@
     padding-left: 2px;
   }
   .palette {
+    /* Both toolbars stay in the same strip, even when Quick first appears. */
+    display: flex;
     padding: 2px 4px;
   }
   .pgroup {
@@ -149,7 +151,7 @@
     overflow: auto;
   }
   .short-workspace.show-palette .palette {
-    display: block;
+    display: flex;
   }
   .short-workspace .palette {
     display: none;

@@ -206,6 +206,7 @@ export function applyProjective<T>(
     case 'number':
     case 'transform':
     case 'string':
+    case 'trace':
       return undef(`apply does not map a ${v.kind}`);
     case 'undefined':
     case 'inexact':

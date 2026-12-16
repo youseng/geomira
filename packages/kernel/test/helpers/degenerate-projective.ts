@@ -43,6 +43,7 @@ export function nums<X>(F: Field<X>, v: Value<X>): unknown {
       ];
     case 'circle':
     case 'conic':
+    case 'trace':
     case 'number':
     case 'polygon':
     case 'transform':

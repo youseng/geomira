@@ -338,7 +338,7 @@ Exactness is observed by running each tool's examples over RationalField: "can s
 | `diameter_circle` | circles | `diameter_circle(point, point)` | circle | can succeed | — |
 | `ninepoint_circle` | circles | `ninepoint_circle(point, point, point)` | circle | can succeed | — |
 | `center` | points | `center(round)` | point | can succeed | — |
-| `on` | points | `on(linear, number)` · `on(round, number, number)` · `on(round, number)` · `on(conic, number, number)` | point | can succeed | cos(30°) is not rational |
+| `on` | points | `on(linear, number)` · `on(round, number, number)` · `on(round, number)` · `on(conic, number, number)` · `on(trace, number)` | point | can succeed | cos(30°) is not rational |
 | `other` | points | `other(linear, round, point)` · `other(round, linear, point)` · `other(round, round, point)` · `other(linear, conic, point)` · `other(conic, linear, point)` | point, ideal_point | can succeed | — |
 | `tangent` | lines | `tangent(point, round)` · `tangent(point, conic)` · `tangent(round, round)` · `tangent(conic, conic)` · `tangent(round, conic)` · `tangent(conic, round)` | line | can succeed | — |
 | `polar` | lines | `polar(point, round)` · `polar(point, conic)` · `polar(ideal, round)` · `polar(ideal, conic)` | line, ideal_line | can succeed | — |
@@ -399,6 +399,8 @@ Exactness is observed by running each tool's examples over RationalField: "can s
 | `condition_path` | points | `condition_path(string, point, point, number, curve, number, point, point, point, point)` · `condition_path(string, point, point, number, string, number, point, point, point, point)` | point, line, circle | can succeed | — |
 | `condition_member` | points | `condition_member(curve, string)` · `condition_member(point, string)` · `condition_member(curve, number)` · `condition_member(point, number)` · `condition_member(curve, number, string)` · `condition_member(point, number, string)` | point | can succeed | — |
 | `kimberling` | points | `kimberling(point, point, point, number)` | point, ideal_point | can succeed | This Kimberling center uses numerical barycentric coordinates |
+| `trace` | display | `trace(point, point)` · `trace(linear, point)` · `trace(point, point, curve)` · `trace(linear, point, curve)` · `trace(point, point, conic)` · `trace(linear, point, conic)` | trace | can succeed | — |
+| `trace_fit` | display | `trace_fit(trace)` · `trace_fit(trace, string)` | point, line, circle, conic | can succeed | — |
 
 ## Versions
 

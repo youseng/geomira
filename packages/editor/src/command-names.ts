@@ -18,6 +18,7 @@ export function unnamedRhs(text: string): string | undefined {
 }
 
 function resultNameKind(kinds: readonly ValueKind[], tool: string): NameKind {
+  if (tool === 'trace') return 'trace';
   if (tool === 'point') return 'point';
   if (kinds.length && kinds.every((k) => k === 'point' || k === 'ideal_point')) return 'point';
   if (kinds.includes('transform')) return 'transform';

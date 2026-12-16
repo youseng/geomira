@@ -11,6 +11,7 @@ import { assertNever } from '@geomira/num/assert';
 import { FloatField } from '@geomira/num/float-field';
 import { fromInteger, rational } from '@geomira/num/rational';
 import { evalContextFor } from '@geomira/kernel/context';
+import { positionLiteral } from '@geomira/kernel/condition';
 import { evaluate } from '@geomira/kernel/evaluate';
 import { exprKinds, objectKinds } from '@geomira/kernel/derived';
 import { error, type Span } from './diagnostic';
@@ -72,6 +73,11 @@ function gliderDefault(st: State, obj: Expr): readonly Expr[] | string {
   if (!ctx.ok) return `on(…) without a parameter: ${ctx.reason}`;
   const v = evaluate(doc, st.registry, FloatField, ctx.ctx).values.get(id);
   switch (v?.kind) {
+    case 'trace': {
+      const points = v.paths.flat();
+      const p = points[Math.floor(points.length / 2)];
+      return p ? [positionLiteral(p.t)] : 'This trace has no defined positions.';
+    }
     case 'line':
       return [lit(rational(1n, 3n))];
     case 'circle':

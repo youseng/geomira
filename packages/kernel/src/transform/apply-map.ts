@@ -108,6 +108,7 @@ function applyJ<T>(F: Field<T>, v: Value<T>, ctx: EvalContext): Value<T> {
     case 'number':
     case 'transform':
     case 'string':
+    case 'trace':
       return undef(`apply does not map a ${v.kind}`);
     case 'undefined':
     case 'inexact':

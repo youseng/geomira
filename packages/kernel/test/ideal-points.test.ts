@@ -39,6 +39,8 @@ function figure(): Builder {
 /** An argument expression of a capability in `figure()`; points are A, B, C in turn. */
 function argFor(b: Builder, cap: Capability, i: number): Expr {
   switch (cap) {
+    case 'trace':
+      return T('trace', b.ref('A'), b.ref('B'), b.ref('w'));
     case 'point':
     case 'ppoint':
       return b.ref(['A', 'B', 'C'][i % 3] ?? 'A');

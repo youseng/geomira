@@ -17,6 +17,7 @@ import { useDiscoveryCanvas } from './discovery-view';
 import { CommandBar } from './CommandBar';
 import { PointDialog } from './ConditionDialog';
 import { MoveSuchThat } from './MoveSuchThat';
+import { TraceTool } from './TraceTool';
 import { ConditionStatus } from './ConditionStatus';
 import { ClaimFeedback } from './claim-results';
 import { DialogView } from './DialogView';
@@ -115,7 +116,7 @@ function useApp() {
     setReady(true);
   }, []);
   useStartup(store, page.runs, onReady);
-  useAutosave(store, snap, ready);
+  useAutosave(store, snap, ready, commandRef);
   useFitOnOpen(store, snap.fits, size, sceneOf);
   useInternalErrors(onInternal);
   const fit = useFit(store, size, sceneOf);
@@ -353,6 +354,7 @@ export function App() {
             }}
           />
           <MoveSuchThat state={snap.state} store={store} size={size} />
+          {snap.state.tool === 'trace' && <TraceTool state={snap.state} store={store} />}
           <CanvasGuide app={app} />
           <DevBox
             scene={scene}

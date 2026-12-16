@@ -95,6 +95,7 @@ export function markPaths(view: View, s: Shape, rect: Rect): Path[] {
     case 'circle':
     case 'conic':
     case 'polygon':
+    case 'trace':
       return [];
     default:
       return assertNever(s, 'shape');

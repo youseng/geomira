@@ -229,6 +229,7 @@ export function applySimilarity<T>(F: Field<T>, s: Similarity<T>, v: Value<T>): 
     case 'number':
     case 'transform':
     case 'string':
+    case 'trace':
       return undef(`apply does not map a ${v.kind}`);
     case 'undefined':
     case 'inexact':

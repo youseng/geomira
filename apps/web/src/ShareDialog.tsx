@@ -26,20 +26,25 @@ export function ShareDialog({ problem, store, onClose }: ShareDialogProps) {
     };
   }
   return (
-    <Modal title="Share .geo file" onClose={onClose}>
+    <Modal title="Share .geo file" className="share-dialog" onClose={onClose}>
       <h2>Share .geo file</h2>
-      <p>Send the downloaded file to anyone who wants to open the figure in Geomira.</p>
+      <p>Anyone with the downloaded file can open and edit the figure in Geomira.</p>
       {store.getSnapshot().writeUp !== '' && (
-        <label>
-          <input
-            type="checkbox"
-            checked={include}
-            onChange={(event) => {
-              setInclude(event.target.checked);
-            }}
-          />{' '}
-          Include write-up
-        </label>
+        <div className="share-option">
+          <label>
+            <input
+              type="checkbox"
+              checked={include}
+              onChange={(event) => {
+                setInclude(event.target.checked);
+              }}
+            />
+            Include write-up
+          </label>
+          <p aria-live="polite">
+            {include ? 'This copy includes your write-up.' : 'This copy omits your write-up.'}
+          </p>
+        </div>
       )}
       {problem !== undefined && <p role="alert">{problem}</p>}
       {hasEdits(store.textDraft.getSnapshot()) && (
@@ -52,13 +57,15 @@ export function ShareDialog({ problem, store, onClose }: ShareDialogProps) {
           </button>
         </>
       )}
-      <button type="button" onClick={download('figure')}>
-        Download .geo file
-      </button>
       {error !== null && <p role="alert">{error}</p>}
-      <button type="button" onClick={onClose}>
-        Close
-      </button>
+      <footer>
+        <button type="button" onClick={download('figure')}>
+          Download .geo file
+        </button>
+        <button type="button" onClick={onClose}>
+          Close
+        </button>
+      </footer>
     </Modal>
   );
 }

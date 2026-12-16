@@ -129,7 +129,10 @@ function boxLabel(text: string): Label {
 /** A measurement's label: its value (`digits` decimals, ° for angles) after the style's label. */
 function measureLabel(o: DocObject, style: Style, v: number, kind: ShapeKind): Label {
   const { text, runs } = measureRuns(style, formatMeasure(v, digitsOf(style), inDegrees(o.def)));
-  return placedLabel(text, runs, style, kind);
+  const label = placedLabel(text, runs, style, kind);
+  return kind === 'angle_mark' && style.labelAngle === undefined && style.labelDist === undefined
+    ? { ...label, autoAngleValue: true }
+    : label;
 }
 
 /**

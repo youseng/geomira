@@ -83,6 +83,9 @@ for (const name of ['Export', 'Share .geo file', 'Debug report']) {
       ])
         await page.keyboard.press(key);
       await expect(target).toBeFocused();
+      // Windows WebKit can apply native Undo/Redo to the background command
+      // buffer even when no editor shortcut handler has run.
+      await expect(page.getByLabel('Command', { exact: true })).toHaveValue('');
     }
     await expect(dialog).toHaveAttribute('aria-modal', 'true');
     await page.keyboard.press('Escape');

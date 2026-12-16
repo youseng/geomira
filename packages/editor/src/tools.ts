@@ -242,6 +242,14 @@ export const TOOLS: readonly ToolUI[] = Object.freeze([
       'The foot of the perpendicular from a point to a line (click them in either order).',
     ),
   ),
+  {
+    id: 'trace',
+    label: 'Trace',
+    key: '*',
+    help: 'Trace a point or the envelope of a line as another point moves. Pick one or more targets and a moving point.',
+    steps: [],
+    build: { kind: 'none' },
+  },
   mapTool(
     call(
       'reflect',

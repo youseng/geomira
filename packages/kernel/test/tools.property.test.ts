@@ -43,6 +43,26 @@ const FLOAT = [FloatField] as Field<unknown>[];
 
 const PROPERTIES: readonly Property[] = [
   {
+    tools: ['trace', 'trace_fit'],
+    name: 'the midpoint of a glider and a fixed point sweeps a parallel line',
+    fields: FLOAT,
+    required: ['k'],
+    build: (b, [A, B, C]) => {
+      const D = b.call('D_1', 'on', call('segment', [A, B]), num('1/2'));
+      const X = b.call('X_1', 'midpoint', C, D);
+      b.call('k', 'trace_fit', b.call('path', 'trace', X, D));
+      b.call('l', 'line', A, B);
+    },
+    check: (f) => {
+      const k = f.get('k'),
+        l = f.get('l');
+      if (k.kind !== 'line' || l.kind !== 'line') return false;
+      const a = Number(l.d.x),
+        b = Number(l.d.y);
+      return Math.abs(a * Number(k.d.y) - b * Number(k.d.x)) < 1e-7 * Math.hypot(a, b);
+    },
+  },
+  {
     tools: ['point', 'param'],
     name: 'point(param(…), y) reproduces its coordinates',
     build: (b) => {

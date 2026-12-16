@@ -6,6 +6,7 @@ import {
 import type { Box } from './card-place';
 import type { EditorState } from '@geomira/editor/state';
 import type { EditorStore } from './store';
+import { traceSelection } from '@geomira/editor/trace';
 import { SelectionBuild, type SelectionBuildProps } from './SelectionBuild';
 
 /** An eye, open or struck through: shown or hidden. */
@@ -72,6 +73,27 @@ function LayerSelect({ state, run }: { state: EditorState; run: Run }) {
   );
 }
 
+function ExploreTrace({ store, state }: Pick<SelectionBarProps, 'store' | 'state'>) {
+  const id = state.selection[0];
+  if (
+    state.selection.length !== 1 ||
+    id === undefined ||
+    state.values.values.get(id)?.kind !== 'trace'
+  )
+    return null;
+  return (
+    <button
+      type="button"
+      className="tb small-tb"
+      onClick={() => {
+        if (store.apply({ kind: 'tool', tool: 'trace' }).ok) store.run(traceSelection);
+      }}
+    >
+      Explore trace
+    </button>
+  );
+}
+
 /**
  * The selection bar in the stage footer shows what is selected and which actions apply to
  * the whole selection (ADR-0060). Each action produces one history
@@ -107,6 +129,7 @@ export function SelectionBar({ store, state, onProperties, build }: SelectionBar
         </button>
       )}
       {sum.canHide && action('Hide', 'Hide the selected objects', { kind: 'hide' })}
+      <ExploreTrace state={state} store={store} />
       {sum.canShow && action('Show', 'Show the selected objects', { kind: 'show' })}
       {sum.canHideLabels &&
         action('Label off', 'Hide the labels of the selected objects', { kind: 'hideLabels' })}

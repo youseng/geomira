@@ -31,7 +31,7 @@
   font-size: 15px;
 }
 
-.dialog input,
+.dialog input:where(:not([type='checkbox'])),
 .dialog textarea {
   width: 100%;
   margin-bottom: 8px;
@@ -83,4 +83,68 @@
   padding: 0;
   margin: 0;
   min-width: 0;
+}
+
+.dialog.share-dialog {
+  width: min(448px, calc(100% - 24px));
+  padding: clamp(16px, 4vw, 24px);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  font-size: 14px;
+}
+
+.share-dialog h2 {
+  font-size: 18px;
+}
+
+.share-dialog p {
+  margin: 8px 0;
+}
+
+.share-option {
+  margin-top: 12px;
+  border-block: 1px solid var(--border);
+}
+
+/* Only the square and its caption grant consent. The rest of the row is inert. */
+.share-option label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.share-option input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.share-option p {
+  color: var(--muted);
+  margin: 0 0 12px 27px;
+  font-size: 13px;
+}
+
+.share-dialog footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.share-dialog button {
+  min-height: 44px;
+  margin: 0;
+}
+
+.share-dialog footer button:first-child {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 550;
 }

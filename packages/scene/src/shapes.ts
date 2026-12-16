@@ -127,6 +127,15 @@ export function shapeOf(v: Value<number>, ctx: ToleranceContext = { scale: 1 }):
       return v.pts.every(finiteVec)
         ? { kind: 'shape', shape: { kind: 'polygon', pts: v.pts.map((p) => ({ x: p.x, y: p.y })) } }
         : NOT_FINITE;
+    case 'trace': {
+      if (!v.paths.every((path) => path.every(finiteVec))) return NOT_FINITE;
+      if (!v.paths.some((p) => p.length))
+        return { kind: 'unavailable', reason: 'The trace has no visible positions.' };
+      // A numerically fixed construction can differ by a few ulps across samples.
+      // Render it as one pickable dot rather than an invisible, zero-length stroke.
+      const paths = v.fit.kind === 'point' ? [[v.fit.point]] : v.paths;
+      return { kind: 'shape', shape: { kind: 'trace', paths, truncated: v.truncated } };
+    }
     case 'angle_mark':
       return angleMarkShape(v);
     case 'segment_mark':

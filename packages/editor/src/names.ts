@@ -13,6 +13,7 @@ export type NameKind =
   | 'circle'
   | 'conic'
   | 'curve'
+  | 'trace'
   | 'polygon'
   | 'distance'
   | 'angle'
@@ -27,6 +28,7 @@ const BASES: Readonly<Record<Exclude<NameKind, 'point'>, string>> = Object.freez
   circle: 'c',
   conic: 'conic',
   curve: 'curve',
+  trace: 'locus',
   polygon: 'poly',
   distance: 'd',
   angle: 'α',
@@ -48,8 +50,9 @@ function used(doc: Document): Set<string> {
 }
 
 /** The first free name of a kind in `doc` (deterministic). */
-export function freshName(doc: Document, kind: NameKind): string {
+export function freshName(doc: Document, kind: NameKind, reserved: readonly string[] = []): string {
   const taken = used(doc);
+  for (const n of reserved) taken.add(n);
   const ok = (n: string) => !taken.has(n) && nameProblem(n) === undefined;
   for (let k = 0; ; k++) {
     if (kind === 'point') {

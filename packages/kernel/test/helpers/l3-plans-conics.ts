@@ -77,6 +77,7 @@ export function conicPlan(
       case 'ppoint':
       case 'iline':
       case 'pline':
+      case 'trace':
         // No conic overload takes these beside a conic: a point (both fields reject the call).
         return point(b, rng);
     }

@@ -59,6 +59,7 @@ export function typeOfValue(v: Value<number>): AsyType | undefined {
     case 'ideal_point':
     case 'ideal_line':
     case 'conic':
+    case 'trace':
     case 'angle_mark':
     case 'segment_mark':
     case 'text':
@@ -111,6 +112,7 @@ function numeric(v: Value<number>): { code: string; helpers: string[] } | undefi
     case 'ideal_point':
     case 'ideal_line':
     case 'conic':
+    case 'trace':
     case 'angle_mark':
     case 'segment_mark':
     case 'text':

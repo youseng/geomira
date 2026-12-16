@@ -1,6 +1,30 @@
 /* ADR-0089: finding tools. Search results with icons, the quick bar, the tool card and the
    tools that build from the selection. */
 
+/* Keep the search label available to assistive technology at every width. If the
+   placeholder would be clipped, centre the lens and give typing the full field. */
+@media (max-width: 389px), (min-width: 761px) and (max-width: 811px) {
+  .tool-search input {
+    padding-inline: 6px;
+  }
+  .tool-search input::placeholder {
+    opacity: 0;
+  }
+  .tool-search > .header-icon {
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 18px;
+  }
+  .tool-search:has(input:focus, input:not(:placeholder-shown)) > .header-icon {
+    display: none;
+  }
+}
+@media (min-width: 390px) and (max-width: 409px) {
+  .tool-search input::placeholder {
+    font-size: 12.5px;
+  }
+}
+
 /* ---- search results ---- */
 @media (min-width: 761px) {
   .tool-results {
@@ -29,8 +53,8 @@
 }
 .tool-results .hit-icon .icon,
 .tc-icon .icon {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 .tool-results .hit-recipe {
   font-size: 18px;
@@ -40,6 +64,7 @@
   flex: 1;
   min-width: 0;
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 .hit-body strong {
   font-size: 13.5px;
@@ -78,15 +103,13 @@
   position: absolute;
   top: 3px;
   right: 3px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  clip-path: polygon(15% 0, 85% 0, 75% 45%, 100% 65%, 58% 65%, 50% 100%, 42% 65%, 0 65%, 25% 45%);
+  transform: rotate(35deg);
   background: var(--accent);
 }
 @media (max-width: 760px) {
-  .palette:has(.quickbar) {
-    display: flex;
-  }
   .quickbar {
     flex: none;
     margin: 0 8px 0 0;
@@ -108,10 +131,13 @@
   box-shadow: var(--shadow);
   font-size: 12.5px;
   line-height: 1.4;
+  overflow-wrap: anywhere;
   pointer-events: none;
 }
 .tool-card.sticky {
   pointer-events: auto;
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
 }
 .tc-head {
   display: flex;
@@ -154,6 +180,22 @@
   gap: 6px;
   margin-top: 8px;
 }
+.tc-actions button:first-child {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.tc-actions .tc-quick {
+  flex: 1 0 100%;
+  justify-content: center;
+}
+@media (pointer: coarse) {
+  .tc-actions button {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+}
 
 /* ---- build from the selection, in the selection bar ---- */
 .selbar-build {
@@ -177,6 +219,9 @@
   width: 20px;
   height: 20px;
 }
+.selbar-build .tool .ct {
+  font-size: 16px;
+}
 .tool-results .hit-steps li {
   display: list-item;
   padding: 0;
@@ -191,10 +236,10 @@
 .tool-results .hit-icon .ct,
 .tc-icon .ct {
   position: absolute;
-  inset: 0;
+  inset: 0 0 4px 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font: italic 600 20px/1 var(--math);
+  font: italic 600 18px/1 var(--math);
   color: var(--text);
 }

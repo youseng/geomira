@@ -43,7 +43,7 @@ function clipEdge(a: Vec2, b: Vec2, rect: Rect, zoom: number): Edge | undefined 
 }
 
 /** Keep consecutive visible edges in one open path, breaking it when the pen leaves the view. */
-function pathsOf(points: readonly Vec2[], view: View, rect: Rect): Path[] {
+export function pathsOf(points: readonly Vec2[], view: View, rect: Rect): Path[] {
   const paths: Path[] = [];
   let run: Vec2[] = [];
   for (let i = 1; i < points.length; i++) {

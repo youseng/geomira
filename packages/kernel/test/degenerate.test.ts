@@ -50,8 +50,10 @@ import {
   V11_CASES,
 } from './helpers/degenerate-v11';
 import { INFINITY_CASES, INFINITY_INTERSECT_CASES } from './helpers/degenerate-infinity';
+import { TRACE_CASES } from './helpers/degenerate-trace';
 
 const CASES: Record<string, Record<string, () => void>> = {
+  ...TRACE_CASES,
   kimberling: {
     'invalid index → Undefined': () => {
       for (const n of [0, '3/2', 201])

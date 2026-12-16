@@ -8,6 +8,7 @@ import type { ToolId } from './tool-state';
 
 export const TOOL_ALIASES: Readonly<Record<ToolId, readonly string[]>> = Object.freeze({
   move: ['select', 'drag', 'pointer', 'arrow'],
+  trace: ['trace locus', 'locus tracing', 'envelope', 'trace path', 'reverse trace', 'sweep'],
   move_such_that: ['snap point', 'move to locus', 'solve conditions'],
   condition_point: ['locus', 'constraint', 'equal distances', 'equal angles'],
   draw: ['freehand', 'pen', 'ink', 'sketch', 'pencil'],
@@ -52,7 +53,15 @@ export const TOOL_ALIASES: Readonly<Record<ToolId, readonly string[]>> = Object.
   spiral_center: ['Miquel point of a quadrilateral', 'center of spiral similarity'],
   pole: ['pole of a line'],
   radical_center: ['power center'],
-  tangent: ['tangent line', 'touch', 'common tangent', 'tangents from a point'],
+  tangent: [
+    'tangent line',
+    'touch',
+    'tangent at a point',
+    'tangent to a circle',
+    'tangent to a conic',
+    'common tangent',
+    'tangents from a point',
+  ],
   reflect: ['mirror', 'reflection', 'symmetric', 'symmetry', 'flip'],
   rotate: ['rotation', 'turn'],
   translate: ['translation', 'shift', 'vector'],

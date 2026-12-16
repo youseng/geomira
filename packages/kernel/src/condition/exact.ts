@@ -4,6 +4,7 @@ import { vAdd, vSub, vDot, vRot90, vScale } from '../geom';
 import type { EvalContext } from '../tool';
 import { pointOf, type Value, type Line, type Circle, type Point, type Vec } from '../value';
 import { lineLinePair, lineCirclePair, circleCirclePair } from '../tools/pairs';
+import { ratioSlot } from './ratio-slot';
 
 type Path<T> = Line<T> | Circle<T> | Point<T>;
 const unresolved = () =>
@@ -74,7 +75,7 @@ export function exactPath<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalCo
     key?.kind !== 'number'
   )
     return unresolved();
-  const [kind = '', mode, filter] = desc.s.split('/');
+  const [kind = '', mode, filter, , role] = desc.s.split('/');
   if (F.kind === 'modp' || filter !== 'all' || (mode !== 'all' && mode !== 'locus'))
     return unresolved();
   const slot = F.toNumber(key.v),
@@ -101,7 +102,8 @@ export function exactPath<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalCo
   if (typeof count !== 'number') return unresolved();
   const list = pair.list(count);
   if ('kind' in list) return unresolved();
-  if (s.kind === 'line' && h.kind === 'line' && slot > 0) return unresolved();
+  if (s.kind === 'line' && h.kind === 'line' && ratioSlot(slot, kind, role, h, true) > 0)
+    return unresolved();
   const found = list.find((c) => slot < 0 || c.side === 0 || c.side === (slot % 2 === 0 ? -1 : 1));
   if (!found) return unresolved();
   if (

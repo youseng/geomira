@@ -26,6 +26,7 @@ export function plain<T>(F: Field<T>, v: Value<T>): unknown {
     case 'line':
     case 'circle':
     case 'conic':
+    case 'trace':
     case 'polygon':
     case 'transform':
     case 'ideal_point':

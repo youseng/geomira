@@ -337,9 +337,22 @@ function callBuild(
       : conventionalName(b.prefer, names[0]);
   const wanted = wantedName(state.doc, conventional, b.describe, names);
   const args = [...picks.map(ref), ...(value === undefined ? [] : [value])];
+  const def = call(b.tool, args);
+  // Ask the kernel before creating an object. A refusal keeps the previous
+  // picks and rolls back a provisional point made by the same click.
+  if (tool.id === 'second_intersection') {
+    const result = valueKind(state, def, env);
+    if (result === undefined)
+      return refuse(state, 'Choose two circles, or a line and a circle or conic.');
+    if (result !== 'point' && result !== 'ideal_point')
+      return refuse(
+        state,
+        'Choose a point on both curves. The second intersection must be in range.',
+      );
+  }
   // A map tool that builds the map alone (reflect(l)) names it as a transformation.
   const kind = tool.map === true && state.toolState.mapOnly === true ? 'transform' : b.name;
-  return add(state, call(b.tool, args), kind, env, wanted, b.style);
+  return add(state, def, kind, env, wanted, b.style);
 }
 
 /** Builds the tool's object(s) from complete picks, in the order of the tool's steps. */

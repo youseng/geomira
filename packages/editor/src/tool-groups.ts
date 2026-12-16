@@ -37,6 +37,7 @@ const GROUP_OF: Readonly<Record<ToolId, ToolGroupId>> = {
   second_intersection: 'points',
   midpoint: 'points',
   foot: 'points',
+  trace: 'points',
   line: 'lines',
   segment: 'lines',
   ray: 'lines',

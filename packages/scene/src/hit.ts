@@ -110,6 +110,17 @@ function virtualHit(display: DisplayList, hits: readonly Hit[], q: Vec2, radius:
   if (best !== undefined)
     return { kind: 'intersection' as const, a: best.a, b: best.b, ...at(best.p) };
   const top = pieces[0];
+  const trace = hits.find((h) => h.kind === 'trace');
+  if (trace && (curves[0] === undefined || hits.indexOf(trace) < hits.indexOf(curves[0]))) {
+    const item = display.items.find((i) => i.id === trace.id);
+    // A single trace can contain isolated contacts as well as continuous runs.
+    // Include each contact as a zero-length piece in the same nearest-point query.
+    const tracePieces = (item?.paths ?? []).flatMap((p): Piece[] =>
+      p.kind === 'dot' ? [{ kind: 'seg', id: trace.id, a: p.c, b: p.c }] : geometryOf(trace.id, p),
+    );
+    const pos = nearestOn(tracePieces, q);
+    if (pos) return { kind: 'on' as const, curve: trace.id, ...at(pos) };
+  }
   const on = top === undefined ? undefined : nearestOn(top, q);
   const first = curves[0];
   if (on !== undefined && first !== undefined)

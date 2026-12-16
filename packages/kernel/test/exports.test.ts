@@ -14,6 +14,7 @@ import * as derived from '../src/derived';
 import * as derivedEdit from '../src/derived-edit';
 import * as docEdit from '../src/doc-edit';
 import * as drag from '../src/drag';
+import * as trace from '../src/trace';
 import * as docs from '../src/docs';
 import * as document from '../src/document';
 import * as edit from '../src/edit';
@@ -39,6 +40,7 @@ import * as conic from '../src/conic';
 
 /** The public modules of @geomira/kernel (ADR-0002) and the runtime names each exports. */
 const SURFACE: Record<string, { module: object; names: string[] }> = {
+  './trace': { module: trace, names: ['driverKind', 'nearestTrace', 'tracePlan', 'reverseTrace'] },
   './condition': {
     module: condition,
     names: [

@@ -9,6 +9,7 @@
  * the static kind 'mobius' (the inversion tools' output; compose and inverse of one) images a
  * line or a circle as a line or a circle.
  */
+import type { Expr } from './expr';
 import type { Signature, ToolSpec } from './tool';
 import { capabilityKinds, type ValueKind } from './value';
 
@@ -91,8 +92,20 @@ function overloadKinds(tool: ToolSpec, s: Signature, args: ArgKinds): readonly V
  * The kinds a call of `tool` on arguments of these kinds can have: the union over the
  * overloads the arguments can match, or undefined when none can.
  */
-export function callKinds(tool: ToolSpec, args: ArgKinds): readonly ValueKind[] | undefined {
+export function callKinds(
+  tool: ToolSpec,
+  args: ArgKinds,
+  expressions: readonly Expr[],
+): readonly ValueKind[] | undefined {
   const sigs = tool.signatures.filter((s) => fits(s, args));
   if (sigs.length === 0) return undefined;
+  // A requested fit is undefined if its shape changes. Only an explicit literal
+  // narrows the possible kinds, never the figure at the time of parsing.
+  const shape = expressions[1];
+  if (tool.name === 'trace_fit' && shape?.kind === 'str') {
+    const k = shape.value;
+    if (k === 'line' || k === 'circle' || k === 'point') return [k];
+    if (k === 'ellipse' || k === 'parabola' || k === 'hyperbola') return ['conic'];
+  }
   return [...new Set(sigs.flatMap((s) => overloadKinds(tool, s, args)))];
 }

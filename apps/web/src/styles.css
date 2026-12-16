@@ -300,6 +300,8 @@ button {
   background: var(--panel);
   border-right: 1px solid var(--border);
   overflow-y: auto;
+  /* The clicked tool is the anchor on both axes (ToolBar.tsx). */
+  overflow-anchor: none;
   padding: 6px 6px 10px;
   scrollbar-width: thin;
 }
@@ -310,9 +312,9 @@ button {
 
 .pgroup h4 {
   margin: 6px 2px 3px;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
   color: var(--muted);
   font-weight: 600;
 }
@@ -328,7 +330,7 @@ button {
   height: 46px;
   border: 1px solid transparent;
   background: none;
-  border-radius: 6px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -342,8 +344,14 @@ button {
   height: 30px;
 }
 
+/* A selected button still shows both the source and the result (ADR-0101). */
+svg[data-tool-icon] {
+  color: var(--text);
+}
+
 .icon-accent-line {
   stroke: var(--accent);
+  stroke-width: 1.85;
 }
 
 .icon-accent {
@@ -358,5 +366,14 @@ button {
 .tool[aria-pressed='true'] {
   background: var(--accent-soft);
   border-color: var(--accent);
+}
+
+.tool[aria-pressed='true'] .k,
+.pgroup:has(.tool[aria-pressed='true']) h4 {
   color: var(--accent);
+}
+
+.tool:disabled {
+  opacity: 0.5;
+  cursor: default;
 }

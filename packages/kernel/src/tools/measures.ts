@@ -25,6 +25,25 @@ function num<T>(x: T | Inexact): Value<T> {
   return isInexact(x) ? x : numOf(x);
 }
 
+/** Project the rounding of the two endpoints onto the segment direction. A short
+ * segment away from the origin can lose many digits of *relative* precision.
+ * An offset perpendicular to a horizontal or vertical segment has no effect.
+ * A zero length has no direction and cannot be a ratio denominator. */
+function distanceError<T>(F: Field<T>, a: Vec<T>, b: Vec<T>): number {
+  const ax = F.toNumber(a.x),
+    ay = F.toNumber(a.y);
+  const bx = F.toNumber(b.x),
+    by = F.toNumber(b.y);
+  const x = Math.abs(ax - bx),
+    y = Math.abs(ay - by);
+  const r = Math.hypot(x, y);
+  if (!r) return 0;
+  return (
+    Number.EPSILON *
+    ((x / r) * (Math.abs(ax) + Math.abs(bx)) + (y / r) * (Math.abs(ay) + Math.abs(by)))
+  );
+}
+
 /**
  * dist(A, B) = |B − A|; dist(P, l) = distance from P to the carrier line of l. Degenerate
  * cases: A = B → 0; P on l → 0; a line with no direction → Undefined; √ not representable →
@@ -41,7 +60,9 @@ function dist<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Valu
   const [a, b] = pointsOf(args, 2) ?? [];
   if (a === undefined || b === undefined) return badArgs('dist');
   const d = vSub(F, b, a);
-  return num(F.sqrt(vDot(F, d, d)));
+  const length = F.sqrt(vDot(F, d, d));
+  if (isInexact(length)) return length;
+  return numOf(length, undefined, F.kind === 'float' ? distanceError(F, a, b) : 0);
 }
 
 /**
@@ -57,7 +78,12 @@ function ratio<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Val
   const cd = vSub(F, d, c);
   const bad = coincident(F, cd, ctx, 'ratio(A, B, C, D) needs C ≠ D');
   if (bad !== undefined) return bad;
-  return num(F.sqrt(F.div(vDot(F, ab, ab), vDot(F, cd, cd))));
+  const r = F.sqrt(F.div(vDot(F, ab, ab), vDot(F, cd, cd)));
+  if (isInexact(r) || F.kind !== 'float') return num(r);
+  const denominator = Math.hypot(F.toNumber(cd.x), F.toNumber(cd.y));
+  const error =
+    (distanceError(F, a, b) + Math.abs(F.toNumber(r)) * distanceError(F, c, d)) / denominator;
+  return numOf(r, undefined, error);
 }
 
 /** The arms A − B and C − B of an angle at B, or Undefined when one is a zero length. */

@@ -1,49 +1,78 @@
-/**
- * Icons of the triangle centres and the tools around them (ADR-0089), in the style of
- * icons.tsx (24 × 24, strokes in currentColor, the accent dot in the accent colour). A centre
- * is drawn as its letter alone, large (icons.tsx's CORNER, styled in panels.css): at palette
- * size a letter reads better than any construction. The symmedian, isogonal conjugate and
- * excircle keep the plain drawings they had before. Decorative.
- */
-import type { ReactNode } from 'react';
-import type { ToolId } from '@geomira/editor/tool-state';
+/** Triangle tools. Each centre has the same blue point with its own black letter (icons.tsx). */
+import { dot, guide, resultDot, resultPath } from './icon-parts';
 
-type CenterTool = Extract<
-  ToolId,
-  | 'centroid'
-  | 'circumcenter'
-  | 'incenter'
-  | 'orthocenter'
-  | 'ninepoint_center'
-  | 'excenter'
-  | 'symmedian_point'
-  | 'kimberling'
-  | 'symmedian'
-  | 'isogonal'
-  | 'excircle'
->;
+const centre = resultDot(3.5, 18.5, 2.3);
+const triangle = <path d="M9 3L2 19H22Z" />;
+// Both bisectors use these arms at 60°. The blue directions differ by 90°.
+const arms = <path d="M22 17H10L17 4.876" />;
 
-/** Nothing drawn: the letter is the icon. */
-const LETTER_ONLY: readonly ReactNode[] = [];
-
-export const CENTER_ICONS: Readonly<Record<CenterTool, readonly ReactNode[]>> = {
-  centroid: LETTER_ONLY,
-  circumcenter: LETTER_ONLY,
-  incenter: LETTER_ONLY,
-  orthocenter: LETTER_ONLY,
-  ninepoint_center: LETTER_ONLY,
-  excenter: LETTER_ONLY,
-  symmedian_point: LETTER_ONLY,
-  kimberling: LETTER_ONLY,
-  symmedian: [
-    <path key="0" d="M12 3 L3 20 L21 20 Z" />,
-    <line key="1" x1="12" y1="3" x2="16" y2="20" />,
-    <circle key="2" cx="16" cy="20" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  isogonal: [
-    <path key="0" d="M3 20 L21 20 L10 5 Z" />,
-    <circle key="1" cx="9" cy="16" r="1.6" fill="currentColor" stroke="none" />,
-    <circle key="2" cx="14" cy="15" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  excircle: [<path key="0" d="M7 10 L17 10 L11 3 Z" />, <circle key="1" cx="12" cy="16" r="5.5" />],
-};
+export const CENTER_ICONS = {
+  centroid: centre,
+  circumcenter: centre,
+  incenter: centre,
+  orthocenter: centre,
+  ninepoint_center: centre,
+  excenter: centre,
+  symmedian_point: centre,
+  kimberling: centre,
+  circumcircle: (
+    <>
+      <circle cx="12" cy="12" r="9.5" className="icon-accent-line" />
+      <path d="M12 2.5L4.4 17.7H19.6Z" />
+    </>
+  ),
+  incircle: (
+    <>
+      {triangle}
+      <circle cx="10.424" cy="13.49" r="5.51" className="icon-accent-line" />
+    </>
+  ),
+  excircle: (
+    <>
+      <path d="M8.5 10L12 2 15.5 10Z" />
+      {guide('M8.5 10L5 18 M15.5 10L19 18')}
+      <circle cx="12" cy="15.352" r="5.352" className="icon-accent-line" />
+    </>
+  ),
+  ninepoint_circle: (
+    <>
+      {triangle}
+      <circle cx="10.5" cy="13.578" r="5.626" className="icon-accent-line" />
+      {dot(5.5, 11, 1.55)}
+      {dot(15.5, 11, 1.55)}
+      {dot(12, 19, 1.55)}
+    </>
+  ),
+  // BD / DC = AB² / AC² = 265 / 512 on this scalene triangle. The dashed line is its median.
+  symmedian: (
+    <>
+      <path d="M6 4L3 20H22Z" />
+      {guide('M6 4L12.5 20')}
+      {resultPath('M6 4L9.48 20')}
+      {resultDot(9.48, 20, 1.7)}
+    </>
+  ),
+  bisector: (
+    <>
+      {arms}
+      {resultPath('M10 17L22 10.072')}
+      {dot(10, 17, 1.5)}
+    </>
+  ),
+  ext_bisector: (
+    <>
+      {guide('M1.5 17H10')}
+      {arms}
+      {resultPath('M2.6 4.183L10 17 13 22.196')}
+      {dot(10, 17, 1.5)}
+    </>
+  ),
+  isogonal: (
+    <>
+      <path d="M12 3L2 20H22Z" />
+      {guide('M8 15L12 3 15.994 14.982')}
+      {dot(8, 15)}
+      {resultDot(15.994, 14.982, 2.1)}
+    </>
+  ),
+} as const;

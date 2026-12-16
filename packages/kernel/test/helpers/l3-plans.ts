@@ -129,6 +129,13 @@ export function planArgs(
   caps: readonly Capability[],
 ): Expr[] | undefined {
   if (tool === 'kimberling') return [...heronian(b, rng), num(1 + rng.nextInt(6))];
+  if (caps.includes('trace')) {
+    const a = pointAt(b, [dyadic(rng), dyadic(rng)]);
+    const d = pointAt(b, [dyadic(rng), dyadic(rng)]);
+    const line = call('line', [a, pointAt(b, [dyadic(rng), dyadic(rng)])]);
+    const trace = b.add(name(b, false), call('trace', [a, d, line]));
+    return caps.length === 1 ? [trace] : [trace, num('1/2')];
+  }
   if (tool === 'condition_path') {
     const [a, bPoint] = heronian(b, rng);
     if (!a || !bPoint) return undefined;

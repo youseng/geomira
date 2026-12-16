@@ -3,7 +3,7 @@
  * evaluator's range checks, the L3 oracle and the baselines read them in a fixed order.
  */
 import { assertNever } from '@geomira/num/assert';
-import type { TransformData, Value } from './value-types';
+import type { TransformData, Value, TraceFit } from './value-types';
 
 /**
  * The entries of a map: a and b, then c and d for a Möbius map; a projective map's matrix row by
@@ -21,6 +21,25 @@ function transformNumbers<T>(t: TransformData<T>): T[] {
       return t.maps.flatMap((x) => transformNumbers(x));
     default:
       return assertNever(t, 'transform');
+  }
+}
+
+function fitNumbers<T>(f: TraceFit<T>): T[] {
+  switch (f.kind) {
+    case 'point':
+      return numbersOf(f.point);
+    case 'line':
+      return numbersOf(f.line);
+    case 'circle':
+      return numbersOf(f.circle);
+    case 'ellipse':
+    case 'hyperbola':
+    case 'parabola':
+      return numbersOf(f.conic);
+    case 'unclassified':
+      return [];
+    default:
+      return assertNever(f, 'trace fit');
   }
 }
 
@@ -49,6 +68,8 @@ export function numbersOf<T>(v: Value<T>): T[] {
       return [v.v];
     case 'polygon':
       return v.pts.flatMap((p) => [p.x, p.y]);
+    case 'trace':
+      return [...v.paths.flatMap((path) => path.flatMap((p) => [p.x, p.y])), ...fitNumbers(v.fit)];
     case 'transform':
       return transformNumbers(v.t);
     case 'conic': {

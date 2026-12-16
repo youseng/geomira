@@ -32,6 +32,7 @@ import {
 import { toolUI, type PickKind, type ToolUI } from './tools';
 import { TYPE_IN_BOX } from './tool-ui';
 import { fits, HIT_KINDS } from './pick-kinds';
+import { traceInput, drawTraces } from './trace';
 
 export { claimToolKinds, stepsOf } from './tool-steps';
 
@@ -183,7 +184,7 @@ function gliderClick(
   if (point !== undefined)
     return refuse(state, `${point.name} is here already: click the curve where there is no point`);
   const curve = input.hit.hits.find(
-    (h) => h.kind === 'line' || h.kind === 'circle' || h.kind === 'conic',
+    (h) => h.kind === 'line' || h.kind === 'circle' || h.kind === 'conic' || h.kind === 'trace',
   )?.id;
   const v = input.hit.virtual;
   const at = v.kind === 'on' ? v.world : input.world;
@@ -228,6 +229,14 @@ function click(
   const ts = state.toolState;
   if (tool.id === 'move')
     return moveClick(state, input.hit, env, input.label, input.extend === true);
+  if (tool.id === 'trace')
+    return traceInput(
+      state,
+      env,
+      input.hit.hits.map((h) => h.id),
+      input.world,
+      input.extend,
+    );
   if (tool.id === 'glider') return gliderClick(state, input, env);
   const open = openSteps(tool, ts);
   const [first] = open;
@@ -279,6 +288,7 @@ function created(
 }
 
 function objectInput(state: EditorState, tool: ToolUI, id: number, env: EditorEnv): EditResult {
+  if (tool.id === 'trace') return traceInput(state, env, [id]);
   const open = openSteps(tool, state.toolState);
   const [first] = open;
   if (first === undefined) return refuse(state, 'nothing to pick');
@@ -313,6 +323,7 @@ export function toolInput(state: EditorState, input: ToolInput, env: EditorEnv):
     case 'object':
       return objectInput(state, tool, input.id, env);
     case 'finish': {
+      if (tool.id === 'trace') return drawTraces(state, env);
       const { steps, rest } = stepsOf(tool, ts);
       if (pendingPair(ts) !== undefined)
         return refuse(state, 'pick the second point of the line first');

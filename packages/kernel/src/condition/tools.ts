@@ -4,6 +4,7 @@ import { numbersOf, undef, type Value } from '../value';
 import { exactMember, exactPath } from './exact';
 import { badArgs } from '../tools/args';
 import { knownKind, makeLocus } from './locus';
+import { ratioSlot } from './ratio-slot';
 import { member } from './member';
 import { solve } from './solve';
 import { componentAt, type Track } from './geometry';
@@ -82,7 +83,7 @@ function path(args: readonly Value<number>[], ctx: EvalContext): Value<number> {
   const res = solve(
     loc,
     h.kind === 'string' ? undefined : h,
-    slot.v,
+    ratioSlot(slot.v, kind, role, h, mode === 'all' && loc.parts[0]?.kind === 'line'),
     {
       mode,
       anchor,

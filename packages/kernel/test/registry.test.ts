@@ -117,6 +117,8 @@ describe('createRegistry', () => {
       'condition_path',
       'condition_member',
       'kimberling',
+      'trace',
+      'trace_fit',
     ]);
     for (const t of REGISTRY.tools) {
       expect(t.id).toBe(t.name);

@@ -28,6 +28,7 @@ import { applyEdit } from './edit';
 import type { EditResult } from './result';
 import type { EditorEnv, EditorState } from './state';
 import { moveCountError } from './move-config';
+import { traceStatements } from './trace-command';
 import { TOOLS, type ToolUI } from './tools';
 
 export type CommandResult =
@@ -140,7 +141,9 @@ function statementsCommand(
 ): CommandResult {
   const lines = print(state.doc).trimEnd().split('\n');
   const origins = new Map<number, CommandOrigin>();
-  const pieces = splitStatements(line);
+  const pieces = splitStatements(line).flatMap((piece) =>
+    traceStatements(piece.text).map((text) => ({ ...piece, text })),
+  );
   if (pieces.length === 0)
     return { kind: 'error', reason: 'the statement changes nothing', diagnostics: [] };
   for (const piece of pieces) {

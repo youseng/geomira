@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { viewAction, clickWorld, command, openApp, screenOf, text, tool } from './helpers';
 import { expectHeaderClear, fitAfterPageScroll } from './layout-visibility';
 import { nativeWorldPoint, pointText } from './native-pointer';
+import { holdConnections } from './recovery-helpers';
 
 for (const route of ['palette', 'search', 'shortcut', 'command', 'command polygon then point']) {
   test(`choosing Point by ${route} clears the guide before a center canvas click`, async ({
@@ -56,6 +57,8 @@ async function figure(page: Page) {
 
 test('rename save status cannot move View between pointer down and click', async ({ page }) => {
   await figure(page);
+  // A fast local save can finish before Playwright observes the pressed button.
+  await holdConnections(page);
   const point = await screenOf(page, 1, 3);
   await page.mouse.click(point.x, point.y, { button: 'right' });
   await page
@@ -70,6 +73,10 @@ test('rename save status cannot move View between pointer down and click', async
   await expect(page.getByRole('status', { name: 'Local save status' })).toContainText('Saving');
   expect(await view.boundingBox()).toEqual(before);
   await page.mouse.up();
+  await page.evaluate(() => window.dispatchEvent(new Event('release-storage')));
+  await expect(page.getByRole('status', { name: 'Local save status' })).toContainText(
+    'Saved locally',
+  );
   await expect(page.getByRole('button', { name: /^Fit the figure/u })).toBeVisible();
   await page.getByRole('button', { name: /^Fit the figure/u }).click();
   expect(await text(page)).toContain('P = (1, 3)');

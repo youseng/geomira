@@ -1,289 +1,201 @@
 /**
- * Icons (Run 9b, ADR-0016): the tool icons of the maintainer's Geomdraw design, as static SVG
- * data on a 24 × 24 grid (strokes in currentColor, the accent dot in the accent colour), one
- * per GUI tool of packages/editor (the Record makes the compiler require every tool), and
- * the top bar's glyphs; a centre tool's icon is its letter (ADR-0089). Decorative: every
- * button that shows one has its own accessible name.
+ * Static tool symbols on a 24 × 24 grid (ADR-0101). Inputs use the text colour, the
+ * construction or action uses blue. The Record requires an icon for every GUI tool.
+ * Buttons provide their own accessible names, so the symbols are decorative.
  */
 import type { ReactNode } from 'react';
 import type { ToolId } from '@geomira/editor/tool-state';
+import { dot, guide, resultDot, resultPath } from './icon-parts';
 import { CENTER_ICONS } from './icons-centers';
-import { INVERSION_ICONS } from './icons-inversion';
-import { SIMILITUDE_ICONS } from './icons-similitude';
+import { MAP_ICONS } from './icons-inversion';
+import { MARK_ICONS } from './icons-marks';
 import { PROJECTIVE_ICONS } from './icons-projective';
+import { SIMILITUDE_ICONS } from './icons-similitude';
 
-const TOOL_PARTS: Readonly<Record<ToolId, readonly ReactNode[]>> = {
+const TOOL_PARTS: Readonly<Record<ToolId, ReactNode>> = {
   ...CENTER_ICONS,
-  ...INVERSION_ICONS,
-  ...SIMILITUDE_ICONS,
+  ...MAP_ICONS,
+  ...MARK_ICONS,
   ...PROJECTIVE_ICONS,
-  condition_point: [
-    <path key="curve" d="M3 17 Q10 2 21 9 M3 12 H21" />,
-    <circle key="point" cx="7" cy="12" r="2.4" fill="currentColor" />,
-  ],
-  move_such_that: [
-    <path key="loci" d="M2 16 Q9 1 21 9 M3 5 Q8 18 22 16" />,
-    <circle key="snap" cx="8" cy="10" r="2.3" className="icon-accent" />,
-  ],
-  draw: [<path key="ink" d="M3 18 Q5 9 8 11 T13 14 L20 5 M17 5 L20 5 L20 8" />],
-  move: [
-    <path
-      key="0"
-      d="M6 3 L18 12 L12.6 13.1 L15.6 19.6 L13.1 20.7 L10.1 14.1 L6 17.6 Z"
-      fill="currentColor"
-      stroke="none"
-    />,
-  ],
-  point: [
-    <circle key="0" cx="12" cy="12" r="1.9" fill="currentColor" stroke="none" />,
-    <line key="1" x1="6" y1="18" x2="18" y2="6" />,
-  ],
-  glider: [
-    <circle key="0" cx="12" cy="12" r="7.5" />,
-    <circle key="1" cx="17.3" cy="6.7" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  intersection: [
-    <line key="0" x1="3" y1="18" x2="21" y2="6" />,
-    <line key="1" x1="3" y1="7" x2="21" y2="17" />,
-    <circle key="2" cx="12" cy="12" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  second_intersection: [
-    <circle key="0" cx="12" cy="13" r="7" />,
-    <line key="1" x1="2" y1="9.5" x2="22" y2="15" />,
-    <circle key="2" cx="5.4" cy="11.3" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="3" cx="18.6" cy="14.6" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  midpoint: [
-    <line key="0" x1="4" y1="18" x2="20" y2="6" />,
-    <circle key="1" cx="4" cy="18" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="2" cx="20" cy="6" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="3" cx="12" cy="12" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  foot: [
-    <line key="0" x1="3" y1="19" x2="21" y2="19" />,
-    <line key="1" x1="12" y1="4" x2="12" y2="19" />,
-    <path key="2" d="M12 15.5 h3.5 v3.5" strokeWidth="1" />,
-    <circle key="3" cx="12" cy="4" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="4" cx="12" cy="19" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  line: [
-    <line key="0" x1="2" y1="20" x2="22" y2="4" />,
-    <circle key="1" cx="8" cy="15.2" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="2" cx="16" cy="8.8" r="1.9" fill="currentColor" stroke="none" />,
-  ],
-  segment: [
-    <line key="0" x1="5" y1="18" x2="19" y2="6" />,
-    <circle key="1" cx="5" cy="18" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="2" cx="19" cy="6" r="1.9" fill="currentColor" stroke="none" />,
-  ],
-  ray: [
-    <line key="0" x1="4" y1="18" x2="22" y2="5" />,
-    <circle key="1" cx="4" cy="18" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="2" cx="11" cy="13" r="1.9" fill="currentColor" stroke="none" />,
-  ],
-  parallel: [
-    <line key="0" x1="2" y1="15" x2="16" y2="3" />,
-    <line key="1" x1="8" y1="21" x2="22" y2="9" />,
-  ],
-  perpendicular: [
-    <line key="0" x1="3" y1="18" x2="21" y2="18" />,
-    <line key="1" x1="12" y1="4" x2="12" y2="18" />,
-    <path key="2" d="M12 14.5 h3.5 v3.5" strokeWidth="1" />,
-  ],
-  perp_bisector: [
-    <line key="0" x1="4" y1="16" x2="20" y2="16" />,
-    <circle key="1" cx="4" cy="16" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="2" cx="20" cy="16" r="1.9" fill="currentColor" stroke="none" />,
-    <line key="3" x1="12" y1="4" x2="12" y2="21" />,
-    <path key="4" d="M12 12.5 h3.5 v3.5" strokeWidth="1" />,
-  ],
-  bisector: [
-    <line key="0" x1="3" y1="19" x2="21" y2="19" />,
-    <line key="1" x1="3" y1="19" x2="15" y2="5" />,
-    <line key="2" x1="3" y1="19" x2="21" y2="10" strokeDasharray="2.5 2" />,
-  ],
-  ext_bisector: [
-    <line key="0" x1="8" y1="19" x2="21" y2="19" />,
-    <line key="1" x1="8" y1="19" x2="15" y2="6" />,
-    <line key="2" x1="2" y1="9" x2="18" y2="21" strokeDasharray="2.5 2" />,
-  ],
-  tangent: [
-    <circle key="0" cx="9" cy="15" r="6" />,
-    <circle key="1" cx="21" cy="4" r="1.9" fill="currentColor" stroke="none" />,
-    <line key="2" x1="21" y1="4" x2="3.5" y2="11.5" />,
-    <line key="3" x1="21" y1="4" x2="13.5" y2="20.5" />,
-  ],
-  radical_axis: [
-    <circle key="0" cx="7" cy="12" r="5" />,
-    <circle key="1" cx="17" cy="12" r="5" />,
-    <line key="2" x1="12" y1="3" x2="12" y2="21" />,
-  ],
-  polygon: [
-    <path key="0" d="M4 19 L20 19 L17 7 L7 5 Z" />,
-    <circle key="1" cx="4" cy="19" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="2" cx="20" cy="19" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="3" cx="17" cy="7" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="4" cx="7" cy="5" r="1.9" fill="currentColor" stroke="none" />,
-  ],
-  circle: [
-    <circle key="0" cx="12" cy="12" r="8" />,
-    <circle key="1" cx="12" cy="12" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="2" cx="20" cy="12" r="1.9" fill="currentColor" stroke="none" />,
-  ],
-  circle_radius: [
-    <circle key="0" cx="12" cy="12" r="8" />,
-    <circle key="1" cx="12" cy="12" r="1.9" fill="currentColor" stroke="none" />,
-    <line key="2" x1="12" y1="12" x2="17.7" y2="6.3" />,
-  ],
-  arc: [
-    <path key="0" d="M4 16 A9 9 0 0 1 20 16" />,
-    <circle key="1" cx="4" cy="16" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="2" cx="12" cy="7.5" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="3" cx="20" cy="16" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  spiral_center: [
-    <path key="0" d="M12 12 C14 10 16 13 14 15 C11 18 6 15 7 10 C8 5 15 4 18 7" />,
-    <circle key="1" cx="12" cy="12" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  radical_center: [
-    <circle key="0" cx="8" cy="9" r="5" />,
-    <circle key="1" cx="16" cy="9" r="5" />,
-    <circle key="2" cx="12" cy="16" r="5" />,
-    <circle key="3" cx="12" cy="11" r="2.2" className="icon-accent" stroke="none" />,
-  ],
-  circle3: [
-    <circle key="0" cx="12" cy="12" r="8" />,
-    <circle key="1" cx="4.4" cy="9.6" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="2" cx="16" cy="5.1" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="3" cx="14.1" cy="19.7" r="1.9" fill="currentColor" stroke="none" />,
-  ],
-  conic5: [
-    <ellipse key="0" cx="12" cy="12" rx="10" ry="6" />,
-    <circle key="1" cx="2" cy="12" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="2" cx="12" cy="6" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="3" cx="20" cy="15.6" r="1.9" fill="currentColor" stroke="none" />,
-  ],
-  diameter_circle: [
-    <circle key="0" cx="12" cy="12" r="8" />,
-    <line key="1" x1="4" y1="12" x2="20" y2="12" />,
-    <circle key="2" cx="4" cy="12" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="3" cx="20" cy="12" r="1.9" fill="currentColor" stroke="none" />,
-  ],
-  circumcircle: [
-    <circle key="0" cx="12" cy="12" r="9" />,
-    <path key="1" d="M12 3 L4.2 16.5 L19.8 16.5 Z" />,
-  ],
-  incircle: [
-    <path key="0" d="M3 20 L21 20 L10 5 Z" />,
-    <circle key="1" cx="10.6" cy="14.9" r="5" />,
-  ],
-  ninepoint_circle: [
-    <path key="0" d="M3 20 L21 20 L10 5 Z" />,
-    <circle key="1" cx="12.3" cy="15" r="4.8" strokeDasharray="2.5 2" />,
-    <circle key="2" cx="12" cy="20" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="3" cx="15.5" cy="12.5" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="4" cx="6.5" cy="12.5" r="1.9" fill="currentColor" stroke="none" />,
-  ],
-  reflect: [
-    <line key="0" x1="12" y1="3" x2="12" y2="21" strokeDasharray="2.5 2" />,
-    <circle key="1" cx="6" cy="9" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="2" cx="18" cy="9" r="2.4" className="icon-accent" stroke="none" />,
-    <path key="3" d="M7 15 Q12 19 17 15" />,
-  ],
-  rotate: [
-    <circle key="0" cx="12" cy="12" r="1.9" fill="currentColor" stroke="none" />,
-    <path key="1" d="M19 12 A7 7 0 1 0 15.5 18.1" />,
-    <path key="2" d="M15.5 18.1 L19 18.8 M15.5 18.1 L15.6 14.6" />,
-  ],
-  translate: [
-    <circle key="0" cx="5" cy="17" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="1" cx="18" cy="6" r="2.4" className="icon-accent" stroke="none" />,
-    <path key="2" d="M7 15.4 L16 7.6" />,
-    <path key="3" d="M16 7.6 L12.4 8 M16 7.6 L15.6 11.2" />,
-  ],
-  homothety: [
-    <circle key="0" cx="3" cy="19" r="1.9" fill="currentColor" stroke="none" />,
-    <line key="1" x1="3" y1="19" x2="21" y2="5" />,
-    <line key="2" x1="3" y1="19" x2="21" y2="19" />,
-    <circle key="3" cx="11" cy="13" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="4" cx="19" cy="6.6" r="2.4" className="icon-accent" stroke="none" />,
-    <circle key="5" cx="11" cy="19" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="6" cx="19" cy="19" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  spiral: [
-    <path key="0" d="M12 12 C14 10 16 13 14 15 C11 18 6 15 7 10 C8 5 15 4 18 7" />,
-    <circle key="1" cx="18" cy="7" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  apply_map: [
-    <path key="0" d="M4 7 h7 M4 7 l3 -3 M4 7 l3 3" />,
-    <text key="1" x="5" y="20" fontSize="9" fontStyle="italic" fill="currentColor" stroke="none">
-      f
-    </text>,
-    <path key="2" d="M10 16 L19 16" />,
-    <path key="3" d="M16 13 L19 16 L16 19" />,
-    <circle key="4" cx="20" cy="7" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  derived_layer: [
-    <path key="0" d="M3 9 L12 4.5 L21 9 L12 13.5 Z" />,
-    <path key="1" d="M3 14 L12 18.5 L21 14" />,
-    <circle key="2" cx="12" cy="18.5" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  mark_angle: [
-    <line key="0" x1="4" y1="19" x2="21" y2="19" />,
-    <line key="1" x1="4" y1="19" x2="15" y2="6" />,
-    <path key="2" d="M11 19 A7 7 0 0 0 8.6 13.6" />,
-    <path key="3" d="M14 19 A10 10 0 0 0 10.5 11.4" />,
-  ],
-  mark_right: [
-    <line key="0" x1="4" y1="19" x2="21" y2="19" />,
-    <line key="1" x1="4" y1="19" x2="4" y2="4" />,
-    <path key="2" d="M4 13 L10 13 L10 19" />,
-  ],
-  mark_segment: [
-    <line key="0" x1="3" y1="12" x2="21" y2="12" />,
-    <line key="1" x1="10" y1="8.5" x2="10" y2="15.5" />,
-    <line key="2" x1="14" y1="8.5" x2="14" y2="15.5" />,
-  ],
-  text: [<path key="0" d="M6 5 L18 5 M12 5 L12 19 M9.5 19 L14.5 19" />],
-  text_box: [
-    <rect key="0" x="3" y="4" width="18" height="16" rx="1.5" strokeDasharray="3 2" />,
-    <path key="1" d="M8 8.5 L16 8.5 M12 8.5 L12 16" />,
-  ],
-  measure_distance: [
-    <line key="0" x1="4" y1="15" x2="20" y2="15" />,
-    <line key="1" x1="4" y1="11" x2="4" y2="19" />,
-    <line key="2" x1="20" y1="11" x2="20" y2="19" />,
-  ],
-  measure_angle: [
-    <line key="0" x1="4" y1="19" x2="21" y2="19" />,
-    <line key="1" x1="4" y1="19" x2="15" y2="6" />,
-    <path key="2" d="M13 19 A9 9 0 0 0 9.8 12.1" />,
-  ],
-  measure_ratio: [
-    <line key="0" x1="3" y1="8" x2="11" y2="8" />,
-    <line key="1" x1="13" y1="16" x2="21" y2="16" />,
-    <path key="2" d="M15 4 L9 20" />,
-  ],
-  measure_area: [<path key="0" d="M4 19 L20 19 L10 6 Z" fill="currentColor" fillOpacity=".22" />],
-  measure_power: [
-    <circle key="0" cx="14" cy="12" r="7" />,
-    <circle key="1" cx="2" cy="12" r="1.9" fill="currentColor" stroke="none" />,
-    <line key="2" x1="2" y1="12" x2="21" y2="12" />,
-    <circle key="3" cx="7" cy="12" r="2.4" className="icon-accent" stroke="none" />,
-  ],
-  claim: [
-    <circle key="0" cx="5" cy="17" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="1" cx="12" cy="12" r="1.9" fill="currentColor" stroke="none" />,
-    <circle key="2" cx="19" cy="7" r="1.9" fill="currentColor" stroke="none" />,
-    <line key="3" x1="3" y1="18.4" x2="21" y2="5.6" strokeDasharray="2.5 2" />,
-    <path key="4" d="M14 19 L16.5 21 L21 15.5" />,
-  ],
+  ...SIMILITUDE_ICONS,
+  move: (
+    <>
+      {resultDot(5, 4.5, 2.7)}
+      <path
+        d="M7.4 7 L21 13.7 15 15 18.3 20.2 15.6 21.8 12.3 16.6 8 21Z"
+        fill="currentColor"
+        stroke="none"
+      />
+    </>
+  ),
+  point: (
+    <>
+      <path d="M12 3V6 M12 18V21 M3 12H6 M18 12H21" />
+      {resultDot(12, 12, 2.9)}
+    </>
+  ),
+  glider: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      {resultDot(17.657, 6.343)}
+    </>
+  ),
+  intersection: (
+    <>
+      <path d="M3 18L21 6 M3 6L21 18" />
+      {resultDot(12, 12)}
+    </>
+  ),
+  second_intersection: (
+    <>
+      <circle cx="12" cy="12" r="7.5" />
+      <path d="M2 9.5L22 14.5" />
+      {dot(4.724, 10.181)}
+      {resultDot(19.276, 13.819)}
+    </>
+  ),
+  move_such_that: (
+    <>
+      <path d="M3 4Q10 4 20 20 M3 20Q10 20 20 4" />
+      {guide('M4 12H14.4')}
+      {dot(4, 12)}
+      {resultDot(14.4, 12)}
+    </>
+  ),
+  condition_point: (
+    <>
+      <path d="M2 18Q12 -1.608 22 18 M2 13H22" />
+      {resultDot(5, 13, 2.15)}
+      {resultDot(19, 13, 2.15)}
+    </>
+  ),
+  midpoint: (
+    <>
+      <path d="M4 18L20 6" />
+      {dot(4, 18)}
+      {dot(20, 6)}
+      {resultDot(12, 12)}
+    </>
+  ),
+  foot: (
+    <>
+      <path d="M2 18H22 M12 14H16V18" />
+      {guide('M12 4V18')}
+      {dot(12, 4)}
+      {resultDot(12, 18)}
+    </>
+  ),
+  trace: (
+    <>
+      <path d="M3 17Q7.5 22 12 12" strokeWidth="2.75" strokeDasharray="0.1 4.4" />
+      {resultPath('M12 12Q16.5 2 21 7')}
+      {resultDot(21, 7)}
+    </>
+  ),
+  line: (
+    <>
+      {resultPath('M2 20L22 4')}
+      {dot(8, 15.2)}
+      {dot(16, 8.8)}
+    </>
+  ),
+  segment: (
+    <>
+      {resultPath('M4 18L20 6')}
+      {dot(4, 18)}
+      {dot(20, 6)}
+    </>
+  ),
+  ray: (
+    <>
+      {resultPath('M4 18L21 5 M15 5.4L21 5 19.1 10.8')}
+      {dot(4, 18)}
+      {dot(11.65, 12.15, 1.55)}
+    </>
+  ),
+  parallel: (
+    <>
+      <path d="M2 15L16 3" />
+      {resultPath('M8 21L22 9')}
+      {dot(15, 15)}
+    </>
+  ),
+  perpendicular: (
+    <>
+      <path d="M2 16H22 M12 12H16V16" />
+      {resultPath('M12 3V21')}
+      {dot(12, 6)}
+    </>
+  ),
+  perp_bisector: (
+    <>
+      <path d="M3 14H21 M6.8 11.6V16.4 M17.2 11.6V16.4" />
+      {dot(3, 14, 1.55)}
+      {dot(21, 14, 1.55)}
+      {resultPath('M12 3V21')}
+      <path d="M12 10H16V14" strokeWidth="1.15" />
+    </>
+  ),
+  polygon: (
+    <>
+      {resultPath('M4 19H20L17 7 7 5Z')}
+      {dot(4, 19)}
+      {dot(20, 19)}
+      {dot(17, 7)}
+      {dot(7, 5)}
+    </>
+  ),
+  circle: (
+    <>
+      <circle cx="12" cy="12" r="8" className="icon-accent-line" />
+      {dot(12, 12)}
+      {dot(20, 12)}
+    </>
+  ),
+  circle_radius: (
+    <>
+      <circle cx="12" cy="12" r="8" className="icon-accent-line" />
+      <path d="M12 12L17.657 6.343" />
+      {dot(12, 12)}
+    </>
+  ),
+  circle3: (
+    <>
+      <circle cx="12" cy="12" r="8.5" className="icon-accent-line" />
+      {dot(3.5, 12)}
+      {dot(17.1, 5.2)}
+      {dot(17.1, 18.8)}
+    </>
+  ),
+  conic5: (
+    <>
+      <ellipse cx="12" cy="12" rx="9.5" ry="6.5" className="icon-accent-line" />
+      {dot(2.5, 12)}
+      {dot(9, 5.833)}
+      {dot(19.5, 8.01)}
+      {dot(19.5, 15.99)}
+      {dot(9, 18.167)}
+    </>
+  ),
+  diameter_circle: (
+    <>
+      <circle cx="12" cy="12" r="8" className="icon-accent-line" />
+      <path d="M4 12H20" />
+      {dot(4, 12)}
+      {dot(20, 12)}
+    </>
+  ),
+  arc: (
+    <>
+      {resultPath('M3 16A9 9 0 0 1 21 16')}
+      {dot(3, 16)}
+      {dot(12, 7)}
+      {dot(21, 16)}
+    </>
+  ),
 };
 
-/**
- * The letter that is a centre tool's whole icon (ADR-0089), drawn large over its empty SVG
- * (panels.css .ct); K is the symmedian point's, X a Kimberling centre's.
- */
+/** Point labels sit above and to the right of the centre dot, as on the board. */
 const CORNER: Readonly<Partial<Record<ToolId, string>>> = {
   centroid: 'G',
   kimberling: 'X',
@@ -295,7 +207,7 @@ const CORNER: Readonly<Partial<Record<ToolId, string>>> = {
   symmedian_point: 'K',
 };
 
-/** The icon of a GUI tool (a centre's is its letter). */
+/** One symbol across the palette, quick bar, search, cards and selection suggestions. */
 export function ToolIcon({ tool }: { tool: ToolId }) {
   const corner = CORNER[tool];
   return (
@@ -315,6 +227,7 @@ function ToolSvg({ tool }: { tool: ToolId }) {
     <svg
       className="icon"
       viewBox="0 0 24 24"
+      data-tool-icon={tool}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.45"
