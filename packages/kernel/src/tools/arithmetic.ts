@@ -3,10 +3,11 @@
  * unary minus). Results of exact operands carry their exact value (ADR-0003). Numbers are
  * dimensionless here.
  */
+import { assertNever } from '@geomira/num/assert';
 import type { Field } from '@geomira/num/field';
 import * as Q from '@geomira/num/rational';
 import type { EvalContext, ToolSpec } from '../tool';
-import { numOf, undef, type Value } from '../value';
+import { numOf, undef, type Num, type Value } from '../value';
 import { badArgs, numAt } from './args';
 
 type Binary = 'add' | 'sub' | 'mul' | 'div';
@@ -14,6 +15,25 @@ type Binary = 'add' | 'sub' | 'mul' | 'div';
 /** The exact value can be 0 where rounding made the float value large (1e17 + 1 − 1e17 − 1). */
 function isExactZero(r: Q.Rational | undefined): boolean {
   return r !== undefined && Q.isZero(r);
+}
+
+/** First-order propagation of absolute distance errors. This estimate does not
+ * round the computed value or alter arithmetic in the exact fields. */
+function measuredError<T>(F: Field<T>, op: Binary, a: Num<T>, b: Num<T>, result: T): number {
+  const x = a.measurementError ?? 0,
+    y = b.measurementError ?? 0;
+  if (F.kind !== 'float' || !(x || y)) return 0;
+  switch (op) {
+    case 'add':
+    case 'sub':
+      return x + y;
+    case 'mul':
+      return x * Math.abs(F.toNumber(b.v)) + y * Math.abs(F.toNumber(a.v));
+    case 'div':
+      return (x + y * Math.abs(F.toNumber(result))) / Math.abs(F.toNumber(b.v));
+    default:
+      return assertNever(op, 'measurement error');
+  }
 }
 
 function binary<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext, op: Binary): Value<T> {
@@ -24,13 +44,14 @@ function binary<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext, op:
   }
   const exact =
     a.exact !== undefined && b.exact !== undefined ? Q[op](a.exact, b.exact) : undefined;
-  return numOf(F[op](a.v, b.v), exact);
+  const result = F[op](a.v, b.v);
+  return numOf(result, exact, measuredError(F, op, a, b, result));
 }
 
 function neg<T>(F: Field<T>, args: readonly Value<T>[]): Value<T> {
   const a = numAt(args, 0);
   if (a === undefined || args.length !== 1) return badArgs('neg');
-  return numOf(F.neg(a.v), a.exact === undefined ? undefined : Q.neg(a.exact));
+  return numOf(F.neg(a.v), a.exact === undefined ? undefined : Q.neg(a.exact), a.measurementError);
 }
 
 function spec(

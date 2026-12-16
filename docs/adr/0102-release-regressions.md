@@ -8,7 +8,11 @@ The release review found two geometric contradictions. A computed distance ratio
 
 ### Conditional ratios
 
-Use the exact rational comparison whenever the expression carries an exact value. This preserves both branches for a literal such as `1.0000000000000002`, even for rational arithmetic whose floating result rounds to one. For measured ratios with no exact value, use the perpendicular bisector within 32 machine epsilons of one. The external division point depends on the reciprocal of the deviation from one and is unstable within this interval. Older files sometimes assigned the only admissible segment or ray solution to slot 1. Bind the single linear intersection to the primary name in both numeric and exact evaluation.
+Use the exact rational comparison whenever the expression carries an exact value. This preserves both branches for a literal such as `1.0000000000000002`, even for rational arithmetic whose floating result rounds to one. A measured ratio within 32 machine epsilons of one gives the perpendicular bisector. The external division point depends on the reciprocal of the deviation from one and is unstable within this interval.
+
+The distance between two nearby points can lose more precision when their coordinates are subtracted. For example, the midpoint of `(7.9, 5.1)` and `(8.3, 5.2)` can give a measured ratio of `0.9999999999999906`. Estimate the absolute error by projecting the coordinate rounding along each measured segment. Propagate this estimate through `ratio` and ordinary arithmetic. Only the unit-ratio decision uses this extra allowance, capped at the kernel's dimensionless zero threshold. The actual measurement is unchanged. Use the measured endpoints even when they are unrelated to the foci of the condition.
+
+Older files sometimes assigned the only admissible segment or ray solution to slot 1. Bind the single linear intersection to the primary name in both numeric and exact evaluation.
 
 ### Move
 

@@ -1,4 +1,4 @@
-import { zeroThreshold } from '@geomira/num/tolerance';
+import { EPS, zeroThreshold } from '@geomira/num/tolerance';
 import { tryToNumber } from '@geomira/num/rational';
 import type { EvalContext } from '../tool';
 import type { Num } from '../value';
@@ -71,14 +71,13 @@ function lengths(
     quotient = kind === 'quotient';
   if (ratio === undefined)
     return { parts: [], problem: 'The ratio exceeds the supported numerical range.' };
-  // A measured quotient of equal lengths can be a few ulps off one. Its external
-  // division point would divide by that roundoff. Keep exact ratios distinct,
-  // including decimal literals whose double approximation is exactly one.
+  // The external division point would divide by the roundoff in a measured
+  // unit ratio. Include the loss of precision of short translated segments,
+  // capped at the kernel's zero threshold. Keep exact literals distinct.
+  const uncertainty = Math.max(32 * Number.EPSILON, Math.min(EPS, value.measurementError ?? 0));
   const unit =
     kind === 'equal' ||
-    (value.exact
-      ? value.exact.num === value.exact.den
-      : Math.abs(ratio - 1) <= 32 * Number.EPSILON);
+    (value.exact ? value.exact.num === value.exact.den : Math.abs(ratio - 1) <= uncertainty);
   if (same && unit) return { parts: [], plane: true, ...(quotient ? { exclude: b } : {}) };
   if (same) return { parts: quotient ? [] : [point(a)] };
   if (ratio < 0) return { parts: [] };

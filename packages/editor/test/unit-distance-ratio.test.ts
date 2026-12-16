@@ -49,6 +49,53 @@ it.each(['PA/PB=k', 'PA=k·PB'])(
   },
 );
 
+it.each([
+  'dist(M,B)/dist(A,M)',
+  'dist(M,A)/dist(B,M)',
+  'ratio(M,B,A,M)',
+  'u/v',
+  '1+(u-v)/v',
+  '2*u/(2*v)',
+  '(-u)/(-v)',
+])('keeps the actual midpoint on short, translated segments for %s', (formula) => {
+  for (const base of [
+    'A=(7.9,5.1)\nB=(8.3,5.2)\nM=midpoint(A,B)',
+    'A=(5.1,0)\nB=(5.2,0)\nM=midpoint(A,B)',
+    'A=(5.1,0)\nB=(5.2,0)\nM=(5.15,0)',
+  ]) {
+    const s = editorOf(
+      base +
+        '\nu=dist(M,B)\nv=dist(A,M)\nk=' +
+        formula +
+        '\nP on line AB such that PA/PB=k, show locus\nd=dist(P,M)',
+    );
+    for (const state of [s, editorOf(print(s.doc))]) {
+      const dist = valueOf(state, 'd');
+      expect(dist.kind === 'number' && dist.v).toBeCloseTo(0, 12);
+      expect(valueOf(state, 'P_2').kind).toBe('undefined');
+      expect(valueOf(state, 'locus_P').kind).toBe('line');
+    }
+  }
+});
+
+it('uses the measured segments to estimate precision even with unrelated foci', () => {
+  const s = editorOf(
+    'A=(0,0)\nB=(3,0)\nC=(7.9,5.1)\nE=(8.3,5.2)\nD=midpoint(C,E)\nk=dist(D,E)/dist(C,D)\nP on line AB such that PA=k·PB',
+  );
+  expect(xyOf(s, 'P')).toEqual([1.5, 0]);
+  expect(valueOf(s, 'P_2').kind).toBe('undefined');
+});
+
+it('keeps both divisions after a small real displacement on a translated segment', () => {
+  const s = editorOf(
+    'A=(5.1,0)\nB=(5.2,0)\nM=(5.1501,0)\nk=dist(A,M)/dist(M,B)\nP on line AB such that PA/PB=k, show locus',
+  );
+  const xs = [xyOf(s, 'P_1')[0], xyOf(s, 'P_2')[0]].sort((a, b) => a - b);
+  expect(xs[0]).toBeCloseTo(5.1501, 11);
+  expect(xs[1]).toBeCloseTo(30.15, 8);
+  expect(valueOf(s, 'locus_P').kind).toBe('circle');
+});
+
 it('keeps literal, exact arithmetic and resolved non-unit measurements distinct', () => {
   for (const k of [
     '0.9999999999999999',

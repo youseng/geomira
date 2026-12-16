@@ -217,8 +217,11 @@ export function pointOf<T>(x: T, y: T): Point<T> {
   return { kind: 'point', x, y };
 }
 
-export function numOf<T>(v: T, exact?: Rational): Num<T> {
-  return exact === undefined ? { kind: 'number', v } : { kind: 'number', v, exact };
+export function numOf<T>(v: T, exact?: Rational, measurementError = 0): Num<T> {
+  if (exact !== undefined) return { kind: 'number', v, exact };
+  return measurementError > 0 && Number.isFinite(measurementError)
+    ? { kind: 'number', v, measurementError }
+    : { kind: 'number', v };
 }
 
 export { numbersOf } from './value-numbers';

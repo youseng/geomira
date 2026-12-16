@@ -103,6 +103,9 @@ export interface Num<T> {
   readonly kind: 'number';
   readonly v: T;
   readonly exact?: Rational;
+  /** First-order absolute error from subtracting measured endpoint coordinates.
+   * Float-only, used at the unit-ratio singularity (ADR-0102). */
+  readonly measurementError?: number;
 }
 
 export interface Polygon<T> {
