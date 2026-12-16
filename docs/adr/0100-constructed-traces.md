@@ -18,6 +18,8 @@ Use adaptive subdivision with at most 297 target evaluations in the sampler, red
 
 Near a tangent, successive lines through a fixed point can rotate so slowly that estimating the derivative introduces a small wobble. For these families, intersect two well-separated members. Use the common point only if every sampled line, including the neighbours used for differentiation, contains it within rounding error and every contact is already within the decision band. Retain the source fractions and any breaks. The [sampling tests](../../packages/kernel/test/trace-sample.test.ts) distinguish this case from a genuinely small moving envelope.
 
+Near a cusp, a final subdivision can find an abrupt change in speed with no probes left to distinguish a smooth turn from a jump. For quadratic motion ending at rest, the first half of the time interval covers three times the distance of the second. Give bends exceeding this ratio priority over ordinary curvature. The tests check the contact formula and continuity at 90 rotations of a Simson envelope and require a break when the moving line actually switches families.
+
 ### Interaction and interpretation
 
 - **Recognition.** Test a fixed point, line, circle and nonsingular conic, in order, with spread, conditioning and residual checks. Otherwise leave the drawing unclassified. `trace_fit(k)` is a live construction of the full fitted point, line, circle, ellipse, hyperbola or parabola. A fit can extend outside the attained set. Suggest relations to independent objects in this figure. A user may store one as an ordinary claim on the fit. This uses the current-figure annotations, without enabling the retired testing or discovery engine.

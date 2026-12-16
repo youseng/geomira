@@ -30,19 +30,20 @@ Shape classifications and geometric clues are numerical observations. A supporti
 
 ### Acceptance command output
 
-The local `pnpm verify` and focused public browser runs below cover the IMO drawings, dialog isolation, a pending rename and concurrence. On Windows, Node launched the workspace's pinned tools for POSIX command names. Local pdfLaTeX compiled both TikZ variants of all 23 inputs. Windows MiKTeX's Asymptote process failed to obtain coordinates even for the unchanged Euler example. The Linux export job passed with the new fixture alongside the original set. The subsequent explicit shape check passed the editor Trace tests and all 28 internal browser cases.
+The local `pnpm verify` run includes the measured ratios, explicit fit shapes and two regression tests for [turns and jumps](../packages/kernel/test/trace-sample.test.ts). The focused browser runs covered the IMO drawings, dialog isolation, a pending rename, concurrence and constructing intersections on fits. On Windows, Node launched the workspace's pinned tools for POSIX command names. Local pdfLaTeX compiled both TikZ variants of all 23 inputs. Windows MiKTeX's Asymptote process failed even on a standalone label outside Geomira. The Linux export job passed with the new fixture alongside the original set.
 
 ```text
 All matched files use Prettier code style!
-✔ no dependency violations found (1187 modules, 6752 dependencies cruised)
-Test Files  609 passed (609)
-     Tests  5751 passed (5751)
-Statements   : 95.49% ( 23236/24332 )
-Branches     : 89.44% ( 19267/21541 )
-Functions    : 99.12% ( 5013/5057 )
-Lines        : 97.67% ( 19201/19659 )
+✔ no dependency violations found (1188 modules, 6758 dependencies cruised)
+Test Files  610 passed (610)
+     Tests  5769 passed (5769)
+Statements   : 95.5% ( 23278/24374 )
+Branches     : 89.47% ( 19324/21596 )
+Functions    : 99.13% ( 5015/5059 )
+Lines        : 97.67% ( 19237/19695 )
 345 passed (8.2m)
 28 passed (53.5s)
+106 passed (2.7m)
 ```
 
 ### Requests

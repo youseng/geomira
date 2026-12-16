@@ -164,6 +164,46 @@ describe('The contact point of a moving line', () => {
       ).toBe(true);
     }
   });
+  it('keeps a rotated Simson envelope continuous between probes near its cusps', () => {
+    // With circumradius 2 and nine-point centre at the origin, the contact is
+    // 2 exp(ia) + exp(i(q-2a)). Vary q so cusps are not tied to the initial grid.
+    for (let i = 0; i < 90; i++) {
+      const q = (tau * i) / 90;
+      const r = sampleTrace(
+        (t) => {
+          const a = tau * t;
+          return line(Math.cos(a), Math.sin(a), Math.cos((q - a) / 2), Math.sin((q - a) / 2));
+        },
+        { scale: 4, envelope: true },
+      );
+      expect(r.evaluations).toBeLessThanOrEqual(297);
+      expect(r.paths, 'rotation ' + String(i)).toHaveLength(1);
+      const path = r.paths[0] ?? [];
+      expect(path.at(0)?.t).toBe(0);
+      expect(path.at(-1)?.t).toBe(1);
+      const errors = path.map(({ t, x, y }) => {
+        const a = tau * t;
+        return Math.hypot(
+          x - 2 * Math.cos(a) - Math.cos(q - 2 * a),
+          y - 2 * Math.sin(a) - Math.sin(q - 2 * a),
+        );
+      });
+      expect(Math.max(...errors)).toBeCloseTo(0, 7);
+    }
+  });
+  it('still separates envelopes where the moving line jumps between two families', () => {
+    for (const cut of [0.273, 0.619, 0.811]) {
+      const r = sampleTrace(
+        (t) => {
+          const a = tau * t;
+          const x = Math.cos(a) + (t < cut ? 0 : 1);
+          return line(x, Math.sin(a), Math.cos(a / 2), -Math.sin(a / 2));
+        },
+        { scale: 4, envelope: true },
+      );
+      assertSplit(r.paths, cut);
+    }
+  });
   it('is the point of tangency on a circle even when the orientation flips', () => {
     const tangent = (t: number) => {
       const { x, y } = orbit(t);

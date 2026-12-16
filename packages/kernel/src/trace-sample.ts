@@ -127,7 +127,12 @@ function assess(a: Knot, mid: Knot, b: Knot, depth: number, goal: number): Span 
   const cut = suspicious && (spike || depth >= 2 || large > 256 * goal);
   const gap = cut ? (left > right ? 'left' : 'right') : undefined;
   const ratio = deviation(A, M, B) / goal;
-  const priority = suspicious ? 8 - depth / 8 : ratio > 1 ? 4 - 4 / (1 + ratio) : 0;
+  // At a quadratic turning point on the end of a span, its halves travel 3:1.
+  // Refine a bend with stronger slowing before ordinary bends. Otherwise the
+  // last subdivision may discover a spike without a probe left to resolve it.
+  const slowing = large > 3 * Math.min(left, right);
+  const bend = ratio <= 1 ? 0 : slowing ? 4 : 4 - 4 / (1 + ratio);
+  const priority = suspicious ? 8 - depth / 8 : bend;
   return { ...base, priority: depth < 10 ? priority : 0, gap };
 }
 
