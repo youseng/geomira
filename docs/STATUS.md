@@ -23,7 +23,7 @@ Shape classifications and geometric clues are numerical observations. A supporti
 
 ### Changed frozen tests
 
-[ADR-0100](adr/0100-constructed-traces.md) extends the exact `cline.test.ts` error by one signature, `on(trace, number)`. The other kernel edits add registry and export entries, capability witnesses, degenerate cases, differential generators and a midpoint property. The editor surface check adds the Trace subpath. Modal safety adds a command-buffer assertion. Existing example baselines, tolerances, cases and assertions remain in force.
+[ADR-0100](adr/0100-constructed-traces.md) extends the exact `cline.test.ts` error by one signature, `on(trace, number)`. The other kernel edits add registry and export entries, capability witnesses, degenerate cases, differential generators and a midpoint property. The editor surface check adds the Trace subpath. Modal safety adds a command-buffer assertion. The [rename layout test](../apps/web/e2e/interaction-layout.spec.ts) holds the storage callback during a click and verifies completion afterward ([ADR-0102](adr/0102-release-regressions.md)). Existing example baselines, tolerances, cases and assertions remain in force.
 
 ### Acceptance command output
 

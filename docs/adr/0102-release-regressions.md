@@ -22,6 +22,8 @@ Check the kernel result for `other` before the interactive tool adds an object. 
 
 Register the save during a committed geometry edit. Start it on the next task, coalescing synchronous commands. Keep a drag as one edit and retain the write-up typing delay. Before a normal reload or navigation, request a browser warning when an edit, imported file or previous session still awaits storage, or when a drag, composition, command or Text draft is unfinished. Flush the pending valid document without executing drafts. Clear the share hash on the first edit or after replacing the link with a file. The transaction boundary in [local persistence](../persistence.md) still governs recovery.
 
+The rename layout test needs a pending save between pointer down and pointer up. With the shorter delay, fast machines can finish writing before the first assertion. Hold the IndexedDB connection callback until pointer up, then release it and check that the status returns to Saved locally. The location and click checks remain unchanged.
+
 ### Layout
 
 Reserve fixed label positions first. Move colliding automatic angle values outward along their bisectors in 4 px steps within the 100 px manual placement range. Use the shared display list for drawing, hit testing and export. On phones, keep fitting an IMO example after point edits when the canvas resizes. A manually changed viewport takes priority.
