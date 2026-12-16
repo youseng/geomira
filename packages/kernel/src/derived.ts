@@ -68,6 +68,7 @@ export function exprKinds(
         : callKinds(
             tool,
             e.args.map((a) => exprKinds(a, kinds, registry)),
+            e.args,
           );
     }
     default:

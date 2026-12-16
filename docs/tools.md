@@ -1861,9 +1861,9 @@ trace(X, D) samples X as the named glider D moves. trace(X, P, c) moves free P v
 
 ### trace_fit
 
-Construct the supporting point, line, circle or conic suggested by the trace samples. A numerical fit can extend past the traced portion and changes with the figure.
+Construct the full fitted figure, which can extend past the sampled portion. Use trace_fit(k, "line") to keep a line or become undefined if its shape changes. The other choices are point, circle, ellipse, parabola and hyperbola. Omit the shape to follow any recognised fit.
 
-- Signatures: `trace_fit(trace)`
+- Signatures: `trace_fit(trace)`, `trace_fit(trace, string)`
 - Result: point, line, circle, conic
 - Exact run (RationalField): can succeed
 - Export: numeric
@@ -1873,6 +1873,7 @@ Construct the supporting point, line, circle or conic suggested by the trace sam
   - unclassified trace → Undefined
 - Examples:
   - `trace_fit(trace((1, 2), (0, 0), segment((0, 0), (4, 0))))` → point (1, 2)
+  - `trace_fit(trace((1, 2), (0, 0), segment((0, 0), (4, 0))), "point")` → point (1, 2)
 
 ## Arithmetic
 

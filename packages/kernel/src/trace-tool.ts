@@ -43,11 +43,20 @@ function independent<T>(F: Field<T>, args: readonly Value<T>[]): Value<T> {
   return stationaryTrace(target);
 }
 
-/** The supporting figure of the numerical fit. No recognised fit means no new figure. */
+/** A requested shape must still match. An absent or different fit gives Undefined,
+ * so downstream objects keep their original branch and argument contracts. */
 function support<T>(args: readonly Value<T>[]): Value<T> {
-  const locus = args[0];
-  if (locus?.kind !== 'trace' || args.length !== 1) return badArgs('trace_fit');
+  const [locus, shape] = args;
+  if (
+    locus?.kind !== 'trace' ||
+    !(args.length === 1 || (args.length === 2 && shape?.kind === 'string'))
+  )
+    return badArgs('trace_fit');
   const fit = locus.fit;
+  if (shape?.kind === 'string' && shape.s !== fit.kind)
+    return undef(
+      'The trace does not have the requested fit. Choose point, line, circle, ellipse, parabola or hyperbola.',
+    );
   switch (fit.kind) {
     case 'point':
       return fit.point;
@@ -139,12 +148,15 @@ export const TRACE_TOOLS: readonly ToolSpec[] = [
     name: 'trace_fit',
     id: 'trace_fit',
     family: 'display',
-    signatures: [{ params: ['trace'] }],
+    signatures: [{ params: ['trace'] }, { params: ['trace', 'string'] }],
     outputKinds: ['point', 'line', 'circle', 'conic'],
     compute: (_F, args) => support(args),
     degenerate: ['unclassified trace → Undefined'],
     export: 'numeric',
-    doc: 'Construct the supporting point, line, circle or conic suggested by the trace samples. A numerical fit can extend past the traced portion and changes with the figure.',
-    examples: [{ args: [{ call: 'trace', args: fixed }] }],
+    doc: 'Construct the full fitted figure, which can extend past the sampled portion. Use trace_fit(k, "line") to keep a line or become undefined if its shape changes. The other choices are point, circle, ellipse, parabola and hyperbola. Omit the shape to follow any recognised fit.',
+    examples: [
+      { args: [{ call: 'trace', args: fixed }] },
+      { args: [{ call: 'trace', args: fixed }, { text: 'point' }] },
+    ],
   },
 ];

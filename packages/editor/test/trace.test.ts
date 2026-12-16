@@ -62,7 +62,7 @@ it('supports guided picks, adding a target and ordinary fit objects', () => {
   expect(traceOptions(created).traces).toHaveLength(2);
   const fitted = ok(addTraceFit(created, id, env));
   expect(at(fitted, 'l')?.kind).toBe('line');
-  expect(print(fitted.doc)).toContain('trace_fit(locus)');
+  expect(print(fitted.doc)).toContain('l = trace_fit(locus, "line")');
   const after = command(fitted, 'P=on(locus,1/4); g=perp(P,l)');
   expect(xyOf(after, 'P')).toEqual([0.75, 0]);
   expect(at(after, 'g')?.kind).toBe('line');

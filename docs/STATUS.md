@@ -7,6 +7,7 @@
 - **Points → Trace** (`*`) constructs named loci and envelopes. Use `trace X,Y by D` for two simultaneous paths. `trace(X, P, c)` takes a free point P and an independent path c. **Explore** recovers configurations, including multiple visits. An uninterrupted sweep returns to the exact starting definition. Pause keeps the current position as one undoable gesture. [Examples and controls](workspace.md#trace-a-point-or-a-line) · [Decision](adr/0100-constructed-traces.md) · [Numerical tests](../packages/kernel/test/trace-geometry.test.ts) · [Editor](../packages/editor/test/trace-control.test.ts) · [Browsers](../apps/web/e2e/trace.spec.ts)
 - Select, style, label, hide and reopen traces like other constructions. Attach a point with `on(k, t)` or use `trace_fit(k)` to draw the full fitted figure. [Gliders](../packages/editor/test/trace-glider-position.test.ts) · [Picking and bounds](../packages/scene/test/trace-hit-bounds.test.ts) · [Exports](../packages/export/test/trace.test.ts)
 - Recognize a fixed pivot even when the supporting lines turn slowly. [Sampling tests](../packages/kernel/test/trace-sample.test.ts) cover both concurrence and a small moving curve. [All 17 IMO drawings](../packages/editor/test/trace-imo.test.ts) exercise construction, motion and reopening a fitted trace.
+- **Draw line** records `trace_fit(k, "line")`, so ordinary [line and circle intersections](../packages/editor/test/trace-intersections.test.ts) keep the right number of branches. A fit with an explicit shape becomes undefined if that shape changes.
 - All tools use the same ink and blue drawing conventions. The external bisector shows an extended arm. Quick keeps the selected button in place. The share checkbox has a bounded target. Find a tool recognizes Tangent at point and the Arc midpoint recipe. [Palette decision](adr/0101-tool-icons-and-palette.md) · [Palette and sharing](../apps/web/e2e/palette-workspace.spec.ts) · [Search](../packages/editor/test/olympiad-search.test.ts)
 - Stabilize [unit distance ratios](../packages/editor/test/unit-distance-ratio.test.ts), reject [spurious near-collinear circles](../packages/editor/test/move-incidence.test.ts) in Move and [register geometry saves immediately](../apps/web/test/geometry-save.test.ts). Preserve the two selected curves after a [wrong Second intersection pick](../apps/web/e2e/second-intersection-workspace.spec.ts). Space [angle values in drawings and exports](../packages/export/test/angle-spacing.test.ts), keep an automatic [phone fit after edits](../apps/web/e2e/navigation-workspace.spec.ts), and isolate [dialog undo](../apps/web/e2e/modal-safety.spec.ts). [Decision](adr/0102-release-regressions.md)
 
@@ -28,18 +29,19 @@ Shape classifications and geometric clues are numerical observations. A supporti
 
 ### Acceptance command output
 
-The initial local `pnpm verify` passed on Windows with the workspace's pinned tools launched via Node for POSIX command names. The focused public Trace browser run covered desktop and phone layouts, three engines and the single-file app. Local pdfLaTeX compiled both TikZ variants of all 23 inputs. Windows MiKTeX's Asymptote process failed to obtain coordinates even for the unchanged Euler example. The Linux export job passed with the new fixture alongside the original set. Additional focused checks after the initial run cover dialog isolation, a pending rename, concurrence and the IMO drawings.
+The local `pnpm verify` and focused public browser runs below cover the IMO drawings, dialog isolation, a pending rename and concurrence. On Windows, Node launched the workspace's pinned tools for POSIX command names. Local pdfLaTeX compiled both TikZ variants of all 23 inputs. Windows MiKTeX's Asymptote process failed to obtain coordinates even for the unchanged Euler example. The Linux export job passed with the new fixture alongside the original set. The subsequent explicit shape check passed the editor Trace tests and all 28 internal browser cases.
 
 ```text
 All matched files use Prettier code style!
-✔ no dependency violations found (1186 modules, 6745 dependencies cruised)
-Test Files  608 passed (608)
-     Tests  5732 passed (5732)
-Statements   : 95.49% ( 23201/24296 )
-Branches     : 89.41% ( 19240/21517 )
-Functions    : 99.12% ( 5010/5054 )
-Lines        : 97.66% ( 19175/19634 )
-28 passed (1.0m)
+✔ no dependency violations found (1187 modules, 6752 dependencies cruised)
+Test Files  609 passed (609)
+     Tests  5751 passed (5751)
+Statements   : 95.49% ( 23236/24332 )
+Branches     : 89.44% ( 19267/21541 )
+Functions    : 99.12% ( 5013/5057 )
+Lines        : 97.67% ( 19201/19659 )
+345 passed (8.2m)
+28 passed (53.5s)
 ```
 
 ### Requests

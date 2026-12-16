@@ -49,7 +49,7 @@ it('a circle close to the angular seam has one nearby configuration, including t
 });
 
 it('a repeated Draw restores a hidden trace and its hidden fit as editable objects with the same IDs', () => {
-  const s = opened(base + '\nk=trace(X,D) [hidden, width=4]\nl=trace_fit(k) [hidden]');
+  const s = opened(base + '\nk=trace(X,D) [hidden, width=4]\nl=trace_fit(k,"line") [hidden]');
   const setup = { ...EMPTY_TRACE, targets: [idOf(s, 'X')], driver: idOf(s, 'D') };
   const start = ok(configureTrace(s, setup)),
     drawn = ok(drawTraces(start, env));

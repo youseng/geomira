@@ -27,6 +27,10 @@ Near a tangent, successive lines through a fixed point can rotate so slowly that
 
 A point `on(k, t)` interpolates the visible strokes by source fraction with no interpolation across a gap. Use the fitted construction for ordinary intersections, perpendiculars or tangents. Apply a transformation to a target before tracing it. Arbitrary intersections and transformations of raw sampled polylines are outside this constructor's contract. The only exact trace is an independent stationary point. Changing traces return Inexact in exact fields.
 
+### Using a fit in further constructions
+
+The general `trace_fit(k)` may later give a circle or conic, so the existing branch rules require a selector for its intersection with a line. **Draw line** records `trace_fit(k, "line")`. Both static kind checks use that literal, which lets the Intersection tool and `intersect(h, l)` build the ordinary single intersection. The runtime checks the requested shape on every reevaluation. If it changes, the object becomes undefined until it matches again. The same rule applies to a point, circle, ellipse, hyperbola or parabola. Drawing the same shape again reuses its object. A user-defined general fit remains separate.
+
 ## Consequences and alternatives
 
 Finite samples can miss narrow branches or small gaps. A fit is numerical evidence for exploration. The control shows a sampling warning when refinement is cut short. The editor never silently adds a supporting curve, replaces a moving definition with a cached sample or stores a claim without a user action. Symbolic elimination and arbitrary animation timelines remain separate work. A raster trail would require less evaluation but could not support geometric editing, inverse lookup or a reproducible file.

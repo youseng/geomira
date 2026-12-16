@@ -276,6 +276,8 @@ Use `trace(X, D)` for a point locus or moving line's envelope, and `trace(X, P, 
 for a free input P following an independent carrier c. A trace stores its recipe,
 retains disjoint sampled paths and supports gliders, reverse lookup, playback and
 numerical recognition. `trace_fit(k)` constructs the full supporting figure.
+An optional shape, as in `trace_fit(k, "line")`, fixes its type for later constructions.
+If a new fit has a different shape, the requested figure is undefined.
 Only the independent stationary case is exact. See [ADR-0100](adr/0100-constructed-traces.md).
 
 ## 8. Transformations, layers, views

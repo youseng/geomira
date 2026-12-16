@@ -156,7 +156,8 @@ export function addTraceFit(state: EditorState, id: number, env: EditorEnv): Edi
   const v = state.values.values.get(id);
   if (v?.kind !== 'trace' || v.fit.kind === 'unclassified')
     return refuse(state, 'There is no reliable fit for this trace.');
-  const def = call('trace_fit', [ref(id)]);
+  const k = v.fit.kind;
+  const def = call('trace_fit', [ref(id), { kind: 'str', value: k }]);
   const same = sameConstruction(state.doc, def, env.registry);
   if (same) {
     const reveal = selectionEdit(state, { kind: 'show' }, [same.id]);
@@ -166,7 +167,6 @@ export function addTraceFit(state: EditorState, id: number, env: EditorEnv): Edi
       ? { ...result, notice: 'The fit is already drawn as ' + same.name + '.' }
       : result;
   }
-  const k = v.fit.kind;
   const name = freshName(state.doc, k === 'point' || k === 'line' || k === 'circle' ? k : 'conic');
   const style = { color: '#707784', dash: 'dashed' as const, width: 1.5, label: name };
   return applyEdit(

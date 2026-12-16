@@ -400,7 +400,7 @@ Exactness is observed by running each tool's examples over RationalField: "can s
 | `condition_member` | points | `condition_member(curve, string)` · `condition_member(point, string)` · `condition_member(curve, number)` · `condition_member(point, number)` · `condition_member(curve, number, string)` · `condition_member(point, number, string)` | point | can succeed | — |
 | `kimberling` | points | `kimberling(point, point, point, number)` | point, ideal_point | can succeed | This Kimberling center uses numerical barycentric coordinates |
 | `trace` | display | `trace(point, point)` · `trace(linear, point)` · `trace(point, point, curve)` · `trace(linear, point, curve)` · `trace(point, point, conic)` · `trace(linear, point, conic)` | trace | can succeed | — |
-| `trace_fit` | display | `trace_fit(trace)` | point, line, circle, conic | can succeed | — |
+| `trace_fit` | display | `trace_fit(trace)` · `trace_fit(trace, string)` | point, line, circle, conic | can succeed | — |
 
 ## Versions
 

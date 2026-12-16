@@ -54,7 +54,7 @@ export function staticKinds(
       const tool = registry.get(e.tool);
       if (tool === undefined) return undefined;
       const args = e.args.map((a) => staticKinds(a, kindsOfRef, registry));
-      return callKinds(tool, args) ?? tool.outputKinds;
+      return callKinds(tool, args, e.args) ?? tool.outputKinds;
     }
     default:
       return assertNever(e, 'expression');

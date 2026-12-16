@@ -4,7 +4,7 @@ import { driverKind } from '@geomira/kernel/trace';
 import { parsePortable, printPortable } from '@geomira/lang/portable';
 import { print } from '@geomira/lang/print';
 import { chooseTool } from '../src/selection-tool';
-import { configureTrace, drawTraces, EMPTY_TRACE, moveTrace } from '../src/trace';
+import { addTraceFit, configureTrace, drawTraces, EMPTY_TRACE, moveTrace } from '../src/trace';
 import { editorOf, env, idOf, ok, registry, valueOf, xyOf } from './helpers/editor';
 
 // Prefer an existing glider. In fixed diagrams vary a free vertex on an independent
@@ -70,11 +70,18 @@ it.each(cases)(
       const residual = (p.p.x - q.x) * p.d.y - (p.p.y - q.y) * p.d.x;
       expect(residual / Math.hypot(p.d.x, p.d.y)).toBeCloseTo(0, 6);
     } else throw new Error('target missing after moving');
-    const saved = printPortable({ ...moved.doc, ...(doc.writeUp && { writeUp: doc.writeUp }) });
+    const fitted = ok(addTraceFit(moved, view.id, env));
+    const saved = printPortable({ ...fitted.doc, ...(doc.writeUp && { writeUp: doc.writeUp }) });
+    expect(saved).toContain('trace_fit(locus, "' + fit + '")');
     const reopened = parsePortable(saved, registry);
     expect(reopened.diagnostics).toEqual([]);
     expect(printPortable(reopened.doc)).toBe(saved);
     const restored = editorOf(print(reopened.doc));
     expect(valueOf(restored, 'locus')).toMatchObject({ kind: 'trace', fit: { kind: fit } });
+    const name = restored.doc.objects.at(-1)?.name;
+    if (!name) throw new Error('missing fit');
+    expect(valueOf(restored, name).kind).toBe(
+      fit === 'point' || fit === 'line' || fit === 'circle' ? fit : 'conic',
+    );
   },
 );

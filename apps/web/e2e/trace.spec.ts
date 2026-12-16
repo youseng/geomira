@@ -47,10 +47,12 @@ test('trace an IMO midpoint, sweep with one undo and save two numerical clues', 
   await press(page, 'Close Trace');
   const source = await text(page);
   expect(source).toContain('locus = trace(X, D)');
-  expect(source).toContain('trace_fit(locus)');
+  expect(source).toContain('l = trace_fit(locus, "line")');
   expect(source).toContain('claim on(O, trace_fit(locus))');
   expect(source).toContain('claim parallel(');
   expect(source).toContain('D = on(segment(A, B), 7/20)');
+  await command(page, 'h=perp(A,l); Q=intersect(h,l)');
+  expect(await text(page)).toContain('Q = intersect(h, l)');
   expect(errors).toEqual([]);
 });
 
