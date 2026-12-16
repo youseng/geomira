@@ -188,7 +188,13 @@ export class EditorStore {
     }
     const from = this.beforeDrag ?? before.doc;
     this.beforeDrag = null;
-    if (after.doc !== from) this.autosave.edited();
+    if (after.doc === from) return;
+    this.autosave.edited();
+    // Register before returning to the browser so pagehide can flush in this turn.
+    // Coalesce synchronous commands and never enqueue intermediate drag frames.
+    this.autosave.schedule(() => {
+      this.saveSettled();
+    }, 0);
   }
 
   private commit(r: EditResult, before: EditorState): EditResult {
@@ -283,7 +289,7 @@ export class EditorStore {
     notice: Notice | null = null,
     preserveCurrent = true,
   ): void {
-    // Capture committed edits even if React's debounce effect has not run yet.
+    // Capture the settled document before changing the saving session.
     const before = this.current();
     const prior = this.document(this.beforeDrag ?? before.doc);
     if (

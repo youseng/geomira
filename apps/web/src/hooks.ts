@@ -4,7 +4,7 @@ import { actionAvailable } from './available-tools';
  * after edits, keyboard shortcuts (from the editor's keymap), fitting the view when a
  * document opens, and internal errors (note D).
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { keyAction, type KeyAction, type KeyEventLike } from '@geomira/editor/keymap';
 import { decodeShare, SHARE_PREFIX } from '@geomira/editor/share';
 import { emptyDocument } from '@geomira/kernel/document';
@@ -16,9 +16,6 @@ import { openingScene, problemForWriteUp } from './examples';
 import { watchRecovery } from './watch-recovery';
 import { modalOwnsInteraction } from './Modal';
 import type { EditorStore, Notice, Snapshot } from './store';
-
-/** Autosave this long after the last change (ms). */
-export const AUTOSAVE_MS = 200;
 
 /** The phone layout's breakpoint (phone.css). */
 const PHONE = '(max-width: 760px)';
@@ -106,23 +103,29 @@ export function useStartup(store: EditorStore, runs: { clear(): void }, onReady:
 }
 
 /**
- * Saves the figure after changes (the policy is packages/editor's); a link's hash goes once
- * edited. The save waits AUTOSAVE_MS after the last change; it runs at once when another
- * figure opens (store.ts) or the page hides (ADR-0028).
+ * The store registers edits synchronously. Start each unedited session's eligible
+ * save here. Remove a superseded share link on edit or explicit file replacement.
  */
-export function useAutosave(store: EditorStore, snap: Snapshot, ready: boolean): void {
-  const doc = snap.state.doc;
+export function useAutosave(
+  store: EditorStore,
+  snap: Snapshot,
+  ready: boolean,
+  command: RefObject<HTMLInputElement | null>,
+): void {
+  const edited = store.autosave.wasEdited();
   useEffect(() => {
-    if (!ready || snap.state.drag !== null) return;
-    // The hash of this figure: a link opened later is not removed by this figure's save.
-    const hash = location.hash;
-    store.autosave.schedule(() => {
-      store.saveSettled();
-      if (store.autosave.wasEdited() && hash.startsWith(SHARE_PREFIX) && location.hash === hash)
-        history.replaceState(null, '', location.pathname + location.search);
-    }, AUTOSAVE_MS);
-  }, [store, doc, ready, snap.state.drag, snap.writeUpRevision]);
-  useEffect(() => watchRecovery(store, window, document), [store]);
+    if (!ready || store.getSnapshot().openCount !== snap.openCount) return;
+    if (!edited)
+      store.autosave.schedule(() => {
+        store.saveSettled();
+      }, 0);
+    if ((edited || store.autosave.origin() === 'file') && location.hash.startsWith(SHARE_PREFIX))
+      history.replaceState(null, '', location.pathname + location.search);
+  }, [store, ready, snap.openCount, edited]);
+  useEffect(
+    () => watchRecovery(store, window, document, () => command.current?.value ?? ''),
+    [store, command],
+  );
 }
 
 export { flushWhenHidden } from './save-lifecycle';
@@ -193,12 +196,12 @@ export function useFitOnOpen(
     if (size === null) return;
     const { doc, viewport } = store.current();
     const problem = problemForWriteUp(store.getSnapshot().writeUp);
-    const browsing =
-      problem !== undefined && problem.title === doc.meta.title && !store.autosave.wasEdited();
-    // Opening or folding the statement changes the canvas size. Follow that resize
-    // only while the reader is still using the original, automatically fitted view.
-    if (fits === fitted.current.id && (!browsing || viewport !== fitted.current.view)) return;
-    const scene = browsing ? openingScene(doc.meta.title, sceneOf()) : sceneOf();
+    const example = problem !== undefined && problem.title === doc.meta.title;
+    // Phone panels substantially reduce canvas height. A point edit should not
+    // disable the automatic fit. A pan or zoom replaces the viewport and wins.
+    const autoFit = example && (!store.autosave.wasEdited() || matchMedia(PHONE).matches);
+    if (fits === fitted.current.id && (!autoFit || viewport !== fitted.current.view)) return;
+    const scene = autoFit ? openingScene(doc.meta.title, sceneOf()) : sceneOf();
     const view = viewportFor({ doc, scene }, size, fitMargin());
     fitted.current = { id: fits, view };
     store.apply({ kind: 'viewport', viewport: view });

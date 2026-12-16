@@ -119,7 +119,7 @@ export class Autosave {
       origin,
       edited: false,
     };
-    this.dirty = false;
+    this.dirty = origin === 'file';
     this.lastProducer = text;
     this.publish();
   }
@@ -133,6 +133,12 @@ export class Autosave {
   }
   wasEdited(): boolean {
     return this.editing.edited;
+  }
+  hasUnsavedWork(): boolean {
+    if (this.dirty) return true;
+    for (const { editing } of this.pendingSaves.values())
+      if (editing.edited || editing.origin === 'file') return true;
+    return false;
   }
 
   getStatus(): SaveStatus {

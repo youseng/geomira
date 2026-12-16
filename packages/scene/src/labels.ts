@@ -21,6 +21,7 @@
  */
 import { clipLine } from './clip';
 import { boxesOverlap, labelBox, MIN_CLEAR_DEG } from './label-box';
+import { spaceAngleValues } from './labels-angle';
 import { paletteColour } from './palette';
 import { wrapLines, type TextBoxStyle } from './text-box';
 import { distanceLabelAngle, middle } from './measure';
@@ -356,10 +357,9 @@ function placeAuto(
 }
 
 /**
- * The labels of the drawn items, in draw order. Labels with a fixed direction (explicit
- * `label_angle`, and every label that is not a point's) are placed first and never moved;
- * then the automatic point labels, in draw order, each avoiding the boxes of all labels
- * placed before it. Deterministic: the same display list gives the same placement.
+ * The labels of the drawn items, in draw order. Fixed labels are placed first, followed
+ * by automatic angle values (staggered along the bisector), then automatic point labels.
+ * Deterministic: the same display list gives the same placement.
  */
 export function placeLabels(
   scene: Scene,
@@ -373,7 +373,7 @@ export function placeLabels(
     const l = p === undefined || automatic(p, item) ? undefined : placeFixed(view, p, item);
     if (l !== undefined) placed.set(item.id, l);
   }
-  const taken = [...placed.values()].map(labelBox);
+  const taken = spaceAngleValues(placed, byId, view);
   const curves = curvePaths(items);
   for (const item of items) {
     const p = byId.get(item.id);

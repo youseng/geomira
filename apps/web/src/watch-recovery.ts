@@ -2,7 +2,12 @@ import { flushWhenHidden } from './save-lifecycle';
 import type { EditorStore } from './store';
 
 /** Notifications improve freshness; transactions provide correctness even without them. */
-export function watchRecovery(store: EditorStore, win: Window, doc: Document): () => void {
+export function watchRecovery(
+  store: EditorStore,
+  win: Window,
+  doc: Document,
+  command: () => string,
+): () => void {
   const { autosave } = store;
   const stopFlush = flushWhenHidden(autosave, win, doc);
   const refresh = () => {
@@ -13,22 +18,24 @@ export function watchRecovery(store: EditorStore, win: Window, doc: Document): (
   };
   const channel =
     typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('geomira.recovery.v2');
-  // A pagehide flush may outlive the document. Let the writer stay until IndexedDB commits.
+  // The latest native input, composition or command may precede a React render.
+  // A hidden-page flush alone cannot guarantee that the transaction completes.
   const beforeUnload = (event: BeforeUnloadEvent) => {
-    if (store.getSnapshot().writeUpRevision === 0) return;
+    if (
+      !autosave.hasUnsavedWork() &&
+      !store.writeUpComposing &&
+      store.textDraft.unappliedText() === null &&
+      command() === '' &&
+      store.current().drag === null
+    )
+      return;
     event.preventDefault();
     void autosave.flush();
   };
-  const guardPending = (dirty: boolean) => {
-    if (dirty) win.addEventListener('beforeunload', beforeUnload);
-    else win.removeEventListener('beforeunload', beforeUnload);
-  };
-  const initial = autosave.getStatus();
-  guardPending(initial.dirty);
-  let acknowledged = initial.revisionId;
+  win.addEventListener('beforeunload', beforeUnload);
+  let acknowledged = autosave.getStatus().revisionId;
   const stop = autosave.subscribe(() => {
-    const { dirty, revisionId: next } = autosave.getStatus();
-    guardPending(dirty);
+    const { revisionId: next } = autosave.getStatus();
     if (next !== acknowledged) {
       acknowledged = next;
       channel?.postMessage('changed');

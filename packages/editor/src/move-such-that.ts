@@ -1,12 +1,14 @@
 import type { DocObject, Document } from '@geomira/kernel/document';
 import { evaluateFrom, type Evaluation } from '@geomira/kernel/evaluate';
 import { evalContextFor } from '@geomira/kernel/context';
+import { circleGap, requireOnCircle } from '@geomira/kernel/incidence';
 import { addProbes, closureOf, truncate } from '@geomira/claims/probes';
 import { checkAssumption, comparisonDim } from '@geomira/claims/hypotheses';
 import { call, refsOf } from '@geomira/kernel/expr';
 import { positionLiteral } from '@geomira/kernel/condition';
-import type { Value, Vec } from '@geomira/kernel/value';
+import type { Circle, Value, Vec } from '@geomira/kernel/value';
 import { FloatField } from '@geomira/num/float-field';
+import { MOVE_RESIDUAL, type ToleranceContext } from '@geomira/num/tolerance';
 import { compileMoveCondition, type MoveCondition } from '@geomira/lang/move-condition';
 import type { EditorEnv, EditorState } from './state';
 import { applyEdit } from './edit';
@@ -31,21 +33,45 @@ export interface MoveProblem {
   sample: Sample;
   current: (values: Evaluation<number>, doc: Document) => (number | null)[];
 }
+/** A nearly collinear circumcircle has a remote centre. Use the chord from its
+ * known anchor Q to compute the signed power (P−Q)·(P+Q−2O) without subtracting
+ * two enormous squared radii. Keep the scale local and check kernel incidence
+ * before reporting or accepting a root, including after the editor rebuild. */
+function circleResidual(p: Vec<number>, c: Circle<number>, ctx: ToleranceContext): number | null {
+  const d = Math.hypot(p.x - c.c.x, p.y - c.c.y);
+  const r = Math.sqrt(c.r2);
+  if (!Number.isFinite(d * d) || !(r > 0)) return null;
+  const scale = Math.max(1, Math.min(d, r, ctx.scale));
+  let value: number;
+  if (c.anchor) {
+    const dx = p.x - c.anchor.x,
+      dy = p.y - c.anchor.y;
+    const x = dx * (dx + 2 * (c.anchor.x - c.c.x));
+    const y = dy * (dy + 2 * (c.anchor.y - c.c.y));
+    // On an ordinary circle |power| = |gap| (d + r). As the centre recedes,
+    // bound that divisor by the local figure diameter. Allow for rounding
+    // in the two cancelling products of a rotated chord.
+    const chord = Math.max(1, Math.min(scale, Math.hypot(dx, dy)));
+    const roundoff = 8 * Number.EPSILON * (Math.abs(x) + Math.abs(y));
+    const limit = 2 * Math.max(1, ctx.scale) * chord + roundoff / MOVE_RESIDUAL;
+    value = (x + y) / Math.min((d + r) * chord, limit);
+  } else value = circleGap(FloatField, p, c) / scale;
+  if (!Number.isFinite(value)) return null;
+  if (Math.abs(value) <= MOVE_RESIDUAL && requireOnCircle(FloatField, p, c, ctx, 'off circle'))
+    return null;
+  return value;
+}
 function residual(
   kind: MoveCondition['kind'],
+  ctx: ToleranceContext,
   a?: Value<number>,
   b?: Value<number>,
 ): number | null {
-  let left: number, right: number;
-  if (kind === 'circle' && a?.kind === 'point' && b?.kind === 'circle' && b.arc === null) {
-    left = Math.hypot(a.x - b.c.x, a.y - b.c.y);
-    right = Math.sqrt(b.r2);
-  } else if (kind === 'equality' && a?.kind === 'number' && b?.kind === 'number') {
-    left = a.v;
-    right = b.v;
-  } else return null;
-  const scale = Math.max(1, Math.min(Math.abs(left), Math.abs(right)));
-  const r = (left - right) / scale;
+  if (kind === 'circle' && a?.kind === 'point' && b?.kind === 'circle' && b.arc === null)
+    return circleResidual(a, b, ctx);
+  if (kind !== 'equality' || a?.kind !== 'number' || b?.kind !== 'number') return null;
+  const scale = Math.max(1, Math.min(Math.abs(a.v), Math.abs(b.v)));
+  const r = (a.v - b.v) / scale;
   return Number.isFinite(r) ? r : null;
 }
 function coordinates(p: Vec<number>) {
@@ -72,7 +98,7 @@ function measurements(conditions: MoveCondition[], doc: Document) {
       )
         return conditions.map(() => null);
     }
-    return conditions.map((c, i) => residual(c.kind, args[2 * i], args[2 * i + 1]));
+    return conditions.map((c, i) => residual(c.kind, v.ctx, args[2 * i], args[2 * i + 1]));
   }
   return { exprs, read };
 }

@@ -115,7 +115,7 @@ function useApp() {
     setReady(true);
   }, []);
   useStartup(store, page.runs, onReady);
-  useAutosave(store, snap, ready);
+  useAutosave(store, snap, ready, commandRef);
   useFitOnOpen(store, snap.fits, size, sceneOf);
   useInternalErrors(onInternal);
   const fit = useFit(store, size, sceneOf);

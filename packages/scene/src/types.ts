@@ -87,6 +87,8 @@ export interface DrawStyle {
 
 /** A label: its text runs, and its offset (angle in degrees, null = automatic; pixels). */
 export interface Label {
+  /** An angle measurement with no user-specified offset, eligible for radial spacing. */
+  readonly autoAngleValue?: true;
   readonly text: string;
   readonly runs: readonly LabelRun[];
   readonly angle: number | null;
