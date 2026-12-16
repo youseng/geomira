@@ -5,7 +5,7 @@ import { toAsymptote } from '../src/asy';
 import { toTikz } from '../src/tikz';
 import { frameOf, REGISTRY } from './helpers/figure';
 
-const demo = readFileSync('tests/fixtures/export/trace.geo', 'utf8');
+const demo = readFileSync('tests/fixtures/export-trace/trace.geo', 'utf8');
 
 it('retains the envelope, circular motion and stationary dot in all diagram formats', () => {
   const f = frameOf(demo);
