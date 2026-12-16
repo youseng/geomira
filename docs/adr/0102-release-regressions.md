@@ -28,6 +28,8 @@ Reserve fixed label positions first. Move colliding automatic angle values outwa
 
 ## Limits and alternatives
 
+Windows WebKit applied native Undo and Redo to the command field behind a modal even when the application shortcut handler was inactive. Redo could put the previous command into the background field twice. Intercept native undo and redo on a dialog and its non-editing controls. Keep native text editing in the active dialog. The modal safety suite checks both focus and the command buffer.
+
 The measured ratio interval is a numerical policy. A genuinely distinct measurement inside it can be indistinguishable from roundoff. Exact literals retain their distinction. A blanket radius limit would discard valid circles, including the large tilted example in the Move regression tests.
 
 Only a completed transaction guarantees local recovery. A browser can suppress an unload prompt or terminate the page. Unapplied drafts stay in memory. A densely labelled or cropped view may have no free space within reach, in which case the original offset remains available for manual dragging.

@@ -113,6 +113,17 @@ export function Modal({ title, onClose, className = '', children }: ModalProps) 
         event.preventDefault();
         event.stopImmediatePropagation();
         close.current();
+      } else if (
+        (event.ctrlKey || event.metaKey) &&
+        !event.altKey &&
+        ['z', 'y'].includes(event.key.toLowerCase()) &&
+        (!(event.target instanceof Node) ||
+          !dialog.contains(event.target) ||
+          !canDeleteText(event.target))
+      ) {
+        // WebKit can undo typing in the last background field and focus the body
+        // when a native dialog or one of its buttons owns the shortcut.
+        event.preventDefault();
       } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
         if (event.key === 'Tab') cycleFocus(event, dialog);
         if (event.key === 'Backspace' && !canDeleteText(event.target)) event.preventDefault();
