@@ -161,8 +161,24 @@ function checkJumps(spans: Span[], i: number, goal: number): void {
   if (error > 1) spans[i] = { ...s, priority: Math.max(s.priority, 5 - 5 / (1 + error)) };
 }
 
+/** A small valid interval can fall entirely between the initial probes. Only
+ * when every probe missed, queue at most one pass through the quarter points.
+ * Spread a smaller allowance across the domain. Every real refinement has a
+ * higher priority, so finding a branch immediately gives it the available budget. */
+function searchEmpty(spans: Span[], remaining: number): void {
+  const n = spans.length;
+  const count = Math.min(n, Math.floor(remaining / 2));
+  if (count < 1 || spans.some((s) => s.a.p || s.mid.p || s.b.p)) return;
+  for (let k = 0; k < count; k++) {
+    const i = Math.floor(((k + 0.5) * n) / count);
+    const s = spans[i];
+    if (s) spans[i] = { ...s, priority: Number.MIN_VALUE };
+  }
+}
+
 function refine(spans: Span[], get: (t: number) => Knot, goal: number, limit: number): boolean {
   let remaining = limit - 2 * spans.length - 1;
+  searchEmpty(spans, remaining);
   for (let i = 0; i < spans.length; i++) checkJumps(spans, i, goal);
   for (;;) {
     let best = 0;
