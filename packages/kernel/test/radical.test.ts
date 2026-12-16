@@ -91,6 +91,17 @@ function draw<T>(F: Field<T>, cap: Capability, rng: Rng, exact: boolean): Value<
     case 'iline':
     case 'pline':
       return { kind: 'ideal_line' };
+    case 'trace': {
+      const point = { kind: 'point' as const, ...v() };
+      return {
+        kind: 'trace',
+        paths: [[{ ...point, t: 0 }]],
+        fit: { kind: 'point', point, maxError: 0 },
+        envelope: false,
+        truncated: false,
+        evaluations: 1,
+      };
+    }
     default:
       throw new Error(`unknown capability ${String(cap)}`);
   }

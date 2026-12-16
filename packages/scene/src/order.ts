@@ -21,6 +21,7 @@ const KIND_RANK: Readonly<Record<ShapeKind, number>> = Object.freeze({
   polygon: 0,
   circle: 1,
   conic: 1,
+  trace: 2,
   line: 2,
   segment_mark: 3,
   angle_mark: 4,

@@ -27,7 +27,8 @@ tested in v1): (inversion and Möbius maps moved to Run 14 by ADR-0032, projecti
 Run 16a by ADR-0040, conics to Run 16b by ADR-0042), the symbolic
 prover (the finder, special-position hunting and branch-fix diagnosis moved to Run 17 by
 ADR-0035 and ADR-0036), the problem library,
-write-ups, loci, animation, macros, accounts.
+write-ups, general animation, macros, accounts. Constructed numerical loci and
+single-driver sweep playback moved into the public app by ADR-0100.
 
 ### Public release boundary (ADR-0065)
 
@@ -268,6 +269,14 @@ reflection-equivariant selector that separates the pair, then `along(±), orient
 ### 7.1 Points satisfying a condition
 
 Construct all intersections of the specified carrier with a distance, distance-ratio, ordinary-angle or incidence locus. Preserve each observed branch across clipping, dragging and serialization. A constrained continuum is drawn and awaits a user-selected position. An omitted carrier creates a named locus with a draggable representative. [ADR-0087](adr/0087-point-satisfying-a-condition.md).
+
+### 7.2 Constructed traces
+
+Use `trace(X, D)` for a point locus or moving line's envelope, and `trace(X, P, c)`
+for a free input P following an independent carrier c. A trace stores its recipe,
+retains disjoint sampled paths and supports gliders, reverse lookup, playback and
+numerical recognition. `trace_fit(k)` constructs the full supporting figure.
+Only the independent stationary case is exact. See [ADR-0100](adr/0100-constructed-traces.md).
 
 ## 8. Transformations, layers, views
 ### 8.1 Transformations
@@ -591,7 +600,8 @@ E5 Arcs, cline, chirality flag (guard: tests; inversion maps segments → arcs a
    an `outside` range flag: built in Run 14, ADR-0032).
 E6 Claim conditions/NDG as field-generic data (guard: L12, L17).
 E7 Worker job protocol (guard: job tests).
-E8 Reserved kind Locus; IdealPoint built in Run 16a (ADR-0040: parallel lines meet
+E8 Locus implemented as the sampled kind `trace` (ADR-0100).
+IdealPoint built in Run 16a (ADR-0040: parallel lines meet
 in their ideal point; tools that do not declare it give Undefined with a reason, E2); Conic
 built in Run 16b (ADR-0042: the capability `conic`; a conic where no overload takes one gives
 Undefined "k is a conic: <tool> does not take one", E2, tested in every argument position).

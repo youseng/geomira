@@ -118,7 +118,9 @@ function tickCentre(paths: readonly Path[]): Vec2 | undefined {
 function anchorOf(view: View, item: DisplayItem): Vec2 | undefined {
   const first = item.paths[0];
   const q =
-    item.kind === 'point' || item.kind === 'text'
+    item.kind === 'point' ||
+    item.kind === 'text' ||
+    (item.kind === 'trace' && first?.kind === 'dot')
       ? first?.kind === 'dot'
         ? first.c
         : undefined

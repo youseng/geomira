@@ -23,7 +23,7 @@
  * (conic-paths.ts), and placed like a circle.
  */
 import { assertNever } from '@geomira/num/assert';
-import { inkItem } from './ink';
+import { inkItem, pathsOf } from './ink';
 import { claimArrow } from './claim-arrow';
 import { conicPaths, conicPlacement } from './conic-paths';
 import { clipCircle, clipLine, clipPolygon, inside, type Span } from './clip';
@@ -107,6 +107,14 @@ function polygonRegion(view: View, pts: readonly Vec2[], rect: Rect): Vec2[] | n
   return f.length >= 3 ? f.map((q) => toScreen(view, q)) : null;
 }
 
+function traceStroke(view: View, points: readonly Vec2[], width: number, rect: Rect): Path[] {
+  const first = points[0];
+  if (!first) return [];
+  return points.every((p) => p.x === first.x && p.y === first.y)
+    ? dotPaths(view, first, Math.max(width, 3), rect)
+    : pathsOf(points, view, rect);
+}
+
 function itemOf(view: View, p: Primitive, rect: Rect): DisplayItem | null {
   const s = p.shape;
   let paths: Path[];
@@ -137,6 +145,9 @@ function itemOf(view: View, p: Primitive, rect: Rect): DisplayItem | null {
       break;
     case 'conic':
       paths = conicPaths(view, s, rect);
+      break;
+    case 'trace':
+      paths = s.paths.flatMap((points) => traceStroke(view, points, p.style.width, rect));
       break;
     case 'polygon': {
       paths = polygonEdges(view, s.pts, rect);
@@ -170,6 +181,8 @@ function placement(s: Primitive['shape'], rect: Rect, zoom: number): Placement {
       return curvePlacement(s, rect, zoom);
     case 'conic':
       return conicPlacement(s, rect, zoom);
+    case 'trace':
+      return 'ok';
     case 'polygon':
       return polygonPlacement(s.pts, rect, zoom);
     case 'point':

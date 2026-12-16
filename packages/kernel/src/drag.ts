@@ -22,6 +22,7 @@ import { evaluate, type Evaluation } from './evaluate';
 import { call, lit, type Expr } from './expr';
 import { dragParameter, type GliderForm, type GliderParameter } from './glider';
 import { dependentClosure } from './graph';
+import { nearestTrace } from './trace-tool';
 import { sourceOf } from './derived';
 import { applyMap } from './transform/apply-map';
 import { inverseMap, mapProblem } from './transform/mobius';
@@ -137,6 +138,10 @@ function redefinition(
   if (params.some((a) => a.kind !== 'lit'))
     return `${base.name} is not draggable: its parameter is computed`;
   const obj = argValue(doc, base, objExpr, values);
+  if (obj?.kind === 'trace') {
+    const p = nearestTrace(obj, at);
+    return p ? call('on', [objExpr, lit(fromNumber(p.t))]) : 'There is no trace here.';
+  }
   if (obj === undefined || (obj.kind !== 'line' && obj.kind !== 'circle' && obj.kind !== 'conic'))
     return `the object ${base.name} glides on is undefined`;
   // A glider on a conic takes (u : v) only (ADR-0042).

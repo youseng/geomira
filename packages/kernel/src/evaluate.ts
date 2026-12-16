@@ -9,6 +9,8 @@ import { rangeNumbersOf } from './value-numbers';
 import { assertNever } from '@geomira/num/assert';
 import { inexact, isInexact, type Field } from '@geomira/num/field';
 import { contextProblem } from './context';
+import { traceValue } from './trace-eval';
+import { movedDriver } from './trace-driver';
 import { exprDepth, FLOAT_ARG_LIMIT, MAX_EXPR_DEPTH } from './limits';
 import type { Document } from './document';
 import { refsOf, selectorExprs, type CallExpr, type Expr } from './expr';
@@ -63,7 +65,8 @@ export function evaluate<T>(
  * Incremental evaluation after an edit: `changed` lists the objects whose definition
  * changed (or that were moved by a drag); objects that are new, changed, or depend on a
  * re-evaluated object are evaluated again, the rest keep their previous value. A
- * different field, registry or scale falls back to a full evaluate.
+ * different field, registry or scale falls back to a full evaluate. Providing the immutable
+ * document that produced prev allows the driver-only trace optimisation (ADR-0100).
  */
 export function evaluateFrom<T>(
   prev: Evaluation<T>,
@@ -72,10 +75,11 @@ export function evaluateFrom<T>(
   F: Field<T>,
   ctx: EvalContext,
   changed: Iterable<number>,
+  previousDoc?: Document,
 ): Evaluation<T> {
   const same = prev.field === F && prev.registry === registry && prev.ctx.scale === ctx.scale;
   return same
-    ? run(doc, registry, F, ctx, prev, new Set(changed))
+    ? run(doc, registry, F, ctx, prev, new Set(changed), previousDoc)
     : evaluate(doc, registry, F, ctx);
 }
 
@@ -86,6 +90,7 @@ function run<T>(
   ctx: EvalContext,
   prev: Evaluation<T> | undefined,
   changed: ReadonlySet<number>,
+  previousDoc?: Document,
 ): Evaluation<T> {
   const problem = contextProblem(ctx);
   const values = new Map<number, Value<T>>();
@@ -97,12 +102,15 @@ function run<T>(
     names: new Map(doc.objects.map((o) => [o.id, o.name])),
   };
   const redone = new Set<number>();
+  let driver: number | false | undefined;
   for (const o of doc.objects) {
     if (problem !== undefined) {
       values.set(o.id, undef(problem));
       continue;
     }
     if (exprDepth(o.def) > MAX_EXPR_DEPTH) {
+      // Its old value can no longer justify reusing any of its dependents.
+      redone.add(o.id);
       values.set(
         o.id,
         undef(`${o.name} is nested more than ${String(MAX_EXPR_DEPTH)} levels deep`),
@@ -118,10 +126,86 @@ function run<T>(
       values.set(o.id, old);
       continue;
     }
+    if (previousDoc && prev && F.kind === 'float' && old?.kind === 'trace' && old.evaluations > 1) {
+      driver ??= movedDriver(previousDoc, doc, changed) ?? false;
+      if (driver !== false && reusable(o.def, driver, env, prev)) {
+        values.set(o.id, old);
+        continue;
+      }
+    }
     redone.add(o.id);
-    values.set(o.id, evalExpr(o.def, env));
+    values.set(o.id, definition(o.def, doc, env));
   }
   return { field: F, ctx, registry, values };
+}
+
+function traceable<T>(v: Value<T>): boolean {
+  return (
+    v.kind === 'point' ||
+    v.kind === 'line' ||
+    v.kind === 'ideal_point' ||
+    v.kind === 'ideal_line' ||
+    isUnavailable(v)
+  );
+}
+
+/** During a sweep every sample substitutes its own driver position before recomputing
+ * the target. Keep the previous path only if the driver's definition changed in position
+ * alone and the fallback choice of point vs line in buildPlan cannot change. */
+function reusable<T>(e: Expr, driver: number, env: Env<T>, prev: Evaluation<T>): boolean {
+  if (
+    e.kind !== 'call' ||
+    e.tool !== 'trace' ||
+    e.args[1]?.kind !== 'ref' ||
+    e.args[1].id !== driver ||
+    env.values.get(driver)?.kind !== 'point' ||
+    prev.values.get(driver)?.kind !== 'point'
+  )
+    return false;
+  const target = e.args[0];
+  if (!target) return false;
+  const current = evalExpr(target, env);
+  const old = evalExpr(target, { ...env, values: prev.values });
+  return traceable(current) && (current.kind === 'line') === (old.kind === 'line');
+}
+
+/** Only a complete, named trace can bind a driver. Reading its dependencies at one instant
+ * would incorrectly discard every path whose target happens to be singular right now. */
+function definition<T>(e: Expr, doc: Document, env: Env<T>): Value<T> {
+  if (
+    e.kind !== 'call' ||
+    e.tool !== 'trace' ||
+    e.selectors.length ||
+    e.args[1]?.kind !== 'ref' ||
+    !env.registry.get(e.tool)
+  )
+    return evalExpr(e, env);
+  const args = e.args.map((a) => evalExpr(a, env));
+  const target = args[0],
+    driver = args[1],
+    path = args[2];
+  if (
+    !target ||
+    args.length > 3 ||
+    !driver ||
+    (driver.kind !== 'point' && !isUnavailable(driver)) ||
+    (path && path.kind !== 'line' && path.kind !== 'circle' && path.kind !== 'conic') ||
+    !traceable(target)
+  )
+    return evalExpr(e, env);
+  const result = traceValue(e, {
+    doc,
+    field: env.F,
+    ctx: env.ctx,
+    values: env.values,
+    read: (expr, values) => evalExpr(expr, { ...env, values }),
+  });
+  // A valid numerical sweep can cross infinity. When there is no such sweep, keep
+  // the ordinary E2 diagnostic, including the name of the offending ideal object.
+  return result.kind === 'undefined' &&
+    (target.kind === 'ideal_point' || target.kind === 'ideal_line')
+    ? evalExpr(e, env)
+    : result;
 }
 
 /** Evaluate an inline expression against values already computed for the current figure. */
@@ -197,6 +281,8 @@ function evalCall<T>(e: CallExpr, env: Env<T>): Value<T> {
     );
   const selectors = evalSelectors(e, env);
   if (!Array.isArray(selectors)) return selectors;
+  if (e.tool === 'trace' && refsOf(e).length)
+    return undef('Define the trace as a separate object, with a named moving point.');
   const inputs = [...args, ...selectors.flatMap((s) => s.args)];
   if (!inputs.every((a) => inFloatRange(env.F, a, FLOAT_ARG_LIMIT))) {
     return inexact(`${e.tool}: an argument is too large for double-precision geometry`);

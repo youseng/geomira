@@ -49,6 +49,11 @@ export type Shape =
       readonly b: number;
     }
   | { readonly kind: 'polygon'; readonly pts: readonly Vec2[] }
+  | {
+      readonly kind: 'trace';
+      readonly paths: readonly (readonly (Vec2 & { readonly t?: number })[])[];
+      readonly truncated?: boolean;
+    }
   /**
    * An angle mark (ADR-0011): `arcs` arcs, or the right-angle square, at vertex b over the
    * counter-clockwise span from angle `from` to `to` (radians, 0 < to − from < π). Its size

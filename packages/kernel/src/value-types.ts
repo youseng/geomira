@@ -110,6 +110,34 @@ export interface Polygon<T> {
   readonly pts: readonly Vec<T>[];
 }
 
+/** The source parameter stays with each vertex so a click can recover its configuration. */
+export interface TraceVertex<T = number> extends Vec<T> {
+  readonly t: number;
+}
+export type TracePaths<T = number> = readonly (readonly TraceVertex<T>[])[];
+
+/** A numerical description of the sampled data, never an exact incidence guarantee. */
+export type TraceFit<T = number> =
+  | { readonly kind: 'point'; readonly point: Point<T>; readonly maxError: number }
+  | { readonly kind: 'line'; readonly line: Line<T>; readonly maxError: number }
+  | { readonly kind: 'circle'; readonly circle: Circle<T>; readonly maxError: number }
+  | {
+      readonly kind: 'ellipse' | 'hyperbola' | 'parabola';
+      readonly conic: Conic<T>;
+      readonly maxError: number;
+    }
+  | { readonly kind: 'unclassified' };
+
+/** Float-only sampled locus or envelope. Each path is open. Gaps carry no geometry. */
+export interface Locus<T = number> {
+  readonly kind: 'trace';
+  readonly paths: TracePaths<T>;
+  readonly fit: TraceFit<T>;
+  readonly envelope: boolean;
+  readonly truncated: boolean;
+  readonly evaluations: number;
+}
+
 /**
  * An angle mark at vertex `b` (ADR-0011): the arcs (or the right-angle square) of the
  * convex angle between the rays b → from and b → to, running COUNTER-CLOCKWISE from the arm
@@ -210,6 +238,7 @@ export type DefinedValue<T> =
   | Conic<T>
   | Num<T>
   | Polygon<T>
+  | Locus<T>
   | Transform<T>
   | AngleMark<T>
   | SegmentMark<T>

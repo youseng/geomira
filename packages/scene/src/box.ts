@@ -43,6 +43,11 @@ export function shapeInBox(s: Shape, r: Rect): boolean {
       return inside(r, s.p) && inside(r, s.q);
     case 'polygon':
       return s.pts.length > 0 && s.pts.every((p) => inside(r, p));
+    case 'trace':
+      return (
+        s.paths.some((path) => path.length > 0) &&
+        s.paths.every((path) => path.every((p) => inside(r, p)))
+      );
     case 'circle':
       return boxInside(r, s.c, s.r, s.r);
     case 'conic': {

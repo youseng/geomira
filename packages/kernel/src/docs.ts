@@ -130,6 +130,8 @@ export function formatValue<T>(v: Value<T>, show: (x: T) => string): string {
       return `number ${show(v.v)}`;
     case 'polygon':
       return `polygon ${v.pts.map(pair).join(' ')}`;
+    case 'trace':
+      return `${v.envelope ? 'envelope' : 'locus'} · ${v.fit.kind === 'unclassified' ? 'sampled path' : v.fit.kind}${v.truncated ? ' (sampling limit reached)' : ''}`;
     case 'transform':
       return mapName(v.t);
     case 'angle_mark': {

@@ -84,6 +84,7 @@ describe('E2: a conic where no overload takes one', () => {
         'tangent',
         'tangent_from',
         'tangent_point',
+        'trace',
       ].sort(),
     );
   });

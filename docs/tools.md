@@ -261,7 +261,7 @@ The center of a circle.
 
 Gliders: on(l, t) = p + t·d on a line, segment or ray (t clamped to the range); on(c, u, v): the stereographic parameter (u : v) from the anchor of c (rational; (u : 0) is the anchor); on(c, θ): the point at angle θ (degrees) from the center; on(k, u, v) on a conic: the second point of the line through its known point A with direction u·f − v·e (e = −∇Q(A)/2, f = rot90(e)); rational, Undefined at the points at infinity.
 
-- Signatures: `on(linear, number)`, `on(round, number, number)`, `on(round, number)`, `on(conic, number, number)`
+- Signatures: `on(linear, number)`, `on(round, number, number)`, `on(round, number)`, `on(conic, number, number)`, `on(trace, number)`
 - Result: point
 - Exact run (RationalField): can succeed
 - Export: numeric
@@ -1843,6 +1843,36 @@ text(P, "…"): the string at P (label grammar: A_1, \omega, primes).
   - an empty string → Undefined
 - Examples:
   - `text((1, 2), "Let ABC be a triangle")` → text "Let ABC be a triangle" at (1, 2)
+
+### trace
+
+trace(X, D) samples X as the named glider D moves. trace(X, P, c) moves free P virtually along an independent path c. A line target gives its envelope. Gaps remain separate. An independent point has a stationary trace. Only the stationary case is exact.
+
+- Signatures: `trace(point, point)`, `trace(linear, point)`, `trace(point, point, curve)`, `trace(linear, point, curve)`, `trace(point, point, conic)`, `trace(linear, point, conic)`
+- Result: trace
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - no moving path → Undefined
+- Examples:
+  - `trace((1, 2), (0, 0), segment((0, 0), (4, 0)))` → locus · point
+
+### trace_fit
+
+Construct the supporting point, line, circle or conic suggested by the trace samples. A numerical fit can extend past the traced portion and changes with the figure.
+
+- Signatures: `trace_fit(trace)`
+- Result: point, line, circle, conic
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - unclassified trace → Undefined
+- Examples:
+  - `trace_fit(trace((1, 2), (0, 0), segment((0, 0), (4, 0))))` → point (1, 2)
 
 ## Arithmetic
 

@@ -135,6 +135,7 @@ function errorOf(xs: Num, v: Value<number>, scale: number): number | string {
     case 'ideal_point':
     case 'ideal_line':
     case 'conic':
+    case 'trace':
     case 'angle_mark':
     case 'segment_mark':
     case 'text':

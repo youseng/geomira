@@ -7,6 +7,7 @@
  */
 import type { Field } from '@geomira/num/field';
 import { gliderPoint } from '../glider';
+import { tracePoint } from '../trace-tool';
 import type { EvalContext, ExampleArg, ToolSpec } from '../tool';
 import type { Value } from '../value';
 import { badArgs, circleAt, conicAt, lineAt, numAt } from './args';
@@ -18,6 +19,8 @@ import { badArgs, circleAt, conicAt, lineAt, numAt } from './args';
 function on<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
   const [l, c, a, b] = [lineAt(args, 0), circleAt(args, 0), numAt(args, 1), numAt(args, 2)];
   const k = conicAt(args, 0);
+  if (args[0]?.kind === 'trace' && a !== undefined && args.length === 2)
+    return tracePoint(F, args[0], a.v);
   if (k !== undefined && a !== undefined && b !== undefined && args.length === 3) {
     return gliderPoint(F, k, { form: 'stereo', u: a.v, v: b.v }, ctx);
   }
@@ -58,6 +61,7 @@ export const GLIDER_TOOLS: readonly ToolSpec[] = [
       { params: ['round', 'number', 'number'] },
       { params: ['round', 'number'], radical: true },
       { params: ['conic', 'number', 'number'] },
+      { params: ['trace', 'number'] },
     ],
     outputKinds: ['point'],
     compute: on,

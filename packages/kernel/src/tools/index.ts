@@ -5,6 +5,7 @@
  * them by family).
  */
 import { withGuarantees } from '../guarantees';
+import { TRACE_TOOLS } from '../trace-tool';
 import { withMapFacts } from '../map-facts';
 import type { ToolSpec } from '../tool';
 import { ARC_TOOLS } from './arc';
@@ -73,6 +74,7 @@ export const BUILTIN_TOOLS: readonly ToolSpec[] = Object.freeze(
     ...CROSS_RATIO_TOOLS,
     ...CONDITION_TOOLS,
     KIMBERLING_TOOL,
+    ...TRACE_TOOLS,
   ]
     .map(withGuarantees)
     .map(withMapFacts),

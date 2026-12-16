@@ -8,7 +8,7 @@
  * but no claim or construction tool takes them.
  *
  * IdealPoint (ADR-0040, Run 16a): the point at infinity of the lines with a direction, the
- * meeting point of parallel lines. IdealLine (ADR-0086): the line at infinity. Conic (ADR-0042, Run 16b). Reserved, documented only: Locus. Capability
+ * meeting point of parallel lines. IdealLine (ADR-0086), Conic (ADR-0042), Locus (ADR-0100). Capability
  * tests accept any `{ kind: string }`, so a future kind matches no capability and every
  * existing tool rejects it with Undefined("<tool> does not accept …").
  */
@@ -29,6 +29,10 @@ export type {
   Conic,
   Num,
   Polygon,
+  TraceVertex,
+  TracePaths,
+  TraceFit,
+  Locus,
   AngleMark,
   SegmentMark,
   Text,
@@ -85,6 +89,7 @@ export function isKnownKind(v: { readonly kind: string }): boolean {
     ...PROJECTIVE_KINDS,
     ...INFINITY_LINE_KINDS,
     ...CONIC_KINDS,
+    'trace',
   ].some((k) => k === v.kind);
 }
 
@@ -106,6 +111,7 @@ export type Capability =
   | 'ppoint'
   | 'iline'
   | 'pline'
+  | 'trace'
   | 'conic';
 
 export const CAPABILITIES: readonly Capability[] = Object.freeze([
@@ -167,6 +173,8 @@ export function capabilityKinds(cap: Capability): readonly ValueKind[] {
       return ['line', 'ideal_line'];
     case 'conic':
       return ['conic'];
+    case 'trace':
+      return ['trace'];
     default:
       return assertNever(cap, 'capability');
   }

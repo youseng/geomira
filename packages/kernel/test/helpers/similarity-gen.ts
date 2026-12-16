@@ -164,6 +164,21 @@ export function sameValues<T>(F: Field<T>, u: Value<T>, v: Value<T>): boolean {
       return v.kind === 'text' && u.text === v.text && sameVec(F, u.at, v.at);
     case 'string':
       return v.kind === 'string' && u.s === v.s;
+    case 'trace':
+      return (
+        v.kind === 'trace' &&
+        v.envelope === u.envelope &&
+        u.fit.kind === v.fit.kind &&
+        u.paths.length === v.paths.length &&
+        u.paths.every(
+          (path, i) =>
+            path.length === v.paths[i]?.length &&
+            path.every((p, j) => {
+              const q = v.paths[i]?.[j];
+              return q !== undefined && p.t === q.t && sameVec(F, p, q);
+            }),
+        )
+      );
     case 'ideal_point':
       return v.kind === 'ideal_point' && u.chiral === v.chiral && sameVec(F, u.d, v.d);
     case 'undefined':
