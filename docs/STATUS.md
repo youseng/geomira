@@ -1,5 +1,50 @@
 # STATUS
 
+## Trace, the tool palette and release fixes (ADR-0100–0102)
+
+### Done
+
+- **Points → Trace** (`*`) constructs named loci and envelopes. Use `trace X,Y by D` for two simultaneous paths. `trace(X, P, c)` takes a free point P and an independent path c. **Explore** recovers configurations, including multiple visits. An uninterrupted sweep returns to the exact starting definition. Pause keeps the current position as one undoable gesture. [Examples and controls](workspace.md#trace-a-point-or-a-line) · [Decision](adr/0100-constructed-traces.md) · [Numerical tests](../packages/kernel/test/trace-geometry.test.ts) · [Editor](../packages/editor/test/trace-control.test.ts) · [Browsers](../apps/web/e2e/trace.spec.ts)
+- Select, style, label, hide and reopen traces like other constructions. Attach a point with `on(k, t)` or use `trace_fit(k)` to draw the full fitted figure. [Gliders](../packages/editor/test/trace-glider-position.test.ts) · [Picking and bounds](../packages/scene/test/trace-hit-bounds.test.ts) · [Exports](../packages/export/test/trace.test.ts)
+- All tools use the same ink and blue drawing conventions. The external bisector shows an extended arm. Quick keeps the selected button in place. The share checkbox has a bounded target. Find a tool recognizes Tangent at point and the Arc midpoint recipe. [Palette decision](adr/0101-tool-icons-and-palette.md) · [Palette and sharing](../apps/web/e2e/palette-workspace.spec.ts) · [Search](../packages/editor/test/olympiad-search.test.ts)
+- Stabilize [unit distance ratios](../packages/editor/test/unit-distance-ratio.test.ts), reject [spurious near-collinear circles](../packages/editor/test/move-incidence.test.ts) in Move and [register geometry saves immediately](../apps/web/test/geometry-save.test.ts). Preserve the two selected curves after a [wrong Second intersection pick](../apps/web/e2e/second-intersection-workspace.spec.ts). Space [angle values in drawings and exports](../packages/export/test/angle-spacing.test.ts), keep an automatic [phone fit after edits](../apps/web/e2e/navigation-workspace.spec.ts), and isolate [dialog undo](../apps/web/e2e/modal-safety.spec.ts). [Decision](adr/0102-release-regressions.md)
+
+### Not done
+
+Raw sampled paths have no general intersection solver. Use the recognized supporting figure for downstream constructions. Trace samples one input at a time.
+
+### Known bugs and limits
+
+Finite sweeps can miss small branches, especially near poles or a short admissible interval. Use a narrower segment in that case. An autosave requires a completed browser storage transaction. Browsers may suppress unload warnings.
+
+### Uncertain
+
+Shape classifications and geometric clues are numerical observations. A supporting figure can extend beyond the attained set.
+
+### Changed frozen tests
+
+[ADR-0100](adr/0100-constructed-traces.md) extends the exact `cline.test.ts` error by one signature, `on(trace, number)`. The other kernel edits add registry and export entries, capability witnesses, degenerate cases, differential generators and a midpoint property. The editor surface check adds the Trace subpath. Modal safety adds a command-buffer assertion. Existing example baselines, tolerances, cases and assertions remain in force.
+
+### Acceptance command output
+
+Local `pnpm verify` passed on Windows with the workspace's pinned tools launched via Node for POSIX command names. The focused public Trace browser run covered desktop and phone layouts, three engines and the single-file app. Local pdfLaTeX compiled both TikZ variants of all 23 inputs. Windows MiKTeX's Asymptote process failed to obtain coordinates even for the unchanged Euler example. The Linux export job compiles the new fixture alongside the original set.
+
+```text
+All matched files use Prettier code style!
+✔ no dependency violations found (1186 modules, 6745 dependencies cruised)
+Test Files  608 passed (608)
+     Tests  5732 passed (5732)
+Statements   : 95.49% ( 23201/24296 )
+Branches     : 89.41% ( 19240/21517 )
+Functions    : 99.12% ( 5010/5054 )
+Lines        : 97.66% ( 19175/19634 )
+28 passed (1.0m)
+```
+
+### Requests
+
+None. No new runtime dependencies.
+
 ## Move such that with up to four conditions (ADR-0099)
 
 **Points → Move such that** starts with one condition. **Add condition** appends another, up to four. Type the same conditions with `and` in the command bar. Each row matches its locus by colour and stroke pattern. The drawing fades during preview. Minimize the legend to see a crossing and zoom without reopening it. [Walkthrough with IMO 2026 P2](workspace.md) · [Decision](adr/0099-four-move-conditions.md) · [Form and preview tests](../apps/web/e2e/move-conditions.spec.ts)
