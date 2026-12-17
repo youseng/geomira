@@ -40,7 +40,7 @@ function ProblemSource({ store, source }: Pick<WriteUpProps, 'store' | 'source'>
   if (!problem) return null;
   const browsing = store.autosave.origin() === 'example';
   const moved = browsing ? problem.moved : undefined;
-  const guide = browsing && 'guide' in problem && problem.guide;
+  const guide = browsing && problem.guide;
   return (
     <>
       {guide && <p className="writeup-message">{guide}</p>}

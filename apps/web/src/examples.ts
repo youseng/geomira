@@ -56,7 +56,7 @@ function problem([path, text]: [string, string]) {
     year +
     '_eng.pdf#page=' +
     day;
-  return { id, text, title, paper, ...placements(text), year, number };
+  return { id, text, title, paper, ...placements(text), year, number, guide: '' };
 }
 
 /** Recent contests first, in problem order within the year. */
