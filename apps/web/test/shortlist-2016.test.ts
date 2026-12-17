@@ -83,12 +83,12 @@ check('ISL 2016 G6', (d) => {
 });
 
 check('ISL 2016 G7', (d) => {
-  expect(d.length('B', 'I_A')).toBeCloseTo(d.length('B', 'J'), 7);
-  expect(d.length('C', 'I_A')).toBeCloseTo(d.length('C', 'J'), 7);
-  expect(d.length('A', 'I_B')).toBeCloseTo(d.length('A', 'K'), 7);
-  expect(d.length('C', 'I_B')).toBeCloseTo(d.length('C', 'K'), 7);
-  d.onLine('a', 'P');
-  d.onLine('b', 'P');
+  expect(d.length('B', 'I_A')).toBeCloseTo(d.length('B', "I_A'"), 7);
+  expect(d.length('C', 'I_A')).toBeCloseTo(d.length('C', "I_A'"), 7);
+  expect(d.length('A', 'I_B')).toBeCloseTo(d.length('A', "I_B'"), 7);
+  expect(d.length('C', 'I_B')).toBeCloseTo(d.length('C', "I_B'"), 7);
+  d.onLine('l_A', 'P');
+  d.onLine('l_B', 'P');
   d.touches('v', 'm');
   d.onCircle('w', 'X', 'Y');
   d.collinear('P', 'X', 'Y');

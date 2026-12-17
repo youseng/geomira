@@ -84,4 +84,8 @@ check('ISL 2017 G7', (d) => {
   d.onLine('x_2', 'X');
   d.onLine('y_1', 'Y');
   d.onLine('y_2', 'Y');
+  d.onCircle('u', 'A', 'I_b', 'I_d');
+  d.onCircle('v', 'C', 'I_b', 'I_d');
+  d.onCircle('s', 'B', 'I_a', 'I_c');
+  d.onCircle('t', 'D', 'I_a', 'I_c');
 });

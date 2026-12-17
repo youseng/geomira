@@ -78,22 +78,22 @@ check('ISL 2022 G6', (d) => {
 
 check('ISL 2022 G7', (d) => {
   d.orthocenter('H', 'A', 'B', 'C');
-  d.orthocenter('H', 'A_1', 'B_1', 'C_1');
-  d.onCircle('ω', 'A_1', 'B_1', 'C_1');
+  d.orthocenter('H', "A'", "B'", "C'");
+  d.onCircle('ω', "A'", "B'", "C'");
   d.onCircle('Ω', 'X', 'Y', 'Z');
-  d.collinear('A', 'A_1', 'Y');
-  d.collinear('B', 'B_1', 'Z');
-  d.collinear('C', 'C_1', 'X');
+  d.collinear('A', "A'", 'Y');
+  d.collinear('B', "B'", 'Z');
+  d.collinear('C', "C'", 'X');
 });
 
 check('ISL 2022 G8', (d) => {
-  d.convex(['A', 'A_1', 'B', 'C', 'C_1', 'B_1']);
-  d.convex(['X', 'B', 'Y', 'B_1']);
-  d.onCircle('w', 'A', 'B', 'C', 'A_1', 'B_1', 'C_1');
-  d.tangent('u', 'A_1', 'C_1');
+  d.convex(['A', "A'", 'B', 'C', "C'", "B'"]);
+  d.convex(['X', 'B', 'Y', "B'"]);
+  d.onCircle('w', 'A', 'B', 'C', "A'", "B'", "C'");
+  d.tangent('u', "A'", "C'");
   d.tangent('v', 'A', 'C');
   d.collinear('A', 'B', 'X');
-  d.collinear('A_1', 'B_1', 'X');
+  d.collinear("A'", "B'", 'X');
   d.collinear('B', 'C', 'Y');
-  d.collinear('B_1', 'C_1', 'Y');
+  d.collinear("B'", "C'", 'Y');
 });

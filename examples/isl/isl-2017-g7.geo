@@ -14,14 +14,14 @@ c = tangent_from(C, w, orient(-)) [hidden]
 B = intersect(a, b)
 D = intersect(c, d)
 q = polygon(A, B, C, D)
-I_A = incenter(D, A, B) [label="I_a"]
-I_B = incenter(A, B, C) [label="I_b"]
-I_C = incenter(B, C, D) [label="I_c"]
-I_D = incenter(C, D, A) [label="I_d"]
-u = circumcircle(A, I_B, I_D) [color=blue]
-v = circumcircle(C, I_B, I_D) [color=blue]
-s = circumcircle(B, I_A, I_C) [color=teal]
-t = circumcircle(D, I_A, I_C) [color=teal]
+I_a = incenter(D, A, B)
+I_b = incenter(A, B, C)
+I_c = incenter(B, C, D)
+I_d = incenter(C, D, A)
+u = circumcircle(A, I_b, I_d) [color=blue]
+v = circumcircle(C, I_b, I_d) [color=blue]
+s = circumcircle(B, I_a, I_c) [color=teal]
+t = circumcircle(D, I_a, I_c) [color=teal]
 x_1 = tangent(u, v, along(-), orient(+)) [color=blue, dash=dashed]
 x_2 = tangent(u, v, along(-), orient(-)) [color=blue, dash=dashed]
 y_1 = tangent(s, t, along(-), orient(+)) [color=teal, dash=dashed]

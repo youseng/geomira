@@ -17,11 +17,11 @@ C_2 = reflect(C, line(A, H)) [color=teal]
 A_2 = reflect(A, line(C, H)) [color=teal]
 A_3 = reflect(A, line(B, H)) [color=purple]
 B_3 = reflect(B, line(A, H)) [color=purple]
-a = line(B_1, C_1) [color=blue]
-b = line(C_2, A_2) [color=teal]
-c = line(A_3, B_3) [color=purple]
-X = intersect(b, c)
-Y = intersect(c, a)
-Z = intersect(a, b)
+l_a = line(B_1, C_1) [color=blue]
+l_b = line(C_2, A_2) [color=teal]
+l_c = line(A_3, B_3) [color=purple]
+X = intersect(l_b, l_c)
+Y = intersect(l_c, l_a)
+Z = intersect(l_a, l_b)
 O = circumcenter(X, Y, Z)
 K = orthocenter(X, Y, Z)

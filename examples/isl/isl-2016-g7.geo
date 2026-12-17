@@ -11,15 +11,15 @@ I = incenter(A, B, C)
 O = circumcenter(A, B, C)
 I_A = excenter(A, B, C)
 I_B = excenter(B, C, A)
-J = reflect(I_A, line(B, C)) [label="I_A'"]
-K = reflect(I_B, line(A, C)) [label="I_B'"]
-a = reflect(line(A, J), line(A, I)) [color=teal]
-b = reflect(line(B, K), line(B, I)) [color=blue]
-P = intersect(a, b)
-s_1 = segment(I_A, J) [color=gray, dash=dashed]
-s_2 = segment(I_B, K) [color=gray, dash=dashed]
-s_3 = segment(A, J) [color=gray, dash=dashed]
-s_4 = segment(B, K) [color=gray, dash=dashed]
+I_A' = reflect(I_A, line(B, C))
+I_B' = reflect(I_B, line(A, C))
+l_A = reflect(line(A, I_A'), line(A, I)) [color=teal]
+l_B = reflect(line(B, I_B'), line(B, I)) [color=blue]
+P = intersect(l_A, l_B)
+s_1 = segment(I_A, I_A') [color=gray, dash=dashed]
+s_2 = segment(I_B, I_B') [color=gray, dash=dashed]
+s_3 = segment(A, I_A') [color=gray, dash=dashed]
+s_4 = segment(B, I_B') [color=gray, dash=dashed]
 v = incircle(A, B, C) [color=gray]
 w = circumcircle(A, B, C) [color=gray]
 m = tangent_from(P, v, orient(+)) [color=purple]

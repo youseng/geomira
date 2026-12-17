@@ -82,4 +82,10 @@ check('ISL 2023 G7', (d) => {
   d.collinear('B_1', 'C_1', 'Y');
   d.collinear('C_2', 'A_2', 'Z');
   d.collinear('A_3', 'B_3', 'X');
+  d.onLine('l_a', 'Y');
+  d.onLine('l_a', 'Z');
+  d.onLine('l_b', 'Z');
+  d.onLine('l_b', 'X');
+  d.onLine('l_c', 'X');
+  d.onLine('l_c', 'Y');
 });

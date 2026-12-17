@@ -81,16 +81,26 @@ check('ISL 2006 G6', (d) => {
 });
 
 check('ISL 2006 G7', (d) => {
-  d.onCircle('w', 'T_A', 'T_B', 'T_C');
-  d.midpoint('M_A', 'B', 'C');
-  d.midpoint('M_B', 'C', 'A');
-  d.midpoint('M_C', 'A', 'B');
+  d.onCircle('w', 'T_a', 'T_b', 'T_c');
+  d.midpoint('M_a', 'B', 'C');
+  d.midpoint('M_b', 'C', 'A');
+  d.midpoint('M_c', 'A', 'B');
   d.touches('ω_a', 'p_b');
   d.touches('ω_a', 'p_c');
   d.touches('ω_b', 'p_c');
   d.touches('ω_b', 'p_a');
   d.touches('ω_c', 'p_a');
   d.touches('ω_c', 'p_b');
+  // Each external tangent separates the third circle from both contacts.
+  for (const i of 'abc') {
+    const { p, d: u } = d.line('p_' + i);
+    function offset(j: string) {
+      const { center, radius } = d.circle('ω_' + j);
+      return ((center.x - p.x) * u.y - (center.y - p.y) * u.x) / (Math.hypot(u.x, u.y) * radius);
+    }
+    expect(Math.abs(offset(i))).toBeGreaterThan(1);
+    for (const j of 'abc') if (i !== j) expect(offset(i) * offset(j)).toBeLessThan(0);
+  }
 });
 
 check('ISL 2006 G8', (d) => {

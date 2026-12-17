@@ -10,15 +10,15 @@ abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
 H = orthocenter(A, B, C)
 O = center(ω)
-A_1 = on(ω, 253)
-M = translate(O, A_1, midpoint(A_1, H)) [hidden]
-u = perp(M, line(A_1, H)) [hidden]
-B_1 = intersect(u, ω, along(+))
-C_1 = intersect(u, ω, other(B_1))
-q = polygon(A_1, B_1, C_1) [color=teal]
-a = line(A, A_1) [color=gray]
-b = line(B, B_1) [color=gray]
-c = line(C, C_1) [color=gray]
+A' = on(ω, 253)
+M = translate(O, A', midpoint(A', H)) [hidden]
+u = perp(M, line(A', H)) [hidden]
+B' = intersect(u, ω, along(+))
+C' = intersect(u, ω, other(B'))
+q = polygon(A', B', C') [color=teal]
+a = line(A, A') [color=gray]
+b = line(B, B') [color=gray]
+c = line(C, C') [color=gray]
 X = intersect(b, c)
 Y = intersect(c, a)
 Z = intersect(a, b)

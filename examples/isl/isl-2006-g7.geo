@@ -8,15 +8,15 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 w = circumcircle(A, B, C) [color=gray]
-M_A = midpoint(B, C) [label="M_a"]
-T_A = intersect(perp_bisector(B, C), w, opposite_side(A, line(B, C))) [label="T_a"]
-ω_a = diameter_circle(M_A, T_A) [color=blue]
-M_B = midpoint(C, A) [label="M_b"]
-T_B = intersect(perp_bisector(C, A), w, opposite_side(B, line(C, A))) [label="T_b"]
-ω_b = diameter_circle(M_B, T_B) [color=teal]
-M_C = midpoint(A, B) [label="M_c"]
-T_C = intersect(perp_bisector(A, B), w, opposite_side(C, line(A, B))) [label="T_c"]
-ω_c = diameter_circle(M_C, T_C) [color=purple]
+M_a = midpoint(B, C)
+T_a = intersect(perp_bisector(B, C), w, opposite_side(A, line(B, C)))
+ω_a = diameter_circle(M_a, T_a) [color=blue]
+M_b = midpoint(C, A)
+T_b = intersect(perp_bisector(C, A), w, opposite_side(B, line(C, A)))
+ω_b = diameter_circle(M_b, T_b) [color=teal]
+M_c = midpoint(A, B)
+T_c = intersect(perp_bisector(A, B), w, opposite_side(C, line(A, B)))
+ω_c = diameter_circle(M_c, T_c) [color=purple]
 p_a = tangent(ω_b, ω_c, along(-), orient(+)) [color=blue]
 p_b = tangent(ω_c, ω_a, along(-), orient(+)) [color=teal]
 p_c = tangent(ω_a, ω_b, along(-), orient(+)) [color=purple]
