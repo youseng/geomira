@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useExampleBrowser } from './ExampleBrowser';
 import { CLAIM_TESTING } from './features';
 import { FORMATS, type ExportFormat } from '@geomira/export/formats';
 import { SINGLE_FILE, SITE_URL } from './build-info';
@@ -161,7 +162,7 @@ export function ignoredOnExamples(key: string, modified: boolean): boolean {
 function Examples(p: { onExample: (id: string) => void }) {
   return (
     <label className="examples">
-      <span>Examples</span>
+      <span>Quick open</span>
       <select
         aria-label="Example"
         value=""
@@ -172,7 +173,7 @@ function Examples(p: { onExample: (id: string) => void }) {
           p.onExample(e.target.value);
         }}
       >
-        <option value="">Choose a figure…</option>
+        <option value="">IMO and other figures…</option>
         <optgroup label="IMO geometry">
           {IMO_EXAMPLES.map((e) => (
             <option key={e.id} value={e.id}>
@@ -188,7 +189,6 @@ function Examples(p: { onExample: (id: string) => void }) {
           ))}
         </optgroup>
       </select>
-      <small className="muted">IMO statements are in Write-up.</small>
     </label>
   );
 }
@@ -230,11 +230,14 @@ function ExportMenu(p: HeaderProps) {
   );
 }
 
-function MoreMenu(p: HeaderProps) {
+function MoreMenu(p: HeaderProps & { readonly browse: () => void }) {
   return (
     <Menu label="More actions" glyph="more" title="More actions" iconOnly>
       {(close) => (
         <>
+          <MenuItem close={close} onClick={p.browse}>
+            Browse examples…
+          </MenuItem>
           <Examples
             onExample={(id) => {
               close();
@@ -281,39 +284,45 @@ function MoreMenu(p: HeaderProps) {
 
 export function Header(p: HeaderProps) {
   const ref = usePanelCeiling();
+  const { browse, dialog } = useExampleBrowser(p.onExample);
   return (
-    <header className="topbar" ref={ref}>
-      <div className="document-group">
-        <Brand />
-        {p.documents}
-        {p.persistence}
-      </div>
-      <div className="history-group">
-        <History {...p} />
-      </div>
-      <section className="toolbar-search" aria-label="Workspace">
-        {p.search}
-      </section>
-      {CLAIM_TESTING && <ClaimBox label="Claim to test" className="claim-form" host={p.claimBox} />}
-      <ZoomControls onFit={p.onFit} onZoom={p.onZoom} />
-      {p.panels && (
-        <button
-          type="button"
-          className="tb icon panel-toggle"
-          aria-label="Figure panels"
-          aria-controls="figure-panel-body"
-          aria-expanded={p.panels.expanded}
-          title={p.panels.expanded ? 'Close figure panels' : 'Open figure panels'}
-          onClick={p.panels.toggle}
-        >
-          <HeaderIcon name="panels" />
-        </button>
-      )}
-      <div className="header-actions">
-        <ViewMenu {...p} />
-        <ExportMenu {...p} />
-        <MoreMenu {...p} />
-      </div>
-    </header>
+    <>
+      <header className="topbar" ref={ref}>
+        <div className="document-group">
+          <Brand />
+          {p.documents}
+          {p.persistence}
+        </div>
+        <div className="history-group">
+          <History {...p} />
+        </div>
+        <section className="toolbar-search" aria-label="Workspace">
+          {p.search}
+        </section>
+        {CLAIM_TESTING && (
+          <ClaimBox label="Claim to test" className="claim-form" host={p.claimBox} />
+        )}
+        <ZoomControls onFit={p.onFit} onZoom={p.onZoom} />
+        {p.panels && (
+          <button
+            type="button"
+            className="tb icon panel-toggle"
+            aria-label="Figure panels"
+            aria-controls="figure-panel-body"
+            aria-expanded={p.panels.expanded}
+            title={p.panels.expanded ? 'Close figure panels' : 'Open figure panels'}
+            onClick={p.panels.toggle}
+          >
+            <HeaderIcon name="panels" />
+          </button>
+        )}
+        <div className="header-actions">
+          <ViewMenu {...p} />
+          <ExportMenu {...p} />
+          <MoreMenu {...p} browse={browse} />
+        </div>
+      </header>
+      {dialog}
+    </>
   );
 }

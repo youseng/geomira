@@ -38,17 +38,26 @@ function MarkdownDownload({ store }: { store: EditorStore }) {
 function ProblemSource({ store, source }: Pick<WriteUpProps, 'store' | 'source'>) {
   const problem = problemForWriteUp(source);
   if (!problem) return null;
-  const moved = store.autosave.origin() === 'example' ? problem.moved : undefined;
+  const browsing = store.autosave.origin() === 'example';
+  const moved = browsing ? problem.moved : undefined;
+  const guide = browsing && 'guide' in problem && problem.guide;
   return (
     <>
+      {guide && <p className="writeup-message">{guide}</p>}
       {moved && (
         <p className="writeup-message">
-          {moved} was placed numerically. Dragging can change the angle equalities. See Text for the
-          Move command.
+          {problem.multiple
+            ? moved + ' were placed numerically.'
+            : moved + ' was placed numerically.'}{' '}
+          Dragging can change the given conditions. See Text for the Move{' '}
+          {problem.multiple ? 'commands.' : 'command.'}
         </p>
       )}
       <a className="writeup-paper" href={problem.paper} target="_blank" rel="noopener noreferrer">
-        Official IMO paper <span aria-hidden="true">↗</span>
+        {problem.id.startsWith('isl-')
+          ? 'Official IMO shortlist (includes solutions)'
+          : 'Official IMO paper'}{' '}
+        <span aria-hidden="true">↗</span>
       </a>
     </>
   );

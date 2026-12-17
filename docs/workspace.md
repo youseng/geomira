@@ -1,6 +1,8 @@
 # Workspace controls
 
-Open **More actions (⋯) → Examples** for [IMO geometry from 2015 to 2026](examples-source.md). The problem opens beside the figure in **Write-up**. On a phone, tap **Write-up** to read it. You can edit the statement, add your own notes and save them with the construction. **Official IMO paper** opens the English original. In 2018 P6 and 2026 P2, the numerical placements can change when you drag. The **Text** comments include the corresponding **Move such that** commands.
+Choose **More actions (⋯) → Browse examples**. Pick **IMO Shortlist** (2006–2025), **IMO** (2015–2026) or **Others**. Filter by year and number or search for a term like `excentre` or a code like `2025 G3`. Switch between **Diagram** and **Statement** to preview a problem. Click **Open example** or double-click a row. With a keyboard, use the arrows in the list and press Enter. The browser remembers your filters until you reload.
+
+The question opens in **Write-up**. On a phone, tap **Write-up** to read it. Edit the statement, add notes and save them with the construction. The source link opens the matching page of the official booklet. [Diagrams, sources and notes on dragging](examples-source.md)
 
 In the command bar, `A B C acute` creates an acute scalene triangle near the current figure. On an empty canvas it fits the current view. `A B C right` puts the right angle at A, and `A B C isosceles` makes AB and AC equal. Change the order of the letters to choose another vertex. Existing vertices keep their positions.
 

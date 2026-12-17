@@ -1,5 +1,51 @@
 # STATUS
 
+## IMO Shortlist geometry, 2006–2025 (ADR-0103)
+
+### Done
+
+- Browse 152 editable [Shortlist diagrams](examples-source.md) from all 20 years with the English statements from the official booklets. The [catalogue tests](../apps/web/test/shortlist-coverage.test.ts) check the G numbers, nine shared IMO constructions and 23 Move commands. [Portable document checks](../apps/web/test/shortlist.test.ts) exercise every save, reload and formula. Each year has a [geometry suite](../apps/web/test/shortlist-2025.test.ts) for the supplied configurations.
+- In **More actions → Browse examples**, filter by collection, year and number or search the statements. Preview a diagram or read its question before opening it. The [browser tests](../apps/web/e2e/shortlist.spec.ts) cover keyboard control, recovery, a layered construction, framing and the Shortlist link. The [offline test](../apps/web/e2e/shortlist-pwa.spec.ts) follows that link from About with the server stopped. [Decision](adr/0103-shortlist-examples.md)
+
+### Not done
+
+The four combinatorial questions without a specific diagram to construct are outside the requested selection. These are 2008 G5, 2017 G8, 2020 G9 and 2021 G3 (both versions). No solutions or answer checks appear in the examples.
+
+### Known bugs and limits
+
+Dragging can change an assumed order or branch. In 19 examples, **Move such that** supplies numerical placements. The commands in **Text** can be run again. Families of configurations use representative instances. In particular 2016 G3 and 2019 G8 illustrate the hypotheses and leave the requested sets and function to the reader. Some links to the official booklets open pages with solutions.
+
+### Uncertain
+
+Numerical checks apply to the opening figures. They make no assertion about the general case.
+
+### Changed frozen tests
+
+None.
+
+### Acceptance command output
+
+Local `pnpm verify` and the focused Playwright run for Shortlist, About, IMO and the offline PWA on Windows. A local launcher resolved the workspace's pinned command-line tools for POSIX commands. A separate offline Chromium pass opened all 152 documents and compared the downloaded Markdown with each file’s Write-up.
+
+```text
+All matched files use Prettier code style!
+✔ no dependency violations found (1192 modules, 6772 dependencies cruised)
+ok   test-count: 6250 tests, floor 4863, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+Test Files  632 passed (632)
+     Tests  6250 passed (6250)
+Statements   : 95.5% ( 23278/24374 )
+Branches     : 89.48% ( 19325/21596 )
+Functions    : 99.13% ( 5015/5059 )
+Lines        : 97.67% ( 19237/19695 )
+69 passed (1.7m)
+{"count":152,"errors":[]}
+```
+
+### Requests
+
+None. No new runtime dependencies.
+
 ## Trace, the tool palette and release fixes (ADR-0100–0102)
 
 ### Done
