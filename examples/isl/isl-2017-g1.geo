@@ -5,8 +5,8 @@
 
 B = (-3, 0)
 C = (3, 0)
-A = rotate(C, B, 116)
-D = rotate(B, C, -103)
+A = on(circle(B, C), 116)
+D = on(circle(C, B), 77)
 E = intersect(rotate(ray(A, B), A, angle(B, C, D)), rotate(ray(D, C), D, -angle(C, B, A)))
 q = polygon(A, B, C, D, E)
 s_1 = segment(A, C) [color=blue]

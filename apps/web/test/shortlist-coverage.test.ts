@@ -36,6 +36,17 @@ it.each(shared)('%s has the same construction as %s and its own statement', (isl
   expect(parse(source.text).writeUp).not.toEqual(parse(original.text).writeUp);
 });
 
+it('keeps the specified coordinates in 2016 G3 fixed while the input triangle is movable', () => {
+  const sample = ISL_EXAMPLES.find((example) => example.id === 'isl-2016-g3');
+  if (!sample) throw new Error('Missing ISL 2016 G3');
+  const { doc } = parsePortable(printPortable(parsePortable(sample.text, registry).doc), registry);
+  const fixed = doc.layers.filter((layer) => layer.locked).map((layer) => layer.id);
+  const names = doc.objects
+    .filter((o) => o.layers.some((l) => fixed.includes(l)))
+    .map((o) => o.name);
+  expect(names).toEqual(['B', 'C']);
+});
+
 const moves = ISL_EXAMPLES.flatMap(({ text, title }) =>
   Array.from(text.matchAll(/^# (Move \S+ such that .+)$/gmu), (m) => ({
     cmd: m[1] ?? '',

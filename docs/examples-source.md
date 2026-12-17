@@ -33,8 +33,8 @@ Four combinatorial problems are outside this collection. They concern counts for
 
 ### Working with the diagrams
 
-- For problems about arbitrary polygons or collections, the figure shows one example. Try the two regular heptagons in **2017 G6** or the seven disjoint disks in **2020 G4**. In **2006 G10** and **2015 G8**, use **Layers** to compare the triangles or triangulations.
-- **2016 G3** shows the fixed base and an instance of the similarity condition. **2019 G8** shows one triple of lines and its assigned points. The sets and function in these questions are left for the reader.
+- For problems about arbitrary polygons or collections, the figure shows one example. Try the two regular heptagons in **2017 G6** or the seven disjoint disks in **2020 G4**. In **2006 G10** and **2015 G8**, use **Layers** to compare the triangles or triangulations. In **2012 G7** and **2015 G7**, turn on the **centres** layer to adjust the incircles.
+- **2016 G3** keeps the two specified coordinates on a locked base layer. Drag a vertex of the input triangle to see an instance of the similarity condition. **2019 G8** shows one triple of lines and its assigned points. The sets and function in these questions are left for the reader.
 - In **2010 G7**, the opening view frames the three arcs and rays. **2023 G8** opens on the equilateral triangle. Use **Fit** to see the entire supporting circles.
 - Numerical placements have a note below the question. The **Text** comments include **Move such that** commands for those points. Copy a command without the leading `#` into the command bar. Check the order of points, angle conditions and tangent branches again after a drag. Reopen the example to get the original configuration.
 - The [catalogue checks](../apps/web/test/shortlist-coverage.test.ts) cover the 20 years, shared IMO constructions and numerical placements. Each year has [geometric checks](../apps/web/test/shortlist-2025.test.ts) for the starting figures.

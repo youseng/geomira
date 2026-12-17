@@ -82,6 +82,10 @@ check('ISL 2015 G7', (d) => {
   d.tangent('z', 'S', 'O');
   d.tangent('z', 'O', 'R');
   d.tangent('z', 'R', 'D');
+  d.tangentSides(d.circle('u'), ['A', 'P', 'O', 'S']);
+  d.tangentSides(d.circle('v'), ['B', 'Q', 'O', 'P']);
+  d.tangentSides(d.circle('w'), ['C', 'R', 'O', 'Q']);
+  d.tangentSides(d.circle('z'), ['D', 'S', 'O', 'R']);
 });
 
 check('ISL 2015 G8', (d) => {

@@ -93,6 +93,8 @@ check('ISL 2012 G7', (d) => {
   d.tangent('v', 'E', 'C');
   d.tangent('v', 'C', 'D');
   d.tangent('v', 'D', 'A');
+  d.tangentSides(d.circle('u'), ['A', 'B', 'E', 'D']);
+  d.tangentSides(d.circle('v'), ['A', 'E', 'C', 'D']);
 });
 
 check('ISL 2012 G8', (d) => {

@@ -3,9 +3,10 @@
 @title "ISL 2016 G3"
 # Similar triangles with a fixed base
 
-# An input triangle and a sample placement in (ii). The two sets are to be found.
-B = (-1, 0)
-C = (1, 0)
+# Drag a vertex of the input triangle to vary the example in (ii). B and C stay fixed.
+@layer base [locked]
+B = (-1, 0) [layers=base]
+C = (1, 0) [layers=base]
 x = line(B, C) [color=gray]
 y = perp_bisector(B, C) [color=gray]
 P_1 = (4, 2)

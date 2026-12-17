@@ -28,6 +28,10 @@ check('ISL 2016 G2', (d) => {
 });
 
 check('ISL 2016 G3', (d) => {
+  expect(d.point('B')).toMatchObject({ x: -1, y: 0 });
+  expect(d.point('C')).toMatchObject({ x: 1, y: 0 });
+  expect(d.point('A').x).toBeGreaterThanOrEqual(0);
+  expect(d.point('A').y).toBeGreaterThanOrEqual(0);
   expect(d.length('B', 'C')).toBeCloseTo(2, 7);
   expect(d.length('A', 'B') / d.length('B', 'C')).toBeCloseTo(
     d.length('P_1', 'P_2') / d.length('P_2', 'P_3'),

@@ -99,4 +99,10 @@ check('ISL 2010 G7', (d) => {
   d.touches('w_3', 'h_2');
   d.contacts('w_3', 'γ_2', false);
   d.contacts('w_3', 'γ_3', true);
+  d.touchSegment('w_1', 'V_11', 'V_12');
+  d.touchSegment('w_1', 'V_21', 'V_22');
+  d.touchSegment('w_2', 'V_21', 'V_22');
+  d.touchSegment('w_2', 'V_31', 'V_32');
+  d.touchSegment('w_3', 'V_12', 'V_13');
+  d.touchSegment('w_3', 'V_22', 'V_23');
 });

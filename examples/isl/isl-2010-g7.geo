@@ -8,14 +8,11 @@ C = (6, 0)
 B = on(segment(A, C), 2/5)
 ac = segment(A, C)
 γ_1 = arc(A, (0, 1.5), C) [color=blue, label="γ_1"]
-T_1 = reflect(C, line(B, translate((-2, 7), A, B))) [hidden]
-h_1 = ray(B, T_1) [color=gray, label="h_1"]
+h_1 = ray(B, (-4.5, 5.6)) [color=gray, label="h_1"]
 γ_2 = arc(A, (0, 3), C) [color=blue, label="γ_2"]
-T_2 = reflect(C, line(B, translate((2, 7), A, B))) [hidden]
-h_2 = ray(B, T_2) [color=gray, label="h_2"]
+h_2 = ray(B, (-0.45, 5.6)) [color=gray, label="h_2"]
 γ_3 = arc(A, (0, 6), C) [color=blue, label="γ_3"]
-T_3 = reflect(C, line(B, translate((10, 7), A, B))) [hidden]
-h_3 = ray(B, T_3) [color=gray, label="h_3"]
+h_3 = ray(B, (3.975, 5.6)) [color=gray, label="h_3"]
 V_11 = intersect(h_1, γ_1, near(B)) [label="V_{11}"]
 V_12 = intersect(h_1, γ_2, near(B)) [label="V_{12}"]
 V_13 = intersect(h_1, γ_3, near(B)) [label="V_{13}"]

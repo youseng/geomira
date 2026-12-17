@@ -25,15 +25,15 @@ None.
 
 ### Acceptance command output
 
-Local `pnpm verify` and the focused Playwright run for Shortlist, About, IMO and the offline PWA on Windows. A local launcher resolved the workspace's pinned command-line tools for POSIX commands. A separate offline Chromium pass opened all 152 documents and compared the downloaded Markdown with each file’s Write-up.
+Local `pnpm verify` and the focused Playwright run for Shortlist, About, IMO and the offline PWA on Windows. A local launcher resolved the workspace's pinned command-line tools for POSIX commands. A separate offline Chromium pass opened all 152 documents and compared the downloaded Markdown with each file’s Write-up. A local check reran the geometry assertions after 976 small changes of one input at a time across the 133 examples without a Move placement.
 
 ```text
 All matched files use Prettier code style!
 ✔ no dependency violations found (1192 modules, 6772 dependencies cruised)
-ok   test-count: 6250 tests, floor 4863, 0 violation(s)
+ok   test-count: 6251 tests, floor 4863, 0 violation(s)
 ok   add-only: frozen tests compared with run-16c, 0 violation(s)
 Test Files  632 passed (632)
-     Tests  6250 passed (6250)
+     Tests  6251 passed (6251)
 Statements   : 95.5% ( 23278/24374 )
 Branches     : 89.48% ( 19325/21596 )
 Functions    : 99.13% ( 5015/5059 )

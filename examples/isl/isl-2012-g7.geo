@@ -3,13 +3,15 @@
 @title "ISL 2012 G7"
 # Two tangential quadrilaterals on a shared side
 
+# Open Layers and select centres to adjust the incircles.
+@layer centres [visible=false]
 U = (-12, 0) [hidden]
 E = (0, 0)
 m = line(U, E) [hidden]
 n = rotate(m, U, 24) [hidden]
 b = rotate(m, U, 12) [hidden]
-I = on(b, 0.91) [hidden]
-J = on(b, 1.125) [hidden]
+I = on(b, 0.91) [layers=centres]
+J = on(b, 1.125) [layers=centres]
 u = circle(I, foot(I, m)) [color=blue]
 v = circle(J, foot(J, m)) [color=teal]
 D = intersect(n, tangent_from(E, u, far_from(foot(I, m))))

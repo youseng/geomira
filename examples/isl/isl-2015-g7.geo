@@ -3,15 +3,17 @@
 @title "ISL 2015 G7"
 # A quadrilateral divided into four tangential quadrilaterals
 
+# Open Layers and select centres to adjust the incircles.
+@layer centres [visible=false]
 O = (0, 0)
 a = line(O, (1, 0)) [hidden]
 b = rotate(a, O, 72) [hidden]
 i = rotate(a, O, 36) [hidden]
 j = perp(O, i) [hidden]
-U = on(i, 2.5) [hidden]
-V = on(j, 1.7) [hidden]
-W = on(i, -3) [hidden]
-Z = on(j, -2.1) [hidden]
+U = on(i, 2.5) [layers=centres]
+V = on(j, 1.7) [layers=centres]
+W = on(i, -3) [layers=centres]
+Z = on(j, -2.1) [layers=centres]
 u = circle(U, foot(U, a)) [color=blue]
 v = circle(V, foot(V, a)) [color=teal]
 w = circle(W, foot(W, a)) [color=blue]

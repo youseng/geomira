@@ -11,7 +11,7 @@ I = incenter(A, B, C)
 Γ = circumcircle(A, B, C) [color=blue]
 D = intersect(line(A, I), Γ, other(A))
 F = on(segment(B, C), 1/5)
-E = intersect(l(A, reflect(F, line(A, I))), Γ, other(A))
+E = intersect(line(A, reflect(F, line(A, I))), Γ, other(A))
 s_1 = segment(A, D) [color=gray]
 s_2 = segment(A, F) [color=gray]
 s_3 = segment(A, E) [color=gray]

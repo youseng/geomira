@@ -88,4 +88,5 @@ check('ISL 2017 G7', (d) => {
   d.onCircle('v', 'C', 'I_b', 'I_d');
   d.onCircle('s', 'B', 'I_a', 'I_c');
   d.onCircle('t', 'D', 'I_a', 'I_c');
+  d.tangentSides(d.circle('w'), ['A', 'B', 'C', 'D']);
 });

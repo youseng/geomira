@@ -5,7 +5,7 @@
 
 A = (-5, 1)
 B = (-1, 4)
-C = rotate(A, B, 112)
+C = on(circle(B, A), -31)
 m = line((-5, 0), (5, 0)) [color=gray, dash=dashed]
 A_1 = reflect(A, m)
 B_1 = reflect(B, m)
