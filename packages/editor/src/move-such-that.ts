@@ -4,7 +4,7 @@ import { evalContextFor } from '@geomira/kernel/context';
 import { circleGap, requireOnCircle } from '@geomira/kernel/incidence';
 import { addProbes, closureOf, truncate } from '@geomira/claims/probes';
 import { checkAssumption, comparisonDim } from '@geomira/claims/hypotheses';
-import { call, refsOf } from '@geomira/kernel/expr';
+import { call, refsOf, type Expr } from '@geomira/kernel/expr';
 import { positionLiteral } from '@geomira/kernel/condition';
 import type { Circle, Value, Vec } from '@geomira/kernel/value';
 import { FloatField } from '@geomira/num/float-field';
@@ -78,15 +78,38 @@ function coordinates(p: Vec<number>) {
   return call('point', [positionLiteral(p.x), positionLiteral(p.y)]);
 }
 
+/** Keep the kernel's distance and its degeneracy checks. For a literal
+ * dist(P, l) = 0 (or the reverse), retain the two inputs so the search can
+ * distinguish sides of the line. A point-to-point distance stays unsigned. */
+function distanceInputs(c: MoveCondition, exprs: Expr[]) {
+  if (c.kind !== 'equality') return;
+  const [a, b] = c.sides;
+  const zero = (e: Expr) => e.kind === 'lit' && e.value.num === 0n;
+  const dist = zero(b) ? a : zero(a) ? b : undefined;
+  if (dist?.kind !== 'call' || dist.tool !== 'dist' || dist.args.length !== 2) return;
+  const index = exprs.length;
+  exprs.push(...dist.args);
+  return index;
+}
+
+/** Unsigned distance has a cusp at zero. Signing the sample restores the
+ * contour crossing without changing the size of a residual or the edit check. */
+function orientDistance(r: number | null, p?: Value<number>, l?: Value<number>) {
+  if (r === null || r === 0 || p?.kind !== 'point' || l?.kind !== 'line') return r;
+  const side = l.d.x * (p.y - l.p.y) - l.d.y * (p.x - l.p.x);
+  return side < 0 ? -r : r;
+}
+
 function measurements(conditions: MoveCondition[], doc: Document) {
   const exprs = conditions.flatMap((c) => c.sides);
+  const inputs = conditions.map((c) => distanceInputs(c, exprs));
   const rules = doc.assumptions.map((a) => {
     const offset = exprs.length;
     exprs.push(...a.args);
     const dim = comparisonDim(a.args);
     return { a, offset, dim: dim.ok ? dim.dim : ('number' as const) };
   });
-  function read(v: Evaluation<number>, ids: readonly number[]) {
+  function read(v: Evaluation<number>, ids: readonly number[], sampling = false) {
     const args = ids.map((id) => v.values.get(id));
     for (const { a, offset, dim } of rules) {
       const values = args.slice(offset, offset + a.args.length);
@@ -98,7 +121,11 @@ function measurements(conditions: MoveCondition[], doc: Document) {
       )
         return conditions.map(() => null);
     }
-    return conditions.map((c, i) => residual(c.kind, v.ctx, args[2 * i], args[2 * i + 1]));
+    return conditions.map((c, i) => {
+      const r = residual(c.kind, v.ctx, args[2 * i], args[2 * i + 1]);
+      const index = inputs[i];
+      return sampling && index !== undefined ? orientDistance(r, args[index], args[index + 1]) : r;
+    });
   }
   return { exprs, read };
 }
@@ -127,6 +154,7 @@ function probes(state: EditorState, env: EditorEnv, id: number, conditions: Move
       ? read(
           evaluateFrom(base, move(required), env.registry, FloatField, ctx.ctx, [id]),
           probed.ids,
+          true,
         )
       : conditions.map(() => null);
   };

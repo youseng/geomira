@@ -1,0 +1,60 @@
+import { useMemo, useRef, useLayoutEffect } from 'react';
+import type { Entry } from './example-index';
+import { createRegistry } from '@geomira/kernel/registry';
+import { parsePortable } from '@geomira/lang/portable';
+import { layout } from '@geomira/scene/display';
+import { figureOf, viewportFor } from './figure';
+import { openingScene } from './examples';
+import { drawDisplay, NO_UI, LIGHT_THEME } from './render';
+import { renderWriteUp } from './writeup-layout';
+
+export function Preview({ entry }: { entry: Entry }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const registry = useMemo(() => createRegistry(), []);
+  useLayoutEffect(() => {
+    const element = canvas.current;
+    const ctx = element?.getContext('2d');
+    if (!ctx || !element) return;
+    const { doc } = parsePortable(entry.text, registry);
+    const { scene } = figureOf(doc, registry);
+    const frame = openingScene(doc.meta.title, scene);
+    const draw = () => {
+      const { clientWidth: w, clientHeight: h } = element;
+      if (!w || !h) return;
+      // Keep linework and labels readable even with the phone's short preview.
+      const scale = Math.max(1, 350 / w, 255 / h);
+      const size = { width: Math.round(w * scale), height: Math.round(h * scale) };
+      element.width = size.width * 2;
+      element.height = size.height * 2;
+      const viewport = viewportFor({ doc, scene: frame }, size, 27);
+      drawDisplay(ctx, layout(scene, { size, viewport }), NO_UI, LIGHT_THEME, 2);
+    };
+    draw();
+    const observer = new ResizeObserver(draw);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, [entry, registry]);
+  return (
+    <figure>
+      <canvas ref={canvas} role="img" aria-label={'Preview of ' + entry.title} />
+      <figcaption>
+        <strong>{entry.title}</strong>
+        {entry.caption && <span>{entry.caption}</span>}
+      </figcaption>
+    </figure>
+  );
+}
+
+export function Statement({ entry }: { entry: Entry }) {
+  const html = useMemo(() => renderWriteUp(entry.question), [entry.question]);
+  return (
+    <article
+      className="example-statement"
+      aria-label={'Statement of ' + entry.title}
+      tabIndex={0}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}

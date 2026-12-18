@@ -1,0 +1,23 @@
+@version 2
+@writeup "## ISL 2025 G4\n\nLet $\\Omega$ and $\\Gamma$ be circles centred at $M$ and $N$, respectively, such that the radius of $\\Omega$ is smaller than the radius of $\\Gamma$. Suppose circles $\\Omega$ and $\\Gamma$ intersect at two distinct points $A$ and $B$. Line $MN$ intersects $\\Omega$ at $C$ and $\\Gamma$ at $D$, such that points $C$, $M$, $N$ and $D$ lie on the line in that order. Let $P$ be the circumcentre of triangle $ACD$. Line $AP$ intersects $\\Omega$ again at $E\\ne A$. Line $AP$ intersects $\\Gamma$ again at $F\\ne A$. Let $H$ be the orthocentre of triangle $PMN$.\n\nProve that the line passing through $H$ parallel to $AP$ is tangent to the circumcircle of triangle $BEF$.\n"
+@title "ISL 2025 G4"
+# Two intersecting circles and an orthocentre
+
+M = (-2, 0)
+N = (2, 0)
+Ω = circle(M, 3) [color=blue, label="Ω"]
+Γ = circle(N, 24/5) [color=teal, label="Γ"]
+A = intersect(Ω, Γ, orient(+))
+B = intersect(Ω, Γ, other(A))
+m = line(M, N) [color=gray]
+C = intersect(m, Ω, far_from(N))
+D = intersect(m, Γ, far_from(M))
+P = circumcenter(A, C, D)
+p = line(A, P) [color=gray]
+E = intersect(p, Ω, other(A))
+F = intersect(p, Γ, other(A))
+H = orthocenter(P, M, N)
+pm = segment(P, M) [color=gray, dash=dashed]
+pn = segment(P, N) [color=gray, dash=dashed]
+h = parallel(H, p) [color=purple]
+w = circumcircle(B, E, F) [color=purple]

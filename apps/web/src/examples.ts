@@ -32,6 +32,16 @@ export const EXAMPLES: readonly Example[] = [
   { id: 'stress-300', text: stressText(300) },
 ];
 
+/** Text includes the command to rerun for each numerical placement. */
+function placements(text: string) {
+  const names = Array.from(text.matchAll(/^# Move (\S+) such that /gmu), (m) => m[1] ?? '');
+  const multiple = names.length > 1;
+  const moved = multiple
+    ? names.slice(0, -1).join(', ') + ' and ' + (names.at(-1) ?? '')
+    : names[0];
+  return { moved, multiple };
+}
+
 function problem([path, text]: [string, string]) {
   const id = fileId(path);
   const match = /^imo-(\d{4})-p([1-6])$/u.exec(id);
@@ -46,9 +56,7 @@ function problem([path, text]: [string, string]) {
     year +
     '_eng.pdf#page=' +
     day;
-  // Numerical placements carry a reproducible Move command in the construction.
-  const moved = /^# Move (\w+) such that /mu.exec(text)?.[1];
-  return { id, text, title, paper, moved, year, number };
+  return { id, text, title, paper, ...placements(text), year, number, guide: '' };
 }
 
 /** Recent contests first, in problem order within the year. */
@@ -56,16 +64,77 @@ export const IMO_EXAMPLES = Object.entries(problems)
   .map(problem)
   .sort((a, b) => b.year.localeCompare(a.year) || a.number.localeCompare(b.number));
 
-/** A trusted link from the catalogue. Never activate a link from the note itself. */
-export function problemForWriteUp(source: string) {
-  return IMO_EXAMPLES.find((example) => source.startsWith('## ' + example.title + '\n'));
+// The printed page number and the PDF page number often differ. Index by G number.
+const pages: Readonly<Record<string, readonly number[]>> = {
+  2006: [36, 37, 39, 40, 41, 43, 46, 47, 49, 52],
+  2007: [40, 42, 43, 44, 45, 47, 50, 53],
+  2008: [30, 32, 33, 35, 37, 38, 41],
+  2009: [10, 10, 10, 10, 10, 10, 10, 11],
+  2010: [45, 47, 51, 53, 55, 57, 61],
+  2011: [9, 9, 9, 9, 9, 10, 10, 10],
+  2012: [6, 6, 6, 6, 6, 6, 6, 6],
+  2013: [6, 6, 6, 6, 6, 6],
+  2014: [9, 9, 9, 9, 9, 9, 9],
+  2015: [7, 7, 7, 7, 7, 7, 7, 7],
+  2016: [10, 10, 10, 10, 10, 11, 11, 11],
+  2017: [10, 10, 10, 10, 10, 10, 10, 10],
+  2018: [8, 8, 8, 8, 8, 8, 8],
+  2019: [10, 10, 10, 10, 10, 10, 10, 10],
+  2020: [10, 10, 10, 10, 10, 10, 11, 11, 11],
+  2021: [8, 8, 8, 8, 8, 8, 9, 9],
+  2022: [8, 8, 8, 8, 8, 8, 8, 8],
+  2023: [9, 9, 9, 9, 9, 9, 10, 10],
+  2024: [9, 9, 9, 9, 9, 9, 10, 10],
+  2025: [8, 8, 8, 8, 8, 9, 9],
+};
+const shortlist = import.meta.glob<string>('../../../examples/isl/*.geo', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+function shortlisted([file, text]: [string, string]) {
+  const id = fileId(file);
+  // The first comment is the caption. Further comments describe controls or
+  // the selected instance. Numerical placements have their own notice.
+  const [caption, ...notes] = Array.from(text.matchAll(/^# (.+)$/gmu), (m) => m[1]);
+  const placement = placements(text);
+  const guide = placement.moved ? '' : notes.join(' ');
+  const [, year, number] = /^isl-(\d{4})-g(\d+)$/u.exec(id) ?? [];
+  const page = year ? pages[year]?.[Number(number) - 1] : undefined;
+  if (!year || !number || !page || !caption) throw new Error('Missing shortlist details for ' + id);
+  const title = 'ISL ' + year + ' G' + number;
+  const paper =
+    'https://www.imo-official.org/assets/documents/problems/' +
+    year +
+    '/IMO' +
+    year +
+    'SL.pdf#page=' +
+    String(page);
+  return { id, title, paper, text, year, number, caption, guide, ...placement };
 }
 
-/** Frame the triangle when the example opens or is restored from a file.
- * Keep any student additions in view. Fit still includes the three large circles. */
+export const ISL_EXAMPLES = Object.entries(shortlist)
+  .map(shortlisted)
+  .sort((a, b) => b.year.localeCompare(a.year) || Number(a.number) - Number(b.number));
+
+export const CONTEST_EXAMPLES = [...IMO_EXAMPLES, ...ISL_EXAMPLES];
+
+/** A trusted link from the catalogue. Never activate a link from the note itself. */
+export function problemForWriteUp(source: string) {
+  return CONTEST_EXAMPLES.find((example) => source.startsWith('## ' + example.title + '\n'));
+}
+
+// Only bounds for the initial viewport. Draw every primitive, including these
+// circles. Fit remains available to see the full supporting circles of arcs.
+const frameWithout: Readonly<Record<string, readonly string[]>> = {
+  'IMO 2023 P6': ['a', 'b', 'c'],
+  'ISL 2023 G8': ['a', 'b', 'c'],
+  'ISL 2010 G7': ['γ_1', 'γ_2', 'γ_3'],
+};
 export function openingScene(title: string | undefined, scene: Scene): Scene {
-  if (title !== 'IMO 2023 P6') return scene;
-  const circles = ['a', 'b', 'c'];
+  const circles = title && Object.hasOwn(frameWithout, title) ? frameWithout[title] : undefined;
+  if (!circles) return scene;
   const primitives = scene.primitives.filter(
     (p) => p.shape.kind !== 'circle' || !circles.includes(p.name),
   );

@@ -1,5 +1,52 @@
 # STATUS
 
+## IMO Shortlist geometry, 2006–2025 (ADR-0103)
+
+### Done
+
+- Browse 152 editable [Shortlist diagrams](examples-source.md) from all 20 years with the English statements from the official booklets. The [catalogue tests](../apps/web/test/shortlist-coverage.test.ts) check the G numbers, nine shared IMO constructions and 23 Move commands. [Portable document checks](../apps/web/test/shortlist.test.ts) exercise every save, reload and formula. Each year has a [geometry suite](../apps/web/test/shortlist-2025.test.ts) for the supplied configurations.
+- In **More actions → Browse examples**, filter by collection, year and number or search the statements. Preview a diagram or read its question before opening it. The [browser tests](../apps/web/e2e/shortlist.spec.ts) cover keyboard control, recovery, a layered construction, phone rotation, framing and the Shortlist link. The [offline test](../apps/web/e2e/shortlist-pwa.spec.ts) follows that link from About with the server stopped. [Decision](adr/0103-shortlist-examples.md)
+- [Move such that](../packages/editor/test/move-zero-distance.test.ts) samples both sides of a line when looking for zero point-to-line distance. It still checks the original condition before snapping. The tests displace all 23 Shortlist placements in four directions and exercise 2007 G4 in each browser.
+
+### Not done
+
+The four combinatorial questions without a specific diagram to construct are outside the requested selection. These are 2008 G5, 2017 G8, 2020 G9 and 2021 G3 (both versions). No solutions or answer checks appear in the examples.
+
+### Known bugs and limits
+
+Dragging can change an assumed order or branch. In 19 examples, **Move such that** supplies numerical placements. The commands in **Text** can be run again. Families of configurations use representative instances. In particular 2016 G3 and 2019 G8 illustrate the hypotheses and leave the requested sets and function to the reader. Some links to the official booklets open pages with solutions.
+
+### Uncertain
+
+Numerical checks apply to the opening figures. They make no assertion about the general case.
+
+### Changed frozen tests
+
+None.
+
+### Acceptance command output
+
+Local `pnpm verify` and the focused Playwright run for Shortlist, About, IMO, Move and the offline PWA on Windows. A local launcher resolved the workspace's pinned command-line tools for POSIX commands. Offline Chromium opened all 152 examples and compared the downloaded Markdown with each file’s Write-up. Two fresh profiles saved and reopened 76 drawings each. Keyboard checks covered all 178 previews. The browser fit all 16 tested screen sizes, including 568 × 320. All 23 Move commands plotted their conditions and snapped in the browser. A local check reran the geometry assertions after 976 small changes of one input at a time across the 133 examples without a Move placement.
+
+```text
+All matched files use Prettier code style!
+✔ no dependency violations found (1193 modules, 6774 dependencies cruised)
+ok   test-count: 6255 tests, floor 4863, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+Test Files  633 passed (633)
+     Tests  6255 passed (6255)
+Statements   : 95.5% ( 23297/24393 )
+Branches     : 89.5% ( 19353/21622 )
+Functions    : 99.13% ( 5019/5063 )
+Lines        : 97.67% ( 19252/19710 )
+97 passed (1.8m)
+{"count":152,"errors":[]}
+```
+
+### Requests
+
+None. No new runtime dependencies.
+
 ## Trace, the tool palette and release fixes (ADR-0100–0102)
 
 ### Done

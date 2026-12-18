@@ -1,6 +1,8 @@
 # Workspace controls
 
-Open **More actions (⋯) → Examples** for [IMO geometry from 2015 to 2026](examples-source.md). The problem opens beside the figure in **Write-up**. On a phone, tap **Write-up** to read it. You can edit the statement, add your own notes and save them with the construction. **Official IMO paper** opens the English original. In 2018 P6 and 2026 P2, the numerical placements can change when you drag. The **Text** comments include the corresponding **Move such that** commands.
+Choose **More actions (⋯) → Browse examples**. Pick **IMO Shortlist** (2006–2025), **IMO** (2015–2026) or **Others**. Filter by year and number or search for a term like `excentre` or a code like `2025 G3`. Switch between **Diagram** and **Statement** to preview a problem. Click **Open example** or double-click a row. With a keyboard, use the arrows in the list and press Enter. The browser remembers your filters until you reload.
+
+The question opens in **Write-up**. On a phone, tap **Write-up** to read it. Edit the statement, add notes and save them with the construction. The source link opens the matching page of the official booklet. [Diagrams, sources and notes on dragging](examples-source.md)
 
 In the command bar, `A B C acute` creates an acute scalene triangle near the current figure. On an empty canvas it fits the current view. `A B C right` puts the right angle at A, and `A B C isosceles` makes AB and AC equal. Change the order of the letters to choose another vertex. Existing vertices keep their positions.
 
@@ -59,6 +61,12 @@ To adjust a free point, choose **Points → Move such that** or search for **sna
 
 ```text
 Move K such that angle KBA = angle ACL and angle LBK = angle LNC and angle LCK = angle BMK
+```
+
+To put a point on a line, set its distance from the line to zero. For example, in **ISL 2007 G4**, drag F a little, then run the following command. Choose the crossing between D and C. The distance condition uses the whole line, including the extensions of the side.
+
+```text
+Move F such that dist(F, line(D, C)) = 0 and E on w
 ```
 
 Choose **Plot conditions** in the dialog. The construction fades while each locus takes the colour and line pattern beside its condition. Minimize the legend if it covers the crossing. A condition that already holds throughout the view may have no curve to draw, as with the first angle above. Geomira still checks it when you snap.
