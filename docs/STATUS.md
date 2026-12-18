@@ -1,5 +1,57 @@
 # STATUS
 
+## ISL Examples and live contest claims (ADR-0104, ADR-0105)
+
+### Done
+
+- Choose **ISL Examples** beside the logo to start with all 152 Shortlist diagrams. The same browser opens IMO and other examples. It keeps the last choice during the session. The [toolbar checks](../apps/web/e2e/workspace.spec.ts) and [browser flows](../apps/web/e2e/shortlist.spec.ts) exercise the button, filtering, keyboard focus, the phone title and available space for file warnings. The [offline flow](../apps/web/e2e/shortlist-pwa.spec.ts) covers the link from About.
+- In **Objects → Claims**, check the current drawing against the stated goal. There are 129 editable claims across 109 Shortlist and 16 IMO figures. [Catalogue tests](../apps/web/test/contest-claims.ts) check the goal and verdict for each example through both text formats. [The 2025 G1 test](../apps/web/e2e/shortlist.spec.ts) moves Q off AP, checks False, undoes to True and opens another figure. The [IMO offline test](../apps/web/e2e/imo-pwa.spec.ts) checks results without a server. Write-ups are unchanged.
+- The [fixed-angle tests](../apps/web/test/contest-angle.test.ts) check expressions such as `claim ∠XIY = 120°` through reflection, degenerate rays, numeric spellings and reload. [Placement and intersection tests](../apps/web/test/contest-starts.test.ts) check four opening diagrams over the rationals, reflection in 2023 G5 and distinct intersections in 2023 G8.
+
+### Not done
+
+[43 Shortlist and one IMO diagram](examples-source.md#claims-in-the-examples) have no preset claim. The table explains the missing relations and questions that need more than one drawing or would give away an answer. In 2006 G7 the claim checks similarity and leaves the ratio open.
+
+### Known bugs and limits
+
+Results describe the current drawing. Dragging can break a hypothesis or change which branch is selected. The initial placements in 2007 G3, 2009 G2 and 2014 G6 now use exact fractions. The **Move such that** commands still give numerical placements when run again. In those three problems and 2020 G1, an exact claim can read False after a new snap. The Text comments flag rounding next to the commands.
+
+### Uncertain
+
+None.
+
+### Changed frozen tests
+
+- [ADR-0104](adr/0104-examples-toolbar.md) replaces Quick open with the toolbar button. `apps/web/e2e/helpers.ts` chooses an example through the dialog, `apps/web/e2e/flows-keyboard.spec.ts` checks navigation and typing on the real control, and `apps/web/test/examples-keys.test.ts` checks rendering and keyboard routing in place of the select filter.
+- [ADR-0105](adr/0105-contest-claims.md) makes `∠ABC = 3` valid. The unsupported-relation case in `packages/lang/test/diagnostics.test.ts` now uses `∠ABC = AB`. The fixed-angle tests check the original input as valid.
+- Newer catalogue and browser tests also changed. `shortlist.test.ts` and `imo-examples.test.ts` check the reviewed goals in place of requiring empty claim lists. `shortlist-geometry.ts` has a comment update. The workspace, Shortlist, IMO and related PWA flows use the new button and exercise the live results. No tolerances changed.
+
+### Acceptance command output
+
+Local `pnpm verify` used a Windows launcher for the pinned workspace tools. The first broad Playwright run covered examples, keyboard, files, recovery, claims, workspace and offline use. The focused public and internal runs below include the final compact title and WebKit resize regression. In a separate offline Chromium session, all 169 contest diagrams opened through the toolbar. The downloaded Markdown matched each file’s Write-up. Each of the 169 figures also saved, reopened and saved again with byte-identical `.geo` content. All 129 initial results were True and the other 44 diagrams showed no claim. A separate check changed one input at a time in the 133 Shortlist figures without numerical placements. Across four step sizes, 41 of 3,904 edits failed a starting-configuration check, for instance by separating circles. The other configurations yielded 2,766 claim evaluations in 98 diagrams with claims, all True. All 25 documented Move commands in the two collections snapped from four nearby positions each.
+
+```text
+All matched files use Prettier code style!
+✔ no dependency violations found (1194 modules, 6777 dependencies cruised)
+ok   test-count: 6274 tests, floor 4863, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+Test Files  635 passed (635)
+Tests  6274 passed (6274)
+Statements   : 95.51% ( 23318/24413 )
+Branches     : 89.53% ( 19377/21642 )
+Functions    : 99.13% ( 5022/5066 )
+Lines        : 97.67% ( 19270/19728 )
+584 passed (9.9m)
+184 passed (3.7m)
+181 passed (3.9m)
+{"tag":"local-chromium-1400","summary":{"total":169,"isl":152,"imo":17,"checks":129,"unchecked":44,"text":0,"math":2985,"source":169,"same":169},"errors":[]}
+{"label":"local-chromium-all","finished":169,"nCheck":129,"dragged":1,"errors":[]}
+```
+
+### Requests
+
+None. No new runtime dependencies.
+
 ## IMO Shortlist geometry, 2006–2025 (ADR-0103)
 
 ### Done
