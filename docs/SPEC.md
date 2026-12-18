@@ -30,14 +30,14 @@ ADR-0035 and ADR-0036), the problem library,
 write-ups, general animation, macros, accounts. Constructed numerical loci and
 single-driver sweep playback moved into the public app by ADR-0100.
 
-### Public release boundary (ADR-0065)
+### Public release boundary (ADR-0065, ADR-0093, ADR-0098)
 
-The maintainer has withdrawn claim testing and discovery from the public app. All requirements
-below for verdicts, claim tools, live badges, tests, finder/hunt, branch fixes and result previews
-now describe the retained internal engine only. They are not public release requirements.
-Normal hosted and single-file builds must not expose or execute them, warm their workers, or
-subscribe to their results. Only explicitly selected internal development/test build modes
-may enable them; URL parameters, persisted settings and document data cannot do so.
+Hosted and single-file builds evaluate claims on the current drawing. They show the marks,
+timed notices and results in Objects → Claims described in ADR-0093 and ADR-0098.
+The dedicated Claim tool, multi-figure tests, discovery, branch fixes and result previews
+remain internal. Public builds must never run those jobs, warm their workers or subscribe
+to their results. Only explicitly selected internal development and test build modes can
+enable them. URL parameters, persisted settings and document data cannot do so.
 
 `claim` and `assume` remain language/document data, preserved through parsing, printing, edits,
 rename, undo, saving, sharing and reopening. ADR-0077 retires the figure randomizer. The internal claim sampler
@@ -349,8 +349,8 @@ optional finder hints (ADR-0035); the kinds are a registry value (`claimKindRegi
 
 ### 10.2 Three-valued evaluation
 `evalClaim` → true | false | undefined(reason) for the current figure: NDG failure →
-undefined("degenerate: …"); otherwise by the rung that applies (§10.5). Internal-build live badges show exactly this for the current figure and never run a sampler.
-Public builds have no live claim evaluation or badges (ADR-0065).
+undefined("degenerate: …"); otherwise by the rung that applies (§10.5). Current-figure results in both builds use this evaluation and never run a sampler.
+Reopening a document recalculates the results quietly (ADR-0093, ADR-0098).
 
 ### 10.3 Hypotheses (`assume …`)
 Open conditions only, checked with a BAND margin: `acute(A,B,C)`, comparisons of
@@ -549,8 +549,8 @@ over a figure changed meanwhile, ADR-0047), Objects (by layer, Undefined/Inexact
 reasons; first the Measurements: every number with its definition and value as shown, ADR-0048;
 each row has an eye that hides or shows its object, ADR-0060), Layers (shown, active, locked;
 a new layer, a layer's name and "move the selection here" from the panel, ADR-0060), Help.
-Style is edited in the object card. Internal builds alone additionally offer Claims (live
-badges, local/global verdicts and counterexample documents; ADR-0065). While objects are selected a selection bar floats on the canvas with what can be done to all of
+Style is edited in the object card. Objects includes the current claim results (ADR-0098).
+The separate Claims panel with local/global tests and counterexample documents remains internal (ADR-0065). While objects are selected a selection bar floats on the canvas with what can be done to all of
 them in one click (ADR-0060). Command bar with registry autocomplete (several statements separated by `;` are one edit,
 ADR-0061); shortcuts and help
 generated from data; mobile (390×664) pan, pinch, drag and panels work. Views UI: v1.1.

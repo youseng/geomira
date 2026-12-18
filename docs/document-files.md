@@ -6,8 +6,9 @@ creates a new named document with a distinct local recovery identity and downloa
 The original stays in Recovery. The document name is its `@title` metadata.
 
 `.geo` files use Geomira's existing versioned language. They preserve geometry, styles,
-layers, views, viewport, metadata, claims and assumptions. Public builds keep claim data
-inert. Local files larger than 2 MiB show a warning before Geomira reads them. Choose
+layers, views, viewport, metadata, claims and assumptions. When a file opens, Geomira
+recalculates each claim for the current drawing and shows the result in **Objects → Claims**.
+Local files larger than 2 MiB show a warning before Geomira reads them. Choose
 **Open anyway** to continue. Every file must parse in full before it replaces the current figure.
 Malformed/truncated files, unavailable reads and unsupported versions leave the figure open.
 The existing language migration chain is used; the first format is version 1, so there is
