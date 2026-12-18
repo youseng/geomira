@@ -3,7 +3,6 @@ import { useExampleBrowser } from './ExampleBrowser';
 import { CLAIM_TESTING } from './features';
 import { FORMATS, type ExportFormat } from '@geomira/export/formats';
 import { SINGLE_FILE, SITE_URL } from './build-info';
-import { EXAMPLES, IMO_EXAMPLES } from './examples';
 import { HeaderIcon } from './HeaderIcon';
 import { usePanelCeiling } from './WorkspaceActions';
 import { SrOnly, ZoomIcon } from './icons';
@@ -42,6 +41,7 @@ function Brand() {
   return (
     <div className="brand">
       <h1>Geomira</h1>
+      <HeaderIcon name="mark" />
     </div>
   );
 }
@@ -139,57 +139,22 @@ function ViewMenu(p: HeaderProps) {
   );
 }
 
-/**
- * Whether a key on the CLOSED examples list is ignored: type-ahead letters and the arrows
- * would open another example at once, replacing the figure (ADR-0028). Space, Enter and
- * Alt+ArrowDown still open the list; a choice in the open list is made there.
- */
-export function ignoredOnExamples(key: string, modified: boolean): boolean {
-  if (modified) return false;
-  const moves = [
-    'ArrowUp',
-    'ArrowDown',
-    'ArrowLeft',
-    'ArrowRight',
-    'Home',
-    'End',
-    'PageUp',
-    'PageDown',
-  ];
-  return (key.length === 1 && key !== ' ') || moves.includes(key);
-}
-
-function Examples(p: { onExample: (id: string) => void }) {
+function ExamplesButton({ browse }: { browse: () => void }) {
   return (
-    <label className="examples">
-      <span>Quick open</span>
-      <select
-        aria-label="Example"
-        value=""
-        onKeyDown={(e) => {
-          if (ignoredOnExamples(e.key, e.altKey || e.ctrlKey || e.metaKey)) e.preventDefault();
-        }}
-        onChange={(e) => {
-          p.onExample(e.target.value);
-        }}
-      >
-        <option value="">IMO and other figures…</option>
-        <optgroup label="IMO geometry">
-          {IMO_EXAMPLES.map((e) => (
-            <option key={e.id} value={e.id}>
-              {e.title}
-            </option>
-          ))}
-        </optgroup>
-        <optgroup label="Other figures">
-          {EXAMPLES.map((e) => (
-            <option key={e.id} value={e.id}>
-              {e.id}
-            </option>
-          ))}
-        </optgroup>
-      </select>
-    </label>
+    <button
+      type="button"
+      className="tb examples-trigger"
+      title="Browse IMO Shortlist, IMO and other examples"
+      aria-haspopup="dialog"
+      onClick={(event) => {
+        // WebKit need not focus a clicked button. Give Escape a consistent return target.
+        event.currentTarget.focus({ preventScroll: true });
+        browse();
+      }}
+    >
+      <HeaderIcon name="book" />
+      ISL Examples
+    </button>
   );
 }
 
@@ -230,21 +195,11 @@ function ExportMenu(p: HeaderProps) {
   );
 }
 
-function MoreMenu(p: HeaderProps & { readonly browse: () => void }) {
+function MoreMenu(p: HeaderProps) {
   return (
     <Menu label="More actions" glyph="more" title="More actions" iconOnly>
       {(close) => (
         <>
-          <MenuItem close={close} onClick={p.browse}>
-            Browse examples…
-          </MenuItem>
-          <Examples
-            onExample={(id) => {
-              close();
-              p.onExample(id);
-            }}
-          />
-          <hr />
           <MenuItem onClick={p.onHelp} close={close} kbd="?">
             Shortcuts and tools
           </MenuItem>
@@ -290,6 +245,7 @@ export function Header(p: HeaderProps) {
       <header className="topbar" ref={ref}>
         <div className="document-group">
           <Brand />
+          <ExamplesButton browse={browse} />
           {p.documents}
           {p.persistence}
         </div>
@@ -319,7 +275,7 @@ export function Header(p: HeaderProps) {
         <div className="header-actions">
           <ViewMenu {...p} />
           <ExportMenu {...p} />
-          <MoreMenu {...p} browse={browse} />
+          <MoreMenu {...p} />
         </div>
       </header>
       {dialog}

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { Preview, Statement } from './ExamplePreview';
 import { catalogue, browse, type Entry, type Filters } from './example-index';
 import { Modal } from './Modal';
@@ -48,7 +49,7 @@ function Controls({
           change(keep ? { collection } : { collection, year: '', problem: '' });
         }}
       >
-        <option value="">Collection</option>
+        <option value="">All examples</option>
         <option value="isl">IMO Shortlist</option>
         <option value="imo">IMO</option>
         <option value="other">Others</option>
@@ -279,7 +280,7 @@ const shortlist = { ...initial, collection: 'isl' };
 /** The link opens a catalogue, leaving the student's autosaved work on the canvas. */
 export function useExampleBrowser(onExample: (id: string) => void) {
   const [shown, setShown] = useState(linked);
-  const [filters, setFilters] = useState(shown ? shortlist : initial);
+  const [filters, setFilters] = useState(shortlist);
   const [current, select] = useState(0);
   useEffect(() => {
     const navigate = () => {
@@ -342,7 +343,8 @@ function ExampleBrowser({
   if (!shown) return null;
   const entry = items[current];
   function open(example: Entry) {
-    close();
+    // Close the native dialog and finish its focus restoration before focusing the canvas.
+    flushSync(close);
     onExample(example.id);
   }
   const navigate = searchKeys({ items, current, select, open });

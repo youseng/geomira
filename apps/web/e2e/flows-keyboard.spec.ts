@@ -30,7 +30,7 @@ test('after choosing an example the canvas has the focus: a letter is no other e
   page,
 }) => {
   await openApp(page);
-  const examples = page.getByLabel('Example', { exact: true });
+  const examples = page.getByRole('button', { name: 'ISL Examples', exact: true });
   await selectExample(page, 'euler-line');
   await expect(page.getByLabel('Geometry canvas')).toBeFocused();
   const text = page.getByLabel('Text', { exact: true });
@@ -39,11 +39,22 @@ test('after choosing an example the canvas has the focus: a letter is no other e
   await page.keyboard.press('r');
   await page.keyboard.press('m');
   await expect(text).toHaveValue(/^@title "Euler line"$/mu);
-  // A letter or an arrow on the focused, closed list does not open an example either.
-  await page.getByRole('button', { name: 'More actions', exact: true }).click();
-  await examples.focus();
-  await page.keyboard.press('m');
-  await page.keyboard.press('ArrowDown');
+  // A native button has no select type-ahead. Check the old failure keys on the actual control.
+  for (const key of [
+    'r',
+    'm',
+    'M',
+    '3',
+    'ArrowDown',
+    'ArrowUp',
+    'Home',
+    'End',
+    'PageDown',
+    'Alt+ArrowDown',
+  ]) {
+    await examples.press(key);
+    await expect(page.getByRole('dialog', { name: 'Examples' })).toHaveCount(0);
+  }
   await expect(text).toHaveValue(/^@title "Euler line"$/mu);
 });
 

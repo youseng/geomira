@@ -1,5 +1,7 @@
 /** Toolbar icons share a stroke weight at both pointer and touch sizes. */
 const paths = {
+  mark: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z M4.5 16.5 12 4l8 12.5Z',
+  book: 'M12 6C9 4 6 4 2.5 4.5v14C6 18 9 18 12 20c3-2 6-2 9.5-1.5v-14C18 4 15 4 12 6v14',
   undo: 'M8 5 3 10l5 5 M3 10h9a7 7 0 0 1 7 7',
   redo: 'm16 5 5 5-5 5 M21 10h-9a7 7 0 0 0-7 7',
   search: 'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-1.5 4.5 6 6',

@@ -1,6 +1,6 @@
 # Workspace controls
 
-Choose **More actions (⋯) → Browse examples**. Pick **IMO Shortlist** (2006–2025), **IMO** (2015–2026) or **Others**. Filter by year and number or search for a term like `excentre` or a code like `2025 G3`. Switch between **Diagram** and **Statement** to preview a problem. Click **Open example** or double-click a row. With a keyboard, use the arrows in the list and press Enter. The browser remembers your filters until you reload.
+Choose **ISL Examples** beside the Geomira logo. It opens the **IMO Shortlist** (2006–2025) first. Use the collection menu to switch to **IMO** (2015–2026), **Others** or **All examples**. Filter by year and number or search for a term like `excentre` or a code like `2025 G3`. Switch between **Diagram** and **Statement** to preview a problem. Click **Open example** or double-click a row. With a keyboard, use the arrows in the list and press Enter. The browser remembers your filters until you reload.
 
 The question opens in **Write-up**. On a phone, tap **Write-up** to read it. Edit the statement, add notes and save them with the construction. The source link opens the matching page of the official booklet. [Diagrams, sources and notes on dragging](examples-source.md)
 
@@ -124,8 +124,8 @@ The status line shows the current tool, picked names and expected next input.
 The dismissible **Getting started** guide offers points, a starter triangle, search, Move, text and export.
 It never replaces existing geometry or unapplied text. Starting an action clears the guide
 from the canvas. The document title opens File. The save status opens Recovery. **View** includes
-Pan canvas, Show panels and Getting started. **More actions** (⋯) contains examples,
-help and settings. Export opens directly from the toolbar.
+Pan canvas, Show panels, Getting started and Settings. **More actions** (⋯) contains
+help, reference links and diagnostic tools. **ISL Examples** and **Export** open directly from the toolbar.
 
 Panel layout, recent and pinned tools and guide dismissal are best-effort preferences in this browser.
 They are separate from saved constructions, downloads and geometry history. If preference

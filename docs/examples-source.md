@@ -1,6 +1,6 @@
 # IMO and Shortlist geometry
 
-[Browse the Shortlist in Geomira](https://youseng.github.io/geomira/#shortlist) or choose **More actions (⋯) → Browse examples**. Search by year, code or topic. Select a row to preview its **Diagram** or **Statement**. **Open example** loads an editable construction in **Text** with the problem in **Write-up**. The diagrams and questions work offline.
+[Browse the Shortlist in Geomira](https://youseng.github.io/geomira/#shortlist) or choose **ISL Examples** in the top bar. Switch collections for IMO or other examples. Search by year, code or topic. Select a row to preview its **Diagram** or **Statement**. **Open example** loads an editable construction in **Text** with the problem in **Write-up**. The diagrams and questions work offline.
 
 ## IMO Shortlist, 2006–2025
 

@@ -13,10 +13,13 @@ export async function openApp(page: Page, url = './'): Promise<string[]> {
   return errors;
 }
 
-/** Open a bundled example from the toolbar overflow. */
+/** Open a bundled example through the same preview and selection flow used in class. */
 export async function selectExample(page: Page, id: string) {
-  await page.getByRole('button', { name: 'More actions', exact: true }).click();
-  await page.getByLabel('Example', { exact: true }).selectOption(id);
+  await page.getByRole('button', { name: 'ISL Examples', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Examples' });
+  await dialog.getByRole('button', { name: 'Clear filters' }).click();
+  await dialog.locator('[role="option"][id="' + id + '"]').click();
+  await dialog.getByRole('button', { name: 'Open example' }).click();
 }
 
 /** Workspace commands are reachable from View at every width. */

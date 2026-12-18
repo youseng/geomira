@@ -14,15 +14,23 @@ async function usable(page: Page, locator: ReturnType<Page['getByRole']>) {
   expect(box.y + box.height).toBeLessThanOrEqual(size.height + 1);
 }
 
-for (const width of [320, 390, 760, 768, 820, 1024, 1440]) {
+for (const width of [320, 390, 760, 761, 768, 820, 1024, 1131, 1440]) {
   test(`workspace reaches every header action at ${String(width)} pixels`, async ({ page }) => {
     await page.setViewportSize({ width, height: 768 });
     await openApp(page);
     await command(page, 'A=(0,0)');
-    for (const name of [/^File: /u, 'Undo', 'Redo', 'View', 'Export', 'More actions'])
+    for (const name of [
+      /^File: /u,
+      'ISL Examples',
+      'Undo',
+      'Redo',
+      'View',
+      'Export',
+      'More actions',
+    ])
       await usable(page, page.getByRole('button', { name, exact: true }));
     const header = page.getByRole('banner');
-    for (const name of ['Zoom in', 'Zoom out', 'Fit', 'Figure panels']) {
+    for (const name of ['ISL Examples', 'Zoom in', 'Zoom out', 'Fit', 'Figure panels']) {
       const control = header.getByRole('button', { name, exact: true });
       await usable(page, control);
       await control.click({ trial: true });
@@ -32,11 +40,11 @@ for (const width of [320, 390, 760, 768, 820, 1024, 1440]) {
     expect((await search.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(44);
     await expect(page.getByRole('button', { name: 'Randomize', exact: true })).toHaveCount(0);
     await expect(page.getByLabel('Triangle type', { exact: true })).toHaveCount(0);
-    if (width >= 768) {
+    if (width >= 761) {
       const positions = await page.getByRole('banner').evaluate((header) =>
         [
           ...header.querySelectorAll(
-            '.document-trigger,.history-group button,.tool-search input,.zoomctl button,.panel-toggle,.header-actions > .menu-wrap > button',
+            '.document-trigger,.examples-trigger,.history-group button,.tool-search input,.zoomctl button,.panel-toggle,.header-actions > .menu-wrap > button',
           ),
         ].map((control) => {
           const box = control.getBoundingClientRect();
@@ -52,7 +60,15 @@ for (const width of [320, 390, 760, 768, 820, 1024, 1440]) {
     expect(canvas.height).toBeGreaterThan(180);
     expect(await page.evaluate(() => window.scrollX)).toBe(0);
     if (width <= 760)
-      for (const name of [/^File: /u, 'Undo', 'Redo', 'View', 'Export', 'More actions']) {
+      for (const name of [
+        /^File: /u,
+        'ISL Examples',
+        'Undo',
+        'Redo',
+        'View',
+        'Export',
+        'More actions',
+      ]) {
         const button = await page.getByRole('button', { name, exact: true }).boundingBox();
         expect(button?.width ?? 0).toBeGreaterThanOrEqual(44);
         expect(button?.height ?? 0).toBeGreaterThanOrEqual(44);
