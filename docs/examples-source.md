@@ -45,6 +45,8 @@ In 2025 G1, open **Objects → Claims** to see whether A, P and Q are collinear.
 
 109 Shortlist and 16 IMO diagrams have checks. Some have two, for example the two parts of 2016 G7. In 2006 G7 you can check similarity while working out the requested ratio yourself. The [catalogue tests](../apps/web/test/contest-claims.ts) list the checked relations.
 
+In 2007 G3, 2009 G2, 2014 G6 and 2020 G1, the starting coordinates satisfy the conditions exactly. **Move such that** finds a numerical approximation. After a new snap, even a small rounding error can make an exact claim read False. Reopen the example to recover the original figure.
+
 The following problems have diagrams without a pre-entered claim. The codes refer to the Shortlist unless marked IMO.
 
 | Why a single drawing or the available relations fall short                                      | Problems                                                                                              |

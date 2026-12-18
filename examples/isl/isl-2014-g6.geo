@@ -10,8 +10,9 @@ abc = polygon(A, B, C)
 b = line(A, B) [color=gray, dash=dashed]
 c = line(A, C) [color=gray, dash=dashed]
 m = line(B, C) [color=gray, dash=dashed]
-# Both F points are numerical placements. Recheck after dragging.
+# Both F points start at exact positions. Recheck the conditions after dragging.
 E_1 = on(segment(A, C), 9/20)
+# After a new snap, rounding can make the exact claim read False.
 # Move F_1 such that dist(F_1, line(A, B)) = 0 and K_1 on w_1
 F_1 = (-8019/2248, 1946/1405)
 M_1 = midpoint(E_1, F_1)
@@ -23,6 +24,7 @@ w_1 = circumcircle(S_1, A, T_1) [color=blue]
 s_1 = segment(E_1, F_1) [color=blue]
 s_2 = segment(M_1, K_1) [color=blue]
 E_2 = on(segment(A, C), 3/4)
+# After a new snap, rounding can make the exact claim read False.
 # Move F_2 such that dist(F_2, line(A, B)) = 0 and K_2 on w_2
 F_2 = (-5757/2248, 1294/281)
 M_2 = midpoint(E_2, F_2)

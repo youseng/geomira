@@ -9,7 +9,8 @@ C = (4, 0)
 abc = polygon(A, B, C)
 O = circumcenter(A, B, C)
 P = on(segment(A, C), 23/28)
-# Q is a numerical placement. Recheck after dragging.
+# Q starts at an exact position. Recheck the conditions after dragging.
+# After a new snap, rounding can make the exact claim read False.
 # Move Q such that dist(Q, line(A, B)) = 0 and angle(center(k), M, P) = 90
 Q = (-51/28, 61/14)
 X = midpoint(B, P)

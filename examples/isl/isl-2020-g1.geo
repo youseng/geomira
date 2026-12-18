@@ -5,7 +5,8 @@
 
 A = (-4, 0)
 B = (4, 0)
-# C is placed numerically. Moving a vertex may change the conditions.
+# C starts at an exact position. Moving a vertex may change the conditions.
+# After a new snap, rounding can make the exact claim read False.
 # Move C such that CA = CB and dist(E, line(P, F)) = 0
 C = (0, 4)
 abc = polygon(A, B, C)

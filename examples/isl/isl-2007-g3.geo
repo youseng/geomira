@@ -11,7 +11,8 @@ q = polygon(A, B, C, D)
 P = intersect(line(A, C), line(B, D))
 s_1 = segment(A, C) [color=gray]
 s_2 = segment(B, D) [color=gray]
-# Q is a numerical placement. Recheck after dragging.
+# Q starts at an exact position. Recheck the conditions after dragging.
+# After a new snap, rounding can make the exact claim read False.
 # Move Q such that angle(A, Q, D) = angle(C, Q, B)
 Q = (24/5, 7/5)
 s_3 = segment(Q, A) [color=teal]
