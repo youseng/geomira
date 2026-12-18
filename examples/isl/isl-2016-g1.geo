@@ -20,3 +20,5 @@ s_5 = segment(E, X) [color=gray]
 b = line(B, D) [color=blue]
 e = line(E, M) [color=teal]
 f = line(F, X) [color=purple]
+
+claim BD, EM, FX concurrent

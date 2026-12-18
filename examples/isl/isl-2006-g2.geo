@@ -17,3 +17,5 @@ s_2 = segment(P, A) [color=blue]
 s_3 = segment(P, B) [color=blue]
 s_4 = segment(Q, C) [color=teal]
 s_5 = segment(Q, D) [color=teal]
+
+claim PQBC cyclic

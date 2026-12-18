@@ -22,3 +22,5 @@ s_4 = segment(D, A) [color=blue]
 s_5 = segment(D, X) [color=blue]
 s_6 = segment(E, A) [color=teal]
 s_7 = segment(E, Y) [color=teal]
+
+claim BCXY cyclic

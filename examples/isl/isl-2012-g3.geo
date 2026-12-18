@@ -23,3 +23,5 @@ u = circumcircle(A, C, I_1) [color=blue, dash=dashed]
 v = circumcircle(B, C, I_2) [color=teal, dash=dashed]
 s_6 = segment(I_1, I_2) [color=purple]
 s_7 = segment(O_1, O_2) [color=purple]
+
+claim I_1I_2 ∥ O_1O_2

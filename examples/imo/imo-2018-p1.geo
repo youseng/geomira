@@ -15,3 +15,5 @@ F = intersect(f, Γ, on_arc(A, B, not C))
 G = intersect(g, Γ, on_arc(A, C, not B))
 de = line(D, E) [color=teal]
 fg = line(F, G) [color=teal]
+
+claim ∡(DE, FG) = 0

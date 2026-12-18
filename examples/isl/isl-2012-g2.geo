@@ -21,3 +21,5 @@ s_5 = segment(C, G) [color=blue]
 s_6 = segment(D, G) [color=blue]
 H = reflect(E, line(A, D))
 s_7 = segment(E, H) [color=teal, dash=dashed]
+
+claim DHFG cyclic

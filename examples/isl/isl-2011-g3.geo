@@ -30,3 +30,5 @@ P = intersect(ω_E, ω_F, orient(+))
 Q = intersect(ω_E, ω_F, other(P))
 M = midpoint(E, F)
 l = line(P, Q) [color=purple]
+
+claim M, P, Q collinear

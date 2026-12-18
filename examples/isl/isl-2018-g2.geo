@@ -16,3 +16,5 @@ s_2 = segment(P, X) [color=blue]
 s_3 = segment(P, Y) [color=blue]
 s_4 = segment(X, M) [color=teal]
 s_5 = segment(Y, M) [color=teal]
+
+claim APXY cyclic

@@ -28,6 +28,8 @@
 /* ---- search results ---- */
 @media (min-width: 761px) {
   .tool-results {
+    left: 50%;
+    transform: translateX(-50%);
     width: max(100%, 430px);
     max-height: min(64dvh, 480px);
   }

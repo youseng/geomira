@@ -27,3 +27,6 @@ X = intersect(m, w, along(+))
 Y = intersect(m, w, other(X))
 s_5 = segment(X, I) [color=purple]
 s_6 = segment(I, Y) [color=purple]
+
+claim P, O, I collinear
+claim ∠XIY = 120°

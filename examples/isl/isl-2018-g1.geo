@@ -16,3 +16,5 @@ F = intersect(u, Γ, opposite_side(C, line(A, B)))
 G = intersect(v, Γ, opposite_side(B, line(A, C)))
 s_1 = segment(D, E) [color=teal]
 s_2 = segment(F, G) [color=teal]
+
+claim DE ∥ FG

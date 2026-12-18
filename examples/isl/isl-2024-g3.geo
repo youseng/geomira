@@ -27,3 +27,5 @@ s_7 = segment(E, C) [color=gray]
 z = line(K, P) [color=purple]
 y = line(L, Q) [color=purple]
 x = line(M, D) [color=purple]
+
+claim KP, LQ, MD concurrent

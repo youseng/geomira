@@ -16,7 +16,7 @@ See [document and update safety](docs/document-files.md).
 Use **Find a tool**, **Pan**, **Panels** and **Guide** above the canvas; select an object
 for **Properties**. See the [workspace guide](docs/workspace.md) for keyboard and phone controls.
 
-- **[IMO Shortlist geometry, 2006–2025](https://youseng.github.io/geomira/#shortlist) and IMO geometry, 2015–2026.** Choose **More actions (⋯) → Browse examples**. Search by code or topic and preview the diagram or statement. The problem opens in **Write-up**. [Diagrams and official sources](docs/examples-source.md).
+- **[IMO Shortlist geometry, 2006–2025](https://youseng.github.io/geomira/#shortlist) and IMO geometry, 2015–2026.** Choose **ISL Examples** in the top bar. Switch collections for IMO problems. Search by code or topic and preview the diagram or statement. Read the problem in **Write-up** and check the stated goal in [**Objects → Claims**](docs/examples-source.md#claims-in-the-examples) where available. [Diagrams and official sources](docs/examples-source.md).
 - **Point satisfying a condition.** In Points, enter a location and condition, or type `P lies on segment BC such that ∠APB = 45°`. Add `, closest to B` to select the nearest solution. When the valid locations form a curve, choose **Place P** and click the highlighted locus. [Conditions and examples](docs/adr/0087-point-satisfying-a-condition.md).
 - **Draw during a lecture.** Choose **Draw** from Marks or Find a tool. Pick a pen colour and width, then drag on the canvas or tap for a dot. Undo removes one stroke. Marks follow the figure as you pan or zoom and travel with **File → Save / Download .geo**.
 - **Portable documents.** File offers named New/Open/Save/Save As using `.geo` files.

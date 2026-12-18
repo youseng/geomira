@@ -20,3 +20,5 @@ s_2 = segment(E, D) [color=gray]
 s_3 = segment(E, C) [color=gray]
 s_4 = segment(E, F) [color=purple]
 s_5 = segment(E, G) [color=purple]
+
+claim F on bisector(D, A, B)

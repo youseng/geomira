@@ -25,3 +25,5 @@ s_4 = segment(A, Y) [color=gray]
 s_5 = segment(U, X) [color=teal]
 s_6 = segment(V, Y) [color=teal]
 u = line(X, Y) [color=purple]
+
+claim I, W, Z collinear

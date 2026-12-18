@@ -65,6 +65,7 @@ function DocumentTrigger({
   open: boolean;
   title: string;
 }) {
+  const contest = /^(ISL|IMO) (\d{4} [GP]\d{1,2})$/u.exec(title);
   return (
     <button
       type="button"
@@ -79,7 +80,10 @@ function DocumentTrigger({
         session.toggle();
       }}
     >
-      <span className="document-name">{title}</span>
+      <span className="document-name">
+        {contest && <span className="contest-prefix">{contest[1]} </span>}
+        {contest?.[2] ?? title}
+      </span>
       <HeaderIcon name="down" />
     </button>
   );

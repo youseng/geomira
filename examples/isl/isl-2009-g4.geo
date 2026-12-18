@@ -19,3 +19,5 @@ G = midpoint(A, B)
 H = midpoint(C, D)
 u = circumcircle(E, G, H) [color=blue]
 l = line(E, F) [color=teal]
+
+claim tangent(EF, u)

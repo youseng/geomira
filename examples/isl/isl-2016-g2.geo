@@ -20,3 +20,5 @@ w = circumcircle(A, E, F) [color=teal]
 X = intersect(Γ, w, other(A))
 x = line(X, D) [color=purple]
 y = line(A, M) [color=purple]
+
+claim on(intersect(XD, AM), Γ)

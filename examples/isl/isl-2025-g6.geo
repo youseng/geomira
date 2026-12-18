@@ -23,3 +23,5 @@ Q = intersect(u, v, other(D))
 Z = intersect(line(D, P), line(B, C))
 s_6 = segment(Z, B) [color=gray]
 s_7 = segment(D, P) [color=purple]
+
+claim A, Z, Q collinear

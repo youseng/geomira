@@ -19,3 +19,5 @@ s_4 = segment(B, K) [color=teal]
 s_5 = segment(B, C) [color=teal]
 s_6 = segment(A, L) [color=blue]
 s_7 = segment(A, C) [color=blue]
+
+claim MK = ML

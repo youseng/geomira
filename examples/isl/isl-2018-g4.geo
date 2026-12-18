@@ -21,3 +21,6 @@ s_3 = segment(C_1, C_2) [color=gray, dash=dashed]
 a = line(A, A_2) [color=blue]
 b = line(B, B_2) [color=teal]
 c = line(C, C_2) [color=purple]
+
+claim AA_2, BB_2, CC_2 concurrent
+claim on(intersect(a, b), Ω)

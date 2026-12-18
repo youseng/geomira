@@ -354,7 +354,7 @@ export function useHeader(env: HeaderEnv) {
     onExample: (id) => {
       if (!openExample(store, runs, id, env.showProblem)) return;
       setTimes(null);
-      // Off the hidden list, so a letter is a shortcut, not another example (ADR-0028).
+      // Resume canvas shortcuts after choosing a figure (ADR-0028, ADR-0104).
       env.canvas()?.focus({ preventScroll: true });
     },
     onStats: setStats,

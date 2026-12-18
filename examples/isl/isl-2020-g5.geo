@@ -23,3 +23,5 @@ a = tangent(ω_1, ω_3, along(+), orient(+)) [color=blue]
 b = tangent(ω_1, ω_3, along(+), orient(-)) [color=blue]
 c = tangent(ω_2, ω_4, along(+), orient(+)) [color=teal]
 d = tangent(ω_2, ω_4, along(+), orient(-)) [color=teal]
+
+claim a, b, c, d concurrent

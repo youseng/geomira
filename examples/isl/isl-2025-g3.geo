@@ -23,3 +23,5 @@ s_5 = segment(R, X) [color=teal]
 s_6 = segment(Q, T) [color=teal]
 s_7 = segment(T, X) [color=teal]
 s_8 = segment(C, X) [color=purple]
+
+claim CX ⟂ AB

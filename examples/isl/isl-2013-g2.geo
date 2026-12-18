@@ -24,3 +24,5 @@ s_3 = segment(K, X) [color=gray]
 s_4 = segment(K, Y) [color=gray]
 s_5 = segment(K, A) [color=purple]
 s_6 = segment(K, T) [color=purple]
+
+claim KA = KT

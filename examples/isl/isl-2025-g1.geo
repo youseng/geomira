@@ -20,3 +20,5 @@ s_1 = segment(D, P) [color=blue]
 s_2 = segment(B, Q) [color=blue]
 s_3 = segment(E, P) [color=teal]
 s_4 = segment(C, Q) [color=teal]
+
+claim A, P, Q collinear

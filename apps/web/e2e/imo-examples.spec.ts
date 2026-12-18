@@ -41,7 +41,10 @@ test('IMO examples open with a typeset question and preserve the previous docume
   await expect(editor).not.toContainText('IMO 2023 P6');
   await expect(paper).toHaveAttribute('href', /\/2026\/2026_eng\.pdf#page=1$/u);
   await tab(page, 'Objects');
-  await expect(page.getByRole('region', { name: 'Claims' })).toHaveCount(0);
+  const claims = page.getByRole('region', { name: 'Claims', exact: true });
+  await expect(claims.getByRole('listitem')).toHaveCount(1);
+  await expect(claims).toContainText('OM = ON');
+  await expect(claims.locator('strong')).toHaveText(['True']);
   await page.reload();
   expect(await text(page)).toContain('Z = (1, 2)');
   await tab(page, 'Write-up');
@@ -54,11 +57,15 @@ test('the IMO catalogue is geometry only and an explicit zoom survives a resize'
   page,
 }) => {
   const errors = await openApp(page, './index.html');
-  await page.getByRole('button', { name: 'More actions', exact: true }).click();
-  const examples = page.getByLabel('Example', { exact: true });
-  await expect(examples.locator('optgroup[label="IMO geometry"] option')).toHaveCount(17);
-  await expect(examples.locator('option[value^="imo-"]')).toHaveCount(17);
-  await examples.selectOption('imo-2025-p2');
+  await page.getByRole('button', { name: 'ISL Examples', exact: true }).click();
+  const browser = page.getByRole('dialog', { name: 'Examples' });
+  const list = browser.getByRole('listbox');
+  await browser.getByLabel('Collection', { exact: true }).selectOption('imo');
+  await expect(list.locator('[role="option"][id^="imo-"]')).toHaveCount(17);
+  await expect(list.getByRole('option')).toHaveCount(17);
+  await expect(list.getByRole('option', { name: /^IMO /u })).toHaveCount(17);
+  await list.getByRole('option', { name: /IMO 2025 P2/u }).click();
+  await browser.getByRole('button', { name: 'Open example' }).click();
   const canvas = page.getByLabel('Geometry canvas');
   await expect(page.getByRole('tab', { name: 'Write-up' })).toHaveAttribute(
     'aria-selected',

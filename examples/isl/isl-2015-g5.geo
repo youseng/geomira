@@ -23,3 +23,5 @@ m = line(F, G) [color=gray]
 s_1 = segment(C, D) [color=purple]
 s_2 = segment(Q, P) [color=purple]
 s_3 = segment(C, P) [color=purple]
+
+claim CQ = QP

@@ -100,6 +100,7 @@ claim         = kind , "(" , expr , { "," , expr } , ")"    (* every kind by nam
               | segment , "=" , segment , "+" , segment                       (* length_sum *)
               | [ number , [ "·" | "*" ] ] , dangle , "=" , dangle           (* dangle *)
               | "∡" , "(" , expr , "," , expr , ")" , "=" , number           (* dangle_lines *)
+              | angle , "=" , number                                         (* ordinary angle, ADR-0105 *)
               | angle , "=" , angle                                          (* angle_eq *)
               | angle , ( "+" | "-" ) , angle , "=" , number                 (* angle_sum, angle_diff *)
               | "harmonic" , "(" , expr , "," , expr , ";" , expr , "," , expr , ")"
@@ -176,7 +177,7 @@ Selectors are the trailing arguments of a branchable call (`intersect`, `tangent
 
 ## Claims
 
-Claim statements are preserved document data. Public builds do not evaluate them or offer claim testing or discovery (ADR-0065).
+Open **Objects → Claims** to see True, False or Undefined for the current figure. For example, `claim A, P, Q collinear` in [ISL 2025 G1](../examples/isl/isl-2025-g1.geo) checks whether A, P and Q lie on one line. Geomira saves the statement and recalculates the result when you reopen the file. Multi-figure testing and discovery remain internal (ADR-0065, ADR-0093, ADR-0098).
 
 Every claim kind by name (`length(A, B, C, D, 2)`) or in its notation. Examples (notation only) refer to this figure:
 
@@ -210,7 +211,7 @@ P = on(ω, 2, 1)
 | `dangle` | `∡ABC = ∡DEF`, `n∡ABC = ∡DEF`, `∡(X, Y, Z) = ∡(…)` | `claim 2∡APB = ∡AOB` | yes |
 | `dangle_lines` | `∡(l, m) = θ` | `claim ∡(line(A, H), line(B, C)) = 90` | yes |
 | `angle_eq` | `∠ABC = ∠DEF`, `angle(X, Y, Z) = angle(…)` | `claim ∠ABH = ∠ACH` | no |
-| `angle_sum` | `∠ABC + ∠DEF = θ` | `claim ∠BHC + ∠BAC = 180°` | no |
+| `angle_sum` | `∠ABC + ∠DEF = θ`, `∠ABC = θ` | `claim ∠BHC + ∠BAC = 180°` | no |
 | `angle_diff` | `∠ABC - ∠DEF = θ` | `claim ∠ABH - ∠ACH = 0` | no |
 | `cross_ratio` | `cross_ratio(A, B, C, D) = k (four collinear or concyclic points)` | `claim cross_ratio(B, C, M_a, P) = 2` | yes |
 | `harmonic` | `harmonic(A, B; C, D) (four collinear or concyclic points)` | `claim harmonic(B, C; M_a, P)` | yes |

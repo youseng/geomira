@@ -22,3 +22,5 @@ s_4 = segment(S, H) [color=gray]
 s_5 = segment(T, H) [color=gray]
 z = polygon(S, C, T) [color=teal]
 u = circumcircle(S, H, T) [color=blue]
+
+claim tangent(u, BD)

@@ -15,3 +15,5 @@ ax = segment(A, X) [color=blue]
 bx = segment(B, X) [color=teal]
 cx = segment(C, X) [color=blue]
 dx = segment(D, X) [color=teal]
+
+claim ∠BXA + ∠DXC = 180°

@@ -15,3 +15,5 @@ A = intersect(Γ, l, near(R))
 a = line(A, J) [color=gray]
 K = intersect(a, Ω, other(J))
 k = line(K, T) [color=purple]
+
+claim tangent(KT, Γ)

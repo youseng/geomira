@@ -25,6 +25,7 @@
 }
 .history-group,
 .header-actions {
+  flex: none;
   gap: 4px;
 }
 .topbar .brand {
@@ -33,6 +34,9 @@
 }
 .topbar .brand h1 {
   margin: 0;
+}
+.topbar .icon-mark {
+  display: none;
 }
 .topbar .brand h1::before,
 .topbar .brand h1::after {
@@ -53,6 +57,17 @@
 .persistence:hover {
   background: var(--panel2);
 }
+.topbar .examples-trigger {
+  flex: none;
+  padding-inline: 11px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.topbar .examples-trigger:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
 .topbar .tb.icon {
   width: 34px;
   padding: 0;
@@ -70,9 +85,10 @@
 }
 .document-files {
   position: relative;
-  min-width: 0;
+  min-width: 44px;
 }
 .topbar .document-trigger {
+  min-width: 44px;
   max-width: 100%;
   justify-content: start;
   font-weight: 500;
@@ -218,179 +234,10 @@
   left: 0;
   right: auto;
 }
-.menu .examples {
-  display: grid;
-}
-.menu .examples select {
-  width: 100%;
-  padding: 5px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-}
 .menu button[aria-pressed='true'] {
   background: var(--accent-soft);
   color: var(--accent);
 }
 .topbar .claim-form {
   flex: 0 1 220px;
-}
-@media (max-width: 1280px) and (min-width: 761px) {
-  .topbar {
-    gap: 4px;
-    padding: 0 10px;
-  }
-}
-@media (max-width: 1130px) and (min-width: 761px) {
-  .search-shortcut {
-    display: none;
-  }
-  .tool-search input {
-    padding-right: 8px;
-  }
-  .topbar:has(.claim-form) {
-    display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr) auto auto auto;
-    gap: 4px;
-    padding-block: 6px;
-  }
-  .topbar .claim-form {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: 100%;
-  }
-  .topbar:has(.claim-form) .header-actions {
-    grid-column: 6;
-    grid-row: 1;
-  }
-}
-@media (max-width: 760px) {
-  .topbar {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    gap: 0 4px;
-    padding: 2px 6px 5px;
-  }
-  .zoomctl {
-    grid-column: 4;
-    grid-row: 1;
-    justify-self: end;
-  }
-  .panel-toggle {
-    grid-column: 3;
-    grid-row: 2;
-  }
-  .history-group,
-  .toolbar-search,
-  .header-actions {
-    grid-row: 2;
-  }
-  .document-group {
-    grid-column: 1 / 4;
-    grid-row: 1;
-    gap: 8px;
-  }
-  .topbar .brand {
-    padding-right: 12px;
-  }
-  .topbar .brand h1::before,
-  .topbar .brand h1::after {
-    font-size: 21px;
-  }
-  .topbar .document-trigger {
-    max-width: min(100%, 38vw, 200px);
-  }
-  .topbar .document-name {
-    max-width: 100%;
-  }
-  .persistence {
-    margin-left: auto;
-    min-height: 44px;
-  }
-  .topbar .tb,
-  .topbar .tb.icon {
-    min-width: 44px;
-    height: 44px;
-    padding: 0 6px;
-  }
-  .header-actions,
-  .history-group {
-    gap: 0;
-  }
-  .header-actions .menu-view > .tb > .icon-view,
-  .header-actions .menu-export > .tb > .icon-export {
-    display: block;
-  }
-  .header-actions .icon-down,
-  .search-shortcut {
-    display: none;
-  }
-  .tool-search {
-    width: 100%;
-  }
-  .tool-search input {
-    height: 44px;
-    padding: 0 6px 0 28px;
-    font-size: 16px;
-  }
-  .tool-search > .header-icon {
-    left: 7px;
-    width: 15px;
-  }
-  .topbar .menu,
-  .tool-results {
-    position: fixed;
-    top: var(--panel-ceiling, 98px);
-    left: 6px;
-    right: 6px;
-    width: auto;
-    max-width: none;
-  }
-  .topbar .menu button,
-  .topbar .menu label {
-    min-height: 44px;
-  }
-}
-
-/* Keep the save indicator and its accessible live status when the header is tight. */
-@media (max-width: 540px), (min-width: 761px) and (max-width: 900px) {
-  .persistence > [role='status'] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .persistence {
-    min-width: 32px;
-    justify-content: center;
-  }
-}
-@media (max-width: 540px) {
-  .document-group {
-    gap: 3px;
-  }
-  .topbar .brand {
-    padding-inline-end: 5px;
-  }
-  .persistence {
-    min-width: 44px;
-  }
-}
-
-@media (max-width: 360px) {
-  .topbar {
-    padding-inline: 2px;
-    column-gap: 1px;
-  }
-  .topbar .brand h1::before,
-  .topbar .brand h1::after {
-    font-size: 16px;
-  }
-  .topbar .document-trigger {
-    padding-inline: 2px;
-  }
-  .document-trigger .icon-down {
-    display: none;
-  }
 }

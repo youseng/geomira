@@ -21,3 +21,5 @@ P = intersect(b, c)
 Q = intersect(b, u)
 R = intersect(e, c)
 S = intersect(e, v)
+
+claim PSQR cyclic

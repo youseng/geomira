@@ -14,7 +14,9 @@ export function usePanelCeiling() {
       app.style.setProperty('--panel-ceiling', `${String(Math.max(0, box.bottom) + 4)}px`);
     };
     const observer = new ResizeObserver(measure);
-    observer.observe(header);
+    // The menus follow the outside edge. Padding can change at phone breakpoints
+    // without moving that edge, even during WebKit's resize delivery.
+    observer.observe(header, { box: 'border-box' });
     measure();
     app.addEventListener('scroll', measure, { passive: true });
     window.addEventListener('scroll', measure, { passive: true });

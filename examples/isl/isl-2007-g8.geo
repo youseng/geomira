@@ -27,3 +27,5 @@ s_3 = segment(A, C) [color=gray, dash=dashed]
 s_4 = segment(B, D) [color=gray, dash=dashed]
 l = line(A, K) [color=purple]
 m = line(B, L) [color=purple]
+
+claim E, I, F collinear

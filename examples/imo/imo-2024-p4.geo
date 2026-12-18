@@ -21,3 +21,5 @@ ik = segment(I, K) [color=purple]
 il = segment(I, L) [color=purple]
 px = segment(P, X) [color=purple]
 py = segment(P, Y) [color=purple]
+
+claim ∠KIL + ∠YPX = 180°

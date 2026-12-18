@@ -19,3 +19,5 @@ u = circumcircle(A_1, B, C_1) [color=teal]
 E = intersect(ω, u, other(B))
 x = line(B, B_1) [color=purple]
 y = line(D, E) [color=purple]
+
+claim on(intersect(BB_1, DE), ω)

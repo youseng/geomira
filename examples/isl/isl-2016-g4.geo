@@ -16,3 +16,5 @@ s_3 = segment(A, E) [color=gray]
 J = reflect(I, line(A, C))
 s_4 = segment(I, J) [color=teal]
 w = circumcircle(B, D, E) [color=blue]
+
+claim J on w

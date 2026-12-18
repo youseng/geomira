@@ -25,3 +25,5 @@ Y = intersect(l_c, l_a)
 Z = intersect(l_a, l_b)
 O = circumcenter(X, Y, Z)
 K = orthocenter(X, Y, Z)
+
+claim K, O, H collinear

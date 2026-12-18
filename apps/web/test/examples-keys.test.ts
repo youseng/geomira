@@ -1,21 +1,25 @@
-/**
- * Bug-fix round (ADR-0028): a letter typed while the focus sat on the (invisible) examples
- * list opened another example by type-ahead, replacing the figure. On the closed list the
- * letters and arrows are ignored; Space, Enter and Alt+ArrowDown still open it.
- */
+/** ADR-0104. Native keyboard and focus behavior is exercised in flows-keyboard and shortlist. */
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ignoredOnExamples } from '../src/Header';
+import { App } from '../src/App';
+import { shortcutFor } from '../src/hooks';
 
-describe('keys on the closed examples list', () => {
-  it('letters, digits and arrows are ignored', () => {
-    for (const k of ['r', 'M', '3', 'ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown'])
-      expect(ignoredOnExamples(k, false)).toBe(true);
+describe('the closed example browser', () => {
+  it('exposes a named button without a select that can replace the document by type-ahead', () => {
+    const html = renderToString(createElement(App));
+    const toolbar = /<header[^>]*class="topbar"[^>]*>(.*?)<\/header>/su.exec(html)?.[1] ?? '';
+    expect(toolbar).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>.*?ISL Examples<\/button>/su);
+    expect(toolbar).not.toContain('<select');
+    expect(html).not.toContain('aria-label="Matching examples"');
   });
 
-  it('Space, Enter, Tab, Escape and modified keys are not', () => {
-    for (const k of [' ', 'Enter', 'Tab', 'Escape'])
-      expect(ignoredOnExamples(k, false)).toBe(false);
-    expect(ignoredOnExamples('ArrowDown', true)).toBe(false);
-    expect(ignoredOnExamples('z', true)).toBe(false);
+  it('leaves activation and Tab to the browser while keeping editor shortcuts', () => {
+    const key = (key: string, ctrl = false, alt = false) =>
+      shortcutFor({ key, ctrl, alt, shift: false }, 'control');
+    for (const k of [' ', 'Enter', 'Tab']) expect(key(k)).toBeUndefined();
+    expect(key('ArrowDown', false, true)).toBeUndefined();
+    expect(key('Escape')).toEqual({ kind: 'cancel' });
+    expect(key('z', true)).toEqual({ kind: 'undo' });
   });
 });

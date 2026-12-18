@@ -21,3 +21,5 @@ s_5 = segment(Z, S) [color=teal]
 s_6 = segment(S, C) [color=teal]
 s_7 = segment(G, R) [color=purple]
 s_8 = segment(G, S) [color=purple]
+
+claim GR = GS

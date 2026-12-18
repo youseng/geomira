@@ -23,3 +23,5 @@ p = tangent(P, u) [color=purple]
 q = tangent(Q, v) [color=purple]
 R = intersect(p, q)
 s_3 = segment(A, R) [color=purple]
+
+claim AR ⟂ BC

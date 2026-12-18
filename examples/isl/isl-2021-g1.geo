@@ -20,3 +20,5 @@ R = intersect(segment(P, C), w, other(P))
 x = line(C, D) [color=gray]
 y = line(A, Q) [color=purple]
 z = line(B, R) [color=purple]
+
+claim CD, AQ, BR concurrent

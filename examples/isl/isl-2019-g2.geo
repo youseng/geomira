@@ -22,3 +22,5 @@ N = foot(center(ω_C), line(D, E))
 m = line(M, N) [color=purple]
 P = intersect(m, ω_B, other(M))
 Q = intersect(m, ω_C, other(N))
+
+claim MP = NQ

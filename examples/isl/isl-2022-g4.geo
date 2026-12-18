@@ -21,3 +21,5 @@ s_2 = segment(O, D) [color=gray]
 s_3 = segment(A, X) [color=gray]
 s_4 = segment(A, Y) [color=gray]
 s_5 = segment(D, Z) [color=purple]
+
+claim tangent(DZ, u)

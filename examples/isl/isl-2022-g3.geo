@@ -24,3 +24,5 @@ b = circumcircle(B, M, P) [color=teal]
 x = tangent(A, a) [color=blue]
 y = tangent(B, b) [color=teal]
 z = line(C, D) [color=gray]
+
+claim CD, x, y concurrent

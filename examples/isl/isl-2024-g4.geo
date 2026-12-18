@@ -23,3 +23,5 @@ s_6 = segment(P, Y) [color=teal]
 s_7 = segment(B, Y) [color=teal]
 s_8 = segment(B, Q) [color=teal]
 s_9 = segment(P, Q) [color=purple]
+
+claim PQ ∥ AB

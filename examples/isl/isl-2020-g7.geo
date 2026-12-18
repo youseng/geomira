@@ -25,3 +25,6 @@ X = intersect(u, v)
 Y = intersect(v, z)
 Z = intersect(z, u)
 ω = circumcircle(X, Y, Z) [color=purple]
+
+claim on(intersect(ω_A, ω_B, other(P)), ω_C)
+claim on(intersect(ω_A, ω_B, other(P)), ω)

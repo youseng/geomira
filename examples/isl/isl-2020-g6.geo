@@ -19,3 +19,5 @@ s_3 = segment(C, I_A) [color=gray]
 s_4 = segment(I_A, F) [color=gray]
 u = circumcircle(A, I, D) [color=blue]
 v = circumcircle(I_A, E, F) [color=teal]
+
+claim tangent(u, v)

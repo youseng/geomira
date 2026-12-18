@@ -1,5 +1,6 @@
 import type { Claim, Document } from '@geomira/kernel/document';
 import { expressionValue, type Evaluation } from '@geomira/kernel/evaluate';
+import { exprEquals } from '@geomira/kernel/expr';
 import { signNormalized, vCross, vDot } from '@geomira/kernel/geom';
 import { createRegistry, type Registry } from '@geomira/kernel/registry';
 import { numOf, pointOf, undef, type Value } from '@geomira/kernel/value';
@@ -169,6 +170,13 @@ class ClaimDrawing {
   }
 }
 
+function repeatedAngle({ args }: Claim): boolean {
+  return args.slice(0, 3).every((arg, i) => {
+    const other = args[i + 3];
+    return other !== undefined && exprEquals(arg, other);
+  });
+}
+
 function drawRelation(m: ClaimDrawing) {
   const k = m.claim.kind;
   if (k.startsWith('similar') || k.startsWith('congruent')) {
@@ -189,6 +197,7 @@ function drawRelation(m: ClaimDrawing) {
     case 'angle_sum':
     case 'angle_diff':
       m.angles(0);
+      if (k === 'angle_sum' && repeatedAngle(m.claim)) break;
       m.angles(3, false, k === 'angle_eq' ? m.count : markCount(1 + ((m.group + 1) % 3)));
       break;
     case 'dangle':

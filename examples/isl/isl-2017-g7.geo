@@ -30,3 +30,5 @@ X = intersect(x_1, x_2)
 Y = intersect(y_1, y_2)
 s_1 = segment(X, I) [color=purple]
 s_2 = segment(I, Y) [color=purple]
+
+claim ∠XIY = 90°

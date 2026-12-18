@@ -16,3 +16,5 @@ A = intersect(Γ, t, near(R))
 a = line(A, I) [color=gray]
 J = intersect(a, Ω, other(I))
 m = line(J, R') [color=purple]
+
+claim tangent(JR', Γ)

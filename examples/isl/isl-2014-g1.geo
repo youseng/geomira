@@ -16,3 +16,5 @@ s_2 = segment(A, N) [color=gray]
 x = line(B, M) [color=teal]
 y = line(C, N) [color=teal]
 w = circumcircle(A, B, C) [color=blue]
+
+claim on(intersect(BM, CN), w)

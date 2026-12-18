@@ -18,3 +18,5 @@ x = tangent(F, u) [color=blue]
 y = tangent(G, v) [color=teal]
 T = intersect(x, y)
 s_1 = segment(A, T) [color=purple]
+
+claim AT ∥ BC

@@ -119,6 +119,7 @@ claim         = kind , "(" , expr , { "," , expr } , ")"    (* every kind by nam
               | segment , "=" , segment , "+" , segment                       (* length_sum *)
               | [ number , [ "·" | "*" ] ] , dangle , "=" , dangle           (* dangle *)
               | "∡" , "(" , expr , "," , expr , ")" , "=" , number           (* dangle_lines *)
+              | angle , "=" , number                                         (* ordinary angle, ADR-0105 *)
               | angle , "=" , angle                                          (* angle_eq *)
               | angle , ( "+" | "-" ) , angle , "=" , number                 (* angle_sum, angle_diff *)
               | "harmonic" , "(" , expr , "," , expr , ";" , expr , "," , expr , ")"
@@ -252,7 +253,8 @@ measure       = segment | angle | number | expr ;
 17. Every kind parses by name (`length(A, B, C, D, 2)`). Notation: `AB = CD` and `AB = k·CD`
     (length; k = 1 is written by omission), `AB/CD = EF/GH` (ratio), `AB/CD = k` (ratio_value),
     `n∡ABC = ∡DEF` (dangle, n = 1 by omission), `∡(l, m) = θ` (dangle_lines), `∠ABC = ∠DEF`
-    (angle_eq), `∠ABC ± ∠DEF = θ` (angle_sum, angle_diff), `P = Q` (equal). Segments are `AB` or
+    (angle_eq), `∠ABC = θ` ([ADR-0105](0105-contest-claims.md)), `∠ABC ± ∠DEF = θ` (angle_sum,
+    angle_diff), `P = Q` (equal). Segments are `AB` or
     `dist(X, Y)`; angles `∠ABC`, `∠(X, Y, Z)` or `angle(X, Y, Z)`; directed angles `∡ABC` or
     `∡(X, Y, Z)`. collinear, concyclic, concurrent, parallel, perpendicular, on, tangent are
     written as calls (SPEC's own spelling). SPEC's example "∠A + ∠B = 90°" (a vertex letter

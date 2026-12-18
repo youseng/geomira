@@ -23,3 +23,5 @@ ex = segment(E, X) [color=gray]
 b = line(B, D) [color=blue]
 f = line(F, X) [color=teal]
 m = line(M, E) [color=purple]
+
+claim BD, FX, ME concurrent

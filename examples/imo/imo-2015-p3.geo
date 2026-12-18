@@ -21,3 +21,5 @@ r = mark_right(H, Q, A)
 s = mark_right(H, K, Q)
 u = circumcircle(K, Q, H) [color=teal]
 v = circumcircle(F, K, M) [color=purple]
+
+claim tangent(u, v)

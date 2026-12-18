@@ -24,3 +24,5 @@ z = circle(O_D, D) [color=teal]
 s_4 = segment(B, D_1) [color=purple]
 s_5 = segment(D, B_1) [color=purple]
 m = line(O_B, O_D) [color=gray]
+
+claim O, O_B, O_D collinear

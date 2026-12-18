@@ -15,3 +15,5 @@ L = foot(center(w), line(A, C))
 J = incenter(B, C, D)
 s_2 = segment(A, J) [color=teal]
 v = line(K, L) [color=purple]
+
+claim on(midpoint(A, J), KL)

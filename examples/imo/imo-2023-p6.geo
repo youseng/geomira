@@ -26,3 +26,5 @@ z = segment(B, C_2) [color=gray]
 a = circumcircle(A, A_1, A_2) [color=blue]
 b = circumcircle(B, B_1, B_2) [color=teal]
 c = circumcircle(C, C_1, C_2) [color=purple]
+
+claim concyclic(C, C_1, C_2, intersect(a, b, orient(+)), intersect(a, b, orient(-)))

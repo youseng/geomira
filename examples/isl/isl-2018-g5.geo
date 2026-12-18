@@ -26,3 +26,5 @@ X = intersect(y, z)
 Y = intersect(z, x)
 Z = intersect(x, y)
 u = circumcircle(X, Y, Z) [color=purple]
+
+claim tangent(u, ω)

@@ -19,3 +19,5 @@ s_4 = segment(I, F) [color=gray]
 G = midpoint(I, F)
 l = line(D, G) [color=teal]
 n = line(E, I) [color=purple]
+
+claim on(intersect(DG, EI), Γ)

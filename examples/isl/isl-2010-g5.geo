@@ -18,3 +18,5 @@ s_2 = segment(D, M) [color=teal]
 s_3 = segment(M, O) [color=teal]
 s_4 = segment(B, D) [color=blue]
 s_5 = segment(A, D) [color=blue]
+
+claim ∠BDA = ∠(C, D, incenter(C, D, E))

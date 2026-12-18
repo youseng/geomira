@@ -21,3 +21,5 @@ s_4 = segment(A, W) [color=purple]
 s_5 = segment(A, Y) [color=purple]
 s_6 = segment(A, X) [color=purple]
 s_7 = segment(A, Z) [color=purple]
+
+claim ∠WAY = ∠ZAX

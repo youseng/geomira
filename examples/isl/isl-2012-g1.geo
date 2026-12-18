@@ -25,3 +25,5 @@ T = intersect(line(A, G), line(B, C))
 u = line(A, F) [color=teal]
 v = line(A, G) [color=purple]
 m = line(B, C) [color=gray]
+
+claim M = midpoint(S, T)

@@ -20,3 +20,5 @@ v = circumcircle(A, F, Q) [color=teal]
 l = line(P, E) [color=blue]
 m = line(Q, F) [color=teal]
 g = circumcircle(A, E, F) [color=purple, dash=dashed]
+
+claim on(intersect(PE, QF), g)
