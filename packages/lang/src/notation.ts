@@ -63,7 +63,11 @@ export const CLAIM_NOTATION: readonly NotationEntry[] = Object.freeze([
     forms: ['∠ABC = ∠DEF', 'angle(X, Y, Z) = angle(…)'],
     example: 'claim ∠ABH = ∠ACH',
   },
-  { kind: 'angle_sum', forms: ['∠ABC + ∠DEF = θ'], example: 'claim ∠BHC + ∠BAC = 180°' },
+  {
+    kind: 'angle_sum',
+    forms: ['∠ABC + ∠DEF = θ', '∠ABC = θ'],
+    example: 'claim ∠BHC + ∠BAC = 180°',
+  },
   { kind: 'angle_diff', forms: ['∠ABC - ∠DEF = θ'], example: 'claim ∠ABH - ∠ACH = 0' },
   {
     kind: 'cross_ratio',

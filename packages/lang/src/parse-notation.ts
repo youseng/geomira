@@ -10,6 +10,8 @@
  * ∡(X, Y, Z).
  * Assumptions (parse-condition.ts) compare the sides of this notation.
  */
+import { add, formatRational } from '@geomira/num/rational';
+import { exactLiteral } from './lex-literals';
 import type { Condition, ExprNode } from './ast';
 import { join, type Span } from './diagnostic';
 import {
@@ -60,7 +62,7 @@ export type Side =
   | { readonly t: 'expr'; readonly e: ExprNode; readonly span: Span };
 
 const FORMS =
-  'AB = k·CD, AB/CD = EF/GH, AB/CD = k, AB·CD = EF·GH, AB + CD = EF, n∡ABC = ∡DEF, ∡(l, m) = θ, ∠ABC = ∠DEF, ∠ABC ± ∠DEF = θ, P = Q, or a call such as collinear(A, B, C)';
+  'AB = k·CD, AB/CD = EF/GH, AB/CD = k, AB·CD = EF·GH, AB + CD = EF, n∡ABC = ∡DEF, ∡(l, m) = θ, ∠ABC = ∠DEF, ∠ABC = θ, ∠ABC ± ∠DEF = θ, P = Q, or a call such as collinear(A, B, C)';
 
 /** `name(…)` that spans the rest of the tokens (a kind call), or undefined. */
 export function kindCall(c: Cursor, stopAtBracket: boolean): Condition | undefined {
@@ -312,6 +314,16 @@ function relation(c: Cursor, l: Side, r: Side, eq: Span): Condition | undefined 
     return { kind: 'dangle_lines', args: [...l.pts, r.e], span };
   if (l.t === 'angle' && r.t === 'angle')
     return { kind: 'angle_eq', args: [...l.pts, ...r.pts], span };
+  if (l.t === 'angle' && r.t === 'num' && r.e.kind === 'num') {
+    // ADR-0105. Reuse the ordinary angle sum, including its distinct 0° and 360° ends.
+    const t = exactLiteral(r.e.text);
+    if (!t.ok) {
+      fail(c, t.reason, t.hint, r.span);
+      return undefined;
+    }
+    const twice = { ...r.e, text: formatRational(add(t.value, t.value)) };
+    return { kind: 'angle_sum', args: [...l.pts, ...l.pts, twice], span };
+  }
   if (l.t === 'form' && r.t === 'num') {
     return { kind: l.minus ? 'angle_diff' : 'angle_sum', args: [...l.pts, r.e], span };
   }

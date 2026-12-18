@@ -96,6 +96,7 @@ claim         = kind , "(" , expr , { "," , expr } , ")"    (* every kind by nam
               | segment , "=" , segment , "+" , segment                       (* length_sum *)
               | [ number , [ "·" | "*" ] ] , dangle , "=" , dangle           (* dangle *)
               | "∡" , "(" , expr , "," , expr , ")" , "=" , number           (* dangle_lines *)
+              | angle , "=" , number                                         (* ordinary angle, ADR-0105 *)
               | angle , "=" , angle                                          (* angle_eq *)
               | angle , ( "+" | "-" ) , angle , "=" , number                 (* angle_sum, angle_diff *)
               | "harmonic" , "(" , expr , "," , expr , ";" , expr , "," , expr , ")"

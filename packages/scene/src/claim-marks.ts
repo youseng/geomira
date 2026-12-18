@@ -1,5 +1,6 @@
 import type { Claim, Document } from '@geomira/kernel/document';
 import { expressionValue, type Evaluation } from '@geomira/kernel/evaluate';
+import { exprListEquals } from '@geomira/kernel/expr';
 import { signNormalized, vCross, vDot } from '@geomira/kernel/geom';
 import { createRegistry, type Registry } from '@geomira/kernel/registry';
 import { numOf, pointOf, undef, type Value } from '@geomira/kernel/value';
@@ -189,6 +190,8 @@ function drawRelation(m: ClaimDrawing) {
     case 'angle_sum':
     case 'angle_diff':
       m.angles(0);
+      if (k === 'angle_sum' && exprListEquals(m.claim.args.slice(0, 3), m.claim.args.slice(3, 6)))
+        break;
       m.angles(3, false, k === 'angle_eq' ? m.count : markCount(1 + ((m.group + 1) % 3)));
       break;
     case 'dangle':
