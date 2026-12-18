@@ -18,3 +18,5 @@ s_1 = segment(A, E) [color=blue]
 s_2 = segment(A, F) [color=teal]
 u = circumcircle(B, E, K) [color=blue]
 v = circumcircle(D, F, L) [color=teal]
+
+claim tangent(u, v)

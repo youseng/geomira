@@ -18,3 +18,5 @@ s_3 = segment(P, D) [color=gray]
 s_4 = segment(B, Q) [color=gray]
 s_5 = segment(A, R) [color=teal]
 s_6 = segment(Q, R) [color=teal]
+
+claim QB = QR

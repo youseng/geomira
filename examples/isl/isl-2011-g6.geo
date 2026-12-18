@@ -19,3 +19,5 @@ b = line(B, D) [color=blue]
 f = line(A, F) [color=teal]
 s_2 = segment(B, E) [color=purple]
 s_3 = segment(C, K) [color=purple]
+
+claim I = incenter(K, A, B)

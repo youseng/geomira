@@ -15,3 +15,5 @@ O = circumcenter(A, C, D)
 N = midpoint(B, E) [color=blue]
 s_1 = segment(B, E) [color=blue]
 v = line(A, O) [color=purple]
+
+claim A, O, N collinear

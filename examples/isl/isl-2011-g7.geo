@@ -23,3 +23,5 @@ s_4 = segment(E, L) [color=gray, dash=dashed]
 s_5 = segment(B, J) [color=blue]
 s_6 = segment(B, K) [color=blue]
 s_7 = segment(K, L) [color=blue]
+
+claim DJ = DL

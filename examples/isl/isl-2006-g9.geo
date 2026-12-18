@@ -22,3 +22,5 @@ B_3 = reflect(B_1, midpoint(C, A))
 C_3 = reflect(C_1, midpoint(A, B))
 x = polygon(A_2, B_2, C_2) [color=blue]
 y = polygon(A_3, B_3, C_3) [color=teal]
+
+claim similar(A_2B_2C_2, A_3B_3C_3)

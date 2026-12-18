@@ -19,3 +19,5 @@ ac = segment(A, C)
 l = tangent(ω_1, ω_2, along(-), orient(+)) [color=purple]
 m = tangent(ω_1, ω_2, along(-), orient(-)) [color=purple]
 X = intersect(l, m)
+
+claim X on ω

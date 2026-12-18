@@ -25,3 +25,5 @@ w_2 = incircle(M, N, C) [color=teal]
 w_3 = incircle(N, D, A) [color=purple]
 u = polygon(I_1, I_2, I_3) [color=gray, dash=dashed]
 H = orthocenter(I_1, I_2, I_3)
+
+claim H on g

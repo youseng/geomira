@@ -22,3 +22,5 @@ pp = segment(P, P_1) [color=blue]
 qq = segment(Q, Q_1) [color=blue]
 cp = segment(C, P_1) [color=gray]
 cq = segment(C, Q_1) [color=gray]
+
+claim P, Q, P_1, Q_1 cyclic

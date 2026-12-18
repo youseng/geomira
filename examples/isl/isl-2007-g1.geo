@@ -16,3 +16,5 @@ S = midpoint(B, C)
 T = midpoint(C, A)
 u = polygon(R, Q, T) [color=teal]
 v = polygon(R, P, S) [color=blue]
+
+claim RQ·dist(T, foot(T, R, Q)) = RP·dist(S, foot(S, R, P))

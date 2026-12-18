@@ -22,3 +22,5 @@ s_5 = segment(O, P) [color=gray]
 s_6 = segment(O, Q) [color=gray]
 u = line(P, Q) [color=teal]
 s_7 = segment(B, R) [color=purple]
+
+claim BR ∥ AC

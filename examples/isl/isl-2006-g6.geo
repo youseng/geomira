@@ -20,3 +20,5 @@ B = intersect(m, ω, other(A))
 a = line(A, O_1) [color=blue]
 b = line(B, O_2) [color=teal]
 v = line(E, F) [color=purple]
+
+claim AO_1, BO_2, EF, t concurrent

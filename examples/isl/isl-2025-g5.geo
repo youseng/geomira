@@ -22,3 +22,5 @@ R = intersect(perp_bisector(A, C), parallel(O, line(A, C)))
 s_6 = segment(R, O) [color=purple]
 s_7 = segment(R, D) [color=purple]
 s_8 = segment(R, B) [color=purple]
+
+claim ∠DRO = ∠ORB

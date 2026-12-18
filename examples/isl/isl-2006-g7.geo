@@ -20,3 +20,5 @@ T_c = intersect(perp_bisector(A, B), w, opposite_side(C, line(A, B)))
 p_a = tangent(ω_b, ω_c, along(-), orient(+)) [color=blue]
 p_b = tangent(ω_c, ω_a, along(-), orient(+)) [color=teal]
 p_c = tangent(ω_a, ω_b, along(-), orient(+)) [color=purple]
+
+claim similar(intersect(p_b, p_c), intersect(p_c, p_a), intersect(p_a, p_b), A, B, C)

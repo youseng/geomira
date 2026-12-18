@@ -5,6 +5,7 @@ import { ISL_EXAMPLES, problemForWriteUp } from '../src/examples';
 import { browse, catalogue } from '../src/example-index';
 import { figureOf } from '../src/figure';
 import { registry } from './helpers';
+import { checkConclusions } from './contest-claims';
 
 it('lets a student look up a problem by number, contest, year, or words from the statement', () => {
   const entries = catalogue();
@@ -30,10 +31,10 @@ describe.each(ISL_EXAMPLES)('$title', ({ text, title, year, paper, caption }) =>
     expect(parsed.diagnostics).toEqual([]);
     const { doc } = parsed;
     expect(doc.meta.title).toBe(title);
-    expect(doc.claims).toEqual([]);
     const saved = printPortable(doc);
     const loaded = parsePortable(saved, registry);
     expect(loaded.diagnostics).toEqual([]);
+    checkConclusions(title, doc, loaded.doc);
     expect(printPortable(loaded.doc)).toBe(saved);
     const f = figureOf(loaded.doc, registry);
     expect(f.scene.unavailable).toEqual([]);

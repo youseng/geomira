@@ -19,10 +19,12 @@ test('a first visit caches the examples, Write-up renderer and claim evaluator',
     await expect(editor).toContainText('IMO 2018 P6');
     await expect(page.getByText(/X was placed numerically/u)).toBeVisible();
     await expect(editor.locator('math').first()).toBeVisible();
-    await command(page, 'claim angle XAB = angle XCD; claim angle XBC = angle XDA');
     await tab(page, 'Objects');
     const claims = page.getByRole('region', { name: 'Claims', exact: true });
-    await expect(claims.locator('strong')).toHaveText(['True', 'True']);
+    await expect(claims.locator('strong')).toHaveText(['True']);
+    await expect(claims).toContainText('∠BXA + ∠DXC = 180');
+    await command(page, 'claim angle XAB = angle XCD; claim angle XBC = angle XDA');
+    await expect(claims.locator('strong')).toHaveText(['True', 'True', 'True']);
     expect(errors).toEqual([]);
   } finally {
     await site.stop();

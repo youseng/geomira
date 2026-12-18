@@ -27,3 +27,5 @@ b = line(B, X) [color=blue]
 j = line(C, X) [color=teal]
 O = circumcenter(S, I, D) [color=orange]
 a = line(P, Q) [color=orange]
+
+claim O, P, Q collinear

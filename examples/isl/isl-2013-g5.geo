@@ -16,3 +16,5 @@ q = polygon(A, B, C, D, E, F)
 s_1 = segment(A, D) [color=blue]
 s_2 = segment(B, E) [color=teal]
 s_3 = segment(C, F) [color=purple]
+
+claim AD, BE, CF concurrent

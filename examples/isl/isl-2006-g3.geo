@@ -15,3 +15,5 @@ P = intersect(line(B, D), line(C, E))
 s_3 = segment(B, D) [color=teal]
 s_4 = segment(C, E) [color=teal]
 m = line(A, P) [color=purple]
+
+claim on(midpoint(C, D), AP)

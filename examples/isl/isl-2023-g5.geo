@@ -20,3 +20,5 @@ s_4 = segment(B, Y) [color=teal]
 u = circumcircle(B, X, D) [color=blue]
 v = circumcircle(C, Y, E) [color=teal]
 m = line(A, O) [color=purple]
+
+claim on(intersect(u, v, far_from(A)), m)

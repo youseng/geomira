@@ -21,3 +21,5 @@ s_4 = segment(B, P) [color=teal]
 s_5 = segment(D, F) [color=teal]
 s_6 = segment(A, P) [color=purple]
 s_7 = segment(A, Q) [color=purple]
+
+claim AP = AQ

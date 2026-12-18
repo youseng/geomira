@@ -26,3 +26,5 @@ nl = segment(N, L) [color=gray]
 O = circumcenter(A, K, L)
 om = segment(O, M) [color=purple]
 onl = segment(O, N) [color=purple]
+
+claim OM = ON

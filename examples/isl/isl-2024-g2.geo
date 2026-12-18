@@ -22,3 +22,5 @@ s_2 = segment(I, K) [color=purple]
 s_3 = segment(I, L) [color=purple]
 s_4 = segment(P, X) [color=purple]
 s_5 = segment(P, Y) [color=purple]
+
+claim ∠KIL + ∠YPX = 180°

@@ -24,3 +24,5 @@ Q = intersect(v, w, other(P))
 a = line(D, I) [color=purple]
 b = line(P, Q) [color=purple]
 m = ext_bisector(B, A, C) [color=gray, dash=dashed]
+
+claim DI, PQ, m concurrent

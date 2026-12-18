@@ -28,3 +28,5 @@ s_6 = segment(A', C') [color=teal]
 X = intersect(line(A, B), line(A', B'))
 Y = intersect(line(B, C), line(B', C'))
 z = polygon(X, B, Y, B') [color=purple]
+
+claim concurrent(bisector(B', X, B), bisector(X, B, Y), bisector(B, Y, B'), bisector(Y, B', X))

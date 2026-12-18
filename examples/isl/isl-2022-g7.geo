@@ -24,3 +24,5 @@ Y = intersect(c, a)
 Z = intersect(a, b)
 Ω = circumcircle(X, Y, Z) [color=purple, label="Ω"]
 K = center(Ω)
+
+claim H, O, K collinear

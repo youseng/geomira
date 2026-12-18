@@ -4,6 +4,7 @@ import { IMO_EXAMPLES, problemForWriteUp } from '../src/examples';
 import { figureOf } from '../src/figure';
 import { createWriteUpFormatter } from '../src/writeup-layout';
 import { registry } from './helpers';
+import { checkConclusions } from './contest-claims';
 
 const geometry = [
   '2026-p2',
@@ -36,10 +37,10 @@ describe.each(IMO_EXAMPLES)('$title', ({ title, text, year, number, paper }) => 
     const { doc, diagnostics } = parsePortable(text, registry);
     expect(diagnostics).toEqual([]);
     expect(doc.meta.title).toBe(title);
-    expect(doc.claims).toEqual([]);
     const saved = printPortable(doc);
     const reopened = parsePortable(saved, registry);
     expect(reopened.diagnostics).toEqual([]);
+    checkConclusions(title, doc, reopened.doc);
     expect(printPortable(reopened.doc)).toBe(saved);
     const initial = figureOf(doc, registry);
     expect(initial.scene.unavailable).toEqual([]);

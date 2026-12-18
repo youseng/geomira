@@ -19,3 +19,5 @@ s_3 = segment(B, D) [color=teal]
 u = line(A, D) [color=gray]
 v = line(B, C) [color=gray]
 z = line(P, M) [color=purple]
+
+claim AD, PM, BC concurrent

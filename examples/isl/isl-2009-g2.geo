@@ -8,10 +8,10 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 O = circumcenter(A, B, C)
-P = on(segment(A, C), 4/5)
+P = on(segment(A, C), 23/28)
 # Q is a numerical placement. Recheck after dragging.
 # Move Q such that dist(Q, line(A, B)) = 0 and angle(center(k), M, P) = 90
-Q = (-1.95410623744175, 4.0917875251165)
+Q = (-51/28, 61/14)
 X = midpoint(B, P)
 Y = midpoint(C, Q)
 M = midpoint(P, Q)
@@ -21,3 +21,5 @@ k = circumcircle(X, Y, M) [color=blue, label="k"]
 l = line(P, Q) [color=teal]
 s_3 = segment(O, P) [color=purple]
 s_4 = segment(O, Q) [color=purple]
+
+claim OP = OQ

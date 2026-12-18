@@ -239,3 +239,59 @@ test('ISL Examples leaves the document download warning readable on a small phon
   expect(button.x + button.width <= status.x || status.x + status.width <= button.x).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('2025 G1 checks APQ live, keeps the question clean and clears the result when changing examples', async ({
+  page,
+}) => {
+  const errors = await openApp(page, './index.html');
+  const browse = page.getByRole('button', { name: 'ISL Examples', exact: true });
+  await browse.click();
+  const dialog = page.getByRole('dialog', { name: 'Examples' });
+  const open = dialog.getByRole('button', { name: 'Open example' });
+  await open.click();
+  await tab(page, 'Write-up');
+  const editor = page.getByRole('textbox', { name: 'Write-up editor', exact: true });
+  await expect(editor).toContainText('ISL 2025 G1');
+  await expect(editor).not.toContainText(/claim |solution/iu);
+  await tab(page, 'Objects');
+  const claims = page.getByRole('region', { name: 'Claims', exact: true });
+  const results = claims.locator('strong');
+  await expect(claims).toContainText('collinear(A, P, Q)');
+  await expect(results).toHaveText(['True']);
+  const source = await text(page);
+  expect(source).toContain('claim collinear(A, P, Q)');
+  const area = page.getByLabel('Text', { exact: true });
+  await area.fill(source.replace(/^Q = .+$/mu, 'Q = (1, 1)'));
+  await page.getByRole('button', { name: 'Apply text', exact: true }).click();
+  await tab(page, 'Objects');
+  await expect(results).toHaveText(['False']);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(results).toHaveText(['True']);
+  await browse.click();
+  await dialog.getByRole('searchbox').fill('2025 G7');
+  await open.click();
+  await tab(page, 'Objects');
+  await expect(claims).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('a phone shows the problem code while the File control keeps the full title', async ({
+  page,
+}) => {
+  const errors = await openApp(page, './index.html#shortlist');
+  const dialog = page.getByRole('dialog', { name: 'Examples' });
+  await dialog.getByRole('searchbox').fill('2006 G10');
+  await dialog.getByRole('button', { name: 'Open example' }).click();
+  const file = page.getByRole('button', { name: 'File: ISL 2006 G10', exact: true });
+  for (const width of [320, 347, 375, 390, 430, 541, 761, 812, 1001, 1241, 1280]) {
+    await page.setViewportSize({ width, height: 680 });
+    await expect(file).toBeVisible();
+    const title = file.locator('.document-name');
+    await expect(title).toContainText('2006 G10', { useInnerText: true });
+    const clipped = await title.evaluate(
+      (el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1,
+    );
+    expect(clipped, String(width)).toBe(false);
+  }
+  expect(errors).toEqual([]);
+});

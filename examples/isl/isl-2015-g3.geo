@@ -18,3 +18,5 @@ U = foot(D, C, B) [hidden]
 Q = tangent_point(P, ω, same_side(C, line(B, D)))
 s_4 = segment(P, Q) [color=teal]
 s_5 = segment(C, Q) [color=teal]
+
+claim on(intersect(CQ, AD), ω)

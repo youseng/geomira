@@ -22,3 +22,5 @@ Q = intersect(u, v, other(P))
 i = line(D, I) [color=purple]
 p = line(P, Q) [color=purple]
 h = perp(A, line(A, I)) [color=purple]
+
+claim DI, PQ, h concurrent

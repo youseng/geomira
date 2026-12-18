@@ -21,3 +21,5 @@ u = circumcircle(A, B, C) [color=blue]
 v = circumcircle(C, P, Q) [color=teal]
 F = intersect(u, v, other(C))
 z = line(P, F) [color=purple]
+
+claim ∠ACB = 90°

@@ -21,3 +21,5 @@ P = intersect(m, u, near(B))
 Q = intersect(m, u, other(P))
 M = midpoint(A, D)
 v = circumcircle(M, P, Q) [color=teal]
+
+claim tangent(v, ω)

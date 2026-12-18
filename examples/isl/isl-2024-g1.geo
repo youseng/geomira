@@ -19,3 +19,5 @@ s_4 = segment(B, D) [color=blue]
 s_5 = segment(E, F) [color=gray]
 u = perp_bisector(B, C) [color=purple]
 v = perp_bisector(E, F) [color=purple]
+
+claim on(intersect(u, v), w)

@@ -41,7 +41,10 @@ test('IMO examples open with a typeset question and preserve the previous docume
   await expect(editor).not.toContainText('IMO 2023 P6');
   await expect(paper).toHaveAttribute('href', /\/2026\/2026_eng\.pdf#page=1$/u);
   await tab(page, 'Objects');
-  await expect(page.getByRole('region', { name: 'Claims' })).toHaveCount(0);
+  const claims = page.getByRole('region', { name: 'Claims', exact: true });
+  await expect(claims.getByRole('listitem')).toHaveCount(1);
+  await expect(claims).toContainText('OM = ON');
+  await expect(claims.locator('strong')).toHaveText(['True']);
   await page.reload();
   expect(await text(page)).toContain('Z = (1, 2)');
   await tab(page, 'Write-up');

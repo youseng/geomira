@@ -195,6 +195,24 @@
   }
 }
 
+/* Fit the problem code to the space left by the other controls.
+   The File button always names the full title. */
+.topbar .document-trigger:has(.contest-prefix) {
+  width: 9em;
+  container: example-title / inline-size;
+}
+@container example-title (width < 8em) {
+  .contest-prefix,
+  .icon-down {
+    display: none;
+  }
+  .topbar .document-name {
+    font-size: 12px;
+    line-height: 15px;
+    white-space: normal;
+  }
+}
+
 /* Show the site's circle and triangle mark when the wordmark would crowd the filename. */
 @media (max-width: 480px) {
   .topbar .brand h1 {

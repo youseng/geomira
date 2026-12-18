@@ -17,3 +17,5 @@ v = circumcircle(C, D, E) [color=teal]
 P = intersect(u, v, other(D))
 s_1 = segment(O, P) [color=purple]
 s_2 = segment(O, I) [color=purple]
+
+claim OP = OI

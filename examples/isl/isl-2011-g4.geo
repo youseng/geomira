@@ -17,3 +17,5 @@ X = tangent_point(L, Ω, far_from(A))
 ω = circumcircle(B_0, C_0, X) [color=teal, label="ω"]
 s_1 = segment(A, D) [color=gray]
 s_2 = segment(B_0, C_0) [color=gray]
+
+claim D, G, X collinear

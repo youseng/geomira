@@ -20,3 +20,5 @@ B_1 = intersect(line(C, A), ω_b, near(C))
 B_2 = intersect(line(C, A), ω_b, other(B_1))
 C_1 = intersect(line(A, B), ω_c, near(A))
 C_2 = intersect(line(A, B), ω_c, other(C_1))
+
+claim A_1, A_2, B_1, B_2, C_1, C_2 cyclic

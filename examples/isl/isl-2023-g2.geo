@@ -19,3 +19,5 @@ s_4 = segment(D, Q) [color=gray]
 E = intersect(perp(A, line(C, Q)), perp(B, line(D, Q)))
 s_5 = segment(A, E) [color=purple]
 s_6 = segment(B, E) [color=purple]
+
+claim E on ω

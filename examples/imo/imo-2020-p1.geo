@@ -17,3 +17,5 @@ dp = segment(D, P) [color=gray]
 d = bisector(A, D, P) [color=blue]
 c = bisector(P, C, B) [color=teal]
 m = perp_bisector(A, B) [color=purple]
+
+claim d, c, m concurrent

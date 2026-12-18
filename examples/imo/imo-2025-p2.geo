@@ -20,3 +20,5 @@ pm = segment(P, M) [color=gray, dash=dashed]
 pn = segment(P, N) [color=gray, dash=dashed]
 h = parallel(H, p) [color=purple]
 w = circumcircle(B, E, F) [color=purple]
+
+claim tangent(h, w)

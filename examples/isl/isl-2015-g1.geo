@@ -18,3 +18,5 @@ s_1 = segment(G, I) [color=gray]
 s_2 = segment(I, J) [color=purple]
 s_3 = segment(A, H) [color=purple]
 a = line(A, C) [color=gray]
+
+claim IJ = AH

@@ -24,3 +24,5 @@ Y = intersect(c, a)
 Z = intersect(a, b)
 u = circumcircle(X, Y, Z) [color=purple]
 m = line(O, P) [color=blue]
+
+claim tangent(u, OP)

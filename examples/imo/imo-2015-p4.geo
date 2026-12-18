@@ -21,3 +21,5 @@ f = line(F, K) [color=purple]
 g = line(G, L) [color=purple]
 X = intersect(f, g) [label_angle=58, label_dist=9]
 ao = line(A, O) [color=gray, dash=dashed]
+
+claim A, X, O collinear

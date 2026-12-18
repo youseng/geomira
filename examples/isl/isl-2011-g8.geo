@@ -17,3 +17,5 @@ X = intersect(t_b, t_c)
 Y = intersect(t_c, t_a)
 Z = intersect(t_a, t_b)
 w = circumcircle(X, Y, Z) [color=purple]
+
+claim tangent(w, ω)

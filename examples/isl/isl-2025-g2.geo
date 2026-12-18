@@ -23,3 +23,5 @@ s_5 = segment(I_C, F) [color=teal]
 s_6 = segment(I_C, C) [color=teal]
 s_7 = segment(B, Y) [color=purple]
 s_8 = segment(C, X) [color=purple]
+
+claim BY ⟂ CX

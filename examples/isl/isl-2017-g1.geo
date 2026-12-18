@@ -12,3 +12,5 @@ q = polygon(A, B, C, D, E)
 s_1 = segment(A, C) [color=blue]
 s_2 = segment(B, D) [color=blue]
 m = perp(E, line(B, C)) [color=teal]
+
+claim m, AC, BD concurrent

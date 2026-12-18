@@ -25,3 +25,5 @@ x = line(X, E) [color=teal]
 y = line(Y, F) [color=blue]
 Q = intersect(x, y)
 s_4 = segment(P, Q) [color=purple]
+
+claim PQ ⟂ AC

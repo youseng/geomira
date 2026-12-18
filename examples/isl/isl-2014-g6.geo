@@ -13,7 +13,7 @@ m = line(B, C) [color=gray, dash=dashed]
 # Both F points are numerical placements. Recheck after dragging.
 E_1 = on(segment(A, C), 9/20)
 # Move F_1 such that dist(F_1, line(A, B)) = 0 and K_1 on w_1
-F_1 = (-3.56717081850534, 1.38505338078292)
+F_1 = (-8019/2248, 1946/1405)
 M_1 = midpoint(E_1, F_1)
 K_1 = intersect(perp_bisector(E_1, F_1), m)
 u_1 = perp_bisector(M_1, K_1) [color=blue, dash=dashed]
@@ -24,7 +24,7 @@ s_1 = segment(E_1, F_1) [color=blue]
 s_2 = segment(M_1, K_1) [color=blue]
 E_2 = on(segment(A, C), 3/4)
 # Move F_2 such that dist(F_2, line(A, B)) = 0 and K_2 on w_2
-F_2 = (-2.56094306049822, 4.6049822064057)
+F_2 = (-5757/2248, 1294/281)
 M_2 = midpoint(E_2, F_2)
 K_2 = intersect(perp_bisector(E_2, F_2), m)
 u_2 = perp_bisector(M_2, K_2) [color=teal, dash=dashed]
@@ -33,3 +33,5 @@ T_2 = intersect(u_2, b)
 w_2 = circumcircle(S_2, A, T_2) [color=teal]
 s_3 = segment(E_2, F_2) [color=teal]
 s_4 = segment(M_2, K_2) [color=teal]
+
+claim E_1E_2/AB = F_1F_2/AC

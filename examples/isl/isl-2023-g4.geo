@@ -20,3 +20,5 @@ L = intersect(l, e)
 P = intersect(ω, Ω, other(B))
 t = tangent(P, ω) [color=purple]
 a = bisector(B, A, C) [color=purple]
+
+claim t, BS, a concurrent

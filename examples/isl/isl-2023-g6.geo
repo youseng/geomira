@@ -30,3 +30,5 @@ s_5 = segment(X, B) [color=gray, dash=dashed]
 s_6 = segment(X, P) [color=gray, dash=dashed]
 s_7 = segment(X, C) [color=gray, dash=dashed]
 s_8 = segment(X, Q) [color=gray, dash=dashed]
+
+claim ∠BXP = ∠CXQ

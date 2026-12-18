@@ -18,3 +18,5 @@ s_3 = segment(A, Y) [color=gray]
 s_4 = segment(D, X) [color=teal]
 s_5 = segment(E, Y) [color=teal]
 q = polygon(B, X, C, Y) [color=blue]
+
+claim BXCY cyclic

@@ -2,7 +2,7 @@
 
 Choose **ISL Examples** beside the Geomira logo. It opens the **IMO Shortlist** (2006–2025) first. Use the collection menu to switch to **IMO** (2015–2026), **Others** or **All examples**. Filter by year and number or search for a term like `excentre` or a code like `2025 G3`. Switch between **Diagram** and **Statement** to preview a problem. Click **Open example** or double-click a row. With a keyboard, use the arrows in the list and press Enter. The browser remembers your filters until you reload.
 
-The question opens in **Write-up**. On a phone, tap **Write-up** to read it. Edit the statement, add notes and save them with the construction. The source link opens the matching page of the official booklet. [Diagrams, sources and notes on dragging](examples-source.md)
+The question opens in **Write-up**. For [problems with a checkable goal](examples-source.md#claims-in-the-examples), **Objects → Claims** shows the current result and **Text** contains the editable claim. On a phone, tap **Write-up** to read it. Edit the statement, add notes and save them with the construction. The source link opens the matching page of the official booklet. [Diagrams, sources and notes on dragging](examples-source.md)
 
 In the command bar, `A B C acute` creates an acute scalene triangle near the current figure. On an empty canvas it fits the current view. `A B C right` puts the right angle at A, and `A B C isosceles` makes AB and AC equal. Change the order of the letters to choose another vertex. Existing vertices keep their positions.
 
@@ -55,7 +55,7 @@ Segments and arcs include both endpoints. A line spans parameters −2 to 3 in i
 
 ## Claims and Move
 
-Type `claim angle ABC = angle DEF` for matching arcs, `claim AB = CD` for matching ticks, or `claim ABCD cyclic` for a dashed circle. Entering a claim shows its statement and current result for three seconds. **Objects → Claims** keeps each statement and its **True**, **False** or **Undefined** result available for the current figure. Undefined results include a reason. Each claim has its own timer. Its message returns when its result changes, including during a drag. Opening a saved figure restores its marks quietly. A false claim keeps its marks so you can see how the geometry differs. An undefined result can occur when a needed point or angle degenerates. The marks follow the construction through dragging and reopening and appear in figure exports.
+Type `claim angle ABC = angle DEF` for matching arcs, `claim ∠ABC = 60°` for a fixed angle, `claim AB = CD` for matching ticks, or `claim ABCD cyclic` for a dashed circle. Entering a claim shows its statement and current result for three seconds. **Objects → Claims** keeps each statement and its **True**, **False** or **Undefined** result available for the current figure. Undefined results include a reason. Each claim has its own timer. Its message returns when its result changes, including during a drag. Opening a saved figure restores its marks quietly. A false claim keeps its marks so you can see how the geometry differs. An undefined result can occur when a needed point or angle degenerates. The marks follow the construction through dragging and reopening and appear in figure exports.
 
 To adjust a free point, choose **Points → Move such that** or search for **snap point**. Enter one condition, then use **Add condition** for up to four in total. Use **×** to remove a row. In the command bar, join conditions with `and`. Try this in **IMO 2026 P2** after dragging K a short distance.
 

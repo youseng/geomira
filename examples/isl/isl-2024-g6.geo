@@ -22,3 +22,5 @@ s_3 = segment(L, Y) [color=gray, dash=dashed]
 x = line(T, X) [color=teal]
 y = line(T, Y) [color=teal]
 s_4 = segment(A, J) [color=purple]
+
+claim ∠BAJ = ∠JAC

@@ -23,3 +23,5 @@ s_5 = segment(T, K) [color=teal]
 x = line(A, C) [color=gray]
 y = line(D, T) [color=purple]
 z = line(B, K) [color=purple]
+
+claim AC, DT, BK concurrent

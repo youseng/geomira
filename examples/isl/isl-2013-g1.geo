@@ -19,3 +19,5 @@ X = reflect(W, center(ω_1))
 Y = reflect(W, center(ω_2))
 s_3 = segment(W, X) [color=blue]
 s_4 = segment(W, Y) [color=teal]
+
+claim X, Y, H collinear

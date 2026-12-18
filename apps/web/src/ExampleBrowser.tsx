@@ -29,7 +29,7 @@ function Controls({
         type="search"
         aria-label="Search examples"
         value={filters.q}
-        placeholder="Search by topic or code, e.g. 2022 G5"
+        placeholder="Topic or code, e.g. 2022 G5"
         onKeyDown={navigate}
         onChange={(e) => {
           change({ q: e.target.value });

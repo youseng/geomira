@@ -17,3 +17,6 @@ X = incenter(B, I, C)
 Y = incenter(C, I, A)
 Z = incenter(A, I, B)
 q = polygon(X, Y, Z) [color=teal]
+
+claim ∠ABC = 60°
+claim ∠BCA = 60°

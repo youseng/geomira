@@ -29,3 +29,5 @@ P_2 = intersect(y_2, z_2)
 Q_2 = intersect(x_2, z_2)
 R_2 = intersect(x_2, y_2)
 w_2 = circumcircle(P_2, Q_2, R_2) [color=teal]
+
+claim tangent(w_1, w_2)

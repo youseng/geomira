@@ -1,4 +1,4 @@
-/** Check the hypotheses on the saved coordinates. No claims are added to a student's figure. */
+/** Check the hypotheses on the saved coordinates. These checks stay independent of the bundled claims. */
 import { expect, it } from 'vitest';
 import { parsePortable, printPortable } from '@geomira/lang/portable';
 import { ISL_EXAMPLES } from '../src/examples';

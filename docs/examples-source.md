@@ -39,11 +39,27 @@ Four combinatorial problems are outside this collection. They concern counts for
 - Numerical placements have a note below the question. The **Text** comments include **Move such that** commands for those points. Copy a command without the leading `#` into the command bar. Check the order of points, angle conditions and tangent branches again after a drag. Reopen the example to get the original configuration.
 - The [catalogue checks](../apps/web/test/shortlist-coverage.test.ts) cover the 20 years, shared IMO constructions and numerical placements. Each year has [geometric checks](../apps/web/test/shortlist-2025.test.ts) for the starting figures.
 
+### Claims in the examples
+
+In 2025 G1, open **Objects → Claims** to see whether A, P and Q are collinear. Try editing Q and undoing the edit. Geomira recalculates the result for the current drawing. The editable `claim` line is in **Text**. The statement stays in **Write-up**.
+
+109 Shortlist and 16 IMO diagrams have checks. Some have two, for example the two parts of 2016 G7. In 2006 G7 you can check similarity while working out the requested ratio yourself. The [catalogue tests](../apps/web/test/contest-claims.ts) list the checked relations.
+
+The following problems have diagrams without a pre-entered claim. The codes refer to the Shortlist unless marked IMO.
+
+| Why a single drawing or the available relations fall short                                      | Problems                                                                                              |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| A value to find or a choice of angle or median the question leaves open                         | 2006 G5, 2007 G6, 2009 G1, 2013 G6, 2015 G4, 2017 G3, 2018 G3, 2021 G6                                |
+| An inequality, containment or separation                                                        | 2006 G1, G8, G10, 2007 G7, 2009 G5, 2010 G3, G6, 2013 G3, 2014 G2, 2016 G8, 2017 G6, 2019 G4, 2020 G4 |
+| An equivalence or alternative conclusions                                                       | 2008 G2, G6, 2010 G2, 2011 G5, 2012 G7, G8, 2015 G7, 2019 G5, 2024 G8                                 |
+| A construction, existence, uniqueness or invariance as the figure varies                        | 2007 G2, G5, 2010 G7, 2011 G1, 2014 G4, 2015 G8, 2016 G3, 2019 G8, 2022 G6, 2025 G7                   |
+| A sum of reciprocal powers, a sum of two angles equal to a third, or equality of two perimeters | 2011 G2, 2019 G6, 2021 G2, IMO 2021 P4                                                                |
+
 ## IMO geometry, 2015–2026
 
 Each IMO file includes a complete English restatement of the problem. **Official IMO paper** opens the original wording on the corresponding day of the contest.
 
-The year links below point to papers in the [International Mathematical Olympiad archive](https://www.imo-official.org/problems/). Problem numbers link to the editable Geomira files. No example contains a solution or a claim.
+The year links below point to papers in the [International Mathematical Olympiad archive](https://www.imo-official.org/problems/). Problem numbers link to the editable Geomira files. The files contain no solutions.
 
 | English paper                                                                    | IMO geometry                                                                 |
 | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |

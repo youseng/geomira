@@ -22,3 +22,5 @@ s_6 = segment(A, E) [color=purple]
 s_7 = segment(D, E) [color=purple]
 s_8 = segment(B, E) [color=purple]
 s_9 = segment(C, E) [color=purple]
+
+claim ABCD cyclic

@@ -21,3 +21,5 @@ s_2 = segment(O_2, H_2) [color=gray, dash=dashed]
 u = perp(E_1, dc) [color=blue]
 v = perp(E_2, line(A, B)) [color=teal]
 l = line(H_1, H_2) [color=purple]
+
+claim u, v, H_1H_2 concurrent
