@@ -96,7 +96,7 @@ describe('every diagnostic has a line, a column range and a fix hint', () => {
     );
     expect(firstError([...TRI, 'claim AB = CD'].join('\n')).message).toBe('unknown name "D"');
     expect(firstError([...TRI, 'claim AB < AC'].join('\n')).message).toContain('expected "="');
-    expect(firstError([...TRI, 'claim ∠ABC = 3'].join('\n')).message).toBe(
+    expect(firstError([...TRI, 'claim ∠ABC = AB'].join('\n')).message).toBe(
       'this relation is not a claim the language knows',
     );
     expect(firstError([...TRI, 'claim ∠A + ∠B = 90'].join('\n')).message).toBe(

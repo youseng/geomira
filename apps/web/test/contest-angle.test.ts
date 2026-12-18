@@ -48,6 +48,21 @@ it('shows a single ordinary angle and a single mark in the calculator', () => {
   ).toHaveLength(1);
 });
 
+it('retains number spellings in an existing sum and accepts a bare degree value', () => {
+  expect(build('(1, 1)', '∠ABC = 3').diagnostics).toEqual([]);
+  for (const relation of [
+    '∠ABC + ∠ABC = 90.00',
+    '∠ABC + ∠ABC = 900/10',
+    '∠(rotate(A, B, 1.0), B, C) + ∠(rotate(A, B, 1.00), B, C) = 88',
+  ]) {
+    const { doc, diagnostics } = build('(1, 1)', relation);
+    expect(diagnostics).toEqual([]);
+    const source = printPortable(doc);
+    expect(source).toContain('claim ' + relation);
+    expect(parsePortable(source, registry).doc.claims).toEqual(doc.claims);
+  }
+});
+
 it('keeps a sum of two distinct angles and rejects invalid degree literals', () => {
   expect(printPortable(build('(1,1)', '∠ABC + ∠BAC = 90°').doc)).toContain('∠ABC + ∠BAC = 90°');
   for (const bad of ['1/0', '1e2', '∠ABD']) {

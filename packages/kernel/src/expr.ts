@@ -152,7 +152,7 @@ export function exprEquals(a: Expr, b: Expr): boolean {
       return (
         b.kind === 'call' &&
         a.tool === b.tool &&
-        exprListEquals(a.args, b.args) &&
+        listEquals(a.args, b.args) &&
         a.selectors.length === b.selectors.length &&
         a.selectors.every((s, i) => {
           const t = b.selectors[i];
@@ -164,8 +164,7 @@ export function exprEquals(a: Expr, b: Expr): boolean {
   }
 }
 
-/** Compare argument lists structurally, including nested selectors. */
-export function exprListEquals(a: readonly Expr[], b: readonly Expr[]): boolean {
+function listEquals(a: readonly Expr[], b: readonly Expr[]): boolean {
   return (
     a.length === b.length &&
     a.every((x, i) => {
@@ -181,5 +180,5 @@ function selectorEquals(s: Selector, t: Selector): boolean {
     return t.kind === s.kind && s.sign === t.sign;
   }
   if (s.kind === 'on_arc' && t.kind === 'on_arc' && s.not !== t.not) return false;
-  return exprListEquals(selectorExprs(s), selectorExprs(t));
+  return listEquals(selectorExprs(s), selectorExprs(t));
 }

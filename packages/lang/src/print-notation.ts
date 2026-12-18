@@ -4,7 +4,7 @@
  * point names, a parameter that is not a literal, a wrong count) falls back to the kind
  * call, which every kind accepts: `length(A, B, C, D, 2)`.
  */
-import { exprListEquals, type Expr, type LitExpr } from '@geomira/kernel/expr';
+import type { Expr, LitExpr } from '@geomira/kernel/expr';
 import { isPointName } from '@geomira/kernel/names';
 import { eq, formatRational, ONE, rational } from '@geomira/num/rational';
 import { litText, printExpr, type Names } from './print-expr';
@@ -113,14 +113,15 @@ function equalBody(a: readonly Expr[], names: Names): string | undefined {
 function angleFormBody(kind: 'angle_sum' | 'angle_diff', a: readonly Expr[], names: Names) {
   const t = lit(a[6]);
   if (a.length !== 7 || !t) return undefined;
-  const first = a.slice(0, 3);
-  const second = a.slice(3, 6);
-  if (kind === 'angle_sum' && exprListEquals(first, second)) {
+  const first = angle(a.slice(0, 3), names);
+  const second = angle(a.slice(3, 6), names);
+  // Preserve explicit spellings in older sums, including literals inside the angles.
+  if (kind === 'angle_sum' && t.text === undefined && first === second) {
     const half = rational(t.value.num, 2n * t.value.den);
-    return angle(first, names) + ' = ' + formatRational(half) + '°';
+    return first + ' = ' + formatRational(half) + '°';
   }
   const op = kind === 'angle_sum' ? '+' : '-';
-  return angle(first, names) + ' ' + op + ' ' + angle(second, names) + ' = ' + litText(t);
+  return first + ' ' + op + ' ' + second + ' = ' + litText(t);
 }
 
 /** `claim …` body (without attributes). */
