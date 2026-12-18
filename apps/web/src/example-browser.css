@@ -160,12 +160,7 @@
     padding: 12px;
     gap: 8px;
   }
-  .example-filters {
-    grid-template-columns: 1.35fr 0.88fr 1fr;
-    gap: 6px;
-  }
   .example-browser .example-filters input {
-    grid-column: 1/-1;
     font-size: 16px;
   }
   .example-browser .example-filters select {
@@ -191,8 +186,21 @@
     gap: 2px;
   }
 }
+/* On a short phone in landscape, keep the filters on one row so the
+   preview and the Open example button both fit. */
+@media (max-width: 519px), (max-width: 660px) and (min-height: 531px) {
+  .example-filters {
+    grid-template-columns: 1.35fr 0.88fr 1fr;
+    gap: 6px;
+  }
+  .example-browser .example-filters input {
+    grid-column: 1/-1;
+  }
+}
 @media (max-height: 530px) {
   .dialog.example-browser {
+    height: calc(100dvh - 14px);
+    grid-template-rows: auto auto auto minmax(96px, 1fr) auto;
     padding: 10px;
     gap: 6px;
   }

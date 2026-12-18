@@ -5,7 +5,8 @@
 ### Done
 
 - Browse 152 editable [Shortlist diagrams](examples-source.md) from all 20 years with the English statements from the official booklets. The [catalogue tests](../apps/web/test/shortlist-coverage.test.ts) check the G numbers, nine shared IMO constructions and 23 Move commands. [Portable document checks](../apps/web/test/shortlist.test.ts) exercise every save, reload and formula. Each year has a [geometry suite](../apps/web/test/shortlist-2025.test.ts) for the supplied configurations.
-- In **More actions → Browse examples**, filter by collection, year and number or search the statements. Preview a diagram or read its question before opening it. The [browser tests](../apps/web/e2e/shortlist.spec.ts) cover keyboard control, recovery, a layered construction, framing and the Shortlist link. The [offline test](../apps/web/e2e/shortlist-pwa.spec.ts) follows that link from About with the server stopped. [Decision](adr/0103-shortlist-examples.md)
+- In **More actions → Browse examples**, filter by collection, year and number or search the statements. Preview a diagram or read its question before opening it. The [browser tests](../apps/web/e2e/shortlist.spec.ts) cover keyboard control, recovery, a layered construction, phone rotation, framing and the Shortlist link. The [offline test](../apps/web/e2e/shortlist-pwa.spec.ts) follows that link from About with the server stopped. [Decision](adr/0103-shortlist-examples.md)
+- [Move such that](../packages/editor/test/move-zero-distance.test.ts) samples both sides of a line when looking for zero point-to-line distance. It still checks the original condition before snapping. The tests displace all 23 Shortlist placements in four directions and exercise 2007 G4 in each browser.
 
 ### Not done
 
@@ -25,20 +26,20 @@ None.
 
 ### Acceptance command output
 
-Local `pnpm verify` and the focused Playwright run for Shortlist, About, IMO and the offline PWA on Windows. A local launcher resolved the workspace's pinned command-line tools for POSIX commands. A separate offline Chromium pass opened all 152 documents and compared the downloaded Markdown with each file’s Write-up. A local check reran the geometry assertions after 976 small changes of one input at a time across the 133 examples without a Move placement.
+Local `pnpm verify` and the focused Playwright run for Shortlist, About, IMO, Move and the offline PWA on Windows. A local launcher resolved the workspace's pinned command-line tools for POSIX commands. Offline Chromium opened all 152 examples and compared the downloaded Markdown with each file’s Write-up. Two fresh profiles saved and reopened 76 drawings each. Keyboard checks covered all 178 previews. The browser fit all 16 tested screen sizes, including 568 × 320. All 23 Move commands plotted their conditions and snapped in the browser. A local check reran the geometry assertions after 976 small changes of one input at a time across the 133 examples without a Move placement.
 
 ```text
 All matched files use Prettier code style!
-✔ no dependency violations found (1192 modules, 6772 dependencies cruised)
-ok   test-count: 6251 tests, floor 4863, 0 violation(s)
+✔ no dependency violations found (1193 modules, 6774 dependencies cruised)
+ok   test-count: 6255 tests, floor 4863, 0 violation(s)
 ok   add-only: frozen tests compared with run-16c, 0 violation(s)
-Test Files  632 passed (632)
-     Tests  6251 passed (6251)
-Statements   : 95.5% ( 23278/24374 )
-Branches     : 89.48% ( 19325/21596 )
-Functions    : 99.13% ( 5015/5059 )
-Lines        : 97.67% ( 19237/19695 )
-69 passed (1.7m)
+Test Files  633 passed (633)
+     Tests  6255 passed (6255)
+Statements   : 95.5% ( 23297/24393 )
+Branches     : 89.5% ( 19353/21622 )
+Functions    : 99.13% ( 5019/5063 )
+Lines        : 97.67% ( 19252/19710 )
+97 passed (1.8m)
 {"count":152,"errors":[]}
 ```
 

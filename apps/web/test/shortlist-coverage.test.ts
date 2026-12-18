@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createEditor } from '@geomira/editor/state';
 import { runCommand } from '@geomira/editor/command';
-import { prepareMove, applyMove } from '@geomira/editor/move-such-that';
+import { prepareMove, applyMove, refineMove } from '@geomira/editor/move-such-that';
 import { parsePortable, printPortable } from '@geomira/lang/portable';
 import { ISL_EXAMPLES, IMO_EXAMPLES } from '../src/examples';
 import { registry } from './helpers';
@@ -69,4 +69,18 @@ it.each(moves)('$title accepts the documented $cmd', ({ cmd, text }) => {
   const result = applyMove(state, env, p, p.start);
   if (!result.ok) throw new Error(result.reason);
   expect(saved).toContain(cmd);
+  // A repeatable command must find a nearby snap even when the input has
+  // moved off the saved solution. Try seeds on both sides of the curves.
+  const { x, y } = p.start;
+  const box = { minX: x - 9, maxX: x + 9, minY: y - 6, maxY: y + 6 };
+  for (const [dx, dy] of [
+    [0.025, 0.032],
+    [-0.03, -0.018],
+    [-0.02, 0.035],
+    [0.04, -0.022],
+  ] as const) {
+    const point = refineMove(p.sample, box, { x: x + dx, y: y + dy });
+    if (!point) throw new Error('No nearby position for ' + cmd);
+    expect(applyMove(state, env, p, point).ok).toBe(true);
+  }
 });

@@ -63,6 +63,12 @@ To adjust a free point, choose **Points → Move such that** or search for **sna
 Move K such that angle KBA = angle ACL and angle LBK = angle LNC and angle LCK = angle BMK
 ```
 
+To put a point on a line, set its distance from the line to zero. For example, in **ISL 2007 G4**, drag F a little, then run the following command. Choose the crossing between D and C. The distance condition uses the whole line, including the extensions of the side.
+
+```text
+Move F such that dist(F, line(D, C)) = 0 and E on w
+```
+
 Choose **Plot conditions** in the dialog. The construction fades while each locus takes the colour and line pattern beside its condition. Minimize the legend if it covers the crossing. A condition that already holds throughout the view may have no curve to draw, as with the first angle above. Geomira still checks it when you snap.
 
 Click or drag near a curve or crossing, then choose **Snap point**. The numerical search covers the visible area and can miss positions. Geomira checks all conditions on the rebuilt figure, reports each error and saves the coordinates as one undoable edit. Dragging the point later can change the measurements.

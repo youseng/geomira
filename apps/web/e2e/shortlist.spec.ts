@@ -137,3 +137,53 @@ test('a layer guide stays outside the original statement and both figures are ed
   expect(source).toMatch(/^@layer second$/mu);
   expect(errors).toEqual([]);
 });
+
+test('2007 G4 snaps F back to the intersection of the two given conditions', async ({ page }) => {
+  const errors = await openApp(page, './index.html');
+  await page.getByRole('button', { name: 'More actions', exact: true }).click();
+  await page.getByRole('button', { name: 'Browse examples' }).click();
+  const browser = page.getByRole('dialog', { name: 'Examples' });
+  await browser.getByRole('searchbox').fill('2007 G4');
+  await browser.getByRole('button', { name: 'Open example' }).click();
+  const before = await text(page);
+  const cmd = /^# (Move F such that .+)$/mu.exec(before)?.[1];
+  if (!cmd) throw new Error('Missing command');
+  const area = page.getByLabel('Text', { exact: true });
+  await area.fill(before.replace(/^F = .+$/mu, 'F = (5.8, 4.03)'));
+  await page.getByRole('button', { name: 'Apply text', exact: true }).click();
+  await expect(area).toHaveValue(/^F = \(5.8, 4.03\)$/mu);
+  await command(page, cmd);
+  const preview = page.getByRole('region', { name: 'Move such that preview' });
+  const plot = page.getByRole('img', { name: 'Condition loci' });
+  await expect(plot.locator('path.move-locus')).toHaveCount(2);
+  await expect(preview.getByRole('status')).toContainText('5.77200');
+  await preview.getByRole('button', { name: 'Snap point' }).click();
+  await expect(preview).toHaveCount(0);
+  const result = /^F = \(([\d.]+), ([\d.]+)\)$/mu.exec(await text(page));
+  if (!result) throw new Error('Missing coordinates');
+  expect(Number(result[1])).toBeCloseTo(5.77200187265876, 9);
+  expect(Number(result[2])).toBeCloseTo(4, 9);
+  expect(errors).toEqual([]);
+});
+
+test('a short landscape screen keeps the selection, preview and Open example in reach', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const errors = await openApp(page, './index.html#shortlist');
+  const dialog = page.getByRole('dialog', { name: 'Examples' });
+  await dialog.getByRole('searchbox').fill('2010 G7');
+  const open = dialog.getByRole('button', { name: 'Open example' });
+  const preview = dialog.getByRole('img', { name: /ISL 2010 G7/u });
+  await expect(preview).toBeInViewport({ ratio: 0.99 });
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expect(open).toBeInViewport({ ratio: 0.99 });
+  await expect(preview).toBeInViewport({ ratio: 0.99 });
+  await expect(dialog.getByRole('listbox').getByRole('option')).toBeInViewport({ ratio: 0.99 });
+  await dialog.getByRole('button', { name: 'Statement', exact: true }).click();
+  await expect(dialog.getByRole('article')).toContainText('Three circular arcs');
+  await expect(open).toBeInViewport({ ratio: 0.99 });
+  await open.click();
+  await expect(dialog).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

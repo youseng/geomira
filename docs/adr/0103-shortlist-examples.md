@@ -10,7 +10,9 @@ The [source index](../examples-source.md) records the official booklets, selecte
 
 Bundle the files with both web builds. Index their titles, captions and Write-ups on opening the browser. Evaluate only the selected preview. Use the calculator's renderer and the existing safe Write-up formatter. The preview never takes ownership of the open document. A committed selection follows the usual [example recovery policy](0028-pre-beta-review-round-2.md). The `#shortlist` fragment opens the browser with the collection selected and consumes no share data.
 
-The source link is built from an allowlist of catalogue titles and physical PDF pages. Some older volumes put the problem directly above its solution. Only a deliberate click opens the external booklet. Every sample with a numerical placement includes a repeatable Move command, checked at its starting position by the editor.
+The source link is built from an allowlist of catalogue titles and physical PDF pages. Some older volumes put the problem directly above its solution. Only a deliberate click opens the external booklet. Every sample with a numerical placement includes a repeatable Move command, checked at its starting position and from four nearby positions by the editor.
+
+Nine commands use `dist(P, l) = 0` for a point on a line. The distance has a cusp at zero, which can hide the line from the contour plot and prevent refinement after a small drag. In the [Move search](0099-four-move-conditions.md), use the side of the line to sign that sample, including when the equality is reversed. Keep the original kernel magnitude and check the original conditions again after the edit. The measurement itself, point-to-point distances, nonzero offsets and saved documents keep their existing meaning.
 
 ## Consequences and alternatives
 
