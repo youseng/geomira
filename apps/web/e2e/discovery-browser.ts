@@ -202,6 +202,31 @@ export async function observeEvidence(group: Locator) {
   };
 }
 
+/** WCAG contrast for the foreground and the opaque badge behind it (ADR-0238). */
+async function badgeContrast(tag: Locator) {
+  const [fg, bg] = await tag.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return [style.color, style.backgroundColor] as const;
+  });
+  const luminance = (rgb: string) => {
+    expect(rgb).toMatch(/^rgb\(\d+, \d+, \d+\)$/u);
+    const linear = rgb
+      .slice(4, -1)
+      .split(', ')
+      .map((component) => {
+        const x = Number(component) / 255;
+        return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+    return linear.reduce((v, x, i) => v + x * ([0.2126, 0.7152, 0.0722][i] ?? 0), 0);
+  };
+  const a = luminance(fg);
+  const b = luminance(bg);
+  expect(
+    (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+    fg + ' on ' + bg,
+  ).toBeGreaterThanOrEqual(4.5);
+}
+
 /** ADR-0114. Standard entries start folded, including after a panel remount. */
 export async function expandEuler(
   page: Page,
@@ -228,6 +253,14 @@ export async function expandEuler(
   await expect(group).toHaveJSProperty('open', true);
   await expect(line).toBeVisible();
   await expect(line.locator('.fact-tier .configuration-tag')).toHaveText('Configuration');
+  if (press === 'keyboard') {
+    for (const colorScheme of ['dark', 'light'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await badgeContrast(summary.locator('.configuration-tag'));
+      await badgeContrast(line.locator('.fact-tier .configuration-tag'));
+    }
+    await page.emulateMedia({ colorScheme: null });
+  }
   await expect(group.locator('.standard-members > .fact')).toHaveCount(
     Number(count.replaceAll(',', '')),
   );

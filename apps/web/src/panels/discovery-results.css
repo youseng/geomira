@@ -105,7 +105,7 @@
 
 .discovery-find .configuration-tag {
   display: inline-block;
-  color: var(--accent-ink);
+  color: var(--accent);
   background: var(--accent-soft);
   padding: 1px 6px;
   border-radius: 5px;
