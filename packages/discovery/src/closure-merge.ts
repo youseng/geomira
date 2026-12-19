@@ -6,6 +6,7 @@
  * point M lie on a circle centred at M, and M is the midpoint of two of them on one line through
  * it. Every step only follows recorded facts; it may miss a fact, never invent one.
  */
+import { rightCarriers } from './right-condition';
 import { apartAmong } from './common-points';
 import { addRatio, MAX_MIDPOINTS } from './closure-mid';
 import type { ClosureState } from './closure-view';
@@ -211,6 +212,13 @@ function* perpendicularPairs(
     c.perps.clear();
     for (const [i, x] of inst.entries()) {
       if (i % STEP_WORK === STEP_WORK - 1) yield undefined;
+      if (x.claim === 'angle_sum') {
+        const pair = rightCarriers(c, x);
+        if (pair) {
+          addTo(c.perps, pair[0], pair[1]);
+          addTo(c.perps, pair[1], pair[0]);
+        }
+      }
       if (x.claim !== 'perpendicular') continue;
       const [a, b] = x.args;
       if (a === undefined || b === undefined || !c.isLine(a) || !c.isLine(b)) continue;

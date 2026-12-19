@@ -1,5 +1,7 @@
 /** Congruences of known perpendiculars, circle chords, radii, tangents and constructions. */
 import { AngleVars, MAX_CIRCLE_POINTS, Row, factRows } from './angles';
+import { statedRight } from './right-condition';
+import type { Instance } from './closure-data';
 import { tangentBisectors } from './tangent-bisector';
 import { antipodalArc, diameterRows } from './angle-diameter';
 import { constructionRows, pointDir } from './angle-rules';
@@ -56,17 +58,41 @@ export function* closureRows(c: ClosureState, vars: AngleVars): Generator<Relati
   }
   yield* diameterRows(c, vars);
   yield* tangentBisectors(c, vars);
-  for (const x of c.terms.instances) {
-    if (x.claim !== 'angle_eq' || x.origin !== 'condition_path') continue;
-    const inputs: Input[] = [c.reasons?.instance(x)];
-    for (const v of factRows(c, vars, x.claim, instanceArgs(x), inputs) ?? [])
-      yield { v, rule: 'Stated angle condition', inputs };
-  }
+  yield* conditionRows(c, vars);
   for (const r of constructionRows(c)) {
     const row = new Row(vars);
     for (const [name, k] of r.terms) row.add(name, k);
     yield { v: row.equals(r.value), rule: r.rule, inputs: r.inputs };
   }
+}
+
+function* conditionRows(c: ClosureState, vars: AngleVars): Generator<Relation, void, unknown> {
+  for (const x of c.terms.instances) {
+    if (x.origin !== 'condition_path') continue;
+    if (x.claim === 'angle_sum') {
+      const row = statedRightAngle(c, vars, x);
+      if (row) yield row;
+    }
+    if (x.claim !== 'angle_eq') continue;
+    const inputs: Input[] = [c.reasons?.instance(x)];
+    for (const v of factRows(c, vars, x.claim, instanceArgs(x), inputs) ?? [])
+      yield { v, rule: 'Stated angle condition', inputs };
+  }
+}
+
+function statedRightAngle(c: ClosureState, vars: AngleVars, x: Instance): Relation | undefined {
+  const angle = statedRight(x);
+  if (!angle) return undefined;
+  const { a, p, b } = angle;
+  const inputs: Input[] = [c.reasons?.instance(x)];
+  const l = pointDir(c, p, a, inputs),
+    r = pointDir(c, p, b, inputs);
+  if (!l || !r || l === r) return undefined;
+  return {
+    v: new Row(vars).add(l, 1).add(r, -1).equals(90),
+    rule: 'Right angle specified by the construction',
+    inputs,
+  };
 }
 
 /** The tangent at P to a circle class has direction 2·t_P + 90°. */

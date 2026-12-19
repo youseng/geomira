@@ -64,6 +64,17 @@ function halfTurn(kind: string, row: Vector): Vector | undefined {
   return twice;
 }
 
+/** Four marks give three possible pairs of complementary chords. The
+ * two chords in a pair give the same row up to sign. Keep the original
+ * order first. Every order passes the usual distinctness and circle test. */
+function* otherChords(args: readonly TermArg[]) {
+  if (args.length !== 4) return;
+  const [a, b, c, d] = args;
+  if (!a || !b || !c || !d) return;
+  yield [a, c, d, b];
+  yield [a, d, b, c];
+}
+
 /** Whether every congruence of the fact is in the lattice. */
 export function anglesFollow(
   c: ClosureState,
@@ -73,8 +84,15 @@ export function anglesFollow(
   args: readonly TermArg[],
 ): boolean {
   const rows = factRows(c, vars, kind, args);
+  if (rows?.length && rows.every((v) => l.contains(v))) return true;
+  if (kind === 'concyclic') {
+    for (const terms of otherChords(args)) {
+      const alt = factRows(c, vars, kind, terms);
+      if (alt?.length && alt.every((v) => l.contains(v))) return true;
+    }
+    return false;
+  }
   if (!rows?.length) return false;
-  if (rows.every((v) => l.contains(v))) return true;
   const twice = rows[0] && halfTurn(kind, rows[0]);
   if (twice && l.contains(twice)) return true;
   if (kind === 'collinear') return !alignments(c, vars, l, args).next().done;
@@ -83,6 +101,23 @@ export function anglesFollow(
 
 /** All target rows must be witnessed, including any aliases used to translate the claim. */
 export function angleWitness(
+  c: ClosureState,
+  vars: AngleVars,
+  l: Lattice,
+  kind: string,
+  args: readonly TermArg[],
+  goal: string,
+): Witness | undefined {
+  let chosen = fromRows(c, vars, l, kind, args, goal);
+  if (kind === 'concyclic') {
+    for (const terms of otherChords(args)) {
+      chosen = best(chosen, fromRows(c, vars, l, kind, terms, goal));
+    }
+  }
+  return chosen;
+}
+
+function fromRows(
   c: ClosureState,
   vars: AngleVars,
   l: Lattice,

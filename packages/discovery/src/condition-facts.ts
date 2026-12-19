@@ -1,5 +1,5 @@
 /** ADR-0087. The two-argument "choose" member is defined only when its track is a point. */
-import { ONE, formatRational, type Rational } from '@geomira/num/rational';
+import { ONE, fromInteger, formatRational, type Rational } from '@geomira/num/rational';
 import type { DefinedTerms } from './closure-defined';
 import type { Document } from '@geomira/kernel/document';
 import type { Expr } from '@geomira/kernel/expr';
@@ -7,7 +7,7 @@ import { TICK, type Ticking } from './ticking';
 type Definitions = ReadonlyMap<string, { readonly expr: Expr }>;
 interface Fact {
   origin: string;
-  claim: 'equal' | 'on' | 'angle_eq' | 'length' | 'collinear';
+  claim: 'equal' | 'on' | 'angle_eq' | 'angle_sum' | 'length' | 'collinear';
   args: readonly string[];
 }
 
@@ -64,6 +64,12 @@ function stated(
   if (type === 'equal') return make('length', [a, point, b, point], ONE);
   if ((type === 'ratio' || type === 'quotient') && measurement.kind === 'lit')
     return make('length', [a, point, b, point], measurement.value);
+  // The same ordinary angle twice is 180° exactly when it is right.
+  // Match the rational literal without converting to a floating point angle.
+  if (measurement.kind === 'lit' && measurement.value.num === 90n * measurement.value.den) {
+    const x = type === 'angle' ? [a, point, b] : type === 'vertex' ? [point, a, b] : undefined;
+    if (x) return make('angle_sum', [...x, ...x], fromInteger(180));
+  }
   if (measurement.kind !== 'call') return undefined;
   const reference = measurement.args.map((x) => keys.get(x));
   if (type === 'radius' && measurement.tool === 'dist' && reference.length === 2)

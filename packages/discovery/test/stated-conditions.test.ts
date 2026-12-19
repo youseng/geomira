@@ -46,7 +46,7 @@ function sample(type: string, k: Arg, offset = 0, mirror = 1, size = 1, continuu
     const d = drain(knowledgeSteps(f.doc, registry, kinds)).explain(fact);
     return { value, d };
   };
-  return { ids, check };
+  return { f, ids, check };
 }
 
 it('recognizes the requested ordinary angle for a variable vertex or a variable endpoint', () => {
@@ -125,5 +125,68 @@ it('takes the sign of each ordinary angle from its actual arms, including after 
       expect(same.d?.steps.map((s) => s.rule)).toContain('Stated angle condition');
       expect(directed('T', 'U').d).toBeUndefined();
     }
+  }
+});
+
+it('uses a literal right angle at the requested vertex after reflecting or scaling', () => {
+  const rng = createRng(23012);
+  for (let i = 0; i < 24; i++) {
+    for (const type of ['angle', 'vertex']) {
+      const { f, ids, check } = sample(
+        type,
+        n(90),
+        rng.nextInt(20),
+        i % 2 ? 1 : -1,
+        1 + rng.nextInt(7),
+      );
+      f.def('p', 'line', 'A', 'X').def('q', 'line', type === 'angle' ? 'X' : 'A', 'B');
+      const target = check({ kind: 'perpendicular', args: ids('p', 'q') });
+      expect(target.value).toBe('true');
+      expect(target.d?.steps.map((s) => s.rule)).toContain(
+        'Right angle specified by the construction',
+      );
+      const wrong = type === 'angle' ? 'A' : 'X';
+      f.def('r', 'line', wrong, 'B');
+      expect(check({ kind: 'perpendicular', args: ids('p', 'r') }).d).toBeUndefined();
+    }
+  }
+});
+
+it('combines a stated right angle and a foot to put four points on one circle', () => {
+  for (const d of [1, -1]) {
+    const { f, ids, check } = sample('angle', n(90), 4, d);
+    f.def('F', 'foot', 'A', 'B', 'W');
+    const target = check({ kind: 'concyclic', args: ids('A', 'X', 'F', 'B') });
+    expect(target.value).toBe('true');
+    expect(target.d?.steps.map((s) => s.rule)).toContain(
+      'Right angle specified by the construction',
+    );
+  }
+});
+
+it('does not read a rounded or unrelated measurement as a stated right angle', () => {
+  for (const k of [n(89), n('89.9999999999999999999'), c('angle', 'U', 'V', 'W'), n(91)]) {
+    const { f, ids, check } = sample('angle', k);
+    f.def('p', 'line', 'A', 'X').def('q', 'line', 'X', 'B');
+    const result = check({ kind: 'perpendicular', args: ids('p', 'q') });
+    expect(result.d).toBeUndefined();
+  }
+});
+
+it('reuses the same diameter to explain a different inscribed angle', () => {
+  for (const d of [1, -1]) {
+    const { f, ids, check } = sample('angle', n(90), 4, d);
+    f.def('F', 'foot', 'A', 'B', 'W').def('r', 'line', 'A', 'X').def('s', 'line', 'X', 'B');
+    const target = check({
+      kind: 'dangle',
+      args: [{ lit: ONE }, ...ids('A', 'X', 'F', 'A', 'B', 'F')],
+    });
+    expect(target.value).toBe('true');
+    expect(target.d?.steps.map((s) => s.rule)).toContain(
+      'Right angle specified by the construction',
+    );
+    expect(
+      check({ kind: 'dangle', args: [{ lit: ONE }, ...ids('A', 'X', 'F', 'F', 'B', 'A')] }).d,
+    ).toBeUndefined();
   }
 });

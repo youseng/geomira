@@ -187,6 +187,7 @@ export class DefinedTerms {
       args.push(lit(factor));
     }
     if (!(spec.residual(vs, this.ctx) <= FLOOR_MIN)) return false;
+    if (kind === 'angle_sum' && this.independent?.test(spec, args) !== 'consistent') return false;
     // A near selector may choose one point of a continuum even though
     // an arbitrarily small displacement makes the choice ill-conditioned.
     const id = this.doc.nextId;
