@@ -7,6 +7,7 @@ import { centerCircles, contactLengths } from './auxiliary-contacts';
 import { reflectedChords } from './auxiliary-reflection';
 import { sections } from './auxiliary-sections';
 import { pairedSecants } from './auxiliary-secants';
+import { reflectedDisplacements } from './auxiliary-displacements';
 import { contactTransfer } from './contact-transfer';
 import { configurationRadii } from './configuration-radii';
 import { desargues } from './desargues';
@@ -72,6 +73,7 @@ function* collect(v: AuxView, library: LibraryEnv): Ticking<Proposal[]> {
     ],
     ['reflections', bounded(v, 'chord reflections', reflectedChords(v))],
     ['transfer', bounded(v, 'transfers of tangency', contactTransfer(v))],
+    ['displacements', bounded(v, 'reflected displacements', reflectedDisplacements(v))],
     ['axis cuts', bounded(v, 'cuts on symmetry axes', reflectedSections(v, library.doc))],
     ['angles', bounded(v, 'center and foot angles', centerAngles(v, defs))],
   ]);
