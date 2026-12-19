@@ -299,6 +299,28 @@ it('tags the configuration in the closed summary and each expanded result', () =
   expect(folded).toContain('Nine-point circle, Euler line');
   expect(card(nine)).toContain(badge);
   expect(card(EULER)).toContain(badge);
-  expect(card(identified(CENTER))).not.toContain(badge);
+  expect(card(identified(CENTER))).toContain(badge);
+  expect(card({ ...checked(MID), tier: 2 })).not.toContain(badge);
   expect(card({ ...checked(MID), tier: 1 })).not.toContain(badge);
+});
+
+it('lists every adjacent role of one point under a single configuration heading', () => {
+  const numbered = (index: number, point = 8) => ({
+    ...identified({
+      ...CENTER,
+      role: 'kimberling',
+      point,
+      index,
+      expression: call('kimberling', [ref(1), ref(2), ref(3), lit(fromInteger(index))]),
+    }),
+    key: 'named-' + String(index),
+  });
+  const html = results([numbered(110), numbered(111), numbered(112, 5), numbered(113)]);
+  expect(html.match(/class="point-facts"/gu)).toHaveLength(1);
+  expect(html).toContain('X is X(110) of ABC');
+  expect(html).toContain('X is X(111) of ABC');
+  expect(html).toContain('claim H = kimberling(A, B, C, 112)');
+  expect(html).toContain('claim X = kimberling(A, B, C, 113)');
+  expect(html).not.toContain('claim X = kimberling(A, B, C, 110)');
+  expect(html.match(/class="configuration-tag"/gu)).toHaveLength(3);
 });

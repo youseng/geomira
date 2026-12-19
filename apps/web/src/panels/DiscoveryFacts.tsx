@@ -141,7 +141,9 @@ export const FactCard = memo(function FactCard(props: CardProps) {
       >
         <div className="fact-tier">
           Tier {tierOf(fact)} · {tierLabel(fact)}
-          {(tierOf(fact) === 4 || (tierOf(fact) !== 5 && fact.tag)) && <ConfigurationTag />}
+          {(tierOf(fact) === 3 || tierOf(fact) === 4 || (tierOf(fact) !== 5 && fact.tag)) && (
+            <ConfigurationTag />
+          )}
         </div>
         <Statement doc={run.doc} fact={fact} label={label} />
         <Evidence {...props} />

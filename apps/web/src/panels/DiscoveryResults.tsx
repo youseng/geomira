@@ -6,7 +6,7 @@ import { reportable } from '../discovery-actions';
 import { ConfigurationTag, FactCard, type ResultProps } from './DiscoveryFacts';
 import { HiddenFacts, HiddenFilter } from './DiscoveryHidden';
 import { Inspections, PAGE_SIZE } from './discovery-inspection';
-import { tierOf, triangleText } from './discovery-text';
+import { identificationText, tierOf, triangleText } from './discovery-text';
 
 interface Row {
   readonly fact: FoundFact;
@@ -48,15 +48,21 @@ function group({ store, run, discovery }: ResultProps) {
   return { regular, folds, construction, consequences };
 }
 
-/** Adjacent position-only checks stay at their original tier and
- * position, including their original inspection and consequence keys. */
-function placements(rows: Row[]): (Row | Row[])[] {
+/** Preserve order and owner indices. Only join adjacent placements or
+ * adjacent readings of the same point. A lone identification stays open. */
+function adjacent(rows: Row[]): (Row | Row[])[] {
   const groups: (Row | Row[])[] = [];
   for (const row of rows) {
     const last = groups.at(-1);
-    if (!row.fact.carrierKnown || tierOf(row.fact) !== 1) groups.push(row);
-    else if (Array.isArray(last)) last.push(row);
-    else groups.push([row]);
+    const prior = Array.isArray(last) ? last[0] : last;
+    const id = row.fact.identification;
+    if (row.fact.carrierKnown && tierOf(row.fact) === 1) {
+      if (Array.isArray(last) && prior?.fact.carrierKnown) last.push(row);
+      else groups.push([row]);
+    } else if (id && id.point === prior?.fact.identification?.point) {
+      if (Array.isArray(last)) last.push(row);
+      else groups.splice(-1, 1, [prior, row]);
+    } else groups.push(row);
   }
   return groups;
 }
@@ -73,10 +79,12 @@ function Member({ row, ...props }: ResultProps & { row: Row }) {
 function FactGroup({ rows, fold, ...props }: ResultProps & { rows: Row[]; fold?: Fold }) {
   const [open, setOpen] = useState(false);
   const count = rows.length;
+  const point = rows[0]?.fact.identification;
+  const kind = fold ? 'standard' : point ? 'point' : 'range';
   return (
     <li>
       <details
-        className={fold ? 'standard-facts' : 'range-facts'}
+        className={kind + '-facts'}
         onToggle={(e) => {
           if (e.currentTarget === e.target) setOpen(e.currentTarget.open);
         }}
@@ -89,12 +97,24 @@ function FactGroup({ rows, fold, ...props }: ResultProps & { rows: Row[]; fold?:
                 <ConfigurationTag /> {[...fold.names].join(', ')}
               </span>
             </>
+          ) : point ? (
+            <>
+              Tier 3 · Identifications ({grouped(count)}) <ConfigurationTag />
+              {rows.map(
+                ({ fact }) =>
+                  fact.identification && (
+                    <span className="configuration-names" key={fact.key}>
+                      {identificationText(props.run.doc, fact.identification)}
+                    </span>
+                  ),
+              )}
+            </>
           ) : (
             <>Tier 1 · Positions on segments, rays and arcs ({grouped(count)})</>
           )}
         </summary>
         {open && (
-          <ul className={fold ? 'standard-members' : 'range-members'}>
+          <ul className={kind + '-members'}>
             {rows.map((row) => (
               <Member key={row.fact.key} {...props} row={row} />
             ))}
@@ -117,9 +137,9 @@ export const DiscoveryResults = memo(function DiscoveryResults(props: ResultProp
         <p className="empty">No fact beyond the construction was confirmed.</p>
       ) : (
         <ul className="fact-list" aria-label="Facts">
-          {placements(regular).map((row) =>
+          {adjacent(regular).map((row) =>
             Array.isArray(row) ? (
-              <FactGroup key={'range ' + (row[0]?.fact.key ?? '')} {...props} rows={row} />
+              <FactGroup key={'group ' + (row[0]?.fact.key ?? '')} {...props} rows={row} />
             ) : (
               <Member key={row.fact.key} {...props} row={row} />
             ),
