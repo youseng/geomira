@@ -146,7 +146,14 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-19 19:29 UTC • The last [GitHub checkpoint](https://github.com/youseng/geomira/actions/runs/50524763435) at `add3ba0` passed verification (6,930 tests), exports, public and internal browsers and candidate assembly. The development review at `9fa8632` found 34/71 intermediate steps (eight in folds) with 0/1,033 audit failures. Three new configurations appeared, but a repeated radius check crowded out a projection. [The auxiliary ordering fix](adr/0171-priority-for-incidences.md) restored it in a focused run. Goal retrieval at `a5f7c8f` stayed at 33/41 with 0/812 audit failures. The latest angle and reflected chord changes are undergoing a new development run. The independent rules review has started.
 
+- 2026-12-19 20:35 UTC • At `76c06a2` the development benchmark found 33/41 (80.5%), 1 folded, 0 hidden, median 0 and p90 7 above. The audit found 0/821 failures. Median time was 3,825.3 ms and maximum 22,285.3 ms under load. The development solution check at `e57c496` found 39/71 steps, including 10 in folds, with 12 hidden. That is 39/58 steps stable under independent draws. The independent check had 0/1,039 failures. The additional interval check had 52,600 compatible results and 389 unavailable. A separate replay on all 76 drawings checked 79,411 derivations with no missing inputs, invalid parent order or incorrect current conclusions.
+- The [preceding CI run](https://github.com/youseng/geomira/actions/runs/50529959439) passed both sets of browser tests and exports. A test type error was corrected in `fb757bd`. The first combined verification at `951c832` had 7 failures in 6,992 tests. All seven passed on focused reruns following the changes below, including the renderer with its original timeout. Verification is running again. Next are the blind simulated panel, the remaining classification checks and the public build.
+
 ### Done
+
+- The [independent calculation](adr/0180-resolution-through-geometry.md) tracks cancellation through nested calls, with [controls](adr/0200-coordinates-and-intersection-selection.md) for coordinate copying and root selection. The [construction check](adr/0189-check-construction-preconditions.md) rejects near contacts as premises. [Term registration](adr/0197-bound-guarantee-arguments.md) reuses the argument slots of repeated guarantees. The chord, secant and convergence suites passed 67 checks.
+- Special positions now recheck the [new scale](adr/0190-special-position-scale.md), [individual evidence](adr/0191-special-position-evidence.md), [original and proposed drawings](adr/0192-check-the-change.md) and [motion including rounding](adr/0193-glider-displacement.md). The focused run passed 31 tests and the additional grid-boundary case passed with both export checks.
+- The [common chord normal](adr/0205-common-chord-normals.md) and [inscribed complements](adr/0206-complementary-angles.md) keep routine relations out of the main list. The five checks expected on the nine-point configuration are unchanged. [Perpendicular bisectors](adr/0182-perpendicular-bisector-radii.md) and [translations](adr/0183-translation-incidences.md) restore two more construction explanations. Both passed 48 exact drawings and controls on incorrect substitutions.
 
 - [One radius per diameter](adr/0181-one-pedal-circle-per-diameter.md) fixes both findings about projection order in independent review. The [two new regressions](../packages/discovery/test/configuration-radii.test.ts) first returned zero results and two results, respectively. All seven checks now pass, as do eight full jobs with reversed and collapsed feet.
 
@@ -284,7 +291,7 @@ The third independent mathematical reviewer checked the ratio branch with synthe
 
 ### Not done
 
-Remaining work includes further search and noise checks, the seeded simulated panel, a rules review and release verification. W5 is integrated. The latest full checkpoint is below the 90% hold-out target and still has hidden goals.
+Remaining work includes further search and noise checks, the seeded simulated panel, a follow-up rules check and release verification. W5 is integrated. The latest full checkpoint is below the 90% hold-out target and still has hidden goals.
 
 ### Known bugs
 
