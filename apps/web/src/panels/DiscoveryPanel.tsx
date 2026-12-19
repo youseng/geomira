@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { HuntResult, Position } from '@geomira/discovery/hunt';
 import { grouped } from '@geomira/discovery/text';
 import type { FindResult } from '@geomira/discovery/types';
@@ -15,24 +15,32 @@ function RunState<R>({ run, label }: { run: JobRun<R>; label: string }) {
   switch (run.status) {
     case 'running':
       return (
-        <p className="run running">
-          {label}: {run.phase} <progress max={run.total} value={run.done} />
+        <p className="run running" role="status">
+          {label}: {run.phase} <progress aria-label={label} max={run.total} value={run.done} />
         </p>
       );
     case 'cancelled':
       return run.stale ? (
-        <p className="stale-note">Search stopped because the figure changed.</p>
+        <p className="stale-note" role="status">
+          {label} stopped because the figure changed.
+        </p>
       ) : (
-        <p className="run muted">{label}: canceled</p>
+        <p className="run muted" role="status">
+          {label}: canceled
+        </p>
       );
     case 'failed':
       return (
-        <p className="run tone-error">
+        <p className="run tone-error" role="alert">
           {label}: could not run ({run.message})
         </p>
       );
     case 'done':
-      return null;
+      return (
+        <p className="sr-only" role="status">
+          {label} complete.
+        </p>
+      );
     default:
       return assertNever(run, 'run');
   }
@@ -49,6 +57,47 @@ function StaleNote({ onRerun, label }: { onRerun: () => void; label: string }) {
   );
 }
 
+/** The palette and search focus the same button throughout a job. Keep Tab next to Cancel. */
+function SearchButtons({
+  job,
+  running,
+  start,
+  cancel,
+}: {
+  job: 'find' | 'hunt';
+  running: boolean;
+  start: () => void;
+  cancel: () => void;
+}) {
+  const button = useRef<HTMLButtonElement>(null);
+  return (
+    <div className="claim-actions">
+      <button
+        type="button"
+        ref={button}
+        data-discovery-start={job}
+        aria-disabled={running}
+        onClick={() => {
+          if (!running) start();
+        }}
+      >
+        {job === 'find' ? 'What is special?' : 'Special positions'}
+      </button>
+      {running && (
+        <button
+          type="button"
+          onClick={() => {
+            button.current?.focus();
+            cancel();
+          }}
+        >
+          Cancel
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** "What is special?" (ADR-0035 decision 16): the facts found, the hidden ones, the caps. */
 function FindBlock(props: DiscoveryProps & { run: JobRun<FindResult> | undefined }) {
   const { store, discovery, run } = props;
@@ -58,21 +107,14 @@ function FindBlock(props: DiscoveryProps & { run: JobRun<FindResult> | undefined
   };
   return (
     <div className="discovery-find">
-      <div className="claim-actions">
-        <button type="button" disabled={running} onClick={start}>
-          What is special?
-        </button>
-        {running && (
-          <button
-            type="button"
-            onClick={() => {
-              discovery.cancelFind(run.request);
-            }}
-          >
-            Cancel
-          </button>
-        )}
-      </div>
+      <SearchButtons
+        job="find"
+        running={running}
+        start={start}
+        cancel={() => {
+          if (running) discovery.cancelFind(run.request);
+        }}
+      />
       {run !== undefined && <RunState run={run} label="Search" />}
       {run?.status === 'done' && <FindResultView {...props} run={run} onRerun={start} />}
     </div>
@@ -221,22 +263,15 @@ function HuntBlock(props: DiscoveryProps & { run: JobRun<HuntResult> | undefined
   const fresh = done !== null && discovery.fresh(done, state.doc);
   return (
     <div className="discovery-hunt">
-      <div className="claim-actions">
-        <button type="button" disabled={running} onClick={start}>
-          Special positions
-        </button>
-        {running && (
-          <button
-            type="button"
-            onClick={() => {
-              discovery.cancelHunt(run.request);
-            }}
-          >
-            Cancel
-          </button>
-        )}
-      </div>
-      {run !== undefined && <RunState run={run} label="Search" />}
+      <SearchButtons
+        job="hunt"
+        running={running}
+        start={start}
+        cancel={() => {
+          if (running) discovery.cancelHunt(run.request);
+        }}
+      />
+      {run !== undefined && <RunState run={run} label="Special positions" />}
       {done !== null && (
         <>
           {!fresh && <StaleNote onRerun={start} label="Search again" />}
