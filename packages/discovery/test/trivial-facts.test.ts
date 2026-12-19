@@ -8,7 +8,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Document } from '@geomira/kernel/document';
 import { call, ref } from '@geomira/kernel/expr';
+import { claimKindRegistry } from '@geomira/claims/kind-registry';
+import { evalClaim } from '@geomira/claims/eval-claim';
+import { withFact } from '../src/confirm';
+import { knowledgeSteps } from '../src/derive';
+import { LONG_DERIVATION_COST } from '../src/explain';
 import { find } from '../src/find';
+import { inspectHidden } from '../src/inspect';
+import { drain } from '../src/ticking';
+import { statement } from './configuration-library-helpers';
 import type { FindResult, FoundFact } from '../src/types';
 import {
   homothetyFigure,
@@ -194,15 +202,61 @@ const MAPS = [
   ['spiral similarity', spiralFigure],
 ] as const;
 
+// ADR-0228. Confirm the original two geometric routes independently of
+// which angle witness the finder chooses before spending the local tests.
+it('retains the inversion and common-circle explanations with their incidences', () => {
+  const f = incenterInversionFigure();
+  const extra = ['C', 'I', 'I_a'].map((p) => statement(f, ['on', p, 'k']));
+  for (const premise of extra) {
+    const { doc, id } = withFact(f.doc, premise);
+    expect(evalClaim(doc, id, REGISTRY).value).toBe('true');
+  }
+  const k = drain(knowledgeSteps(f.doc, REGISTRY, claimKindRegistry(), { extra }));
+  const line = k.explainCurrent(statement(f, ['collinear', 'C', 'A*', 'B*']));
+  expect(line?.steps.at(-1)?.rule).toBe('Invert a circle through the center');
+  expect(line?.parents).toEqual([extra[0]?.key]);
+  const circle = k.explainCurrent(statement(f, ['concyclic', 'I', 'B*', 'C*', 'I_a*']));
+  expect(circle?.steps.at(-1)?.rule).toBe('Points on one circle');
+  expect(circle?.parents.slice().sort()).toEqual(extra.map((x) => x.key).sort());
+});
+
+function checkInversionAlignment(f: ReturnType<typeof incenterInversionFigure>, r: FindResult) {
+  const index = [...r.construction.shown, ...(r.construction.remaining ?? [])].findIndex(
+    (x) => show(f.doc, x) === 'collinear(C, A*, B*)',
+  );
+  expect(index).toBeGreaterThanOrEqual(0);
+  const reading = drain(
+    inspectHidden(f.doc, r, { owner: 'construction', index }, { registry: REGISTRY }),
+  );
+  if ('reason' in reading) throw Error(reading.reason);
+  expect(reading.verdict.kind).toBe('holds');
+  expect(reading.derivation?.steps.at(-1)?.rule).toBe(
+    'Zero doubled angle without a right angle gives collinearity',
+  );
+  expect(reading.derivation?.cost).toBeLessThan(LONG_DERIVATION_COST);
+  expect(reading.parents).toEqual([]);
+}
+
 // ADR-0182 and ADR-0213. Account for all eight former configuration units.
 function checkInversionRoutes(f: ReturnType<typeof incenterInversionFigure>, r: FindResult) {
   const long = r.facts.filter((x) => x.tier === 2);
-  expect(long.map((x) => x.kind)).toEqual(['harmonic', 'on', 'angle_eq', 'angle_sum']);
+  expect(long.map((x) => x.kind)).toEqual(['harmonic', 'on', 'angle_eq', 'angle_sum', 'angle_sum']);
   expect(
     long
       .filter((x) => x.kind === 'harmonic' || x.kind === 'angle_sum')
       .flatMap((x) => shownTexts(f.doc, x)),
-  ).toEqual(['harmonic(A, A*, I*, I_a*)', 'angle_sum(C, I_a*, A*, A*, B*, I_a*, 90)']);
+  ).toEqual([
+    'harmonic(A, A*, I*, I_a*)',
+    'angle_sum(C, I_a*, A*, A*, B*, I_a*, 90)',
+    'angle_sum(I, C*, B*, B*, I, I_a*, 90)',
+  ]);
+  expect(long[4]?.derivation?.cost).toBeGreaterThanOrEqual(LONG_DERIVATION_COST);
+  expect(long[4]?.derivation?.parents.slice().sort()).toEqual(
+    r.facts
+      .filter((x) => x.identification)
+      .map((x) => x.key)
+      .sort(),
+  );
   const point = (name: string) => ref(f.id(name));
   expect(long[1]?.expressions).toEqual([
     point('I*'),
@@ -220,10 +274,14 @@ function checkInversionRoutes(f: ReturnType<typeof incenterInversionFigure>, r: 
     ...(x.consequences?.remaining ?? []),
   ]);
   const route = (text: string) => short.find((x) => show(f.doc, x) === text)?.derivation;
-  expect(route('collinear(C, A*, B*)')?.steps.at(-1)?.rule).toBe(
-    'Invert a circle through the center',
+  checkInversionAlignment(f, r);
+  expect(route('concyclic(I, B*, C*, I_a*)')?.steps.at(-1)?.rule).toBe('Angle chasing');
+  expect(route('concyclic(C, I, B*, I_a*)')?.steps.at(-1)?.rule).toBe('Image under inversion');
+  expect(route('angle_sum(A*, C*, I_a*, A, C*, I_a*, 180)')?.cost).toBeLessThan(
+    LONG_DERIVATION_COST,
   );
-  expect(route('concyclic(I, B*, C*, I_a*)')?.steps.at(-1)?.rule).toBe('Points on one circle');
+  expect(route('angle_sum(C, I_a*, A*, C, B*, I_a*, 90)')?.cost).toBeLessThan(LONG_DERIVATION_COST);
+  expect(route('length(I*, I_a*, M, C*, 2)')?.steps.at(-1)?.rule).toBe('Length ratio');
   expect(route('length(I*, I_a*, C, M, 2)')?.steps.at(-1)?.rule).toBe('Length ratio');
   expect(route('angle_eq(I, B, I_a, I, C*, I_a)')).toBeDefined();
   expect(route('equal(C, C*)')?.steps.map((s) => s.rule)).toEqual(
