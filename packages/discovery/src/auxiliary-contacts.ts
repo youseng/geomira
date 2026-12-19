@@ -31,7 +31,7 @@ export function* centerCircles(v: AuxView): Attempts {
   }
 }
 
-function endpoint(v: AuxView, id: number): Mark | undefined {
+export function endpoint(v: AuxView, id: number): Mark | undefined {
   const value = v.eval.values.get(id);
   return value?.kind === 'point' ? { expr: ref(id), value } : undefined;
 }

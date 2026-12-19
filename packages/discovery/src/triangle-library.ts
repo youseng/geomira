@@ -29,7 +29,7 @@ const ENTRIES: readonly TriangleEntry[] = [
   SYMMEDIAN_ENTRY,
 ];
 
-function* definitions(env: LibraryEnv): Ticking<Definitions> {
+export function* definitions(env: LibraryEnv): Ticking<Definitions> {
   const defs = new Definitions(env);
   let work = 0;
   for (const o of env.doc.objects) {

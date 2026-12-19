@@ -58,7 +58,7 @@ interface Contact {
 }
 
 /** A side tangency names two vertices. A chosen tangent_point supplies just its source. */
-function* contacts(t: Triangle): Generator<Contact | undefined, void, unknown> {
+export function* contacts(t: Triangle): Generator<Contact | undefined, void, unknown> {
   for (const { id, def } of t.defs.calls('foot')) {
     const [center, ...side] = def.args;
     const k = centeredAt(t, center);
