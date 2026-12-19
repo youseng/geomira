@@ -1,9 +1,10 @@
 /** A result must hold on the current drawing and in the local job, for the exact claim printed. */
 import { precisionSteps, type GuardedScreen } from './precision';
 import { screenSteps } from '@geomira/claims/screen';
-import { evalClaim } from '@geomira/claims/eval-claim';
+import { writeFree } from '@geomira/claims/free';
+import { evalAtMoves } from '@geomira/claims/eval-claim';
 import { hypothesesInFigure } from '@geomira/claims/figure-hypotheses';
-import { challenges, jointChallenges, sliderChallenges } from './challenges';
+import { singleMoves, jointMoves, sliderMoves } from './challenges';
 import { runJob } from '@geomira/claims/job';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import { closureOf } from '@geomira/claims/probes';
@@ -53,16 +54,19 @@ function* branchChallenge(
   // a clamped parameter, for example). Challenge every checked link,
   // independently of the vocabulary of its result and its definitions.
   const { screen } = e;
-  for (const probe of [challenges, jointChallenges, sliderChallenges])
-    for (const d of probe(w.doc, screen, dependencies)) {
+  const at = evalAtMoves(w.doc, w.id, e.env.registry, { kinds: e.kinds });
+  for (const probe of [singleMoves, jointMoves, sliderMoves])
+    for (const moves of probe(w.doc, screen, dependencies)) {
       yield undefined;
       if (
-        d.assumptions.length &&
-        hypothesesInFigure(d, e.env.registry).some((h) => h.status !== 'holds')
+        w.doc.assumptions.length &&
+        hypothesesInFigure(writeFree(w.doc, moves), e.env.registry).some(
+          (h) => h.status !== 'holds',
+        )
       )
         continue;
-      if (evalClaim(d, w.id, e.env.registry, { kinds: e.kinds }).value === 'false')
-        return probe === sliderChallenges
+      if (at(moves).value === 'false')
+        return probe === sliderMoves
           ? 'changes across the slider range'
           : 'changes on a nearby branch';
     }

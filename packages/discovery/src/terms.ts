@@ -19,17 +19,12 @@ import type { Registry } from '@geomira/kernel/registry';
 import type { GuaranteeTerm, MapFacts, MapType } from '@geomira/kernel/tool';
 import type { ValueKind } from '@geomira/kernel/value';
 import type { DefinedTerms } from './closure-defined';
+import { radiusContacts } from './radius-contact';
 import { conditionFacts } from './condition-facts';
 import { drain, type Ticking } from './ticking';
 
-/** A recorded fact over term keys (a claim kind's name and its arguments' keys). */
-export interface Instance {
-  readonly claim: string;
-  readonly origin?: string;
-  /** True when a projection only uses the infinite carrier of its linear argument. */
-  readonly carrierOnly?: boolean;
-  readonly args: readonly string[];
-}
+import type { Instance } from './closure-data';
+export type { Instance } from './closure-data';
 
 /** A map of the document with its declared facts over term keys (ADR-0039). */
 export interface MapRecord {
@@ -38,6 +33,8 @@ export interface MapRecord {
   readonly involution: boolean;
   /** The translate(A,B) map. A unit ratio and a zero line turn also fit a half-turn. */
   readonly translation?: true;
+  /** ADR-0153. Only the specified conic normalization is known to be central. */
+  readonly central?: true;
   /** |X*Y*| / |XY| (a similarity with an exact ratio). */
   readonly ratio?: Rational;
   /** The turn of every direction, in degrees (a direct similarity with an exact turn). */
@@ -230,6 +227,7 @@ class Builder {
       key,
       type: m.type,
       involution: m.involution === true,
+      ...(m.type === 'projective' && w.c.tool === 'conic_to_circle' ? { central: true } : {}),
       ...(m.type === 'similarity' && w.c.tool === 'translate' ? { translation: true } : {}),
       ...(ratio === undefined ? {} : { ratio: abs(ratio) }),
       ...(turn === undefined ? {} : { turn }),
@@ -332,8 +330,10 @@ export function* termSteps(
     b.same.push([own, k]);
     if (o.def.kind === 'call') b.call(o.def, own, ref(o.id), String(o.id), 0);
   }
-  if (checked)
+  if (checked) {
     b.instances.push(...(yield* conditionFacts(doc, b.terms, b.exprKeys, objectKey, checked)));
+    b.instances.push(...(yield* radiusContacts(doc, checked, objectKey)));
+  }
   return {
     checked,
     terms: b.terms,

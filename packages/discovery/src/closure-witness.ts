@@ -2,6 +2,7 @@
  * Recover the premises of a successful construction rule. Lookup uses the same representatives
  * as rules.ts, but substitution back to each original term requires an actual equality path.
  */
+import { centralJoins } from './central-map';
 import { formatRational } from '@geomira/num/rational';
 import type { Closure } from './closure';
 import type { TermArg } from './closure-view';
@@ -73,7 +74,10 @@ function meets(c: Closure, goal: string, lines: string[]): Witness | undefined {
       ]),
     );
   }
-  return result;
+  const mapped = centralJoins(c, lines);
+  return mapped
+    ? best(result, step(goal, 'Corresponding joins under conic_to_circle', mapped))
+    : result;
 }
 
 /** A circle supplies every pair of radii directly, even if the union tree used a third. */

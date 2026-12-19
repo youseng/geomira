@@ -20,6 +20,7 @@ export const ONE: Rational = Object.freeze({ num: 1n, den: 1n });
 export function rational(num: bigint, den = 1n): Rational {
   if (den === 0n) throw new RangeError('rational with zero denominator');
   if (num === 0n) return ZERO;
+  if (den === 1n) return { num, den };
   const g = gcd(num, den);
   const s = den < 0n ? -g : g;
   return { num: num / s, den: den / s };
@@ -71,6 +72,15 @@ export function formatRational(r: Rational): string {
  * equals the normalised plain formula (normal forms are unique), only cheaper.
  */
 function addSigned(a: Rational, b: Rational, minus: boolean): Rational {
+  if (b.num === 0n) return a;
+  if (a.num === 0n) return minus ? neg(b) : b;
+  if (a.den === b.den) return rational(minus ? a.num - b.num : a.num + b.num, a.den);
+  // An integer translation preserves the reduced denominator.
+  if (a.den === 1n || b.den === 1n) {
+    const x = a.num * b.den;
+    const y = b.num * a.den;
+    return { num: minus ? x - y : x + y, den: a.den * b.den };
+  }
   const d1 = gcd(a.den, b.den);
   const [ad, bd] = [a.den / d1, b.den / d1];
   const t = minus ? a.num * bd - b.num * ad : a.num * bd + b.num * ad;
@@ -93,6 +103,10 @@ export function sub(a: Rational, b: Rational): Rational {
  */
 export function mul(a: Rational, b: Rational): Rational {
   if (a.num === 0n || b.num === 0n) return ZERO;
+  // For a square or matching denominators both cross gcds are already one.
+  if (a.den === b.den) return { num: a.num * b.num, den: a.den * b.den };
+  if (a.den === 1n && a.num === 1n) return b;
+  if (b.den === 1n && b.num === 1n) return a;
   const g1 = gcd(a.num, b.den);
   const g2 = gcd(b.num, a.den);
   return { num: (a.num / g1) * (b.num / g2), den: (a.den / g2) * (b.den / g1) };

@@ -5,6 +5,7 @@
  * later is never wrongly hidden. Arguments are the objects' keys (undefined for literals).
  */
 import type { Rational } from '@geomira/num/rational';
+import { centralJoins } from './central-map';
 import { formatRational } from '@geomira/num/rational';
 import { aliases, directionInputs, lineInputs, perpKey } from './closure-reasons';
 import type { Input } from './provenance';
@@ -35,7 +36,10 @@ function concurrent(c: Closure, ls: readonly string[]): boolean {
   const sets = classes.map((l) => (l === undefined ? undefined : c.lineSets.get(l)));
   if (sets.some((s) => s === undefined) || new Set(classes).size < ls.length) return false;
   const [first, ...rest] = sets;
-  return [...(first ?? [])].some((p) => rest.every((s) => s?.has(p) === true));
+  return (
+    [...(first ?? [])].some((p) => rest.every((s) => s?.has(p) === true)) ||
+    centralJoins(c, ls) !== undefined
+  );
 }
 
 function perpendicular(c: Closure, a: string, b: string): boolean {

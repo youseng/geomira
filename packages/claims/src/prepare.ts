@@ -23,7 +23,7 @@ import { argProblem } from './check';
 import type { ClaimKindSpec } from './kind';
 import type { ClaimKinds } from './kind-registry';
 import { claimKind } from './kinds';
-import { addProbes, closureOf } from './probes';
+import { addProbes, closureOf, truncate } from './probes';
 
 /** A claim argument: a probe object (geometry) or an exact literal. */
 export type ArgRef = { readonly probe: number } | { readonly lit: Rational };
@@ -77,6 +77,7 @@ export interface Prepared {
   /** The current figure: its context and the float values of the glider objects. */
   readonly baseCtx: EvalContext;
   readonly gliderObjects: ReadonlyMap<string, Value<number>>;
+  readonly gliderProbes: Probing['gliders'];
 }
 
 export type PrepareResult =
@@ -221,6 +222,31 @@ export function hypothesesOf(doc: Document, hypProbes: readonly number[]): Prepa
   });
 }
 
+/** Only the carrier probes and their ancestors are needed to classify gliders. */
+export function chartValues(
+  doc: Document,
+  registry: Registry,
+  ctx: EvalContext,
+  gliders: Probing['gliders'],
+  keep?: ReadonlySet<number>,
+): ReadonlyMap<string, Value<number>> {
+  const charts = new Map<string, Value<number>>();
+  if (gliders.length) {
+    const roots =
+      keep ??
+      closureOf(
+        doc,
+        gliders.map((g) => g.probe),
+      );
+    const values = evaluate(truncate(doc, roots), registry, FloatField, ctx).values;
+    for (const g of gliders) {
+      const v = values.get(g.probe);
+      if (v !== undefined) charts.set(g.key, v);
+    }
+  }
+  return charts;
+}
+
 /**
  * Prepares claim `claimId` of `doc` (see the module comment), or the reason it cannot be
  * tested. `kinds`: the claim kinds (default: v1's, kinds.ts; ADR-0035).
@@ -234,12 +260,7 @@ export function prepare(
   const c = check(doc, claimId, kinds);
   if (typeof c === 'string') return { ok: false, reason: c };
   const p = probe(doc, c, registry);
-  const base = evaluate(p.doc, registry, FloatField, c.ctx).values;
-  const gliderObjects = new Map<string, Value<number>>();
-  for (const g of p.gliders) {
-    const v = base.get(g.probe);
-    if (v !== undefined) gliderObjects.set(g.key, v);
-  }
+  const gliderObjects = chartValues(p.doc, registry, c.ctx, p.gliders);
   const free = findFree(p.doc, (id, path) => {
     const v = gliderObjects.get(freeKey(id, path));
     return v?.kind === 'line' || v?.kind === 'circle' ? v.kind : undefined;
@@ -278,6 +299,7 @@ export function prepare(
       frame,
       baseCtx: c.ctx,
       gliderObjects,
+      gliderProbes: p.gliders,
     },
   };
 }
