@@ -1,29 +1,17 @@
 /** ADR-0147. Both forms of an equal-power statement with a common chord. */
+import { scan } from './auxiliary-check';
 import { evalClaim } from '@geomira/claims/eval-claim';
 import { claimKindRegistry } from '@geomira/claims/kind-registry';
-import { screenFigure } from '@geomira/claims/screen';
 import { createRng } from '@geomira/num/rng';
 import { expect, it } from 'vitest';
 import { c, Figure, n, REGISTRY as registry } from '../../claims/test/helpers/build';
-import { auxiliaryUnits } from '../src/auxiliary';
 import { asFact, withFact } from '../src/confirm';
 import { knowledgeSteps } from '../src/derive';
 import { explain } from '../src/explain';
-import { begin } from '../src/find-state';
 import { ProbePool } from '../src/probe-pool';
 import { drain } from '../src/ticking';
-import { DEFAULT_FIND_BUDGET } from '../src/types';
 
 const kinds = claimKindRegistry();
-function scan(f: Figure) {
-  const doc = f.doc;
-  const screen = screenFigure(doc, registry, 444);
-  if ('reason' in screen) throw Error(screen.reason);
-  const k = drain(knowledgeSteps(doc, registry, kinds, { values: screen.values }));
-  const s = begin(doc, DEFAULT_FIND_BUDGET, kinds, screen, k);
-  return drain(auxiliaryUnits({ kind: 'find', doc, seed: 47 }, { registry }, s)).map(asFact);
-}
-
 const other = c('other', 'u', 'v', 'H');
 const axis = c('radical_axis', 'u', 'v');
 

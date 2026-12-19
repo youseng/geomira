@@ -1,5 +1,6 @@
 /** A fair and bounded supplementary scan over the existing kinds, with inline arguments. */
 import { axes, polars, otherPoints, projections } from './auxiliary-circles';
+import { centerCircles, contactLengths } from './auxiliary-contacts';
 import { desargues } from './desargues';
 import { deriveSeed } from '@geomira/num/rng';
 import {
@@ -32,6 +33,8 @@ function* collect(v: AuxView, triangles: readonly BaseTriangle[]): Ticking<Propo
     ['other', otherPoints(v)],
     ['feet', projections(v)],
     ['perspective', desargues(v, triangles)],
+    ['centers', centerCircles(v)],
+    ['contacts', contactLengths(v)],
   ]);
   let seen = 0;
   while (scans.size > 0) {
@@ -70,7 +73,9 @@ export function* auxiliaryUnits(
   const tests = proposals.map((p) => ({
     kind: s.kinds.get(p.kind),
     standard: p.standard,
-    args: p.args.map((e) => ({ id: e.kind === 'ref' ? e.id : pool.add(e) })),
+    args: p.args.map((e) =>
+      e.kind === 'lit' ? { lit: e.value } : { id: e.kind === 'ref' ? e.id : pool.add(e) },
+    ),
   }));
   const screen = yield* nearbySteps(pool.document(), env.registry, deriveSeed(job.seed, 0));
   if ('reason' in screen) return [];

@@ -19,7 +19,7 @@ function line(v: AuxView, expr: Expr): Axis | undefined {
 }
 
 /** Tangency, a repeated endpoint or a marked intersection gives no new point. */
-function unmarked(v: AuxView, expr: Expr): Mark | undefined {
+export function unmarked(v: AuxView, expr: Expr): Mark | undefined {
   if (!unnamed(v, expr)) return undefined;
   const value = expressionValue(expr, v.eval);
   if (value.kind !== 'point') return undefined;
