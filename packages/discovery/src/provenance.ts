@@ -18,6 +18,14 @@ export interface Witness {
   readonly coefficient?: number;
 }
 
+/** Use the full derivation as a premise, preserving all its displayed parents. */
+export function witness(d: Derivation | undefined): Witness | undefined {
+  const end = d?.steps.at(-1);
+  return d && end
+    ? { output: end.output, cost: d.cost, rule: end.rule, inputs: [], external: d }
+    : undefined;
+}
+
 /** null is reflexivity (same term), undefined is an unknown premise. */
 export type Input = Witness | null | undefined;
 

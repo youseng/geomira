@@ -3,12 +3,13 @@
 import type { Expr } from '@geomira/kernel/expr';
 import { ONE } from '@geomira/num/rational';
 import { termArgs, type Closure, type FactData } from './closure';
+import { axisMidpoint, isoscelesAxis } from './axis-witness';
 import { circleBase } from './angles';
 import { projectiveJoins } from './projective-joins';
 import { imagesOf } from './closure-maps';
 import { aliases, mapSource, onInputs } from './closure-reasons';
 import type { Knowledge } from './derive';
-import { best, expand, step, type Witness } from './provenance';
+import { best, expand, step, witness, type Witness } from './provenance';
 import { objectKey, type MapRecord } from './terms';
 import type { Derivation, Fact } from './types';
 
@@ -16,13 +17,6 @@ function pair(e: Expr | undefined, tool: string): [number, number] | undefined {
   if (e?.kind !== 'call' || e.tool !== tool || e.args.length !== 2) return undefined;
   const [x, y] = e.args;
   return x?.kind === 'ref' && y?.kind === 'ref' ? [x.id, y.id] : undefined;
-}
-
-function witness(d: Derivation | undefined): Witness | undefined {
-  const end = d?.steps.at(-1);
-  return d && end
-    ? { output: end.output, cost: d.cost, rule: end.rule, inputs: [], external: d }
-    : undefined;
 }
 
 /** Distinct X and Y on the same line as a point M with MX = MY give M = (X + Y)/2. */
@@ -138,7 +132,10 @@ function bisector(k: Knowledge, f: Fact): Witness | undefined {
   const d = k.explainCurrent({ kind: 'angle_eq', args });
   return best(
     step(f.key, 'Equal ordinary angles on the bisector line', [witness(d)]),
-    sameBisector(k.closure, f.key, p.id, x.id, o.id, y.id),
+    best(
+      sameBisector(k.closure, f.key, p.id, x.id, o.id, y.id),
+      isoscelesAxis(k, f.key, p.id, x.id, o.id, y.id),
+    ),
   );
 }
 
@@ -220,12 +217,15 @@ function reflection(c: Closure, f: Fact, data: FactData): Witness | undefined {
 
 export function inlineRule(k: Knowledge, f: Fact, data: FactData): Derivation | undefined {
   if (!f.expressions || !k.closure.admits(data)) return undefined;
-  const direct =
+  const ends = f.kind === 'on' ? pair(f.expressions[0], 'midpoint') : undefined;
+  const direct = best(
+    ends && axisMidpoint(k, f.key, data, ends),
     f.kind === 'equal'
       ? midpoint(k, f)
       : f.kind === 'on'
         ? best(chord(k.closure, f), best(onFullLine(k, f, data), bisector(k, f)))
-        : undefined;
+        : undefined,
+  );
   const mapped = best(
     f.kind === 'on' ? onInvariant(k.closure, f, data) : undefined,
     best(reflection(k.closure, f, data), projectiveJoins(k.closure, f)),

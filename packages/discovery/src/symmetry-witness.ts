@@ -1,12 +1,14 @@
 /** ADR-0121. Equal lengths from a line of symmetry or from a common midpoint. */
+import { circleBase } from './angles';
 import type { Closure } from './closure';
 import type { TermArg } from './closure-data';
 import { midpointsOf } from './closure-mid';
-import { aliases, directionInputs, lineInputs, midKey, perpKey } from './closure-reasons';
+import { aliases, directionInputs, lineInputs, midKey, onInputs, perpKey } from './closure-reasons';
 import { equalRadiiAt } from './contact-witness';
 import { best, step, type Witness } from './provenance';
 
 export class Symmetry {
+  private axes: Map<string, { line: string; source: Witness }[]> | undefined;
   private mids: Map<string, string> | undefined;
   constructor(private readonly c: Closure) {}
 
@@ -15,6 +17,42 @@ export class Symmetry {
     const c = this.c;
     this.mids ??= new Map(midpointsOf(c).map(({ x, y, m }) => [c.segment(x, y), m]));
     return this.mids.get(c.segment(a, b));
+  }
+
+  /** OX = OY and proper XOY make the internal bisector the line
+   * through O normal to XY. The external bisector is parallel to XY. */
+  private bisectors() {
+    const c = this.c;
+    const out = new Map<string, { line: string; source: Witness }[]>();
+    for (const [l, { expr }] of c.terms.terms) {
+      if (expr.kind !== 'call' || expr.tool !== 'bisector' || expr.args.length !== 3) continue;
+      const [x, o, y] = expr.args.map((a) => c.terms.exprKeys.get(a));
+      if (!x || !o || !y || !circleBase(c, [x, o, y])) continue;
+      const pair = c.segment(x, y);
+      const source = step(`bisector(${l},${pair})`, 'Internal bisector of an isosceles triangle', [
+        ...aliases(c, [l, x, o, y]),
+        c.lengths.why(c.segment(o, x), c.segment(o, y)),
+      ]);
+      if (!source) continue;
+      const matches = out.get(pair) ?? [];
+      matches.push({ line: c.lines.find(l), source });
+      out.set(pair, matches);
+    }
+    return out;
+  }
+
+  private axis(goal: string, p: string, x: string, y: string) {
+    const c = this.c;
+    this.axes ??= this.bisectors();
+    let found: Witness | undefined;
+    for (const { line, source } of this.axes.get(c.segment(x, y)) ?? []) {
+      if (!c.lineSets.get(line)?.has(p)) continue;
+      found = best(
+        found,
+        step(goal, 'Equidistant on the symmetry axis', [source, ...onInputs(c, p, line)]),
+      );
+    }
+    return found;
   }
 
   /** The half turn about M interchanges A with X and B with Y. */
@@ -64,6 +102,7 @@ export class Symmetry {
       const u = a === p ? b : a,
         v = x === p ? y : x;
       route = best(this.mirror(key, p, u, v), equalRadiiAt(c, key, p, u, v));
+      if (!route || route.cost > 2) route = best(route, this.axis(key, p, u, v));
     } else route = best(this.halfTurn(key, a, b, x, y), this.halfTurn(key, a, b, y, x));
     if (!route) return undefined;
     return step(goal, 'Equal segments', [...aliases(c, ids), route], 0);
