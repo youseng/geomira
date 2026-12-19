@@ -162,6 +162,41 @@ describe('orthocenter and circumcenter (ADR-0109)', () => {
     );
   });
 
+  it('does not borrow a circle or isogonal construction from a triangle overlapping this one', () => {
+    const f = base().point('X', 4, 1);
+    const points = centers(f);
+    f.def('P', 'isogonal', 'O', 'X', 'A', 'B').def('k', 'ninepoint_circle', 'A', 'X', 'B');
+    const env = environment(f, points);
+    // Both false premises would pass the screen in the initial drawing.
+    for (const [kind, first, second] of [
+      ['equal', 'P', 'H'],
+      ['on', 'M_a', 'k'],
+    ] as const) {
+      const spec = env.kinds.get(kind);
+      if (spec === undefined) throw new Error(kind);
+      const args = [first, second].map((name) => ({ id: f.id(name) }));
+      expect(env.screen.decide(spec, args).kind).toBe('true');
+    }
+    const rows = proposals(env);
+    expect(rows.some(({ fact }) => fact.kind === 'dangle')).toBe(true);
+    expect(
+      rows.every(
+        ({ fact }) => !fact.objects.includes(f.id('P')) && !fact.objects.includes(f.id('k')),
+      ),
+    ).toBe(true);
+  });
+
+  it('omits the Euler line and ratios at band-coincident centers', () => {
+    const f = new Figure()
+      .point('A', 0, '1732050807568877/1000000000000000')
+      .point('B', -1, 0)
+      .point('C', 1, 0);
+    const env = environment(f, centers(f));
+    const rows = proposals(env);
+    expect(rows.some((s) => s.source.name === 'Euler line')).toBe(false);
+    expect(statements(env)).toContain('length(A, H, O, M_a, 2)');
+  });
+
   it('does not screen an extra proposal after exhausting the pattern budget', () => {
     const env = euler(base());
     const decide = vi.fn(env.screen.decide.bind(env.screen));
