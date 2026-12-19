@@ -4,6 +4,7 @@ import { Figure, REGISTRY } from '../../claims/test/helpers/build';
 import { buildClosure, type FactData } from '../src/closure';
 import { knowledgeSteps } from '../src/derive';
 import { drain } from '../src/ticking';
+import { expand, step } from '../src/provenance';
 import type { Derivation } from '../src/types';
 
 const KINDS = claimKindRegistry();
@@ -47,5 +48,22 @@ it('rejects unsafe charges or multiplicities and traces with missing or forward 
     expect.soft(k.derives(target)).toBeUndefined();
     expect.soft(k.explainCurrent(target)).toBeUndefined();
     expect.soft(buildClosure(f.doc, REGISTRY, KINDS, given(d)).isConstruction(target)).toBe(false);
+  }
+});
+
+it('charges a repeated premise once even when retrieved as different witness objects', () => {
+  const short = step('x', 'Short route');
+  const long = step('x', 'Long route', [step('y', 'Earlier relation')]);
+  const cached = step('z', 'Use one premise twice', [short, short]);
+  expect(cached?.cost).toBe(2);
+  for (const sources of [
+    [short, long],
+    [long, short],
+    [short, step('x', 'Short route')],
+  ]) {
+    const root = step('z', 'Use one premise twice', sources);
+    if (root === undefined) throw new Error('Expected a complete explanation');
+    expect(root).toEqual(cached);
+    expect(expand('incidence', root)?.steps.map((x) => x.output)).toEqual(['x', 'z']);
   }
 });

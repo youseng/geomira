@@ -30,13 +30,17 @@ export function step(
   coefficient?: number,
 ): Witness | undefined {
   const inputs: Witness[] = [];
-  let cost = charge;
   for (const source of sources) {
     if (source === undefined) return undefined;
-    if (source === null || inputs.includes(source)) continue;
-    inputs.push(source);
-    cost += source.cost;
+    if (source === null) continue;
+    // Two paths (or a cache hit) can supply the same premise with different witnesses.
+    const i = inputs.findIndex((x) => x.output === source.output);
+    const previous = inputs[i];
+    if (previous === undefined) inputs.push(source);
+    else if (source.cost < previous.cost) inputs[i] = source;
   }
+  let cost = charge;
+  for (const input of inputs) cost += input.cost;
   if (!Number.isSafeInteger(cost) || cost < 0) return undefined;
   return { output, rule, inputs, cost, ...(coefficient === undefined ? {} : { coefficient }) };
 }
