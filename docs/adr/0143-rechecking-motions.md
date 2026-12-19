@@ -16,6 +16,8 @@ For rational arithmetic on the exact rung, omit reductions that are identities. 
 
 Only the static part of the check survives between movements. No shared cache or cross-job state is introduced. The [motion comparisons](../../packages/claims/test/positions.test.ts) check the entire decision in both directions of traversal against fresh evaluations, including diagnostics, branch switches, movement of glider supports, a collapsed line, nested coordinates and both rungs. The [arithmetic tests](../../packages/num/test/rational-geometry.test.ts) use an independent plain reduction on signed integers, squares, zero and powers of two.
 
+The package entry point `@geomira/claims/eval-claim` exports `evalAtMoves` in addition to `evalClaim` and `valueOf`. The [export check](../../packages/claims/test/exports.test.ts) extends the existing name list and still checks exact equality. The helper has no worker protocol or UI entry of its own.
+
 ## Alternatives
 
 Reusing the original carrier value could keep a glider active on an undefined line or use the wrong size for its perturbations. Reducing the number of challenges or samples would change the evidence shown to the reader.

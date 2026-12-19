@@ -57,6 +57,12 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0152 | Lead      | Intersections and transversals                              |
 | 0153 | Lead      | Concurrence under central collineations                     |
 | 0154 | Lead      | Search limits in the results                                |
+| 0155 | Lead      | Secant products and verified tangent lines                  |
+| 0156 | Lead      | Further consequences of given directions and angles         |
+| 0157 | Lead      | Directly named centers and contacts                         |
+| 0158 | Lead      | Loss of nonzero arithmetic contributions                    |
+| 0159 | Lead      | Projective transport of point cross ratios                  |
+| 0160 | Lead      | Orientation evidence on translated drawings                 |
 
 ### Progress
 
@@ -78,8 +84,12 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-19 17:02 UTC • Development at `b090127` found 33/41 (80.5%), zero folded or hidden, median 1 and p90 7 above, 0/811 audit failures, median 4,121.9 ms and maximum 24,661.9 ms under load. The 76-drawing development solution check at `bb7aba7` found 27/71 steps, 4 folded and 15 hidden, with 0/1,073 failures. Five slow drawings (2015 G2 and G5, 2013 G2, 2012 G1, 2006 G9) returned identical serialized results and step counts with [reused preparations](adr/0143-rechecking-motions.md). Their combined process CPU time went from 105.34 to 87.69 s under shared load. At `bc93f35` GitHub passed both browser builds and exports. Verification passed 6,767/6,769 tests. The two quadrilateral failures are addressed in `10348cc`. The ratio worker has 36 new checks passing, with full verification queued. Next check reflected lines, placements, implicit auxiliary constructions and the latest benchmark at `5d82327`.
 
+- 2026-12-19 17:25 UTC • At `2a42d52` development found 33/41 (80.5%), zero folded or hidden, median 0 and p90 4 above, 0/791 audit failures, median 3,133.7 ms and maximum 13,134.4 ms. Verification at `e82dbef` found a circular type import in the contact scan, removed in `3378fc2`. W5's first full run found a conic normalization and an AA correspondence regression. Both unchanged conic suites now pass alongside the 38 ratio tests. The full W5 rerun is in progress. Next check extra circle and contact expressions, the presentation of positions and the additional solution review.
+
 ### Done
 
+- The [common chord](adr/0147-chords-and-lengths.md) and [shared meetings](adr/0152-shared-intersections.md) changes give a short incidence explanation for alternate forms. The unchanged [closure tests](../packages/discovery/test/closure.test.ts) caught the centroid being consumed by a point merge. Restricting line crossings to intersection terms and recorded pencils preserves the separate identification. 105 focused crossing and ranking checks passed, plus 17 chord and inline tests.
+- A [central normalization](adr/0153-central-map.md) made five joins across a conic layer look like findings. The [new checks](../packages/discovery/test/central-map.test.ts) cover 48 exact cases, a wrong image, a fixed point, a different projectivity and a shear. The original conic tests pass.
 - [Reflection of a line](adr/0146-reflected-lines.md) now explains the unmarked finite crossing and carries known fixed points to reflected lines and circles. All 64 focused checks passed. The [regressions](../packages/discovery/test/reflected-lines.test.ts) include 60 seeded image figures and 64 crossings over Q. In default-budget development replays the repeated turn in 2007 G8 and the three mirror concurrences in 2011 G8 moved to the inspector.
 - [Contact from the center distance](adr/0145-radius-contact.md) explains both selected ends of a common diameter, with the correct nearer or farther branch on each circle. All 34 focused checks and then 22 checks including the [expanded tests](../packages/discovery/test/radius-contact.test.ts) passed. A default-budget replay on 2006 G6 lists both contact incidences under construction. In 2011 G4 the three reported tangencies all have short routes while the nontrivial length equality remains in tier 1.
 - [Repeated motion checks](adr/0143-rechecking-motions.md) reuse the claim structure between placements. The [fresh evaluations](../packages/claims/test/positions.test.ts) include a glider support that disappears, reverse traversal and a branch switch. The [normal-form comparisons](../packages/num/test/rational-geometry.test.ts) check arithmetic on common geometry inputs. All 158 checks across the claims and discovery suites and 275 across numerical and 150-object checks passed. Targeted type checks and lint passed.
@@ -167,7 +177,7 @@ Two independent mathematical reviews used synthetic inputs. The first attacked n
 
 ### Not done
 
-Remaining work includes further search and noise checks, the seeded simulated panel, a rules review and release verification. W5 is deferred until the integrated suite is green.
+Remaining work includes further search and noise checks, the seeded simulated panel, a rules review and release verification. W5 is undergoing full verification before integration.
 
 ### Known bugs
 
@@ -181,6 +191,7 @@ No proposed theorem with an unresolved hypothesis is used. Full line incidence a
 
 ### Changed frozen tests
 
+- [ADR-0143](adr/0143-rechecking-motions.md) • Addition only in `packages/claims/test/exports.test.ts` for the new `evalAtMoves` runtime name. The check still requires the exact documented export set.
 - [ADR-0136](adr/0136-empty-claims-and-offline.md) • `apps/web/e2e/shortlist.spec.ts` checks for both persistent actions, no old statement, no verdicts, no rows and no current-figure heading on switching examples. This replaces the absent-region check only in builds with discovery.
 
 - [ADR-0129](adr/0129-require-a-resolved-interval-check.md) • Addition only in `packages/num/test/exports.test.ts` for the enclosure resolution setting in the numerical package.

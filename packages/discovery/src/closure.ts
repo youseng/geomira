@@ -24,6 +24,7 @@ import { objectKey, termSteps, type Instance, type Terms } from './terms';
 import { UnionFind } from './uf';
 import type { FactData } from './closure-data';
 import { instanceArgs, Reasons, validPremise } from './provenance';
+import { crossingGuard, identifyCrossing, identifySecants } from './common-points';
 import { DefinedTerms } from './closure-defined';
 import { Ranges } from './closure-ranges';
 import { aliases, centerKey, initialize } from './closure-reasons';
@@ -231,18 +232,22 @@ function* fixpoint(
   index: () => void,
   apart: (a: string, b: string) => boolean,
 ): Ticking<void> {
+  const separatedAtMeet = crossingGuard(c, inst);
+  const identify = (a: string, b: string, pts: readonly string[]) => identifyCrossing(c, a, b, pts);
   // Anonymous finite points can also distinguish a pair of carriers (ADR-0128).
   const separated = (a: string, b: string) =>
-    apart(a, b) || ((!c.at(a) || !c.at(b)) && c.terms.checked?.apart(a, b, c.band) === true);
+    apart(a, b) ||
+    ((!c.at(a) || !c.at(b)) &&
+      (c.terms.checked?.apart(a, b, c.band) === true || separatedAtMeet(a, b)));
   for (let outer = true; outer;) {
     for (let changed = true; changed;) {
       index();
-      const l = yield* merge(c.lines, raw.lines, c.points, 2, separated, c.reasons);
+      const l = yield* merge(c.lines, raw.lines, c.points, 2, separated, c.reasons, identify);
       c.lineSets = l.sets;
       yield undefined;
       const k = yield* merge(c.circles, raw.circles, c.points, 3, apart, c.reasons);
       c.circleSets = k.sets;
-      changed = l.changed || k.changed || centres(c);
+      changed = l.changed || k.changed || centres(c) || (yield* identifySecants(c));
       yield undefined;
     }
     // One rule per step: on a large figure each pass of a rule takes milliseconds.
