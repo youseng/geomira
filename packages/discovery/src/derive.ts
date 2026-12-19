@@ -188,7 +188,7 @@ export class Knowledge {
     offer(rule, known);
     if (transport && kind === 'collinear') offer('transport', this.invertedLine(args, goal));
     if (kind === 'length') offer('incidence', this.symmetry.equalLengths(args, goal));
-    offer('incidence', contactWitness(c, kind, args, goal));
+    offer('incidence', contactWitness(this, kind, args, goal));
     if (kind === 'tangent')
       offer('angles', reflectedContact(c, this.vars, this.lattice, args, goal));
     offer('angles', angleWitness(c, this.vars, this.lattice, kind, args, goal));
@@ -240,7 +240,7 @@ export class Knowledge {
       this.symmetry.equalLengths(args, goalKey(this.closure.kinds, kind, args))
     )
       return 'incidence';
-    if (contactWitness(this.closure, kind, args, goalKey(this.closure.kinds, kind, args)))
+    if (contactWitness(this, kind, args, goalKey(this.closure.kinds, kind, args)))
       return 'incidence';
     if (
       kind === 'tangent' &&

@@ -1,5 +1,8 @@
 /** ADR-0120. Use actual incidences and directions. Numeric proximity never supplies contact. */
 import type { Closure } from './closure';
+import type { AngleVars } from './angles';
+import type { Lattice } from './lattice';
+import { reflectedContact } from './tangent-bisector';
 import type { TermArg } from './closure-data';
 import {
   aliases,
@@ -13,6 +16,12 @@ import {
 import { powerContact } from './power-contact';
 import { secantContact } from './secant-contact';
 import { best, step, type Witness } from './provenance';
+
+interface ContactContext {
+  readonly closure: Closure;
+  readonly vars: AngleVars;
+  readonly lattice: Lattice;
+}
 
 /** Both O and P lie on an actual perpendicular to l at P. In particular this also
  * applies when P was constructed without using a foot tool. */
@@ -91,7 +100,7 @@ function circles(c: Closure, goal: string, x: string, y: string) {
 
 /** The foot from O to any tangent lies on its circle. The endpoint of
  * another known radius also lies on the full circle. Arc membership needs a separate order premise. */
-function membership(c: Closure, goal: string, x: string, y: string) {
+function membership(c: Closure, goal: string, x: string, y: string, k?: ContactContext) {
   const circle = c.circles.find(y),
     p = c.points.find(x);
   const o = c.centerOf.get(circle);
@@ -100,12 +109,20 @@ function membership(c: Closure, goal: string, x: string, y: string) {
   let result: Witness | undefined;
   for (const [l, set] of c.lineSets) {
     if (!set.has(p)) continue;
-    const contact = c.reasons?.get('tangent(' + ['C' + circle, 'L' + l].sort().join('&') + ')');
-    if (!contact) continue;
-    result = best(
-      result,
-      step(goal, 'Contact by projection onto a tangent', [...inputs, contact, normal(c, o, p, l)]),
-    );
+    const foot = normal(c, o, p, l);
+    if (!foot) continue;
+    const key = 'tangent(' + ['C' + circle, 'L' + l].sort().join('&') + ')';
+    // ADR-0214. A reflected tangent has the same distance to the center.
+    const contact =
+      c.reasons?.get(key) ??
+      (k && c.tangents.size && c.apart(o, p)
+        ? reflectedContact(c, k.vars, k.lattice, [{ key: l }, { key: circle }], key)
+        : undefined);
+    if (contact)
+      result = best(
+        result,
+        step(goal, 'Contact by projection onto a tangent', [...inputs, contact, foot]),
+      );
   }
   const radius = c.segment(o, p);
   for (const a of c.circleSets.get(circle) ?? []) {
@@ -123,7 +140,13 @@ function membership(c: Closure, goal: string, x: string, y: string) {
   return result;
 }
 
-export function contactWitness(c: Closure, kind: string, args: readonly TermArg[], goal: string) {
+export function contactWitness(
+  k: ContactContext,
+  kind: string,
+  args: readonly TermArg[],
+  goal: string,
+) {
+  const c = k.closure;
   if ((kind !== 'on' && kind !== 'tangent') || args.length !== 2) return undefined;
   const [a, b] = args;
   if (!a || !b || !('key' in a) || !('key' in b)) return undefined;
@@ -131,7 +154,7 @@ export function contactWitness(c: Closure, kind: string, args: readonly TermArg[
     y = b.key;
   if (kind === 'on')
     return c.isCircle(y) && c.ranges.required(kind, args) === undefined
-      ? membership(c, goal, x, y)
+      ? membership(c, goal, x, y, k)
       : undefined;
   if (c.isLine(x) && c.isCircle(y))
     return best(
