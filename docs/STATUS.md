@@ -136,6 +136,8 @@ No new mathematical assertions at the baseline.
 
 ### Changed frozen tests
 
+- [ADR-0136](adr/0136-empty-claims-and-offline.md) • `apps/web/e2e/shortlist.spec.ts` checks for both persistent actions, no old statement, no verdicts, no rows and no current-figure heading on switching examples. This replaces the absent-region check only in builds with discovery.
+
 - [ADR-0129](adr/0129-require-a-resolved-interval-check.md) • Addition only in `packages/num/test/exports.test.ts` for the enclosure resolution setting in the numerical package.
 
 - [ADR-0124](adr/0124-interval-screen.md) • Additions only in `packages/num/test/exports.test.ts` to check the new subpath, exact runtime names and frozen interval object.

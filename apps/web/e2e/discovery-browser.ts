@@ -96,8 +96,11 @@ async function openOffline(page: Page) {
     await offlineReady(page);
     await expectJobs(page, []);
     await site.stop();
-    await page.context().setOffline(true);
-    await page.reload();
+    // Playwright WebKit cuts off even service-worker navigation in emulated offline mode.
+    // The server and all sockets are closed. A new in-scope URL has no HTTP cache entry.
+    const webkit = page.context().browser()?.browserType().name() === 'webkit';
+    if (!webkit) await page.context().setOffline(true);
+    await page.goto(new URL('offline-check', site.url).href);
     await expect(page.getByLabel('Geometry canvas')).toBeVisible();
     expect(await page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
     return errors;
