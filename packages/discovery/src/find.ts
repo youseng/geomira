@@ -24,6 +24,7 @@ import { resolveInline, type Resolved } from './inline-knowledge';
 import { type Built, unitSteps } from './find-units';
 import { rankFacts, type Ranked } from './rank';
 import { allSettled, firstLook, firstTests, longScan, lookReports, type Look } from './scan-rounds';
+import { searchLimits } from './search-limits';
 import { capLines } from './text';
 import { asSteps } from './ticking';
 import {
@@ -175,11 +176,12 @@ function* twoRounds(
 }
 
 /** The result of a job stopped before its screen began: nothing checked, said so. */
-function stoppedEarly(job: FindJob, budget: FindBudget): FindResult {
+function stoppedEarly(job: FindJob, budget: Required<FindBudget>): FindResult {
   const result = {
     kind: 'found' as const,
     seed: job.seed,
     budget,
+    limits: searchLimits(budget),
     facts: [],
     beyondResults: 0,
     construction: { count: 0, shown: [] },
@@ -230,6 +232,7 @@ function* confirm(
     kind: 'found' as const,
     seed: job.seed,
     budget: s.budget,
+    limits: searchLimits(s.budget),
     facts,
     beyondResults: ranked.beyond,
     ...(space?.terms.length ? { inlineTerms: space.terms } : {}),

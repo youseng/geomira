@@ -4,7 +4,7 @@ import { grouped } from '@geomira/discovery/text';
 import type { FindResult } from '@geomira/discovery/types';
 import { print } from '@geomira/lang/print';
 import { assertNever } from '@geomira/num/assert';
-import type { DoneRun, JobRun } from '../discovery-runs';
+import { FIND_MS, type DoneRun, type JobRun } from '../discovery-runs';
 import { openPosition, viewPosition } from '../discovery-actions';
 import { MathText } from '../MathText';
 import { factText, type DiscoveryProps } from './DiscoveryFacts';
@@ -157,6 +157,17 @@ function FindResultView(
           <li key={c}>{c}</li>
         ))}
       </ul>
+      {r.limits && (
+        <details className="search-limits">
+          <summary>Search limits</summary>
+          <p>The page asks the search to stop after {grouped(FIND_MS / 1000)} seconds.</p>
+          <ul>
+            {r.limits.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        </details>
+      )}
       <p className="seed muted">seed {String(r.seed)}</p>
     </>
   );

@@ -55,6 +55,22 @@ export async function checkRanges(page: Page) {
   await page.keyboard.press('Control+z');
   await expect(search.locator('.discovery-find .stale-note')).toHaveCount(0);
   await expect(add).toBeEnabled();
+  const limits = search.locator('.search-limits');
+  const control = limits.locator('summary');
+  await reach(page, control);
+  await page.keyboard.press('Enter');
+  await expect(limits.getByRole('list')).toBeVisible();
+  for (const item of [
+    '24 base triangles',
+    '5,160 standard positions',
+    '4,000 patterns',
+    '20,000 auxiliary candidates',
+    '200 samples',
+  ])
+    await expect(limits).toContainText(item);
+  expect(await limits.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(limits.getByRole('list')).toBeHidden();
   await expectJobs(page, ['find']);
   expect(errors).toEqual([]);
 }

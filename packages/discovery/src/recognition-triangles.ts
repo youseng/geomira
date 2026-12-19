@@ -21,6 +21,10 @@ type Vertices = ReadonlyMap<number, DrawingPoint>;
 /** A separate bound on duplicates and rejected triples before the triangle budget fills. */
 const CANDIDATES_PER_TRIANGLE = 128;
 
+export function triangleChecks(limit: number): number {
+  return CANDIDATES_PER_TRIANGLE * Math.max(1, limit);
+}
+
 /** Exclude ideal points, unavailable values, evaluation probes and oversized tool inputs. */
 export function* drawingPoints(env: RecognitionEnv): Ticking<Vertices> {
   const points = new Map<number, DrawingPoint>();
@@ -154,7 +158,7 @@ export function* triangleSteps(
   const out: BaseTriangle[] = [];
   const seen = new Set<string>();
   const band = bandThreshold('length', env.screen.ctx);
-  const limit = CANDIDATES_PER_TRIANGLE * Math.max(1, env.triangleLimit);
+  const limit = triangleChecks(env.triangleLimit);
   let checked = 0;
   for (const ids of candidates(yield* sources(env, points))) {
     if (checked >= limit) {

@@ -125,3 +125,25 @@
     padding-block: 12px;
   }
 }
+
+.search-limits {
+  margin-block: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.search-limits summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.search-limits ul {
+  margin: 0;
+  padding-inline-start: 18px;
+}
+
+.search-limits p,
+.search-limits li {
+  margin-block: 5px;
+}

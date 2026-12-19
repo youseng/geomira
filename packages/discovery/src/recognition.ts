@@ -30,6 +30,10 @@ const CENTER_BATCH = 8;
 const MIN_VISITS = 128;
 const EXTRA_VISITS_PER_CENTER = 8;
 
+export function nearbyLimit(env: Pick<RecognitionEnv, 'centerLimit' | 'matchLimit'>): number {
+  return Math.max(MIN_VISITS, EXTRA_VISITS_PER_CENTER * env.centerLimit + env.matchLimit);
+}
+
 interface Target extends Pick<
   Recognition,
   'triangle' | 'role' | 'expression' | 'vertex' | 'index'
@@ -141,10 +145,7 @@ export function* recognitionSteps(env: RecognitionEnv): Ticking<RecognitionRepor
     if (++indexed % TICK === 0) yield undefined;
     grid.add(point);
   }
-  const visitLimit = Math.max(
-    MIN_VISITS,
-    EXTRA_VISITS_PER_CENTER * env.centerLimit + env.matchLimit,
-  );
+  const visitLimit = nearbyLimit(env);
   let visits = 0,
     checked = 0;
   for (const target of targets(triangles)) {

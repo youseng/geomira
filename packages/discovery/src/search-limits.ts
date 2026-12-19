@@ -1,0 +1,19 @@
+/** ADR-0154. The parameters are independent of how much of the search ran.
+ * Keep these out of the report of caps actually reached. */
+import { MAX_CIRCLE_POINTS } from './angles';
+import { nearbyLimit } from './recognition';
+import { triangleChecks } from './recognition-triangles';
+import { grouped } from './text';
+import type { FindBudget } from './types';
+
+export function searchLimits(b: Required<FindBudget>): string[] {
+  const first = Math.min(b.firstLook, b.candidatesPerKind);
+  return [
+    `Per relation, count up to ${grouped(b.countLimit)} tuples and check up to ${grouped(b.candidatesPerKind)} candidates, starting with ${grouped(first)}.`,
+    `Check up to ${grouped(triangleChecks(b.triangleLimit))} candidate triples and keep ${grouped(b.triangleLimit)} base triangles.`,
+    `Compare up to ${grouped(b.centerLimit)} standard positions with ${grouped(nearbyLimit(b))} nearby points in total. Keep up to ${grouped(b.matchLimit)} point matches.`,
+    `Check up to ${grouped(b.patternLimit)} patterns and keep up to ${grouped(b.factLimit)} facts per library scan. Use up to ${grouped(MAX_CIRCLE_POINTS)} marks for angle relations on each circle.`,
+    `Use up to ${grouped(b.probeLimit)} point pairs for new lines and midpoints. Check up to ${grouped(b.inlineLimit)} auxiliary candidates and keep up to ${grouped(b.factLimit)} matches.`,
+    `Run up to ${grouped(b.tests)} local tests with ${grouped(b.n)} samples each and show up to ${grouped(b.results)} results.`,
+  ];
+}

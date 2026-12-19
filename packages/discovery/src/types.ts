@@ -263,6 +263,8 @@ export interface FindResult {
   readonly kind: 'found';
   readonly seed: Seed;
   readonly budget: FindBudget;
+  /** Limits in effect for this run, distinct from counts and stops. */
+  readonly limits?: readonly string[];
   /** The reported facts, ranked (at most budget.results). */
   readonly facts: readonly FoundFact[];
   /** Confirmed facts beyond budget.results (counted, not shown). */
