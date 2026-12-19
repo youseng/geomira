@@ -8,6 +8,7 @@ import { FloatField } from '@geomira/num/float-field';
 import { assertNever } from '@geomira/num/assert';
 import { fromNumber, toNumber } from '@geomira/num/rational';
 import type { Document } from '@geomira/kernel/document';
+import { evalContextFor } from '@geomira/kernel/context';
 import { evaluate } from '@geomira/kernel/evaluate';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import { evalClaim } from '@geomira/claims/eval-claim';
@@ -96,7 +97,10 @@ export function keeps(
   env: DiscoveryEnv,
 ): 'ok' | 'hypotheses' | 'degenerate' {
   if (hypothesesInFigure(doc, env.registry).some((h) => h.status !== 'holds')) return 'hypotheses';
-  const values = evaluate(doc, env.registry, FloatField, screen.ctx).values;
+  // ADR-0190. Moving one point can change the scale for every object.
+  const next = evalContextFor(doc);
+  if (!next.ok) return 'degenerate';
+  const values = evaluate(doc, env.registry, FloatField, next.ctx).values;
   // The document's objects only: the screen's map also holds its probes' values (the probed
   // document's extra objects), which the position's evaluation does not have.
   for (const o of doc.objects) {
