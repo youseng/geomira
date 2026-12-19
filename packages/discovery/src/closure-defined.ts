@@ -103,6 +103,17 @@ export class DefinedTerms {
     return evalClaim(doc, id, this.registry).value === 'true';
   }
 
+  /** Non-degeneracy guard for constructed centers that have no named point. */
+  apart(a: string, b: string, band: number): boolean {
+    const x = this.byKey.get(a);
+    const y = this.byKey.get(b);
+    return (
+      x?.kind === 'point' &&
+      y?.kind === 'point' &&
+      (Math.abs(x.x - y.x) > band || Math.abs(x.y - y.y) > band)
+    );
+  }
+
   /** In particular a zero translation has no ratio of displacement lengths. */
   proper(claim: string, args: readonly string[]): boolean {
     if (claim !== 'length') return true;

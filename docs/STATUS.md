@@ -31,6 +31,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0126 | Lead      | Kimberling calculations for the interval screen             |
 | 0127 | Lead      | Tangency at a common point and radii on supporting lines    |
 | 0128 | Lead      | Translated marks and direction of joins                     |
+| 0129 | Lead      | Inconclusive enclosures and input precision                 |
+| 0130 | Lead      | Enclosures for selected points and condition members        |
 
 ### Progress
 
@@ -90,6 +92,7 @@ Each entry proposes candidates only. The two decisions give the full hypotheses 
 | Orthic triangle              | With altitude feet D, E, F forming a proper triangle, ∡EDA = ∡ADF modulo 180°. H lies on AD.                                                                                                                    | [Orthic](../packages/discovery/test/triangle-library-orthic.test.ts)              |
 | Incenter–excenter lemma      | The midpoint M of arc BC excluding A is the midpoint of I and the A-excenter, equidistant from both and from B, C. The complementary midpoint satisfies the analogous statement with the B- and C-excenters.    | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)        |
 | Excentral triangle           | The internal and external bisectors are perpendicular. ABC is the orthic triangle of the excenters with orthocenter I. B and C lie on both diameter circles from the preceding row.                             | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)        |
+| Shared radius line           | Two distinct circles through a known point on the line of their centers are tangent there. A perpendicular foot on a known tangent can supply a common point.                                                   | [Unnamed centers](../packages/discovery/test/shared-contact.test.ts)              |
 | Tangent bisectors            | Two distinct tangents through P to a circle centered at O are exchanged by reflection across OP. One tangent and this reflection also give the other.                                                           | [Bisectors](../packages/discovery/test/tangent-bisector.test.ts)                  |
 | Equal tangents               | Two distinct contacts from a vertex to the same incircle or excircle give equal lengths, including on extensions.                                                                                               | [Tangents](../packages/discovery/test/triangle-library-tangents.test.ts)          |
 | Symmedians                   | The finite meet of the circumcircle tangents at B and C lies on the A-symmedian, the isogonal image of the A-median.                                                                                            | [Symmedians](../packages/discovery/test/triangle-library-symmedians.test.ts)      |

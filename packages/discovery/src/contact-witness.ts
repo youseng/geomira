@@ -60,12 +60,17 @@ function circles(c: Closure, goal: string, x: string, y: string) {
     b = c.circles.find(y);
   const o = c.centerOf.get(a),
     q = c.centerOf.get(b);
-  if (a === b || !o || !q || !c.apart(o, q)) return undefined;
+  if (a === b || !o || !q || o === q) return undefined;
+  if (!c.apart(o, q) && !c.terms.checked?.apart(o, q, c.band)) return undefined;
   const l = c.lineThrough(o, q);
   if (!l) return undefined;
   let result: Witness | undefined;
-  for (const p of c.circleSets.get(a) ?? []) {
-    if (!c.circleSets.get(b)?.has(p) || !c.lineSets.get(l)?.has(p) || c.ideal.has(p)) continue;
+  // A projection onto a known tangent can supply the second membership.
+  // Never infer either membership from collinearity alone.
+  const marked = (p: string, circle: string) =>
+    c.reasons?.get(onKey(p, circle)) ?? membership(c, onKey(p, circle), p, circle);
+  for (const p of new Set([...(c.circleSets.get(a) ?? []), ...(c.circleSets.get(b) ?? [])])) {
+    if (!c.lineSets.get(l)?.has(p) || c.ideal.has(p)) continue;
     result = best(
       result,
       step(goal, 'Shared point on the line of centers', [
@@ -74,8 +79,8 @@ function circles(c: Closure, goal: string, x: string, y: string) {
         c.reasons?.get(centerKey(q, b)),
         ...lineInputs(c, o, q, l),
         ...onInputs(c, p, l),
-        ...onInputs(c, p, a),
-        ...onInputs(c, p, b),
+        marked(p, a),
+        marked(p, b),
       ]),
     );
   }

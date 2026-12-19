@@ -139,8 +139,16 @@ class Builder {
    * A circle of that radius is tangent to the carrier only for the same center.
    * All operands and the positive circle must be registered as defined. */
   private contact(c: CallExpr, self: string, keys: readonly (string | undefined)[]): void {
-    const [o, x] = keys;
-    if (!this.checked || !o || !x || keys.length !== 2) return;
+    const [o, a] = keys;
+    if (!this.checked || !o || !a) return;
+    const [, u, v] = c.args;
+    const x =
+      c.tool === 'foot' && keys.length === 3 && u && v
+        ? constructionKey(call('line', [u, v]), this.registry, this.kinds)
+        : keys.length === 2
+          ? a
+          : undefined;
+    if (!x) return;
     if (c.tool === 'foot' || c.tool === 'dist') {
       const kinds = this.terms.get(x)?.kinds;
       if (kinds?.length && kinds.every((k) => k === 'line')) {
@@ -163,7 +171,6 @@ class Builder {
   /** The guarantees of `c` (whose value is the term `self`, written as `selfExpr`). */
   call(c: CallExpr, self: string, selfExpr: Expr, place: string, depth: number): void {
     const argKeys = c.args.map((a, i) => this.term(a, `${place}.${String(i)}`, depth + 1));
-    this.contact(c, self, argKeys);
     if (c.tool === CENTER_TOOL && argKeys[0] !== undefined) this.centers.set(argKeys[0], self);
     const spec = this.registry.get(c.tool);
     const kinds = c.args.map((a) => exprKinds(a, this.kinds, this.registry));
@@ -188,6 +195,7 @@ class Builder {
             : {}),
         });
     });
+    this.contact(c, self, argKeys);
     const where = { c, self: selfExpr, place, depth };
     const map = mapFactsFor(spec, kinds);
     if (map !== undefined) this.maps.set(self, this.mapRecord(map, self, where));
