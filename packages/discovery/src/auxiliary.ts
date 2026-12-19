@@ -1,6 +1,7 @@
 /** A fair and bounded supplementary scan over the existing kinds, with inline arguments. */
 import { axes, polars, otherPoints, projections } from './auxiliary-circles';
 import { centerCircles, contactLengths } from './auxiliary-contacts';
+import { reflectedChords } from './auxiliary-reflection';
 import { sections } from './auxiliary-sections';
 import { configurationRadii } from './configuration-radii';
 import { desargues } from './desargues';
@@ -42,6 +43,7 @@ function* collect(v: AuxView, library: LibraryEnv): Ticking<Proposal[]> {
     ['radii', ninePointRadii(v, library)],
     ['configuration lengths', configurationRadii(v, library)],
     ['sections', sections(v)],
+    ['reflections', reflectedChords(v)],
   ]);
   let seen = 0;
   while (scans.size > 0) {
