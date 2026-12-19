@@ -26,10 +26,14 @@ function maybe(v: AuxView, kind: string, ...xs: Shape<Value<number>>[]): Proposa
 /** Search midpoints that do not already have their own name. */
 export function* midpoints(v: AuxView): Attempts {
   for (const m of v.mids) {
+    let marked = false;
     for (const p of v.points) {
       const eq = maybe(v, 'equal', p, m);
       yield eq;
+      if (eq) marked = true;
     }
+    // As for a marked meet, prefer the equality. Named points have their own incidence scan.
+    if (marked) continue;
     for (const l of v.lines) {
       if (m.points.some((id) => l.points.includes(id))) {
         yield undefined;

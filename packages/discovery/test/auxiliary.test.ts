@@ -131,3 +131,12 @@ it('does not repeat the same concurrence with every mix of segments and supporti
   expect(meets).toHaveLength(1);
   expect(meets[0]?.expressions?.every((e) => e.kind === 'call' && e.tool === 'line')).toBe(true);
 });
+
+it('prefers the midpoint equality to repeating an incidence for every line through that point', () => {
+  const f = abc().def('D', 'reflect', 'C', 'B').def('l', 'line', 'A', 'B');
+  const { units, has } = scan(f);
+  has('equal', 'B', c('midpoint', 'C', 'D'));
+  const midpoint = f.expr(c('midpoint', 'C', 'D'));
+  const repeated = units.filter((u) => u.kind.name === 'on').map((u) => u.expressions?.[0]);
+  expect(repeated).not.toContainEqual(midpoint);
+});
