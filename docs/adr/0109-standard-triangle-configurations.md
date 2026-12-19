@@ -71,6 +71,16 @@ by incidences at up to three points, even for a partial configuration.
 `triangle-library-nine.test.ts` checks the complete and partial patterns and
 the resulting equalities of all nine radii.
 
+### Orthic triangle
+
+Let D, E and F be the altitude feet from A, B and C. Require DEF to be a proper
+triangle. Then ∡EDA = ∡EBA by the circle on AB. Since BE is perpendicular
+to AC and CF is perpendicular to AB, ∡EBA = ∡ACF. The circle on AC gives
+∡ACF = ∡ADF. State this directed equality and its cyclic permutations.
+If H is available, add its collinearity with each vertex and corresponding foot.
+`triangle-library-orthic.test.ts` includes an external bisector where ordinary
+angle equality fails, as well as a right triangle where DEF collapses.
+
 ## Consequences
 
 The rules are incomplete. A missing object, a band-ambiguous base, a budget cutoff
