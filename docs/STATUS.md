@@ -109,6 +109,8 @@ No new mathematical assertions at the baseline.
 
 ### Changed frozen tests
 
+- [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • `packages/editor/test/discovery-groups.test.ts` now requires an arc midpoint identification followed by the standard class. The same three links must still add together, round trip and undo in one edit.
+
 - [ADR-0111](adr/0111-public-discovery.md) • `apps/web/e2e/pwa-site.ts` selects the actual public or internal build to serve during the offline tests. `flows-discovery.spec.ts` and `file-url.spec.ts` gain disclosure actions before their original checks.
 
 - [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • `packages/discovery/test/rank.test.ts` changes the description and expected ordering to put the tagged unit after the untagged units. The other tie breaks are still exercised.
