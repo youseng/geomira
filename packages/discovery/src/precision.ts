@@ -202,7 +202,21 @@ export class Precision {
       : 'higher-precision check inconclusive';
   }
 
+  /** A special position needs a defined, false baseline. A failed
+   * nondegeneracy condition is a veto but never evidence of change. */
+  separated(k: ClaimKindSpec, args: readonly ScreenArg[]): boolean {
+    return this.assess(k, args, true) === 'excluded';
+  }
+
   test(k: ClaimKindSpec, args: readonly (Expr | ScreenArg)[]): Outcome {
+    return this.assess(k, args, false);
+  }
+
+  private assess(
+    k: ClaimKindSpec,
+    args: readonly (Expr | ScreenArg)[],
+    baseline: boolean,
+  ): Outcome {
     try {
       const vs: Value<Interval>[] = [];
       for (const [i, arg] of args.entries()) {
@@ -214,11 +228,12 @@ export class Precision {
       }
       const a = k.algebra(F, vs, this.e.ctx);
       if ('kind' in a) return 'unavailable';
+      if (baseline && ndgFailure(F, a.ndg, this.e.ctx)) return 'undefined';
       if (a.conditions.some((x) => x.lo > 0n || x.hi < 0n)) return 'excluded';
       if (a.order.some((o) => (o.strict ? o.value.hi <= 0n : o.value.hi < 0n))) return 'excluded';
       if (a.conditions.some(unresolved) || a.order.some((o) => unresolved(o.value)))
         return 'unavailable';
-      const ndg = ndgFailure(F, a.ndg, this.e.ctx);
+      const ndg = baseline ? undefined : ndgFailure(F, a.ndg, this.e.ctx);
       return ndg ? (ndg.status === 'degenerate' ? 'excluded' : 'unavailable') : 'consistent';
     } catch (err) {
       if (!(err instanceof RangeError)) throw err;

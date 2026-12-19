@@ -15,7 +15,8 @@ import { evalClaim } from '@geomira/claims/eval-claim';
 import { hypothesesInFigure } from '@geomira/claims/figure-hypotheses';
 import { readFree, writeFree } from '@geomira/claims/free';
 import type { Screen } from '@geomira/claims/screen';
-import { withFact } from './find';
+import { withFact } from './local-check';
+import { precisionSteps, type Precision } from './precision';
 import { movedSlots, type FreeInput, type Problem } from './solve';
 import type { DiscoveryEnv, Fact } from './types';
 
@@ -55,6 +56,12 @@ export function units(
   }
 }
 
+interface Rounded {
+  readonly doc: Document;
+  readonly rung: string;
+  readonly precision: Precision;
+}
+
 /** The position rounded to the coarsest grid at which the target holds (a step per grid). */
 export function* rounded(
   p: Problem,
@@ -62,10 +69,11 @@ export function* rounded(
   target: Fact,
   env: DiscoveryEnv,
   kinds: ClaimKinds,
-): Generator<undefined, { doc: Document; rung: string } | undefined, unknown> {
+): Generator<undefined, Rounded | 'unconfirmed' | undefined, unknown> {
   const now = readFree(p.doc, p.input);
   if (now === undefined) return undefined;
   const slots = movedSlots(p.input);
+  let unconfirmed = false;
   for (let digits = 2; digits <= 12; digits++) {
     const texts: (string | undefined)[] = now.map(() => undefined);
     const values = now.map((v, i) => {
@@ -80,10 +88,18 @@ export function* rounded(
     const doc = writeFree(p.doc, [{ input: p.input, values, texts }]);
     const w = withFact(doc, target);
     const v = evalClaim(w.doc, w.id, env.registry, { kinds });
-    if (v.value === 'true') return { doc, rung: v.rung };
+    if (v.value === 'true') {
+      const ctx = evalContextFor(doc);
+      if (ctx.ok) {
+        const precision = yield* precisionSteps(doc, env.registry, ctx.ctx);
+        if (!precision.rejection(p.kind, p.args)) return { doc, rung: v.rung, precision };
+      }
+      // A finer grid may still give a genuine solution.
+      unconfirmed = true;
+    }
     yield undefined;
   }
-  return undefined;
+  return unconfirmed ? 'unconfirmed' : undefined;
 }
 
 /**

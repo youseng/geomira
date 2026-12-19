@@ -280,6 +280,8 @@ function huntSummary(r: HuntResult): string {
     `skipped ${grouped(s.hypotheses)} contradicting the hypotheses`,
     `${grouped(s.degenerate)} degenerate (treated as undefined)`,
     `${grouped(s.repeated)} repeated`,
+    `${grouped(s.notFound)} without a confirmed position`,
+    `${grouped(s.unconfirmed ?? 0)} candidate checks withheld`,
   ];
   if (r.stopped) parts.push('stopped at the time budget');
   return `${parts.join('; ')}; seed ${String(r.seed)}.`;
