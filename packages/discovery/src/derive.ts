@@ -32,6 +32,7 @@ import { AffineIncidence } from './affine';
 import { reflectedContact } from './tangent-bisector';
 import { contactWitness } from './contact-witness';
 import { Symmetry } from './symmetry-witness';
+import { ratioKind, Ratios } from './ratio';
 import { aliases, mapSource } from './closure-reasons';
 import { beforeLast, extendsSnapshot, freshPrefix, type Snapshot } from './provenance-prefix';
 import { expand, givenKey, goalKey, step, type Input, type Witness } from './provenance';
@@ -90,6 +91,7 @@ export class Knowledge {
   private prior: Knowledge | undefined;
   private readonly symmetry: Symmetry;
   private affine: AffineIncidence | undefined;
+  private ratios: Ratios | undefined;
   private readonly standaloneLimit: number | undefined;
   constructor(
     readonly closure: Closure,
@@ -99,7 +101,13 @@ export class Knowledge {
     previous?: Knowledge,
   ) {
     this.symmetry = new Symmetry(closure);
-    if (previous !== undefined && extendsSnapshot(snapshot, previous.snapshot))
+    // Jumping over a displayed group can skip a cheaper intermediate witness.
+    // Rebuild the ordinary bounded prefixes if the supplied one is not adjacent.
+    if (
+      previous !== undefined &&
+      extendsSnapshot(snapshot, previous.snapshot) &&
+      previous.snapshot.extra.length === beforeLast(snapshot)
+    )
       this.prior = previous;
     else {
       const limit = freshPrefix(snapshot);
@@ -120,14 +128,34 @@ export class Knowledge {
     return this.affine.explain({ ...fact, key }) ?? base;
   }
 
-  /** Prior to formal vector expansion. A named theorem with an equivalent
+  /** Affine identities cost at most one. Ratio witnesses also consult earlier
+   * displays, so a changed basis cannot make a previous explanation more expensive. */
+  private algebra(
+    fact: FactData,
+    key: string,
+    base?: Derivation,
+    earlier = false,
+  ): Derivation | undefined {
+    let chosen = this.shortest(fact, key, base);
+    if (chosen?.cost === 0 || chosen?.cost === 1 || !ratioKind(fact.kind)) return chosen;
+    const args = termArgs(fact.args);
+    for (const k of earlier ? this.prefixes() : [this]) {
+      k.ratios ??= new Ratios(k.closure, k.vars, k.lattice);
+      const d = k.ratios.explain(fact.kind, args, key);
+      if (d && (!chosen || d.cost < chosen.cost)) chosen = d;
+      if (chosen?.cost === 1) break;
+    }
+    return chosen;
+  }
+
+  /** Prior to formal vector and ratio expansion. A named theorem with an equivalent
    * algebraic computation is still useful inside its standard group. */
   geometric(fact: FactData, vectors = false): Derivation | undefined {
     if (!this.closure.admits(fact)) return undefined;
     const goal = givenKey(this.closure.kinds, fact);
     const route = this.route(fact.kind, termArgs(fact.args), goal, true);
     const base = route && expand(route.rule, route.root);
-    return vectors ? this.shortest(fact, goal, base) : base;
+    return vectors ? this.algebra(fact, goal, base) : base;
   }
 
   /** One complete witness in this snapshot only. Never visits or rebuilds an earlier prefix. */
@@ -148,7 +176,7 @@ export class Knowledge {
       if (d !== undefined) chosen = d;
       if (chosen?.cost === 0) break;
     }
-    return this.shortest(fact, goal, chosen);
+    return this.algebra(fact, goal, chosen, true);
   }
 
   /** Include the same comparable prefixes for rules that consume inline terms. */
@@ -228,7 +256,7 @@ export class Knowledge {
     const rule = this.derivesTerms(fact.kind, termArgs(fact.args), true);
     if (!this.closure.admits(fact)) return undefined;
     if (rule) return rule;
-    return this.shortest(fact, givenKey(this.closure.kinds, fact)) ? 'incidence' : undefined;
+    return this.algebra(fact, givenKey(this.closure.kinds, fact)) ? 'incidence' : undefined;
   }
 
   private derivesTerms(
