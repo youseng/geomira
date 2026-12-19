@@ -28,11 +28,20 @@ function minColumn(v: Vector): number | undefined {
   return m;
 }
 
+/** Only exact integer congruences can participate, even before the first pivot. */
+function valid(v: Vector): boolean {
+  for (const x of v.values()) if (!Number.isSafeInteger(x)) return false;
+  return true;
+}
+
 /** a − q·b, or undefined when an entry would leave the safe integers. */
 function axpy(a: Vector, q: number, b: Vector): Vector | undefined {
   const out = new Map(a);
   for (const [k, x] of b) {
-    const y = (out.get(k) ?? 0) - q * x;
+    // A subsequent subtraction can return to the safe range after a rounded product.
+    const product = q * x;
+    if (!Number.isSafeInteger(product)) return undefined;
+    const y = (out.get(k) ?? 0) - product;
     if (!Number.isSafeInteger(y)) return undefined;
     if (y === 0) out.delete(k);
     else out.set(k, y);
@@ -76,6 +85,7 @@ export class Lattice {
 
   /** Inserts a row; returns false when it had to be dropped (the safe-integer guard). */
   insert(row: Vector): boolean {
+    if (!valid(row)) return false;
     let v: Vector | undefined = new Map([...row].filter(([, x]) => x !== 0));
     for (;;) {
       v = this.reduceConst(v);
@@ -104,6 +114,7 @@ export class Lattice {
 
   /** Whether `v` is an integer combination of the rows (the congruence follows). */
   contains(vector: Vector): boolean {
+    if (!valid(vector)) return false;
     let v: Vector | undefined = new Map([...vector].filter(([, x]) => x !== 0));
     for (;;) {
       v = this.reduceConst(v);
