@@ -43,10 +43,8 @@ function* bothPairings(
 
 /** The definition of spiral_center, or two point images under one direct map fixing S. */
 function* match(v: ConfigurationView): Attempts {
-  for (const { id, def } of v.env.doc.objects) {
+  for (const [id, [a, b, c, d]] of v.spiralCenters) {
     yield undefined;
-    if (def.kind !== 'call' || def.tool !== 'spiral_center') continue;
-    const [a, b, c, d] = def.args;
     if (a?.kind === 'ref' && b?.kind === 'ref' && c?.kind === 'ref' && d?.kind === 'ref')
       yield* bothPairings(v, id, a.id, b.id, c.id, d.id);
   }

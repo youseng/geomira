@@ -8,6 +8,7 @@ import { SIMSON } from './configuration-library-simson';
 import { SPIRAL } from './configuration-library-spiral';
 import { ConfigurationView, type Configuration, type Proposal } from './configuration-library-view';
 import type { LibraryEnv, LibraryReport, StandardFact } from './patterns';
+import { grouped } from './text';
 import type { Ticking } from './ticking';
 
 const ENTRIES: readonly Configuration[] = [SIMSON, MIQUEL, RADICAL_AXIS, RADICAL_CENTER, SPIRAL];
@@ -40,13 +41,16 @@ export function* configurationLibrary(env: LibraryEnv): Ticking<LibraryReport> {
         continue;
       }
       if (attempts >= env.patternLimit)
-        return { facts, caps: ['Configuration pattern limit reached (' + String(attempts) + ')'] };
+        return { facts, caps: ['Configuration pattern limit reached (' + grouped(attempts) + ')'] };
       if (++attempts % 16 === 0) yield undefined;
       if (step.value === undefined) continue;
       const p = propose(env, entry, step.value);
       if (p === undefined || seen.has(p.fact.key)) continue;
       if (facts.length >= env.factLimit)
-        return { facts, caps: ['Configuration fact limit reached (' + String(facts.length) + ')'] };
+        return {
+          facts,
+          caps: ['Configuration fact limit reached (' + grouped(facts.length) + ')'],
+        };
       facts.push(p);
       seen.add(p.fact.key);
     }

@@ -42,7 +42,7 @@ Use the named `spiral_center(A,B,C,D)` definition or two point images under the 
 
 ### Work and verification
 
-Build lookup tables in chunks of 32 objects, terms or memberships, with an additional yield before evaluating an inline circle. Interleave the entries. Every yielded match attempt, including a failed step, counts against the shared configuration pattern limit. Yield control after 16 attempts. Deduplicate by the claim kind's canonical key. A second limit bounds retained proposals. Report truncation in either case.
+Build lookup tables in chunks of 32 objects, terms or memberships, with an additional yield before evaluating an inline circle. Index radical axis terms and spiral center definitions during this pass so a late definition has the same chance as an early one. Interleave the entries. Every yielded match attempt, including a failed step, counts against the shared configuration pattern limit. Yield control after 16 attempts. Deduplicate by the claim kind's canonical key. A second limit bounds retained proposals. Report truncation in either case.
 
 Each entry has a separate test file under `packages/discovery/test/configuration-library-*.test.ts`. Check the generated statements on random triangles and their reflections. For rational constructions, evaluate over Q and exercise the exact prime-field rung with cryptographic entropy and a small rational budget. Respect selector and radical exclusions. Feed the facts into the closure and angle lattice and check that false substitutions do not follow.
 

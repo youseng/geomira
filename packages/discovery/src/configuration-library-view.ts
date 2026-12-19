@@ -29,6 +29,7 @@ export class ConfigurationView {
   readonly c: Closure;
   readonly points = new Map<string, number>();
   readonly lines = new Map<string, number>();
+  readonly spiralCenters = new Map<number, readonly Expr[]>();
   readonly axes = new Map<string, readonly Expr[]>();
   readonly drawnAt = new Map<number, string[]>();
   readonly circleCenters = new Map<string, Vec<number>>();
@@ -42,9 +43,10 @@ export class ConfigurationView {
   /** Index finite named objects, then the circle incidences (including virtual circles). */
   *index(): Ticking<void> {
     let work = 0;
-    for (const { id } of this.env.doc.objects) {
+    for (const { id, def } of this.env.doc.objects) {
       if (++work % 32 === 0) yield undefined;
       const value = this.env.screen.values.get(id);
+      if (def.kind === 'call' && def.tool === 'spiral_center') this.spiralCenters.set(id, def.args);
       if (value?.kind === 'point' && !this.points.has(this.point(id))) {
         this.points.set(this.point(id), id);
       }
