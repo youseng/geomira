@@ -39,7 +39,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0134 | Lead      | Construction evidence at infinity                           |
 | 0135 | Lead      | Configuration tags and immediate cyclic consequences        |
 | 0136 | Lead      | Empty claim lists and service worker navigation             |
-| 0137 | Lead      | Further audit of range and class explanations              |
+| 0137 | Lead      | Further audit of range and class explanations               |
 | 0138 | Lead      | Search of implicit joins and incidences                     |
 
 ### Progress
@@ -56,7 +56,13 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-19 14:09 UTC • Verified and merged the provenance worker at `74ddd1d`. Finder and claim sources at `2fa01d2` match the measured combined preview. Its 78 focused web tests also passed. Next reduce repeated equalities, check transformed figures and finish the phone layout verification. The combined preview found 33/41 development goals (80.5%), 0 folded, 0 hidden, median 1 and p90 7 above, 0/880 audit failures. The separate 76-drawing solution review went from 20 to 25/71 eligible steps, 3 in folds, 14 hidden and 0/1,109 failures. In the first simulated development review 262/579 upper-tier units were trivial, 210 standard, 51 useful and 56 key. Reviewers also flagged 230 links in 65 mixed classes. We now distinguish order within a range from full-line incidence. A full archived solution checkpoint is running.
 
+- 2026-12-19 15:34 UTC • The latest full goal checkpoint (`68d4100`) found 33/41 development and 50/74 hold-out goals, zero folded, 0 and 13 hidden, median 1 and p90 7 above on both sets, with 0/863 and 0/1,443 independent failures. The full solution review at `3a83523` found 25/71 earlier Shortlist, 29/69 recent Shortlist and 7/16 IMO solution steps, 0/2,832 failures. After the [bisector and condition changes](adr/0125-tangencies-and-stated-conditions.md) the development review at `37bd60b` measured 25/71, 3 folded, 15 hidden, with 0/1,039 failures. A separate mathematical review prompted the safeguards below. Integrated the phone palette fix after worker verification (6,322 tests). At `6c952be` the new development run found 33/41, zero folded or hidden, median 1 and p90 7 above, 0/819 failures. Next check the remaining trivial claims, search for missing solution steps, and review the browser and full-suite results. Public activation is pending.
+
 ### Done
+
+- [Translated marks](adr/0128-translated-marks.md) use the same displacement whether the transformation was saved or applied directly. [Tests](../packages/discovery/test/translation-directions.test.ts) cover 96 variations and adverse placements. All 80 focused checks passed.
+- [Conditional positions](adr/0130-selected-points.md) now have an independent enclosure for saved ranges, full turns and finite nearest solutions. The [tests](../packages/discovery/test/condition-precision.test.ts) include both sides of the tie band and true and nearly tangent cases. The 87 focused tests passed, including the 150-object test.
+- A [fresh offline navigation](adr/0136-empty-claims-and-offline.md) and [example switching](../apps/web/e2e/shortlist.spec.ts) passed in Chromium. All eight desktop and phone [discovery flows](../apps/web/e2e/discovery-interface.spec.ts) on hosted and offline builds passed, including the configuration label in both states.
 
 - The [configuration label](adr/0135-configuration-tags.md) appears even on a folded nine-point circle. The [card tests](../apps/web/test/discovery-cards.test.tsx) and [opposite-angle controls](../packages/discovery/test/cyclic-trivia.test.ts) passed with 41 focused tests.
 
@@ -120,19 +126,23 @@ Each entry proposes candidates only. The two decisions give the full hypotheses 
 | Radical center               | For three circles with noncollinear centers, the three radical axes concur. The meet of two lies on the third.                                                                                                  | [Center](../packages/discovery/test/configuration-library-radical-center.test.ts) |
 | Direct spiral similarity     | The similarity centered at S sends A, B to C, D. For X the meet of AC and BD, S lies on (XAB) and (XCD), requiring six distinct finite points and both proper circles. The companion pairing exchanges B and C. | [Spiral](../packages/discovery/test/configuration-library-spiral.test.ts)         |
 
+### Independent checks
+
+Two independent mathematical reviews used synthetic inputs. The first attacked nearby radii, scale, almost-exact rotations, centers and tangencies. The [permanent regressions](../scripts/discovery-benchmark/near-coincidences.test.ts) now pass. A second review at `37bd60b` found a reordered conic parameter hiding a true fact, a pencil transferring across a section through its vertex, loss of precision at large coordinates, missing enclosures, two branch changes after 200 local successes and a nearly parallel pair misidentified as having an ideal intersection. Each became a failing test before the fixes in ADRs 0129 and 0131–0134. The [motion](../packages/discovery/test/branch-inputs.test.ts), [conic](../packages/discovery/test/conic-anchors.test.ts), [pencil](../packages/discovery/test/pencil-guards.test.ts), [interval](../packages/discovery/test/precision-boundaries.test.ts) and [ideal-point](../packages/discovery/test/ideal-premise.test.ts) cases pass.
+
 ### Not done
 
-Integration, independent reviews and release verification are in progress.
+Remaining work includes further search and noise checks, the seeded simulated panel, a rules review and release verification. W5 is deferred until the integrated suite is green.
 
 ### Known bugs
 
-The interim failures in the cap and trivial-facts tests preceded the integrated search and ranking. The full merged suite is being checked.
+The interim failures in the cap and trivial-facts tests preceded the integrated search and ranking. CI at `3a83523` had one outdated group assertion, the phone toolbar clipping check, seven empty-list assertions and four WebKit offline navigation failures. [The group test](../packages/editor/test/discovery-groups.test.ts) now checks the identification and group order. Focused Chromium checks passed on the current code. WebKit and the full suites await rechecking.
 
-The baseline has independent audit failures. Run `pnpm discovery:benchmark --all --out report.md` at a checkpoint to reproduce. The public gate remains closed.
+The baseline has one independent audit failure. Run `pnpm discovery:benchmark --all --out report.md` at a checkpoint to reproduce. The public gate remains closed.
 
 ### Uncertain
 
-No new mathematical assertions at the baseline.
+No proposed theorem with an unresolved hypothesis is used. Full line incidence alone gives no order on a segment. The distinction is visible on the result card. Unsupported numerical branches are withheld.
 
 ### Changed frozen tests
 
@@ -224,6 +234,16 @@ $ pnpm verify   # W6 cards, eb41b17
 $ pnpm exec vitest run scripts/discovery-review scripts/discovery-benchmark
  Test Files  2 passed (2)
       Tests  13 passed (13)
+```
+
+Intermediate measurements on a shared CPU.
+
+```text
+$ pnpm discovery:benchmark --all --out …  (68d4100)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 0 folded, 0 hidden | above median 1, p90 7 | 0/863 audit failures | median 5215.8 ms, max 21109.3 ms
+Hold-out | 77 figures, 80 claims | 50/74 eligible found (67.6%), 0 folded, 13 hidden | above median 1, p90 7 | 0/1443 audit failures | median 6500.3 ms, max 47201.8 ms
+$ pnpm discovery:benchmark --out …  (6c952be)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 0 folded, 0 hidden | above median 1, p90 7 | 0/819 audit failures | median 4507.8 ms, max 36235.3 ms
 ```
 
 ### Requests
