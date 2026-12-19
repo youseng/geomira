@@ -1,9 +1,13 @@
 /** ADR-0112. Build the length system only on the first unresolved metric query. */
 import { ONE, parseRational } from '@geomira/num/rational';
+import type { Closure } from './closure';
+import type { AngleVars } from './angles';
+import type { Lattice } from './lattice';
+import { AA_POINTS, AA_WORK, TriangleRatios } from './ratio-aa';
 import type { ClosureState, TermArg } from './closure-view';
 import { MAX_MAP_POINTS } from './closure-maps';
 import { mapSource, ratioKey } from './closure-reasons';
-import { expand, step, type Input } from './provenance';
+import { best, expand, step, type Input } from './provenance';
 import {
   COMPONENT_BITS,
   DIVISOR_LIMIT,
@@ -20,7 +24,7 @@ const SCALE_LIMIT = 128;
 const MAP_WORK = 512;
 
 export function ratioLimitText(): string {
-  return `Ratio chasing uses up to ${String(SCALE_LIMIT)} scale relations and ${String(MAP_WORK)} similarity checks per snapshot. Bisectors and secants each allow ${String(RULE_WORK)} steps. Rational components are limited to ${String(COMPONENT_BITS)} bits and trial divisors through ${String(DIVISOR_LIMIT)}.`;
+  return `Ratio limits per snapshot are ${String(SCALE_LIMIT)} scales, ${String(MAP_WORK)} map steps (${String(MAX_MAP_POINTS)} points per map) and ${String(RULE_WORK)} steps each for bisectors and secants. AA tries ${String(AA_WORK)} pairs per snapshot and per query (${String(AA_POINTS)} extra vertices). Rational components use up to ${String(COMPONENT_BITS)} bits and trial divisors through ${String(DIVISOR_LIMIT)}.`;
 }
 
 export function ratioKind(kind: string): boolean {
@@ -30,7 +34,7 @@ export function ratioKind(kind: string): boolean {
 }
 
 /** Existing midpoint, map, equal-distance and displayed length relations carry their own traces. */
-function scales(c: ClosureState, basis: RatioBasis): void {
+function scales(c: ClosureState, basis: RatioBasis, triangles: TriangleRatios): void {
   let work = 0;
   for (const r of c.ratios) {
     if (++work > SCALE_LIMIT) break;
@@ -41,7 +45,10 @@ function scales(c: ClosureState, basis: RatioBasis): void {
     const f = parseRational(k.slice(1));
     if (!a || !b || !p || !q || !f.ok) continue;
     const source = c.reasons?.get(ratioKey(s, t, k));
-    basis.insert(equation(c, [[a, b]], [[p, q]], f.value, [source]), 'Apply a fixed length ratio');
+    const row = equation(c, [[a, b]], [[p, q]], f.value, [source]);
+    if (!row) continue;
+    triangles.scale(s, t, f.value);
+    basis.insert(row, 'Apply a fixed length ratio');
   }
 }
 
@@ -110,16 +117,28 @@ function similarities(c: ClosureState, basis: RatioBasis): void {
 
 export class Ratios {
   private readonly basis = new RatioBasis();
-  constructor(private readonly c: ClosureState) {
-    scales(c, this.basis);
+  private readonly triangles: TriangleRatios;
+  constructor(
+    private readonly c: Closure,
+    vars: AngleVars,
+    lattice: Lattice,
+  ) {
+    this.triangles = new TriangleRatios(c, vars, lattice);
+    scales(c, this.basis, this.triangles);
     similarities(c, this.basis);
     bisectors(c, this.basis);
     powers(c, this.basis);
+    this.triangles.seed(this.basis);
   }
 
   explain(kind: string, args: readonly TermArg[], goal: string): Derivation | undefined {
     const target = targetEquation(this.c, kind, args);
-    const route = target && this.basis.explain(target, goal);
+    if (!target) return undefined;
+    let route = this.basis.explain(target, goal);
+    if (!route || route.cost > 2) {
+      const extended = this.triangles.extend(this.basis, target);
+      route = best(route, extended?.explain(target, goal));
+    }
     return route && expand('ratio', route);
   }
 }

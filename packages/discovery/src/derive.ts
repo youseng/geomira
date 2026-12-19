@@ -100,7 +100,13 @@ export class Knowledge {
     previous?: Knowledge,
   ) {
     this.symmetry = new Symmetry(closure);
-    if (previous !== undefined && extendsSnapshot(snapshot, previous.snapshot))
+    // Jumping over a displayed group can skip a cheaper intermediate witness.
+    // Rebuild the ordinary bounded prefixes if the supplied one is not adjacent.
+    if (
+      previous !== undefined &&
+      extendsSnapshot(snapshot, previous.snapshot) &&
+      previous.snapshot.extra.length === beforeLast(snapshot)
+    )
       this.prior = previous;
     else {
       const limit = freshPrefix(snapshot);
@@ -133,7 +139,7 @@ export class Knowledge {
     if (chosen?.cost === 0 || chosen?.cost === 1 || !ratioKind(fact.kind)) return chosen;
     const args = termArgs(fact.args);
     for (const k of earlier ? this.prefixes() : [this]) {
-      k.ratios ??= new Ratios(k.closure);
+      k.ratios ??= new Ratios(k.closure, k.vars, k.lattice);
       const d = k.ratios.explain(fact.kind, args, key);
       if (d && (!chosen || d.cost < chosen.cost)) chosen = d;
       if (chosen?.cost === 1) break;

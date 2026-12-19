@@ -10,6 +10,9 @@ import { best, step, type Input, type Witness } from './provenance';
 export type Segment = readonly [string, string];
 type Powers = Map<string, number>;
 export interface Equation {
+  readonly left: readonly Segment[];
+  readonly right: readonly Segment[];
+  readonly scale: Rational;
   readonly powers: Powers;
   readonly inputs: readonly Input[];
 }
@@ -69,7 +72,7 @@ export function equation(
       if (name === undefined) return undefined;
       add(powers, name, sign);
     }
-  return inputs.includes(undefined) ? undefined : { powers, inputs };
+  return inputs.includes(undefined) ? undefined : { powers, inputs, left, right, scale: k };
 }
 
 export function targetEquation(c: ClosureState, kind: string, args: readonly TermArg[]) {
@@ -80,6 +83,7 @@ export function targetEquation(c: ClosureState, kind: string, args: readonly Ter
     return args.length === 5 && k && 'lit' in k
       ? equation(c, [[a, b]], [[d, e]], k.lit)
       : undefined;
+  if (kind !== 'ratio' && kind !== 'length_product') return undefined;
   if (args.length !== 8 || !f || !g || !h || !i) return undefined;
   return kind === 'ratio'
     ? equation(
@@ -124,11 +128,20 @@ function weighted(source: Witness | undefined, k: number) {
 
 /** This lattice uses only ordinary columns, so the separate angular modulus cannot contribute. */
 export class RatioBasis {
-  private readonly lattice = new Lattice();
-  private readonly names = new Map<string, number>();
-  private readonly direct = new Map<string, Witness>();
-  private readonly originals = new Map<string, Powers>();
-  private readonly insertions: string[] = [];
+  private readonly lattice: Lattice;
+  private readonly names: Map<string, number>;
+  private readonly direct: Map<string, Witness>;
+  private readonly originals: Map<string, Powers>;
+  private readonly insertions: string[];
+
+  /** Query-specific AA rows must never affect the next query. */
+  constructor(source?: RatioBasis) {
+    this.lattice = source?.lattice.clone() ?? new Lattice();
+    this.names = new Map(source?.names);
+    this.direct = new Map(source?.direct);
+    this.originals = new Map(source?.originals);
+    this.insertions = [...(source?.insertions ?? [])];
+  }
 
   private vector(v: Powers, insert: boolean): Vector | undefined {
     const row: Vector = new Map();
