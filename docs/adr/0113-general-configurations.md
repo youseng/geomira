@@ -1,0 +1,27 @@
+# ADR-0113. Standard configurations from construction incidences
+
+## Context
+
+The finder can label a familiar result after finding it ([ADR-0035](0035-finder-and-special-positions.md)). A label can omit premises. For example, three projections from one point onto three sides give a Simson line only under an extra condition on the point. Using a label as a rule would risk hiding unrelated facts. The [discovery task](../prompts/discovery-for-olympiad-solvers.md) calls for standard facts that can themselves explain other relations.
+
+## Decision
+
+Each entry has a name, its explanation and a matcher over the construction closure. Read only definitions, registry map facts and closure classes. The input knowledge contains no displayed facts, so these entries have no identification parents. Point names and claims play no part. Use coordinates to reject coincidences, ambiguous or degenerate triangles and other failed nondegeneracy conditions. Use the existing decision band. Return claims on existing object IDs. The screen can reject a proposal. The finder must check the current figure and run the local test before displaying a proposal or adding it to the closure and angle lattice.
+
+### Spiral similarity
+
+For a direct similarity fixing S with A ↦ C and B ↦ D, let X be a point on both AC and BD. Require six pairwise distinct finite points and noncollinear XAB and XCD. Then X, A, B, S are concyclic, as are X, C, D, S. Also report incidence of S with either circle when named.
+
+In complex coordinates based at S, C = qA and D = qB for q different from 0 and 1. AC and BD have directions (q − 1)A and (q − 1)B. Thus ∡AXB = ∡ASB = ∡CSD = ∡CXD modulo 180°. Since CB = DA as complex products, exchanging B and C gives the companion pairing when AB and CD have a named intersection. Each pairing has its own distinctness and noncollinearity checks.
+
+Use the named `spiral_center(A,B,C,D)` definition or two point images under the same direct map with a declared fixed point. Translations have no finite center. When X = S, or X is an endpoint or ideal point, decline that pairing. The tests include a case where X = D and nearby samples are valid.
+
+### Work and verification
+
+Build lookup tables in chunks of 32 objects or memberships. Interleave the entries. Every yielded match attempt, including a failed step, counts against the shared configuration pattern limit. Yield control after 16 attempts. Deduplicate by the claim kind's canonical key. A second limit bounds retained proposals. Report truncation in either case.
+
+Each entry has a separate test file under `packages/discovery/test/configuration-library-*.test.ts`. Check the generated statements on random triangles and their reflections. For rational constructions, evaluate over Q and exercise the exact prime-field rung with cryptographic entropy and a small rational budget. Respect selector and radical exclusions. Feed the facts into the closure and angle lattice and check that false substitutions do not follow.
+
+## Consequences and alternatives
+
+A missing object, an incidence outside the closure, an ambiguous separation or an exhausted budget can prevent a match. The regular finder remains available in those cases. Exhaustive tuples would multiply the work on a dense figure. Numeric coincidence alone would allow a free point placed on a line to act as its constructed intersection.

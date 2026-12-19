@@ -1,0 +1,51 @@
+/** Construction-only configuration patterns (ADR-0113). Confirmation belongs to the finder. */
+import { makeCandidate } from './candidates';
+import { asFact } from './confirm';
+import { SPIRAL } from './configuration-library-spiral';
+import { ConfigurationView, type Configuration, type Proposal } from './configuration-library-view';
+import type { LibraryEnv, LibraryReport, StandardFact } from './patterns';
+import type { Ticking } from './ticking';
+
+const ENTRIES: readonly Configuration[] = [SPIRAL];
+
+function propose(env: LibraryEnv, entry: Configuration, p: Proposal): StandardFact | undefined {
+  const kind = env.kinds.get(p.kind);
+  const args = p.ids.map((id) => ({ id }));
+  if (kind === undefined || env.screen.decide(kind, args).kind !== 'true') return undefined;
+  const { name, reason } = entry;
+  const triangle = p.triangle === undefined ? {} : { triangle: p.triangle };
+  return {
+    fact: asFact(makeCandidate(kind, args)),
+    source: { name, reason, parents: [], ...triangle },
+  };
+}
+
+/** Interleave matchers so a dense family cannot spend the entire pattern budget first. */
+export function* configurationLibrary(env: LibraryEnv): Ticking<LibraryReport> {
+  const v = new ConfigurationView(env);
+  yield* v.index();
+  const running = new Map(ENTRIES.map((entry) => [entry, entry.match(v)]));
+  const seen = new Set<string>();
+  const facts: StandardFact[] = [];
+  let attempts = 0;
+  while (running.size > 0) {
+    for (const [entry, steps] of running) {
+      const step = steps.next();
+      if (step.done) {
+        running.delete(entry);
+        continue;
+      }
+      if (attempts >= env.patternLimit)
+        return { facts, caps: ['Configuration pattern limit reached (' + String(attempts) + ')'] };
+      if (++attempts % 16 === 0) yield undefined;
+      if (step.value === undefined) continue;
+      const p = propose(env, entry, step.value);
+      if (p === undefined || seen.has(p.fact.key)) continue;
+      if (facts.length >= env.factLimit)
+        return { facts, caps: ['Configuration fact limit reached (' + String(facts.length) + ')'] };
+      facts.push(p);
+      seen.add(p.fact.key);
+    }
+  }
+  return { facts, caps: [] };
+}
