@@ -20,6 +20,14 @@ The independent ratio check at `08c0f07` accepted 180 positive queries, refused 
 
 The review of hidden explanations at `7a5fa16` also checked the pedal circle, the equilateral radius ratio, incenter and excenter contacts, and reflected chords. A repeated bound term could delay screening. [Registration now reuses argument slots](../../packages/discovery/test/bound-terms.test.ts). The original and named nested forms both reached screening on step 38 in the reviewer's rerun.
 
+### Double contacts and repeated auxiliary points
+
+A later reviewer used synthetic diagrams at `c8aa4a1` and checked the correction in [ADR-0227](../adr/0227-distinct-auxiliary-points.md). Two tangent circles can have a repeated root. A second calculation of P gave a true tangency at P, yet the explanation incorrectly called it a new contact. In a separate family, translating an existing mark by a large vector and back could make the same point look new to a secant or reflection search.
+
+The reviewer tried three scales of the [double root](../../packages/discovery/test/contact-transfer.test.ts) and six instances of cancellation, then repeated the latter construction with a genuinely different point. The independent calculation rejected all nine duplicates. All three positive controls kept the relevant proposal. The 36 focused tests passed.
+
+The same review checked 504 Miquel configurations, 128 choices of tangent rays, 210 inversion cases including displaced centers, 32 bisector projections and 192 axis examples. The circle tests used rational arithmetic. The direction and orientation checks used 32,400 direction pairs, 128,164 choices of half-turn and 128,880 signed turns. The tangency grid included 906 proper transfers, 88 double roots, 560 collapsed crossings and 46 degenerate target triples.
+
 ## Special positions and engineering rules
 
 The independent rules review at `569d1e4` included the staged public controls. The cases below use both the original and the proposed drawings.
@@ -36,6 +44,8 @@ The review also covered purity, source size, dependencies, terminology, seeded r
 ## What reaches a solver
 
 The [seeded 20-drawing panel](discovery-panel.md) preserves every rating, including 44 trivial and 25 standard cards in the first two tiers. A reviewer can count a repeated link against a whole class. [Focused titles](../adr/0185-mixed-equalities-after-display.md) distinguish a new link from earlier ones while preserving the full list. [Recognitions](../adr/0215-group-identifications-of-one-point.md) show **Configuration** and group the names of one point. Routine consequences of a [known circle](../../packages/discovery/test/cyclic-trivia.test.ts), [two equidistant marks](../../packages/discovery/test/axis-extension.test.ts) or a [confirmed right angle](../../packages/discovery/test/bisector-crossing.test.ts) have short derivations. A local order condition can still carry information beyond incidence on the full line.
+
+A browser run on a phone-sized viewport hit its time limit with 17 checked relations and no completed comparisons. The [interrupted ranking](../adr/0234-interrupted-ranking.md) now keeps the checked items in a separate disclosure. A later stop while listing consequences leaves completed rankings in place.
 
 ## Limits
 
