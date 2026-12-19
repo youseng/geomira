@@ -20,7 +20,7 @@ function reported(f: Figure) {
 }
 
 function audit(f: Figure, kind: string, labels: string, seed: number) {
-  const data = { kind, args: [...labels].map((k) => ({ id: f.id(k) })) };
+  const data = { kind, args: Array.from(labels, (k) => ({ id: f.id(k) })) };
   const { doc, id } = withFact(f.doc, data);
   const outcome = testClaim(
     { kind: 'testClaim', regime: 'local', doc, claim: id, n: 50, seed },
