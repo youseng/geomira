@@ -70,8 +70,8 @@ function claimRequest(job: Record<string, unknown>): boolean {
   return (
     CLAIM_TESTING &&
     count(job['claim']) &&
-    count(job['n']) &&
-    job['n'] > 0 &&
+    ((job['kind'] === 'branchFix' && job['n'] === undefined) ||
+      (count(job['n']) && job['n'] > 0)) &&
     (job['regime'] === 'local' || job['regime'] === 'global')
   );
 }
