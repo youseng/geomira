@@ -32,7 +32,7 @@ for (const item of selections) {
   if (!all && !(figure.startsWith('isl-') && Number(figure.slice(4, 8)) <= 2015)) continue;
   const source = readFileSync('examples/' + figure.slice(0, 3) + '/' + figure + '.geo', 'utf8');
   const row = review(source, item, registry);
-  if (row.failures.length) process.exitCode = 1;
+  if (row.failures.length || row.conflicts.length) process.exitCode = 1;
   rows.push(row);
   if (rows.length % 10 === 0) console.warn('Solution review • ' + String(rows.length) + ' figures');
 }

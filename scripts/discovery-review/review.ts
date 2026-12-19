@@ -4,6 +4,7 @@ import { claimKindRegistry } from '../../packages/claims/src/kind-registry';
 import { claimArgsOf, type Fact, type FindResult } from '../../packages/discovery/src/types';
 import type { Registry } from '../../packages/kernel/src/registry';
 import { printClaim } from '../../packages/lang/src/print-claim';
+import { combine, inspectLink } from './precision';
 import { audit } from '../discovery-benchmark/audit';
 import { matcher } from '../discovery-benchmark/match';
 import { readFigure, run, score } from '../discovery-benchmark/measure';
@@ -109,10 +110,16 @@ export function review(source: string, item: Selection, registry: Registry) {
   const { result: r } = run(doc, registry);
   const print = (f: Fact) => printClaim(doc, f.kind, claimArgsOf(f));
   const links = r.facts.flatMap((f) => f.chain ?? [f]);
-  const failures = links.flatMap((f, i) => {
-    const why = audit(doc, registry, f, i + 1);
-    return why === undefined ? [] : [print(f) + ' (' + why + ')'];
-  });
+  const checks = links.map((f, i) => ({
+    ...inspectLink(doc, registry, f, i + 1),
+    statement: print(f),
+  }));
+  const failures = checks.flatMap(({ failure, statement }) =>
+    failure === undefined ? [] : [statement + ' (' + failure + ')'],
+  );
+  const conflicts = checks.flatMap(({ tally, statement }) =>
+    tally.excluded ? [statement + ' (' + String(tally.excluded) + ' interval conflicts)'] : [],
+  );
   const top = r.facts.filter((f) => (f.tier ?? 1) <= 2);
   const units = top.map((f) => (f.chain ?? [f]).map(print));
   return {
@@ -120,6 +127,8 @@ export function review(source: string, item: Selection, registry: Registry) {
     reference: reference(source, item, input, registry, r),
     goals: saved(input, registry, r),
     tested: links.length,
+    precision: combine(checks.map((c) => c.tally)),
+    conflicts,
     failures,
     packet: { figure: item.figure, source, units },
   };

@@ -1,3 +1,4 @@
+import { combine } from './precision';
 import type { Row, Selection } from './review';
 import { median, p90 } from '../discovery-benchmark/report';
 
@@ -17,6 +18,7 @@ export function totals(rows: readonly Row[]) {
     hidden: eligible.filter((s) => s.tier === 5).length,
     folded: eligible.filter((s) => s.tier === 4).length,
     above: [median(ranks) ?? '–', p90(ranks) ?? '–'].join(' / '),
+    precision: combine(rows.map((r) => r.precision)),
     tested: rows.reduce((a, b) => a + b.tested, 0),
     failures: rows.flatMap((r) => r.failures).length,
     units: rows.reduce((a, b) => a + b.packet.units.length, 0),
@@ -71,7 +73,7 @@ function detail(row: Row) {
     s ? [s.value, s.rung, s.diagnostic ?? '50/50'].filter(Boolean).join(' • ') : '–',
     !s ? 'no expression' : (s.reason ?? found),
     [row.failures.length, row.tested].join(' / '),
-    [x.limit, ...row.failures].filter(Boolean).join(' • ') || '–',
+    [x.limit, ...row.failures, ...row.conflicts].filter(Boolean).join(' • ') || '–',
   ]);
 }
 
@@ -132,6 +134,11 @@ function saved(rows: readonly Row[]) {
   ];
 }
 
+function secondCheck(label: string, rows: readonly Row[]) {
+  const t = totals(rows).precision;
+  return cells([label, t.consistent, t.excluded, t.unavailable, t.undefined]);
+}
+
 export function report(rows: readonly Row[]) {
   const sets = groups(rows);
   const headings = [
@@ -149,6 +156,16 @@ export function report(rows: readonly Row[]) {
     ...headings,
     ...sets.map((g) => summary(g.name, g.set)),
     summary('All', rows),
+    '',
+    '## Second check of displayed links',
+    '',
+    'One interval calculation for the original drawing and each successful independent draw. Compatible means the calculation found no contradiction. A conflict blocks release. Some formulas are unavailable at this precision. Undefined covers ambiguous constructions on a sampled drawing. Neither supplies evidence. The ordinary audit above still applies to every link.',
+    '',
+    '<!-- prettier-ignore -->',
+    '| Set | Compatible | Conflicts | Unavailable | Undefined |',
+    '| --- | --- | --- | --- | --- |',
+    ...sets.map((g) => secondCheck(g.name, g.set)),
+    secondCheck('All', rows),
     '',
     '## By year',
     '',

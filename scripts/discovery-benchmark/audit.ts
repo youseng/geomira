@@ -17,6 +17,8 @@ export function audit(
   registry: Registry,
   fact: Fact,
   index: number,
+  // Optional observer for the separate solution review. It never decides a draw.
+  observe?: (drawing: Document) => void,
 ): string | undefined {
   const w = withFact(doc, fact);
   const prep = prepare(w.doc, w.id, registry);
@@ -29,6 +31,7 @@ export function audit(
     rng: createRng(seed),
   });
   if (current.kind !== 'true') return `current ${current.kind}`;
+  observe?.(p.doc);
   const entropy = cryptoSource((a) => crypto.getRandomValues(a));
   let valid = 0;
   for (let i = 1; i <= DRAWS * RETRY_FACTOR; i++) {
@@ -41,7 +44,10 @@ export function audit(
       entropy,
     });
     if (r.kind === 'false') return `false on draw ${String(i)} (${r.rung})`;
-    if (r.kind === 'true' && ++valid === DRAWS) return undefined;
+    if (r.kind === 'true') {
+      observe?.(sample);
+      if (++valid === DRAWS) return undefined;
+    }
   }
   return `only ${String(valid)} decisions`;
 }
