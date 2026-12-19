@@ -47,6 +47,8 @@ export interface Screen {
   localSample(seed: Seed): Document | undefined;
   /** Decides kind(args) in the current figure by the numeric rung. */
   decide(kind: ClaimKindSpec, args: readonly ScreenArg[]): ScreenDecision;
+  /** Dimensionless residual on the same normalized scale as the numeric rung. */
+  residual(kind: ClaimKindSpec, args: readonly Value<number>[]): number;
   /** The arguments' values in the current figure, or why they are not all available. */
   argValues(kind: ClaimKindSpec, args: readonly ScreenArg[]): Value<number>[] | Undefined;
 }
@@ -153,6 +155,7 @@ export function* screenSteps(
     decide,
     glider,
     localSample: (draw) => localDraw(doc, free, ctx, gliderValue, draw),
+    residual: (kind, args) => kind.residual(scaledArgs(args, k), ctx),
     argValues: (kind, args) => valuesOf(kind, args, base),
   };
 }

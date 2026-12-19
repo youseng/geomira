@@ -22,6 +22,8 @@ export function requireOnConic<T>(
   what: string,
 ): Undefined | undefined {
   const s = onConicSign(F, k, P, ctx);
+  // As in incidence.ts, enclose the conditional formula when incidence remains possible.
+  if (F.kind === 'interval' && s === 'ambiguous') return undefined;
   switch (s) {
     case 0:
       return undefined;

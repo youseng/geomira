@@ -17,8 +17,8 @@ export interface Inexact {
 /** Field sign: a banded sign in FloatField, exact in RationalField, 'none' mod p (no order). */
 export type FieldSign = -1 | 0 | 1 | 'ambiguous' | 'none';
 
-/** The fields of v1. */
-export type FieldKind = 'float' | 'rational' | 'modp';
+/** The three v1 fields and the rejection-only interval arithmetic (ADR-0124). */
+export type FieldKind = 'float' | 'rational' | 'modp' | 'interval';
 
 /**
  * A field of numbers. Element types must not be objects with `kind: 'inexact'`.

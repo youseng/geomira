@@ -28,6 +28,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0123 | Lead      | Presenting equality classes and ranges                      |
 | 0124 | Lead      | Independent interval veto for near coincidences             |
 | 0125 | Lead      | Tangencies, bisectors and stated conditions                 |
+| 0126 | Lead      | Kimberling calculations for the interval screen             |
 
 ### Progress
 
@@ -44,6 +45,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-19 14:09 UTC • Verified and merged the provenance worker at `74ddd1d`. Finder and claim sources at `2fa01d2` match the measured combined preview. Its 78 focused web tests also passed. Next reduce repeated equalities, check transformed figures and finish the phone layout verification. The combined preview found 33/41 development goals (80.5%), 0 folded, 0 hidden, median 1 and p90 7 above, 0/880 audit failures. The separate 76-drawing solution review went from 20 to 25/71 eligible steps, 3 in folds, 14 hidden and 0/1,109 failures. In the first simulated development review 262/579 upper-tier units were trivial, 210 standard, 51 useful and 56 key. Reviewers also flagged 230 links in 65 mixed classes. We now distinguish order within a range from full-line incidence. A full archived solution checkpoint is running.
 
 ### Done
+
+- The [interval screen](adr/0124-interval-screen.md) vetoes near coincidences in [eight examples](../scripts/discovery-benchmark/near-coincidences.test.ts), including two displaced Kimberling centers, a base point off a tangent circle, close radii and a rotation just beyond 60°. The [field](../packages/num/test/interval-field.test.ts) and [claim checks](../packages/discovery/test/precision.test.ts) cover rounding, orders, selectors and singularities. The unchanged [large figure gate](../apps/web/test/find-fairness-150.test.ts) caught the need to enclose a fourth conic intersection conditionally. The fix and the other 90 focused cases passed together.
 
 - The [contact](../packages/discovery/test/contact-witness.test.ts), [symmetry](../packages/discovery/test/symmetry-witness.test.ts), [translation and rotation](../packages/discovery/test/similarity-carriers.test.ts) rules and [class summaries](../apps/web/test/discovery-class-focus.test.tsx) address the first development review. [Partition tests](../packages/discovery/test/class-focus.test.ts) cover all three kinds of equality class.
 
@@ -99,8 +102,6 @@ Integration, independent reviews and release verification are in progress.
 
 The interim failures in the cap and trivial-facts tests preceded the integrated search and ranking. The full merged suite is being checked.
 
-A separate numerical review found close radii, identities and angle relations accepted by the standard noise floor or contact band even after 200 samples. The ADR-0124 regression cases and a separate veto are in progress.
-
 The baseline has independent audit failures. Run `pnpm discovery:benchmark --all --out report.md` at a checkpoint to reproduce. The public gate remains closed.
 
 ### Uncertain
@@ -108,6 +109,8 @@ The baseline has independent audit failures. Run `pnpm discovery:benchmark --all
 No new mathematical assertions at the baseline.
 
 ### Changed frozen tests
+
+- [ADR-0124](adr/0124-interval-screen.md) • Additions only in `packages/num/test/exports.test.ts` to check the new subpath, exact runtime names and frozen interval object.
 
 - [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • `packages/editor/test/discovery-groups.test.ts` now requires an arc midpoint identification followed by the standard class. The same three links must still add together, round trip and undo in one edit.
 

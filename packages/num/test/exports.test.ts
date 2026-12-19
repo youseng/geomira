@@ -6,6 +6,7 @@ import * as assert from '../src/assert';
 import * as complex from '../src/complex';
 import * as field from '../src/field';
 import * as floatField from '../src/float-field';
+import * as intervalField from '../src/interval-field';
 import * as modp from '../src/modp';
 import * as rationalField from '../src/rational-field';
 import * as rational from '../src/rational';
@@ -81,6 +82,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
     names: ['allExact', 'inexact', 'isInexact', 'mapExact', 'withDivisorLog', 'withSqrtLog'],
   },
   './float-field': { module: floatField, names: ['FloatField'] },
+  './interval-field': { module: intervalField, names: ['IntervalField', 'UNIT'] },
   './rational-field': { module: rationalField, names: ['RationalField'] },
   './modp': { module: modp, names: ['ModPField', 'P'] },
   './complex': {
@@ -121,6 +123,7 @@ describe('@geomira/num subpath exports (ADR-0002)', () => {
     for (const f of [floatField.FloatField, rationalField.RationalField, modp.ModPField]) {
       expect(Object.isFrozen(f)).toBe(true);
     }
+    expect(Object.isFrozen(intervalField.IntervalField)).toBe(true);
     expect(Object.isFrozen(rational.ZERO)).toBe(true);
     expect(Object.isFrozen(rational.ONE)).toBe(true);
   });

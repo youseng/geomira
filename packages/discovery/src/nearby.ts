@@ -1,5 +1,6 @@
 /** Shared local screens are a rejection filter. The ordinary local job still confirms each result. */
 import { hypothesesInFigure } from '@geomira/claims/figure-hypotheses';
+import { precisionSteps, type GuardedScreen } from './precision';
 import { screenSteps, type Screen } from '@geomira/claims/screen';
 import type { Document } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
@@ -16,10 +17,11 @@ export function* nearbySteps(
   doc: Document,
   registry: Registry,
   seed: Seed,
-): Generator<undefined, Screen | { readonly reason: string }, unknown> {
+): Generator<undefined, GuardedScreen | { readonly reason: string }, unknown> {
   const base = yield* screenSteps(doc, registry, seed);
   if ('reason' in base) return base;
-  const other: Screen[] = [];
+  const precision = yield* precisionSteps(doc, registry, base.ctx);
+  const other: { s: Screen; p: typeof precision }[] = [];
   for (let i = 0; i < NEARBY; i++) {
     yield undefined;
     const draw = deriveSeed(seed, i + 1);
@@ -28,18 +30,23 @@ export function* nearbySteps(
     if (d.assumptions.length && hypothesesInFigure(d, registry).some((h) => h.status !== 'holds'))
       continue;
     const s = yield* screenSteps(d, registry, deriveSeed(draw, 1));
-    if (!('reason' in s)) other.push(s);
+    if (!('reason' in s)) {
+      other.push({ s, p: yield* precisionSteps(d, registry, s.ctx) });
+    }
   }
   return {
     ...base,
+    precision,
     decide(kind, args) {
       const original = base.decide(kind, args);
       if (original.kind !== 'true') return original;
-      for (const s of other) {
+      for (const { s, p } of other) {
         const trial = s.decide(kind, args);
-        if (trial.kind === 'false')
+        if (trial.kind === 'false' || (trial.kind === 'true' && p.rejects(s, kind, args)))
           return { kind: 'ambiguous', reason: 'changes under a nearby motion' };
       }
+      if (precision.rejects(base, kind, args))
+        return { kind: 'ambiguous', reason: 'separated at higher precision' };
       return original;
     },
   };

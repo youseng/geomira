@@ -1,5 +1,6 @@
 /** A result must hold on the current drawing and in the local job, for the exact claim printed. */
-import { screenSteps, type Screen } from '@geomira/claims/screen';
+import { precisionSteps, type GuardedScreen } from './precision';
+import { screenSteps } from '@geomira/claims/screen';
 import { evalClaim } from '@geomira/claims/eval-claim';
 import { callsOf } from '@geomira/claims/expr-path';
 import { hypothesesInFigure } from '@geomira/claims/figure-hypotheses';
@@ -19,7 +20,7 @@ export interface CheckEnv {
   readonly env: DiscoveryEnv;
   readonly kinds: ClaimKinds;
   readonly n: number;
-  readonly screen?: Screen;
+  readonly screen?: GuardedScreen;
 }
 
 export function withFact(
@@ -43,7 +44,7 @@ export function withFact(
  * checks can only veto an answer. Nondecisions and rejected hypotheses never count as evidence.
  */
 function* branchChallenge(
-  e: CheckEnv,
+  e: CheckEnv & { screen: GuardedScreen },
   f: Fact,
   w: ReturnType<typeof withFact>,
 ): Ticking<string | undefined> {
@@ -62,9 +63,7 @@ function* branchChallenge(
   const sensitive = branch || ['angle_eq', 'angle_sum', 'angle_diff', 'on'].includes(f.kind);
   const slider = symbols.some((expr) => callsOf(expr).some(({ call }) => call.tool === 'param'));
   if (!sensitive && !slider) return undefined;
-  const screen =
-    e.screen ?? (yield* screenSteps(e.job.doc, e.env.registry, deriveSeed(e.job.seed, 0)));
-  if ('reason' in screen) return 'cannot check nearby branches';
+  const { screen } = e;
   const probes = sensitive ? [challenges, jointChallenges] : [];
   if (slider) probes.push(sliderChallenges);
   for (const probe of probes)
@@ -117,6 +116,12 @@ export function* checkFact(e: CheckEnv, f: Fact, run: number): Ticking<Verdict |
     const v = r.value.verdict;
     if (v.kind !== 'holds') return v.kind;
     if (v.current?.value !== 'true') return 'does not hold in this drawing';
-    return (yield* branchChallenge(e, f, w)) ?? summary(v);
+    const screen =
+      e.screen ?? (yield* screenSteps(e.job.doc, e.env.registry, deriveSeed(e.job.seed, 0)));
+    const kind = e.kinds.get(f.kind);
+    if ('reason' in screen || !kind) return 'cannot check this drawing';
+    const p = e.screen?.precision ?? (yield* precisionSteps(e.job.doc, e.env.registry, screen.ctx));
+    if (p.rejects(screen, kind, claimArgsOf(f))) return 'separated at higher precision';
+    return (yield* branchChallenge({ ...e, screen }, f, w)) ?? summary(v);
   }
 }
