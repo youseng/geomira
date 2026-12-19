@@ -2,13 +2,14 @@
 import { makeCandidate } from './candidates';
 import { asFact } from './confirm';
 import { MIQUEL } from './configuration-library-miquel';
+import { RADICAL_AXIS } from './configuration-library-radical-axis';
 import { SIMSON } from './configuration-library-simson';
 import { SPIRAL } from './configuration-library-spiral';
 import { ConfigurationView, type Configuration, type Proposal } from './configuration-library-view';
 import type { LibraryEnv, LibraryReport, StandardFact } from './patterns';
 import type { Ticking } from './ticking';
 
-const ENTRIES: readonly Configuration[] = [SIMSON, MIQUEL, SPIRAL];
+const ENTRIES: readonly Configuration[] = [SIMSON, MIQUEL, RADICAL_AXIS, SPIRAL];
 
 function propose(env: LibraryEnv, entry: Configuration, p: Proposal): StandardFact | undefined {
   const kind = env.kinds.get(p.kind);

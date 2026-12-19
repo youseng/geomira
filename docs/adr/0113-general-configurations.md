@@ -20,6 +20,12 @@ For a noncollinear base triangle ABC and D, E, F on the lines BC, CA, AB, requir
 
 Indeed ∡DME = ∡DMF + ∡FME = ∡DBF + ∡FAE = ∡DCE modulo 180°. A double intersection at F fails distinctness.
 
+### Radical axis
+
+Given two defined circles with distinct centers, every common point has zero power to both. Report it on their named radical axis. Two distinct common points determine that axis. Report them collinear with each further named point of the axis, and report their line perpendicular to the line of centers when both lines are named. Subtracting the two powers cancels the quadratic term and gives a linear equation with normal parallel to the line of centers.
+
+A single point at tangency supports incidence. A chord needs two distinct points. A nested circle definition or radical axis is allowed in a premise. Check the values of nested circles with the kernel on the screen's existing value map. Only full lines and circles can be named in an incidence conclusion, since being on a carrier says nothing about the range of a segment or arc.
+
 ### Spiral similarity
 
 For a direct similarity fixing S with A ↦ C and B ↦ D, let X be a point on both AC and BD. Require six pairwise distinct finite points and noncollinear XAB and XCD. Then X, A, B, S are concyclic, as are X, C, D, S. Also report incidence of S with either circle when named.
@@ -30,7 +36,7 @@ Use the named `spiral_center(A,B,C,D)` definition or two point images under the 
 
 ### Work and verification
 
-Build lookup tables in chunks of 32 objects or memberships. Interleave the entries. Every yielded match attempt, including a failed step, counts against the shared configuration pattern limit. Yield control after 16 attempts. Deduplicate by the claim kind's canonical key. A second limit bounds retained proposals. Report truncation in either case.
+Build lookup tables in chunks of 32 objects, terms or memberships, with an additional yield before evaluating an inline circle. Interleave the entries. Every yielded match attempt, including a failed step, counts against the shared configuration pattern limit. Yield control after 16 attempts. Deduplicate by the claim kind's canonical key. A second limit bounds retained proposals. Report truncation in either case.
 
 Each entry has a separate test file under `packages/discovery/test/configuration-library-*.test.ts`. Check the generated statements on random triangles and their reflections. For rational constructions, evaluate over Q and exercise the exact prime-field rung with cryptographic entropy and a small rational budget. Respect selector and radical exclusions. Feed the facts into the closure and angle lattice and check that false substitutions do not follow.
 
