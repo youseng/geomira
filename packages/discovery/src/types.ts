@@ -149,11 +149,15 @@ export interface HiddenFact extends Fact {
   readonly parents: readonly string[];
 }
 
-/** Hidden facts listed under a shown fact: their count, and the first of them (consequences.ts). */
-export interface Consequences {
+/** Hidden facts listed under a shown fact: each member and the rule that supports it. */
+export interface FactList<T extends Fact> {
   readonly count: number;
-  readonly shown: readonly HiddenFact[];
+  /** First batch, retaining the original preview boundary. */
+  readonly shown: readonly T[];
+  /** Every subsequent statement, in order. Absent for a short list. */
+  readonly remaining?: readonly T[];
 }
+export type Consequences = FactList<HiddenFact>;
 
 export interface FoundFact extends Fact {
   /** Display order. A construction fact or short consequence lives in a separate list (tier 5). */
@@ -197,15 +201,26 @@ export interface FindBudget {
   readonly matchLimit?: number;
   readonly patternLimit?: number;
   readonly factLimit?: number;
+  /** Number of point pairs used to build unnamed lines and midpoints. */
+  readonly probeLimit?: number;
+  /** Additional candidate checks over the temporary constructions. */
+  readonly inlineLimit?: number;
 }
 
-export const DEFAULT_FIND_BUDGET: FindBudget & { readonly firstLook: number } = Object.freeze({
+export const DEFAULT_FIND_BUDGET: Required<FindBudget> = Object.freeze({
   candidatesPerKind: 20_000,
   countLimit: 2_000_000,
   tests: 60,
   results: 50,
   n: 200,
   firstLook: 1_000,
+  triangleLimit: 24,
+  centerLimit: 24 * 215,
+  matchLimit: 128,
+  patternLimit: 4_000,
+  factLimit: 64,
+  probeLimit: 120,
+  inlineLimit: 20_000,
 });
 
 export interface FindJob {
@@ -234,7 +249,13 @@ export interface Unconfirmed {
   readonly verdict: string;
 }
 
+/** A name used only inside a replay trace. Never a document reference in a statement. */
+export interface InlineTerm {
+  readonly id: number;
+  readonly expression: Expr;
+}
 export interface FindResult {
+  readonly inlineTerms?: readonly InlineTerm[];
   readonly kind: 'found';
   readonly seed: Seed;
   readonly budget: FindBudget;
@@ -242,8 +263,8 @@ export interface FindResult {
   readonly facts: readonly FoundFact[];
   /** Confirmed facts beyond budget.results (counted, not shown). */
   readonly beyondResults: number;
-  /** Construction facts: their count, and the first CONSTRUCTION_SHOWN of them. */
-  readonly construction: { readonly count: number; readonly shown: readonly Fact[] };
+  /** Construction facts: all distinct statements, including group members. */
+  readonly construction: FactList<Fact>;
   /** Facts the screen called true that the local test did not confirm. */
   readonly unconfirmed: readonly Unconfirmed[];
   /** Surviving facts not tested (the test budget or the time). */
@@ -260,6 +281,7 @@ export interface FindResult {
   readonly caps: readonly string[];
 }
 
+/** Legacy first-page size. It no longer truncates the result. */
 export const CONSTRUCTION_SHOWN = 200;
 
 export type Cancelled = { readonly kind: 'cancelled' };
