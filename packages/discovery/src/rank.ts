@@ -170,13 +170,34 @@ class Display {
     this.snaps = new Snapshots(initial, env);
   }
 
+  /** ADR-0185. Test only title candidates, before adding this class to the
+   * closure. Unexplained links and links with costly explanations stay. */
+  private *headline(f: FoundFact): Ticking<FoundFact> {
+    const links = f.chain;
+    if (!links || links.length < 2 || f.standard || f.identification || !this.shown.length)
+      return f;
+    const original = f.focusLinks ?? links.map((_, i) => i);
+    if (original.length < 2) return f;
+    const focusLinks: number[] = [];
+    for (const i of original) {
+      if (this.stopped()) return f;
+      const link = links[i];
+      if (!link) return f;
+      if (i !== original[0]) yield undefined;
+      const d = yield* this.derive(link);
+      if (!d || d.cost >= LONG_DERIVATION_COST) focusLinks.push(i);
+    }
+    if (this.stopped() || !focusLinks.length || focusLinks.length === original.length) return f;
+    return { ...f, focusLinks };
+  }
+
   /** Never grant a premise when a result limit prevents it from being displayed. */
   *show(f: FoundFact): Ticking<void> {
     if (this.shown.length >= (this.env.limit ?? Infinity)) {
       this.beyond++;
       return;
     }
-    this.shown.push(f);
+    this.shown.push(yield* this.headline(f));
     if (this.stopped()) return;
     const links = claimsOf(f, this.env.arguments);
     if (links.length === 0) {
@@ -204,7 +225,7 @@ class Display {
   }
 
   /** A partial derivation cannot hide a checked statement. */
-  private *derive(f: FoundFact): Ticking<Derivation | undefined> {
+  private *derive(f: Chained): Ticking<Derivation | undefined> {
     const g = this.snaps.deriveSteps(f);
     while (!this.stopped()) {
       const next = g.next();
