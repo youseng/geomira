@@ -53,17 +53,72 @@ function negate(v: Vector): Vector {
   return new Map([...v].map(([k, x]) => [k, -x]));
 }
 
-export class Lattice {
-  private readonly rows = new Map<number, Vector>();
+/** Pivot row and a combination of original input rows giving it modulo MODULUS. */
+interface BasisRow {
+  readonly v: Vector;
+  readonly weights: Vector;
+}
 
-  constructor(rows?: ReadonlyMap<number, Vector>) {
-    if (rows === undefined) this.rows.set(CONST, new Map([[CONST, MODULUS]]));
-    else for (const [k, v] of rows) this.rows.set(k, new Map(v));
+/** Cap the support even when a long Euclidean reduction would make it dense. */
+const MAX_SUPPORT = 256;
+
+/** Reduction by the modulus itself needs no input row or coefficient. */
+function normalize(row: Vector): Vector {
+  const v = new Map<number, number>();
+  for (const [k, x] of row) {
+    const y = k === CONST ? ((x % MODULUS) + MODULUS) % MODULUS : x;
+    if (y !== 0) v.set(k, y);
+  }
+  return v;
+}
+
+/** Reduce two rows together. Changing either without the other would invalidate its witness. */
+function subtract(a: BasisRow, q: number, b: BasisRow): BasisRow | undefined {
+  const v = axpy(a.v, q, b.v);
+  const weights = axpy(a.weights, q, b.weights);
+  if (v === undefined || weights === undefined || weights.size > MAX_SUPPORT) return undefined;
+  return { v, weights };
+}
+
+function positive(row: BasisRow, p: number): BasisRow {
+  return (row.v.get(p) ?? 0) < 0 ? { v: negate(row.v), weights: negate(row.weights) } : row;
+}
+
+/** Replace a pivot only when the old one cannot divide out the arriving row. */
+function eliminate(old: BasisRow, row: BasisRow, p: number) {
+  let a = old;
+  let b = row;
+  const x = old.v.get(p) ?? 1;
+  const y = row.v.get(p) ?? 0;
+  if (y % x === 0) {
+    const rest = subtract(row, y / x, old);
+    return rest === undefined ? undefined : { pivot: old, rest };
+  }
+  // Euclidean algorithm. The pivot retains the gcd, the remainder has a zero at p.
+  while ((b.v.get(p) ?? 0) !== 0) {
+    const q = Math.trunc((a.v.get(p) ?? 0) / (b.v.get(p) ?? 1));
+    const r = subtract(a, q, b);
+    if (r === undefined) return undefined;
+    a = b;
+    b = r;
+  }
+  return { pivot: positive(a, p), rest: b };
+}
+
+export class Lattice {
+  private readonly rows = new Map<number, BasisRow>();
+  private inputs = 0;
+
+  constructor() {
+    this.rows.set(CONST, { v: new Map([[CONST, MODULUS]]), weights: new Map() });
   }
 
-  /** An independent copy (a snapshot before more rows are inserted). */
+  /** Pivot rows are immutable. Later insertions replace entries only in the receiving copy. */
   clone(): Lattice {
-    return new Lattice(this.rows);
+    const copy = new Lattice();
+    copy.inputs = this.inputs;
+    for (const [k, r] of this.rows) copy.rows.set(k, r);
+    return copy;
   }
 
   /** The number of rows (the modulus row included). */
@@ -71,61 +126,60 @@ export class Lattice {
     return this.rows.size;
   }
 
-  /** The constant of `v` reduced into [0, g) by the modulus row (g divides 180). */
-  private reduceConst(v: Vector): Vector {
-    const g = this.rows.get(CONST)?.get(CONST);
-    const c = v.get(CONST);
-    if (g === undefined || c === undefined) return v;
-    const r = ((c % g) + g) % g;
-    const out = new Map(v);
-    if (r === 0) out.delete(CONST);
-    else out.set(CONST, r);
-    return out;
-  }
-
-  /** Inserts a row; returns false when it had to be dropped (the safe-integer guard). */
+  /** Insert atomically. A rejected row leaves no partial pivot change or dangling reference. */
   insert(row: Vector): boolean {
+    const i = this.inputs++;
     if (!valid(row)) return false;
-    let v: Vector | undefined = new Map([...row].filter(([, x]) => x !== 0));
+    let r: BasisRow = { v: normalize(row), weights: new Map([[i, 1]]) };
+    const changes = new Map<number, BasisRow>();
     for (;;) {
-      v = this.reduceConst(v);
-      const p = minColumn(v);
-      if (p === undefined) return true;
+      const p = minColumn(r.v);
+      if (p === undefined) break;
       const old = this.rows.get(p);
       if (old === undefined) {
-        this.rows.set(p, (v.get(p) ?? 0) < 0 ? negate(v) : v);
-        return true;
+        changes.set(p, positive(r, p));
+        break;
       }
-      // The Euclidean algorithm on the pivot entries: a keeps the gcd, b ends with 0 there.
-      let a: Vector = old;
-      let b: Vector = v;
-      while ((b.get(p) ?? 0) !== 0) {
-        const q = Math.trunc((a.get(p) ?? 0) / (b.get(p) ?? 1));
-        const r = axpy(a, q, b);
-        if (r === undefined) return false;
-        a = b;
-        b = r;
-      }
-      this.rows.set(p, (a.get(p) ?? 0) < 0 ? negate(a) : a);
-      if (p === CONST) return true;
-      v = b;
+      const result = eliminate(old, r, p);
+      if (result === undefined) return false;
+      if (result.pivot !== old) changes.set(p, result.pivot);
+      r = result.rest;
+      if (r.v.has(CONST)) r = { v: normalize(r.v), weights: r.weights };
     }
+    for (const [p, v] of changes) this.rows.set(p, v);
+    return true;
   }
 
-  /** Whether `v` is an integer combination of the rows (the congruence follows). */
+  /** Membership alone (the screening path) never expands witnesses. */
   contains(vector: Vector): boolean {
+    return this.reduce(vector);
+  }
+
+  /** Signed weights by zero-based insertion number. Undefined if no safe witness was found. */
+  combination(vector: Vector): Vector | undefined {
+    const out = { weights: new Map<number, number>() };
+    return this.reduce(vector, out) ? out.weights : undefined;
+  }
+
+  private reduce(vector: Vector, out?: { weights: Vector }): boolean {
     if (!valid(vector)) return false;
-    let v: Vector | undefined = new Map([...vector].filter(([, x]) => x !== 0));
+    let v: Vector | undefined = normalize(vector);
     for (;;) {
-      v = this.reduceConst(v);
       const p = minColumn(v);
       if (p === undefined) return true;
       const row = this.rows.get(p);
       const x = v.get(p) ?? 0;
-      const pivot = row?.get(p);
+      const pivot = row?.v.get(p);
       if (row === undefined || pivot === undefined || x % pivot !== 0) return false;
-      v = axpy(v, x / pivot, row);
+      const q = x / pivot;
+      v = axpy(v, q, row.v);
       if (v === undefined) return false;
+      if (v.has(CONST)) v = normalize(v);
+      if (out !== undefined) {
+        const weights = axpy(out.weights, -q, row.weights);
+        if (weights === undefined || weights.size > MAX_SUPPORT) return false;
+        out.weights = weights;
+      }
     }
   }
 }
