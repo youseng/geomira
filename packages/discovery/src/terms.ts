@@ -19,6 +19,7 @@ import type { Registry } from '@geomira/kernel/registry';
 import type { GuaranteeTerm, MapFacts, MapType } from '@geomira/kernel/tool';
 import type { ValueKind } from '@geomira/kernel/value';
 import type { DefinedTerms } from './closure-defined';
+import { omitSharedInputs } from './term-occurrences';
 import { radiusContacts } from './radius-contact';
 import { conditionFacts } from './condition-facts';
 import { drain, type Ticking } from './ticking';
@@ -76,7 +77,7 @@ export interface Terms {
   readonly same: readonly (readonly [string, string])[];
   /** Circle key → the key of its `center(…)` term (the closure's link from circles to centres). */
   readonly centers: ReadonlyMap<string, string>;
-  /** The key of every registered expression (by identity). */
+  /** Expression identity identifies a slot only when unambiguous (ADR-0244). */
   readonly exprKeys: ReadonlyMap<Expr, string>;
   /** The maps of the document by key, and every image of a term under one (ADR-0039). */
   readonly maps: ReadonlyMap<string, MapRecord>;
@@ -351,6 +352,7 @@ export function* termSteps(
     b.same.push([own, k]);
     if (o.def.kind === 'call') b.call(o.def, own, ref(o.id), String(o.id), 0);
   }
+  yield* omitSharedInputs(doc, b.exprKeys);
   if (checked) {
     b.instances.push(...(yield* conditionFacts(doc, b.terms, b.exprKeys, objectKey, checked)));
     b.instances.push(...(yield* radiusContacts(doc, checked, objectKey)));

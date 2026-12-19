@@ -3,7 +3,7 @@ import { claimKindRegistry } from '@geomira/claims/kind-registry';
 import { evalClaim } from '@geomira/claims/eval-claim';
 import { createRng } from '@geomira/num/rng';
 import { expect, it } from 'vitest';
-import { Figure, REGISTRY, n, q } from '../../claims/test/helpers/build';
+import { c, Figure, REGISTRY, n, q } from '../../claims/test/helpers/build';
 import { withFact } from '../src/confirm';
 import { knowledgeSteps } from '../src/derive';
 import { LONG_DERIVATION_COST } from '../src/explain';
@@ -67,4 +67,19 @@ it('requires both an established equality and a real midpoint', () => {
   expect(check('VXVM', '2').d).toBeUndefined();
   expect(check('PXPN', '2').d).toBeUndefined();
   expect(check('XXVM', '2').d).toBeUndefined();
+});
+
+it('does not substitute another glider sharing the same expression into the axis', () => {
+  function query(move?: string) {
+    const f = new Figure().point('O', 0, 0).point('B', 3, -4).def('w', 'circle', 'O', 'B');
+    const a = f.expr(c('on', 'w', n('1/2')));
+    f.def('l', 'bisector', a, 'O', 'B')
+      .def('P', 'on', 'l', n(2))
+      .add('A', move === undefined ? a : c('on', 'w', n(move)))
+      .def('M', 'midpoint', 'P', 'B');
+    return queries(f)('APPM', '2');
+  }
+  expect(query('1/3').result.value).toBe('false');
+  expect(query('1/2').d).toBeUndefined();
+  expect(query().d).toBeUndefined();
 });

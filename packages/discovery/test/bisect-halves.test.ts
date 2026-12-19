@@ -113,3 +113,26 @@ it('needs the proposed internal axis through both marks', () => {
   expect(d).toBeUndefined();
   expect(check(mirrored(0, 0, 2, 0, false)).d).toBeUndefined();
 });
+
+/** ADR-0244. Independent free inputs can share an expression object. */
+it.each(['halves', 'reflection'])('does not substitute a shared free vertex in %s', (kind) => {
+  function drawing(move?: number) {
+    const f = new Figure().point('O', 0, 0).point('B', 3, -4);
+    if (kind === 'reflection') f.point('X', 2, 3);
+    const a = f.expr(c('point', n(3), n(4)));
+    f.def('l', 'bisector', a, 'O', 'B');
+    if (kind === 'halves') f.def('P', 'on', 'l', n(2));
+    f.add('A', move === undefined ? a : c('point', n(move), n(4)));
+    if (kind === 'halves')
+      return f
+        .def('X', 'on', c('bisector', 'A', 'O', 'P'), n(1))
+        .def('Y', 'on', c('bisector', 'P', 'O', 'B'), n(1));
+    return f
+      .def('P', 'on', c('bisector', 'A', 'O', 'B'), n(2))
+      .def('R', 'reflect', 'X', 'l')
+      .def('Y', 'on', c('line', 'O', 'R'), n(3));
+  }
+  expect(check(drawing(4)).result.value).toBe('false');
+  expect(check(drawing(3)).d).toBeUndefined();
+  expect(check(drawing()).d).toBeUndefined();
+});
