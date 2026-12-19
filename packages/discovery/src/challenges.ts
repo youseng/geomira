@@ -1,5 +1,5 @@
 /** Extra local motions for branch-sensitive statements (ADR-0110).
- * One coordinate chart at a time. A missing or singular chart supplies no test case.
+ * Move individual inputs and balanced subsets in both directions. A missing or singular chart supplies no test case.
  * These deterministic challenges may veto a local verdict and never raise its tally.
  */
 import { LOCAL_SIGMA } from '@geomira/claims/constants';
@@ -13,11 +13,16 @@ import { add, compare, fromNumber, mul, sub, toNumber, type Rational } from '@ge
 const RAYS = 8;
 const INPUTS_PER_GROUP = 8;
 const DEVIATIONS = 4;
+const JOINT_DEVIATIONS = 3;
 
-function parameter(v: readonly Rational[], sign: number): Rational[] | undefined {
+function parameter(
+  v: readonly Rational[],
+  sign: number,
+  deviations: number,
+): Rational[] | undefined {
   const [min, max, x] = v;
   if (!min || !max || !x || compare(min, max) >= 0) return undefined;
-  const offset = mul(sub(max, min), fromNumber(sign * DEVIATIONS * LOCAL_SIGMA));
+  const offset = mul(sub(max, min), fromNumber(sign * deviations * LOCAL_SIGMA));
   const value = add(x, offset);
   return [min, max, compare(value, min) < 0 ? min : compare(value, max) > 0 ? max : value];
 }
@@ -29,6 +34,7 @@ function move(
   v: readonly Rational[],
   d: number,
   index: number,
+  deviations: number,
 ): Rational[] | undefined {
   const sign = index === 0 ? 1 : -1;
   const [x, y] = v;
@@ -59,12 +65,26 @@ function move(
       return Number.isFinite(a) ? [fromNumber(Math.cos(a)), fromNumber(Math.sin(a))] : undefined;
     }
     case 'param':
-      return parameter(v, sign);
+      return parameter(v, sign, deviations);
     case 'radius':
       return undefined;
     default:
       return assertNever(input.kind, 'challenge input');
   }
+}
+
+/** The same finite set for the one-at-a-time and simultaneous probes. */
+function charts(doc: Document, s: Screen, dependencies: ReadonlySet<number>) {
+  let points = 0,
+    sliders = 0;
+  const group: { input: FreeInput; v: readonly Rational[] }[] = [];
+  for (const input of s.free) {
+    if (!dependencies.has(input.id) || input.kind === 'radius') continue;
+    if ((input.kind === 'point' ? points++ : sliders++) >= INPUTS_PER_GROUP) continue;
+    const v = readFree(doc, input);
+    if (v) group.push({ input, v });
+  }
+  return group;
 }
 
 /** Fixed radii are constants. Change only relevant free inputs in their own chart. */
@@ -76,17 +96,46 @@ export function* challenges(
   const size = figureDiameter(doc) ?? s.ctx.scale;
   const d = DEVIATIONS * LOCAL_SIGMA * (size > 0 ? size : s.ctx.scale);
   if (!(d > 0 && Number.isFinite(d))) return;
-  let points = 0,
-    sliders = 0;
-  for (const input of s.free) {
-    if (!dependencies.has(input.id) || input.kind === 'radius') continue;
-    const point = input.kind === 'point';
-    if ((point ? points++ : sliders++) >= INPUTS_PER_GROUP) continue;
-    const v = readFree(doc, input);
-    if (!v) continue;
-    for (let i = 0; i < (point ? RAYS : 2); i++) {
-      const values = move(s, input, v, d, i);
+  for (const { input, v } of charts(doc, s, dependencies)) {
+    for (let i = 0; i < (input.kind === 'point' ? RAYS : 2); i++) {
+      const values = move(s, input, v, d, i, DEVIATIONS);
       if (values) yield writeFree(doc, [{ input, values }]);
     }
   }
+}
+
+/** Sign in the Sylvester matrix. Each pair of columns disagrees in half the rows. */
+function reversed(row: number, column: number): boolean {
+  let sign = false;
+  for (let bits = row & column; bits !== 0; bits >>= 1) if (bits & 1) sign = !sign;
+  return sign;
+}
+
+/**
+ * A small motion of two marks in opposite directions can cross a branch that
+ * neither individual challenge reaches. Try all pairs of signs through an
+ * orthogonal array, in at most 16 rows, along the same eight rays as above.
+ */
+export function* jointChallenges(
+  doc: Document,
+  s: Screen,
+  dependencies: ReadonlySet<number>,
+): Generator<Document> {
+  const group = charts(doc, s, dependencies);
+  if (group.length < 2) return;
+  const size = figureDiameter(doc) ?? s.ctx.scale;
+  const d = JOINT_DEVIATIONS * LOCAL_SIGMA * (size > 0 ? size : s.ctx.scale);
+  if (!(d > 0 && Number.isFinite(d))) return;
+  const rows = 2 ** Math.ceil(Math.log2(group.length));
+  const rays = group.some(({ input }) => input.kind === 'point') ? RAYS : 2;
+  for (let row = 0; row < rows; row++)
+    for (let ray = 0; ray < rays; ray++) {
+      const moves = group.flatMap(({ input, v }, i) => {
+        const direction = (ray + (reversed(row, i) ? rays / 2 : 0)) % rays;
+        const index = input.kind === 'point' ? direction : Number(direction >= rays / 2);
+        const values = move(s, input, v, d, index, JOINT_DEVIATIONS);
+        return values ? [{ input, values }] : [];
+      });
+      if (moves.length >= 2) yield writeFree(doc, moves);
+    }
 }

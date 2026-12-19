@@ -3,7 +3,7 @@ import { screenSteps, type Screen } from '@geomira/claims/screen';
 import { evalClaim } from '@geomira/claims/eval-claim';
 import { callsOf } from '@geomira/claims/expr-path';
 import { hypothesesInFigure } from '@geomira/claims/figure-hypotheses';
-import { challenges } from './challenges';
+import { challenges, jointChallenges } from './challenges';
 import { runJob } from '@geomira/claims/job';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import { closureOf } from '@geomira/claims/probes';
@@ -39,7 +39,7 @@ export function withFact(
 
 /**
  * A distance or side comparison can switch branches even when its roots remain well apart.
- * Challenge one free input at a time at four local standard deviations. The extra
+ * Challenge single and joint motions in the free inputs’ own charts. The extra
  * checks can only veto an answer. Nondecisions and rejected hypotheses never count as evidence.
  */
 function* branchChallenge(e: CheckEnv, f: Fact, w: ReturnType<typeof withFact>): Ticking<boolean> {
@@ -49,20 +49,21 @@ function* branchChallenge(e: CheckEnv, f: Fact, w: ReturnType<typeof withFact>):
   const branch = [...args, ...defs].some((expr) =>
     callsOf(expr).some(({ call }) => call.selectors.some((s) => s.kind !== 'other')),
   );
-  // The ordinary angle changes its lift at a collinearity even without a selector.
-  if (!branch && !['angle_eq', 'angle_sum', 'angle_diff'].includes(f.kind)) return true;
+  // An ordinary angle can change lift and an incidence can leave a range without a selector.
+  if (!branch && !['angle_eq', 'angle_sum', 'angle_diff', 'on'].includes(f.kind)) return true;
   const screen =
     e.screen ?? (yield* screenSteps(e.job.doc, e.env.registry, deriveSeed(e.job.seed, 0)));
   if ('reason' in screen) return false;
-  for (const d of challenges(w.doc, screen, dependencies)) {
-    yield undefined;
-    if (
-      d.assumptions.length &&
-      hypothesesInFigure(d, e.env.registry).some((h) => h.status !== 'holds')
-    )
-      continue;
-    if (evalClaim(d, w.id, e.env.registry, { kinds: e.kinds }).value === 'false') return false;
-  }
+  for (const probe of [challenges, jointChallenges])
+    for (const d of probe(w.doc, screen, dependencies)) {
+      yield undefined;
+      if (
+        d.assumptions.length &&
+        hypothesesInFigure(d, e.env.registry).some((h) => h.status !== 'holds')
+      )
+        continue;
+      if (evalClaim(d, w.id, e.env.registry, { kinds: e.kinds }).value === 'false') return false;
+    }
   return true;
 }
 
