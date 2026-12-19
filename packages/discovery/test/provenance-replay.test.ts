@@ -13,7 +13,7 @@ import { givenKey } from '../src/provenance';
 import { drain } from '../src/ticking';
 import type { Derivation, DerivationStep } from '../src/types';
 import { inversionFigure, noimage, rotationFigure, spiralFigure } from './figures';
-import { REGISTRY } from './helpers';
+import { REGISTRY, triangle } from './helpers';
 
 const KINDS = claimKindRegistry();
 
@@ -285,4 +285,16 @@ it('a fresh oversized premise list cannot launch unbounded synchronous prefix re
   expect(retained.explain(target)?.cost).toBe(1);
   const grouped = extra.map((x) => ({ ...x, key: 'one displayed group' }));
   expect(knowledge(f, grouped).explain(target)?.parents).toEqual(['one displayed group']);
+});
+
+it('takes the two midlines for a medial triangle angle before a long chord chase', () => {
+  const f = triangle();
+  const names = 'M_a M_b M_c A B C';
+  for (const target of [fact(f, 'dangle', names, 1), fact(f, 'angle_eq', names)]) {
+    const d = check(f, target);
+    expect(d.cost).toBe(2);
+    const rows = d.steps.filter((x) => x.coefficient !== undefined);
+    expect(rows.map((x) => x.rule)).toEqual(['Triangle midline', 'Triangle midline']);
+    expect(rows.map((x) => x.coefficient).sort()).toEqual([-1, 1]);
+  }
 });

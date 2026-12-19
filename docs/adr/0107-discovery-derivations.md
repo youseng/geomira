@@ -37,7 +37,11 @@ Listing every earlier display key as a premise also obscured which statements ac
    contributes its absolute value, plus the cost of establishing that source row's premises.
    The initial modulus row is free. A zero vector obtained by identifying directions costs
    one application. For multiple target congruences every row has to follow. Compare a direct
-   row in either sign with the combination from the echelon basis. The constant is always
+   row in either sign, a signed pair of rows and the combination from the echelon basis.
+   For a pair, one summand must involve a chosen variable of the target. Pick the shortest
+   index for such a variable and try its first 32 rows with each sign, looking up the
+   remainder directly. This avoids turning a two-midline observation into a long chase
+   through unrelated circles. The constant is always
    reduced modulo 180 before using any smaller constant pivot, so a refinement of the
    modulus also needs evidence.
 5. Use the least costly sound witness found among the routes examined, including earlier
