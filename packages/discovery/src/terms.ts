@@ -179,14 +179,10 @@ class Builder {
     if (c.tool === CENTER_TOOL && argKeys[0] !== undefined) this.centers.set(argKeys[0], self);
     const spec = this.registry.get(c.tool);
     const kinds = c.args.map((a) => exprKinds(a, this.kinds, this.registry));
+    const where = { c, self: selfExpr, key: self, argKeys, place, depth };
     const facts = guaranteesFor(spec, kinds);
     facts.forEach((g, gi) => {
-      const args = g.args.map((t, ti) => {
-        const e = instantiate(t, c, selfExpr, this.parameters);
-        return e === undefined
-          ? undefined
-          : this.term(e, `${place}:g${String(gi)}.${String(ti)}`, depth + 1);
-      });
+      const args = g.args.map((t, ti) => this.termKey(t, where, `g${String(gi)}.${String(ti)}`));
       if (
         args.every((a): a is string => a !== undefined) &&
         this.checked?.proper(g.claim, args) !== false
@@ -201,7 +197,6 @@ class Builder {
         });
     });
     this.contact(c, self, argKeys);
-    const where = { c, self: selfExpr, place, depth };
     const map = mapFactsFor(spec, kinds);
     if (map !== undefined) {
       const record = this.mapRecord(map, self, where);
@@ -221,7 +216,9 @@ class Builder {
 
   /** The key of a term of a map's data over the call (registered with its own guarantees). */
   termKey(x: GuaranteeTerm, w: Where, tag: string): string | undefined {
-    const e = instantiate(x, w.c, w.self, this.parameters);
+    if (x === 'result') return w.key;
+    if (typeof x === 'number') return w.argKeys[x];
+    const e = instantiate(x, w, this.parameters);
     return e === undefined ? undefined : this.term(e, `${w.place}:${tag}`, w.depth + 1);
   }
 
@@ -263,6 +260,8 @@ class Builder {
 interface Where {
   readonly c: CallExpr;
   readonly self: Expr;
+  readonly key: string;
+  readonly argKeys: readonly (string | undefined)[];
   readonly place: string;
   readonly depth: number;
 }
@@ -280,17 +279,26 @@ function literalOf(x: GuaranteeTerm, c: CallExpr): Rational | undefined {
 /** A guarantee term as an expression over the call (the result is `self`). */
 function instantiate(
   t: GuaranteeTerm,
-  c: CallExpr,
-  self: Expr,
+  w: Where,
   parameters: WeakMap<Expr, string>,
 ): Expr | undefined {
-  if (t === 'result') return self;
-  if (typeof t === 'number') return c.args[t];
+  // ADR-0197. A nested template references the original argument slot.
+  // Mark a private copy of its root so shared user expressions in two
+  // free positions never overwrite one another's binding.
+  if (t === 'result' || typeof t === 'number') {
+    const e = t === 'result' ? w.self : w.c.args[t];
+    const key = t === 'result' ? w.key : w.argKeys[t];
+    if (!e || key === undefined) return undefined;
+    if (e.kind !== 'call') return e;
+    const copy = { ...e };
+    parameters.set(copy, key);
+    return copy;
+  }
   if ('lit' in t) {
     const r = parseRational(t.lit);
     return r.ok ? lit(r.value) : undefined;
   }
-  const args = t.args.map((a) => instantiate(a, c, self, parameters));
+  const args = t.args.map((a) => instantiate(a, w, parameters));
   if (!args.every((a): a is Expr => a !== undefined)) return undefined;
   const result = call(t.tool, args);
   // ADR-0132. A registry-defined parameter is fixed. A user glider is
