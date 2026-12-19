@@ -26,7 +26,7 @@ import type { Derivation } from './types';
 import { instanceArgs, Reasons } from './provenance';
 import { DefinedTerms } from './closure-defined';
 import { Ranges } from './closure-ranges';
-import { aliases, centerKey, initialize, sameDefinition } from './closure-reasons';
+import { aliases, centerKey, initialize } from './closure-reasons';
 import type { ClosureState, TermArg } from './closure-view';
 import { projectiveLines } from './closure-projective';
 import { constructionRule } from './rules';
@@ -244,16 +244,16 @@ function* fixpoint(
   for (let outer = true; outer;) {
     for (let changed = true; changed;) {
       index();
-      const l = merge(c.lines, raw.lines, c.points, 2, apart, c.reasons);
+      const l = yield* merge(c.lines, raw.lines, c.points, 2, apart, c.reasons);
       c.lineSets = l.sets;
       yield undefined;
-      const k = merge(c.circles, raw.circles, c.points, 3, apart, c.reasons);
+      const k = yield* merge(c.circles, raw.circles, c.points, 3, apart, c.reasons);
       c.circleSets = k.sets;
       changed = l.changed || k.changed || centres(c);
       yield undefined;
     }
     // One rule per step: on a large figure each pass of a rule takes milliseconds.
-    relate(c, inst);
+    yield* relate(c, inst);
     mapLengths(c);
     radii(c);
     yield undefined;
@@ -356,16 +356,7 @@ export function* closureSteps(
     args: f.args.map((a) => ('id' in a ? objectKey(a.id) : `q${formatRational(a.lit)}`)),
   }));
   const inst = [...terms.instances, ...given, ...mapInstances(c)];
-  initialize(c, kinds, options.extra ?? [], inst);
-  for (const [a, b] of terms.same) {
-    const reason = sameDefinition(c, a, b);
-    c.points.union(a, b, reason);
-    c.lines.union(a, b, reason);
-    c.circles.union(a, b, reason);
-  }
-  for (const x of inst)
-    if (x.claim === 'equal' && x.args[0] !== undefined && x.args[1] !== undefined)
-      c.points.union(x.args[0], x.args[1], c.reasons?.instance(x));
+  yield* initialize(c, kinds, options.extra ?? [], inst);
   const index = () => {
     c.place.clear();
     for (const [k, v] of pos.at) c.place.set(c.points.find(k), v);
@@ -373,7 +364,8 @@ export function* closureSteps(
   c.band = pos.band;
   for (const k of pos.ideal) c.ideal.add(k);
   c.conicSets = conicSetsOf(c, inst);
-  yield* fixpoint(c, incidences(c, inst), inst, index, (a, b) => c.apart(a, b));
+  const raw = yield* incidences(c, inst);
+  yield* fixpoint(c, raw, inst, index, (a, b) => c.apart(a, b));
   index();
   c.ranges.register(c, pos.values, inst);
   for (const [i, x] of inst.entries()) {

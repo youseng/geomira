@@ -8,7 +8,7 @@
  */
 import { addRatio, MAX_MIDPOINTS } from './closure-mid';
 import type { ClosureState } from './closure-view';
-import type { Ticking } from './ticking';
+import { TICK, type Ticking } from './ticking';
 import type { Instance } from './terms';
 import type { UnionFind } from './uf';
 import type { Reasons } from './provenance';
@@ -32,13 +32,14 @@ export function addTo(sets: Sets, k: string, member: string): void {
 }
 
 /** Line and circle sets from the incidence instances (on, collinear, concyclic). */
-export function incidences(
+export function* incidences(
   c: ClosureState,
   inst: readonly Instance[],
-): { lines: Sets; circles: Sets } {
+): Ticking<{ lines: Sets; circles: Sets }> {
   const lines: Sets = new Map();
   const circles: Sets = new Map();
-  inst.forEach((x, i) => {
+  for (const [i, x] of inst.entries()) {
+    if (i % TICK === TICK - 1) yield undefined;
     const add = (sets: Sets, k: string, p: string) => {
       addTo(sets, k, p);
       c.reasons?.put(onKey(p, k), 'Read incidence', [c.reasons.instance(x)], 0);
@@ -53,7 +54,7 @@ export function incidences(
     // Concurrent lines (a shown fact) meet at a point that is not an object.
     if (x.claim === 'concurrent')
       for (const l of x.args) if (c.isLine(l)) add(lines, l, `~meet${String(i)}`);
-  });
+  }
   return { lines, circles };
 }
 
@@ -82,17 +83,19 @@ function apartAmong(
  * that are only known as different terms may coincide (the medians' intersection is G), so
  * the figure decides distinctness; a merge then holds wherever those points stay apart.
  */
-export function merge(
+export function* merge(
   uf: UnionFind,
   raw: Sets,
   points: UnionFind,
   need: number,
   apart: (a: string, b: string) => boolean,
   reasons?: Reasons,
-): { sets: Sets; changed: boolean } {
+): Ticking<{ sets: Sets; changed: boolean }> {
+  let work = 0;
   const sets: Sets = new Map();
   for (const [k, s] of raw)
     for (const p of s) {
+      if (++work % TICK === 0) yield undefined;
       const cls = uf.find(k);
       const pt = points.find(p);
       addTo(sets, cls, pt);
@@ -117,6 +120,7 @@ export function merge(
   for (const [p, ks] of through)
     for (let i = 0; i < ks.length; i++)
       for (let j = i + 1; j < ks.length; j++) {
+        if (++work % STEP_WORK === 0) yield undefined;
         const [x, y] = [ks[i] ?? '', ks[j] ?? ''];
         const [a, b] = x < y ? [x, y] : [y, x];
         const key = `${a}\u0000${b}`;
@@ -126,6 +130,7 @@ export function merge(
       }
   let changed = false;
   for (const { a, b, pts } of shared.values()) {
+    if (++work % STEP_WORK === 0) yield undefined;
     if (pts.length < need) continue;
     const used = apartAmong(pts, need, apart);
     if (used === undefined) continue;
@@ -172,8 +177,9 @@ export function parallelsThroughOne(c: ClosureState): boolean {
   return changed;
 }
 
-export function relate(c: ClosureState, inst: readonly Instance[]): void {
-  for (const x of inst) {
+export function* relate(c: ClosureState, inst: readonly Instance[]): Ticking<void> {
+  for (const [i, x] of inst.entries()) {
+    if (i % TICK === TICK - 1) yield undefined;
     const [a, b, p, q, k] = x.args;
     if (a === undefined || b === undefined) continue;
     if (x.claim !== 'parallel' && x.claim !== 'length' && x.claim !== 'tangent') continue;
@@ -199,7 +205,8 @@ export function relate(c: ClosureState, inst: readonly Instance[]): void {
   for (let changed = true; changed;) {
     changed = false;
     c.perps.clear();
-    for (const x of inst) {
+    for (const [i, x] of inst.entries()) {
+      if (i % TICK === TICK - 1) yield undefined;
       const [a, b] = x.args;
       if (x.claim !== 'perpendicular' || a === undefined || b === undefined) continue;
       if (!c.isLine(a) || !c.isLine(b)) continue;

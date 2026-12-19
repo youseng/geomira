@@ -4,6 +4,7 @@ import type { ClosureState, ClosureView } from './closure-view';
 import type { FactData } from './closure';
 import type { Instance } from './terms';
 import type { Input, Witness } from './provenance';
+import { TICK, type Ticking } from './ticking';
 
 export const onKey = (p: string, curve: string) => `on(${p},${curve})`;
 export const centerKey = (o: string, circle: string) => `center(${circle})=${o}`;
@@ -39,15 +40,16 @@ export function mapSource(c: ClosureView, map: string): Witness | undefined {
 }
 
 /** Register each source before any class representatives are chosen. */
-export function initialize(
+function* seedSources(
   c: ClosureState,
   kinds: ClaimKinds,
   given: readonly FactData[],
   inst: readonly Instance[],
-): void {
+): Ticking<void> {
   const r = c.reasons;
   if (r === undefined) return;
   for (const [i, x] of inst.entries()) {
+    if (i % TICK === TICK - 1) yield undefined;
     r.seed(kinds, x, given[i - c.terms.instances.length]);
     const [m, a, b] = x.args;
     if (
@@ -64,6 +66,24 @@ export function initialize(
     r.put(centerKey(center, circle), 'Centre by construction', [], 0);
 }
 
-export function sameDefinition(c: ClosureState, a: string, b: string): Witness | undefined {
-  return c.reasons?.put(`${a}=${b}`, 'Same definition', [], 0);
+/** Definition aliases and unconditional equalities are available to every subsequent pass. */
+export function* initialize(
+  c: ClosureState,
+  kinds: ClaimKinds,
+  given: readonly FactData[],
+  inst: readonly Instance[],
+): Ticking<void> {
+  yield* seedSources(c, kinds, given, inst);
+  for (const [i, [a, b]] of c.terms.same.entries()) {
+    if (i % TICK === TICK - 1) yield undefined;
+    const reason = c.reasons?.put(`${a}=${b}`, 'Same definition', [], 0);
+    c.points.union(a, b, reason);
+    c.lines.union(a, b, reason);
+    c.circles.union(a, b, reason);
+  }
+  for (const [i, x] of inst.entries()) {
+    if (i % TICK === TICK - 1) yield undefined;
+    if (x.claim === 'equal' && x.args[0] !== undefined && x.args[1] !== undefined)
+      c.points.union(x.args[0], x.args[1], c.reasons?.instance(x));
+  }
 }

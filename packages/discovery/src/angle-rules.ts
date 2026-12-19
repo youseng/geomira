@@ -45,13 +45,12 @@ export function lineDir(c: ClosureState, l: string, inputs?: Input[]): string | 
 }
 
 /** d(MN) ≡ d(YZ) for each midline. */
-function midlineRows(c: ClosureState): Linear[] {
-  const out: Linear[] = [];
+function* midlineRows(c: ClosureState): Generator<Linear, void, unknown> {
   for (const [m, n, y, z, x] of midlines(c)) {
     const inputs: Input[] = [c.reasons?.get(midKey(m, x, y)), c.reasons?.get(midKey(n, x, z))];
     const [a, b] = [pointDir(c, m, n, inputs), pointDir(c, y, z, inputs)];
     if (a !== undefined && b !== undefined && a !== b)
-      out.push({
+      yield {
         rule: 'Triangle midline',
         inputs,
         terms: [
@@ -59,14 +58,12 @@ function midlineRows(c: ClosureState): Linear[] {
           [b, -1],
         ],
         value: 0,
-      });
+      };
   }
-  return out;
 }
 
 /** 2·d(l) − d(VP) − d(VQ) ≡ 0 for each bisector term l of ∠PVQ. */
-function bisectorRows(c: ClosureState): Linear[] {
-  const out: Linear[] = [];
+function* bisectorRows(c: ClosureState): Generator<Linear, void, unknown> {
   for (const [key, t] of c.terms.terms) {
     if (t.expr.kind !== 'call' || !BISECTORS.includes(t.expr.tool)) continue;
     const [p, v, q] = t.expr.args.map((a) => c.terms.exprKeys.get(a));
@@ -78,7 +75,7 @@ function bisectorRows(c: ClosureState): Linear[] {
       pointDir(c, v, q, inputs),
     ];
     if (l === undefined || a === undefined || b === undefined) continue;
-    out.push({
+    yield {
       rule: 'Angle bisector',
       inputs,
       terms: [
@@ -87,14 +84,12 @@ function bisectorRows(c: ClosureState): Linear[] {
         [b, -1],
       ],
       value: 0,
-    });
+    };
   }
-  return out;
 }
 
 /** d(MX) + d(MY) − 2·d(XY) ≡ 0 for each isosceles triangle MXY (MX = MY): its base angles. */
-function isoscelesRows(c: ClosureState): Linear[] {
-  const out: Linear[] = [];
+function* isoscelesRows(c: ClosureState): Generator<Linear, void, unknown> {
   for (const key of c.isosceles) {
     const [m, x, y] = key.split('|');
     if (m === undefined || x === undefined || y === undefined) continue;
@@ -105,7 +100,7 @@ function isoscelesRows(c: ClosureState): Linear[] {
       pointDir(c, x, y, inputs),
     ];
     if (a === undefined || b === undefined || base === undefined) continue;
-    out.push({
+    yield {
       rule: 'Isosceles base angles',
       inputs,
       terms: [
@@ -114,12 +109,13 @@ function isoscelesRows(c: ClosureState): Linear[] {
         [base, -2],
       ],
       value: 0,
-    });
+    };
   }
-  return out;
 }
 
 /** The rows of the particular constructions above. */
-export function constructionRows(c: ClosureState): Linear[] {
-  return [...midlineRows(c), ...bisectorRows(c), ...isoscelesRows(c)];
+export function* constructionRows(c: ClosureState): Generator<Linear, void, unknown> {
+  yield* midlineRows(c);
+  yield* bisectorRows(c);
+  yield* isoscelesRows(c);
 }

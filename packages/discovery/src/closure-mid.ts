@@ -10,7 +10,7 @@
 import type { ClosureState } from './closure-view';
 import { centerKey, lineInputs, midKey, onKey, perpKey, ratioKey } from './closure-reasons';
 import type { Witness } from './provenance';
-import type { Ticking } from './ticking';
+import { TICK, type Ticking } from './ticking';
 
 /** Midpoints the closure records (beyond them it records none: fewer facts follow). */
 export const MAX_MIDPOINTS = 200;
@@ -176,11 +176,13 @@ function diameters(c: ClosureState, raw: Map<string, Set<string>>): boolean {
 }
 
 /** Segments with one ratio to one segment are equal (both ways). */
-function ratioUnions(c: ClosureState): boolean {
+function* ratioUnions(c: ClosureState): Ticking<boolean> {
   let changed = false;
   const byBig = new Map<string, { big: string; small: string }>();
   const bySmall = new Map<string, { big: string; small: string }>();
-  for (const r of [...c.ratios]) {
+  let work = 0;
+  for (const r of c.ratios) {
+    if (++work % TICK === 0) yield undefined;
     const [big, small, k] = r.split('&');
     if (big === undefined || small === undefined || k === undefined) continue;
     const kb = `${c.lengths.find(big)}&${k}`;
@@ -204,7 +206,8 @@ function ratioUnions(c: ClosureState): boolean {
 /** One pass of the midpoint rules (raw: the raw circles); returns whether anything was added. */
 export function* midpointRules(c: ClosureState, raw: Map<string, Set<string>>): Ticking<boolean> {
   const before = c.ratios.size;
-  for (const [m, n, y, z, x] of midlines(c))
+  for (const [i, [m, n, y, z, x]] of midlines(c).entries()) {
+    if (i % TICK === TICK - 1) yield undefined;
     addRatio(
       c,
       c.segment(y, z),
@@ -215,9 +218,10 @@ export function* midpointRules(c: ClosureState, raw: Map<string, Set<string>>): 
         c.reasons.get(midKey(n, x, z)),
       ]),
     );
+  }
   yield undefined;
   const t = diameters(c, raw);
   yield undefined;
-  const r = ratioUnions(c);
+  const r = yield* ratioUnions(c);
   return t || r || c.ratios.size !== before;
 }
