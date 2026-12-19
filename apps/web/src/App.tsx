@@ -13,6 +13,7 @@ import type { Size } from '@geomira/scene/viewport';
 import { AboutContext } from './about';
 import { DEFAULT_PEN, PenControls } from './DrawTool';
 import { Board } from './Board';
+import { useDiscover } from './discovery-commands';
 import { useDiscoveryCanvas } from './discovery-view';
 import { CommandBar } from './CommandBar';
 import { PointDialog } from './ConditionDialog';
@@ -105,6 +106,7 @@ function useApp() {
   const workspace = useWorkspace();
   const [pen, setPen] = useState(DEFAULT_PEN);
   const panels = usePanels(workspace);
+  const discover = useDiscover(store, page.discovery, panels.showTab, workspace.dismissGuide);
   const searchRef = useRef<HTMLInputElement>(null);
   const tools = useToolUi(store, workspace, useSettled(snap.state));
   const { choose } = tools;
@@ -142,7 +144,7 @@ function useApp() {
   const found = useDiscoveryCanvas(page.discovery, store, styled, state.doc);
   return {
     ...{ page, canvasRef, commandRef, setSize, panels, dialog, setDialog, header, size },
-    ...{ workspace, searchRef, choose, tools, pen, setPen },
+    ...{ workspace, searchRef, choose, discover, tools, pen, setPen },
     ...useUndrawable(),
     ...{ claimBox, style, shown: found.scene, highlight: found.highlight },
   };
@@ -231,6 +233,7 @@ function PageHeader({
           inputRef={app.searchRef}
           onChoose={app.choose}
           onRecipe={app.tools.chooseRecipe}
+          onDiscover={app.discover}
           recent={app.workspace.prefs.recent}
         />
       }
@@ -267,6 +270,7 @@ function PanelView({ app }: { app: ReturnType<typeof useApp> }) {
         size={app.size}
         inputRef={app.commandRef}
         onApplied={app.workspace.dismissGuide}
+        onDiscover={app.discover}
       />
       <Boundary onError={app.page.onInternal}>
         <SidePanel
@@ -327,7 +331,7 @@ function StageFooter({ app }: { app: ReturnType<typeof useApp> }) {
  */
 export function App() {
   const app = useApp();
-  const { page, commandRef, dialog, setDialog, header, size } = app;
+  const { page, commandRef, dialog, setDialog, header, size, tools, workspace } = app;
   const { store, snap, scene } = page;
   const settled = useSettled(snap.state);
   const [recoveryHost, setRecoveryHost] = useState<HTMLDivElement | null>(null);
@@ -344,7 +348,7 @@ export function App() {
           onRecoveryHost={setRecoveryHost}
           showTab={app.panels.showTab}
         />
-        <ToolsView store={store} state={settled} tools={app.tools} workspace={app.workspace} />
+        <ToolsView {...{ store, tools, workspace }} state={settled} onDiscover={app.discover} />
         <Stage>
           <Canvas app={app} />
           <FloatingNotice

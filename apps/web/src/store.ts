@@ -1,7 +1,7 @@
 import { TextApplier } from './text-apply';
 import { timeout } from './schedule';
 import type { RecoveryObservation } from '@geomira/editor/persistence';
-import { CLAIM_TESTING, CLAIMS_UNAVAILABLE } from './features';
+import { CLAIM_TESTING, CLAIMS_UNAVAILABLE, DISCOVERY } from './features';
 /**
  * The page's editor: one packages/editor EditorState, changed ONLY through applyEdit,
  * toolInput and runCommand (note A of Run 8b: the UI is a thin layer; no geometry,
@@ -253,10 +253,9 @@ export class EditorStore {
   command(line: string, size?: Size): CommandResult | undefined {
     const s = this.current();
     if (
-      !CLAIM_TESTING &&
-      /^(?:(?:tool\s+)?claim|test(?:\s+(?:local|global))?|find|hunt|discover|branchFix)$/iu.test(
-        line.trim(),
-      )
+      (!CLAIM_TESTING &&
+        /^(?:(?:tool\s+)?claim|test(?:\s+(?:local|global))?|branchFix)$/iu.test(line.trim())) ||
+      (!DISCOVERY && /^(?:find|hunt|discover)$/iu.test(line.trim()))
     )
       return { kind: 'error', reason: CLAIMS_UNAVAILABLE, diagnostics: [] };
     try {
