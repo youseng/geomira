@@ -81,13 +81,27 @@ describe('case 2: consequences of shown or construction facts are not findings',
   const f = incenterExcenterFigure();
   const result = lazy(f.doc);
 
-  it('ranks first the one equal-length class MB = MC = MI = MI_a', () => {
+  it('identifies M, then folds the one equal-length class MB = MC = MI = MI_a (ADR-0110)', () => {
     const r = result();
-    const first = r.facts[0];
-    expect(first?.kind).toBe('length');
-    const names = (first?.objects ?? []).map((id) => f.doc.objects.find((o) => o.id === id)?.name);
+    const [identified, first] = r.facts;
+    expect(identified).toMatchObject({
+      tier: 3,
+      identification: { point: f.id('M'), role: 'arc_midpoint' },
+    });
+    expect(first).toMatchObject({
+      tier: 4,
+      standard: { name: 'Incenter–excenter lemma', parents: [identified?.key] },
+    });
+    if (!first) throw new Error('missing the class');
+    expect(shownTexts(f.doc, first)).toEqual([
+      'length(B, M, C, M, 1)',
+      'length(B, M, I, M, 1)',
+      'length(B, M, I_a, M, 1)',
+    ]);
+    expect(first.kind).toBe('length');
+    const names = first.objects.map((id) => f.doc.objects.find((o) => o.id === id)?.name);
     expect(new Set(names)).toEqual(new Set(['B', 'C', 'I', 'I_a', 'M']));
-    expect(first?.chain?.length).toBe(3);
+    expect(first.chain?.length).toBe(3);
   });
 
   it('the collinearity of A, I, I_a, M is one construction fact (the maximal set)', () => {
@@ -115,14 +129,17 @@ describe('case 2: consequences of shown or construction facts are not findings',
     expect(r.construction.shown.map((x) => show(f.doc, x))).toContain(
       'dangle(1, I, B, M, A, I, B)',
     );
-    const under = (r.facts[0]?.consequences?.shown ?? []).map((x) => show(f.doc, x));
+    const members = r.facts[1]?.consequences?.shown ?? [];
+    const under = members.map((x) => show(f.doc, x));
     expect(under).toContain('length(I, I_a, I, M, 2)');
-    for (const h of r.facts[0]?.consequences?.shown ?? [])
-      expect(h.parents).toEqual([r.facts[0]?.key]);
+    for (const h of members) {
+      expect(h.parents).toEqual([r.facts[0]?.key, r.facts[1]?.key]);
+      expect(h.derivation?.parents).toContain(r.facts[1]?.key);
+    }
   });
 
-  it('reports nothing but the class', () => {
-    expect(result().facts).toHaveLength(1);
+  it('reports nothing but the identification and its single folded class', () => {
+    expect(result().facts.map((x) => x.tier)).toEqual([3, 4]);
   });
 });
 
@@ -151,11 +168,20 @@ if (FULL)
         }
     }, 120_000);
 
-    it('the whole list: the circle and the class of its three diameters', () => {
-      // The circle is tagged (the nine-point circle), so it comes first.
+    it('folds the circle, the class of three diameters and the three orthic bisectors', () => {
+      expect(result().facts.map((x) => [x.tier, x.standard?.name])).toEqual([
+        [4, 'Nine-point circle'],
+        [4, 'Nine-point circle'],
+        [4, 'Orthic triangle'],
+        [4, 'Orthic triangle'],
+        [4, 'Orthic triangle'],
+      ]);
       expect(result().facts.map((x) => shownTexts(f.doc, x).join(' & '))).toEqual([
         'concyclic(M_a, M_b, M_c, D, E, F, K_a, K_b, K_c)',
         'length(M_a, K_a, M_b, K_b, 1) & length(M_a, K_a, M_c, K_c, 1)',
+        'dangle(1, E, D, A, A, D, F)',
+        'dangle(1, F, E, B, B, E, D)',
+        'dangle(1, D, F, C, C, F, E)',
       ]);
     }, 120_000);
   });
@@ -181,9 +207,35 @@ describe('more maps: nothing that holds by the map alone (ADR-0039)', () => {
   if (FULL)
     it('the incenter–excenter figure under the inversion in circle(M, B): I and I_a are fixed', () => {
       const f = incenterInversionFigure();
-      expect(found(f.doc).facts.flatMap((x) => shownTexts(f.doc, x))).toEqual([
-        'equal(I_a, I_a*)',
-        'equal(I, I*)',
+      const r = found(f.doc);
+      // The more informative tested readings of the images now own the two equalities.
+      const ids = r.facts.filter((x) => x.tier === 3);
+      expect(ids.map((x) => [x.identification?.point, x.identification?.role])).toEqual([
+        [f.id('I_a*'), 'excenter'],
+        [f.id('I*'), 'incenter'],
+        [f.id('M'), 'arc_midpoint'],
       ]);
+      const fixed = ids.flatMap((x) => {
+        const list = x.consequences;
+        return [...(list?.shown ?? []), ...(list?.remaining ?? [])]
+          .filter((h) => h.kind === 'equal')
+          .map((h) => {
+            expect(h.derivation?.parents).toEqual([x.key]);
+            return show(f.doc, h);
+          });
+      });
+      expect(fixed).toEqual(['equal(I_a, I_a*)', 'equal(I, I*)']);
+      expect(r.facts.filter((x) => x.tier === 1)).toEqual([]);
+      expect(r.facts.filter((x) => x.tier === 2).flatMap((x) => shownTexts(f.doc, x))).toEqual([
+        'harmonic(A, A*, I*, I_a*)',
+        'angle_sum(C, I_a*, A*, A*, B*, I_a*, 90)',
+      ]);
+      expect(r.facts.filter((x) => x.tier === 4).map((x) => x.standard?.name)).toEqual(
+        Array.from({ length: 8 }, () => 'Incenter–excenter lemma'),
+      );
+      for (const x of r.facts) {
+        expect(x.verdict.kind).toBe('holds');
+        if (x.tier !== 3) expect(x.derivation?.steps.at(-1)?.output).toBe(x.key);
+      }
     }, 120_000);
 });

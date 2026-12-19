@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { claimKindRegistry } from '@geomira/claims/kind-registry';
 import { screenFigure } from '@geomira/claims/screen';
-import { find } from '../src/find';
+import { evalClaim } from '@geomira/claims/eval-claim';
+import { find, withFact } from '../src/find';
 import { divideList } from '../src/consequences';
 import { CONSTRUCTION_SHOWN } from '../src/types';
 import { REGISTRY as registry, triangle } from './helpers';
@@ -22,7 +23,10 @@ it('every counted construction fact can be inspected once, past the first page',
   for (const x of all) {
     const k = kinds.get(x.kind);
     if (!k) throw new Error(x.kind);
-    expect(s.decide(k, x.args).kind, x.key).toBe('true');
+    if (x.expressions) {
+      const w = withFact(doc, x);
+      expect(evalClaim(w.doc, w.id, registry).value, x.key).toBe('true');
+    } else expect(s.decide(k, x.args).kind, x.key).toBe('true');
   }
 });
 

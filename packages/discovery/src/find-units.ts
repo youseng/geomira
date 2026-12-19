@@ -16,8 +16,9 @@ import type { Candidate, Pools } from './candidates';
 import { asFact, type Known } from './confirm';
 import { knowledgeSteps, type Knowledge } from './derive';
 import { groupKind, type GroupEnv, type TrueFact, type Unit } from './group';
+import { orderOf } from './priority';
 import { lemmaTagger } from './lemmas';
-import { claimsOf, follows } from './rank';
+import { claimsOf, follows } from './explain';
 import { objectKey } from './terms';
 import { TICK } from './ticking';
 import type { Fact, FoundFact, LemmaTag } from './types';
@@ -126,9 +127,11 @@ export class Learned implements Known {
   *learn(f: FoundFact): Generator<undefined, void, unknown> {
     if (this.rebuilds >= MAX_LEARNED) return;
     this.rebuilds++;
+    if (f.expressions) return;
     this.given.push(...claimsOf(f));
     this.knowledge = yield* knowledgeSteps(this.env.doc, this.env.registry, this.env.kinds, {
-      extra: this.given,
+      extra: [...this.given],
+      previous: this.knowledge,
       values: this.env.values,
       terms: this.knowledge.closure.terms,
     });
@@ -148,6 +151,7 @@ export interface Screened {
   readonly kindIndex: ReadonlyMap<string, number>;
   /** Each unit's lemma tag by its key (set while grouping). */
   readonly tags: Map<string, LemmaTag | undefined>;
+  readonly long: ReadonlySet<string>;
 }
 
 /** Groups that hold by construction, found while grouping. */
@@ -156,7 +160,7 @@ export interface Built {
 }
 
 /**
- * The order units are tested in (the test budget cuts the end): tagged first, then fewer
+ * The order units are tested in (the test budget cuts the end): unexplained first, then long and tagged, then fewer
  * distinct objects (a group counts as one fact of its kind: an n-ary group the kind's arity, a
  * class its first link), a group standing for more facts first, the kind's registry order, the
  * newest objects first (ADR-0035 decision 12's criteria that need no verdict), then the key.
@@ -164,7 +168,8 @@ export interface Built {
 function testOrder(s: Screened, units: readonly Unit[]): Unit[] {
   const keyOf = (u: Unit) => ({
     u,
-    untagged: s.tags.get(u.key) === undefined ? 1 : 0,
+    level: orderOf(u.kind.name, u, s.knowledge.closure),
+    priority: s.tags.get(u.key) !== undefined ? 4 : u.parts.every((c) => s.long.has(c.key)) ? 2 : 1,
     size:
       u.chain?.[0]?.objects.length ??
       (u.parts.length > 1 ? Math.min(u.objects.length, u.kind.params.length) : u.objects.length),
@@ -175,7 +180,8 @@ function testOrder(s: Screened, units: readonly Unit[]): Unit[] {
     .map(keyOf)
     .sort(
       (a, b) =>
-        a.untagged - b.untagged ||
+        a.priority - b.priority ||
+        a.level - b.level ||
         a.size - b.size ||
         b.u.parts.length - a.u.parts.length ||
         a.kind - b.kind ||
@@ -200,8 +206,12 @@ export function* unitSteps(s: Screened, built: Built): Generator<undefined, Unit
         out.push(u);
         continue;
       }
-      if (u.objects.length > kind.params.length || u.parts.length > 0)
-        for (const c of u.chain ?? [u]) built.shown.push(asFact(c));
+      // Prefer the screened orientation to a star link with the same symmetric key.
+      // Preserve the maximal incidences at the head of the construction preview.
+      if (u.objects.length > kind.params.length || u.parts.length > 0) {
+        const entries = u.chain ? [...u.parts, ...u.chain] : [u, ...u.parts];
+        for (const c of entries) built.shown.push(asFact(c));
+      }
     }
     yield undefined;
   }

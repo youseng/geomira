@@ -15,10 +15,12 @@ import { claimKindRegistry } from '@geomira/claims/kind-registry';
 import type { Screen } from '@geomira/claims/screen';
 import { nearbySteps } from './nearby';
 import { begin, judge, learned, confirmEnv, type State } from './find-state';
-import { asFact, confirmUnits, joined, type Confirmed, type Known, withFact } from './confirm';
+import { asFact, confirmUnits, type Confirmed, type Known, withFact } from './confirm';
 import { divideList, listHidden } from './consequences';
 import { knowledgeSteps, type Knowledge } from './derive';
-import { type Unit } from './group';
+import type { Unit } from './group';
+import { supplements } from './supplement';
+import { resolveInline, type Resolved } from './inline-knowledge';
 import { type Built, unitSteps } from './find-units';
 import { rankFacts, type Ranked } from './rank';
 import { allSettled, firstLook, firstTests, longScan, lookReports, type Look } from './scan-rounds';
@@ -85,8 +87,8 @@ export function* runFind(
   if (units === 'cancel') return { kind: 'cancelled' };
   list(s, groups);
   if (units === 'stop') return yield* confirm(job, env, s, [], undefined);
-  const t = yield* confirmUnits(confirmEnv(job, env, s, known, s.budget.tests, 0), units);
-  return yield* confirm(job, env, s, units, t);
+  const t = yield* supplements(confirmEnv(job, env, s, known, s.budget.tests, 0), s, units);
+  return yield* confirm(job, env, s, [...units, ...t.units], t.tested);
 }
 
 /**
@@ -163,10 +165,10 @@ function* twoRounds(
   }
   list(s, second.built);
   const all = second.units;
-  const fresh = all.filter((u) => !t1.tested.has(u.key));
+
   const e = confirmEnv(job, env, s, known, s.budget.tests, t1.runs);
-  const t2 = yield* confirmUnits(e, fresh);
-  return yield* confirm(job, env, s, all, joined(t1, t2));
+  const t2 = yield* supplements(e, s, all, t1);
+  return yield* confirm(job, env, s, [...all, ...t2.units], t2.tested);
 }
 
 /** The result of a job stopped before its screen began: nothing checked, said so. */
@@ -218,8 +220,9 @@ function* confirm(
   // A stop while ranking or listing ends the "follows" checks and the steps: the job then ends
   // without another yield, stopped.
   const halt = { stopped: stoppedBefore || t.cmd === 'stop' };
-  const ranked = yield* rank(job, env, s, t.found, halt);
-  if (ranked === 'cancel') return { kind: 'cancelled' };
+  const r = yield* rank(job, env, s, t.found, halt);
+  if (r === 'cancel') return { kind: 'cancelled' };
+  const { ranked, space } = r;
   const listed = yield* listHidden(s.construction, units, t, ranked, halt);
   if (listed === 'cancel') return { kind: 'cancelled' };
   const facts = listed.listing.facts().slice(0, s.budget.results);
@@ -228,7 +231,8 @@ function* confirm(
     seed: job.seed,
     budget: s.budget,
     facts,
-    beyondResults: ranked.shown.length - facts.length,
+    beyondResults: ranked.beyond,
+    ...(space?.terms.length ? { inlineTerms: space.terms } : {}),
     construction: divideList(listed.listing.construction),
     unconfirmed: t.unconfirmed,
     untested: listed.untested + t.retriesUntested,
@@ -248,18 +252,37 @@ function* rank(
   s: State,
   found: readonly FoundFact[],
   halt: { stopped: boolean },
-): Generator<DiscoveryProgress, Ranked | 'cancel', DiscoveryCommand> {
+): Generator<
+  DiscoveryProgress,
+  { ranked: Ranked; space: Resolved | undefined } | 'cancel',
+  DiscoveryCommand
+> {
+  let space: Resolved | undefined;
+  if (!halt.stopped && found.some((f) => f.expressions)) {
+    const step = yield* asSteps<Resolved, DiscoveryProgress, DiscoveryCommand>(
+      resolveInline(job.doc, env.registry, s, found),
+      () => progress('resolving inline statements', 0, 1),
+    );
+    if ('cmd' in step) {
+      if (step.cmd === 'cancel') return 'cancel';
+      halt.stopped = true;
+    } else space = step.value;
+  }
+  const base = space?.knowledge ?? s.knowledge;
   const ranking = rankFacts(
     found,
     {
-      doc: job.doc,
+      doc: space?.doc ?? job.doc,
       registry: env.registry,
       kinds: s.kinds,
-      values: s.screen.values,
+      values: space?.values ?? s.screen.values,
       order: s.pools.order,
-      terms: s.knowledge.closure.terms,
+      terms: base.closure.terms,
+      construction: s.knowledge,
+      ...(space ? { arguments: space.arguments } : {}),
+      limit: s.budget.results,
     },
-    s.knowledge,
+    base,
     () => halt.stopped,
   );
   let r = ranking.next();
@@ -269,7 +292,7 @@ function* rank(
     if (cmd === 'stop') halt.stopped = true;
     r = ranking.next();
   }
-  return r.value;
+  return { ranked: r.value, space };
 }
 
 /** Runs a find job to completion (tests; hosts that need no slicing). */

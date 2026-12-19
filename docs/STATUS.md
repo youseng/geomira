@@ -41,6 +41,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 ### Done
 
+- [Replayable costs](../packages/discovery/test/provenance-replay.test.ts), [class witnesses](../packages/discovery/test/class-explanation.test.ts), [short angle routes](../packages/discovery/test/circle-paths.test.ts), [range evidence](../packages/discovery/test/hosted-conditions.test.ts), [ranked tiers](../packages/discovery/test/tier-order.test.ts), [standard groups](../packages/discovery/test/fold-order.test.ts) and [rechecked hidden statements](../packages/discovery/test/inspection.test.ts) connect the construction to the displayed result.
+
 - [Slider probes](../packages/discovery/test/slider-challenges.test.ts) guard against a change of branch across the allowed interval. [Result cards](../apps/web/test/discovery-carriers.test.tsx) explain supporting lines and circles and the convention for harmonic points.
 
 - [Grouped cards](../apps/web/test/discovery-cards.test.tsx), [derivations](../apps/web/test/discovery-derivation.test.tsx), [inspection](../apps/web/test/discovery-inspection.test.ts) and [actions](../apps/web/test/discovery-actions.test.tsx) passed on the worker branch. Combined browser checks continue.
@@ -69,6 +71,7 @@ Each entry proposes candidates only. The two decisions give the full hypotheses 
 | Euler line                   | Distinct O, G, H, N are collinear. GH = 2 OG, OH = 3 OG, ON = NH, OG = 2 GN, GH = 4 GN.                                                                                                                         | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                |
 | Medians                      | If M is the midpoint of BC, AG = 2 GM.                                                                                                                                                                          | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                |
 | Orthocenter and circumcenter | AH = 2 OM for M the midpoint of BC. Away from right triangles, H and O are isogonal conjugates.                                                                                                                 | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                |
+| Antipode via two joins       | In a proper ABC with A, O and H noncollinear, the meet of AO with the line joining H to the midpoint of BC lies on (ABC).                                                                                       | [Antipode](../packages/discovery/test/antipode.test.ts)                           |
 | Reflections of H             | The reflections in BC and in its midpoint lie on the circumcircle. The midpoint reflection is the antipode of A.                                                                                                | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                |
 | Nine-point circle            | The side midpoints, altitude feet and midpoints of AH, BH, CH lie on the circle with center N and radius R/2. Each pair of opposite midpoints forms a diameter.                                                 | [Nine-point](../packages/discovery/test/triangle-library-nine.test.ts)            |
 | Orthic triangle              | With altitude feet D, E, F forming a proper triangle, ∡EDA = ∡ADF modulo 180°. H lies on AD.                                                                                                                    | [Orthic](../packages/discovery/test/triangle-library-orthic.test.ts)              |
@@ -97,6 +100,9 @@ The baseline has independent audit failures. Run `pnpm discovery:benchmark --all
 No new mathematical assertions at the baseline.
 
 ### Changed frozen tests
+
+- [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • `packages/discovery/test/rank.test.ts` changes the description and expected ordering to put the tagged unit after the untagged units. The other tie breaks are still exercised.
+- [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • `packages/discovery/test/trivial-facts.test.ts` requires the tested arc midpoint before the sole incenter–excenter class, all three links and the actual parents of its consequences. It checks the complete five-unit nine-point fold including the three orthic bisectors. For the inversion it checks the two fixed points under their three identifications, all eight standard units and both long derivations explicitly.
 
 - [ADR-0111](adr/0111-public-discovery.md) • `apps/web/e2e/object-claims.spec.ts` changes the two empty-list checks in builds with discovery. Require both search buttons, zero judgment rows and no current-figure heading before adding claims and after replacing the document.
 

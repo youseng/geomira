@@ -104,7 +104,7 @@ export function* crossings(v: AuxView): Attempts {
 export function* bisectors(v: AuxView): Attempts {
   for (const { c, construction } of v.s.trueFacts.get('angle_eq') ?? []) {
     yield undefined;
-    if (construction) continue;
+    if (construction || v.s.long.has(c.key)) continue;
     const [x, o, y, a, b, d] = c.args.flatMap((t) => ('id' in t ? [t.id] : []));
     if (
       x === undefined ||

@@ -24,6 +24,7 @@ it('checks the actual item in a continuation before returning any statement', ()
   const checked = inspect(at);
   if ('reason' in checked) throw new Error(checked.reason);
   expect(checked.inspection.source).toBe(raw);
+  expect(checked.derivation?.steps.at(-1)?.output).toBe(raw?.key);
   expect(checked.key).toBe(raw?.key);
   expect(checked.verdict).toMatchObject({
     kind: 'holds',
@@ -46,6 +47,7 @@ it('looks up consequences under the correct owner, including the source and rule
   const checked = inspect(at);
   if ('reason' in checked) throw new Error(checked.reason);
   expect(checked.parents).toContain(f?.key);
+  expect(checked.derivation?.steps.at(-1)?.output).toBe(checked.key);
   expect(checked.verdict.kind).toBe('holds');
   expect(checked.inspection.source).toBe(f?.consequences?.shown[0]);
 });

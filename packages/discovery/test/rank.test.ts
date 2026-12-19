@@ -1,6 +1,6 @@
 /**
- * ADR-0035 decision 12 (b)–(f): the preliminary order of confirmed facts. Exact rungs before
- * numeric, tagged before untagged, fewer objects first, the latest object later in the
+ * ADR-0110 amends ADR-0035 decision 12 (b)–(f): the preliminary order of confirmed facts. Exact rungs before
+ * numeric, untagged before tagged, fewer objects first, the latest object later in the
  * construction first, the kind's registry order, then the claim key.
  */
 import { describe, expect, it } from 'vitest';
@@ -28,11 +28,11 @@ describe('the preliminary order', () => {
   const order = new Map([1, 2, 3, 4, 5, 6].map((id) => [id, id]));
   const keys = (fs: FoundFact[]) => preliminary(fs, KINDS, order).map((f) => f.key);
 
-  it('exact before numeric; tagged before untagged', () => {
+  it('exact before numeric; untagged before tagged', () => {
     expect(keys([fact('n', { exact: false }), fact('e')])).toEqual(['e', 'n']);
     expect(keys([fact('u'), fact('t', { tag: { name: 'Euler line', hint: 'h' } })])).toEqual([
-      't',
       'u',
+      't',
     ]);
   });
 

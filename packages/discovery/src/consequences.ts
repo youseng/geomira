@@ -7,10 +7,12 @@
  */
 import { asFact, type Confirmed } from './confirm';
 import type { Unit } from './group';
+import { LONG_DERIVATION_COST, traceTo } from './explain';
 import type { Ranked } from './rank';
 import {
   CONSTRUCTION_SHOWN,
   type FactList,
+  type Derivation,
   type DeriveRule,
   type DiscoveryCommand,
   type DiscoveryProgress,
@@ -20,7 +22,7 @@ import {
 } from './types';
 
 /** Untested units checked against the facts shown between two yields (find.ts's steps). */
-const UNITS_PER_STEP = 16;
+const UNITS_PER_STEP = 4;
 
 /** Keep a small preview and a lossless continuation for inspection and scoring. */
 export function divideList<T extends Fact>(facts: readonly T[]): FactList<T> {
@@ -43,7 +45,12 @@ export class Listing {
   constructor(
     readonly shown: readonly FoundFact[],
     readonly construction: Fact[],
-  ) {}
+  ) {
+    for (const f of shown) {
+      this.seen.add(f.key);
+      for (const link of f.chain ?? []) this.seen.add(link.key);
+    }
+  }
 
   /** Lists `f`, which follows from snapshot `at` (0: the construction; i: the first i shown facts). */
   add(f: Fact, at: number, rule: DeriveRule): void {
@@ -58,10 +65,7 @@ export class Listing {
     const list = this.under.get(at - 1) ?? { count: 0, shown: [] };
     list.count++;
     list.shown.push({
-      kind: f.kind,
-      args: f.args,
-      key: f.key,
-      objects: f.objects,
+      ...f,
       rule,
       parents,
     });
@@ -129,16 +133,14 @@ export function* listHidden(
   // of the class it came from, whose parts include the member that failed.
   const byKey = new Map([...units.map((u) => [u.key, u] as const), ...t.unitOf]);
   const snaps = ranked.snapshots;
-  const ruleAt = (at: number, f: Fact & { readonly chain?: readonly Fact[] }) =>
-    snaps.list[at]?.derives(f.chain?.[0] ?? f) ?? 'incidence';
   for (const h of ranked.hidden) {
-    listing.add(h.fact, h.at, ruleAt(h.at, h.fact));
-    for (const p of byKey.get(h.fact.key)?.parts ?? []) listing.add(asFact(p), h.at, 'part');
+    addDerived(listing, h.fact, h.at, h.derivation, byKey.get(h.fact.key));
   }
   ranked.shown.forEach((f, i) => {
     for (const p of byKey.get(f.key)?.parts ?? [])
-      if (p.key !== f.key) listing.add(asFact(p), i + 1, 'part');
+      if (p.key !== f.key) listing.add(part(asFact(p), f.key), i + 1, 'part');
   });
+  const assessed = new Set(t.tested);
   let untested = 0;
   for (const [i, u] of units.entries()) {
     if (!halt.stopped && i % UNITS_PER_STEP === UNITS_PER_STEP - 1) {
@@ -152,15 +154,53 @@ export function* listHidden(
       if (cmd === 'cancel') return 'cancel';
       if (cmd === 'stop') halt.stopped = true;
     }
-    if (t.tested.has(u.key)) continue;
+    if (assessed.has(u.key)) continue;
+    assessed.add(u.key);
     const uf = { ...asFact(u), ...(u.chain === undefined ? {} : { chain: u.chain.map(asFact) }) };
-    const at = halt.stopped ? undefined : snaps.trigger(uf);
-    if (at === undefined) {
+    const d = halt.stopped ? undefined : snaps.derive(uf, true);
+    if (!d || d.cost >= LONG_DERIVATION_COST) {
       untested++;
       continue;
     }
-    listing.add(uf, at, ruleAt(at, uf));
-    for (const p of u.parts) listing.add(asFact(p), at, 'part');
+    addDerived(listing, uf, snaps.owner(d), d, u);
   }
   return { listing, untested };
+}
+
+/** A checked n-ary membership or a link in an equality class implies each listed part. */
+function part(f: Fact, group: string, d?: Derivation): Fact {
+  if (f.key === group) return d ? { ...f, derivation: d } : f;
+  const steps = d?.steps ?? [];
+  if (d && steps.some((t) => t.output === f.key))
+    return { ...f, derivation: { ...traceTo(d, f.key), rule: 'part' } };
+  return {
+    ...f,
+    derivation: {
+      parents: d?.parents ?? [group],
+      rule: 'part',
+      cost: (d?.cost ?? 0) + 1,
+      steps: [...steps, { rule: 'Member of the group', inputs: [group], output: f.key }],
+    },
+  };
+}
+
+function addDerived(
+  listing: Listing,
+  f: Fact & { readonly chain?: readonly Fact[] },
+  at: number,
+  d: Derivation,
+  u?: Unit,
+): void {
+  const rule = d.rule === 'library' || d.rule === 'ratio' ? 'incidence' : d.rule;
+  const add = (fact: Fact, how: DeriveRule) => {
+    const member = part(fact, f.key, d);
+    const parents = member.derivation?.parents;
+    const owner =
+      parents && parents.length < d.parents.length
+        ? listing.shown.reduce((i, r, j) => (parents.includes(r.key) ? j + 1 : i), 0)
+        : at;
+    listing.add(member, owner, how);
+  };
+  for (const link of f.chain ?? [f]) add(link, rule);
+  for (const p of u?.parts ?? []) add(asFact(p), 'part');
 }

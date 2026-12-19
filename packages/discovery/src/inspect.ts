@@ -67,8 +67,9 @@ export function* inspectHidden(
   const kinds = env.kinds ?? claimKindRegistry();
   const check = yield* checkFact({ job, env, kinds, n: result.budget.n }, f, loc.index);
   if (typeof check === 'string') return { reason: check };
-  const rule = h?.rule ?? (yield* knowledgeSteps(doc, env.registry, kinds)).derives(f);
-  if (rule === undefined) return { reason: 'Could not reproduce the construction rule.' };
+  const d = f.derivation ?? (yield* knowledgeSteps(doc, env.registry, kinds)).explain(f);
+  if (!d) return { reason: 'Could not reproduce the construction rule.' };
+  const rule = h?.rule ?? (d.rule === 'library' || d.rule === 'ratio' ? 'incidence' : d.rule);
   const { text, exact } = rungText(check);
   return {
     kind: f.kind,
@@ -76,7 +77,7 @@ export function* inspectHidden(
     objects: f.objects,
     key: f.key,
     ...(f.expressions === undefined ? {} : { expressions: f.expressions }),
-    ...(f.derivation === undefined ? {} : { derivation: f.derivation }),
+    derivation: d,
     inspection: { ...loc, source: f },
     rule,
     parents: h?.parents ?? [],
