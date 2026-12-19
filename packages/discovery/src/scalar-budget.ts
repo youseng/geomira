@@ -116,12 +116,14 @@ export class ScalarBudget {
         const position = positioned(expr);
         // Account for degrees as a fraction of a half-turn before an
         // angular displacement enters a nonlinear construction.
-        const degrees = ['rotate', 'sin', 'cos'].includes(expr.tool);
+        const degrees =
+          ['rotate', 'sin', 'cos', 'tan'].includes(expr.tool) ||
+          (expr.tool === 'on' && expr.args.length === 2 && !position);
         const arithmetic = tool?.family === 'arithmetic';
         let work = tool?.outputKinds.includes('number') === true ? 1 : 0;
         let path = 0,
           growth = 0,
-          literal = 0;
+          literal = degrees ? (180).toString(2).length : 0;
         const children: Cost[] = [];
         const measure = (arg: Expr) => {
           if (arg.kind === 'lit') {
@@ -148,7 +150,7 @@ export class ScalarBudget {
             ? { join: children.reduce((v, t) => v + t.growth, 1) }
             : {}),
           growth: Math.min(
-            projectedGrowth(expr, children, growth) + literal + 1,
+            projectedGrowth(expr, children, growth) + (degrees ? expansion(expr) : 1) * literal + 1,
             EXPANSION_LIMIT + 1,
           ),
           path: path + literal + (arithmetic ? 1 : GEOMETRY_COST),
