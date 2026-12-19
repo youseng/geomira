@@ -149,7 +149,7 @@ export interface HiddenFact extends Fact {
   readonly parents: readonly string[];
 }
 
-/** Hidden facts listed under a shown fact: their count, and the first of them (consequences.ts). */
+/** Hidden facts listed under a shown fact: each member and the rule that supports it. */
 export interface Consequences {
   readonly count: number;
   readonly shown: readonly HiddenFact[];
@@ -242,7 +242,7 @@ export interface FindResult {
   readonly facts: readonly FoundFact[];
   /** Confirmed facts beyond budget.results (counted, not shown). */
   readonly beyondResults: number;
-  /** Construction facts: their count, and the first CONSTRUCTION_SHOWN of them. */
+  /** Construction facts: all distinct statements, including group members. */
   readonly construction: { readonly count: number; readonly shown: readonly Fact[] };
   /** Facts the screen called true that the local test did not confirm. */
   readonly unconfirmed: readonly Unconfirmed[];
@@ -260,6 +260,7 @@ export interface FindResult {
   readonly caps: readonly string[];
 }
 
+/** Legacy first-page size. It no longer truncates the result. */
 export const CONSTRUCTION_SHOWN = 200;
 
 export type Cancelled = { readonly kind: 'cancelled' };

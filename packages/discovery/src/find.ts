@@ -32,7 +32,6 @@ import { allSettled, firstLook, firstTests, longScan, lookReports, type Look } f
 import { capLines } from './text';
 import { asSteps, drain } from './ticking';
 import {
-  CONSTRUCTION_SHOWN,
   DEFAULT_FIND_BUDGET,
   type DiscoveryCommand,
   type DiscoveryEnv,
@@ -63,7 +62,6 @@ interface State {
   /** Screen-true facts of the other kinds that do not follow from the construction. */
   readonly singles: Candidate[];
   readonly construction: Fact[];
-  constructionCount: number;
   /** Each kind's registry index (the test order). */
   readonly kindIndex: ReadonlyMap<string, number>;
   /** Each unit's lemma tag by its key (set while grouping). */
@@ -78,10 +76,7 @@ function progress(phase: string, done: number, total: number): DiscoveryProgress
 function judge(s: State, c: Candidate): void {
   if (s.screen.decide(c.kind, c.args).kind !== 'true') return;
   const construction = s.knowledge.derives({ kind: c.kind.name, args: c.args }) !== undefined;
-  if (construction) {
-    s.constructionCount++;
-    if (s.construction.length < CONSTRUCTION_SHOWN) s.construction.push(asFact(c));
-  }
+  if (construction) s.construction.push(asFact(c));
   if (grouped(c.kind.name)) {
     const list = s.trueFacts.get(c.kind.name) ?? [];
     list.push({ c, construction });
@@ -127,7 +122,6 @@ export function* runFind(
     singles: [],
     kindIndex: new Map(kinds.kinds.map((k, i) => [k.name, i])),
     construction: [],
-    constructionCount: 0,
     tags: new Map(),
   };
   const look = yield* firstLook(kinds, pools, budget, (c) => {
@@ -163,7 +157,7 @@ function* grouping(
   { readonly units: Unit[] | 'cancel' | 'stop'; readonly built: Built },
   DiscoveryCommand
 > {
-  const built: Built = { count: 0, shown: [] };
+  const built: Built = { shown: [] };
   const units = yield* asSteps<Unit[], DiscoveryProgress, DiscoveryCommand>(
     unitSteps(s, built),
     () => progress('grouping facts', 0, 1),
@@ -173,8 +167,7 @@ function* grouping(
 
 /** Lists the construction groups of one grouping (the last complete one, ADR-0052). */
 function list(s: State, built: Built): void {
-  s.constructionCount += built.count;
-  for (const f of built.shown) s.construction.unshift(f);
+  for (const f of built.shown) s.construction.push(f);
 }
 
 /**
@@ -322,8 +315,7 @@ function* confirm(
   };
   if (t.cmd === 'cancel') return { kind: 'cancelled' };
   for (const u of t.construction) {
-    s.constructionCount += u.parts.length;
-    s.construction.unshift(asFact(u));
+    for (const c of u.chain ?? [u]) s.construction.push(asFact(c));
   }
   // A stop while ranking or listing ends the "follows" checks and the steps: the job then ends
   // without another yield, stopped.
@@ -340,8 +332,8 @@ function* confirm(
     facts,
     beyondResults: ranked.shown.length - facts.length,
     construction: {
-      count: s.constructionCount + listed.listing.constructionCount,
-      shown: s.construction,
+      count: listed.listing.constructionCount,
+      shown: listed.listing.construction,
     },
     unconfirmed: t.unconfirmed,
     untested: listed.untested + t.retriesUntested,

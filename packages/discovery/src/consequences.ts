@@ -3,13 +3,12 @@
  * the construction alone goes to the construction facts; one that follows once a shown fact is
  * known is listed under that fact ("12 consequences of A, B, C, M concyclic"), with its rule and
  * its parents (that fact and the facts shown above it); a part of a shown group is listed under
- * the group. Each list keeps its count and its first CONSEQUENCES_SHOWN facts.
+ * the group. Each list contains every distinct statement it counts.
  */
 import { asFact, type Confirmed } from './confirm';
 import type { Unit } from './group';
 import type { Ranked } from './rank';
 import {
-  CONSTRUCTION_SHOWN,
   type DeriveRule,
   type DiscoveryCommand,
   type DiscoveryProgress,
@@ -21,15 +20,11 @@ import {
 /** Untested units checked against the facts shown between two yields (find.ts's steps). */
 const UNITS_PER_STEP = 16;
 
-/** Consequences listed under each shown fact (the rest are counted). */
-export const CONSEQUENCES_SHOWN = 100;
-
 export class Listing {
   /** Consequences by the shown fact's index. */
   private readonly under = new Map<number, { count: number; shown: HiddenFact[] }>();
   private readonly seen = new Set<string>();
   constructionCount = 0;
-  constructionGroups: Fact[] = [];
 
   constructor(
     readonly shown: readonly FoundFact[],
@@ -42,21 +37,20 @@ export class Listing {
     this.seen.add(f.key);
     if (at <= 0) {
       this.constructionCount++;
-      if (this.construction.length < CONSTRUCTION_SHOWN) this.construction.push(f);
+      this.construction.push(f);
       return;
     }
     const parents = this.shown.slice(0, at).map((x) => x.key);
     const list = this.under.get(at - 1) ?? { count: 0, shown: [] };
     list.count++;
-    if (list.shown.length < CONSEQUENCES_SHOWN)
-      list.shown.push({
-        kind: f.kind,
-        args: f.args,
-        key: f.key,
-        objects: f.objects,
-        rule,
-        parents,
-      });
+    list.shown.push({
+      kind: f.kind,
+      args: f.args,
+      key: f.key,
+      objects: f.objects,
+      rule,
+      parents,
+    });
     this.under.set(at - 1, list);
   }
 
@@ -76,6 +70,29 @@ export class Listing {
   }
 }
 
+/** Listing can itself take several steps on a large construction. */
+function* addConstruction(
+  listing: Listing,
+  construction: readonly Fact[],
+  halt: { stopped: boolean },
+): Generator<DiscoveryProgress, boolean, DiscoveryCommand> {
+  for (const [i, f] of construction.entries()) {
+    if (!halt.stopped && i % 256 === 255) {
+      const cmd = yield {
+        kind: 'progress',
+        job: 'find',
+        phase: 'listing construction facts',
+        done: i,
+        total: construction.length,
+      };
+      if (cmd === 'cancel') return false;
+      if (cmd === 'stop') halt.stopped = true;
+    }
+    listing.add(f, 0, 'incidence');
+  }
+  return true;
+}
+
 /**
  * Lists every hidden fact under what it follows from (the Listing above): the confirmed facts the
  * ranking hid, the parts of shown groups, and the untested units that follow from the facts
@@ -92,7 +109,8 @@ export function* listHidden(
   { listing: Listing; untested: number } | 'cancel',
   DiscoveryCommand
 > {
-  const listing = new Listing(ranked.shown, construction);
+  const listing = new Listing(ranked.shown, []);
+  if (!(yield* addConstruction(listing, construction, halt))) return 'cancel';
   // A found fact's own unit first: a class rebuilt from its confirmed checks may carry the key
   // of the class it came from, whose parts include the member that failed.
   const byKey = new Map([...units.map((u) => [u.key, u] as const), ...t.unitOf]);

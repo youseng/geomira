@@ -150,9 +150,8 @@ export interface Screened {
   readonly tags: Map<string, LemmaTag | undefined>;
 }
 
-/** Groups that hold by construction, found while grouping: their count, the facts to list. */
+/** Groups that hold by construction, found while grouping. */
 export interface Built {
-  count: number;
   readonly shown: Fact[];
 }
 
@@ -201,8 +200,8 @@ export function* unitSteps(s: Screened, built: Built): Generator<undefined, Unit
         out.push(u);
         continue;
       }
-      built.count += u.parts.length;
-      if (u.objects.length > kind.params.length || u.parts.length > 0) built.shown.push(asFact(u));
+      if (u.objects.length > kind.params.length || u.parts.length > 0)
+        for (const c of u.chain ?? [u]) built.shown.push(asFact(c));
     }
     yield undefined;
   }
