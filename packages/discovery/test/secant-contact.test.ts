@@ -147,3 +147,43 @@ it('keeps the direct secant and center premises when another name becomes the re
       expect(k.explain(goal)?.cost).toBeLessThan(LONG_DERIVATION_COST);
     }
 });
+
+/** Reflect just the vertical coordinate. Vary the rational secant angle
+ * and the ratio of the two distances independently (ADR-0179). */
+it('checks oblique signed power in both orientations', () => {
+  const rng = createRng(17901);
+  for (const [a, b] of [
+    [3, 4],
+    [5, 12],
+    [-8, 15],
+  ] as const)
+    for (const sign of [-1, 1])
+      for (const direction of [-1, 1])
+        for (let i = 0; i < 6; i++) {
+          const x = rng.nextInt(7),
+            y = rng.nextInt(17);
+          const v = 1 + rng.nextInt(4),
+            u = v + 1 + i;
+          const f = new Figure()
+            .point('B', x, y)
+            .point('A', x + u * u, y)
+            .point('T', x + a, y + sign * b)
+            .def('F', 'homothety', 'A', 'B', n(String(direction * v * v) + '/' + String(u * u)))
+            .def('w', 'circle', 'B', c('sqrt', c('mul', c('dist', 'B', 'A'), c('dist', 'F', 'B'))))
+            .def('l', 'line', 'B', 'T')
+            .def('P', 'intersect', 'l', 'w', near('T'))
+            .def('Q', 'intersect', 'l', 'w', other('P'))
+            .def('u', 'circumcircle', 'A', 'F', 'P')
+            .def('v', 'circumcircle', 'A', 'F', 'Q');
+          const k = read(f);
+          for (const w of ['u', 'v']) {
+            const goal = relation(f, 'tangent', 'l', w);
+            expect(at(f, goal)).toEqual({
+              value: direction === 1 ? 'true' : 'false',
+              rung: 'exact over Q',
+            });
+            expect(!!k.explain(goal)).toBe(direction === 1);
+            expect(!!k.derives(goal)).toBe(direction === 1);
+          }
+        }
+}, 60000);

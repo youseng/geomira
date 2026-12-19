@@ -6,7 +6,7 @@ import { expect, it } from 'vitest';
 import { c, Figure, n, REGISTRY as registry } from '../../claims/test/helpers/build';
 import { find } from '../src/find';
 import { configurationLibrary } from '../src/configuration-library';
-import { environment, statement } from './configuration-library-helpers';
+import { checkHidden, environment, statement } from './configuration-library-helpers';
 import { withFact } from '../src/confirm';
 import { knowledgeSteps } from '../src/derive';
 import { LONG_DERIVATION_COST } from '../src/explain';
@@ -150,4 +150,19 @@ it('keeps an equilateral configuration available only after testing its length e
   expect(equilateral(base(7).def('E', 'rotate', 'A', 'O', n(-120)))).toEqual([]);
   expect(equilateral(base(7).def('E', 'rotate', 'A', 'O', n('60001/1000')))).toEqual([]);
   expect(equilateral(base(7).def('E', 'rotate', 'O', 'O', n(60)))).toEqual([]);
+}, 60000);
+
+it('never uses the checked sixth-turn equations to hide a false length substitution', () => {
+  const rng = createRng(17903);
+  for (let i = 0; i < 24; i++) {
+    const f = new Figure()
+      .point('O', rng.nextInt(9), -3)
+      .point('A', rng.nextInt(17), 3)
+      .point('P', 35, 4)
+      .point('Q', -25, -29)
+      .def('T', 'rotate', 'A', 'O', n(i % 2 ? 60 : -60));
+    const facts = equilateral(f).map((x) => x.fact);
+    expect(facts).toHaveLength(2);
+    checkHidden(f, facts);
+  }
 }, 60000);

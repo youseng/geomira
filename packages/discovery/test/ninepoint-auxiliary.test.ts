@@ -1,7 +1,10 @@
 /** ADR-0151. A nine-point radius with no name for the endpoint on AH. */
+import { webcrypto } from 'node:crypto';
+import { testClaim } from '@geomira/claims/job';
+import { checkHidden, statement } from './configuration-library-helpers';
 import { evalClaim } from '@geomira/claims/eval-claim';
 import { exprEquals } from '@geomira/kernel/expr';
-import { createRng } from '@geomira/num/rng';
+import { createRng, cryptoSource } from '@geomira/num/rng';
 import { expect, it } from 'vitest';
 import { Figure, c, n, REGISTRY as registry } from '../../claims/test/helpers/build';
 import { auxiliaryUnits } from '../src/auxiliary';
@@ -133,5 +136,37 @@ it('a full job reports the radius only in the group depending on its checked cen
     expect(h.exact).toBe(true);
     expect(h.objects.every((id) => f.doc.objects.some((o) => o.id === id))).toBe(true);
     exact(f, h);
+  }
+}, 60000);
+
+it('checks the full radius modulo primes and rejects false substitutions after insertion', () => {
+  const entropy = cryptoSource((b) => webcrypto.getRandomValues(b));
+  for (let i = 0; i < 16; i++) {
+    const f = mark(
+      new Figure()
+        .point('A', 1 + (i % 3), (i % 2 ? 1 : -1) * (8 + i))
+        .point('B', -7, 0)
+        .point('C', 7, 0),
+    );
+    const items = matches(f).items.map(asFact);
+    expect(items).toHaveLength(3);
+    for (const g of items) {
+      const { doc, id } = withFact(f.doc, g);
+      const result = testClaim(
+        { kind: 'testClaim', regime: 'local', doc, claim: id, seed: 17904, n: 4 },
+        { registry, entropy, budgetBits: 1 },
+      );
+      if (result.kind !== 'verdict') throw Error(result.kind);
+      expect(result.verdict.kind).toBe('holds');
+      expect(result.verdict.rungs).toEqual({ 'exact mod p': 4 });
+    }
+    // Give the tested inline terms names to exercise closure on their resolved IDs.
+    const named = items.map((g) => {
+      const a = vertex(f, g);
+      if (!a) throw Error('missing vertex');
+      f.def('K_' + a, 'midpoint', a, 'H');
+      return statement(f, ['length', 'O', a, 'N', 'K_' + a, 2]);
+    });
+    checkHidden(f, named);
   }
 }, 60000);

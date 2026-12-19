@@ -59,3 +59,23 @@ it('equal translations on either side of an unnamed midpoint put their average o
     expect(ask(f, 'on', mid('C', 'E'), 'l')).toBeUndefined();
   }
 });
+
+it('keeps the midline witness when only one coordinate changes sign', () => {
+  const rng = createRng(17902);
+  for (let i = 0; i < 15; i++) {
+    const x = rng.nextInt(20),
+      y = rng.nextInt(16),
+      k = 1 + rng.nextInt(7);
+    for (const sign of [-1, 1]) {
+      const f = new Figure()
+        .point('P', x, y)
+        .point('Q', x + 5 * k, y + 2 * sign * k)
+        .point('A', x - 3 * k, y + 6 * sign * k)
+        .def('l', 'line', 'P', 'Q');
+      const r = c('reflect', 'A', 'P');
+      f.def('Y', 'on', c('parallel', r, 'l'), n(2)).def('Z', 'on', c('perp', r, 'l'), n(3));
+      expect(ask(f, 'on', mid('A', 'Y'), 'l')?.cost).toBeLessThan(LONG_DERIVATION_COST);
+      expect(ask(f, 'on', mid('A', 'Z'), 'l')).toBeUndefined();
+    }
+  }
+});
