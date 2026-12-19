@@ -15,6 +15,7 @@ import { numbersOf, numOf, type Value, type Vec } from '@geomira/kernel/value';
 import { DISCOVERY_GUARD_BITS } from '@geomira/num/tolerance';
 import { inexact, isInexact, type Field, type Inexact } from '@geomira/num/field';
 import { IntervalField, UNIT, type Interval } from '@geomira/num/interval-field';
+import { ScalarBudget } from './scalar-budget';
 import type { Ticking } from './ticking';
 
 // Reserve more than half the 320-bit significand for propagation.
@@ -44,6 +45,17 @@ function combine(a: Interval, b: Interval, operation: 'add' | 'sub') {
     (y < x >> DISCOVERY_GUARD_BITS && separate(b))
   )
     throw new RangeError('Nonzero relative contribution below the discovery resolution');
+  // An average can square a discrepancy without ever subtracting
+  // the two nearly equal magnitudes. Include the sign-reversed case.
+  if (separate(a) && separate(b)) {
+    const u = a.lo > 0n ? a.lo : -a.hi;
+    const v = b.lo > 0n ? b.lo : -b.hi;
+    if (
+      (u > y && u - y < x >> DISCOVERY_GUARD_BITS) ||
+      (v > x && v - x < y >> DISCOVERY_GUARD_BITS)
+    )
+      throw new RangeError('Unresolved relative difference in a sum');
+  }
   return guarded(IntervalField[operation](a, b));
 }
 
@@ -63,7 +75,13 @@ function circular(x: Interval, name: 'sin' | 'cos') {
     x.hi < nearest + RESOLUTION
   )
     return inexact('Unresolved deviation from a quarter turn');
-  return elementary(IntervalField[name](x));
+  const y = elementary(IntervalField[name](x));
+  if (
+    !isInexact(y) &&
+    ((y.hi < UNIT && y.lo > UNIT - RESOLUTION) || (y.lo > -UNIT && y.hi < -UNIT + RESOLUTION))
+  )
+    return inexact('Unresolved deviation from an extremum');
+  return y;
 }
 
 const F: Field<Interval> = Object.freeze({
@@ -89,7 +107,10 @@ function unresolved(x: Interval): boolean {
 export type GuardedScreen = Screen & { readonly precision?: Precision };
 type Outcome = 'excluded' | 'consistent' | 'unavailable' | 'undefined';
 
-function value<T>(e: Evaluation<T>, arg: Expr | ScreenArg): Value<T> {
+type Drawing = Evaluation<Interval> & { readonly budget: ScalarBudget };
+function value(e: Drawing, arg: Expr | ScreenArg): Value<Interval> {
+  if ('kind' in arg && arg.kind === 'call' && !e.budget.permits(arg))
+    return inexact('Inexact arithmetic exceeds the discovery budget');
   if ('kind' in arg) return expressionValue(arg, e);
   if ('id' in arg) return e.values.get(arg.id) ?? inexact('missing reference');
   const x = e.field.fromRational(arg.lit);
@@ -111,7 +132,7 @@ function closeTo(x: number, y: Interval, band: number): boolean {
 /** One job-local map for every candidate on this drawing, including inline terms. */
 export class Precision {
   constructor(
-    private readonly e: Evaluation<Interval>,
+    private readonly e: Drawing,
     private readonly doc: Document,
   ) {}
 
@@ -196,10 +217,17 @@ export function* precisionSteps(
   ctx: EvalContext,
 ): Ticking<Precision> {
   const values = new Map<number, Value<Interval>>();
-  const e = { field: F, registry, ctx, values };
+  const budget = new ScalarBudget(registry);
+  const e = { field: F, registry, ctx, values, budget };
   for (const o of doc.objects) {
     try {
-      values.set(o.id, expressionValue(o.def, e));
+      const v = expressionValue(o.def, e);
+      values.set(
+        o.id,
+        budget.record(o.id, o.def, v)
+          ? v
+          : inexact('Inexact arithmetic exceeds the discovery budget'),
+      );
     } catch (err) {
       if (!(err instanceof RangeError)) throw err;
       values.set(o.id, inexact('interval calculation unavailable'));
