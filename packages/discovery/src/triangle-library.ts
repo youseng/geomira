@@ -10,6 +10,7 @@ import { EULER_ENTRIES } from './triangle-library-euler';
 import { EXCENTRAL_ENTRIES } from './triangle-library-excentral';
 import { NINE_POINT_ENTRY } from './triangle-library-nine';
 import { ORTHIC_ENTRY } from './triangle-library-orthic';
+import { TANGENT_LENGTH_ENTRY } from './triangle-library-tangents';
 import {
   Definitions,
   Triangle,
@@ -23,6 +24,7 @@ const ENTRIES: readonly TriangleEntry[] = [
   NINE_POINT_ENTRY,
   ORTHIC_ENTRY,
   ...EXCENTRAL_ENTRIES,
+  TANGENT_LENGTH_ENTRY,
 ];
 
 function* definitions(env: LibraryEnv): Ticking<Definitions> {

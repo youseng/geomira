@@ -78,6 +78,7 @@ export class Definitions {
   private readonly lines = new Map<string, number>();
   private readonly byId = new Map<number, CallExpr>();
   private readonly byTool = new Map<string, Construction[]>();
+  private readonly meets = new Map<string, Construction[]>();
   private readonly roles = new Map<string, Map<string, Subject>>();
   constructor(readonly env: LibraryEnv) {}
 
@@ -91,6 +92,15 @@ export class Definitions {
     const list = this.byTool.get(def.tool) ?? [];
     list.push({ id, def });
     this.byTool.set(def.tool, list);
+    if (def.tool === 'intersect') {
+      const [p, q] = def.args;
+      for (const tool of new Set([this.definition(p)?.tool, this.definition(q)?.tool])) {
+        if (tool === undefined) continue;
+        const intersections = this.meets.get(tool) ?? [];
+        intersections.push({ id, def });
+        this.meets.set(tool, intersections);
+      }
+    }
   }
 
   addPoint(p: KnownPoint): void {
@@ -110,6 +120,11 @@ export class Definitions {
 
   calls(tool: string): readonly Construction[] {
     return this.byTool.get(tool) ?? [];
+  }
+
+  /** Intersections with a named or inline argument constructed by a particular tool. */
+  intersections(tool: string): readonly Construction[] {
+    return this.meets.get(tool) ?? [];
   }
 
   definition(e: Expr | undefined): CallExpr | undefined {

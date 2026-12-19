@@ -106,6 +106,18 @@ intersection and the reverse midpoint construction. Incenter and excenter
 constructions need side lengths. On a 3–4–5 triangle these are rational,
 and the tests also exercise the exact rational rung.
 
+### Equal tangent lengths
+
+Pair contacts only at the same vertex and on the same incircle or excircle
+of this triangle. A foot from the corresponding center to either adjacent
+side line is a contact, as is the double intersection with the circle.
+A chosen tangent point supplies only its source vertex. Contacts must be
+distinct. The radii are equal and perpendicular to the two tangents, so
+the lengths from the vertex agree by the Pythagorean theorem, including on
+side extensions. `triangle-library-tangents.test.ts` checks all twelve
+equalities and rejects mixed circles, repeated contacts and accidental
+collinearity.
+
 ## Consequences
 
 The rules are incomplete. A missing object, a band-ambiguous base, a budget cutoff
