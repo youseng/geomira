@@ -112,7 +112,13 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-19 19:13 UTC • The combined checkpoint at `d5fecdc` found 33/41 development goals and 49/74 held out (66.2%). The latter had 14 hidden and 0/1,404 audit failures. Among both sets, 82/102 eligible goals that held here and on 50 fresh samples were visible. No goal or reference reading was used as search input. On 169 drawings the separate review found 67/156 intermediate steps (67/141 stable), including 28/69 for the recent Shortlists and 7/16 for IMO. The 2,707 displayed links all passed 50 fresh checks and 138,057 interval checks including the current drawing. The [three additional configurations](adr/0177-radii-and-contacts.md) at `9fa8632` are under development review. Next examine auxiliary intersections, remaining noise and the independent reviews before turning on public discovery.
 
+- 2026-12-19 19:29 UTC • The last [GitHub checkpoint](https://github.com/youseng/geomira/actions/runs/50524763435) at `add3ba0` passed verification (6,930 tests), exports, public and internal browsers and candidate assembly. The development review at `9fa8632` found 34/71 intermediate steps (eight in folds) with 0/1,033 audit failures. Three new configurations appeared, but a repeated radius check crowded out a projection. [The auxiliary ordering fix](adr/0171-priority-for-incidences.md) restored it in a focused run. Goal retrieval at `a5f7c8f` stayed at 33/41 with 0/812 audit failures. The latest angle and reflected chord changes are undergoing a new development run. The independent rules review has started.
+
 ### Done
+
+- [Inline angles](adr/0176-angles-with-an-unmarked-point.md) passed the [numeric and motion controls](../packages/discovery/test/auxiliary-angles.test.ts), including a true angle that must be withheld after a small motion. The directed angle and the ordinary tangent bisector appeared on their development drawings under separate tiers.
+- [Reflected chords](adr/0178-reflected-chords.md) passed the [independent endpoint checks](../packages/discovery/test/auxiliary-reflection.test.ts). The combined suite at `4ca5668` passed 139 checks in 24 files.
+- [Unmarked sections](adr/0168-unnamed-sections.md) passed the [projection and cut tests](../packages/discovery/test/auxiliary-sections.test.ts). [Ordering](../packages/discovery/test/auxiliary-order.test.ts) keeps unclassified incidences ahead of repeated configurations.
 
 - [Radii and contacts](adr/0177-radii-and-contacts.md) passed [the new controls](../packages/discovery/test/configuration-radii.test.ts) and the combined configurations, auxiliary, rotation, triangle and 150-object checks. All 122 tests passed. The three expressions appeared inside configuration folds on their development drawings.
 
@@ -231,6 +237,8 @@ Each entry proposes candidates only. The two decisions give the full hypotheses 
 | Pedal circle                     | If U and V are feet from P on lines through A and the four marks are distinct, AP is twice the circumradius of UAV. [ADR-0177](adr/0177-radii-and-contacts.md) • [checks](../packages/discovery/test/configuration-radii.test.ts)                                                                                       |
 | Equilateral radii                | In a triangle constructed by a sixth turn, the circumradius is twice the inradius. [ADR-0177](adr/0177-radii-and-contacts.md) • [checks](../packages/discovery/test/configuration-radii.test.ts)                                                                                                                        |
 | Incircle and excircle contacts   | On AB, the distance from incircle contact D to the contact of the A-excircle is BC. Report the equality to a known copy of BC at D. [ADR-0177](adr/0177-radii-and-contacts.md) • [checks](../packages/discovery/test/configuration-radii.test.ts)                                                                       |
+| Reflected chord                  | Given B and T on the circle with center O and OM perpendicular to MT, O is the circumcenter of B, T and the reflection of T through M when that triangle is proper. [ADR-0178](adr/0178-reflected-chords.md) • [checks](../packages/discovery/test/auxiliary-reflection.test.ts)                                        |
+| Tangent and diameter             | From a tangent point, the chord to the nearer end of a diameter through the source bisects the angle between the tangent ray and the perpendicular to the diameter. [ADR-0176](adr/0176-angles-with-an-unmarked-point.md) • [checks](../packages/discovery/test/auxiliary-angles.test.ts)                               |
 
 ### Independent checks
 
@@ -393,6 +401,21 @@ Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 
 $ pnpm exec vitest run packages/discovery/test/{configuration*,triangle-library*,ninepoint*,rotation*,auxiliary*}.test.ts apps/web/test/find-fairness-150.test.ts
  Test Files  20 passed (20)
       Tests  122 passed (122)
+GitHub Actions run 50524763435 on add3ba0
+  Test Files  763 passed (763)
+       Tests  6930 passed (6930)
+  1371 passed (23.2m)
+  1228 passed (22.7m)
+$ pnpm discovery:review --out … --panel …  (9fa8632)
+| Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 34 | 8 | 14 | 2 / 6 | 34 / 58 | 448 | 0 / 1033 |
+$ pnpm discovery:benchmark --out …  (a5f7c8f)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/812 audit failures | median 2850.9 ms, max 19220.3 ms
+$ pnpm exec vitest run packages/discovery/test/{auxiliary*,configuration*,parallel-chords*,rotation*,desargues*,ninepoint*,triangle-library*,reflected*,tangent*,angle-*}.test.ts apps/web/test/find-fairness-150.test.ts
+ Test Files  32 passed (32)
+      Tests  177 passed (177)
+$ pnpm exec vitest run packages/discovery/test/auxiliary-angles.test.ts
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
 ```
 
 ### Requests
