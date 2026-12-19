@@ -103,6 +103,7 @@ it('rejects retired and mismatched jobs before sending or queuing a page task', 
       { ...find, doc: {} },
       { ...hunt, seed: NaN },
       { ...find, budget: { n: '100' } },
+      { ...find, budget: { n: 0 } },
     ])
       expect(target.startDiscovery(bad as never, callbacks)).toBe(0);
   }
@@ -147,6 +148,7 @@ it('the actual worker accepts only discovery searches, including for untyped mes
     { type: 'discover', id: 7, job: { ...find, doc: {} } },
     { type: 'discover', id: 8, job: { ...hunt, seed: 'wrong' } },
     { type: 'discover', id: 9, job: { ...find, budget: 'wrong' } },
+    { type: 'discover', id: 12, job: { ...find, budget: { n: 0 } } },
   ])
     send(m);
   send({ type: 'run', id: 10, job: tested });

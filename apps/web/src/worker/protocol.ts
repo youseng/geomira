@@ -86,7 +86,8 @@ export function canDiscover(job: unknown): boolean {
   if (job['kind'] === 'branchFix') return claimRequest(job);
   if (!DISCOVERY || (job['kind'] !== 'find' && job['kind'] !== 'hunt')) return false;
   const budget = job['budget'];
-  return budget === undefined || (record(budget) && Object.values(budget).every(count));
+  if (budget === undefined) return true;
+  return record(budget) && Object.values(budget).every(count) && budget['n'] !== 0;
 }
 
 const DISCOVERY_KINDS: readonly unknown[] = ['find', 'hunt', 'branchFix'];
