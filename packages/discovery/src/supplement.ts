@@ -160,7 +160,7 @@ export function* supplements(
   if (c.interrupted()) return c.finish();
   const aux = yield* stage(
     'checking auxiliary constructions',
-    auxiliaryUnits(e.job, e.env, s, triangles),
+    auxiliaryUnits(e.job, e.env, s, triangles, points),
   );
   if ('cmd' in aux) return c.finish(aux.cmd);
   const matched = yield* stage(

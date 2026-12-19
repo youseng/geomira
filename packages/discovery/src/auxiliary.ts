@@ -14,13 +14,15 @@ import {
 import { auxiliaryView, type AuxView } from './auxiliary-view';
 import type { State } from './find-state';
 import { nearbySteps } from './nearby';
+import { ninePointRadii } from './ninepoint-auxiliary';
+import type { KnownPoint, LibraryEnv } from './patterns';
 import { ProbePool } from './probe-pool';
 import { grouped } from './text';
 import type { Ticking } from './ticking';
 import type { Unit } from './group';
 import type { BaseTriangle, DiscoveryEnv, FindJob } from './types';
 
-function* collect(v: AuxView, triangles: readonly BaseTriangle[]): Ticking<Proposal[]> {
+function* collect(v: AuxView, library: LibraryEnv): Ticking<Proposal[]> {
   const rows: Proposal[] = [];
   const s = v.s;
   const scans = new Map<string, Attempts>([
@@ -32,9 +34,10 @@ function* collect(v: AuxView, triangles: readonly BaseTriangle[]): Ticking<Propo
     ['polar', polars(v)],
     ['other', otherPoints(v)],
     ['feet', projections(v)],
-    ['perspective', desargues(v, triangles)],
+    ['perspective', desargues(v, library.triangles)],
     ['centers', centerCircles(v)],
     ['contacts', contactLengths(v)],
+    ['radii', ninePointRadii(v, library)],
   ]);
   let seen = 0;
   while (scans.size > 0) {
@@ -65,9 +68,19 @@ export function* auxiliaryUnits(
   env: DiscoveryEnv,
   s: State,
   triangles: readonly BaseTriangle[] = [],
+  points: readonly KnownPoint[] = [],
 ): Ticking<Unit[]> {
   const view = yield* auxiliaryView(job, env, s);
-  const proposals = yield* collect(view, triangles);
+  const proposals = yield* collect(view, {
+    doc: job.doc,
+    registry: env.registry,
+    ...s.budget,
+    screen: s.screen,
+    kinds: s.kinds,
+    knowledge: s.knowledge,
+    triangles,
+    points,
+  });
   if (proposals.length === 0) return [];
   const pool = new ProbePool(job.doc, env.registry);
   const tests = proposals.map((p) => ({
