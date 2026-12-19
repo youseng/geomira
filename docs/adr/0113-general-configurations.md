@@ -6,7 +6,7 @@ The finder can label a familiar result after finding it ([ADR-0035](0035-finder-
 
 ## Decision
 
-Each entry has a name, its explanation and a matcher over the construction closure. Read only definitions, registry map facts and closure classes. The input knowledge contains no displayed facts, so these entries have no identification parents. Point names and claims play no part. Use coordinates to reject coincidences, ambiguous or degenerate triangles and other failed nondegeneracy conditions. Use the existing decision band. Return claims on existing object IDs. The screen can reject a proposal. The finder must check the current figure and run the local test before displaying a proposal or adding it to the closure and angle lattice.
+Each entry has a name, its explanation and a matcher over the construction closure. Read only definitions, registry map facts and closure classes. The input knowledge contains no displayed facts, so these entries have no identification parents. Point names and claims play no part. Use coordinates to reject coincidences, ambiguous or degenerate triangles and other failed nondegeneracy conditions. For every required triangle check both its smallest altitude against the length band and its smallest angle sine against the dimensionless band. An absolute area check alone can discard well-separated small triangles. Return claims on existing object IDs. The screen can reject a proposal. The finder must check the current figure and run the local test before displaying a proposal or adding it to the closure and angle lattice.
 
 ### Simson line
 

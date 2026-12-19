@@ -3,7 +3,7 @@ import { FloatField } from '@geomira/num/float-field';
 import { expressionValue } from '@geomira/kernel/evaluate';
 import type { Vec } from '@geomira/kernel/value';
 import type { Expr } from '@geomira/kernel/expr';
-import { bandThreshold } from '@geomira/num/tolerance';
+import { BAND } from '@geomira/num/tolerance';
 import type { Closure } from './closure';
 import type { LibraryEnv } from './patterns';
 import { objectKey } from './terms';
@@ -109,12 +109,32 @@ export class ConfigurationView {
     );
   }
 
-  /** Collinear, ambiguous, missing or overflowing → no triangle. */
   proper(a: number, b: number, d: number): boolean {
-    const [p, q, r] = [this.c.at(objectKey(a)), this.c.at(objectKey(b)), this.c.at(objectKey(d))];
-    if (p === undefined || q === undefined || r === undefined) return false;
-    const cross = (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
-    return Number.isFinite(cross) && Math.abs(cross) > bandThreshold('area', this.env.screen.ctx);
+    return this.triangleAt(
+      this.c.at(objectKey(a)),
+      this.c.at(objectKey(b)),
+      this.c.at(objectKey(d)),
+    );
+  }
+
+  /** Require the least altitude and the least angle sine outside their respective bands.
+   * A small triangle can be well separated even when its area is tiny. Missing, collapsed
+   * or ambiguous triples and nonfinite areas give no triangle. */
+  triangleAt(
+    x: Vec<number> | undefined,
+    y: Vec<number> | undefined,
+    z: Vec<number> | undefined,
+  ): boolean {
+    if (x === undefined || y === undefined || z === undefined) return false;
+    const area = Math.abs((y.x - x.x) * (z.y - x.y) - (y.y - x.y) * (z.x - x.x));
+    const xy = Math.hypot(x.x - y.x, x.y - y.y);
+    const xz = Math.hypot(x.x - z.x, x.y - z.y);
+    const yz = Math.hypot(y.x - z.x, y.y - z.y);
+    return (
+      Number.isFinite(area) &&
+      area > this.c.band * Math.max(xy, xz, yz) &&
+      area > BAND * Math.max(xy * xz, xz * yz, yz * xy)
+    );
   }
 
   /** Given a proper triple and a fourth point, also name the circle when drawn. */

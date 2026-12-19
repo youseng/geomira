@@ -1,23 +1,5 @@
-import { BAND } from '@geomira/num/tolerance';
 import { axes, type Axis } from './configuration-library-radical-axis';
 import type { Attempts, Configuration, ConfigurationView } from './configuration-library-view';
-
-/** Three defined circles, with the least height and the least angle sine outside the band. */
-function properCenters(v: ConfigurationView, a: string, b: string, c: string): boolean {
-  const x = v.circleCenters.get(a);
-  const y = v.circleCenters.get(b);
-  const z = v.circleCenters.get(c);
-  if (x === undefined || y === undefined || z === undefined) return false;
-  const area = Math.abs((y.x - x.x) * (z.y - x.y) - (y.y - x.y) * (z.x - x.x));
-  const xy = Math.hypot(x.x - y.x, x.y - y.y);
-  const xz = Math.hypot(x.x - z.x, x.y - z.y);
-  const yz = Math.hypot(y.x - z.x, y.y - z.y);
-  return (
-    Number.isFinite(area) &&
-    area > v.c.band * Math.max(xy, xz, yz) &&
-    area > BAND * Math.max(xy * xz, xz * yz, yz * xy)
-  );
-}
 
 function named(v: ConfigurationView, edge: Axis): number | undefined {
   return edge.line === undefined ? undefined : v.lines.get(edge.line);
@@ -41,6 +23,7 @@ function* through(v: ConfigurationView, x: Axis, y: Axis, z: Axis): Attempts {
 
 /** Insert a circle pair and visit just the triples of circles whose last pair this supplies. */
 function* match(v: ConfigurationView): Attempts {
+  const centers = v.circleCenters;
   const graph = new Map<string, Map<string, Axis[]>>();
   for (const z of axes(v)) {
     yield undefined;
@@ -50,7 +33,8 @@ function* match(v: ConfigurationView): Attempts {
     for (const [c, xs] of left) {
       yield undefined;
       const ys = right.get(c);
-      if (ys === undefined || !properCenters(v, z.a, z.b, c)) continue;
+      if (ys === undefined || !v.triangleAt(centers.get(z.a), centers.get(z.b), centers.get(c)))
+        continue;
       for (const x of xs)
         for (const y of ys) {
           const [l, m, n] = [named(v, x), named(v, y), named(v, z)];

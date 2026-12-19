@@ -65,7 +65,7 @@ describe('direct spiral similarity (ADR-0113)', () => {
   it('a coincident free intersection or free center gives no theorem premise', () => {
     const f = quad().point('X', 0, 4).def('S', 'spiral_center', 'A', 'B', 'C', 'D');
     expect(proposals(f, NAME)).toEqual([]);
-    const g = meet(quad()).point('S', 0, 0);
+    const g = meet(quad()).point('S', '-20/13', '48/13');
     expect(proposals(g, NAME)).toEqual([]);
   });
 
@@ -80,6 +80,21 @@ describe('direct spiral similarity (ADR-0113)', () => {
       new Figure().point('A', -12, -7).point('B', 11, -5).point('C', -3, 2).point('D', 6, 11),
     ])
       expect(proposals(spiral(f), NAME)).toEqual([]);
+  });
+
+  it('keeps a proper triangle after shrinking it or translating it far from the origin', () => {
+    const tiny = new Figure()
+      .point('A', '-1/25000', 0)
+      .point('B', '1/25000', 0)
+      .point('C', '-1/50000', '1/50000')
+      .point('D', '1/100000', '3/100000');
+    const k = 10_000_000;
+    const far = new Figure()
+      .point('A', k - 4, k)
+      .point('B', k + 4, k)
+      .point('C', k - 2, k + 2)
+      .point('D', k + 1, k + 3);
+    for (const f of [tiny, far]) checkEntry(spiral(f), NAME, BOTH);
   });
 
   it('reports both bounds, yields to its caller and keeps canonical claim keys deterministic', () => {
