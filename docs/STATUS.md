@@ -63,6 +63,10 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0158 | Lead      | Loss of nonzero arithmetic contributions                    |
 | 0159 | Lead      | Projective transport of point cross ratios                  |
 | 0160 | Lead      | Orientation evidence on translated drawings                 |
+| 0161 | Lead      | Resolution of convergent arithmetic and geometric means     |
+| 0162 | Lead      | General eligibility and placement audit                     |
+| 0163 | Lead      | Recognizing implicit triangle and line relations            |
+| 0164 | Lead      | Review of visible and folded statements                     |
 
 ### Progress
 
@@ -86,7 +90,15 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-19 17:25 UTC • At `2a42d52` development found 33/41 (80.5%), zero folded or hidden, median 0 and p90 4 above, 0/791 audit failures, median 3,133.7 ms and maximum 13,134.4 ms. Verification at `e82dbef` found a circular type import in the contact scan, removed in `3378fc2`. W5's first full run found a conic normalization and an AA correspondence regression. Both unchanged conic suites now pass alongside the 38 ratio tests. The full W5 rerun is in progress. Next check extra circle and contact expressions, the presentation of positions and the additional solution review.
 
+- 2026-12-19 18:00 UTC • At `b96994e`, the updated development check found 33/41 (80.5%), zero folded or hidden, median 0 and p90 4 above, 0/813 audit failures, median 3,749.7 ms and maximum 15,814.8 ms. The separate 76-drawing development review found 31/71 solution steps, 4 folded and 14 hidden, with 0/1,027 failures. All 52,377 additional checks returned compatible intervals. The independent reviewer then found a family of converging expressions missed by the finite checks. The new regressions pass on `b99d52b`. Exports passed on GitHub at `f4ef765`. Its single verification failure (6,815/6,816) and the corresponding worker failure (6,843/6,844) were the frozen subpath inventory updated in `82dfc19`. Next verify the ratio integration and additional library matches.
+
 ### Done
+
+- [Signed power](adr/0155-signed-secant-product.md) explains both tangencies in a geometric mean construction. All 59 focused tests passed, including the [opposite-ray control](../packages/discovery/test/secant-contact.test.ts). A full-budget development replay gave costs 5 and 7 on the two carrier forms, down from 26 on the full line.
+- [Convergent expressions](adr/0161-convergent-arithmetic.md) with an unresolved nonzero displacement cannot supply a tested equality. The [new cases](../packages/discovery/test/precision-convergence.test.ts) include both a cubic recurrence and reciprocal averaging. The focused run passed 121 tests, and all eight cases passed after adding the final extremum check.
+- [Orientation and incidence checks](adr/0160-reliable-orientations.md) passed alongside [270 tests](../packages/discovery/test/angle-orientation.test.ts) in 44 files, including anonymous terms, narrow crossings and cancellation inside an expression.
+- [Projective transport](adr/0159-projective-point-ratios.md) now requires the collinear preimage for a point ratio. The [map controls](../packages/discovery/test/projective-ratios.test.ts) and [resolution checks](../packages/discovery/test/interval-loss.test.ts) of [ADR-0158](adr/0158-resolution-of-intermediate-values.md) passed in the 87-test focused run.
+- [Circle-center and contact probes](adr/0147-chords-and-lengths.md) recovered two more development solution steps. [Grouped placements](adr/0148-placements.md) passed the [390 × 664 keyboard, add and undo flow](../apps/web/e2e/discovery-evidence.ts) in Chromium.
 
 - The [common chord](adr/0147-chords-and-lengths.md) and [shared meetings](adr/0152-shared-intersections.md) changes give a short incidence explanation for alternate forms. The unchanged [closure tests](../packages/discovery/test/closure.test.ts) caught the centroid being consumed by a point merge. Restricting line crossings to intersection terms and recorded pencils preserves the separate identification. 105 focused crossing and ranking checks passed, plus 17 chord and inline tests.
 - A [central normalization](adr/0153-central-map.md) made five joins across a conic layer look like findings. The [new checks](../packages/discovery/test/central-map.test.ts) cover 48 exact cases, a wrong image, a fixed point, a different projectivity and a shear. The original conic tests pass.
@@ -160,6 +172,7 @@ Each entry proposes candidates only. The two decisions give the full hypotheses 
 | Incenter–excenter lemma      | The midpoint M of arc BC excluding A is the midpoint of I and the A-excenter, equidistant from both and from B, C. The complementary midpoint satisfies the analogous statement with the B- and C-excenters.    | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)        |
 | Excentral triangle           | The internal and external bisectors are perpendicular. ABC is the orthic triangle of the excenters with orthocenter I. B and C lie on both diameter circles from the preceding row.                             | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)        |
 | Power and contact            | Given a tangent PX to a and X on b, equal powers at P give a second contact. The powers may agree through a common chord of b with a third circle. PY = PX with Y on a also gives a tangent.                    | [Power](../packages/discovery/test/power-contact.test.ts)                         |
+| Signed secant product        | A and B lie on a line through O. The circle with radius √(OA · OB) and center O meets a second line through O at P and Q. If (ABP) and (ABQ) have distinct centers, that second line is tangent at P and Q.     | [Tests](../packages/discovery/test/secant-contact.test.ts)                        |
 | Shared radius line           | Two distinct circles through a known point on the line of their centers are tangent there. A perpendicular foot on a known tangent can supply a common point.                                                   | [Unnamed centers](../packages/discovery/test/shared-contact.test.ts)              |
 | Tangent bisectors            | Two distinct tangents through P to a circle centered at O are exchanged by reflection across OP. One tangent and this reflection also give the other.                                                           | [Bisectors](../packages/discovery/test/tangent-bisector.test.ts)                  |
 | Equal tangents               | Two distinct contacts from a vertex to the same incircle or excircle give equal lengths, including on extensions.                                                                                               | [Tangents](../packages/discovery/test/triangle-library-tangents.test.ts)          |
@@ -174,6 +187,8 @@ Each entry proposes candidates only. The two decisions give the full hypotheses 
 ### Independent checks
 
 Two independent mathematical reviews used synthetic inputs. The first attacked nearby radii, scale, almost-exact rotations, centers and tangencies. The [permanent regressions](../scripts/discovery-benchmark/near-coincidences.test.ts) now pass. A second review at `37bd60b` found a reordered conic parameter hiding a true fact, a pencil transferring across a section through its vertex, loss of precision at large coordinates, missing enclosures, two branch changes after 200 local successes and a nearly parallel pair misidentified as having an ideal intersection. Each became a failing test before the fixes in ADRs 0129 and 0131–0134. The [motion](../packages/discovery/test/branch-inputs.test.ts), [conic](../packages/discovery/test/conic-anchors.test.ts), [pencil](../packages/discovery/test/pencil-guards.test.ts), [interval](../packages/discovery/test/precision-boundaries.test.ts) and [ideal-point](../packages/discovery/test/ideal-premise.test.ts) cases pass.
+
+The third independent mathematical reviewer checked the ratio branch with synthetic controls. At `08c0f07`, all 180 valid ratio queries and 162 negative mutations passed. For 114,842 directed and ordinary angle queries, all 746 positive lattice routes replayed and matched independent integer calculations. The reviewer reproduced the earlier loss of small contributions, invalid projective transport, incorrect signs and merged intersections, then confirmed their corrections. Three further false public equalities came from convergent expressions. The final eight tests of ADR-0161 include those cases.
 
 ### Not done
 
