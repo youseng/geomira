@@ -27,6 +27,7 @@ import { drain, type Ticking } from './ticking';
 import type { MapRecord, Terms } from './terms';
 import type { Derivation, DeriveRule } from './types';
 import { closureWitness } from './closure-witness';
+import { contactWitness } from './contact-witness';
 import { aliases, mapSource } from './closure-reasons';
 import { beforeLast, extendsSnapshot, freshPrefix, type Snapshot } from './provenance-prefix';
 import { expand, givenKey, goalKey, step, type Input, type Witness } from './provenance';
@@ -161,6 +162,7 @@ export class Knowledge {
     const rule = known?.external?.rule ?? 'incidence';
     if (known?.cost === 0) return { rule, root: known };
     offer(rule, known);
+    offer('incidence', contactWitness(c, kind, args, goal));
     offer('angles', angleWitness(c, this.vars, this.lattice, kind, args, goal));
     if (transport) {
       for (const m of c.terms.maps.values()) {
@@ -203,6 +205,8 @@ export class Knowledge {
     transport: boolean,
   ): Exclude<DeriveRule, 'part'> | undefined {
     if (this.closure.holds(kind, args)) return 'incidence';
+    if (contactWitness(this.closure, kind, args, goalKey(this.closure.kinds, kind, args)))
+      return 'incidence';
     if (anglesFollow(this.closure, this.vars, this.lattice, kind, args)) return 'angles';
     if (transport && this.transported(kind, args)) return 'transport';
     if (harmonicByInversion(this.closure, kind, args)) return 'transport';
