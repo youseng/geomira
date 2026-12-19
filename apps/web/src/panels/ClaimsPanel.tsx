@@ -11,9 +11,9 @@ import { ClaimBox, type ClaimBoxHost } from '../ClaimBox';
 import { MathText } from '../MathText';
 import { claimStatement } from '../Stage';
 import type { EditorStore } from '../store';
-import { runsFor, staleRuns, type ClaimRuns, type TestRuns } from '../test-runs';
+import { branchRegime, runsFor, staleRuns, type ClaimRuns, type TestRuns } from '../test-runs';
 import type { DiscoveryRuns } from '../discovery-runs';
-import { BranchFixes, fixRegime } from './BranchFixes';
+import { BranchFixes } from './BranchFixes';
 import { DiscoverySection } from './DiscoveryPanel';
 import { RunLine } from './RunLine';
 
@@ -62,13 +62,6 @@ interface ClaimProps {
   readonly figureExplains: boolean;
 }
 
-/** The regime of a fresh verdict a branch fix answers (MIXED, ORIENTATION-DEPENDENT), if any. */
-function branchRegime(r: ClaimRuns | undefined, stale: { local: boolean; global: boolean }) {
-  const of = (run: ClaimRuns['local'], old: boolean) =>
-    run?.status === 'done' && !old ? fixRegime(run.verdict) : null;
-  return of(r?.global, stale.global) ?? of(r?.local, stale.local);
-}
-
 function Actions({ row, state, runs, running }: ClaimProps & { running: boolean }) {
   return (
     <div className="claim-actions">
@@ -111,8 +104,8 @@ function staleText(stale: { local: boolean; global: boolean }, r: ClaimRuns): st
   return `The ${stale.local ? 'local' : 'global'} test result is for an earlier version of the figure.`;
 }
 
-function Fixes(props: ClaimProps & { each: { local: boolean; global: boolean } }) {
-  const regime = branchRegime(props.r, props.each);
+function Fixes(props: ClaimProps) {
+  const regime = branchRegime(props.r, props.state.doc);
   if (regime === null) return null;
   const { store, state, discovery, row } = props;
   return (
@@ -159,7 +152,7 @@ function Claim(props: ClaimProps) {
           </div>
         )}
       </div>
-      <Fixes {...props} each={each} />
+      <Fixes {...props} />
     </li>
   );
 }

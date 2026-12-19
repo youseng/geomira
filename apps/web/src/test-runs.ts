@@ -1,4 +1,5 @@
 import { CLAIM_TESTING } from './features';
+import { sameFigure } from './discovery-identity';
 /**
  * The claim tests of the page (SPEC §10.5, §16): for each claim, its LOCAL run and its
  * GLOBAL run, each running in the worker (host.ts) or finished with a verdict. A local run
@@ -62,12 +63,27 @@ export function runDoc(r: ClaimRuns, regime: Regime): Document {
 /** Which runs of `r` tested another document than `doc` (shown as of an earlier figure). */
 export function staleRuns(r: ClaimRuns, doc: Document): { local: boolean; global: boolean } {
   return {
-    local: r.local !== undefined && runDoc(r, 'local') !== doc,
-    global: r.global !== undefined && runDoc(r, 'global') !== doc,
+    local: r.local !== undefined && !sameFigure(runDoc(r, 'local'), doc),
+    global: r.global !== undefined && !sameFigure(runDoc(r, 'global'), doc),
   };
 }
 
 type Snapshot = ReadonlyMap<number, ClaimRuns>;
+
+/** The active diagnosis of a fresh verdict. A global orientation finding takes precedence. */
+export function branchRegime(r: ClaimRuns | undefined, doc: Document): Regime | null {
+  if (r === undefined) return null;
+  const stale = staleRuns(r, doc);
+  if (
+    !stale.global &&
+    r.global?.status === 'done' &&
+    r.global.verdict.kind === 'orientation-dependent'
+  )
+    return 'global';
+  if (!stale.local && r.local?.status === 'done' && r.local.verdict.kind === 'mixed')
+    return 'local';
+  return null;
+}
 
 function sameStatement(a: Claim | undefined, b: Claim | undefined): boolean {
   if (a === undefined || b === undefined || a.kind !== b.kind) return false;

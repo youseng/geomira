@@ -5,14 +5,19 @@
  */
 import { useState } from 'react';
 import { grouped } from '@geomira/discovery/text';
-import { claimArgsOf, type DeriveRule, type Fact, type FoundFact } from '@geomira/discovery/types';
-import { factEdit } from '@geomira/editor/discovery';
+import {
+  claimArgsOf,
+  type DeriveRule,
+  type Fact,
+  type FoundFact,
+  type FindResult,
+} from '@geomira/discovery/types';
 import type { EditorState } from '@geomira/editor/state';
 import type { Document } from '@geomira/kernel/document';
-import { exprEquals } from '@geomira/kernel/expr';
+import { addFact, hasFact } from '../discovery-actions';
 import { printClaim } from '@geomira/lang/print-claim';
 import { assertNever } from '@geomira/num/assert';
-import type { DiscoveryRuns } from '../discovery-runs';
+import type { DiscoveryRuns, DoneRun } from '../discovery-runs';
 import { MathText } from '../MathText';
 import type { EditorStore } from '../store';
 
@@ -23,7 +28,7 @@ export interface DiscoveryProps {
 }
 
 /** The fact as the claim line would read. */
-export function factText(doc: Document, f: Pick<Fact, 'kind' | 'args'>): string {
+export function factText(doc: Document, f: Pick<Fact, 'kind' | 'args' | 'expressions'>): string {
   return printClaim(doc, f.kind, claimArgsOf(f));
 }
 
@@ -31,7 +36,10 @@ export function factText(doc: Document, f: Pick<Fact, 'kind' | 'args'>): string 
  * A reported fact's text: a class (ADR-0039) as one chain "MB = MC = MI" when its links share
  * their left side, else its links joined; any other fact as its claim line.
  */
-export function foundText(doc: Document, f: Pick<FoundFact, 'kind' | 'args' | 'chain'>): string {
+export function foundText(
+  doc: Document,
+  f: Pick<FoundFact, 'kind' | 'args' | 'expressions' | 'chain'>,
+): string {
   if (f.chain === undefined) return factText(doc, f);
   const texts = f.chain.map((x) => factText(doc, x));
   const sides = texts.map((t) => t.split(' = '));
@@ -41,33 +49,16 @@ export function foundText(doc: Document, f: Pick<FoundFact, 'kind' | 'args' | 'c
     : texts.join('; ');
 }
 
-/** Whether `doc` already has the fact (every link of a class) as claims. */
-function hasFact(doc: Document, f: FoundFact): boolean {
-  return (f.chain ?? [f]).every((x) => hasClaim(doc, x));
-}
-
-/** Whether `doc` already has the fact as a claim. */
-function hasClaim(doc: Document, f: Pick<Fact, 'kind' | 'args'>): boolean {
-  const args = claimArgsOf(f);
-  return doc.claims.some(
-    (c) =>
-      c.kind === f.kind &&
-      c.args.length === args.length &&
-      c.args.every((a, i) => {
-        const b = args[i];
-        return b !== undefined && exprEquals(a, b);
-      }),
-  );
-}
-
-export function FactCard(props: DiscoveryProps & { fact: FoundFact; fresh: boolean }) {
-  const { store, state, discovery, fact, fresh } = props;
+export function FactCard(
+  props: DiscoveryProps & { fact: FoundFact; fresh: boolean; run: DoneRun<FindResult> },
+) {
+  const { state, discovery, fact, fresh, run } = props;
   const added = hasFact(state.doc, fact);
   const ring = () => {
-    discovery.highlight(fact.objects);
+    if (fresh) discovery.highlight(fact.objects, run.request);
   };
   const unring = () => {
-    discovery.highlight([]);
+    discovery.highlight([], run.request);
   };
   return (
     <li
@@ -79,9 +70,11 @@ export function FactCard(props: DiscoveryProps & { fact: FoundFact; fresh: boole
       onBlur={unring}
     >
       <div className="card-head">
-        <MathText text={foundText(state.doc, fact)} />
+        <MathText text={foundText(run.doc, fact)} />
       </div>
-      <p className="verdict-line tone-ok">holds in this configuration ({fact.rungs})</p>
+      <p className={fresh ? 'verdict-line tone-ok' : 'verdict-line muted'}>
+        {fresh ? 'holds in this configuration' : 'held in the earlier figure'} ({fact.rungs})
+      </p>
       {fact.tag !== undefined && (
         <p className="lemma" title={fact.tag.hint}>
           {fact.tag.name}: {fact.tag.hint}
@@ -91,13 +84,13 @@ export function FactCard(props: DiscoveryProps & { fact: FoundFact; fresh: boole
         type="button"
         disabled={!fresh || added}
         onClick={() => {
-          store.apply(factEdit(fact));
+          addFact(props, fact);
         }}
       >
         {added ? 'Added' : fact.chain === undefined ? 'Add as claim' : 'Add as claims'}
       </button>
       {fact.consequences !== undefined && (
-        <ConsequenceList doc={state.doc} fact={fact} consequences={fact.consequences} />
+        <ConsequenceList doc={run.doc} fact={fact} consequences={fact.consequences} />
       )}
     </li>
   );

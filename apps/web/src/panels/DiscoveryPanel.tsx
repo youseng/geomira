@@ -1,11 +1,12 @@
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { HuntResult, Position } from '@geomira/discovery/hunt';
 import { grouped } from '@geomira/discovery/text';
 import type { FindResult } from '@geomira/discovery/types';
 import type { Document } from '@geomira/kernel/document';
 import { print } from '@geomira/lang/print';
 import { assertNever } from '@geomira/num/assert';
-import { sameFigure, type JobRun } from '../discovery-runs';
+import type { DoneRun, JobRun } from '../discovery-runs';
+import { openPosition, viewPosition } from '../discovery-actions';
 import { MathText } from '../MathText';
 import { FactCard, factText, type DiscoveryProps } from './DiscoveryFacts';
 
@@ -19,7 +20,11 @@ function RunState<R>({ run, label }: { run: JobRun<R>; label: string }) {
         </p>
       );
     case 'cancelled':
-      return <p className="run muted">{label}: canceled</p>;
+      return run.stale ? (
+        <p className="stale-note">Search stopped because the figure changed.</p>
+      ) : (
+        <p className="run muted">{label}: canceled</p>
+      );
     case 'failed':
       return (
         <p className="run tone-error">
@@ -46,10 +51,10 @@ function StaleNote({ onRerun, label }: { onRerun: () => void; label: string }) {
 
 /** "What is special?" (ADR-0035 decision 16): the facts found, the hidden ones, the caps. */
 function FindBlock(props: DiscoveryProps & { run: JobRun<FindResult> | undefined }) {
-  const { state, discovery, run } = props;
+  const { store, discovery, run } = props;
   const running = run?.status === 'running';
   const start = () => {
-    discovery.find(state.doc);
+    discovery.find(store.current().doc);
   };
   return (
     <div className="discovery-find">
@@ -61,7 +66,7 @@ function FindBlock(props: DiscoveryProps & { run: JobRun<FindResult> | undefined
           <button
             type="button"
             onClick={() => {
-              discovery.cancelFind();
+              discovery.cancelFind(run.request);
             }}
           >
             Cancel
@@ -76,13 +81,19 @@ function FindBlock(props: DiscoveryProps & { run: JobRun<FindResult> | undefined
 
 function FindResultView(
   props: DiscoveryProps & {
-    run: Extract<JobRun<FindResult>, { status: 'done' }>;
+    run: DoneRun<FindResult>;
     onRerun: () => void;
   },
 ) {
-  const { state, run, onRerun } = props;
+  const { state, discovery, run, onRerun } = props;
   const r = run.result;
-  const fresh = sameFigure(run.doc, state.doc);
+  const fresh = discovery.fresh(run, state.doc);
+  useEffect(
+    () => () => {
+      discovery.highlight([], run.request);
+    },
+    [discovery, run],
+  );
   return (
     <>
       {!fresh && <StaleNote onRerun={onRerun} label="Search again" />}
@@ -157,10 +168,11 @@ function movedLine(p: Position): string {
   return line ?? `${name ?? '?'} moves`;
 }
 
-function PositionCard(props: DiscoveryProps & { p: Position; index: number }) {
-  const { discovery, p, index } = props;
+function PositionCard(
+  props: DiscoveryProps & { p: Position; index: number; fresh: boolean; run: DoneRun<HuntResult> },
+) {
+  const { p, index, fresh } = props;
   const text = useMemo(() => movedLine(p), [p]);
-  const label = `special position ${String(index + 1)}`;
   return (
     <li className="card position" data-position={index}>
       <div className="card-head">
@@ -177,16 +189,18 @@ function PositionCard(props: DiscoveryProps & { p: Position; index: number }) {
       <div className="claim-actions">
         <button
           type="button"
+          disabled={!fresh}
           onClick={() => {
-            discovery.setView({ doc: p.doc, label, objects: p.target.objects });
+            viewPosition(props, p);
           }}
         >
           View
         </button>
         <button
           type="button"
+          disabled={!fresh}
           onClick={() => {
-            openAsNew(props, p.doc);
+            openPosition(props, p);
           }}
         >
           Open as new figure
@@ -196,25 +210,15 @@ function PositionCard(props: DiscoveryProps & { p: Position; index: number }) {
   );
 }
 
-/**
- * Opens `doc` as a new figure through the usual open path: the figure being left stays in
- * "Restore previous figure" (ADR-0035 decision 16).
- */
-function openAsNew({ store, discovery }: DiscoveryProps, doc: Document): void {
-  discovery.setView(null);
-  store.openText(print(doc), 'new');
-  store.requestFit();
-}
-
 /** "Special positions" (ADR-0035 decision 13): where the free inputs make new facts true. */
 function HuntBlock(props: DiscoveryProps & { run: JobRun<HuntResult> | undefined }) {
   const { state, discovery, run } = props;
   const running = run?.status === 'running';
   const start = () => {
-    discovery.hunt(state.doc);
+    discovery.hunt(props.store.current().doc);
   };
   const done = run?.status === 'done' ? run : null;
-  const fresh = done !== null && sameFigure(done.doc, state.doc);
+  const fresh = done !== null && discovery.fresh(done, state.doc);
   return (
     <div className="discovery-hunt">
       <div className="claim-actions">
@@ -225,7 +229,7 @@ function HuntBlock(props: DiscoveryProps & { run: JobRun<HuntResult> | undefined
           <button
             type="button"
             onClick={() => {
-              discovery.cancelHunt();
+              discovery.cancelHunt(run.request);
             }}
           >
             Cancel
@@ -241,7 +245,14 @@ function HuntBlock(props: DiscoveryProps & { run: JobRun<HuntResult> | undefined
           ) : (
             <ul className="position-list" aria-label="Positions">
               {done.result.positions.map((p, i) => (
-                <PositionCard key={p.target.key} {...props} p={p} index={i} />
+                <PositionCard
+                  key={p.target.key}
+                  {...props}
+                  run={done}
+                  p={p}
+                  index={i}
+                  fresh={fresh}
+                />
               ))}
             </ul>
           )}
