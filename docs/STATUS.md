@@ -24,6 +24,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0119 | Lead      | Additional circle incidences on unnamed objects             |
 | 0120 | Lead      | Contacts, radii and order on named ranges                   |
 | 0121 | Lead      | Affine lengths and midpoint incidences                      |
+| 0122 | Lead      | Incidence and parallel lines under similarities             |
+| 0123 | Lead      | Presenting equality classes and ranges                      |
 
 ### Progress
 
