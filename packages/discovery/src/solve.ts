@@ -3,7 +3,7 @@
  * claim kind's own float CONDITIONS (`algebra` over FloatField: every condition 0 ⇔ the claim
  * holds), with finite differences of step √EPS in the input's natural unit, the minimum-norm
  * step when the input has more freedom than the claim has conditions, at most MAX_ITERATIONS
- * steps and a move of at most half the figure's size. A degenerate or undefined figure on the
+ * steps and a move of at most half the input's unit (ADR-0193). A degenerate or undefined figure on the
  * way ends the search (no position). The solution is only a candidate: the hunt job rounds it
  * and asks the claim tester whether the claim holds there.
  */
@@ -53,7 +53,7 @@ export interface Problem {
   readonly input: FreeInput;
   /** The natural unit of each moved slot (finite differences and the move limit). */
   readonly units: readonly number[];
-  /** The figure's size (the move limit is half of it, in the units' measure). */
+  /** The scale for a free point. */
   readonly size: number;
 }
 
@@ -176,6 +176,33 @@ function step(f: readonly number[], jac: readonly number[][]): number[] | undefi
   return solveSmall(jtj, rhs);
 }
 
+/** For homogeneous parameters use the sine of the angle between
+ * directions. On a circle this is exactly chord divided by diameter.
+ * Normalise first so even an extremely large common scale cancels. */
+export function withinMove(p: Problem, start: readonly number[], x: readonly number[]): boolean {
+  if (p.input.kind === 'stereo') {
+    const a = Math.hypot(...start);
+    const b = Math.hypot(...x);
+    if (!Number.isFinite(a) || !Number.isFinite(b) || !a || !b) return false;
+    const det =
+      ((start[0] ?? 0) / a) * ((x[1] ?? 0) / b) - ((start[1] ?? 0) / a) * ((x[0] ?? 0) / b);
+    return 2 * Math.abs(det) <= 1;
+  }
+  const moved = Math.hypot(...x.map((v, j) => (v - (start[j] ?? 0)) / (p.units[j] ?? 1)));
+  return 2 * moved <= 1;
+}
+
+/** A first tangent step on a circle can overshoot a nearby solution.
+ * Keep each iterate within the limit relative to the original drawing. */
+function advance(p: Problem, start: number[], x: number[], d: number[]) {
+  for (let halves = 0; halves <= 8; halves++) {
+    const next = x.map((v, j) => v + (d[j] ?? 0) / 2 ** halves);
+    if (withinMove(p, start, next)) return next;
+    if (p.input.kind !== 'stereo') break;
+  }
+  return undefined;
+}
+
 /** The input's moved values at a solution near the current figure, or undefined. */
 export function solve(p: Problem): number[] | undefined {
   const keep = closureIds(
@@ -199,9 +226,9 @@ export function solve(p: Problem): number[] | undefined {
     const jac = f.map((_, i) => cols.map((c) => c?.[i] ?? 0));
     const d = step(f, jac);
     if (d === undefined) return undefined;
-    x = x.map((v, j) => v + (d[j] ?? 0));
-    const moved = Math.hypot(...x.map((v, j) => (v - (start[j] ?? 0)) / (p.units[j] ?? 1)));
-    if (!(moved * 2 <= 1) && p.input.kind !== 'stereo') return undefined;
+    const next = advance(p, start, x, d);
+    if (!next) return undefined;
+    x = next;
     const small = d.every((v, j) => Math.abs(v) <= EPS * (p.units[j] ?? 1));
     if (small) return x;
   }

@@ -17,7 +17,7 @@ import { readFree, writeFree } from '@geomira/claims/free';
 import type { Screen } from '@geomira/claims/screen';
 import { withFact } from './local-check';
 import { precisionSteps, type Precision } from './precision';
-import { movedSlots, type FreeInput, type Problem } from './solve';
+import { movedSlots, withinMove, type FreeInput, type Problem } from './solve';
 import type { DiscoveryEnv, Fact } from './types';
 
 /** The input's natural units (finite differences, the move limit), or undefined (radius). */
@@ -73,6 +73,8 @@ export function* rounded(
   const now = readFree(p.doc, p.input);
   if (now === undefined) return undefined;
   const slots = movedSlots(p.input);
+  const moved = (list: typeof now) => list.filter((_, i) => slots.includes(i)).map(toNumber);
+  const start = moved(now);
   let unconfirmed = false;
   for (let digits = 2; digits <= 12; digits++) {
     const texts: (string | undefined)[] = now.map(() => undefined);
@@ -85,6 +87,10 @@ export function* rounded(
       texts[i] = decimalText(r, e);
       return r;
     });
+    if (!withinMove(p, start, moved(values))) {
+      yield undefined;
+      continue;
+    }
     const doc = writeFree(p.doc, [{ input: p.input, values, texts }]);
     const w = withFact(doc, target);
     const v = evalClaim(w.doc, w.id, env.registry, { kinds });
