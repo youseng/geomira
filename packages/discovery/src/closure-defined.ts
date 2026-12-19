@@ -12,7 +12,7 @@ import type { Expr } from '@geomira/kernel/expr';
 import type { Registry } from '@geomira/kernel/registry';
 import type { EvalContext } from '@geomira/kernel/tool';
 import { isUnavailable, numOf, type Value } from '@geomira/kernel/value';
-import type { FactData } from './closure';
+import type { FactData } from './closure-data';
 
 export class DefinedTerms {
   readonly ideal = new Set<string>();

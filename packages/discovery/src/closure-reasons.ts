@@ -1,7 +1,7 @@
 /** Named premises in the closure (ADR-0107), before and after changing representatives. */
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import type { ClosureState, ClosureView } from './closure-view';
-import type { FactData } from './closure';
+import type { FactData } from './closure-data';
 import type { Instance } from './terms';
 import type { Input, Witness } from './provenance';
 import { TICK, type Ticking } from './ticking';

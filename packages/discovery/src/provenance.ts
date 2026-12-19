@@ -5,8 +5,7 @@
 import { claimKey } from '@geomira/claims/symmetry';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import { formatRational, parseRational } from '@geomira/num/rational';
-import type { FactData } from './closure';
-import type { TermArg } from './closure-view';
+import type { FactData, TermArg } from './closure-data';
 import { objectKey, type Instance } from './terms';
 import type { Derivation, DerivationStep } from './types';
 

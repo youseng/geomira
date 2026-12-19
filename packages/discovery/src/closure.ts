@@ -22,7 +22,7 @@ import { claimKey, type KeyArg } from '@geomira/claims/symmetry';
 import { drain, TICK, type Ticking } from './ticking';
 import { objectKey, termSteps, type Instance, type Terms } from './terms';
 import { UnionFind } from './uf';
-import type { Derivation } from './types';
+import type { FactData } from './closure-data';
 import { instanceArgs, Reasons, validPremise } from './provenance';
 import { DefinedTerms } from './closure-defined';
 import { Ranges } from './closure-ranges';
@@ -54,13 +54,7 @@ import {
   invariantIncidences,
 } from './closure-conics';
 
-/** A fact about the figure's objects (a candidate, or a reported finding). */
-export interface FactData {
-  readonly kind: string;
-  readonly args: readonly ScreenArg[];
-  readonly key?: string;
-  readonly derivation?: Derivation;
-}
+export type { FactData } from './closure-data';
 
 export class Closure implements ClosureState {
   readonly points: UnionFind;

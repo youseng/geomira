@@ -3,13 +3,11 @@
  * closure-maps.ts), as interfaces, so those modules and the closure (closure.ts, which
  * implements them) do not import each other.
  */
-import type { Rational } from '@geomira/num/rational';
 import type { Terms } from './terms';
 import type { Reasons } from './provenance';
 import type { UnionFind } from './uf';
 
-/** An argument of a fact over terms: a term key, or an exact literal. */
-export type TermArg = { readonly key: string } | { readonly lit: Rational };
+export type { TermArg } from './closure-data';
 
 export interface ClosureView {
   readonly reasons: Reasons | undefined;
