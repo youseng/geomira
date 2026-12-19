@@ -114,6 +114,15 @@ export class DefinedTerms {
     );
   }
 
+  /** Require a finite crossing of two defined carriers. */
+  transverse(x: string, y: string): boolean {
+    const a = this.byKey.get(x);
+    const b = this.byKey.get(y);
+    if (!this.ctx || a?.kind !== 'line' || b?.kind !== 'line') return false;
+    const test = { kind: 'nonparallel', u: a.d, v: b.d, what: 'parallel lines' } as const;
+    return ndgStatus(FloatField, test, this.ctx) === 'ok';
+  }
+
   /** In particular a zero translation has no ratio of displacement lengths. */
   proper(claim: string, args: readonly string[]): boolean {
     if (claim !== 'length') return true;

@@ -23,9 +23,39 @@ export function imagesOf(c: ClosureState, m: MapRecord): ImageRecord[] {
   return m.involution ? [...own, ...own.map((x) => ({ map: x.map, pre: x.img, img: x.pre }))] : own;
 }
 
-/** The instances a map gives before any merging: X, X* and an inversion's centre collinear. */
+/** A crossing with the axis is fixed. Exclude a line parallel or
+ * perpendicular to the mirror, and unavailable or coincident images. */
+function* reflectedPencils(c: ClosureState): Generator<Instance> {
+  const checked = c.terms.checked;
+  if (!checked) return;
+  for (const { map, pre, img } of c.terms.images) {
+    const m = c.terms.maps.get(map);
+    const axis = m?.fixedCurve;
+    if (
+      !axis ||
+      m.type !== 'anti-similarity' ||
+      !c.isLine(axis) ||
+      !c.isLine(pre) ||
+      !c.isLine(img)
+    )
+      continue;
+    if (
+      !checked.transverse(pre, axis) ||
+      !checked.transverse(axis, img) ||
+      !checked.transverse(pre, img)
+    )
+      continue;
+    yield {
+      claim: 'concurrent',
+      args: [pre, img, axis],
+      origin: 'reflection fixes the crossing with its axis',
+    };
+  }
+}
+
+/** Construction incidences from maps, before any merging. */
 export function mapInstances(c: ClosureState): Instance[] {
-  const out: Instance[] = [];
+  const out: Instance[] = [...reflectedPencils(c)];
   for (const m of c.terms.maps.values()) {
     // An inversion's centre, or a homothety's fixed point: on the line through X and X*.
     // A zero turn modulo 180 preserves each line through a fixed point, even
@@ -148,6 +178,37 @@ export function mapUnions(c: ClosureState): boolean {
   return changed;
 }
 
+/** Axis points need no separately drawn image. Record both their source
+ * and mirror incidences. Neither premise establishes order within a range. */
+function fixedMarks(
+  c: ClosureState,
+  m: MapRecord,
+  x: ImageRecord,
+  from: string,
+  points: ReadonlySet<string>,
+  marked: Set<string>,
+): boolean {
+  const axis = m.fixedCurve;
+  if (m.type !== 'anti-similarity' || !axis || !c.isLine(axis)) return false;
+  const marks = c.lineSets.get(c.lines.find(axis));
+  if (!marks) return false;
+  let count = 0,
+    changed = false;
+  for (const p of marks) {
+    if (++count > MAX_MAP_POINTS) break;
+    if (!points.has(p) || marked.has(p) || !c.at(p) || c.ideal.has(p)) continue;
+    const reason = c.reasons?.put(onKey(p, x.img), 'Reflection fixes points on its mirror', [
+      ...fixedInputs(c, m, p),
+      ...aliases(c, [x.pre]),
+      ...onInputs(c, p, from),
+    ]);
+    if (c.reasons && !reason) continue;
+    marked.add(p);
+    changed = true;
+  }
+  return changed;
+}
+
 /** ADR-0122. A similarity carries points of a line or circle to its image.
  * Include the fixed points, with their actual incidence as a premise.
  * Only the carriers enter the raw sets. Range evidence remains separate. */
@@ -166,6 +227,10 @@ function carryIncidences(
     if (!points) continue;
     const target = line ? raw.lines : raw.circles;
     const marked = target.get(x.img) ?? new Set<string>();
+    if (fixedMarks(c, m, x, from, points, marked)) {
+      target.set(x.img, marked);
+      changed = true;
+    }
     for (const [p, q] of pointPairs(c, m)) {
       if (!points.has(c.points.find(p)) || marked.has(q) || !c.at(p) || !c.at(q)) continue;
       const reason = c.reasons?.put(onKey(q, x.img), 'Incidence under a similarity', [
