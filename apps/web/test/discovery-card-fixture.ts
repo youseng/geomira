@@ -1,6 +1,12 @@
 /** Run the real freshness and dispatch guards with a controlled finder result. */
+import { newCollector, type Verdict } from '@geomira/claims/verdict';
 import type { DiscoveryJob } from '@geomira/discovery/job';
-import { DEFAULT_FIND_BUDGET, type FindResult, type Fact } from '@geomira/discovery/types';
+import {
+  DEFAULT_FIND_BUDGET,
+  type FindResult,
+  type Fact,
+  type FoundFact,
+} from '@geomira/discovery/types';
 import { parse } from '@geomira/lang/parse';
 import { DiscoveryRuns, type DiscoveryHost } from '../src/discovery-runs';
 import { EditorStore } from '../src/store';
@@ -15,13 +21,32 @@ C=(4,1)
 O=circumcenter(A,B,C)
 H=orthocenter(A,B,C)
 G=centroid(A,B,C)
-M=midpoint(B,C)`,
+M=midpoint(B,C)
+X=kimberling(A,B,C,110)`,
   registry,
 ).doc;
 
 export function fact(kind: string, ...objects: number[]): Fact {
   const key = kind + '(' + objects.map((x) => '#' + String(x)).join('|') + ')';
   return { key, kind, args: objects.map((id) => ({ id })), objects };
+}
+
+const verdict: Verdict = {
+  regime: 'local',
+  kind: 'holds',
+  text: 'holds in this configuration',
+  seed: 7,
+  n: 200,
+  tested: 200,
+  attempts: 200,
+  rungs: { 'exact over Q': 200 },
+  tally: { ...newCollector().tally, true: 200 },
+  reasons: [],
+  current: { value: 'true', rung: 'exact over Q' },
+};
+
+export function checked(f: Fact): FoundFact {
+  return { ...f, verdict, rungs: 'exact over Q, 200/200', exact: true };
 }
 
 export function finder(fields: Partial<FindResult> = {}) {

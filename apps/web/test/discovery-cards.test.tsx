@@ -1,7 +1,7 @@
 /** ADR-0114. Render the public result surface with the same values a finder job returns. */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { newCollector, type Verdict } from '@geomira/claims/verdict';
+import { type Verdict } from '@geomira/claims/verdict';
 import type { InspectedFact } from '@geomira/discovery/inspect';
 import type { Fact, FoundFact, Recognition } from '@geomira/discovery/types';
 import { call, lit, ref } from '@geomira/kernel/expr';
@@ -9,26 +9,9 @@ import { print } from '@geomira/lang/print';
 import { fromInteger } from '@geomira/num/rational';
 import { addFact } from '../src/discovery-actions';
 import { FactCard } from '../src/panels/DiscoveryFacts';
+import { identificationText } from '../src/panels/discovery-text';
 import { DiscoverySection } from '../src/panels/DiscoveryPanel';
-import { fact, finder, FIGURE } from './discovery-card-fixture';
-
-const verdict: Verdict = {
-  regime: 'local',
-  kind: 'holds',
-  text: 'holds in this configuration',
-  seed: 7,
-  n: 200,
-  tested: 200,
-  attempts: 200,
-  rungs: { 'exact over Q': 200 },
-  tally: { ...newCollector().tally, true: 200 },
-  reasons: [],
-  current: { value: 'true', rung: 'exact over Q' },
-};
-
-function checked(f: Fact): FoundFact {
-  return { ...f, verdict, rungs: 'exact over Q, 200/200', exact: true };
-}
+import { checked, fact, finder, FIGURE } from './discovery-card-fixture';
 
 const EULER: FoundFact = {
   ...checked(fact('collinear', 4, 5, 6)),
@@ -92,7 +75,7 @@ describe('ranked results', () => {
       EULER,
       identified(CENTER),
       long,
-      { ...checked(fact('equal', 1, 2)), tier: 1 },
+      { ...checked(fact('collinear', 3, 7, 2)), tier: 1 },
     ]);
     const names = [
       'Unexplained',
@@ -129,7 +112,11 @@ describe('ranked results', () => {
     const html = results([
       EULER,
       group('Medians', 'median 1'),
-      group('Medians', 'median 2'),
+      {
+        ...EULER,
+        key: 'median 2',
+        standard: { ...standard, name: 'Medians', triangle: [2, 3, 1] },
+      },
       { ...EULER, key: 'HAB', standard: { ...standard, triangle: [5, 1, 2] } },
       {
         ...EULER,
@@ -155,29 +142,35 @@ describe('ranked results', () => {
       expression: call('kimberling', [ref(1), ref(2), ref(3), lit(fromInteger(110))]),
     };
     expect(card(identified(CENTER))).toContain('H is the orthocenter of ABC');
-    const kimberling = card(identified({ ...numbered, role: 'kimberling', point: 6 }));
-    expect(kimberling).toContain('G is X(110) of ABC');
-    expect(kimberling).toContain('claim G = kimberling(A, B, C, 110)');
+    const kimberling = card(identified({ ...numbered, role: 'kimberling', point: 8 }));
+    expect(kimberling).toContain('X is X(110) of ABC');
+    expect(kimberling).toContain('claim X = kimberling(A, B, C, 110)');
     const side = { ...CENTER, vertex: 1, point: 7 };
     const midpoint = card(
       identified({ ...side, role: 'midpoint', expression: call('midpoint', [ref(2), ref(3)]) }),
     );
     expect(midpoint).toContain('M is the midpoint of BC');
     expect(midpoint).toContain('claim M = midpoint(B, C)');
-    expect(card(identified({ ...side, role: 'arc_midpoint' }))).toContain('arc BC opposite A');
-    expect(card(identified({ ...side, role: 'arc_midpoint_other' }))).toContain('arc BC through A');
-    expect(card(identified({ ...side, role: 'foot' }))).toContain('altitude from A');
-    expect(card(identified({ ...side, role: 'excenter' }))).toContain('excenter opposite A');
+    expect(identificationText(FIGURE, { ...side, role: 'arc_midpoint' })).toContain(
+      'arc BC opposite A',
+    );
+    expect(identificationText(FIGURE, { ...side, role: 'arc_midpoint_other' })).toContain(
+      'arc BC through A',
+    );
+    expect(identificationText(FIGURE, { ...side, role: 'foot' })).toContain('altitude from A');
+    expect(identificationText(FIGURE, { ...side, role: 'excenter' })).toContain(
+      'excenter opposite A',
+    );
   });
 
   it('never shows a failed or degenerate check as a finding', () => {
     const v: Verdict = {
-      ...verdict,
+      ...EULER.verdict,
       current: { value: 'undefined', status: 'degenerate', reason: 'points coincide' },
     };
     const html = results([
       { ...checked(fact('equal', 1, 3)), verdict: v },
-      { ...checked(fact('equal', 2, 3)), verdict: { ...verdict, kind: 'mixed' } },
+      { ...checked(fact('equal', 2, 3)), verdict: { ...EULER.verdict, kind: 'mixed' } },
     ]);
     expect(html).not.toContain('Add as claim');
     expect(html).not.toContain('holds in this configuration');

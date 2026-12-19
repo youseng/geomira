@@ -37,7 +37,7 @@ function group({ store, run, discovery }: ResultProps) {
     }
     const t = fact.standard?.triangle;
     const name = fact.standard?.name ?? fact.tag?.name;
-    const key = t?.join(',') ?? name ?? 'standard';
+    const key = t ? [...t].sort((a, b) => a - b).join(',') : (name ?? 'standard');
     const title = t ? 'Standard facts of triangle ' + triangleText(run.doc, t) : 'Standard facts';
     const fold = folds.get(key) ?? { title, names: new Set<string>(), members: [] };
     if (name) fold.names.add(name);
