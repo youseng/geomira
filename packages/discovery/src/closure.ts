@@ -43,12 +43,14 @@ import {
   type Sets,
 } from './closure-merge';
 import {
+  MAX_MAP_POINTS,
   fixedIncidences,
   inversionPairs,
   mapInstances,
   mapLengths,
   mapUnions,
 } from './closure-maps';
+import { translatedIncidences } from './translated-incidences';
 import { midpointRules } from './closure-mid';
 import { conicImageCircles, conicSetsOf, invariantIncidences } from './closure-conics';
 
@@ -263,13 +265,14 @@ function* fixpoint(
     yield undefined;
     const mapped = mapUnions(c);
     const projected = projectiveLines(c, raw);
+    const shifted = yield* translatedIncidences(c, raw, MAX_MAP_POINTS);
     const fixed = fixedIncidences(c, raw);
     const conics = conicImageCircles(c, raw, c.conicSets) || invariantIncidences(c, raw);
     yield undefined;
     const mid = yield* midpointRules(c, raw.circles);
     yield undefined;
-    outer =
-      parallelsThroughOne(c) || eq || mapped || projected || fixed || mid || conics || bisected;
+    const carriers = projected || shifted || fixed || conics;
+    outer = parallelsThroughOne(c) || eq || mapped || mid || bisected || carriers;
   }
 }
 
