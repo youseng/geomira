@@ -286,7 +286,7 @@ export function* knowledgeSteps(
   const closure = yield* closureSteps(doc, registry, kinds, { ...options, trace: true });
   yield undefined;
   const vars = new AngleVars();
-  const extra = [...(options.extra ?? [])];
+  const extra = closure.premises;
   const given = extra.map((f) => {
     const args = termArgs(f.args);
     const source = closure.reasons?.instance({

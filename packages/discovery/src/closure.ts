@@ -23,7 +23,7 @@ import { drain, TICK, type Ticking } from './ticking';
 import { objectKey, termSteps, type Instance, type Terms } from './terms';
 import { UnionFind } from './uf';
 import type { Derivation } from './types';
-import { instanceArgs, Reasons } from './provenance';
+import { instanceArgs, Reasons, validPremise } from './provenance';
 import { DefinedTerms } from './closure-defined';
 import { Ranges } from './closure-ranges';
 import { aliases, centerKey, initialize } from './closure-reasons';
@@ -91,6 +91,7 @@ export class Closure implements ClosureState {
     readonly terms: Terms,
     readonly kinds: ClaimKinds,
     readonly reasons: Reasons | undefined,
+    readonly premises: readonly FactData[] = [],
   ) {
     this.points = new UnionFind(reasons, 'point');
     this.lines = new UnionFind(reasons, 'line');
@@ -348,13 +349,14 @@ export function* closureSteps(
           registry,
           new DefinedTerms(doc, registry, pos.values, pos.ctx, options.values),
         );
-  const c = new Closure(terms, kinds, options.trace === true ? new Reasons() : undefined);
-  const given: Instance[] = (options.extra ?? []).map((f) => ({
+  const extra = (options.extra ?? []).filter(validPremise);
+  const c = new Closure(terms, kinds, options.trace === true ? new Reasons() : undefined, extra);
+  const given: Instance[] = extra.map((f) => ({
     claim: f.kind,
     args: f.args.map((a) => ('id' in a ? objectKey(a.id) : `q${formatRational(a.lit)}`)),
   }));
   const inst = [...terms.instances, ...given, ...mapInstances(c)];
-  yield* initialize(c, kinds, options.extra ?? [], inst);
+  yield* initialize(c, kinds, extra, inst);
   const index = () => {
     c.place.clear();
     for (const [k, v] of pos.at) c.place.set(c.points.find(k), v);

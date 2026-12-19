@@ -66,7 +66,10 @@ Listing every earlier display key as a premise also obscured which statements ac
    otherwise mask rounding of the product. For m = 2⁵² the rows (1, m − 1) and (0, 2) cannot give
    (3, m) because the required difference is odd. The rounded product alone would make the
    difference even. Bound the support of an expanded integer combination at 256 original
-   rows and each published derivation at 1,024 steps. Exceeding a limit discards that route.
+   rows and each published derivation at 1,024 steps. An imported derivation may end at
+   a displayed group key. Require its inputs to be declared parents or earlier steps, with
+   distinct step outputs, safe nonzero coefficients and a safe nonnegative cost. Exceeding
+   a limit discards that route.
 
 ### Unavailable and degenerate premises
 

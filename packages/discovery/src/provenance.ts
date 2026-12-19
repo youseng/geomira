@@ -150,6 +150,22 @@ export class Reasons {
 /** A very large trace can remain a screening hit, but is never returned half-expanded. */
 const MAX_STEPS = 1024;
 
+/** An imported derivation can end at a group key. Require a finite, ordered explanation. */
+export function validPremise(f: FactData): boolean {
+  const d = f.derivation;
+  if (d === undefined) return true;
+  if (!Number.isSafeInteger(d.cost) || d.cost < 0 || d.steps.length > MAX_STEPS) return false;
+  const parents = new Set(d.parents);
+  const seen = new Set<string>();
+  for (const s of d.steps) {
+    const k = s.coefficient;
+    if (k !== undefined && (!Number.isSafeInteger(k) || k === 0)) return false;
+    if (seen.has(s.output) || s.inputs.some((i) => !parents.has(i) && !seen.has(i))) return false;
+    seen.add(s.output);
+  }
+  return true;
+}
+
 /** Topological order, with one copy of a shared dependency, and only the actual shown parents. */
 export function expand(rule: Derivation['rule'], root: Witness): Derivation | undefined {
   const parents = new Set<string>();
