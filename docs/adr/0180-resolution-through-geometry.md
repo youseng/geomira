@@ -26,3 +26,7 @@ A fixed 1° turn and six circumcenters built from named integer coordinates stil
 The opposite control is a sequence of two straight cuts through an otherwise complicated point. Ordinary joins and meets are cross products of homogeneous coordinates. For the intersection of two such joins, use the sum of the endpoint estimates, including shared inputs each time they occur. This avoids counting an expensive point twice when only one of the two lines uses it. Keep the conservative doubling rule for intersections without that specific structure. The controls use both inline and named lines.
 
 A further test used a [named argument and two cosines](../../packages/discovery/test/angular-convergence.test.ts) followed by only four centers. This produced an incorrect length even with the larger enclosures. Account for the implicit denominator 180 for computed and named degree arguments as well, including tangent and the nonliteral single-parameter glider overload. Charge the angular input before the nonlinear multiplier.
+
+## Export check
+
+The full build identified two new public constants left out of the package's export manifest test. Record `DISCOVERY_STEP_BITS` under tolerance and `INTERVAL_BITS` on the new interval field subpath in the [exact surface test](../../packages/num/test/exports.test.ts). Both names are additions relative to the frozen baseline. Keep the exact name and frozen-object comparisons.

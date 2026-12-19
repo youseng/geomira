@@ -22,6 +22,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
       'BAND',
       'DISCOVERY_COORDINATE_DIVISOR',
       'DISCOVERY_GUARD_BITS',
+      'DISCOVERY_STEP_BITS',
       'EPS',
       'EXPORT_TOL',
       'FALSE_ABS',
@@ -84,7 +85,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
     names: ['allExact', 'inexact', 'isInexact', 'mapExact', 'withDivisorLog', 'withSqrtLog'],
   },
   './float-field': { module: floatField, names: ['FloatField'] },
-  './interval-field': { module: intervalField, names: ['IntervalField', 'UNIT'] },
+  './interval-field': { module: intervalField, names: ['IntervalField', 'INTERVAL_BITS', 'UNIT'] },
   './rational-field': { module: rationalField, names: ['RationalField'] },
   './modp': { module: modp, names: ['ModPField', 'P'] },
   './complex': {

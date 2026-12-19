@@ -107,6 +107,14 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0202 | Lead      | Public build checks and release limits                       |
 | 0203 | Lead      | Follow-up from independent claim audits                      |
 | 0204 | Lead      | Review of special-position target coverage                   |
+| 0205 | Lead      | Common chords in a closure of right angles                   |
+| 0206 | Lead      | Short angle explanations on a circle with a diameter         |
+| 0207 | Lead      | Review of the placement and legend in the interface          |
+| 0208 | Lead      | Round-trip checks of the public entry points                 |
+| 0209 | Lead      | Coverage checks on recognized standard centers               |
+| 0210 | Lead      | Shortcuts for chains in the displayed equality classes       |
+| 0211 | Lead      | Unexplained candidates missed in the development review      |
+| 0212 | Lead      | Independent blind ratings and their follow-up                |
 
 ### Progress
 
@@ -289,6 +297,8 @@ The baseline has one independent audit failure. Run `pnpm discovery:benchmark --
 No proposed theorem with an unresolved hypothesis is used. Full line incidence alone gives no order on a segment. The distinction is visible on the result card. Unsupported numerical branches are withheld.
 
 ### Changed frozen tests
+
+- [ADR-0180](adr/0180-resolution-through-geometry.md) • Additions relative to the base in `packages/num/test/exports.test.ts` for `DISCOVERY_STEP_BITS` in tolerance and `INTERVAL_BITS` in the new interval field subpath. The exact list and object immutability assertions remain.
 
 - [ADR-0160](adr/0160-reliable-orientations.md) • Addition only in `packages/num/test/exports.test.ts` for `DISCOVERY_COORDINATE_DIVISOR`. Independent rules review moved the existing factor of 16 into the shared tolerance module. The calculation and bound are unchanged.
 
