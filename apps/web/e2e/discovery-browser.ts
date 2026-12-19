@@ -210,6 +210,7 @@ export async function expandEuler(
   await expect(group).toHaveJSProperty('open', false);
   await expect(summary).toContainText('Standard facts of triangle ABC');
   await expect(summary).toContainText('Euler line');
+  await expect(summary.locator('.configuration-tag')).toHaveText('Configuration');
   const count = /\(([0-9,]+) facts?\)/u.exec(await summary.innerText())?.[1];
   if (!count) throw new Error('The folded group does not state its member count.');
   const line = group
@@ -223,6 +224,7 @@ export async function expandEuler(
   } else await press(summary);
   await expect(group).toHaveJSProperty('open', true);
   await expect(line).toBeVisible();
+  await expect(line.locator('.fact-tier .configuration-tag')).toHaveText('Configuration');
   await expect(group.locator('.standard-members > .fact')).toHaveCount(
     Number(count.replaceAll(',', '')),
   );

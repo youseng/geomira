@@ -280,3 +280,25 @@ describe('statements and local evidence', () => {
     expect(html).toContain('Add as claim');
   });
 });
+
+it('tags the configuration in the closed summary and each expanded result', () => {
+  const nine: FoundFact = {
+    ...checked(fact('concyclic', 1, 2, 3, 4)),
+    tier: 4,
+    standard: {
+      triangle: [1, 2, 3],
+      name: 'Nine-point circle',
+      reason: 'The marked midpoints and feet share a circle.',
+      parents: [],
+    },
+  };
+  const badge = 'class="configuration-tag">Configuration</span>';
+  const folded = results([nine, EULER]);
+  expect(folded).toContain(badge);
+  expect(folded.match(/class="configuration-tag"/gu)).toHaveLength(1);
+  expect(folded).toContain('Nine-point circle, Euler line');
+  expect(card(nine)).toContain(badge);
+  expect(card(EULER)).toContain(badge);
+  expect(card(identified(CENTER))).not.toContain(badge);
+  expect(card({ ...checked(MID), tier: 1 })).not.toContain(badge);
+});

@@ -3,7 +3,7 @@ import { memo, useMemo, useState } from 'react';
 import { grouped } from '@geomira/discovery/text';
 import type { FoundFact } from '@geomira/discovery/types';
 import { reportable } from '../discovery-actions';
-import { FactCard, type ResultProps } from './DiscoveryFacts';
+import { ConfigurationTag, FactCard, type ResultProps } from './DiscoveryFacts';
 import { HiddenFacts } from './DiscoveryHidden';
 import { Inspections } from './discovery-inspection';
 import { tierOf, triangleText } from './discovery-text';
@@ -70,7 +70,9 @@ function StandardGroup({ fold, ...props }: ResultProps & { fold: Fold }) {
       >
         <summary>
           Tier 4 · {fold.title} ({grouped(count)} {count === 1 ? 'fact' : 'facts'})
-          <span>{[...fold.names].join(', ')}</span>
+          <span className="configuration-names">
+            <ConfigurationTag /> {[...fold.names].join(', ')}
+          </span>
         </summary>
         {open && (
           <ul className="standard-members">

@@ -93,11 +93,27 @@
   padding-block: 3px;
 }
 
-.discovery-find .standard-facts > summary > span {
+.discovery-find .configuration-names {
   display: block;
   margin: 3px 0 0 1em;
   color: var(--muted);
   font-weight: 400;
+}
+
+.discovery-find .configuration-tag {
+  display: inline-block;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+
+.discovery-find .fact-tier .configuration-tag {
+  margin-inline-start: 6px;
 }
 
 .discovery-find .consequences {
