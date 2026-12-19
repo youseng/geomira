@@ -24,7 +24,7 @@ import {
   type Known,
   withFact,
 } from './confirm';
-import { listHidden } from './consequences';
+import { divideList, listHidden } from './consequences';
 import { knowledgeSteps, type Knowledge } from './derive';
 import { grouped, groupKind, type TrueFact, type Unit } from './group';
 import { type Built, groupEnv, Learned, unitSteps } from './find-units';
@@ -62,7 +62,7 @@ interface State {
   readonly trueFacts: Map<string, TrueFact[]>;
   /** Screen-true facts of the other kinds that do not follow from the construction. */
   readonly singles: Candidate[];
-  readonly construction: Fact[];
+  construction: Fact[];
   /** Each kind's registry index (the test order). */
   readonly kindIndex: ReadonlyMap<string, number>;
   /** Each unit's lemma tag by its key (set while grouping). */
@@ -168,7 +168,7 @@ function* grouping(
 
 /** Lists the construction groups of one grouping (the last complete one, ADR-0052). */
 function list(s: State, built: Built): void {
-  for (const f of built.shown) s.construction.push(f);
+  s.construction = [...built.shown, ...s.construction];
 }
 
 /**
@@ -332,10 +332,7 @@ function* confirm(
     budget: s.budget,
     facts,
     beyondResults: ranked.shown.length - facts.length,
-    construction: {
-      count: listed.listing.constructionCount,
-      shown: listed.listing.construction,
-    },
+    construction: divideList(listed.listing.construction),
     unconfirmed: t.unconfirmed,
     untested: listed.untested + t.retriesUntested,
     testsRun: t.runs,

@@ -9,6 +9,8 @@ import { asFact, type Confirmed } from './confirm';
 import type { Unit } from './group';
 import type { Ranked } from './rank';
 import {
+  CONSTRUCTION_SHOWN,
+  type FactList,
   type DeriveRule,
   type DiscoveryCommand,
   type DiscoveryProgress,
@@ -19,6 +21,18 @@ import {
 
 /** Untested units checked against the facts shown between two yields (find.ts's steps). */
 const UNITS_PER_STEP = 16;
+
+/** Keep a small preview and a lossless continuation for inspection and scoring. */
+export function divideList<T extends Fact>(facts: readonly T[]): FactList<T> {
+  const count = facts.length;
+  return count <= CONSTRUCTION_SHOWN
+    ? { count, shown: facts }
+    : {
+        count,
+        shown: facts.slice(0, CONSTRUCTION_SHOWN),
+        remaining: facts.slice(CONSTRUCTION_SHOWN),
+      };
+}
 
 export class Listing {
   /** Consequences by the shown fact's index. */
@@ -65,7 +79,7 @@ export class Listing {
   facts(): FoundFact[] {
     return this.shown.map((f, i) => {
       const l = this.under.get(i);
-      return l === undefined ? f : { ...f, consequences: { count: l.count, shown: l.shown } };
+      return l === undefined ? f : { ...f, consequences: divideList(l.shown) };
     });
   }
 }

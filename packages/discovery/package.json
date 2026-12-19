@@ -10,6 +10,7 @@
     "./types": "./src/types.ts",
     "./job": "./src/job.ts",
     "./find": "./src/find.ts",
+    "./inspect": "./src/inspect.ts",
     "./hunt": "./src/hunt.ts",
     "./branch-fix": "./src/branch-fix.ts",
     "./lemmas": "./src/lemmas.ts",

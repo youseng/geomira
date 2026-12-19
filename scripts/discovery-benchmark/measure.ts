@@ -3,6 +3,7 @@ import { runFind } from '../../packages/discovery/src/find';
 import {
   claimArgsOf,
   type Fact,
+  type FactList,
   type FindResult,
   type FoundFact,
 } from '../../packages/discovery/src/types';
@@ -75,9 +76,10 @@ export function score(
     const above = r.facts.findIndex(m.unit);
     const hit = r.facts[above];
     if (hit !== undefined) return { ...row, tier: tierOf(hit), above };
-    const hidden =
-      r.construction.shown.some(m.matches) ||
-      r.facts.some((f) => f.consequences?.shown.some(m.matches) === true);
+    const contains = (list: FactList<Fact> | undefined) =>
+      list !== undefined &&
+      (list.shown.some(m.matches) || list.remaining?.some(m.matches) === true);
+    const hidden = contains(r.construction) || r.facts.some((f) => contains(f.consequences));
     return hidden ? { ...row, tier: 5 } : row;
   });
 }

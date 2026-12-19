@@ -94,5 +94,6 @@ it('ADR-0065 • unequal tiny concentric radii with a distant free point are nev
   expect(r.kinds.find((k) => k.kind === 'length')?.checked).toBeGreaterThan(0);
   expect(r.facts.some(unit)).toBe(false);
   expect(r.construction.shown.some(matches)).toBe(false);
+  expect(r.construction.remaining?.some(matches) ?? false).toBe(false);
   for (const f of r.facts) expect(f.consequences?.shown.some(matches) ?? false).toBe(false);
 });

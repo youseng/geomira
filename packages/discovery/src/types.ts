@@ -150,10 +150,14 @@ export interface HiddenFact extends Fact {
 }
 
 /** Hidden facts listed under a shown fact: each member and the rule that supports it. */
-export interface Consequences {
+export interface FactList<T extends Fact> {
   readonly count: number;
-  readonly shown: readonly HiddenFact[];
+  /** First batch, retaining the original preview boundary. */
+  readonly shown: readonly T[];
+  /** Every subsequent statement, in order. Absent for a short list. */
+  readonly remaining?: readonly T[];
 }
+export type Consequences = FactList<HiddenFact>;
 
 export interface FoundFact extends Fact {
   /** Display order. A construction fact or short consequence lives in a separate list (tier 5). */
@@ -243,7 +247,7 @@ export interface FindResult {
   /** Confirmed facts beyond budget.results (counted, not shown). */
   readonly beyondResults: number;
   /** Construction facts: all distinct statements, including group members. */
-  readonly construction: { readonly count: number; readonly shown: readonly Fact[] };
+  readonly construction: FactList<Fact>;
   /** Facts the screen called true that the local test did not confirm. */
   readonly unconfirmed: readonly Unconfirmed[];
   /** Surviving facts not tested (the test budget or the time). */
