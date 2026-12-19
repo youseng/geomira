@@ -36,12 +36,16 @@ export class Inspections {
 
   constructor(
     private readonly source: Source,
-    private readonly owner: HiddenLocation['owner'],
+    private readonly owner: HiddenLocation['owner'] | readonly HiddenLocation[],
     private readonly timer: SliceClock = clock,
   ) {
     const r = source.run.result;
     this.count =
-      owner === 'construction' ? r.construction.count : (r.facts[owner]?.consequences?.count ?? 0);
+      typeof owner === 'object'
+        ? owner.length
+        : owner === 'construction'
+          ? r.construction.count
+          : (r.facts[owner]?.consequences?.count ?? 0);
   }
 
   readonly snapshot = () => this.checked.size;
@@ -99,15 +103,12 @@ export class Inspections {
 
   private check(index: number, timer: SliceClock, save: (answer: Entry) => void): void {
     const { store, run } = this.source;
-    const gen = inspectHidden(
-      run.doc,
-      run.result,
-      { owner: this.owner, index },
-      {
-        registry: store.env.registry,
-        entropy: cryptoSource((b) => crypto.getRandomValues(b)),
-      },
-    );
+    const loc = typeof this.owner === 'object' ? this.owner[index] : { owner: this.owner, index };
+    if (!loc) throw new Error('Missing inspection address');
+    const gen = inspectHidden(run.doc, run.result, loc, {
+      registry: store.env.registry,
+      entropy: cryptoSource((b) => crypto.getRandomValues(b)),
+    });
     const deliver = (answer: Entry) => {
       timer.later(() => {
         save(answer);

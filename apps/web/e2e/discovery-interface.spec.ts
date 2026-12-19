@@ -128,6 +128,41 @@ async function keyboardHidden(page: Page, found: Locator) {
   await expect(hidden).toHaveJSProperty('open', false);
 }
 
+async function keyboardFilter(page: Page, found: Locator) {
+  const list = found.locator('.inspection-filter');
+  const summary = list.locator(':scope > summary');
+  await reach(page, summary);
+  await page.keyboard.press('Enter');
+  const field = list.getByRole('searchbox', { name: 'Object names' });
+  await reach(page, field);
+  await page.keyboard.type('Z');
+  await page.keyboard.press('Enter');
+  await expect(list.getByRole('status')).toContainText('No object named');
+  await expect(list.locator('.fact-claim')).toHaveCount(0);
+  await page.keyboard.press('Backspace');
+  await page.keyboard.type('B, C M');
+  const relation = list.getByRole('combobox', { name: 'Relation' });
+  await reach(page, relation);
+  await page.keyboard.press('c');
+  await expect(relation).toHaveValue('collinear');
+  const checkEvidence = await observeEvidence(list);
+  await reach(page, button(list, 'Filter'));
+  await page.keyboard.press('Enter');
+  const member = list.locator('.fact[data-tier="5"]').first();
+  await expect(member).toBeVisible(TIME);
+  await checkedFacts(member, ['5']);
+  await expect(member.locator('.fact-claim code')).toContainText(
+    /^claim collinear\([BCM], [BCM], [BCM]\)$/u,
+  );
+  await checkEvidence();
+  await reach(page, field);
+  await page.keyboard.type('A');
+  await expect(list.locator('.fact-claim')).toHaveCount(0);
+  await reach(page, summary);
+  await page.keyboard.press('Enter');
+  await expect(list).toHaveJSProperty('open', false);
+}
+
 /** Enter from search, inspect a result on the canvas and record it in one keyboard edit. */
 async function keyboardFind(page: Page) {
   await keyboardSearch(page, FIND);
@@ -175,6 +210,7 @@ async function keyboardFind(page: Page) {
     );
   }
   await keyboardHidden(page, found);
+  await keyboardFilter(page, found);
 }
 
 async function keyboardPositions(page: Page) {

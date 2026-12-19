@@ -2,7 +2,8 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { grouped } from '@geomira/discovery/text';
 import { FactCard, type ResultProps } from './DiscoveryFacts';
-import { inspectionPage, type Inspections, PAGE_SIZE } from './discovery-inspection';
+import { filterHidden, RELATIONS } from './hidden-filter';
+import { inspectionPage, Inspections, PAGE_SIZE } from './discovery-inspection';
 
 interface HiddenProps extends ResultProps {
   readonly book: Inspections;
@@ -132,6 +133,116 @@ export function HiddenFacts({ construction, book, ...props }: HiddenProps) {
         <>
           {pages > 1 && <Pages page={page} pages={pages} change={setPage} fresh={props.fresh} />}
           <CheckedPage {...props} book={book} page={page} />
+        </>
+      )}
+    </details>
+  );
+}
+
+interface Selection {
+  readonly run: ResultProps['run'];
+  readonly book: Inspections;
+  readonly message: string;
+}
+
+function FilterFields({ fresh }: { fresh: boolean }) {
+  return (
+    <>
+      <label>
+        Object names
+        <input
+          type="search"
+          autoComplete="off"
+          spellCheck={false}
+          autoCapitalize="none"
+          name="objects"
+          placeholder="A, B, P"
+          disabled={!fresh}
+        />
+      </label>
+      <label>
+        Relation
+        <select name="relation" disabled={!fresh}>
+          <option value="">Any relation</option>
+          {RELATIONS.map(([label, value]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button type="submit" disabled={!fresh}>
+        Filter
+      </button>
+    </>
+  );
+}
+
+function FilterForm(props: ResultProps) {
+  const [selection, select] = useState<Selection>();
+  const [page, setPage] = useState(0);
+  const result = selection?.run === props.run ? selection : undefined;
+  const pages = Math.ceil((result?.book.count ?? 0) / PAGE_SIZE);
+  const submit = (data: FormData) => {
+    if (!props.fresh || !props.discovery.fresh(props.run, props.store.current().doc)) return;
+    const names = data.get('objects'),
+      relation = data.get('relation');
+    if (typeof names !== 'string' || typeof relation !== 'string') return;
+    const { rows, error } = filterHidden(props.run, names, relation);
+    select({
+      run: props.run,
+      book: new Inspections(props, rows),
+      message: error ?? 'No matching entries.',
+    });
+    setPage(0);
+  };
+  return (
+    <>
+      <form
+        className="hidden-query"
+        aria-label="Filter hidden entries"
+        onChange={() => {
+          select(undefined);
+        }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit(new FormData(e.currentTarget));
+        }}
+      >
+        <FilterFields fresh={props.fresh} />
+      </form>
+      {result &&
+        (pages === 0 ? (
+          <p role="status" className="inspection-status">
+            {result.message}
+          </p>
+        ) : (
+          <>
+            {pages > 1 && <Pages page={page} pages={pages} change={setPage} fresh={props.fresh} />}
+            <CheckedPage {...props} book={result.book} page={page} />
+          </>
+        ))}
+    </>
+  );
+}
+
+/** Selecting a page checks just those entries, using their original location and run. */
+export function HiddenFilter(props: ResultProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details
+      className="inspection-filter"
+      onToggle={(e) => {
+        if (e.currentTarget === e.target) setOpen(e.currentTarget.open);
+      }}
+    >
+      <summary>Filter hidden entries</summary>
+      {open && (
+        <>
+          <p className="inspection-status">
+            Match all listed names exactly. Separate them with spaces or commas.
+          </p>
+          <FilterForm {...props} />
         </>
       )}
     </details>

@@ -4,8 +4,8 @@ import { grouped } from '@geomira/discovery/text';
 import type { FoundFact } from '@geomira/discovery/types';
 import { reportable } from '../discovery-actions';
 import { ConfigurationTag, FactCard, type ResultProps } from './DiscoveryFacts';
-import { HiddenFacts } from './DiscoveryHidden';
-import { Inspections } from './discovery-inspection';
+import { HiddenFacts, HiddenFilter } from './DiscoveryHidden';
+import { Inspections, PAGE_SIZE } from './discovery-inspection';
 import { tierOf, triangleText } from './discovery-text';
 
 interface Row {
@@ -115,6 +115,7 @@ export const DiscoveryResults = memo(function DiscoveryResults(props: ResultProp
               listed under the findings above.
             </p>
           )}
+          {consequences + construction.count > PAGE_SIZE && <HiddenFilter {...props} />}
           <HiddenFacts {...props} book={construction} construction />
         </div>
       )}
