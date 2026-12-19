@@ -44,9 +44,17 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0139 | Lead      | Order on segments and rays from constructions               |
 | 0140 | Lead      | Inspection of large lists                                   |
 | 0141 | Lead      | Supplementary search for standard intersections             |
-| 0142 | Lead      | Retrieval of structural consequences                        |
+| 0142 | Lead      | Short routes for every member of a standard group           |
 | 0143 | Lead      | Search timing and progress                                  |
-| 0144 | Lead      | Further review of theorem hypotheses                        |
+| 0144 | Lead      | Equal powers and tangent lengths                            |
+| 0145 | Lead      | Radii and the contact of two circles                        |
+| 0146 | Lead      | Reflection of a line in another line                        |
+| 0147 | Lead      | Auxiliary chords and lengths                                |
+| 0148 | Lead      | Order and presentation of placements                        |
+| 0149 | Lead      | Additional review of mathematical hypotheses                |
+| 0150 | Lead      | Simulated review of discovery results                       |
+| 0151 | Lead      | Unnamed constructions in triangle configurations            |
+| 0152 | Lead      | Intersections and transversals                              |
 
 ### Progress
 
@@ -68,6 +76,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 ### Done
 
+- [Standard group construction entries](adr/0142-hidden-members-of-standard-groups.md) require a short route for the entire unit and every stored part. The [group tests](../packages/discovery/test/standard-groups.test.ts) reproduce the earlier shortcut. All 29 focused tests passed.
 - [Desargues correspondence](adr/0138-desargues.md) now requires a second base triangle or three vertices constructed directly from the center and the corresponding first vertices. The [counterexample](../packages/discovery/test/desargues.test.ts) recreates the excess matches reported by GitHub at `bc93f35`. All 12 Desargues and [projective](../packages/discovery/test/projective-facts.test.ts) tests passed without changing the quadrilateral assertions.
 - [Inspection by name or relation](adr/0140-inspect-by-object.md) reaches construction and consequence entries across closed groups and pages. All 13 [filter](../apps/web/test/discovery-filter.test.ts) and [inspection](../apps/web/test/discovery-inspection.test.ts) tests passed. The internal build passed all eight hosted and offline Chromium [interface checks](../apps/web/e2e/discovery-interface.spec.ts) on desktop and phone.
 - [Drawn edges](adr/0141-drawn-edges.md) take precedence over auxiliary points on the same join. The [regressions](../packages/discovery/test/joins.test.ts) cover nonisolated meets, redundant midpoint proposals and substitutions on internal bisectors. The supplementary search found the published 2007 G8 concurrence at the default budget. All 67 focused tests passed, followed by all four edge tests with the ray cases included.

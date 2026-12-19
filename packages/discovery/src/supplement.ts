@@ -4,8 +4,7 @@ import { identifyAntipodes } from './antipode';
 import { auxiliaryUnits } from './auxiliary';
 import { orderAuxiliary } from './priority';
 import { configurationLibrary } from './configuration-library';
-import { LONG_DERIVATION_COST } from './explain';
-import { asFact, confirmUnits, joined, type Confirmed, type ConfirmEnv } from './confirm';
+import { confirmUnits, joined, type Confirmed, type ConfirmEnv } from './confirm';
 import { groupEnv, tagUnit } from './find-units';
 import type { State } from './find-state';
 import type { Unit } from './group';
@@ -13,7 +12,7 @@ import { identify, knownPoints } from './identify';
 import { lemmaTagger } from './lemmas';
 import type { KnownPoint } from './patterns';
 import { recognitionSteps } from './recognition';
-import { standardUnits } from './standard-groups';
+import { constructionMembers, standardUnits } from './standard-groups';
 import { asSteps, type Ticking } from './ticking';
 import { triangleLibrary } from './triangle-library';
 import type { BaseTriangle, DiscoveryCommand, DiscoveryProgress } from './types';
@@ -65,9 +64,9 @@ function* library(
   const selected: Unit[] = [];
   for (const u of units) {
     yield undefined;
-    const links = (u.chain ?? [u]).map(asFact);
-    if (links.every((f) => (s.knowledge.geometric(f)?.cost ?? Infinity) < LONG_DERIVATION_COST)) {
-      s.construction.push(...links, ...u.parts.map(asFact));
+    const members = yield* constructionMembers(u, (f) => s.knowledge.geometric(f)?.cost);
+    if (members) {
+      s.construction.push(...members);
       continue;
     }
     const tag = tagUnit(tagger, u);
