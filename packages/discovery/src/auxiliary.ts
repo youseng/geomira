@@ -1,5 +1,6 @@
 /** A fair and bounded supplementary scan over the existing kinds, with inline arguments. */
 import { axes, polars, otherPoints, projections } from './auxiliary-circles';
+import { desargues } from './desargues';
 import { deriveSeed } from '@geomira/num/rng';
 import {
   bisectors,
@@ -16,9 +17,9 @@ import { ProbePool } from './probe-pool';
 import { grouped } from './text';
 import type { Ticking } from './ticking';
 import type { Unit } from './group';
-import type { DiscoveryEnv, FindJob } from './types';
+import type { BaseTriangle, DiscoveryEnv, FindJob } from './types';
 
-function* collect(v: AuxView): Ticking<Proposal[]> {
+function* collect(v: AuxView, triangles: readonly BaseTriangle[]): Ticking<Proposal[]> {
   const rows: Proposal[] = [];
   const s = v.s;
   const scans = new Map<string, Attempts>([
@@ -30,6 +31,7 @@ function* collect(v: AuxView): Ticking<Proposal[]> {
     ['polar', polars(v)],
     ['other', otherPoints(v)],
     ['feet', projections(v)],
+    ['perspective', desargues(v, triangles)],
   ]);
   let seen = 0;
   while (scans.size > 0) {
@@ -55,23 +57,35 @@ function* collect(v: AuxView): Ticking<Proposal[]> {
   return rows;
 }
 
-export function* auxiliaryUnits(job: FindJob, env: DiscoveryEnv, s: State): Ticking<Unit[]> {
+export function* auxiliaryUnits(
+  job: FindJob,
+  env: DiscoveryEnv,
+  s: State,
+  triangles: readonly BaseTriangle[] = [],
+): Ticking<Unit[]> {
   const view = yield* auxiliaryView(job, env, s);
-  const proposals = yield* collect(view);
+  const proposals = yield* collect(view, triangles);
   if (proposals.length === 0) return [];
   const pool = new ProbePool(job.doc, env.registry);
   const tests = proposals.map((p) => ({
     kind: s.kinds.get(p.kind),
+    standard: p.standard,
     args: p.args.map((e) => ({ id: e.kind === 'ref' ? e.id : pool.add(e) })),
   }));
   const screen = yield* nearbySteps(pool.document(), env.registry, deriveSeed(job.seed, 0));
   if ('reason' in screen) return [];
   const units = new Map<string, Unit>();
-  for (const { kind, args } of tests) {
+  for (const { kind, args, standard } of tests) {
     yield undefined;
     if (!kind || screen.decide(kind, args).kind !== 'true') continue;
     const c = pool.candidate(kind, args);
-    units.set(c.key, { ...c, construction: false, parts: [c] });
+    if (!units.has(c.key) || standard)
+      units.set(c.key, {
+        ...c,
+        construction: false,
+        parts: [c],
+        ...(standard ? { standard } : {}),
+      });
   }
   return [...units.values()];
 }

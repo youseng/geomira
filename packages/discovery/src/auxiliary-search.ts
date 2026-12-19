@@ -6,9 +6,11 @@ import { zeroThreshold } from '@geomira/num/tolerance';
 import type { AuxView, Join, Shape } from './auxiliary-view';
 import { unnamed } from './auxiliary-view';
 import { WINDOW } from './candidates';
+import type { StandardSource } from './types';
 
 export interface Proposal {
   readonly kind: string;
+  readonly standard?: StandardSource;
   readonly args: readonly Expr[];
 }
 export type Attempts = Generator<Proposal | undefined, void, unknown>;

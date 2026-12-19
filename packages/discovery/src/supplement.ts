@@ -159,7 +159,10 @@ export function* supplements(
   const taken = c.result.found.filter((f) => f.standard || f.identification).length;
   yield* c.test(groups, Math.min(slots - taken, Math.floor(allowance / 3)));
   if (c.interrupted()) return c.finish();
-  const aux = yield* stage('checking auxiliary constructions', auxiliaryUnits(e.job, e.env, s));
+  const aux = yield* stage(
+    'checking auxiliary constructions',
+    auxiliaryUnits(e.job, e.env, s, triangles),
+  );
   if ('cmd' in aux) return c.finish(aux.cmd);
   const matched = yield* stage(
     'matching reflected points',
