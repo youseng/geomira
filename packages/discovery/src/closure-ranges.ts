@@ -4,8 +4,9 @@
  */
 import type { Value } from '@geomira/kernel/value';
 import type { ClosureView, ClosureState, TermArg } from './closure-view';
-import { midpointsOf } from './closure-mid';
-import { midKey, onKey } from './closure-reasons';
+import { interiorSteps } from './interior';
+import type { Ticking } from './ticking';
+import { onKey } from './closure-reasons';
 import { objectKey, type Instance } from './terms';
 import { step, type Witness } from './provenance';
 
@@ -15,11 +16,11 @@ export class Ranges {
   private readonly endpoints = new Map<string, string>();
 
   /** Unknown or anonymous curves are treated conservatively. The kernel exposes all ranges. */
-  register(
+  *register(
     c: ClosureState,
     values: ReadonlyMap<number, Value<number>>,
     inst: readonly Instance[],
-  ): void {
+  ): Ticking<void> {
     for (const [id, v] of values) {
       if (
         (v.kind === 'line' && v.lo === null && v.hi === null && v.outside !== true) ||
@@ -29,7 +30,17 @@ export class Ranges {
         this.full.add(objectKey(id));
     }
     this.identicalRanges(c);
-    this.midpoints(c);
+    if (this.endpoints.size)
+      yield* interiorSteps(c, inst, (k, p, reason, a, b) => {
+        const key = this.key(c, p, k);
+        this.exact.add(key);
+        c.reasons?.put(
+          key,
+          'Between the defining endpoints',
+          [reason, c.points.why(a), c.points.why(b)],
+          0,
+        );
+      });
     for (const x of inst) {
       const [p, k] = x.args;
       if (
@@ -81,32 +92,6 @@ export class Ranges {
 
   private label(k: string, range: string): string {
     return `range(${k})=${range}`;
-  }
-
-  /** XY has its midpoint at parameter 1/2 on segment(X,Y) and ray(X,Y).
-   * Never transfer that conclusion through equality of the underlying carriers. */
-  private midpoints(c: ClosureState): void {
-    if (!c.mids.size) return;
-    const mids = new Map(midpointsOf(c).map((t) => [c.segment(t.x, t.y), t]));
-    for (const [k, def] of c.terms.same) {
-      const expr = c.terms.terms.get(def)?.expr;
-      if (expr?.kind !== 'call' || (expr.tool !== 'segment' && expr.tool !== 'ray')) continue;
-      const [a, b] = expr.args;
-      if (a?.kind !== 'ref' || b?.kind !== 'ref') continue;
-      const p = objectKey(a.id),
-        q = objectKey(b.id);
-      if (!c.apart(p, q)) continue;
-      const t = mids.get(c.segment(p, q));
-      if (!t) continue;
-      const key = this.key(c, t.m, k);
-      this.exact.add(key);
-      c.reasons?.put(key, 'Midpoint of the defining endpoints', [
-        c.reasons.get(midKey(t.m, t.x, t.y)),
-        c.points.why(p),
-        c.points.why(q),
-        c.reasons.get(k + '=' + def),
-      ]);
-    }
   }
 
   private key(c: ClosureView, p: string, k: string): string {

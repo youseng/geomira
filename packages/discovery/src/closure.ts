@@ -356,7 +356,7 @@ export function* closureSteps(
   const raw = yield* incidences(c, inst);
   yield* fixpoint(c, raw, inst, index, (a, b) => c.apart(a, b));
   index();
-  c.ranges.register(c, pos.values, inst);
+  yield* c.ranges.register(c, pos.values, inst);
   for (const [i, x] of inst.entries()) {
     if (i % TICK === TICK - 1) yield undefined;
     const spec = kinds.get(x.claim);
