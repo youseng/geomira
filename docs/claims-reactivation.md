@@ -2,18 +2,19 @@
 
 ADR-0093 enables marks and current-figure verdicts. Multi-figure testing and discovery remain internal under ADR-0065 and ADR-0073.
 
-## Discovery result identity — unresolved
+## Discovery result identity
 
-`apps/web/src/discovery-runs.ts:sameFigure` compares object definitions and
-returns early for a shared object array, ignoring changed claims/assumptions.
-Its existing `discovery-runs.test.ts` explicitly documents claims as immaterial.
-Reproduce by keeping construction objects unchanged and changing an `assume`
-statement: prior results can still be considered fresh. Public builds cannot run
-these searches. Before reactivation, bind find/hunt/branch-fix results, proposed
-edits, viewed figures and late callbacks to relevant construction, assumptions,
-claim identity and test regime. Test assumption-only and claim-only edits through
-DiscoveryRuns and its presentation/actions; retain harmless style-only behavior.
-Do not solve this by re-enabling a public experimental setting.
+[ADR-0106](adr/0106-discovery-result-identity.md) closes this gate. Finder,
+position and branch-fix results belong to the construction, claims, assumptions
+and originating request, including the test regime. Editing a claim or an
+assumption makes prior results stale even if every object is shared. The
+editor cancels pending searches and removes affected previews and highlights.
+Style-only changes keep results fresh and carry through to opened positions.
+
+The regressions are in `apps/web/test/discovery-runs.test.ts`,
+`apps/web/test/discovery-actions.test.tsx` and
+`apps/web/e2e/flows-discovery.spec.ts`. This change leaves release capabilities
+to the separate public-interface decision.
 
 ## Current-figure evaluation
 

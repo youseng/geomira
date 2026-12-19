@@ -85,13 +85,8 @@ export function usePage() {
     [host, onInternal],
   );
   useEffect(
-    () =>
-      CLAIM_TESTING
-        ? runs.onClear(() => {
-            discovery.clear();
-          })
-        : undefined,
-    [runs, discovery],
+    () => (CLAIM_TESTING ? discovery.follow(store, runs) : undefined),
+    [runs, discovery, store],
   );
   const pwa = useMemo(browserPwa, []);
   useEffect(() => startPwa(pwa, window, document), [pwa]);

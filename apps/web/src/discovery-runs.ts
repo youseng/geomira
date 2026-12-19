@@ -15,9 +15,13 @@ import type { HuntResult } from '@geomira/discovery/hunt';
 import type { DiscoveryJob, DiscoveryOutcome } from '@geomira/discovery/job';
 import type { DiscoveryProgress, FindResult } from '@geomira/discovery/types';
 import type { Document } from '@geomira/kernel/document';
-import { exprEquals } from '@geomira/kernel/expr';
 import { assertNever } from '@geomira/num/assert';
+import { matchesRequest, sameFigure, withDraftDefinitions } from './discovery-identity';
+import type { EditorStore } from './store';
+import { branchRegime, type Regime, type TestRuns } from './test-runs';
 import type { DiscoveryCallbacks } from './worker/host';
+
+export { sameFigure } from './discovery-identity';
 
 /** What runs the jobs: the worker host, or a fake in tests. */
 export interface DiscoveryHost {
@@ -37,21 +41,31 @@ export const BRANCH_FIX_MS = 20_000;
 /** Figures per local test of a found fact or a branch fix (the Test button's n). */
 export const DISCOVERY_N = 200;
 
-export type JobRun<R> =
-  | {
-      readonly status: 'running';
-      readonly job: number;
-      readonly doc: Document;
-      readonly phase: string;
-      readonly done: number;
-      readonly total: number;
-    }
-  | { readonly status: 'done'; readonly doc: Document; readonly result: R }
-  | { readonly status: 'cancelled'; readonly doc: Document }
-  | { readonly status: 'failed'; readonly doc: Document; readonly message: string };
+/** The immutable request object distinguishes even identical searches with reused host ids. */
+interface Source {
+  readonly request: DiscoveryJob;
+  readonly doc: Document;
+}
+
+export type JobRun<R> = Source &
+  (
+    | {
+        readonly status: 'running';
+        readonly job: number;
+        readonly phase: string;
+        readonly done: number;
+        readonly total: number;
+      }
+    | { readonly status: 'done'; readonly result: R }
+    | { readonly status: 'cancelled'; readonly stale?: boolean }
+    | { readonly status: 'failed'; readonly message: string }
+  );
+
+export type DoneRun<R> = Extract<JobRun<R>, { status: 'done' }>;
 
 /** A document the canvas draws instead of the current one, until the view is closed. */
 export interface DraftView {
+  readonly source: DiscoveryJob;
   readonly doc: Document;
   /** What is viewed ("special position: A moves", "branch fix 1"). */
   readonly label: string;
@@ -79,18 +93,6 @@ export interface CanvasSnapshot {
 
 const EMPTY_CANVAS: CanvasSnapshot = { highlight: EMPTY.highlight, view: null };
 
-/** Same objects with the same definitions: a result's object ids still mean the same. */
-export function sameFigure(a: Document, b: Document): boolean {
-  if (a === b || a.objects === b.objects) return true;
-  return (
-    a.objects.length === b.objects.length &&
-    a.objects.every((o, i) => {
-      const p = b.objects[i];
-      return p !== undefined && p.id === o.id && exprEquals(p.def, o.def);
-    })
-  );
-}
-
 /** A fresh seed for each job (carried by its result). */
 function freshSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
@@ -98,32 +100,16 @@ function freshSeed(): number {
 
 type Slot = 'find' | 'hunt' | `fix:${string}`;
 
-/** A cancelled or failed run (of any slot). */
-function ended(doc: Document, r: DiscoveryOutcome): JobRun<never> {
-  switch (r.kind) {
-    case 'cancelled':
-      return { status: 'cancelled', doc };
-    case 'invalid':
-      return { status: 'failed', doc, message: r.reason };
-    case 'found':
-    case 'positions':
-    case 'fixes':
-      return { status: 'failed', doc, message: `unexpected result ${r.kind}` };
+function slotOf(job: DiscoveryJob): Slot {
+  switch (job.kind) {
+    case 'find':
+    case 'hunt':
+      return job.kind;
+    case 'branchFix':
+      return fixSlot(job.claim);
     default:
-      return assertNever(r, 'discovery outcome');
+      return assertNever(job, 'discovery job');
   }
-}
-
-function findRun(doc: Document, r: DiscoveryOutcome): JobRun<FindResult> {
-  return r.kind === 'found' ? { status: 'done', doc, result: r } : ended(doc, r);
-}
-
-function huntRun(doc: Document, r: DiscoveryOutcome): JobRun<HuntResult> {
-  return r.kind === 'positions' ? { status: 'done', doc, result: r } : ended(doc, r);
-}
-
-function fixRun(doc: Document, r: DiscoveryOutcome): JobRun<BranchFixResult> {
-  return r.kind === 'fixes' ? { status: 'done', doc, result: r } : ended(doc, r);
 }
 
 function fixSlot(claim: number): Slot {
@@ -138,13 +124,74 @@ export class DiscoveryRuns {
   private snapshot: DiscoverySnapshot = EMPTY;
   private readonly listeners = new Set<() => void>();
   /** The current job of each slot, and the cancel of its time budget. */
-  private readonly current = new Map<Slot, { id: number; untime: () => void }>();
+  private readonly current = new Map<Slot, { id: number; source: Source; untime: () => void }>();
+  private figure: EditorStore | undefined;
+  private tests: TestRuns | undefined;
 
   constructor(
     private readonly host: DiscoveryHost,
     private readonly setTimer: SetTimer,
     private readonly onError: (message: string) => void,
   ) {}
+
+  /** Follow edits synchronously, even with the discovery panel closed or showing settled state. */
+  follow(store: EditorStore, tests?: TestRuns): () => void {
+    if (!CLAIM_TESTING) return () => undefined;
+    this.figure = store;
+    this.tests = tests;
+    let previous = store.getSnapshot();
+    const unedit = store.subscribe(() => {
+      const before = previous;
+      previous = store.getSnapshot();
+      if (before.openCount !== previous.openCount) this.clear();
+      else if (before.state.doc !== previous.state.doc) this.refresh(true);
+    });
+    const untest = tests?.subscribe(() => {
+      this.refresh(false);
+    });
+    const unclear = tests?.onClear(() => {
+      this.clear();
+    });
+    return () => {
+      unedit();
+      untest?.();
+      unclear?.();
+      this.figure = undefined;
+      this.tests = undefined;
+      this.clear();
+    };
+  }
+
+  private accepts(request: DiscoveryJob): boolean {
+    const doc = this.figure?.current().doc ?? request.doc;
+    if (!sameFigure(request.doc, doc)) return false;
+    return (
+      request.kind !== 'branchFix' ||
+      this.tests === undefined ||
+      branchRegime(this.tests.getSnapshot().get(request.claim), doc) === request.regime
+    );
+  }
+
+  /** Compare with both the rendered document and the live request before taking an action. */
+  fresh(run: DoneRun<unknown>, doc: Document, regime?: Regime): boolean {
+    const job = run.request;
+    return (
+      this.runOf(slotOf(job)) === run &&
+      sameFigure(job.doc, doc) &&
+      (regime === undefined || (job.kind === 'branchFix' && job.regime === regime)) &&
+      this.accepts(job)
+    );
+  }
+
+  private refresh(edited: boolean): void {
+    for (const [slot, task] of this.current)
+      if (!this.accepts(task.source.request)) this.cancel(slot, true);
+    const { find, highlight, view } = this.snapshot;
+    if (highlight.length && (find === undefined || !this.accepts(find.request))) this.highlight([]);
+    if (view === null) return;
+    if (!this.accepts(view.source)) this.setView(null);
+    else if (edited) this.setView(view);
+  }
 
   readonly subscribe = (listener: () => void): (() => void) => {
     if (!CLAIM_TESTING) return () => undefined;
@@ -183,94 +230,120 @@ export class DiscoveryRuns {
     else this.setFix(claimOf(slot), run);
   }
 
-  private run<R>(
-    slot: Slot,
-    job: DiscoveryJob,
-    ms: number,
-    settle: (doc: Document, r: DiscoveryOutcome) => JobRun<R>,
-    write: (run: JobRun<R>) => void,
-  ): void {
+  private run(request: DiscoveryJob, ms: number): void {
+    if (!this.accepts(request)) return;
+    const slot = slotOf(request);
     this.cancel(slot);
-    const doc = job.doc;
-    const mine = () => this.current.get(slot)?.id === id;
+    if (slot === 'find') this.highlight([]);
+    const view = this.snapshot.view;
+    if (view !== null && slotOf(view.source) === slot) this.setView(null);
+    const source = { request, doc: request.doc };
+    const mine = () => this.current.get(slot)?.source === source;
     const finish = () => {
       this.current.get(slot)?.untime();
       this.current.delete(slot);
     };
-    const id = this.host.startDiscovery(job, {
+    const id = this.host.startDiscovery(request, {
       progress: (p) => {
-        if (mine()) this.writeAny(slot, { status: 'running', job: id, doc, ...phaseOf(p) });
+        if (mine() && p.job === request.kind)
+          this.writeAny(slot, { status: 'running', job: id, ...source, ...phaseOf(p) });
       },
       result: (r) => {
         if (!mine()) return;
         finish();
-        write(settle(doc, r));
+        this.settle(source, r);
       },
       error: (message) => {
         if (!mine()) return;
         finish();
-        this.writeAny(slot, { status: 'failed', doc, message });
+        this.writeAny(slot, { status: 'failed', ...source, message });
         this.onError(`a discovery job failed: ${message}`);
       },
     });
     const untime = this.setTimer(() => {
       if (mine()) this.host.stop(id);
     }, ms);
-    this.current.set(slot, { id, untime });
-    this.writeAny(slot, { status: 'running', job: id, doc, phase: 'starting', done: 0, total: 1 });
+    this.current.set(slot, { id, source, untime });
+    this.writeAny(slot, {
+      status: 'running',
+      job: id,
+      ...source,
+      phase: 'starting',
+      done: 0,
+      total: 1,
+    });
   }
 
-  /** "What is special?": runs `find` on `doc`. */
+  private settle(source: Source, result: DiscoveryOutcome): void {
+    const slot = slotOf(source.request);
+    if (!matchesRequest(source.request, result)) {
+      this.writeAny(slot, {
+        ...source,
+        status: 'failed',
+        message: 'result for a different request',
+      });
+      return;
+    }
+    switch (result.kind) {
+      case 'cancelled':
+        this.writeAny(slot, { ...source, status: 'cancelled' });
+        return;
+      case 'invalid':
+        this.writeAny(slot, { ...source, status: 'failed', message: result.reason });
+        return;
+      case 'found':
+        this.set({ find: { ...source, status: 'done', result } });
+        return;
+      case 'positions':
+        this.set({ hunt: { ...source, status: 'done', result } });
+        return;
+      case 'fixes':
+        if (source.request.kind === 'branchFix')
+          this.setFix(source.request.claim, { ...source, status: 'done', result });
+        return;
+      default:
+        assertNever(result, 'discovery result');
+    }
+  }
+
   find(doc: Document): void {
     if (!CLAIM_TESTING) return;
-    const job = { kind: 'find' as const, doc, seed: freshSeed(), budget: { n: DISCOVERY_N } };
-    this.run('find', job, FIND_MS, findRun, (find) => {
-      this.set({ find });
-    });
+    this.run({ kind: 'find', doc, seed: freshSeed(), budget: { n: DISCOVERY_N } }, FIND_MS);
   }
 
-  /** "Special positions": runs `hunt` on `doc`. */
   hunt(doc: Document): void {
     if (!CLAIM_TESTING) return;
-    const job = { kind: 'hunt' as const, doc, seed: freshSeed() };
-    this.run('hunt', job, HUNT_MS, huntRun, (hunt) => {
-      this.set({ hunt });
-    });
+    this.run({ kind: 'hunt', doc, seed: freshSeed() }, HUNT_MS);
   }
 
-  /** The branch fixes of `claim` for its verdict in `regime` (MIXED: local; global). */
-  branchFix(doc: Document, claim: number, regime: 'local' | 'global'): void {
+  branchFix(doc: Document, claim: number, regime: Regime): void {
     if (!CLAIM_TESTING) return;
-    const job = {
-      ...{ kind: 'branchFix' as const, doc, claim, regime },
-      ...{ seed: freshSeed(), n: DISCOVERY_N },
-    };
-    this.run(fixSlot(claim), job, BRANCH_FIX_MS, fixRun, (run) => {
-      this.setFix(claim, run);
-    });
+    this.run(
+      { kind: 'branchFix', doc, claim, regime, seed: freshSeed(), n: DISCOVERY_N },
+      BRANCH_FIX_MS,
+    );
   }
 
   /** Cancels a running find (nothing is reported). */
-  cancelFind(): void {
-    this.cancel('find');
+  cancelFind(request?: DiscoveryJob): void {
+    this.cancel('find', false, request);
   }
 
-  cancelHunt(): void {
-    this.cancel('hunt');
+  cancelHunt(request?: DiscoveryJob): void {
+    this.cancel('hunt', false, request);
   }
 
-  cancelFix(claim: number): void {
-    this.cancel(fixSlot(claim));
+  cancelFix(claim: number, request?: DiscoveryJob): void {
+    this.cancel(fixSlot(claim), false, request);
   }
 
-  private cancel(slot: Slot): void {
+  private cancel(slot: Slot, stale = false, request?: DiscoveryJob): void {
     const c = this.current.get(slot);
-    if (c === undefined) return;
+    if (c === undefined || (request !== undefined && c.source.request !== request)) return;
     c.untime();
     this.current.delete(slot);
     this.host.cancel(c.id);
-    const doc = this.runOf(slot)?.doc;
-    if (doc !== undefined) this.writeAny(slot, { status: 'cancelled', doc });
+    this.writeAny(slot, { status: 'cancelled', ...c.source, stale });
   }
 
   private runOf(slot: Slot) {
@@ -280,8 +353,16 @@ export class DiscoveryRuns {
   }
 
   /** The objects to ring on the canvas (a hovered fact), or none. */
-  highlight(objects: readonly number[]): void {
+  highlight(objects: readonly number[], source?: DiscoveryJob): void {
     if (!CLAIM_TESTING) return;
+    if (
+      objects.length &&
+      this.figure !== undefined &&
+      (source === undefined || this.snapshot.find?.status !== 'done')
+    )
+      return;
+    if (source !== undefined && (source !== this.snapshot.find?.request || !this.accepts(source)))
+      return;
     const h = this.snapshot.highlight;
     if (h.length === objects.length && h.every((x, i) => x === objects[i])) return;
     this.set({ highlight: objects });
@@ -290,7 +371,14 @@ export class DiscoveryRuns {
   /** Draws `view` on the canvas instead of the figure (null: the figure again). */
   setView(view: DraftView | null): void {
     if (!CLAIM_TESTING) return;
-    if (view !== this.snapshot.view) this.set({ view });
+    if (view === null) {
+      if (this.snapshot.view !== null) this.set({ view });
+      return;
+    }
+    const run = this.runOf(slotOf(view.source));
+    if (run?.status !== 'done' || run.request !== view.source || !this.accepts(view.source)) return;
+    const doc = withDraftDefinitions(this.figure?.current().doc ?? run.doc, view.doc);
+    this.set({ view: { ...view, doc } });
   }
 
   /** Forgets every job and view (another figure was opened). */
