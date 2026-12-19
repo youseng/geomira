@@ -238,6 +238,7 @@ export class TestRuns {
 
   /** Calls `f` on every `clear()`; returns its removal. */
   onClear(f: () => void): () => void {
+    if (!CLAIM_TESTING) return () => undefined;
     this.clearListeners.add(f);
     return () => this.clearListeners.delete(f);
   }

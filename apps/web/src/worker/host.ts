@@ -20,7 +20,7 @@ import { createRegistry } from '@geomira/kernel/registry';
 import { assertNever } from '@geomira/num/assert';
 import { cryptoSource } from '@geomira/num/rng';
 import { InlineRunner, pageClock } from './inline-runner';
-import { isFromWorker, READY_MS, type ToWorker } from './protocol';
+import { canDiscover, canTest, isFromWorker, READY_MS, type ToWorker } from './protocol';
 import type { JobCallbacks } from './slicer';
 import { spawnTestWorker } from './spawn';
 
@@ -220,7 +220,7 @@ export class TestHost {
 
   /** Starts a job; returns its id (for cancel). */
   start(job: TestClaimJob, callbacks: JobCallbacks): number {
-    if (!CLAIM_TESTING) {
+    if (!canTest(job)) {
       callbacks.error(CLAIMS_UNAVAILABLE);
       return 0;
     }
@@ -244,7 +244,7 @@ export class TestHost {
 
   /** Starts a discovery job (ADR-0035, ADR-0036); returns its id (for cancel and stop). */
   startDiscovery(job: DiscoveryJob, callbacks: DiscoveryCallbacks): number {
-    if (!CLAIM_TESTING) {
+    if (!canDiscover(job)) {
       callbacks.error(CLAIMS_UNAVAILABLE);
       return 0;
     }

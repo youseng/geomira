@@ -1,5 +1,5 @@
 import { applyValidDraft } from './file-actions';
-import { CLAIM_TESTING, CLAIMS_UNAVAILABLE } from './features';
+import { CLAIM_TESTING, CLAIMS_UNAVAILABLE, DISCOVERY } from './features';
 /**
  * The page's state and actions (host code over packages/editor): the long-lived objects
  * (editor store, test worker host and runs), the scene of the current figure, and what the
@@ -85,7 +85,7 @@ export function usePage() {
     [host, onInternal],
   );
   useEffect(
-    () => (CLAIM_TESTING ? discovery.follow(store, runs) : undefined),
+    () => (DISCOVERY ? discovery.follow(store, runs) : undefined),
     [runs, discovery, store],
   );
   const pwa = useMemo(browserPwa, []);

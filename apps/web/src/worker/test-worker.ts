@@ -9,13 +9,20 @@
  * choice as the branch-fix chooser and `stop` read like `cancel`.
  */
 import { runJob } from '@geomira/claims/job';
-import { CLAIM_TESTING, CLAIMS_UNAVAILABLE } from '../features';
+import { CLAIMS_UNAVAILABLE } from '../features';
 import { runDiscoveryJob } from '@geomira/discovery/job';
 import { branchChooser } from '@geomira/editor/discovery';
 import { createRegistry } from '@geomira/kernel/registry';
 import { assertNever } from '@geomira/num/assert';
 import { cryptoSource } from '@geomira/num/rng';
-import { isToWorker, PROGRESS_MS, SLICE_MS, type FromWorker } from './protocol';
+import {
+  canDiscover,
+  canTest,
+  isToWorker,
+  PROGRESS_MS,
+  SLICE_MS,
+  type FromWorker,
+} from './protocol';
 import { runSliced, type SliceClock } from './slicer';
 
 const registry = createRegistry();
@@ -50,7 +57,7 @@ function forget(id: number): void {
 addEventListener('message', (event: MessageEvent<unknown>) => {
   const m = event.data;
   if (!isToWorker(m)) return;
-  if (!CLAIM_TESTING) {
+  if ((m.type === 'run' && !canTest(m.job)) || (m.type === 'discover' && !canDiscover(m.job))) {
     post({ type: 'error', id: m.id, message: CLAIMS_UNAVAILABLE });
     return;
   }

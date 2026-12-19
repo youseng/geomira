@@ -1,4 +1,4 @@
-import { CLAIM_TESTING } from './features';
+import { DISCOVERY } from './features';
 /**
  * What the canvas shows of discovery (ADR-0035, ADR-0036): the objects of a hovered fact,
  * ringed, and a viewed document (a special position, a branch fix) drawn instead of the figure
@@ -45,7 +45,7 @@ export function ViewBanner({ discovery }: { discovery: DiscoveryRuns }) {
       <button
         type="button"
         onClick={() => {
-          if (CLAIM_TESTING) discovery.setView(null);
+          if (DISCOVERY) discovery.setView(null);
         }}
       >
         Close view

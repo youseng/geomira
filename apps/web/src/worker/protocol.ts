@@ -6,6 +6,8 @@
  * ADR-0035, ADR-0036) run in the same worker under `discover`, with `stop` for the page's time
  * budget (the job ends with what it has confirmed).
  */
+import { DOCUMENT_VERSION } from '@geomira/kernel/document';
+import { CLAIM_TESTING, DISCOVERY } from '../features';
 import type { JobProgress, JobResult, TestClaimJob } from '@geomira/claims/job';
 import type { DiscoveryJob, DiscoveryOutcome } from '@geomira/discovery/job';
 import type { DiscoveryProgress } from '@geomira/discovery/types';
@@ -42,15 +44,57 @@ export const SLICE_MS = 12;
 export const READY_MS = 5000;
 
 function record(x: unknown): x is Record<string, unknown> {
-  return typeof x === 'object' && x !== null;
+  return typeof x === 'object' && x !== null && !Array.isArray(x);
+}
+
+function count(x: unknown): x is number {
+  return typeof x === 'number' && Number.isSafeInteger(x) && x >= 0;
+}
+
+/** Check the envelope here. Geometry and sampling domains are checked inside the jobs. */
+function request(x: unknown): x is Record<string, unknown> {
+  if (!record(x) || !count(x['seed'])) return false;
+  const doc = x['doc'];
+  return (
+    record(doc) &&
+    doc['version'] === DOCUMENT_VERSION &&
+    Array.isArray(doc['objects']) &&
+    Array.isArray(doc['claims']) &&
+    Array.isArray(doc['assumptions']) &&
+    Array.isArray(doc['layers']) &&
+    Array.isArray(doc['views'])
+  );
+}
+
+function claimRequest(job: Record<string, unknown>): boolean {
+  return (
+    CLAIM_TESTING &&
+    count(job['claim']) &&
+    count(job['n']) &&
+    job['n'] > 0 &&
+    (job['regime'] === 'local' || job['regime'] === 'global')
+  );
+}
+
+export function canTest(job: unknown): boolean {
+  return request(job) && job['kind'] === 'testClaim' && claimRequest(job);
+}
+
+/** A new or malformed job kind must never gain a public entry point by default. */
+export function canDiscover(job: unknown): boolean {
+  if (!request(job)) return false;
+  if (job['kind'] === 'branchFix') return claimRequest(job);
+  if (!DISCOVERY || (job['kind'] !== 'find' && job['kind'] !== 'hunt')) return false;
+  const budget = job['budget'];
+  return budget === undefined || (record(budget) && Object.values(budget).every(count));
 }
 
 const DISCOVERY_KINDS: readonly unknown[] = ['find', 'hunt', 'branchFix'];
 
 /** A message the page may have sent (its own typed ToWorker; checked, not trusted blindly). */
 export function isToWorker(x: unknown): x is ToWorker {
-  if (!record(x) || typeof x['id'] !== 'number') return false;
-  if (x['type'] === 'cancel' || x['type'] === 'stop') return true;
+  if (!record(x) || !count(x['id']) || x['id'] === 0) return false;
+  if (x['type'] === 'cancel' || x['type'] === 'stop') return !('job' in x);
   const job = x['job'];
   if (!record(job) || !record(job['doc'])) return false;
   if (x['type'] === 'run') return job['kind'] === 'testClaim';
