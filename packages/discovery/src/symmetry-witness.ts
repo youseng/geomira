@@ -2,13 +2,14 @@
 import { circleBase, MAX_CIRCLE_POINTS } from './angles';
 import type { Closure } from './closure';
 import type { TermArg } from './closure-data';
-import { midpointsOf } from './closure-mid';
+import { type Midpoint, midpointsOf } from './closure-mid';
 import { aliases, directionInputs, lineInputs, midKey, onInputs, perpKey } from './closure-reasons';
 import { equalRadiiAt } from './contact-witness';
 import { best, step, type Witness } from './provenance';
 
 export class Symmetry {
   private axes: Map<string, { line: string; source: Witness }[]> | undefined;
+  private halves: Map<string, Midpoint[]> | undefined;
   private mids: Map<string, string> | undefined;
   constructor(private readonly c: Closure) {}
 
@@ -120,14 +121,8 @@ export class Symmetry {
     return result;
   }
 
-  equalLengths(args: readonly TermArg[], goal: string): Witness | undefined {
-    const scale = args[4];
-    if (args.length !== 5 || !scale || !('lit' in scale) || scale.lit.num !== scale.lit.den)
-      return undefined;
+  private equal(a: string, b: string, x: string, y: string) {
     const c = this.c;
-    const ids = args.flatMap((x) => ('key' in x ? [x.key] : []));
-    const [a, b, x, y] = ids.map((id) => c.points.find(id));
-    if (!a || !b || !x || !y || !c.apart(a, b) || !c.apart(x, y)) return undefined;
     const key = `symmetry(${c.segment(a, b)},${c.segment(x, y)})`;
     const p = [a, b].find((t) => t === x || t === y);
     let route: Witness | undefined;
@@ -138,6 +133,58 @@ export class Symmetry {
       if (!route || route.cost > 2) route = best(route, this.axis(key, p, u, v));
       if (!route || route.cost > 1) route = best(route, this.throughCenters(key, p, u, v));
     } else route = best(this.halfTurn(key, a, b, x, y), this.halfTurn(key, a, b, y, x));
+    return route;
+  }
+
+  /** Both halves have a midpoint and an endpoint, in either order.
+   * Build the index only for the first non-unit query (ADR-0241). */
+  private whole(x: string, y: string) {
+    const c = this.c;
+    if (!this.halves) {
+      this.halves = new Map();
+      for (const t of midpointsOf(c)) {
+        for (const end of [t.x, t.y]) {
+          const key = c.segment(t.m, end);
+          const rows = this.halves.get(key) ?? [];
+          rows.push(t);
+          this.halves.set(key, rows);
+        }
+      }
+    }
+    return this.halves.get(c.segment(x, y)) ?? [];
+  }
+
+  private double(a: string, b: string, x: string, y: string) {
+    const c = this.c;
+    let out: Witness | undefined;
+    for (const t of this.whole(x, y)) {
+      if (!c.apart(t.x, t.y)) continue;
+      const ratio = `double(${c.segment(a, b)},${c.segment(x, y)})`;
+      out = best(
+        out,
+        step(ratio, 'Half of an equal segment', [
+          c.reasons?.get(midKey(t.m, t.x, t.y)),
+          this.equal(a, b, t.x, t.y),
+        ]),
+      );
+    }
+    return out;
+  }
+
+  equalLengths(args: readonly TermArg[], goal: string): Witness | undefined {
+    const scale = args[4];
+    if (args.length !== 5 || !scale || !('lit' in scale)) return undefined;
+    const { num, den } = scale.lit;
+    if (num <= 0n || (num !== den && num !== 2n * den && den !== 2n * num)) return undefined;
+    const c = this.c;
+    const ids = args.flatMap((x) => ('key' in x ? [x.key] : []));
+    const [a, b, x, y] = ids.map((id) => c.points.find(id));
+    if (!a || !b || !x || !y || !c.apart(a, b) || !c.apart(x, y)) return undefined;
+    if (num !== den) {
+      const d = num > den ? this.double(a, b, x, y) : this.double(x, y, a, b);
+      return d && step(goal, 'Apply the length ratio', [...aliases(c, ids), d], 0);
+    }
+    const route = this.equal(a, b, x, y);
     if (!route) return undefined;
     return step(goal, 'Equal segments', [...aliases(c, ids), route], 0);
   }
