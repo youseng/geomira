@@ -8,11 +8,17 @@ import { equation, type RatioBasis } from './ratio-lattice';
 
 export const RULE_WORK = 1024;
 
+/** A remote intermediate point can spoil a determinant even after a translation is undone. */
+function position(c: ClosureState, key: string) {
+  const p = c.at(key);
+  return p && c.terms.checked?.reliable(p) ? p : undefined;
+}
+
 /** Reject absent or flat triples, including an ambiguous minimum altitude or angle (ADR-0113). */
 export function orientation(c: ClosureState, a: string, b: string, d: string) {
-  const x = c.at(a),
-    y = c.at(b),
-    z = c.at(d);
+  const x = position(c, a),
+    y = position(c, b),
+    z = position(c, d);
   if (!x || !y || !z || !c.apart(a, b) || !c.apart(a, d) || !c.apart(b, d)) return undefined;
   const area = (y.x - x.x) * (z.y - x.y) - (y.y - x.y) * (z.x - x.x);
   const ab = Math.hypot(y.x - x.x, y.y - x.y),
@@ -31,9 +37,9 @@ export function orientation(c: ClosureState, a: string, b: string, d: string) {
  * between the endpoints and an external division is outside. Ideal intersections,
  * endpoints, ambiguous order and a missing point supply no ratio. */
 function division(c: ClosureState, a: string, b: string, p: string, external: boolean) {
-  const x = c.at(a),
-    y = c.at(b),
-    d = c.at(p);
+  const x = position(c, a),
+    y = position(c, b),
+    d = position(c, p);
   if (!x || !y || !d || !c.apart(a, p) || !c.apart(b, p)) return false;
   const dot = (x.x - d.x) * (y.x - d.x) + (x.y - d.y) * (y.y - d.y);
   const size = Math.hypot(x.x - d.x, x.y - d.y) * Math.hypot(y.x - d.x, y.y - d.y);

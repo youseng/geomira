@@ -10,6 +10,8 @@ Use a second [integer lattice](../../packages/discovery/src/lattice.ts) on deman
 
 Apply this to length, ratio by a constant, equality of ratios and equality of length products. Check every segment **before** cancellation. The result still needs the ordinary claim's nondegeneracy checks. The finder searches the existing vocabulary. This does not launch an eight-point scan. As with [affine expansion](0121-affine-lengths.md), keep direct geometric checks separate when deciding which named theorems deserve their own folded entries.
 
+Before using an orientation or the order of a division point, check each position against its [independent enclosure](0160-reliable-orientations.md). The separation checks in the traced closure also apply before replacing any distance by its representative. [Exact rational counterexamples](../../packages/discovery/test/ratio-precision.test.ts) show why this matters. A large translation can make a collinear triple appear to be a triangle, even when a subsequent translation returns the drawing to its original scale. A narrow crossing can turn a single common point into two apparently distinct ones, merging two secants and producing a false power equation.
+
 ### Lengths and similarities
 
 Use fixed factors already recorded with their evidence in the closure. These include midpoint and midline factors of two, displayed length equalities and the scale of a similarity with an exact ratio. A homothety of signed factor k about P sending X to Y gives PY = |k| PX and XY = |k − 1| PX, when the lengths used are positive.
