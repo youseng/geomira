@@ -300,7 +300,9 @@ function classUnit(
   const tested = fs.filter((m) => checks.has(m)).map((m) => m.c);
   // No check left: the construction members join the class (its parts follow by transitivity).
   const byConstruction = all || tested.length === 0;
-  return unit({ ...head, key: `class:${head.key}`, objects }, parts, byConstruction, {
+  // The long scan can add a member without changing the first link (ADR-0110).
+  const key = `class:${links.map((x) => x.key).join(';')}`;
+  return unit({ ...head, key, objects }, parts, byConstruction, {
     links,
     checks: tested,
     members: fs,
