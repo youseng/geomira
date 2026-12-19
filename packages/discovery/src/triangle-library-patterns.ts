@@ -75,6 +75,7 @@ interface Construction {
 
 /** Per search. Index only usable, named objects. Inline arguments are resolved on demand. */
 export class Definitions {
+  private readonly lines = new Map<string, number>();
   private readonly byId = new Map<number, CallExpr>();
   private readonly byTool = new Map<string, Construction[]>();
   private readonly roles = new Map<string, Map<string, Subject>>();
@@ -84,6 +85,9 @@ export class Definitions {
     const v = this.env.screen.values.get(id);
     if (def.kind !== 'call' || !v || v.kind === 'undefined' || v.kind === 'inexact') return;
     this.byId.set(id, def);
+    const c = this.env.knowledge.closure;
+    if (v.kind === 'line' && c.isLine(objectKey(id)))
+      this.lines.set(c.lines.find(objectKey(id)), id);
     const list = this.byTool.get(def.tool) ?? [];
     list.push({ id, def });
     this.byTool.set(def.tool, list);
@@ -111,6 +115,14 @@ export class Definitions {
   definition(e: Expr | undefined): CallExpr | undefined {
     if (e?.kind === 'ref') return this.byId.get(e.id);
     return e?.kind === 'call' ? e : undefined;
+  }
+
+  /** Named line with this carrier. Both endpoint identifications remain premises. */
+  line(a: Subject, b: Subject): Subject | undefined {
+    const c = this.env.knowledge.closure;
+    const key = c.lineThrough(objectKey(a.id), objectKey(b.id));
+    const id = key === undefined ? undefined : this.lines.get(key);
+    return id === undefined ? undefined : subject(id, a, b);
   }
 
   /** A named or inline carrier known by construction to pass through two given points. */

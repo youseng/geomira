@@ -7,6 +7,7 @@ import { asFact } from './confirm';
 import type { LibraryEnv, LibraryReport, StandardFact } from './patterns';
 import type { Ticking } from './ticking';
 import { EULER_ENTRIES } from './triangle-library-euler';
+import { EXCENTRAL_ENTRIES } from './triangle-library-excentral';
 import { NINE_POINT_ENTRY } from './triangle-library-nine';
 import { ORTHIC_ENTRY } from './triangle-library-orthic';
 import {
@@ -17,7 +18,12 @@ import {
 } from './triangle-library-patterns';
 
 const BATCH = 16;
-const ENTRIES: readonly TriangleEntry[] = [...EULER_ENTRIES, NINE_POINT_ENTRY, ORTHIC_ENTRY];
+const ENTRIES: readonly TriangleEntry[] = [
+  ...EULER_ENTRIES,
+  NINE_POINT_ENTRY,
+  ORTHIC_ENTRY,
+  ...EXCENTRAL_ENTRIES,
+];
 
 function* definitions(env: LibraryEnv): Ticking<Definitions> {
   const defs = new Definitions(env);

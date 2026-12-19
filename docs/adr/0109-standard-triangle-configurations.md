@@ -81,6 +81,31 @@ If H is available, add its collinearity with each vertex and corresponding foot.
 `triangle-library-orthic.test.ts` includes an external bisector where ordinary
 angle equality fails, as well as a right triangle where DEF collapses.
 
+### Incenter, excenters and arc midpoints
+
+Write I for the incenter and J, K, L for the excenters opposite A, B, C.
+The internal bisector through A contains I and J. The external one contains
+K and L. They are perpendicular. Hence A is the foot from J to KL and,
+cyclically, B and C are the other two feet. I is the orthocenter of JKL.
+The right angles at B and C also put B and C on both circles with diameters
+IJ and KL. State the collinearities, the two cyclic sets, and the
+perpendicularity of named lines or the ordinary right angle (ADR-0105).
+A named foot or orthocenter of the excentral triangle gives an equality.
+
+The circumcircle of ABC is the nine-point circle of JKL. The midpoints of
+IJ and KL are opposite on that circle. They are equidistant from B and C
+by the two diameter circles. The midpoint M of IJ is on the internal
+bisector through A, on the arc of BC excluding A. Thus MB = MC = MI = MJ.
+The other midpoint T lies on the complementary arc and TB = TC = TK = TL.
+The matcher uses the arc identified by the actual role, including on
+obtuse triangles. It also puts those midpoints on the respective bisectors
+and on the circumcircle. A coincident vertex is never repeated in an incidence.
+
+`triangle-library-excentral.test.ts` checks both choices, a second
+intersection and the reverse midpoint construction. Incenter and excenter
+constructions need side lengths. On a 3–4–5 triangle these are rational,
+and the tests also exercise the exact rational rung.
+
 ## Consequences
 
 The rules are incomplete. A missing object, a band-ambiguous base, a budget cutoff
