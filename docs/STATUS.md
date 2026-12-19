@@ -115,6 +115,10 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0210 | Lead      | Shortcuts for chains in the displayed equality classes       |
 | 0211 | Lead      | Unexplained candidates missed in the development review      |
 | 0212 | Lead      | Independent blind ratings and their follow-up                |
+| 0213 | Lead      | Inverting a circle through the inversion center              |
+| 0214 | Lead      | Equal contact radii from a witnessed angle bisector          |
+| 0215 | Lead      | Configuration labels on displayed identifications            |
+| 0216 | Lead      | Final panel findings and regression checks                   |
 
 ### Progress
 
