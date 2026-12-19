@@ -201,15 +201,26 @@ export interface FindBudget {
   readonly matchLimit?: number;
   readonly patternLimit?: number;
   readonly factLimit?: number;
+  /** Number of point pairs used to build unnamed lines and midpoints. */
+  readonly probeLimit?: number;
+  /** Additional candidate checks over the temporary constructions. */
+  readonly inlineLimit?: number;
 }
 
-export const DEFAULT_FIND_BUDGET: FindBudget & { readonly firstLook: number } = Object.freeze({
+export const DEFAULT_FIND_BUDGET: Required<FindBudget> = Object.freeze({
   candidatesPerKind: 20_000,
   countLimit: 2_000_000,
   tests: 60,
   results: 50,
   n: 200,
   firstLook: 1_000,
+  triangleLimit: 24,
+  centerLimit: 24 * 215,
+  matchLimit: 128,
+  patternLimit: 4_000,
+  factLimit: 64,
+  probeLimit: 120,
+  inlineLimit: 20_000,
 });
 
 export interface FindJob {

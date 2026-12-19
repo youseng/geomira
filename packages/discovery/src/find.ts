@@ -11,78 +11,35 @@
  * there is one round of tests; otherwise two (twoRounds).
  */
 import { deriveSeed } from '@geomira/num/rng';
-import { claimKindRegistry, type ClaimKinds } from '@geomira/claims/kind-registry';
+import { claimKindRegistry } from '@geomira/claims/kind-registry';
 import type { Screen } from '@geomira/claims/screen';
 import { nearbySteps } from './nearby';
-import { poolsOf, type Candidate, type Pools } from './candidates';
-import {
-  asFact,
-  confirmUnits,
-  joined,
-  type ConfirmEnv,
-  type Confirmed,
-  type Known,
-  withFact,
-} from './confirm';
+import { begin, judge, learned, confirmEnv, type State } from './find-state';
+import { asFact, confirmUnits, joined, type Confirmed, type Known, withFact } from './confirm';
 import { divideList, listHidden } from './consequences';
 import { knowledgeSteps, type Knowledge } from './derive';
-import { grouped, groupKind, type TrueFact, type Unit } from './group';
-import { type Built, groupEnv, Learned, unitSteps } from './find-units';
+import { type Unit } from './group';
+import { type Built, unitSteps } from './find-units';
 import { rankFacts, type Ranked } from './rank';
 import { allSettled, firstLook, firstTests, longScan, lookReports, type Look } from './scan-rounds';
 import { capLines } from './text';
-import { asSteps, drain } from './ticking';
+import { asSteps } from './ticking';
 import {
   DEFAULT_FIND_BUDGET,
   type DiscoveryCommand,
   type DiscoveryEnv,
   type DiscoveryProgress,
-  type Fact,
   type FindBudget,
   type FindJob,
   type FindOutcome,
   type FindResult,
   type FoundFact,
-  type KindReport,
-  type LemmaTag,
 } from './types';
 
 export { withFact };
 
-interface State {
-  readonly budget: FindBudget & { readonly firstLook: number };
-  readonly kinds: ClaimKinds;
-  readonly screen: Screen;
-  readonly pools: Pools;
-  /** What follows from the construction and the maps. */
-  readonly knowledge: Knowledge;
-  readonly reports: KindReport[];
-  readonly notSearched: { kind: string; reason: string }[];
-  /** Screen-true facts of the grouped kinds, by kind (construction facts included). */
-  readonly trueFacts: Map<string, TrueFact[]>;
-  /** Screen-true facts of the other kinds that do not follow from the construction. */
-  readonly singles: Candidate[];
-  construction: Fact[];
-  /** Each kind's registry index (the test order). */
-  readonly kindIndex: ReadonlyMap<string, number>;
-  /** Each unit's lemma tag by its key (set while grouping). */
-  readonly tags: Map<string, LemmaTag | undefined>;
-}
-
 function progress(phase: string, done: number, total: number): DiscoveryProgress {
   return { kind: 'progress', job: 'find', phase, done, total };
-}
-
-/** Decides one screened candidate: kept for grouping, a construction fact, a single, or nothing. */
-function judge(s: State, c: Candidate): void {
-  if (s.screen.decide(c.kind, c.args).kind !== 'true') return;
-  const construction = s.knowledge.derives({ kind: c.kind.name, args: c.args }) !== undefined;
-  if (construction) s.construction.push(asFact(c));
-  if (grouped(c.kind.name)) {
-    const list = s.trueFacts.get(c.kind.name) ?? [];
-    list.push({ c, construction });
-    s.trueFacts.set(c.kind.name, list);
-  } else if (!construction) s.singles.push(c);
 }
 
 /** Runs a find job (see the module comment). */
@@ -103,29 +60,14 @@ export function* runFind(
     return screened.cmd === 'cancel' ? { kind: 'cancelled' } : stoppedEarly(job, budget);
   const screen = screened.value;
   if ('reason' in screen) return { kind: 'invalid', reason: screen.reason };
-  const ids = job.doc.objects.map((o) => o.id);
-  const pools = poolsOf(ids, screen.values, screen.ctx.scale);
   const built = yield* asSteps<Knowledge, DiscoveryProgress, DiscoveryCommand>(
     knowledgeSteps(job.doc, env.registry, kinds, { values: screen.values }),
     () => progress('collecting construction facts', 0, 1),
   );
   if ('cmd' in built)
     return built.cmd === 'cancel' ? { kind: 'cancelled' } : stoppedEarly(job, budget);
-  const s: State = {
-    budget,
-    kinds,
-    screen,
-    pools,
-    knowledge: built.value,
-    reports: [],
-    notSearched: [],
-    trueFacts: new Map(),
-    singles: [],
-    kindIndex: new Map(kinds.kinds.map((k, i) => [k.name, i])),
-    construction: [],
-    tags: new Map(),
-  };
-  const look = yield* firstLook(kinds, pools, budget, (c) => {
+  const s = begin(job.doc, budget, kinds, screen, built.value);
+  const look = yield* firstLook(kinds, s.pools, budget, (c) => {
     judge(s, c);
   });
   if (look.cmd === 'cancel') return { kind: 'cancelled' };
@@ -247,51 +189,6 @@ function stoppedEarly(job: FindJob, budget: FindBudget): FindResult {
   return { ...result, caps: capLines(result) };
 }
 
-/** The knowledge of the construction and of the facts confirmed so far, shared by the rounds. */
-function learned(job: FindJob, env: DiscoveryEnv, s: State): Known {
-  return new Learned(s.knowledge, {
-    doc: job.doc,
-    registry: env.registry,
-    kinds: s.kinds,
-    values: s.screen.values,
-  });
-}
-
-/**
- * What the local tests need: the budget (`tests` runs in all, `before` of them made by an
- * earlier round), the tags, the knowledge, and how a class is rebuilt (group.ts).
- */
-function confirmEnv(
-  job: FindJob,
-  env: DiscoveryEnv,
-  s: State,
-  known: Known,
-  tests: number,
-  before: number,
-): ConfirmEnv {
-  const groups = groupEnv(s.knowledge.closure, s.pools);
-  return {
-    job,
-    env,
-    kinds: s.kinds,
-    n: s.budget.n,
-    tests,
-    before,
-    tag: (u) => s.tags.get(u.key),
-    known,
-    regroup: (u, ok) =>
-      u.members === undefined
-        ? []
-        : drain(
-            groupKind(
-              u.kind,
-              u.members.filter((m) => m.construction || ok.has(m.c.key)),
-              groups,
-            ),
-          ),
-  };
-}
-
 /**
  * The end: what the local tests confirmed (`tested`; none: stopped before any test), ranked, and
  * what is hidden listed; the result.
@@ -341,7 +238,7 @@ function* confirm(
     notSearched: s.notSearched,
     stopped: halt.stopped,
   };
-  return { ...result, caps: capLines(result) };
+  return { ...result, caps: [...s.caps, ...capLines(result)] };
 }
 
 /** Ranks the confirmed facts (rank.ts) as job steps; a stop ends the steps (see confirm). */
