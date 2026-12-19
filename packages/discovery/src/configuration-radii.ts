@@ -10,7 +10,6 @@ import { EQUILATERAL } from './configuration-library-equilateral';
 import { ConfigurationView } from './configuration-library-view';
 import type { LibraryEnv } from './patterns';
 import { objectKey } from './terms';
-import { definitions } from './triangle-library';
 import { Triangle, type Definitions } from './triangle-library-patterns';
 import { contacts } from './triangle-library-tangents';
 import type { BaseTriangle, StandardSource } from './types';
@@ -147,26 +146,13 @@ function* gaps(v: AuxView, t: Triangle): Attempts {
   }
 }
 
-function* search(v: AuxView, env: LibraryEnv): Attempts {
+export function* configurationRadii(v: AuxView, env: LibraryEnv, defs: Definitions): Attempts {
   const view = new ConfigurationView(env);
   yield* radii(v, view);
-  const defs = yield* definitions(env);
   yield* pedals(v, defs, view);
   for (const ids of env.triangles) {
     yield undefined;
     const t = new Triangle(ids, defs);
     if (t.proper(...t.vertices)) yield* gaps(v, t);
-  }
-}
-
-export function* configurationRadii(v: AuxView, env: LibraryEnv): Attempts {
-  let count = 0;
-  for (const proposal of search(v, env)) {
-    if (count >= env.patternLimit) {
-      v.s.caps.push(`Checked ${String(count)} radius and contact patterns (limit reached)`);
-      return;
-    }
-    count++;
-    yield proposal;
   }
 }

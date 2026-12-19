@@ -1,4 +1,6 @@
 /** A fair and bounded supplementary scan over the existing kinds, with inline arguments. */
+import { centerAngles } from './auxiliary-angles';
+import { definitions } from './triangle-library';
 import { axes, polars, otherPoints, projections } from './auxiliary-circles';
 import { centerCircles, contactLengths } from './auxiliary-contacts';
 import { reflectedChords } from './auxiliary-reflection';
@@ -25,9 +27,24 @@ import type { Ticking } from './ticking';
 import type { Unit } from './group';
 import type { BaseTriangle, DiscoveryEnv, FindJob } from './types';
 
+/** Every unsuccessful lookup consumes an attempt. All patterns still share
+ * the global auxiliary allowance. The label is also the visible limit text. */
+function* bounded(v: AuxView, label: string, scan: Attempts): Attempts {
+  let count = 0;
+  for (const p of scan) {
+    if (count >= v.s.budget.patternLimit) {
+      v.s.caps.push(`Checked ${grouped(count)} ${label} (limit reached)`);
+      return;
+    }
+    count++;
+    yield p;
+  }
+}
+
 function* collect(v: AuxView, library: LibraryEnv): Ticking<Proposal[]> {
   const rows: Proposal[] = [];
   const s = v.s;
+  const defs = yield* definitions(library);
   const scans = new Map<string, Attempts>([
     ['bisectors', bisectors(v)],
     ['intersections', crossings(v)],
@@ -41,9 +58,13 @@ function* collect(v: AuxView, library: LibraryEnv): Ticking<Proposal[]> {
     ['centers', centerCircles(v)],
     ['contacts', contactLengths(v)],
     ['radii', ninePointRadii(v, library)],
-    ['configuration lengths', configurationRadii(v, library)],
-    ['sections', sections(v)],
-    ['reflections', reflectedChords(v)],
+    [
+      'configuration lengths',
+      bounded(v, 'radius and contact patterns', configurationRadii(v, library, defs)),
+    ],
+    ['sections', bounded(v, 'triangle section patterns', sections(v))],
+    ['reflections', bounded(v, 'chord reflections', reflectedChords(v))],
+    ['angles', bounded(v, 'center and foot angles', centerAngles(v, defs))],
   ]);
   let seen = 0;
   while (scans.size > 0) {

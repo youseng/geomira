@@ -7,7 +7,6 @@ import { endpoint } from './auxiliary-contacts';
 import { maybe, type Attempts } from './auxiliary-search';
 import type { AuxView } from './auxiliary-view';
 import { objectKey } from './terms';
-import { grouped } from './text';
 
 /** If OM is perpendicular to TM then O is equidistant from T and its
  * reflection through M. B supplies the third point of the circle. */
@@ -35,7 +34,7 @@ function chord(v: AuxView, o: number, m: number, t: number, b: number) {
 
 /** Use only known centers, radii and perpendiculars. One third point
  * suffices, irrespective of how many other marks lie on the circle. */
-function* proposals(v: AuxView): Attempts {
+export function* reflectedChords(v: AuxView): Attempts {
   const k = v.s.knowledge.closure;
   if (!k.centerOf.size || !k.perps.size) return;
   const ids = new Map<string, number>();
@@ -63,17 +62,5 @@ function* proposals(v: AuxView): Attempts {
         yield chord(v, o, m, t, b);
       }
     }
-  }
-}
-
-export function* reflectedChords(v: AuxView): Attempts {
-  let count = 0;
-  for (const p of proposals(v)) {
-    if (count >= v.s.budget.patternLimit) {
-      v.s.caps.push(`Checked ${grouped(count)} chord reflections (limit reached)`);
-      return;
-    }
-    count++;
-    yield p;
   }
 }
