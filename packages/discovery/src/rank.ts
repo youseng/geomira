@@ -2,7 +2,7 @@
  * longer derivations, identifications and the folded standard entries, in that order.
  * Only facts actually kept for display can become premises or own consequences. */
 import { attribute, displayOrder } from './standard-attribution';
-import { orderOf } from './priority';
+import { knownCarrier, orderOf } from './priority';
 import { claimsOf, explain, LONG_DERIVATION_COST, type ArgumentsByKey } from './explain';
 import type { Derivation } from './types';
 import type { Document } from '@geomira/kernel/document';
@@ -162,8 +162,10 @@ class Display {
   /** Show a long fact only after exhausting shortcuts through the unexplained ones. */
   *consider(f: FoundFact, long?: FoundFact[]): Ticking<void> {
     const d = this.stopped() ? f.derivation : this.snaps.derive(f);
-    if (d === undefined) yield* this.show({ ...f, tier: 1 });
-    else if (d.cost < LONG_DERIVATION_COST) this.hidden.push({ fact: f, derivation: d });
+    if (d === undefined) {
+      const placement = knownCarrier(f.kind, f, this.snaps.list[0]?.closure);
+      yield* this.show({ ...f, tier: 1, ...(placement ? { carrierKnown: true as const } : {}) });
+    } else if (d.cost < LONG_DERIVATION_COST) this.hidden.push({ fact: f, derivation: d });
     else if (long) long.push({ ...f, tier: 2, derivation: d });
     else {
       const standard = attribute(this.shown, d.parents);

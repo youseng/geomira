@@ -5,6 +5,7 @@
 import type { Expr } from '@geomira/kernel/expr';
 import type { Closure } from './closure';
 import { objectKey } from './terms';
+import { onKey } from './closure-reasons';
 import type { Fact } from './types';
 import type { Unit } from './group';
 
@@ -32,8 +33,31 @@ export function priority(kind: string, args?: readonly Expr[]): number {
   return 2;
 }
 
+/** Only the range is new. This is an ordering decision, never an inference
+ * of membership in a segment, ray or arc. Require a real carrier witness. */
+export function knownCarrier(
+  kind: string,
+  f: Pick<Fact, 'args' | 'expressions'>,
+  c?: Closure,
+): boolean {
+  const [p, k] = f.args;
+  if (!c || kind !== 'on' || f.expressions || !p || !k || !('id' in p) || !('id' in k))
+    return false;
+  const curve = objectKey(k.id);
+  if (!c.ranges.required(kind, [{ key: objectKey(p.id) }, { key: curve }])) return false;
+  const l = c.isLine(curve)
+    ? c.lines.find(curve)
+    : c.isCircle(curve)
+      ? c.circles.find(curve)
+      : undefined;
+  if (l === undefined) return false;
+  const member = c.reasons?.get(onKey(c.points.find(objectKey(p.id)), l));
+  return member !== undefined;
+}
+
 /** A named carrier already containing several marks describes the single new incidence. */
 export function orderOf(kind: string, f: Pick<Fact, 'args' | 'expressions'>, c?: Closure) {
+  if (knownCarrier(kind, f, c)) return 6;
   const arg = f.args[1];
   if (kind === 'on' && c && arg && 'id' in arg) {
     const l = c.lines.find(objectKey(arg.id));

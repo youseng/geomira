@@ -42,3 +42,15 @@ it('explains the harmonic convention for concyclic points', () => {
   const text = card('harmonic', 1, 10, 9, 11);
   expect(text).toContain('The cross ratio is −1. The four points can be collinear or concyclic.');
 });
+
+it('states when only the position on the supporting curve is new', () => {
+  const f = { ...checked(fact('on', 2, 5)), carrierKnown: true as const };
+  const ctx = finder({ facts: [f] }, doc);
+  const html = renderToStaticMarkup(<FactCard {...ctx} fresh claims={[]} fact={f} />);
+  expect(html).toContain(
+    'The construction puts the point on the supporting curve. Its position within the drawn range was checked locally.',
+  );
+  expect(html).toContain('claim on(B, s)');
+  expect(html).toContain('200/200');
+  expect(card('on', 2, 5)).not.toContain('position within the drawn range');
+});

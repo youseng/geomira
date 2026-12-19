@@ -162,6 +162,8 @@ export type Consequences = FactList<HiddenFact>;
 export interface FoundFact extends Fact {
   /** Display order. A construction fact or short consequence lives in a separate list (tier 5). */
   readonly tier?: 1 | 2 | 3 | 4;
+  /** Only the position within the range is new. The full carrier is known by construction. */
+  readonly carrierKnown?: true;
   readonly identification?: Recognition;
   readonly standard?: StandardSource;
   /** The local test's verdict (HOLDS IN THIS CONFIGURATION). */

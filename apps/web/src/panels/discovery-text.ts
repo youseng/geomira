@@ -128,6 +128,8 @@ export function reasonText(f: Finding, stopped: boolean): string {
     const origin = f.inspection.owner === 'construction' ? 'By construction' : 'Consequence';
     return `${origin} · ${rule}${cost}`;
   }
+  if (f.carrierKnown)
+    return 'The construction puts the point on the supporting curve. Its position within the drawn range was checked locally.';
   if (f.standard) return f.standard.reason;
   if (f.identification) return 'Matched by position.';
   if (d) return `Follows by ${ruleText(d.rule)}${cost}`;
