@@ -4,7 +4,7 @@
  */
 import { claimKey } from '@geomira/claims/symmetry';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
-import { formatRational } from '@geomira/num/rational';
+import { formatRational, parseRational } from '@geomira/num/rational';
 import type { FactData } from './closure';
 import type { TermArg } from './closure-view';
 import { objectKey, type Instance } from './terms';
@@ -69,9 +69,28 @@ function raw(x: Instance): string {
   return `${x.claim}(${x.args.join(',')})`;
 }
 
+/** Symmetries of a claim can depend on its literal, e.g. length ratio one. */
+export function instanceArgs(x: Instance): TermArg[] {
+  return x.args.map((key) => {
+    if (key.startsWith('q')) {
+      const lit = parseRational(key.slice(1));
+      if (lit.ok) return { lit: lit.value };
+    }
+    return { key };
+  });
+}
+
 /** One index per closure. The editor's synchronous dependency check does not build one. */
 export class Reasons {
   private readonly facts = new Map<string, Witness>();
+  private readonly direct = new Map<string, Witness>();
+
+  /** No substitutions needed when the canonical claim was itself recorded. */
+  original(key: string, goal: string): Witness | undefined {
+    const source = this.direct.get(key);
+    if (source?.external?.steps.at(-1)?.output === goal) return { ...source, output: goal };
+    return source === undefined ? undefined : step(goal, 'Same statement', [source], 0);
+  }
 
   put(output: string, rule: string, sources: readonly Input[] = [], cost = 1): Witness | undefined {
     const candidate = step(output, rule, sources, cost);
@@ -89,9 +108,22 @@ export class Reasons {
   }
 
   seed(kinds: ClaimKinds, x: Instance, given?: FactData): void {
+    this.record(kinds, x, given);
+    if (x.carrierOnly === true) return;
+    const key = goalKey(kinds, x.claim, instanceArgs(x));
+    const result = best(this.direct.get(key), this.instance(x));
+    if (result !== undefined) this.direct.set(key, result);
+  }
+
+  private record(kinds: ClaimKinds, x: Instance, given?: FactData): void {
     const output = raw(x);
     if (given === undefined) {
-      this.put(output, x.origin ?? 'By construction', [], 0);
+      this.put(
+        output,
+        x.origin === undefined ? 'By construction' : `By construction (${x.origin})`,
+        [],
+        0,
+      );
       return;
     }
     const external = given.derivation ?? {

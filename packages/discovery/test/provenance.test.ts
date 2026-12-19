@@ -94,6 +94,7 @@ describe('closure witnesses', () => {
     const d = trace(k, target);
     expect(d.steps.some((s) => s.rule.includes('radii'))).toBe(true);
     expect(d.cost).toBe(1);
+    expect(trace(k, fact(f, 'length', 'B', 'O', 'O', 'C', 1)).cost).toBe(1);
     const cheaper = trace(knowledge(f, [target], k), target);
     expect(cheaper.cost).toBe(0);
     expect(cheaper.parents).toEqual([key(target)]);
@@ -107,6 +108,7 @@ describe('closure witnesses', () => {
       .def('D', 'foot', 'A', 'B', 'C');
     const k = knowledge(f);
     const middle = trace(k, fact(f, 'length', 'B', 'C', 'M', 'N', 2));
+    expect(middle.cost).toBe(1);
     expect(middle.steps.some((s) => s.rule.includes('midline'))).toBe(true);
     const foot = trace(k, fact(f, 'length', 'M', 'D', 'M', 'A', 1));
     expect(foot.steps.some((s) => s.rule.includes('Thales'))).toBe(true);
@@ -126,6 +128,19 @@ describe('closure witnesses', () => {
     expect(knowledge(f).derives(target)).toBeUndefined();
   });
 
+  it('a direct instance does not depend on the choice of representative', () => {
+    const f = triangle().point('X', 1, 5).point('Y', -1, '5/2');
+    const coincidence = { ...fact(f, 'equal', 'A', 'X'), key: 'coincidence' };
+    const shown = { ...fact(f, 'collinear', 'X', 'Y', 'B'), key: 'line' };
+    const k = knowledge(f, [coincidence, shown]);
+    const direct = trace(k, fact(f, 'collinear', 'B', 'X', 'Y'));
+    expect(direct.cost).toBe(0);
+    expect(direct.parents).toEqual(['line']);
+    expect(new Set(trace(k, fact(f, 'collinear', 'B', 'A', 'Y')).parents)).toEqual(
+      new Set(['coincidence', 'line']),
+    );
+  });
+
   it('follows a library premise to its tested identification', () => {
     const f = incenterExcenterFigure();
     const links = ['I', 'I_a'].map((p) => {
@@ -138,7 +153,11 @@ describe('closure witnesses', () => {
       };
       return { ...item, derivation };
     });
-    const d = trace(knowledge(f, links), fact(f, 'length', 'I', 'I_a', 'M', 'B', 2));
+    const k = knowledge(f, links);
+    const direct = trace(k, fact(f, 'length', 'M', 'B', 'M', 'I', 1));
+    expect(direct.rule).toBe('library');
+    expect(direct.cost).toBe(1);
+    const d = trace(k, fact(f, 'length', 'I', 'I_a', 'M', 'B', 2));
     expect(d.parents).toEqual(['identified']);
     expect(d.steps.some((s) => s.rule === 'Incenter and excenter')).toBe(true);
   });

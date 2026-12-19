@@ -145,7 +145,7 @@ class Builder {
         this.instances.push({
           claim: g.claim,
           args,
-          origin: `By construction (${c.tool})`,
+          origin: c.tool,
           ...(g.claim === 'on' && (FOOT_LINE.includes(g) || REFLECT_IN_LINE.includes(g))
             ? { carrierOnly: true }
             : {}),

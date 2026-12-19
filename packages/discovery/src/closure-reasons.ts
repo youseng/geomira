@@ -47,7 +47,18 @@ export function initialize(
 ): void {
   const r = c.reasons;
   if (r === undefined) return;
-  for (const [i, x] of inst.entries()) r.seed(kinds, x, given[i - c.terms.instances.length]);
+  for (const [i, x] of inst.entries()) {
+    r.seed(kinds, x, given[i - c.terms.instances.length]);
+    const [m, a, b] = x.args;
+    if (
+      x.origin === 'midpoint' &&
+      x.claim === 'collinear' &&
+      m !== undefined &&
+      a !== undefined &&
+      b !== undefined
+    )
+      r.put(midKey(m, a, b), 'Midpoint by construction', [r.instance(x)], 0);
+  }
   for (const [k, m] of c.terms.maps) r.put(`map(${k})`, `By construction (${m.type})`, [], 0);
   for (const [circle, center] of c.terms.centers)
     r.put(centerKey(center, circle), 'Centre by construction', [], 0);

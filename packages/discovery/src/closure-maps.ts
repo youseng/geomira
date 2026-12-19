@@ -37,14 +37,14 @@ export function mapInstances(c: ClosureState): Instance[] {
         out.push({
           claim: 'collinear',
           args: [o, x.pre, x.img],
-          origin: `By construction (${m.type})`,
+          origin: m.type,
         });
       // An inversion takes a line to a circle through its centre (or to itself, through it).
       else if (m.type === 'inversion' && c.isLine(x.pre))
         out.push({
           claim: 'on',
           args: [o, x.img],
-          origin: 'By construction (inversion)',
+          origin: 'inversion',
           carrierOnly: true,
         });
     }

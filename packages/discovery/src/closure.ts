@@ -23,7 +23,7 @@ import { drain, TICK, type Ticking } from './ticking';
 import { objectKey, termSteps, type Instance, type Terms } from './terms';
 import { UnionFind } from './uf';
 import type { Derivation } from './types';
-import { Reasons } from './provenance';
+import { instanceArgs, Reasons } from './provenance';
 import { Ranges } from './closure-ranges';
 import { aliases, centerKey, initialize, sameDefinition } from './closure-reasons';
 import type { ClosureState, TermArg } from './closure-view';
@@ -369,7 +369,7 @@ export function* closureSteps(
     if (spec === undefined) continue;
     const key = claimKey(
       spec,
-      x.args.map((k) => ({ key: k.startsWith('q') ? k : c.classOf(k) })),
+      instanceArgs(x).map((a) => ('key' in a ? { key: c.classOf(a.key) } : a)),
     );
     c.generic.add(key);
     c.reasons?.put(

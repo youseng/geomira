@@ -5,7 +5,15 @@
 import { formatRational } from '@geomira/num/rational';
 import type { Closure } from './closure';
 import type { TermArg } from './closure-view';
-import { aliases, directionInputs, onInputs, onKey, perpKey, ratioKey } from './closure-reasons';
+import {
+  aliases,
+  centerKey,
+  directionInputs,
+  onInputs,
+  onKey,
+  perpKey,
+  ratioKey,
+} from './closure-reasons';
 import { inversionPairs } from './closure-maps';
 import { isConic } from './closure-conics';
 import { best, goalKey, step, type Input, type Witness } from './provenance';
@@ -68,6 +76,32 @@ function meets(c: Closure, goal: string, lines: string[]): Witness | undefined {
   return result;
 }
 
+/** A circle supplies every pair of radii directly, even if the union tree used a third. */
+function equalRadii(c: Closure, goal: string, s: string, t: string, terms: Input[]) {
+  const a = s.split('|');
+  const b = t.split('|');
+  const o = a.find((x) => b.includes(x));
+  if (o === undefined) return undefined;
+  const p = a.find((x) => x !== o);
+  const q = b.find((x) => x !== o);
+  if (p === undefined || q === undefined) return undefined;
+  let found: Witness | undefined;
+  for (const [circle, center] of c.centerOf) {
+    if (o !== center) continue;
+    const r = c.reasons;
+    found = best(
+      found,
+      step(goal, 'Equal radii', [
+        ...terms,
+        r?.get(centerKey(o, circle)),
+        r?.get(onKey(p, circle)),
+        r?.get(onKey(q, circle)),
+      ]),
+    );
+  }
+  return found;
+}
+
 function length(
   c: Closure,
   goal: string,
@@ -88,7 +122,10 @@ function length(
   const t = c.segment(p, q);
   const terms = aliases(c, k);
   if (lit.lit.num === lit.lit.den)
-    return step(goal, 'Equal lengths', [...terms, c.lengths.why(s, t)], 0);
+    return best(
+      equalRadii(c, goal, s, t, terms),
+      step(goal, 'Equal lengths', [...terms, c.lengths.why(s, t)], 0),
+    );
   const factor = `q${formatRational(lit.lit)}`;
   let result: Witness | undefined;
   for (const ratio of c.ratios) {
@@ -200,11 +237,15 @@ export function closureWitness(
 ): Witness | undefined {
   if (!c.holds(kind, args)) return undefined;
   const k = args.flatMap((a) => ('key' in a ? [a.key] : []));
+  const recorded = c.reasons?.original(goalKey(c.kinds, kind, args), goal);
+  if (recorded?.cost === 0) return recorded;
   const ranged = c.ranges.required(kind, args);
-  if (ranged !== undefined) return c.ranges.explain(c, k[0], ranged, goal);
+  if (ranged !== undefined) return best(recorded, c.ranges.explain(c, k[0], ranged, goal));
   const source = generic(c, kind, args);
-  const direct =
-    source === undefined ? undefined : step(goal, 'Same statement', [source, ...aliases(c, k)], 0);
+  const direct = best(
+    recorded,
+    source === undefined ? undefined : step(goal, 'Same statement', [source, ...aliases(c, k)], 0),
+  );
   if (direct?.cost === 0) return direct;
   if (
     direct !== undefined &&

@@ -79,7 +79,7 @@ function keeps(type: MapRecord['type'], kind: string): boolean {
   }
 }
 
-type Route = { readonly rule: Exclude<DeriveRule, 'part'>; readonly root: Witness };
+type Route = { readonly rule: Derivation['rule']; readonly root: Witness };
 
 export class Knowledge {
   private prior: Knowledge | undefined;
@@ -142,8 +142,9 @@ export class Knowledge {
         chosen = { rule, root };
     };
     const known = closureWitness(c, kind, args, goal);
-    if (known?.cost === 0) return { rule: 'incidence', root: known };
-    offer('incidence', known);
+    const rule = known?.external?.rule ?? 'incidence';
+    if (known?.cost === 0) return { rule, root: known };
+    offer(rule, known);
     offer('angles', angleWitness(c, this.vars, this.lattice, kind, args, goal));
     if (transport) {
       for (const m of c.terms.maps.values()) {
