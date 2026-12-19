@@ -61,6 +61,12 @@ function Notation({ steps }: { steps: readonly DerivationStep[] }) {
           The carrier is the whole line or curve, without range limits.
         </p>
       )}
+      {uses(/^orientation\(/u) && (
+        <p className="derivation-key">
+          For orientation(A, B, C), the shorter turn from BA to BC has sign 1 counterclockwise and
+          −1 clockwise. Moving a point can change the sign.
+        </p>
+      )}
       {uses(/ ≡ /u) && (
         <p className="derivation-key">
           d is direction modulo 180°.
