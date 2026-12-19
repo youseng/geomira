@@ -30,6 +30,18 @@ export function resolvedSteps() {
       out.kind !== 'line'
     )
       return true;
+    // point(x, y) passes the same two field elements through unchanged.
+    // An arbitrarily close x and y imply no loss of precision here.
+    const [a, b] = inputs;
+    if (
+      inputs.length === 2 &&
+      out.kind === 'point' &&
+      a?.kind === 'number' &&
+      b?.kind === 'number' &&
+      out.x === a.v &&
+      out.y === b.v
+    )
+      return true;
     const result = numbersOf(out);
     const seen = new Set(inputs);
     for (const arg of seen) {

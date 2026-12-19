@@ -143,6 +143,10 @@ export class ScalarBudget {
           }
         };
         for (const a of expr.args) measure(a);
+        // Selectors choose between computed candidates. In particular,
+        // "other P" is not a coordinate used in the quadratic for Q.
+        // Charge its path and work, but do not square its growth again.
+        const candidate = projectedGrowth(expr, children, growth);
         for (const s of expr.selectors) for (const a of selectorExprs(s)) measure(a);
         return {
           work: Math.min(work, LIMIT + 1),
@@ -150,7 +154,7 @@ export class ScalarBudget {
             ? { join: children.reduce((v, t) => v + t.growth, 1) }
             : {}),
           growth: Math.min(
-            projectedGrowth(expr, children, growth) + (degrees ? expansion(expr) : 1) * literal + 1,
+            Math.max(candidate, growth) + (degrees ? expansion(expr) : 1) * literal + 1,
             EXPANSION_LIMIT + 1,
           ),
           path: path + literal + (arithmetic ? 1 : GEOMETRY_COST),
