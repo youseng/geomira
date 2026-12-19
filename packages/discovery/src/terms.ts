@@ -12,7 +12,7 @@ import { constructionKey } from '@geomira/kernel/construction-key';
 import { exprKinds, objectKinds, type KindTable } from '@geomira/kernel/derived';
 import type { Document } from '@geomira/kernel/document';
 import { call, lit, ref, type CallExpr, type Expr } from '@geomira/kernel/expr';
-import { guaranteesFor } from '@geomira/kernel/guarantees';
+import { FOOT_LINE, REFLECT_IN_LINE, guaranteesFor } from '@geomira/kernel/guarantees';
 import { imageOfFor, mapFactsFor } from '@geomira/kernel/map-facts';
 import type { Registry } from '@geomira/kernel/registry';
 import type { GuaranteeTerm, MapFacts, MapType } from '@geomira/kernel/tool';
@@ -23,6 +23,8 @@ import { drain, type Ticking } from './ticking';
 export interface Instance {
   readonly claim: string;
   readonly origin?: string;
+  /** True when a projection only uses the infinite carrier of its linear argument. */
+  readonly carrierOnly?: boolean;
   readonly args: readonly string[];
 }
 
@@ -140,7 +142,14 @@ class Builder {
           : this.term(e, `${place}:g${String(gi)}.${String(ti)}`, depth + 1);
       });
       if (args.every((a): a is string => a !== undefined))
-        this.instances.push({ claim: g.claim, args, origin: `By construction (${c.tool})` });
+        this.instances.push({
+          claim: g.claim,
+          args,
+          origin: `By construction (${c.tool})`,
+          ...(g.claim === 'on' && (FOOT_LINE.includes(g) || REFLECT_IN_LINE.includes(g))
+            ? { carrierOnly: true }
+            : {}),
+        });
     });
     const where = { c, self: selfExpr, place, depth };
     const map = mapFactsFor(spec, kinds);

@@ -55,6 +55,17 @@ Listing every earlier display key as a premise also obscured which statements ac
    difference even. Bound the support of an expanded integer combination at 256 original
    rows and each published derivation at 1,024 steps. Exceeding a limit discards that route.
 
+### Incidence on bounded curves
+
+A segment or ray has a supporting line. An arc has a supporting circle. Two equal carriers
+can have different ranges. The `on` claim requires membership in the range as well. Keep
+carrier incidences for collinearity, tangency and angle rules. Require a direct incidence on
+the actual bounded curve or transport from that exact curve's preimage for `on`. Treat
+anonymous curves whose ranges are unknown conservatively. A projection onto a segment or
+ray, including the midpoint of a reflection, is guaranteed on its supporting line alone.
+Likewise an inversion can take the carrier of a segment to a circle through its centre
+without the image arc containing that centre.
+
 ## Consequences
 
 A short derivation can be inspected all the way back to definitions and actual displayed

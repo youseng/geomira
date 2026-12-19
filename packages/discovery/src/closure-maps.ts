@@ -41,7 +41,12 @@ export function mapInstances(c: ClosureState): Instance[] {
         });
       // An inversion takes a line to a circle through its centre (or to itself, through it).
       else if (m.type === 'inversion' && c.isLine(x.pre))
-        out.push({ claim: 'on', args: [o, x.img], origin: 'By construction (inversion)' });
+        out.push({
+          claim: 'on',
+          args: [o, x.img],
+          origin: 'By construction (inversion)',
+          carrierOnly: true,
+        });
     }
   }
   return out;

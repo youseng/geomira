@@ -24,6 +24,7 @@ import { objectKey, termSteps, type Instance, type Terms } from './terms';
 import { UnionFind } from './uf';
 import type { Derivation } from './types';
 import { Reasons } from './provenance';
+import { Ranges } from './closure-ranges';
 import { aliases, centerKey, initialize, sameDefinition } from './closure-reasons';
 import type { ClosureState, TermArg } from './closure-view';
 import { projectiveLines } from './closure-projective';
@@ -80,6 +81,7 @@ export class Closure implements ClosureState {
   readonly ratios = new Set<string>();
   /** Canonical keys of every instance (the generic rule). */
   readonly generic = new Set<string>();
+  readonly ranges = new Ranges();
   readonly virtualCenters = new Map<string, string>();
   readonly mids = new Set<string>();
   readonly isosceles = new Set<string>();
@@ -197,6 +199,8 @@ export class Closure implements ClosureState {
     const spec = this.kinds.get(kind);
     if (spec === undefined) return false;
     const keys = args.map((a) => ('key' in a ? a.key : undefined));
+    const ranged = this.ranges.required(kind, args);
+    if (ranged !== undefined) return this.ranges.holds(this, keys[0], ranged);
     const generic: KeyArg[] = args.map((a) =>
       'lit' in a ? { lit: a.lit } : { key: this.classOf(a.key) },
     );
@@ -308,7 +312,7 @@ function positions(doc: Document, registry: Registry, given: ClosureOptions['val
     if (v.kind === 'point') at.set(objectKey(id), v);
     if (v.kind === 'ideal_point') ideal.add(objectKey(id));
   }
-  return { at, band, ideal };
+  return { at, band, ideal, values };
 }
 
 /** The closure of `doc`'s construction facts (see the module comment). */
@@ -358,6 +362,7 @@ export function* closureSteps(
   c.conicSets = conicSetsOf(c, inst);
   yield* fixpoint(c, incidences(c, inst), inst, index, (a, b) => c.apart(a, b));
   index();
+  c.ranges.register(c, pos.values, inst);
   for (const [i, x] of inst.entries()) {
     if (i % TICK === TICK - 1) yield undefined;
     const spec = kinds.get(x.claim);

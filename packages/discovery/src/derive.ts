@@ -149,7 +149,7 @@ export class Knowledge {
         if (!keeps(m.type, kind) || (m.type === 'anti-similarity' && kind === 'dangle_lines'))
           continue;
         const inputs: Input[] = [mapSource(c, m.key)];
-        const pre = this.preimages(m, args, inputs);
+        const pre = this.preimages(m, kind, args, inputs);
         if (pre === undefined || pre.every((a, i) => sameArg(a, args[i]))) continue;
         const trySource = (source: string) => {
           const route = this.route(source, pre, goalKey(c.kinds, source, pre), false);
@@ -194,7 +194,7 @@ export class Knowledge {
       if (!keeps(m.type, kind)) continue;
       // An anti-similarity reverses ∡(l, m): its literal would change sign.
       if (m.type === 'anti-similarity' && kind === 'dangle_lines') continue;
-      const pre = this.preimages(m, args);
+      const pre = this.preimages(m, kind, args);
       if (pre === undefined || pre.every((a, i) => sameArg(a, args[i]))) continue;
       if (this.derivesTerms(kind, pre, false) !== undefined) return true;
       // A Möbius map takes a circle or a line to a circle or a line.
@@ -211,23 +211,27 @@ export class Knowledge {
   /** The arguments under the map's inverse: images to their sources, fixed objects to themselves. */
   private preimages(
     m: MapRecord,
+    kind: string,
     args: readonly TermArg[],
     inputs?: Input[],
   ): TermArg[] | undefined {
     const c = this.closure;
     const images = imagesOf(c, m);
+    const ranged = c.ranges.required(kind, args);
     const out: TermArg[] = [];
     for (const a of args) {
       if ('lit' in a) {
         out.push(a);
         continue;
       }
-      const hit = images.find((x) => c.classOf(x.img) === c.classOf(a.key));
+      const hit =
+        images.find((x) => x.img === a.key) ??
+        (a.key === ranged ? undefined : images.find((x) => c.classOf(x.img) === c.classOf(a.key)));
       if (hit !== undefined) {
         out.push({ key: hit.pre });
         if (hit.pre === a.key && fixedBy(c, m, a.key)) inputs?.push(...fixedInputs(c, m, a.key));
         else if (hit.img !== a.key) inputs?.push(...aliases(c, [a.key, hit.img]));
-      } else if (fixedBy(c, m, a.key)) {
+      } else if (a.key !== ranged && fixedBy(c, m, a.key)) {
         out.push(a);
         inputs?.push(...fixedInputs(c, m, a.key));
       } else return undefined;

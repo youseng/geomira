@@ -200,6 +200,8 @@ export function closureWitness(
 ): Witness | undefined {
   if (!c.holds(kind, args)) return undefined;
   const k = args.flatMap((a) => ('key' in a ? [a.key] : []));
+  const ranged = c.ranges.required(kind, args);
+  if (ranged !== undefined) return c.ranges.explain(c, k[0], ranged, goal);
   const source = generic(c, kind, args);
   const direct =
     source === undefined ? undefined : step(goal, 'Same statement', [source, ...aliases(c, k)], 0);
