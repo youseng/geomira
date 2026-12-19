@@ -1,0 +1,69 @@
+# ADR-0109. Standard triangle configurations
+
+## Context
+
+The previous Euler line and nine-point circle tags described selected search hits.
+A solver should also see a configuration when ordinary tuple enumeration would miss it.
+Adding its consequences to the knowledge makes a wrong or degenerate pattern particularly costly.
+
+## Decision
+
+Each triangle entry supplies a name, a reason, any required center roles and a generator
+of claims over the figure's objects. The base triangle must have finite, distinct vertices
+and area outside the ambiguity band. A role has only two sources. It may be given by
+definition, or it may have an equality tested and displayed by the finder. The matcher
+retains the keys of all such equalities in the conclusion, including those used to
+identify arguments of a nested construction. It indexes one witness per triangle and
+role, preferring definitions. Opposite vertices are object IDs. Triangle order and the
+spelling of object names do not select the theorem.
+
+The other premises are construction facts, such as a known side line through two
+vertices. Coordinates only exclude degeneracy or select a separated subset of points
+for an incidence. The ordinary claim screen enforces the claim's own non-degeneracy
+conditions. Library results are proposals until the finder checks the current figure
+and confirms each with the local job. Only those confirmed claims may enter the
+closure and angle lattice.
+
+Indexing scans the document and supplied roles once. A match budget counts base
+triangles, entry attempts and individual search steps, including misses. The second
+budget limits distinct screened proposals. Each cutoff is reported. Indexing and
+search yield every 16 units. The matcher retains one representative of each repeated
+claim key and states collinearity or concyclicity as one claim where possible.
+
+### Euler line, medians and orthocenter
+
+Write the circumcenter O as the origin. The vector H = A + B + C is the
+orthocenter since H − A = B + C is perpendicular to C − B. Hence G = H/3 and
+N = H/2. The four centers lie on the Euler line when distinct, GH = 2 OG,
+OH = 3 OG, ON = NH, OG = 2 GN and GH = 4 GN. Only the available centers are
+needed in each statement. With M the midpoint of BC, AG = 2 GM and AH = 2 OM,
+cyclically. A collapsed segment supplies no ratio.
+
+In a non-right triangle, ∡BAH = ∡OAC modulo 180° at each vertex, by the
+tangent–chord theorem and AH perpendicular to BC. This gives the isogonal
+conjugacy of H and O. A named isogonal construction may consequently be equated
+to the other center. Omitted when H coincides with a vertex.
+
+Reflect H in BC. Its reflection lies on the circumcircle since reflection reverses
+the directed angle ∡BHC, which equals −∡BAC modulo 180° by perpendicularity.
+Reflection in the foot of the altitude from A gives the same point. Reflection
+in M gives 2 M − H = −A, the antipode of A. The antipode is also collinear
+with A and O. These incidence statements persist in right triangles by continuity.
+Repeated points are omitted from the circle claim.
+
+The tests in `triangle-library-euler.test.ts` check all three vertices, both
+orders of the triangle, alternate constructions and missing premises.
+
+## Consequences
+
+The rules are incomplete. A missing object, a band-ambiguous base, a budget cutoff
+or an unrecognized construction can leave a standard fact among unexplained facts.
+Every generated claim uses existing object IDs and existing claim syntax. There is
+no change to the document format, tool registry or mathematical tolerances.
+
+## Alternatives
+
+Matching by coordinates alone would use a current coincidence as a premise.
+Adding facts about newly synthesized points would spend the local-test budget
+on claims outside the user's figure. The library instead matches named objects
+and keeps the identification trail on each result.
