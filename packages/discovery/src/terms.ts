@@ -36,6 +36,8 @@ export interface MapRecord {
   readonly key: string;
   readonly type: MapType;
   readonly involution: boolean;
+  /** The translate(A,B) map. A unit ratio and a zero line turn also fit a half-turn. */
+  readonly translation?: true;
   /** |X*Y*| / |XY| (a similarity with an exact ratio). */
   readonly ratio?: Rational;
   /** The turn of every direction, in degrees (a direct similarity with an exact turn). */
@@ -228,6 +230,7 @@ class Builder {
       key,
       type: m.type,
       involution: m.involution === true,
+      ...(m.type === 'similarity' && w.c.tool === 'translate' ? { translation: true } : {}),
       ...(ratio === undefined ? {} : { ratio: abs(ratio) }),
       ...(turn === undefined ? {} : { turn }),
       ...(factor === undefined ? {} : { factor }),

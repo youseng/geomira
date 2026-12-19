@@ -12,6 +12,24 @@ import type { MapRecord } from './terms';
 /** Congruences from the maps of one figure at most (pairs of image pairs grow quadratically). */
 export const MAX_MAP_ROWS = 2000;
 
+/** A translation by AB has XX* parallel to AB for every finite image pair.
+ * Its declared shift distinguishes it from the half-turn (ADR-0128). */
+function* displacementRows(c: ClosureState, vars: AngleVars, m: MapRecord): Generator<Relation> {
+  const shift = m.sends[0];
+  if (!shift) return;
+  for (const [x, y] of pointPairs(c, m)) {
+    const inputs: Input[] = [mapSource(c, m.key)];
+    const d = pointDir(c, shift[0], shift[1], inputs),
+      e = pointDir(c, x, y, inputs);
+    if (d === undefined || e === undefined || d === e) continue;
+    yield {
+      v: new Row(vars).add(d, 1).add(e, -1).equals(0),
+      rule: 'Direction of a translation vector',
+      inputs,
+    };
+  }
+}
+
 /** Every direction turns by φ, after reversal for an anti-similarity. */
 function* similarityRows(c: ClosureState, vars: AngleVars, m: MapRecord): Generator<Relation> {
   const s = m.type === 'similarity' ? 1 : -1;
@@ -21,6 +39,7 @@ function* similarityRows(c: ClosureState, vars: AngleVars, m: MapRecord): Genera
   if (s === 1 && turn !== undefined)
     yield { v: new Row(vars).add(phi, 1).equals(turn), rule: 'Rotation angle', inputs: [source] };
   yield* rotationRows(c, vars, m);
+  if (m.translation) yield* displacementRows(c, vars, m);
   const pairs = pointPairs(c, m);
   for (let i = 0; i < pairs.length; i++)
     for (let j = i + 1; j < pairs.length; j++) {

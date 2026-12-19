@@ -231,10 +231,13 @@ function* fixpoint(
   index: () => void,
   apart: (a: string, b: string) => boolean,
 ): Ticking<void> {
+  // Anonymous finite points can also distinguish a pair of carriers (ADR-0128).
+  const separated = (a: string, b: string) =>
+    apart(a, b) || ((!c.at(a) || !c.at(b)) && c.terms.checked?.apart(a, b, c.band) === true);
   for (let outer = true; outer;) {
     for (let changed = true; changed;) {
       index();
-      const l = yield* merge(c.lines, raw.lines, c.points, 2, apart, c.reasons);
+      const l = yield* merge(c.lines, raw.lines, c.points, 2, separated, c.reasons);
       c.lineSets = l.sets;
       yield undefined;
       const k = yield* merge(c.circles, raw.circles, c.points, 3, apart, c.reasons);

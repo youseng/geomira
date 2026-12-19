@@ -28,8 +28,10 @@ export function mapInstances(c: ClosureState): Instance[] {
   const out: Instance[] = [];
   for (const m of c.terms.maps.values()) {
     // An inversion's centre, or a homothety's fixed point: on the line through X and X*.
-    const o =
-      m.type === 'inversion' ? m.center : m.factor === undefined ? undefined : m.fixedPoints[0];
+    // A zero turn modulo 180 preserves each line through a fixed point, even
+    // when the signed scale depends on a measured length (ADR-0128).
+    const radial = m.type === 'similarity' && m.turn?.num === 0n;
+    const o = m.type === 'inversion' ? m.center : radial ? m.fixedPoints[0] : undefined;
     if (o === undefined) continue;
     for (const x of c.terms.images) {
       if (x.map !== m.key) continue;
@@ -218,7 +220,28 @@ export function pointPairs(c: ClosureState, m: MapRecord): (readonly [string, st
   const pairs = imagesOf(c, m)
     .filter((x) => !c.isLine(x.pre) && !c.isCircle(x.pre))
     .map((x) => [x.pre, x.img] as const);
-  return [...pairs, ...m.fixedPoints.map((p) => [p, p] as const)].slice(0, MAX_MAP_POINTS);
+  // A translation by AB has the pair (A,B) even if A's image is not a separate object.
+  const sent = m.translation ? m.sends : [];
+  return [...pairs, ...sent, ...m.fixedPoints.map((p) => [p, p] as const)].slice(0, MAX_MAP_POINTS);
+}
+
+/** The image of X by translation AB has XX* = AB. Never introduce a
+ * zero segment or a line or circle image as a length. */
+function shiftLengths(c: ClosureState, m: MapRecord): void {
+  const shift = m.sends[0];
+  if (!shift || !c.terms.checked?.apart(shift[0], shift[1], c.band)) return;
+  for (const [x, y] of pointPairs(c, m)) {
+    if (!c.apart(x, y)) continue;
+    const s = c.segment(x, y),
+      t = c.segment(...shift);
+    if (s === t) continue;
+    const reason = c.reasons?.put(
+      `displacement(${m.key},${s},${t})`,
+      'Length of a translation vector',
+      [mapSource(c, m.key), ...aliases(c, [x, y, ...shift])],
+    );
+    c.lengths.union(s, t, reason);
+  }
 }
 
 /** A homothety with signed ratio k about P: XX* = |k − 1|·PX. */
@@ -243,6 +266,7 @@ function homothetyLengths(c: ClosureState, m: MapRecord): void {
 export function mapLengths(c: ClosureState): void {
   for (const m of c.terms.maps.values()) {
     homothetyLengths(c, m);
+    if (m.translation) shiftLengths(c, m);
     const r = m.ratio;
     if (r === undefined || (m.type !== 'similarity' && m.type !== 'anti-similarity')) continue;
     const pairs = pointPairs(c, m);
