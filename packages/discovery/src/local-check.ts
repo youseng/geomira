@@ -2,7 +2,6 @@
 import { precisionSteps, type GuardedScreen } from './precision';
 import { screenSteps } from '@geomira/claims/screen';
 import { evalClaim } from '@geomira/claims/eval-claim';
-import { callsOf } from '@geomira/claims/expr-path';
 import { hypothesesInFigure } from '@geomira/claims/figure-hypotheses';
 import { challenges, jointChallenges, sliderChallenges } from './challenges';
 import { runJob } from '@geomira/claims/job';
@@ -50,23 +49,11 @@ function* branchChallenge(
 ): Ticking<string | undefined> {
   const args = claimArgsOf(f);
   const dependencies = closureOf(w.doc, args.flatMap(refsOf));
-  const defs = w.doc.objects.filter((o) => dependencies.has(o.id)).map((o) => o.def);
-  const symbols = [...args, ...defs];
-  const branch = symbols.some((expr) =>
-    // Condition paths encode their branch in the mode and ranking point.
-    callsOf(expr).some(
-      ({ call }) =>
-        call.tool === 'condition_path' || call.selectors.some((s) => s.kind !== 'other'),
-    ),
-  );
-  // An ordinary angle can change lift and an incidence can leave a range without a selector.
-  const sensitive = branch || ['angle_eq', 'angle_sum', 'angle_diff', 'on'].includes(f.kind);
-  const slider = symbols.some((expr) => callsOf(expr).some(({ call }) => call.tool === 'param'));
-  if (!sensitive && !slider) return undefined;
+  // A branch can be implicit in an expression (an unsigned turn or
+  // a clamped parameter, for example). Challenge every checked link,
+  // independently of the vocabulary of its result and its definitions.
   const { screen } = e;
-  const probes = sensitive ? [challenges, jointChallenges] : [];
-  if (slider) probes.push(sliderChallenges);
-  for (const probe of probes)
+  for (const probe of [challenges, jointChallenges, sliderChallenges])
     for (const d of probe(w.doc, screen, dependencies)) {
       yield undefined;
       if (
