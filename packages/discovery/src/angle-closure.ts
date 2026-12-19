@@ -17,6 +17,7 @@ export function* closureRows(c: ClosureState, vars: AngleVars): Generator<Relati
           rule: 'Perpendicular directions',
           inputs: [c.reasons?.get(perpKey(p, q))],
         };
+  const normals = new ChordNormals();
   for (const [circle, set] of c.circleSets) {
     const pts = [...set].slice(0, MAX_CIRCLE_POINTS);
     const t = (p: string) => `t:${circle}:${p}`;
@@ -26,13 +27,15 @@ export function* closureRows(c: ClosureState, vars: AngleVars): Generator<Relati
         const [p, q] = [pts[i] ?? '', pts[j] ?? ''];
         const inputs: Input[] = [on(p), on(q)];
         const d = pointDir(c, p, q, inputs);
-        if (d !== undefined)
-          yield {
-            v: new Row(vars).add(d, 1).add(t(p), -1).add(t(q), -1).equals(90),
-            rule: 'Chord direction',
-            arc: { circle, direction: vars.col(d) },
-            inputs,
-          };
+        if (d === undefined) continue;
+        yield {
+          v: new Row(vars).add(d, 1).add(t(p), -1).add(t(q), -1).equals(90),
+          rule: 'Chord direction',
+          arc: { circle, direction: vars.col(d) },
+          inputs,
+        };
+        const row = normals.add(c, vars, circle, c.segment(p, q), d, inputs);
+        if (row) yield row;
       }
     const o = c.centerOf.get(circle);
     if (o !== undefined)
@@ -94,5 +97,36 @@ function* tangentRows(
           ...directionInputs(c, line),
         ],
       };
+  }
+}
+
+/** ADR-0205. The same pair of distinct marks on two circles
+ * determines a common chord. Both centers lie on its normal bisector.
+ * Index only the already bounded pairs emitted as chord directions. */
+class ChordNormals {
+  private readonly seen = new Map<string, { o: string; inputs: Input[] }>();
+  add(
+    c: ClosureState,
+    vars: AngleVars,
+    circle: string,
+    chord: string,
+    d: string,
+    marks: Input[],
+  ): Relation | undefined {
+    const o = c.centerOf.get(circle);
+    if (!o || !c.at(o)) return undefined;
+    const inputs = [...marks, c.reasons?.get(centerKey(o, circle))];
+    const first = this.seen.get(chord);
+    if (!first) {
+      this.seen.set(chord, { o, inputs });
+      return undefined;
+    }
+    const n = pointDir(c, first.o, o, inputs);
+    if (!n || n === d) return undefined;
+    return {
+      v: new Row(vars).add(n, 1).add(d, -1).equals(90),
+      rule: 'Line of centers normal to a common chord',
+      inputs: [...first.inputs, ...inputs],
+    };
   }
 }
