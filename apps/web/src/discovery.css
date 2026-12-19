@@ -1,5 +1,6 @@
 /* ADR-0111. Show a short name beside each action in the folded-group palette. */
 .discovery-picks {
+  scroll-margin: 6px;
   grid-template-columns: minmax(0, 1fr);
 }
 

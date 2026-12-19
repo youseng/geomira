@@ -70,7 +70,11 @@ export function DiscoveryPalette({
           tabIndex={stop === id ? 0 : -1}
           title={label}
           aria-description={`${label} ${help}`}
-          onFocus={() => {
+          onFocus={(event) => {
+            // A partially exposed button can take keyboard focus without scrolling the strip.
+            const button = event.currentTarget;
+            if (button.matches(':focus-visible'))
+              button.parentElement?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             setFocus(id);
           }}
           onClick={() => {
