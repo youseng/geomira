@@ -158,6 +158,9 @@ it('requires a unit direction, one circle, known paths, and integer inputs', () 
     ),
   ).toEqual([]);
   expect(s.weights(new Map([[CONST, 180]]))).toEqual([]);
+});
+
+it('rejects fractional and non-unit direction weights', () => {
   const same = radiusPair(3, 3, 0);
   expect(
     same.weights(
