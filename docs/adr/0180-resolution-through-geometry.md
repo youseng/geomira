@@ -18,3 +18,9 @@ An independent review produced false equalities and parallel lines that survived
 ## Alternatives
 
 Checking only the final residual misses shared cancellation across the sample. Comparing only adjacent values misses a projection through an intervening midpoint. Counting only calls named foot misses the same calculation expressed as an intersection or reflection. Increasing precision alone postpones the same failure.
+
+## Follow-up checks
+
+A fixed 1° turn and six circumcenters built from named integer coordinates still gave a false squared-length comparison at the initial growth limit. The high-precision screen and the local test both missed it. The budget now charges degree literals in rotations, sines and cosines as fractions of a half-turn and includes expanded scalar work in the same half-precision reserve as nonlinear growth.
+
+The opposite control is a sequence of two straight cuts through an otherwise complicated point. Ordinary joins and meets are cross products of homogeneous coordinates. For the intersection of two such joins, use the sum of the endpoint estimates, including shared inputs each time they occur. This avoids counting an expensive point twice when only one of the two lines uses it. Keep the conservative doubling rule for intersections without that specific structure. The controls use both inline and named lines.

@@ -309,3 +309,65 @@ it('bounds a chain of nonsingular circumcenters with moving reference points', (
     );
   }
 });
+
+it('charges a fixed small rotation even when the other coordinates are named integers', () => {
+  // Consecutive offsets alternate axes 3+i and −1+3i. The first
+  // nonzero offset comes from the 1° turn and the others are −t²/(2r).
+  // The squared-length error after the sixth center is 10t² > 0.
+  const f = new Figure();
+  const nums = new Map<number, string>();
+  function number(x: number) {
+    const old = nums.get(x);
+    if (old) return old;
+    const id = 'v' + String(nums.size);
+    nums.set(x, id);
+    f.def(id, 'add', n(x), n(0));
+    return id;
+  }
+  const at = (a: number, b: number) => c('point', number(a), number(b));
+  f.add('O', at(-1, -1)).add('P', at(2, 0));
+  let x = c('rotate', at(1, 0), 'O', n(1));
+  let a = 0,
+    b = 0;
+  for (const [i, r] of [1, 2, 2, 3, 2, 4].entries()) {
+    const dx = i % 2 ? -r : 3 * r,
+      dy = i % 2 ? 3 * r : r;
+    a += dx;
+    b += dy;
+    x = c(
+      'circumcenter',
+      i === 0 ? at(1, 2) : at(a - dy, b + dx),
+      i === 0 ? at(2, -1) : at(a + dy, b - dx),
+      x,
+    );
+  }
+  f.add('Y', at(a + 3, b + 1)).add('X', x);
+  const s = screenFigure(f.doc, registry, 70696);
+  const k = claimKindRegistry().get('length');
+  if ('reason' in s || !k) throw Error('No screen');
+  const p = drain(precisionSteps(f.doc, registry, s.ctx));
+  expect(p.test(k, ['X', 'Y', 'O', 'P'].map((id) => f.expr(id)).concat(n(1)))).not.toBe(
+    'consistent',
+  );
+});
+
+it('retains two projective cuts through independent lines after deep constructions', () => {
+  for (const named of [true, false]) {
+    const f = base();
+    let x: Arg = 'O';
+    for (let i = 0; i < 6; i++) {
+      const id = 'I' + String(i);
+      f.def(id, 'incenter', x, 'B', 'A');
+      x = id;
+    }
+    function join(name: string, a: Arg, b: Arg) {
+      if (!named) return c('line', a, b);
+      f.def(name, 'line', a, b);
+      return name;
+    }
+    // P is on AB, and cutting AP by OB recovers B.
+    f.def('P', 'intersect', join('l', 'O', x), join('m', 'A', 'B'));
+    f.def('Q', 'intersect', join('t', 'A', 'P'), join('u', 'O', 'B'));
+    expect(inspect(f, c('incenter', 'Q', 'A', 'O'), 'I0')).toBe('consistent');
+  }
+});

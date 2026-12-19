@@ -57,10 +57,28 @@ interface Cost {
   readonly path: number;
   /** Repeated nonlinear constructions along one path. */
   readonly growth: number;
+  /** Sum for the two homogeneous endpoints of an ordinary join. */
+  readonly join?: number;
 }
 const input: Cost = { work: 0, path: 0, growth: 0 };
 function fits(c: Cost) {
-  return c.work <= LIMIT && c.path <= LIMIT && c.growth <= EXPANSION_LIMIT;
+  // Scalar work and nonlinear amplification spend the same reserve.
+  return c.work <= LIMIT && c.path <= LIMIT && c.growth + c.work <= EXPANSION_LIMIT;
+}
+
+/** Each cross product uses one coordinate of each input. If one
+ * carrier is elementary it contributes its own cost, not a second
+ * copy of the longer expression. A repeated input contributes twice. */
+function projectedGrowth(e: CallExpr, children: readonly Cost[], growth: number) {
+  const [a, b] = children;
+  if (
+    e.tool === 'intersect' &&
+    e.args.length === 2 &&
+    a?.join !== undefined &&
+    b?.join !== undefined
+  )
+    return Math.max(growth, a.join + b.join);
+  return expansion(e) * growth;
 }
 
 export class ScalarBudget {
@@ -96,18 +114,27 @@ export class ScalarBudget {
       case 'call': {
         const tool = this.registry.get(expr.tool);
         const position = positioned(expr);
+        // Account for degrees as a fraction of a half-turn before an
+        // angular displacement enters a nonlinear construction.
+        const degrees = ['rotate', 'sin', 'cos'].includes(expr.tool);
         const arithmetic = tool?.family === 'arithmetic';
         let work = tool?.outputKinds.includes('number') === true ? 1 : 0;
         let path = 0,
           growth = 0,
           literal = 0;
+        const children: Cost[] = [];
         const measure = (arg: Expr) => {
           if (arg.kind === 'lit') {
             const h = height(arg.value);
             if (arithmetic) work += h;
-            if (!position) literal = Math.max(literal, h);
+            if (!position)
+              literal = Math.max(
+                literal,
+                degrees ? height({ num: arg.value.num, den: 180n * arg.value.den }) : h,
+              );
           } else {
             const u = this.weight(arg);
+            children.push(u);
             work += u.work;
             path = Math.max(path, u.path);
             growth = Math.max(growth, u.growth);
@@ -117,7 +144,13 @@ export class ScalarBudget {
         for (const s of expr.selectors) for (const a of selectorExprs(s)) measure(a);
         return {
           work: Math.min(work, LIMIT + 1),
-          growth: Math.min(expansion(expr) * growth + literal + 1, EXPANSION_LIMIT + 1),
+          ...(expr.tool === 'line' && children.length === 2
+            ? { join: children.reduce((v, t) => v + t.growth, 1) }
+            : {}),
+          growth: Math.min(
+            projectedGrowth(expr, children, growth) + literal + 1,
+            EXPANSION_LIMIT + 1,
+          ),
           path: path + literal + (arithmetic ? 1 : GEOMETRY_COST),
         };
       }
