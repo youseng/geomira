@@ -1,5 +1,6 @@
 /** ADR-0106. An event can outlive its render. Recheck the run and proposed action at dispatch. */
 import type { BranchFixResult, Fix } from '@geomira/discovery/branch-fix';
+import { hiddenAt, type InspectedFact } from '@geomira/discovery/inspect';
 import type { HuntResult, Position } from '@geomira/discovery/hunt';
 import { claimArgsOf, type Fact, type FindResult, type FoundFact } from '@geomira/discovery/types';
 import { branchFixEdit, factEdit } from '@geomira/editor/discovery';
@@ -16,11 +17,11 @@ interface Context<R> {
   readonly run: DoneRun<R>;
 }
 
-export function hasFact(doc: Document, fact: FoundFact): boolean {
+export function hasFact(doc: Pick<Document, 'claims'>, fact: FoundFact): boolean {
   return (fact.chain ?? [fact]).every((link) => hasClaim(doc, link));
 }
 
-function hasClaim(doc: Document, f: Fact): boolean {
+function hasClaim(doc: Pick<Document, 'claims'>, f: Fact): boolean {
   const args = claimArgsOf(f);
   return doc.claims.some(
     (c) =>
@@ -33,10 +34,32 @@ function hasClaim(doc: Document, f: Fact): boolean {
   );
 }
 
+/** Only an inspection of this very entry can add its checked statement (ADR-0114). */
+function member(result: FindResult, fact: FoundFact | InspectedFact): boolean {
+  if (!('inspection' in fact)) return result.facts.includes(fact);
+  const { inspection, verdict } = fact;
+  const { source } = inspection;
+  return (
+    hiddenAt(result, inspection) === source &&
+    fact.kind === source.kind &&
+    fact.key === source.key &&
+    fact.args === source.args &&
+    fact.expressions === source.expressions &&
+    fact.chain === undefined &&
+    verdict.kind === 'holds' &&
+    verdict.regime === 'local' &&
+    verdict.n === result.budget.n &&
+    verdict.current?.value === 'true'
+  );
+}
+
 /** A class is one undoable batch. */
-export function addFact({ store, discovery, run }: Context<FindResult>, fact: FoundFact): void {
+export function addFact(
+  { store, discovery, run }: Context<FindResult>,
+  fact: FoundFact | InspectedFact,
+): void {
   const doc = store.current().doc;
-  if (discovery.fresh(run, doc) && run.result.facts.includes(fact) && !hasFact(doc, fact))
+  if (discovery.fresh(run, doc) && member(run.result, fact) && !hasFact(doc, fact))
     store.apply(factEdit(fact));
 }
 
