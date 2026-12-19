@@ -44,9 +44,17 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0139 | Lead      | Order on segments and rays from constructions               |
 | 0140 | Lead      | Inspection of large lists                                   |
 | 0141 | Lead      | Supplementary search for standard intersections             |
-| 0142 | Lead      | Retrieval of structural consequences                        |
+| 0142 | Lead      | Short routes for every member of a standard group           |
 | 0143 | Lead      | Search timing and progress                                  |
-| 0144 | Lead      | Further review of theorem hypotheses                        |
+| 0144 | Lead      | Equal powers and tangent lengths                            |
+| 0145 | Lead      | Radii and the contact of two circles                        |
+| 0146 | Lead      | Reflection of a line in another line                        |
+| 0147 | Lead      | Auxiliary chords and lengths                                |
+| 0148 | Lead      | Order and presentation of placements                        |
+| 0149 | Lead      | Additional review of mathematical hypotheses                |
+| 0150 | Lead      | Simulated review of discovery results                       |
+| 0151 | Lead      | Unnamed constructions in triangle configurations            |
+| 0152 | Lead      | Intersections and transversals                              |
 
 ### Progress
 
@@ -68,6 +76,9 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 ### Done
 
+- [Class endpoint order](adr/0142-hidden-members-of-standard-groups.md) handles different sources of a segment. The ratio branch reproduced a reversal on the unchanged [incenter–excenter test](../packages/discovery/test/trivial-facts.test.ts). The new [isolated reproduction](../packages/discovery/test/standard-groups.test.ts) failed on the original grouping and now passes in both insertion orders. All six group checks passed.
+- [Power and contact](adr/0144-power-and-contact.md) explain tangency on an axis of equal power and transfer an actual tangent length to a known point on its circle. All 41 focused tests passed, including [exact examples, required hypotheses and degenerate cases](../packages/discovery/test/power-contact.test.ts).
+- [Standard group construction entries](adr/0142-hidden-members-of-standard-groups.md) require a short route for the entire unit and every stored part. The [group tests](../packages/discovery/test/standard-groups.test.ts) reproduce the earlier shortcut. All 29 focused tests passed.
 - [Desargues correspondence](adr/0138-desargues.md) now requires a second base triangle or three vertices constructed directly from the center and the corresponding first vertices. The [counterexample](../packages/discovery/test/desargues.test.ts) recreates the excess matches reported by GitHub at `bc93f35`. All 12 Desargues and [projective](../packages/discovery/test/projective-facts.test.ts) tests passed without changing the quadrilateral assertions.
 - [Inspection by name or relation](adr/0140-inspect-by-object.md) reaches construction and consequence entries across closed groups and pages. All 13 [filter](../apps/web/test/discovery-filter.test.ts) and [inspection](../apps/web/test/discovery-inspection.test.ts) tests passed. The internal build passed all eight hosted and offline Chromium [interface checks](../apps/web/e2e/discovery-interface.spec.ts) on desktop and phone.
 - [Drawn edges](adr/0141-drawn-edges.md) take precedence over auxiliary points on the same join. The [regressions](../packages/discovery/test/joins.test.ts) cover nonisolated meets, redundant midpoint proposals and substitutions on internal bisectors. The supplementary search found the published 2007 G8 concurrence at the default budget. All 67 focused tests passed, followed by all four edge tests with the ray cases included.
@@ -131,6 +142,7 @@ Each entry proposes candidates only. The two decisions give the full hypotheses 
 | Orthic triangle              | With altitude feet D, E, F forming a proper triangle, ∡EDA = ∡ADF modulo 180°. H lies on AD.                                                                                                                    | [Orthic](../packages/discovery/test/triangle-library-orthic.test.ts)              |
 | Incenter–excenter lemma      | The midpoint M of arc BC excluding A is the midpoint of I and the A-excenter, equidistant from both and from B, C. The complementary midpoint satisfies the analogous statement with the B- and C-excenters.    | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)        |
 | Excentral triangle           | The internal and external bisectors are perpendicular. ABC is the orthic triangle of the excenters with orthocenter I. B and C lie on both diameter circles from the preceding row.                             | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)        |
+| Power and contact            | Given a tangent PX to a and X on b, equal powers at P give a second contact. The powers may agree through a common chord of b with a third circle. PY = PX with Y on a also gives a tangent.                    | [Power](../packages/discovery/test/power-contact.test.ts)                         |
 | Shared radius line           | Two distinct circles through a known point on the line of their centers are tangent there. A perpendicular foot on a known tangent can supply a common point.                                                   | [Unnamed centers](../packages/discovery/test/shared-contact.test.ts)              |
 | Tangent bisectors            | Two distinct tangents through P to a circle centered at O are exchanged by reflection across OP. One tangent and this reflection also give the other.                                                           | [Bisectors](../packages/discovery/test/tangent-bisector.test.ts)                  |
 | Equal tangents               | Two distinct contacts from a vertex to the same incircle or excircle give equal lengths, including on extensions.                                                                                               | [Tangents](../packages/discovery/test/triangle-library-tangents.test.ts)          |

@@ -10,6 +10,7 @@ import {
   onKey,
   perpKey,
 } from './closure-reasons';
+import { powerContact } from './power-contact';
 import { best, step, type Witness } from './provenance';
 
 /** Both O and P lie on an actual perpendicular to l at P. In particular this also
@@ -131,9 +132,15 @@ export function contactWitness(c: Closure, kind: string, args: readonly TermArg[
     return c.isCircle(y) && c.ranges.required(kind, args) === undefined
       ? membership(c, goal, x, y)
       : undefined;
-  if (c.isLine(x) && c.isCircle(y)) return lineContact(c, goal, x, y);
-  if (c.isCircle(x) && c.isLine(y)) return lineContact(c, goal, y, x);
-  return c.isCircle(x) && c.isCircle(y) ? circles(c, goal, x, y) : undefined;
+  if (c.isLine(x) && c.isCircle(y))
+    return best(lineContact(c, goal, x, y), powerContact(c, goal, x, y));
+  if (c.isCircle(x) && c.isLine(y))
+    return best(lineContact(c, goal, y, x), powerContact(c, goal, y, x));
+  if (!c.isCircle(x) || !c.isCircle(y)) return undefined;
+  return best(
+    circles(c, goal, x, y),
+    best(powerContact(c, goal, x, y), powerContact(c, goal, y, x)),
+  );
 }
 
 /** A radius may end at a point identified by projection onto a tangent.

@@ -1,10 +1,12 @@
 /** Group only hypotheses that belong to the same theorem on the same base triangle. */
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import { makeCandidate, type Candidate } from './candidates';
+import { asFact } from './confirm';
+import { LONG_DERIVATION_COST } from './explain';
 import { grouped, groupKind, type GroupEnv, type Unit } from './group';
 import type { StandardFact } from './patterns';
 import type { Ticking } from './ticking';
-import type { StandardSource } from './types';
+import type { Fact, StandardSource } from './types';
 
 interface Match {
   readonly c: Candidate;
@@ -51,4 +53,22 @@ export function* standardUnits(
     yield undefined;
   }
   return units;
+}
+
+/** Every hidden construction member is addressed separately by the inspector.
+ * A route to the displayed links need not be available for another pair. */
+export function* constructionMembers(
+  unit: Unit,
+  cost: (fact: Fact) => number | undefined,
+): Ticking<Fact[] | undefined> {
+  const members = new Map<string, Fact>();
+  let checked = 0;
+  for (const candidate of [...(unit.chain ?? [unit]), ...unit.parts]) {
+    if (++checked % 8 === 0) yield undefined;
+    if (members.has(candidate.key)) continue;
+    const f = asFact(candidate);
+    if (!((cost(f) ?? Infinity) < LONG_DERIVATION_COST)) return undefined;
+    members.set(f.key, f);
+  }
+  return [...members.values()];
 }
