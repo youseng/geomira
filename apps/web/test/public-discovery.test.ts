@@ -175,7 +175,9 @@ function silentWorker() {
   const worker = {
     postMessage: vi.fn<(message: ToWorker) => void>(),
     terminate: vi.fn(),
-    addEventListener: events.addEventListener.bind(events),
+    addEventListener(type: 'message' | 'error', f: (e: never) => void) {
+      events.addEventListener(type, f as EventListener);
+    },
   };
   let expire: () => void = vi.fn();
   const inline = new InlineRunner({ registry }, { now: () => 0, later: (f) => tasks.push(f) });
@@ -187,7 +189,8 @@ function silentWorker() {
       return vi.fn();
     },
   });
-  const fail = () => events.dispatchEvent(new Event('error'));
+  const fail = () =>
+    events.dispatchEvent(Object.assign(new Event('error'), { message: 'Startup failed' }));
   const finish = () => {
     while (tasks.length) tasks.shift()?.();
     expect(worker.terminate).toHaveBeenCalledTimes(1);

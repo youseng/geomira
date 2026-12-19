@@ -88,7 +88,7 @@ it('requires two distinct contact points and retains every displayed parent', ()
   for (const s of [1, -1, 7]) {
     const f = external(s);
     const { d, result } = check(f, 'Q', 'polar', 'P', 'w', given);
-    expect(result.rung).toBe('exact over Q');
+    expect(result).toMatchObject({ value: 'true', rung: 'exact over Q' });
     expect(d?.parents.slice().sort()).toEqual(given.map((x) => x.join('-')).sort());
     for (const key of given)
       expect(
@@ -117,7 +117,7 @@ it('uses a single shared tangent contact for the radical axis', () => {
       .def('a', 'circle', 'O', 'X')
       .def('b', 'circle', 'D', 'X');
     const { d, result } = check(f, 'P', 'radical_axis', i % 2 ? 'b' : 'a', i % 2 ? 'a' : 'b');
-    expect(result.rung).toBe('exact over Q');
+    expect(result).toMatchObject({ value: 'true', rung: 'exact over Q' });
     expect(d?.parents).toEqual([]);
     expect(check(f, 'O', 'radical_axis', 'a', 'b').d).toBeUndefined();
     expect(check(f, 'P', 'radical_axis', 'a', 'a').d).toBeUndefined();
