@@ -91,6 +91,14 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0186 | Lead      | Incidences behind angle classes                              |
 | 0187 | Lead      | Budget and coverage follow-up                                |
 | 0188 | Lead      | Results of the independent reviews                           |
+| 0189 | Lead      | Independent check of construction preconditions              |
+| 0190 | Lead      | Re-evaluate validity after moving to a special position      |
+| 0191 | Lead      | Per-claim evidence on a special position                     |
+| 0192 | Lead      | Confirm new position facts before and after moving           |
+| 0193 | Lead      | Restrict glider motion in drawing units                      |
+| 0194 | Lead      | Preserve independent explanations in traced closures         |
+| 0195 | Lead      | Recheck extended solution review findings                    |
+| 0196 | Lead      | Final release and verification                               |
 
 ### Progress
 
