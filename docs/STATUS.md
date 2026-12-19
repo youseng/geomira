@@ -57,6 +57,9 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0152 | Lead      | Intersections and transversals                              |
 | 0153 | Lead      | Concurrence under central collineations                     |
 | 0154 | Lead      | Search limits in the results                                |
+| 0155 | Lead      | Secant products and verified tangent lines                  |
+| 0156 | Lead      | Further consequences of given directions and angles         |
+| 0157 | Lead      | Directly named centers and contacts                         |
 
 ### Progress
 

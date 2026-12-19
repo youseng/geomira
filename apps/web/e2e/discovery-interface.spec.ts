@@ -1,4 +1,5 @@
 /** ADR-0111. Every delivery format, on the desktop and 390 × 664 with touch enabled. */
+import { checkedFacts, checkRanges } from './discovery-evidence';
 import { createHash } from 'node:crypto';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { command, RESERVED, tab, text, textArea } from './helpers';
@@ -36,32 +37,6 @@ async function picture(page: Page) {
     .getByLabel('Geometry canvas')
     .evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   return createHash('sha256').update(data).digest('hex');
-}
-
-async function checkedFacts(cards: Locator, allowed: readonly string[]) {
-  const shown = await cards.evaluateAll((entries) =>
-    entries.map((card) => {
-      const read = (selector: string) => card.querySelector(selector)?.textContent.trim() ?? '';
-      return {
-        tier: card.getAttribute('data-tier') ?? '',
-        label: read('.fact-tier'),
-        reason: read('.fact-reason'),
-        claims: Array.from(card.querySelectorAll('.fact-claim code'), (el) => el.textContent),
-        evidence: read('.verdict-line'),
-        action: read(':scope > .fact-body > button'),
-      };
-    }),
-  );
-  expect(shown.length).toBeGreaterThan(0);
-  for (const row of shown) {
-    expect(allowed).toContain(row.tier);
-    expect(row.label).toContain('Tier ' + row.tier + ' · ');
-    expect(row.reason).not.toBe('');
-    expect(row.claims.length).toBeGreaterThan(0);
-    for (const line of row.claims) expect(line).toMatch(/^claim .+/u);
-    expect(row.evidence).toMatch(/(?:exact over Q|numeric(?:al)?), [1-9]\d*\/[1-9]\d*/u);
-    expect(row.action).toMatch(/^(?:Add as claims?|Added)$/u);
-  }
 }
 
 async function keyboardDerivation(page: Page, card: Locator) {
@@ -389,3 +364,11 @@ for (const delivery of ['hosted', 'offline', 'single'] as const) {
     });
   }
 }
+
+test.describe('hosted range details', () => {
+  test.use({ viewport: { width: 390, height: 664 } });
+  test('keyboard access to a local position, adding the claim and undoing', async ({ page }) => {
+    test.setTimeout(120_000);
+    await checkRanges(page);
+  });
+});

@@ -48,6 +48,19 @@ function group({ store, run, discovery }: ResultProps) {
   return { regular, folds, construction, consequences };
 }
 
+/** Adjacent position-only checks stay at their original tier and
+ * position, including their original inspection and consequence keys. */
+function placements(rows: Row[]): (Row | Row[])[] {
+  const groups: (Row | Row[])[] = [];
+  for (const row of rows) {
+    const last = groups.at(-1);
+    if (!row.fact.carrierKnown || tierOf(row.fact) !== 1) groups.push(row);
+    else if (Array.isArray(last)) last.push(row);
+    else groups.push([row]);
+  }
+  return groups;
+}
+
 function Member({ row, ...props }: ResultProps & { row: Row }) {
   return (
     <FactCard {...props} fact={row.fact}>
@@ -57,26 +70,32 @@ function Member({ row, ...props }: ResultProps & { row: Row }) {
 }
 
 /** No nested cards, step lists or inspection work until the group opens. */
-function StandardGroup({ fold, ...props }: ResultProps & { fold: Fold }) {
+function FactGroup({ rows, fold, ...props }: ResultProps & { rows: Row[]; fold?: Fold }) {
   const [open, setOpen] = useState(false);
-  const count = fold.members.length;
+  const count = rows.length;
   return (
     <li>
       <details
-        className="standard-facts"
+        className={fold ? 'standard-facts' : 'range-facts'}
         onToggle={(e) => {
           if (e.currentTarget === e.target) setOpen(e.currentTarget.open);
         }}
       >
         <summary>
-          Tier 4 · {fold.title} ({grouped(count)} {count === 1 ? 'fact' : 'facts'})
-          <span className="configuration-names">
-            <ConfigurationTag /> {[...fold.names].join(', ')}
-          </span>
+          {fold ? (
+            <>
+              Tier 4 · {fold.title} ({grouped(count)} {count === 1 ? 'fact' : 'facts'})
+              <span className="configuration-names">
+                <ConfigurationTag /> {[...fold.names].join(', ')}
+              </span>
+            </>
+          ) : (
+            <>Tier 1 · Positions on segments, rays and arcs ({grouped(count)})</>
+          )}
         </summary>
         {open && (
-          <ul className="standard-members">
-            {fold.members.map((row) => (
+          <ul className={fold ? 'standard-members' : 'range-members'}>
+            {rows.map((row) => (
               <Member key={row.fact.key} {...props} row={row} />
             ))}
           </ul>
@@ -98,11 +117,15 @@ export const DiscoveryResults = memo(function DiscoveryResults(props: ResultProp
         <p className="empty">No fact beyond the construction was confirmed.</p>
       ) : (
         <ul className="fact-list" aria-label="Facts">
-          {regular.map((row) => (
-            <Member key={row.fact.key} {...props} row={row} />
-          ))}
+          {placements(regular).map((row) =>
+            Array.isArray(row) ? (
+              <FactGroup key={'range ' + (row[0]?.fact.key ?? '')} {...props} rows={row} />
+            ) : (
+              <Member key={row.fact.key} {...props} row={row} />
+            ),
+          )}
           {[...folds].map(([key, fold]) => (
-            <StandardGroup key={key} {...props} fold={fold} />
+            <FactGroup key={key} {...props} fold={fold} rows={fold.members} />
           ))}
         </ul>
       )}

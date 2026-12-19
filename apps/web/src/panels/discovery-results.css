@@ -88,7 +88,8 @@
   color: var(--accent);
 }
 
-.discovery-find .standard-facts {
+.discovery-find .standard-facts,
+.discovery-find .range-facts {
   border-block-start: 1px solid var(--border);
   padding-block: 3px;
 }
