@@ -5,6 +5,7 @@ import { axes, polars, otherPoints, projections } from './auxiliary-circles';
 import { centerCircles, contactLengths } from './auxiliary-contacts';
 import { reflectedChords } from './auxiliary-reflection';
 import { sections } from './auxiliary-sections';
+import { pairedSecants } from './auxiliary-secants';
 import { configurationRadii } from './configuration-radii';
 import { desargues } from './desargues';
 import { deriveSeed } from '@geomira/num/rng';
@@ -63,6 +64,10 @@ function* collect(v: AuxView, library: LibraryEnv): Ticking<Proposal[]> {
       bounded(v, 'radius and contact patterns', configurationRadii(v, library, defs)),
     ],
     ['sections', bounded(v, 'triangle section patterns', sections(v))],
+    [
+      'paired secants',
+      bounded(v, 'second intersections of secants', pairedSecants(v, library.doc)),
+    ],
     ['reflections', bounded(v, 'chord reflections', reflectedChords(v))],
     ['angles', bounded(v, 'center and foot angles', centerAngles(v, defs))],
   ]);
