@@ -293,6 +293,8 @@ Each entry proposes candidates only. The two decisions give the full hypotheses 
 
 ### Independent checks
 
+The [simulated medalist panel](benchmarks/discovery-panel.md) used the frozen seed 41207 at `0718c4d`. Its independent reader saw only the 20 numbered sources and up to ten ordered units in each. The 149 ratings were 63 trivial, 30 standard, 35 useful and 21 key. Among tiers 1 and 2 the reader rated 44 trivial and 25 standard. The report lists all those statements, 50 routine links in mixed classes and the other ratings. These are subjective judgments. The [point identification change](adr/0215-group-identifications-of-one-point.md) labels every recognition as **Configuration** and lists all names for adjacent readings of a point in one heading.
+
 An independent geometry reviewer at `bbc81e3` checked [nine-point radii](adr/0151-unnamed-nine-point-radii.md), [signed power](adr/0155-signed-secant-product.md), [diameter angles](adr/0156-angles-on-diameters.md), [axes](adr/0163-axes-of-isosceles-triangles.md), [parallel midlines](adr/0165-embedded-midpoints.md), [rotations](adr/0166-inverse-rotations.md) and [parallel chords](adr/0173-discoveries-in-length-classes.md). No false implication was found. The reviewer checked 288 oblique positive and 288 negative tangencies, 96 radii over Q and modulo primes, 240 equilateral conclusions and 708 parallel-chord conclusions. No false substitutions were explained among 1,728 radius, 5,200 equilateral and 2,832 chord controls. Two gaps in the committed checks led to [additional tests](adr/0179-mirrors-and-substitutions.md).
 
 Two independent mathematical reviews used synthetic inputs. The first attacked nearby radii, scale, almost-exact rotations, centers and tangencies. The [permanent regressions](../scripts/discovery-benchmark/near-coincidences.test.ts) now pass. A second review at `37bd60b` found a reordered conic parameter hiding a true fact, a pencil transferring across a section through its vertex, loss of precision at large coordinates, missing enclosures, two branch changes after 200 local successes and a nearly parallel pair misidentified as having an ideal intersection. Each became a failing test before the fixes in ADRs 0129 and 0131–0134. The [motion](../packages/discovery/test/branch-inputs.test.ts), [conic](../packages/discovery/test/conic-anchors.test.ts), [pencil](../packages/discovery/test/pencil-guards.test.ts), [interval](../packages/discovery/test/precision-boundaries.test.ts) and [ideal-point](../packages/discovery/test/ideal-premise.test.ts) cases pass.
@@ -301,7 +303,7 @@ The third independent mathematical reviewer checked the ratio branch with synthe
 
 ### Not done
 
-Remaining work includes further search and noise checks, the seeded simulated panel, a follow-up rules check and release verification. W5 is integrated. The latest full checkpoint is below the 90% hold-out target and still has hidden goals.
+Remaining work includes further search and noise checks, follow-up to the seeded simulated panel, a rules check and release verification. W5 is integrated. The latest full checkpoint is below the 90% hold-out target and still has hidden goals.
 
 ### Known bugs
 
