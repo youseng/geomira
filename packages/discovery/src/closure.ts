@@ -337,20 +337,17 @@ export function* closureSteps(
   options: ClosureOptions = {},
 ): Ticking<Closure> {
   const reused =
-    options.terms?.checked?.matches(doc, registry, options.values) === true
+    options.terms?.checked?.matches(doc, registry, options.values, options.trace) === true
       ? options.terms
       : undefined;
   const pos = positions(doc, registry, reused?.checked?.values ?? options.values);
-  const terms =
-    reused ??
-    (yield* termSteps(
-      doc,
-      registry,
-      new DefinedTerms(doc, registry, pos.values, pos.ctx, options.values),
-    ));
-  if (options.trace && terms.checked) {
-    yield* terms.checked.checkPositions(terms.terms, options.precision);
-    for (const [k, p] of pos.at) if (!terms.checked.reliable(p)) pos.at.delete(k);
+  const checked =
+    reused?.checked ?? new DefinedTerms(doc, registry, pos.values, pos.ctx, options.values);
+  if (options.trace) yield* checked.prepare(options.precision);
+  const terms = reused ?? (yield* termSteps(doc, registry, checked));
+  if (options.trace) {
+    yield* checked.checkPositions(terms.terms);
+    for (const [k, p] of pos.at) if (!checked.reliable(p)) pos.at.delete(k);
   }
   const extra = (options.extra ?? []).filter(validPremise);
   const c = new Closure(terms, kinds, options.trace === true ? new Reasons() : undefined, extra);

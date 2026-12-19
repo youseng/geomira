@@ -144,6 +144,20 @@ export class Precision {
     return this.doc === doc && this.e.registry === registry;
   }
 
+  /** A construction guarantee requires that the tool call itself
+   * survives the independent evaluation in the same domain. */
+  defined(arg: Expr, kind: Value<number>['kind']): boolean {
+    try {
+      const v = value(this.e, arg);
+      return (
+        v.kind === kind && v.kind !== 'undefined' && !isInexact(v) && !numbersOf(v).some(unresolved)
+      );
+    } catch (err) {
+      if (!(err instanceof RangeError)) throw err;
+      return false;
+    }
+  }
+
   /** The double position has to agree with the independently evaluated
    * term, including all intermediate displacements. */
   agrees(arg: Expr, point: Vec<number>, band: number): boolean {

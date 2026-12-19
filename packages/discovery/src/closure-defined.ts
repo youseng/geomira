@@ -31,6 +31,7 @@ export class DefinedTerms {
     private readonly provided: ReadonlyMap<number, Value<number>> | undefined,
   ) {}
 
+  private independent?: Precision;
   private validation?: {
     precision: Precision;
     band: number;
@@ -38,17 +39,21 @@ export class DefinedTerms {
     positions: WeakMap<object, boolean>;
   };
 
-  /** ADR-0160. Keep one independently checked table across ranking prefixes.
-   * Anonymous terms are evaluated on demand. */
-  *checkPositions(
-    terms: ReadonlyMap<string, { readonly expr: Expr }>,
-    given?: Precision,
-  ): Ticking<void> {
-    if (this.validation || !this.ctx) return;
-    const precision =
+  /** ADR-0189. Check existence before importing guarantees. A point
+   * within the rendering band need not lie on a tangent's circle. */
+  *prepare(given?: Precision): Ticking<void> {
+    if (this.independent || !this.ctx) return;
+    this.independent =
       given?.matches(this.doc, this.registry) === true
         ? given
         : yield* precisionSteps(this.doc, this.registry, this.ctx);
+  }
+
+  /** ADR-0160. Keep one independently checked table across ranking prefixes.
+   * Anonymous terms are evaluated on demand. */
+  *checkPositions(terms: ReadonlyMap<string, { readonly expr: Expr }>): Ticking<void> {
+    const precision = this.independent;
+    if (this.validation || !this.ctx || !precision) return;
     const band = bandThreshold('length', this.ctx);
     const positions = new WeakMap<object, boolean>();
     let work = 0;
@@ -85,8 +90,18 @@ export class DefinedTerms {
   }
 
   /** Reuse only a term table checked on these immutable inputs. */
-  matches(doc: Document, registry: Registry, values?: ReadonlyMap<number, Value<number>>): boolean {
-    return this.doc === doc && this.registry === registry && values === this.provided;
+  matches(
+    doc: Document,
+    registry: Registry,
+    values?: ReadonlyMap<number, Value<number>>,
+    trace = false,
+  ): boolean {
+    return (
+      trace === !!this.independent &&
+      this.doc === doc &&
+      this.registry === registry &&
+      values === this.provided
+    );
   }
 
   /** A named definition uses its current value. A generated subterm is checked on first use. */
@@ -98,9 +113,15 @@ export class DefinedTerms {
         ? expressionValue(expr, { registry, values, field: FloatField, ctx })
         : values.get(id);
     if (v === undefined || isUnavailable(v)) return false;
+    if (this.independent && !this.independent.defined(id === undefined ? expr : ref(id), v.kind))
+      return false;
     if (v.kind === 'ideal_point') this.ideal.add(key);
     this.byKey.set(key, v);
     return true;
+  }
+
+  has(key: string) {
+    return this.byKey.has(key);
   }
 
   /** Only public claims need all non-degeneracy conditions. Internally a parallel through

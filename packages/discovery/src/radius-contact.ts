@@ -142,9 +142,10 @@ export function* radiusContacts(
 ): Ticking<Instance[]> {
   const defs = new Map<number, Expr>();
   const circles = new Map<number, Circle>();
-  for (const { id, def } of doc.objects) {
+  for (const [i, { id, def }] of doc.objects.entries()) {
+    if (i % TICK === TICK - 1) yield undefined;
+    if (!checked.has(key(id))) continue;
     defs.set(id, def);
-    if (defs.size % TICK === 0) yield undefined;
     if (def.kind !== 'call' || def.tool !== 'circle' || def.args.length !== 2) continue;
     const [center, size] = def.args;
     const value = checked.values.get(id);
