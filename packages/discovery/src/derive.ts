@@ -4,7 +4,7 @@
  * transport through a map: a fact about images is the corresponding fact about their preimages
  * (a similarity keeps every kind; an inversion or another Möbius map keeps equal points,
  * incidence, tangency, clines and cross ratios of points; a projective map keeps equal points,
- * the incidence of points and lines and cross ratios, ADR-0040), so when the preimages' fact
+ * the incidence of points and lines and ratios on a line or a pencil, ADR-0159), so when the preimages' fact
  * follows, the image fact does.
  * `derives` names the rule a fact follows by; every rule is sound, so a fact it does not name
  * is never hidden.
@@ -52,7 +52,7 @@ const MOEBIUS_KINDS: readonly string[] = [
 
 /**
  * Kinds a projective map keeps (ADR-0040): equal points, the incidence of points and lines, and
- * cross ratios; never lengths, angles, circles or tangency.
+ * cross ratios on a line or in a pencil. Point ratios on circles need not survive.
  */
 const PROJECTIVE_KINDS: readonly string[] = [
   'equal',
@@ -309,6 +309,14 @@ export class Knowledge {
         out.push(a);
         inputs?.push(...fixedInputs(c, m, a.key));
       } else return undefined;
+    }
+    // The point predicate is also real on a circle. Only the collinear case
+    // gives the cross ratio of a projective line (ADR-0159).
+    if (m.type === 'projective' && (kind === 'cross_ratio' || kind === 'harmonic')) {
+      const points = out.slice(0, 4);
+      const line = closureWitness(c, 'collinear', points, goalKey(c.kinds, 'collinear', points));
+      if (!line) return undefined;
+      inputs?.push(line);
     }
     return out;
   }
