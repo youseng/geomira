@@ -163,3 +163,28 @@ it('rejects collapsed and approximate cases and unrelated lengths', () => {
   f.point('Q', s.x + 7, s.y + 1);
   expect(entries(f, contact).items).toEqual([]);
 });
+
+function projected() {
+  return new Figure().point('A', 0, 0).point('P', 6, 4).point('B', 8, 0).point('C', 1, 6);
+}
+
+it('an earlier foot at either end of the diameter cannot block a valid pair', () => {
+  for (const endpoint of ['vertex', 'source']) {
+    const collapsed = (f: Figure) =>
+      endpoint === 'source'
+        ? f.def('D', 'foot', 'P', 'A', 'P')
+        : f.def('R', 'rotate', 'P', 'A', n(90)).def('D', 'foot', 'P', 'A', 'R');
+    for (const f of [feet(collapsed(projected())), collapsed(feet(projected()))]) {
+      check(f, pedal, ['A', 'P', 'A', c('circumcenter', 'U', 'A', 'V'), n(2)], true);
+    }
+  }
+}, 60000);
+
+it('folds a single representative when feet from both ends determine one pedal circle', () => {
+  const opposite = (f: Figure) => f.def('W', 'foot', 'A', 'P', 'B').def('Z', 'foot', 'A', 'P', 'C');
+  for (const f of [feet(opposite(projected())), opposite(feet(projected()))]) {
+    const items = entries(f, pedal).items;
+    expect(items).toHaveLength(1);
+    for (const u of items) defined(f, asFact(u));
+  }
+});

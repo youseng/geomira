@@ -83,6 +83,14 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0178 | Lead      | Repeated use of unmarked reflected points                    |
 | 0179 | Lead      | Independent mathematical review                              |
 | 0180 | Lead      | Trace and precision safeguards in the release build          |
+| 0181 | Lead      | Diameter representatives and degenerate projections          |
+| 0182 | Lead      | Circle membership from a perpendicular bisector              |
+| 0183 | Lead      | Translation incidence with a rearranged displacement         |
+| 0184 | Lead      | Variable rotations of points and sums                        |
+| 0185 | Lead      | Titles of mixed equality classes                             |
+| 0186 | Lead      | Incidences behind angle classes                              |
+| 0187 | Lead      | Budget and coverage follow-up                                |
+| 0188 | Lead      | Results of the independent reviews                           |
 
 ### Progress
 
@@ -115,6 +123,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-19 19:29 UTC • The last [GitHub checkpoint](https://github.com/youseng/geomira/actions/runs/50524763435) at `add3ba0` passed verification (6,930 tests), exports, public and internal browsers and candidate assembly. The development review at `9fa8632` found 34/71 intermediate steps (eight in folds) with 0/1,033 audit failures. Three new configurations appeared, but a repeated radius check crowded out a projection. [The auxiliary ordering fix](adr/0171-priority-for-incidences.md) restored it in a focused run. Goal retrieval at `a5f7c8f` stayed at 33/41 with 0/812 audit failures. The latest angle and reflected chord changes are undergoing a new development run. The independent rules review has started.
 
 ### Done
+
+- [One radius per diameter](adr/0181-one-pedal-circle-per-diameter.md) fixes both findings about projection order in independent review. The [two new regressions](../packages/discovery/test/configuration-radii.test.ts) first returned zero results and two results, respectively. All seven checks now pass, as do eight full jobs with reversed and collapsed feet.
 
 - [Inline angles](adr/0176-angles-with-an-unmarked-point.md) passed the [numeric and motion controls](../packages/discovery/test/auxiliary-angles.test.ts), including a true angle that must be withheld after a small motion. The directed angle and the ordinary tangent bisector appeared on their development drawings under separate tiers.
 - [Reflected chords](adr/0178-reflected-chords.md) passed the [independent endpoint checks](../packages/discovery/test/auxiliary-reflection.test.ts). The combined suite at `4ca5668` passed 139 checks in 24 files.
@@ -263,6 +273,8 @@ The baseline has one independent audit failure. Run `pnpm discovery:benchmark --
 No proposed theorem with an unresolved hypothesis is used. Full line incidence alone gives no order on a segment. The distinction is visible on the result card. Unsupported numerical branches are withheld.
 
 ### Changed frozen tests
+
+- [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • Additions only in `packages/discovery/test/exports.test.ts` for `./inspect`, checking the two names `hiddenAt` and `inspectHidden` at `a912842`.
 
 - [ADR-0143](adr/0143-rechecking-motions.md) • Addition only in `packages/claims/test/exports.test.ts` for the new `evalAtMoves` runtime name. The check still requires the exact documented export set.
 - [ADR-0136](adr/0136-empty-claims-and-offline.md) • `apps/web/e2e/shortlist.spec.ts` checks for both persistent actions, no old statement, no verdicts, no rows and no current-figure heading on switching examples. This replaces the absent-region check only in builds with discovery.

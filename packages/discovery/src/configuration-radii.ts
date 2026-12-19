@@ -94,13 +94,17 @@ function* pedals(v: AuxView, defs: Definitions, view: ConfigurationView): Attemp
     const side = carrier(defs, line);
     if (side.length !== 2 || !side.every((e) => e.kind === 'ref')) continue;
     for (const a of side) {
+      if (!view.distinct(p.id, a.id, id)) continue;
+      // The two projections share a source, but swapping the ends describes
+      // the same diameter. Keep these two indices separate.
+      const segment = view.c.segment(objectKey(p.id), objectKey(a.id));
+      if (done.has(segment)) continue;
       const key = String(p.id) + ',' + String(a.id);
-      if (done.has(key)) continue;
       const u = first.get(key);
       if (u === undefined) first.set(key, id);
       else {
         const result = diameter(v, view, p.id, [u, a.id, id]);
-        if (result) done.add(key);
+        if (result) done.add(segment);
         yield result;
       }
     }
