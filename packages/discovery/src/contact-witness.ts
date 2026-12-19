@@ -11,6 +11,7 @@ import {
   perpKey,
 } from './closure-reasons';
 import { powerContact } from './power-contact';
+import { secantContact } from './secant-contact';
 import { best, step, type Witness } from './provenance';
 
 /** Both O and P lie on an actual perpendicular to l at P. In particular this also
@@ -133,9 +134,15 @@ export function contactWitness(c: Closure, kind: string, args: readonly TermArg[
       ? membership(c, goal, x, y)
       : undefined;
   if (c.isLine(x) && c.isCircle(y))
-    return best(lineContact(c, goal, x, y), powerContact(c, goal, x, y));
+    return best(
+      best(lineContact(c, goal, x, y), powerContact(c, goal, x, y)),
+      secantContact(c, goal, x, y),
+    );
   if (c.isCircle(x) && c.isLine(y))
-    return best(lineContact(c, goal, y, x), powerContact(c, goal, y, x));
+    return best(
+      best(lineContact(c, goal, y, x), powerContact(c, goal, y, x)),
+      secantContact(c, goal, y, x),
+    );
   if (!c.isCircle(x) || !c.isCircle(y)) return undefined;
   return best(
     circles(c, goal, x, y),
