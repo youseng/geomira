@@ -1,33 +1,43 @@
-/**
- * The angle lattice of what is known (ADR-0039): the closure's congruences (angles.ts), the
- * maps' (angle-maps.ts) and those of the facts given, inserted in bounded steps; a fact's angle
- * content follows iff each of its congruences is in the lattice.
- */
+/** The lattice of closure, map and displayed equations. Screening needs membership only. */
 import { mapRows } from './angle-maps';
-import { AngleVars, closureRows, factRows } from './angles';
+import { AngleVars, factRows } from './angles';
+import { closureRows } from './angle-closure';
+import type { Relation } from './angle-sources';
 import type { ClosureState, TermArg } from './closure-view';
 import { Lattice } from './lattice';
+import { step, type Witness, type Input } from './provenance';
 
 /** Rows inserted between two yields of latticeSteps. */
 const ROWS_PER_STEP = 64;
 
-/** The lattice of a closure and of the angle facts given (shown facts), in bounded steps. */
+interface Given {
+  readonly kind: string;
+  readonly args: readonly TermArg[];
+  readonly source: Witness | undefined;
+}
+
+/** The lattice of a closure and the given angle facts, in bounded steps. */
 export function* latticeSteps(
   c: ClosureState,
   vars: AngleVars,
-  given: readonly { readonly kind: string; readonly args: readonly TermArg[] }[],
+  given: readonly Given[],
 ): Generator<undefined, Lattice, unknown> {
   const l = new Lattice();
   let n = 0;
-  const rows = function* () {
+  const rows = function* (): Generator<Relation> {
     yield* closureRows(c, vars);
     yield* mapRows(c, vars);
-    for (const f of given) yield* factRows(c, vars, f.kind, f.args) ?? [];
+    for (const f of given) {
+      const inputs: Input[] = [f.source];
+      for (const v of factRows(c, vars, f.kind, f.args, inputs) ?? [])
+        yield { v, rule: 'Given angle relation', inputs };
+    }
   };
-  for (const v of rows()) {
-    l.insert(v);
+  for (const r of rows()) {
+    if (l.insert(r.v)) vars.sources.remember(n, r);
     if (++n % ROWS_PER_STEP === 0) yield undefined;
   }
+  vars.sources.finish(l);
   return l;
 }
 
@@ -41,4 +51,24 @@ export function anglesFollow(
 ): boolean {
   const rows = factRows(c, vars, kind, args);
   return rows !== undefined && rows.length > 0 && rows.every((v) => l.contains(v));
+}
+
+/** All target rows must be witnessed, including any aliases used to translate the claim. */
+export function angleWitness(
+  c: ClosureState,
+  vars: AngleVars,
+  l: Lattice,
+  kind: string,
+  args: readonly TermArg[],
+  goal: string,
+): Witness | undefined {
+  const inputs: Input[] = [];
+  const rows = factRows(c, vars, kind, args, inputs);
+  if (rows === undefined || rows.length === 0) return undefined;
+  for (const row of rows) {
+    const source = vars.sources.combination(row, l);
+    if (source === undefined) return undefined;
+    inputs.push(source);
+  }
+  return step(goal, 'Angle chasing', inputs, 0);
 }

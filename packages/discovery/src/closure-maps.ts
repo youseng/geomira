@@ -8,6 +8,8 @@
  * facts, as those of a definition (ADR-0035 decision 7).
  */
 import { abs, formatRational, fromInteger, sub } from '@geomira/num/rational';
+import { aliases, mapSource, onInputs, onKey } from './closure-reasons';
+import { step, type Input, type Witness } from './provenance';
 import { addRatio } from './closure-mid';
 import type { ClosureState } from './closure-view';
 import type { ImageRecord, Instance, MapRecord } from './terms';
@@ -32,10 +34,19 @@ export function mapInstances(c: ClosureState): Instance[] {
     for (const x of c.terms.images) {
       if (x.map !== m.key) continue;
       if (!c.isLine(x.pre) && !c.isCircle(x.pre))
-        out.push({ claim: 'collinear', args: [o, x.pre, x.img] });
+        out.push({
+          claim: 'collinear',
+          args: [o, x.pre, x.img],
+          origin: m.type,
+        });
       // An inversion takes a line to a circle through its centre (or to itself, through it).
       else if (m.type === 'inversion' && c.isLine(x.pre))
-        out.push({ claim: 'on', args: [o, x.img] });
+        out.push({
+          claim: 'on',
+          args: [o, x.img],
+          origin: 'inversion',
+          carrierOnly: true,
+        });
     }
   }
   return out;
@@ -51,11 +62,16 @@ function onCurve(c: ClosureState, p: string, curve: string): boolean {
 }
 
 /** The union-find of a term's kind (points, lines or circles). */
-function sameKindUnion(c: ClosureState, a: string, b: string): boolean {
+function sameKindUnion(
+  c: ClosureState,
+  a: string,
+  b: string,
+  reason: Witness | undefined,
+): boolean {
   if (c.isLine(a) !== c.isLine(b) || c.isCircle(a) !== c.isCircle(b)) return false;
-  if (c.isLine(a)) return c.lines.union(a, b);
-  if (c.isCircle(a)) return c.circles.union(a, b);
-  return c.points.union(a, b);
+  if (c.isLine(a)) return c.lines.union(a, b, reason);
+  if (c.isCircle(a)) return c.circles.union(a, b, reason);
+  return c.points.union(a, b, reason);
 }
 
 function same(c: ClosureState, a: string, b: string): boolean {
@@ -76,14 +92,56 @@ export function fixedBy(c: ClosureState, m: MapRecord, pre: string): boolean {
   );
 }
 
+/** A fixed point, fixed curve or point on a mirror, recording the incidence in the latter case. */
+export function fixedInputs(c: ClosureState, m: MapRecord, pre: string): Input[] {
+  const fixed = [
+    ...m.fixedPoints,
+    ...(m.fixedCurve === undefined ? [] : [m.fixedCurve]),
+    ...m.invariant,
+  ];
+  const hit = fixed.find((x) => same(c, x, pre));
+  if (hit !== undefined) return [mapSource(c, m.key), ...aliases(c, [hit, pre])];
+  const curve = m.fixedCurve;
+  if (curve === undefined) return [undefined];
+  const cls = c.isLine(curve) ? c.lines.find(curve) : c.circles.find(curve);
+  return [mapSource(c, m.key), ...aliases(c, [curve]), ...onInputs(c, pre, cls)];
+}
+
 /** One pass of the maps' unions; returns whether any class merged. */
 export function mapUnions(c: ClosureState): boolean {
   let changed = false;
   for (const m of c.terms.maps.values())
     for (const x of imagesOf(c, m)) {
-      if (fixedBy(c, m, x.pre) && sameKindUnion(c, x.img, x.pre)) changed = true;
+      if (
+        fixedBy(c, m, x.pre) &&
+        sameKindUnion(
+          c,
+          x.img,
+          x.pre,
+          c.reasons?.put(
+            `fixed(${m.key},${x.pre},${x.img})`,
+            'Fixed by the map',
+            fixedInputs(c, m, x.pre),
+          ),
+        )
+      )
+        changed = true;
       for (const [a, b] of m.sends)
-        if (same(c, a, x.pre) && sameKindUnion(c, x.img, b)) changed = true;
+        if (
+          same(c, a, x.pre) &&
+          sameKindUnion(
+            c,
+            x.img,
+            b,
+            c.reasons?.put(
+              `image(${m.key},${x.img},${b})`,
+              'Image by construction',
+              [mapSource(c, m.key), ...aliases(c, [a, x.pre])],
+              0,
+            ),
+          )
+        )
+          changed = true;
     }
   return changed;
 }
@@ -108,6 +166,10 @@ export function fixedIncidences(
       const set = sets.get(curve) ?? new Set<string>();
       if (![...set].some((p) => c.points.same(p, x.pre))) {
         set.add(x.pre);
+        c.reasons?.put(onKey(x.pre, curve), 'Fixed point on the mirror', [
+          mapSource(c, m.key),
+          c.points.why(x.pre, x.img),
+        ]);
         sets.set(curve, set);
         changed = true;
       }
@@ -133,8 +195,12 @@ function homothetyLengths(c: ClosureState, m: MapRecord): void {
   for (const [x, xi] of pointPairs(c, m)) {
     if (c.points.same(x, p)) continue;
     const [s, t] = [c.segment(x, xi), c.segment(p, x)];
-    if (d.num === d.den) c.lengths.union(s, t);
-    else addRatio(c, s, t, `q${formatRational(d)}`);
+    const reason = c.reasons?.put(`homothety(${m.key},${s},${t})`, 'Homothety about a point', [
+      mapSource(c, m.key),
+      ...aliases(c, [p, x, xi]),
+    ]);
+    if (d.num === d.den) c.lengths.union(s, t, reason);
+    else addRatio(c, s, t, `q${formatRational(d)}`, reason);
   }
 }
 
@@ -150,8 +216,12 @@ export function mapLengths(c: ClosureState): void {
         const [[x, xi], [y, yi]] = [pairs[i] ?? ['', ''], pairs[j] ?? ['', '']];
         if (c.points.same(x, y) || c.points.same(xi, yi)) continue;
         const [s, t] = [c.segment(x, y), c.segment(xi, yi)];
-        if (r.num === r.den) c.lengths.union(s, t);
-        else addRatio(c, t, s, `q${formatRational(r)}`);
+        const reason = c.reasons?.put(`similarity(${m.key},${s},${t})`, 'Similarity scale', [
+          mapSource(c, m.key),
+          ...aliases(c, [x, y, xi, yi]),
+        ]);
+        if (r.num === r.den) c.lengths.union(s, t, reason);
+        else addRatio(c, t, s, `q${formatRational(r)}`, reason);
       }
   }
 }
@@ -160,7 +230,11 @@ export function mapLengths(c: ClosureState): void {
  * concyclic(X, X*, Y, Y*) under an inversion (the power of the centre on both lines is the
  * inversion's): whether four points are two points and their images, all distinct.
  */
-export function inversionPairs(c: ClosureState, pts: readonly string[]): boolean {
+export function inversionPairs(
+  c: ClosureState,
+  pts: readonly string[],
+  trace?: (w: Witness | undefined) => void,
+): boolean {
   if (pts.length !== 4) return false;
   const want = new Set(pts.map((p) => c.points.find(p)));
   if (want.size !== 4) return false;
@@ -172,7 +246,15 @@ export function inversionPairs(c: ClosureState, pts: readonly string[]): boolean
     for (const p of pairs)
       for (const q of pairs) {
         const got = new Set([p.pre, p.img, q.pre, q.img].map((k) => c.points.find(k)));
-        if (got.size === 4) return true;
+        if (got.size === 4) {
+          trace?.(
+            step(`inverse pairs(${pts.join(',')})`, 'Inverse pairs on a circle', [
+              mapSource(c, m.key),
+              ...aliases(c, [...pts, p.pre, p.img, q.pre, q.img]),
+            ]),
+          );
+          return true;
+        }
       }
   }
   return false;

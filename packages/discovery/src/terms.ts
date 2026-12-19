@@ -4,7 +4,8 @@
  * `#id`, a call holding a free input a key of its own place), an object's id is identified
  * with its definition's key, and every instance of a tool's declared guarantees
  * (`Signature.guarantees`) is recorded over keys, its nested terms registered with their own
- * guarantees in turn. Nothing is evaluated: the facts follow from the definitions alone.
+ * guarantees in turn. In a closure, omit unavailable calls and guarantees with undefined terms.
+ * Only the registry supplies facts. Evaluation can veto their use (ADR-0107).
  */
 import { assertNever } from '@geomira/num/assert';
 import { abs, formatRational, parseRational, type Rational } from '@geomira/num/rational';
@@ -12,16 +13,20 @@ import { constructionKey } from '@geomira/kernel/construction-key';
 import { exprKinds, objectKinds, type KindTable } from '@geomira/kernel/derived';
 import type { Document } from '@geomira/kernel/document';
 import { call, lit, ref, type CallExpr, type Expr } from '@geomira/kernel/expr';
-import { guaranteesFor } from '@geomira/kernel/guarantees';
+import { FOOT_LINE, REFLECT_IN_LINE, guaranteesFor } from '@geomira/kernel/guarantees';
 import { imageOfFor, mapFactsFor } from '@geomira/kernel/map-facts';
 import type { Registry } from '@geomira/kernel/registry';
 import type { GuaranteeTerm, MapFacts, MapType } from '@geomira/kernel/tool';
 import type { ValueKind } from '@geomira/kernel/value';
+import type { DefinedTerms } from './closure-defined';
 import { drain, type Ticking } from './ticking';
 
 /** A recorded fact over term keys (a claim kind's name and its arguments' keys). */
 export interface Instance {
   readonly claim: string;
+  readonly origin?: string;
+  /** True when a projection only uses the infinite carrier of its linear argument. */
+  readonly carrierOnly?: boolean;
   readonly args: readonly string[];
 }
 
@@ -62,6 +67,7 @@ export interface Term {
 }
 
 export interface Terms {
+  readonly checked: DefinedTerms | undefined;
   readonly terms: ReadonlyMap<string, Term>;
   readonly instances: readonly Instance[];
   /** Pairs of keys that name one object (an object's id and its definition's key). */
@@ -97,6 +103,7 @@ class Builder {
   constructor(
     readonly registry: Registry,
     readonly kinds: KindTable,
+    readonly checked?: DefinedTerms,
   ) {}
 
   keyOf(e: Expr, place: string): string {
@@ -114,13 +121,15 @@ class Builder {
     }
   }
 
-  /** Registers `e` (and, unless `bare`, the guarantees of its call); returns its key. */
-  term(e: Expr, place: string, depth: number, bare = false): string {
+  /** Registers `e` (and, unless registered separately for object `own`, the guarantees of its call); returns its key. */
+  term(e: Expr, place: string, depth: number, own?: number): string | undefined {
     const key = this.keyOf(e, place);
+    if (!this.terms.has(key) && this.checked?.register(key, e, own) === false) return undefined;
     this.exprKeys.set(e, key);
     if (this.terms.has(key)) return key;
     this.terms.set(key, { key, expr: e, kinds: exprKinds(e, this.kinds, this.registry) });
-    if (e.kind === 'call' && depth < MAX_DEPTH && !bare) this.call(e, key, e, place, depth);
+    if (e.kind === 'call' && depth < MAX_DEPTH && own === undefined)
+      this.call(e, key, e, place, depth);
     return key;
   }
 
@@ -138,8 +147,18 @@ class Builder {
           ? undefined
           : this.term(e, `${place}:g${String(gi)}.${String(ti)}`, depth + 1);
       });
-      if (args.every((a): a is string => a !== undefined))
-        this.instances.push({ claim: g.claim, args });
+      if (
+        args.every((a): a is string => a !== undefined) &&
+        this.checked?.proper(g.claim, args) !== false
+      )
+        this.instances.push({
+          claim: g.claim,
+          args,
+          origin: c.tool,
+          ...(g.claim === 'on' && (FOOT_LINE.includes(g) || REFLECT_IN_LINE.includes(g))
+            ? { carrierOnly: true }
+            : {}),
+        });
     });
     const where = { c, self: selfExpr, place, depth };
     const map = mapFactsFor(spec, kinds);
@@ -226,18 +245,25 @@ export function collectTerms(doc: Document, registry: Registry): Terms {
 const TERM_BATCH = 8;
 
 /** collectTerms in bounded steps (TERM_BATCH objects each). */
-export function* termSteps(doc: Document, registry: Registry): Ticking<Terms> {
-  const b = new Builder(registry, objectKinds(doc, registry));
+export function* termSteps(
+  doc: Document,
+  registry: Registry,
+  checked?: DefinedTerms,
+): Ticking<Terms> {
+  const b = new Builder(registry, objectKinds(doc, registry), checked);
   for (const [i, o] of doc.objects.entries()) {
     if (i % TERM_BATCH === TERM_BATCH - 1) yield undefined;
     const own = objectKey(o.id);
+    if (checked?.register(own, o.def, o.id) === false) continue;
     b.terms.set(own, { key: own, expr: ref(o.id), kinds: b.kinds.get(o.id) });
     // The definition's guarantees are recorded once, over the object's own key.
-    const k = b.term(o.def, String(o.id), 0, true);
+    const k = b.term(o.def, String(o.id), 0, o.id);
+    if (k === undefined) continue;
     b.same.push([own, k]);
     if (o.def.kind === 'call') b.call(o.def, own, ref(o.id), String(o.id), 0);
   }
   return {
+    checked,
     terms: b.terms,
     instances: b.instances,
     same: b.same,
