@@ -25,6 +25,8 @@ import { argMismatch, paramAt, type ClaimKindSpec } from './kind';
 import { judgingFactor, perturbFree, scaledArgs } from './perturb';
 import { freeKey, gliderExprs } from './prepare';
 import { addProbes } from './probes';
+import { drawSample } from './sampler';
+import { samplingProblem } from './sampling-domain';
 
 /** A candidate's argument: an object of the figure, or an exact literal. */
 export type ScreenArg = { readonly id: number } | { readonly lit: Rational };
@@ -39,6 +41,8 @@ export interface Screen {
   readonly values: ReadonlyMap<number, Value<number>>;
   /** The figure's free inputs (findFree), in construction order. */
   readonly free: readonly FreeInput[];
+  /** A nearby drawing for screening. An invalid sampling domain yields no sample. */
+  localSample(seed: Seed): Document | undefined;
   /** Decides kind(args) in the current figure by the numeric rung. */
   decide(kind: ClaimKindSpec, args: readonly ScreenArg[]): ScreenDecision;
   /** The arguments' values in the current figure, or why they are not all available. */
@@ -145,6 +149,24 @@ export function* screenSteps(
     values: base,
     free,
     decide,
+    localSample: (draw) => localDraw(doc, free, ctx, gliderValue, draw),
     argValues: (kind, args) => valuesOf(kind, args, base),
   };
+}
+
+/** Noise alone respects every claim's frame. Invalid sampling domains supply no evidence. */
+function localDraw(
+  doc: Document,
+  free: readonly FreeInput[],
+  baseCtx: EvalContext,
+  gliderObjects: ReadonlyMap<string, Value<number>>,
+  draw: Seed,
+): Document | undefined {
+  if (samplingProblem(doc, free) !== undefined) return undefined;
+  return drawSample(
+    { doc, free, ordered: [], baseCtx, gliderObjects, frame: { similarity: false, mirror: false } },
+    'local',
+    draw,
+    false,
+  );
 }

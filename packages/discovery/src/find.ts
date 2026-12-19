@@ -12,7 +12,8 @@
  */
 import { deriveSeed } from '@geomira/num/rng';
 import { claimKindRegistry, type ClaimKinds } from '@geomira/claims/kind-registry';
-import { screenSteps, type Screen } from '@geomira/claims/screen';
+import type { Screen } from '@geomira/claims/screen';
+import { nearbySteps } from './nearby';
 import { poolsOf, type Candidate, type Pools } from './candidates';
 import {
   asFact,
@@ -95,7 +96,7 @@ export function* runFind(
     Screen | { readonly reason: string },
     DiscoveryProgress,
     DiscoveryCommand
-  >(screenSteps(job.doc, env.registry, deriveSeed(job.seed, 0)), () =>
+  >(nearbySteps(job.doc, env.registry, deriveSeed(job.seed, 0)), () =>
     progress('evaluating the figure', 0, 1),
   );
   if ('cmd' in screened)

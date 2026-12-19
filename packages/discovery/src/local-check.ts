@@ -55,7 +55,8 @@ function* branchChallenge(e: CheckEnv, f: Fact, w: ReturnType<typeof withFact>):
   const branch = [...args, ...defs].some((expr) =>
     callsOf(expr).some(({ call }) => call.selectors.some((s) => s.kind !== 'other')),
   );
-  if (!branch) return true;
+  // The ordinary angle changes its lift at a collinearity even without a selector.
+  if (!branch && !['angle_eq', 'angle_sum', 'angle_diff'].includes(f.kind)) return true;
   const points = findFree(w.doc, () => undefined)
     .filter((p) => p.kind === 'point' && dependencies.has(p.id))
     .slice(0, POINTS);
