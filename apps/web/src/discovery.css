@@ -38,7 +38,15 @@
   grid-column: 1 / -1;
 }
 
+/* A long list can push the next search below the scrollport. Keep the focus ring visible. */
+.objects .discovery button,
+.objects .discovery summary {
+  scroll-margin-block: 6px;
+}
+
 .side .objects .discovery .claim-actions button[data-discovery-start] {
+  /* Leave space for the progress message below the focused action. */
+  scroll-margin-block-end: 3rem;
   flex: 1;
   min-height: 32px;
   border-radius: 6px;
@@ -114,10 +122,5 @@
 
   .objects .discovery summary {
     padding-block: 12px;
-  }
-
-  .objects .discovery button,
-  .objects .discovery summary {
-    scroll-margin-block: 6px;
   }
 }

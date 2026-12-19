@@ -152,6 +152,22 @@ export async function keyboardSearch(page: Page, label: string) {
   const button = page.getByRole('tabpanel').getByRole('button', { name: label, exact: true });
   await expect(button).toBeFocused();
   await expect(button).toBeInViewport({ ratio: 1 });
+  // A long disclosure can push the next search below the panel. Include the focus outline.
+  await expect
+    .poll(() =>
+      button.evaluate((node) => {
+        const frame = node.closest('[role="tabpanel"]')?.getBoundingClientRect();
+        if (!frame) return false;
+        const style = getComputedStyle(node);
+        const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+        const { top, bottom } = node.getBoundingClientRect();
+        return (
+          top - ring >= Math.max(0, frame.top) &&
+          bottom + ring <= Math.min(innerHeight, frame.bottom)
+        );
+      }),
+    )
+    .toBe(true);
   await expect(search).toHaveValue('');
   await expect(search).toHaveAttribute('aria-expanded', 'false');
 }
