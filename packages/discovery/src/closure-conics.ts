@@ -9,7 +9,6 @@
  * like any other, so the images' concyclic facts are construction facts. Sound: each rule only
  * follows recorded incidences and declared map data; it may miss a fact, never invent one.
  */
-import { formatRational } from '@geomira/num/rational';
 import type { Sets } from './closure-merge';
 import type { ClosureState, ClosureView } from './closure-view';
 import { aliases, mapSource, onInputs, onKey } from './closure-reasons';
@@ -70,39 +69,6 @@ export function onOneConic(c: ClosureView, sets: ConicSets, pts: readonly string
   for (const s of sets.values())
     if (holds(new Set([...s].map((x) => c.points.find(x))))) return true;
   return false;
-}
-
-/**
- * The points of a conic named by its parameter in declared data (the known point on(k, 1, 0) of
- * conic(A, …)'s guarantee and of conic_to_circle(k)'s fixed point): two terms on(k, u, v) that
- * are not objects (an object is a glider the user moves), on one conic class with the same
- * literals, are one point. Returns whether any class merged.
- */
-export function conicParameterUnions(c: ClosureState): boolean {
-  const first = new Map<string, string>();
-  let changed = false;
-  for (const t of c.terms.terms.values()) {
-    const e = t.expr;
-    if (t.key.startsWith('#') || e.kind !== 'call' || e.tool !== 'on' || e.args.length !== 3)
-      continue;
-    const [k, u, v] = e.args;
-    const kk = k === undefined ? undefined : c.terms.exprKeys.get(k);
-    if (kk === undefined || !isConic(c, kk) || u?.kind !== 'lit' || v?.kind !== 'lit') continue;
-    const id = `${c.points.find(kk)}|${formatRational(u.value)}|${formatRational(v.value)}`;
-    const seen = first.get(id);
-    if (seen === undefined) first.set(id, t.key);
-    else if (
-      c.points.union(
-        seen,
-        t.key,
-        c.reasons?.put(`same parameter(${seen},${t.key})`, 'Same conic parameter', [
-          c.points.why(kk),
-        ]),
-      )
-    )
-      changed = true;
-  }
-  return changed;
 }
 
 /**

@@ -96,6 +96,7 @@ const CENTER_TOOL = 'center';
 class Builder {
   readonly terms = new Map<string, Term>();
   readonly instances: Instance[] = [];
+  private readonly parameters = new WeakMap<Expr, string>();
   private readonly radial = new Map<string, readonly [string, string]>();
   readonly same: [string, string][] = [];
   readonly centers = new Map<string, string>();
@@ -117,7 +118,9 @@ class Builder {
       case 'str':
         return `s${JSON.stringify(e.value)}`;
       case 'call':
-        return constructionKey(e, this.registry, this.kinds) ?? `@${place}`;
+        return (
+          this.parameters.get(e) ?? constructionKey(e, this.registry, this.kinds) ?? `@${place}`
+        );
       default:
         return assertNever(e, 'expression');
     }
@@ -177,7 +180,7 @@ class Builder {
     const facts = guaranteesFor(spec, kinds);
     facts.forEach((g, gi) => {
       const args = g.args.map((t, ti) => {
-        const e = instantiate(t, c, selfExpr);
+        const e = instantiate(t, c, selfExpr, this.parameters);
         return e === undefined
           ? undefined
           : this.term(e, `${place}:g${String(gi)}.${String(ti)}`, depth + 1);
@@ -207,7 +210,7 @@ class Builder {
 
   /** The key of a term of a map's data over the call (registered with its own guarantees). */
   termKey(x: GuaranteeTerm, w: Where, tag: string): string | undefined {
-    const e = instantiate(x, w.c, w.self);
+    const e = instantiate(x, w.c, w.self, this.parameters);
     return e === undefined ? undefined : this.term(e, `${w.place}:${tag}`, w.depth + 1);
   }
 
@@ -261,15 +264,43 @@ function literalOf(x: GuaranteeTerm, c: CallExpr): Rational | undefined {
 }
 
 /** A guarantee term as an expression over the call (the result is `self`). */
-function instantiate(t: GuaranteeTerm, c: CallExpr, self: Expr): Expr | undefined {
+function instantiate(
+  t: GuaranteeTerm,
+  c: CallExpr,
+  self: Expr,
+  parameters: WeakMap<Expr, string>,
+): Expr | undefined {
   if (t === 'result') return self;
   if (typeof t === 'number') return c.args[t];
   if ('lit' in t) {
     const r = parseRational(t.lit);
     return r.ok ? lit(r.value) : undefined;
   }
-  const args = t.args.map((a) => instantiate(a, c, self));
-  return args.every((a): a is Expr => a !== undefined) ? call(t.tool, args) : undefined;
+  const args = t.args.map((a) => instantiate(a, c, self, parameters));
+  if (!args.every((a): a is Expr => a !== undefined)) return undefined;
+  const result = call(t.tool, args);
+  // ADR-0132. A registry-defined parameter is fixed. A user glider is
+  // independently movable, and reordering a conic can change its anchor.
+  const [k, u, v] = args;
+  if (
+    t.tool === 'on' &&
+    args.length === 3 &&
+    k?.kind === 'ref' &&
+    u?.kind === 'lit' &&
+    v?.kind === 'lit'
+  ) {
+    parameters.set(
+      result,
+      '@fixed(' +
+        objectKey(k.id) +
+        ',' +
+        formatRational(u.value) +
+        ',' +
+        formatRational(v.value) +
+        ')',
+    );
+  }
+  return result;
 }
 
 /** The construction facts of every object of `doc` (managed images included). */

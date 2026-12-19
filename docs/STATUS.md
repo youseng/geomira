@@ -35,6 +35,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0130 | Lead      | Enclosures for selected points and condition members        |
 | 0131 | Lead      | Motion checks for every link                                |
 | 0132 | Lead      | Conic anchors and independent gliders                       |
+| 0133 | Lead      | Nondegenerate pencil sections                               |
 
 ### Progress
 
@@ -51,6 +52,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-19 14:09 UTC • Verified and merged the provenance worker at `74ddd1d`. Finder and claim sources at `2fa01d2` match the measured combined preview. Its 78 focused web tests also passed. Next reduce repeated equalities, check transformed figures and finish the phone layout verification. The combined preview found 33/41 development goals (80.5%), 0 folded, 0 hidden, median 1 and p90 7 above, 0/880 audit failures. The separate 76-drawing solution review went from 20 to 25/71 eligible steps, 3 in folds, 14 hidden and 0/1,109 failures. In the first simulated development review 262/579 upper-tier units were trivial, 210 standard, 51 useful and 56 key. Reviewers also flagged 230 links in 65 mixed classes. We now distinguish order within a range from full-line incidence. A full archived solution checkpoint is running.
 
 ### Done
+
+- The [anchor tests](../packages/discovery/test/conic-anchors.test.ts) caught a false identification from reordering points on a conic. [ADR-0132](adr/0132-conic-anchors.md) also separates independently movable gliders. All 20 focused tests passed.
 
 - The [implicit branch checks](../packages/discovery/test/branch-inputs.test.ts) for unsigned rotations and clamped gliders failed before [ADR-0131](adr/0131-motion-for-every-checked-link.md). The revision passed 46 focused tests including the unchanged 150-object budget.
 

@@ -47,12 +47,7 @@ import {
   mapUnions,
 } from './closure-maps';
 import { midpointRules } from './closure-mid';
-import {
-  conicImageCircles,
-  conicParameterUnions,
-  conicSetsOf,
-  invariantIncidences,
-} from './closure-conics';
+import { conicImageCircles, conicSetsOf, invariantIncidences } from './closure-conics';
 
 export type { FactData } from './closure-data';
 
@@ -257,10 +252,7 @@ function* fixpoint(
     const mapped = mapUnions(c);
     const projected = projectiveLines(c, raw);
     const fixed = fixedIncidences(c, raw);
-    const conics =
-      conicImageCircles(c, raw, c.conicSets) ||
-      invariantIncidences(c, raw) ||
-      conicParameterUnions(c);
+    const conics = conicImageCircles(c, raw, c.conicSets) || invariantIncidences(c, raw);
     yield undefined;
     const mid = yield* midpointRules(c, raw.circles);
     yield undefined;
