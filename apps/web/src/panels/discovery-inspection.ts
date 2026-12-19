@@ -44,6 +44,8 @@ export class Inspections {
       owner === 'construction' ? r.construction.count : (r.facts[owner]?.consequences?.count ?? 0);
   }
 
+  readonly snapshot = () => this.checked.size;
+
   read(index: number): Entry | undefined {
     return this.checked.get(index);
   }

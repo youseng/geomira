@@ -34,6 +34,13 @@ function hasClaim(doc: Pick<Document, 'claims'>, f: Fact): boolean {
   );
 }
 
+/** A failed local check or an undefined drawing cannot be offered as a finding. */
+export function reportable(fact: FoundFact): boolean {
+  const v = fact.verdict;
+  const legacy = fact.tier === undefined && !v.current;
+  return v.kind === 'holds' && v.regime === 'local' && (legacy || v.current?.value === 'true');
+}
+
 /** Only an inspection of this very entry can add its checked statement (ADR-0114). */
 function member(result: FindResult, fact: FoundFact | InspectedFact): boolean {
   if (!('inspection' in fact)) return result.facts.includes(fact);
@@ -46,8 +53,6 @@ function member(result: FindResult, fact: FoundFact | InspectedFact): boolean {
     fact.args === source.args &&
     fact.expressions === source.expressions &&
     fact.chain === undefined &&
-    verdict.kind === 'holds' &&
-    verdict.regime === 'local' &&
     verdict.n === result.budget.n &&
     verdict.current?.value === 'true'
   );
@@ -59,7 +64,12 @@ export function addFact(
   fact: FoundFact | InspectedFact,
 ): void {
   const doc = store.current().doc;
-  if (discovery.fresh(run, doc) && member(run.result, fact) && !hasFact(doc, fact))
+  if (
+    discovery.fresh(run, doc) &&
+    reportable(fact) &&
+    member(run.result, fact) &&
+    !hasFact(doc, fact)
+  )
     store.apply(factEdit(fact));
 }
 
