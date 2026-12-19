@@ -131,6 +131,12 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0226 | Lead      | Additional structure in intermediate steps                   |
 | 0227 | Lead      | Stability checks on displayed and hidden premises            |
 | 0228 | Lead      | Tests after changes to the public discovery builds           |
+| 0229 | Lead      | Equal directions from coincident angle bisectors             |
+| 0230 | Lead      | Angle cost and shared ordinary-angle consequences            |
+| 0231 | Lead      | Range and order explanations after a displayed fact          |
+| 0232 | Lead      | Repeated links in a result class                             |
+| 0233 | Lead      | Confirmation and determinism in the complete review          |
+| 0234 | Lead      | Follow-up checks in the browser                              |
 
 ### Progress
 
