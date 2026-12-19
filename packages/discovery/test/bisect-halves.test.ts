@@ -74,3 +74,42 @@ it('distinguishes the two possible choices of ray on each bisector', () => {
   expect(check(sectors(2, 3, true)).d).toBeUndefined();
   expect(check(sectors(0, 2, false)).d).toBeUndefined();
 });
+
+/** ADR-0243. The reflected point can be unnamed, on the line to a second intersection. */
+function mirrored(u: number, v: number, s: number, t: number, named: boolean, off = false) {
+  const f = new Figure()
+    .point('O', u, v)
+    .point('P', u + 4, v + 3)
+    .point('X', u + 4 * s - 3 * t, v + 3 * s + 4 * t)
+    .point('C', u + 5, v + 2)
+    .def('l', 'line', 'O', off ? 'C' : 'P')
+    .def('w', 'circle', 'P', 'O');
+  const image = c('reflect', 'X', 'l');
+  if (named) f.def('R', 'reflect', 'X', 'l');
+  return f.def('g', 'line', 'O', named ? 'R' : image).def('Y', 'other', 'g', 'w', 'O');
+}
+
+it('selects the internal bisector only on the reflected ray', () => {
+  const rng = createRng(243);
+  for (let i = 0; i < 40; ++i) {
+    const u = rng.nextInt(15) - 7,
+      v = rng.nextInt(11) - 5;
+    const s = 1 + rng.nextInt(6),
+      t = (1 + rng.nextInt(9)) * (i % 2 ? -1 : 1);
+    const named = i % 4 < 2;
+    const f = mirrored(u, v, s, t, named);
+    const { d, result } = i % 8 < 4 ? check(f) : check(f, 'Y', 'X');
+    expect(result.value).toBe('true');
+    expect(d?.cost).toBeLessThan(LONG_DERIVATION_COST);
+    const other = check(mirrored(u, v, -s, t, named));
+    expect(other.result.value).toBe('false');
+    expect(other.d).toBeUndefined();
+  }
+}, 60000);
+
+it('needs the proposed internal axis through both marks', () => {
+  const { d, result } = check(mirrored(1, -2, 2, 3, false, true));
+  expect(result.value).toBe('false');
+  expect(d).toBeUndefined();
+  expect(check(mirrored(0, 0, 2, 0, false)).d).toBeUndefined();
+});

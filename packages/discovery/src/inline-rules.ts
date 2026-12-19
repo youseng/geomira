@@ -5,6 +5,7 @@ import { ONE } from '@geomira/num/rational';
 import { termArgs, type Closure, type FactData } from './closure';
 import { parallelMidline } from './inline-midline';
 import { axisMidpoint, isoscelesAxis } from './axis-witness';
+import { reflectedArms } from './reflected-arms';
 import { bisectHalves } from './bisector-halves';
 import { circleBase } from './angles';
 import { projectiveJoins } from './projective-joins';
@@ -132,23 +133,12 @@ function bisector(k: Knowledge, f: Fact): Witness | undefined {
   if (!circleBase(k.closure, [x.id, o.id, y.id].map(objectKey))) return undefined;
   const args = [x.id, o.id, p.id, p.id, o.id, y.id].map((id) => ({ id }));
   const d = k.explainCurrent({ kind: 'angle_eq', args });
-  return best(
-    step(f.key, 'Equal ordinary angles on the bisector line', [witness(d)]),
-    best(
-      best(
-        sameBisector(k.closure, f.key, p.id, x.id, o.id, y.id),
-        bisectHalves(
-          k.closure,
-          f.key,
-          objectKey(x.id),
-          objectKey(o.id),
-          objectKey(p.id),
-          objectKey(y.id),
-        ),
-      ),
-      isoscelesAxis(k, f.key, p.id, x.id, o.id, y.id),
-    ),
-  );
+  const rays = [objectKey(x.id), objectKey(o.id), objectKey(p.id), objectKey(y.id)] as const;
+  let route = step(f.key, 'Equal ordinary angles on the bisector line', [witness(d)]);
+  route = best(route, sameBisector(k.closure, f.key, p.id, x.id, o.id, y.id));
+  route = best(route, bisectHalves(k.closure, f.key, ...rays));
+  route = best(route, isoscelesAxis(k, f.key, p.id, x.id, o.id, y.id));
+  return best(route, reflectedArms(k.closure, f.key, ...rays));
 }
 
 /** An inline radical axis is the line through two distinct common
