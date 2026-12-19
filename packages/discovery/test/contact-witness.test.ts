@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { claimKindRegistry } from '@geomira/claims/kind-registry';
 import { evalClaim } from '@geomira/claims/eval-claim';
 import { createRng } from '@geomira/num/rng';
+import { ONE } from '@geomira/num/rational';
 import { c, Figure, n, near } from '../../claims/test/helpers/build';
 import { withFact } from '../src/confirm';
 import { knowledgeSteps } from '../src/derive';
@@ -114,4 +115,26 @@ it('an endpoint of an equal radius on the other side need not belong to an arc',
   expect(read('on', 'P', 'w').d).toBeDefined();
   expect(read('on', 'P', 'u').checked.value).toBe('false');
   expect(read('on', 'P', 'u').d).toBeUndefined();
+});
+
+it('recognizes equal contact radii of in- and excircles', () => {
+  const rng = createRng(7905);
+  for (let i = 0; i < 28; i++) {
+    const f = new Figure()
+      .point('A', rng.nextInt(8), 5 + rng.nextInt(7))
+      .point('B', -4, 0)
+      .point('C', 5, 0)
+      .def('w', i % 2 ? 'incircle' : 'excircle', 'A', 'B', 'C')
+      .def('I', 'center', 'w')
+      .def('K', 'foot', 'I', 'A', 'B')
+      .def('L', 'foot', 'I', 'A', 'C');
+    const k = drain(knowledgeSteps(f.doc, REGISTRY, kinds));
+    const data = {
+      kind: 'length',
+      args: [...Array.from('IKLI', (z) => ({ id: f.id(z) })), { lit: ONE }],
+    };
+    const w = withFact(f.doc, data);
+    expect(evalClaim(w.doc, w.id, REGISTRY).value).toBe('true');
+    expect(k.explain(data)?.parents).toEqual([]);
+  }
 });

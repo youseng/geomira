@@ -29,6 +29,7 @@ import type { Derivation, DeriveRule } from './types';
 import { closureWitness } from './closure-witness';
 import { AffineIncidence } from './affine';
 import { contactWitness } from './contact-witness';
+import { Symmetry } from './symmetry-witness';
 import { aliases, mapSource } from './closure-reasons';
 import { beforeLast, extendsSnapshot, freshPrefix, type Snapshot } from './provenance-prefix';
 import { expand, givenKey, goalKey, step, type Input, type Witness } from './provenance';
@@ -85,6 +86,7 @@ type Route = { readonly rule: Derivation['rule']; readonly root: Witness };
 
 export class Knowledge {
   private prior: Knowledge | undefined;
+  private readonly symmetry: Symmetry;
   private affine: AffineIncidence | undefined;
   private readonly standaloneLimit: number | undefined;
   constructor(
@@ -94,6 +96,7 @@ export class Knowledge {
     private readonly snapshot: Snapshot,
     previous?: Knowledge,
   ) {
+    this.symmetry = new Symmetry(closure);
     if (previous !== undefined && extendsSnapshot(snapshot, previous.snapshot))
       this.prior = previous;
     else {
@@ -117,17 +120,17 @@ export class Knowledge {
 
   /** Prior to formal vector expansion. A named theorem with an equivalent
    * algebraic computation is still useful inside its standard group. */
-  geometric(fact: FactData): Derivation | undefined {
+  geometric(fact: FactData, vectors = false): Derivation | undefined {
     if (!this.closure.admits(fact)) return undefined;
     const goal = givenKey(this.closure.kinds, fact);
     const route = this.route(fact.kind, termArgs(fact.args), goal, true);
-    return route && expand(route.rule, route.root);
+    const base = route && expand(route.rule, route.root);
+    return vectors ? this.shortest(fact, goal, base) : base;
   }
 
   /** One complete witness in this snapshot only. Never visits or rebuilds an earlier prefix. */
   explainCurrent(fact: FactData): Derivation | undefined {
-    if (!this.closure.admits(fact)) return undefined;
-    return this.shortest(fact, givenKey(this.closure.kinds, fact), this.geometric(fact));
+    return this.geometric(fact, true);
   }
 
   /** The cheapest replayable route found, including all previously shown prefixes. */
@@ -184,6 +187,7 @@ export class Knowledge {
     const rule = known?.external?.rule ?? 'incidence';
     if (known?.cost === 0) return { rule, root: known };
     offer(rule, known);
+    if (kind === 'length') offer('incidence', this.symmetry.equalLengths(args, goal));
     offer('incidence', contactWitness(c, kind, args, goal));
     offer('angles', angleWitness(c, this.vars, this.lattice, kind, args, goal));
     if (transport) {
@@ -229,6 +233,11 @@ export class Knowledge {
     transport: boolean,
   ): Exclude<DeriveRule, 'part'> | undefined {
     if (this.closure.holds(kind, args)) return 'incidence';
+    if (
+      kind === 'length' &&
+      this.symmetry.equalLengths(args, goalKey(this.closure.kinds, kind, args))
+    )
+      return 'incidence';
     if (contactWitness(this.closure, kind, args, goalKey(this.closure.kinds, kind, args)))
       return 'incidence';
     if (anglesFollow(this.closure, this.vars, this.lattice, kind, args)) return 'angles';

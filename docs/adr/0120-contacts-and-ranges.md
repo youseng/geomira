@@ -15,6 +15,8 @@ Tangency concerns full supporting curves. For membership require an unrestricted
 
 A tested membership with a construction witness for incidence on the full supporting curve can supply new information about order. [Keep it visible](../../packages/discovery/test/position-priority.test.ts) at the end of its priority band, after new geometric relations. Explain on its card what the range check adds. This ranking rule grants no premise.
 
+Equal radii can use either direct membership or the preceding projection rule at each end. Require both witnesses and one common center and circle. This comparison concerns the underlying circle only. See the [contact equality tests](../../packages/discovery/test/contact-witness.test.ts).
+
 ## Consequences
 
 The finder can account for several givens that were being reported as new. It may still report genuine information about order when membership in a finite range is undecided. [Contact laws](../../packages/discovery/test/contact-witness.test.ts) and [endpoint laws](../../packages/discovery/test/endpoint-ranges.test.ts) cover exact and numeric figures, a displayed premise, near alignment, coincident circles, excluded arcs and extensions of a segment.

@@ -130,3 +130,32 @@ export function contactWitness(c: Closure, kind: string, args: readonly TermArg[
   if (c.isCircle(x) && c.isLine(y)) return lineContact(c, goal, y, x);
   return c.isCircle(x) && c.isCircle(y) ? circles(c, goal, x, y) : undefined;
 }
+
+/** A radius may end at a point identified by projection onto a tangent.
+ * Use the underlying circle here. No claim about membership in an arc follows. */
+export function equalRadiiAt(
+  c: Closure,
+  goal: string,
+  o: string,
+  p: string,
+  q: string,
+): Witness | undefined {
+  if (p === q || o === p || o === q) return undefined;
+  let result: Witness | undefined;
+  for (const [circle, center] of c.centerOf) {
+    if (center !== o || !c.isCircle(circle)) continue;
+    const radial = (a: string) =>
+      c.reasons?.get(onKey(a, circle)) ?? membership(c, `radius(${circle},${a})`, a, circle);
+    const first = radial(p);
+    if (!first) continue;
+    result = best(
+      result,
+      step(goal, 'Radii of the same circle', [
+        c.reasons?.get(centerKey(o, circle)),
+        first,
+        radial(q),
+      ]),
+    );
+  }
+  return result;
+}

@@ -1,0 +1,71 @@
+/** ADR-0121. Equal lengths from a line of symmetry or from a common midpoint. */
+import type { Closure } from './closure';
+import type { TermArg } from './closure-data';
+import { midpointsOf } from './closure-mid';
+import { aliases, directionInputs, lineInputs, midKey, perpKey } from './closure-reasons';
+import { equalRadiiAt } from './contact-witness';
+import { best, step, type Witness } from './provenance';
+
+export class Symmetry {
+  private mids: Map<string, string> | undefined;
+  constructor(private readonly c: Closure) {}
+
+  /** Index the same bounded midpoint list as the closure. */
+  private midpoint(a: string, b: string): string | undefined {
+    const c = this.c;
+    this.mids ??= new Map(midpointsOf(c).map(({ x, y, m }) => [c.segment(x, y), m]));
+    return this.mids.get(c.segment(a, b));
+  }
+
+  /** The half turn about M interchanges A with X and B with Y. */
+  private halfTurn(goal: string, a: string, b: string, x: string, y: string) {
+    const c = this.c;
+    const m = this.midpoint(a, x);
+    if (!m || this.midpoint(b, y) !== m || !c.apart(a, x) || !c.apart(b, y)) return undefined;
+    return step(goal, 'Opposite sides by a half turn', [
+      c.reasons?.get(midKey(m, a, x)),
+      c.reasons?.get(midKey(m, b, y)),
+    ]);
+  }
+
+  /** The perpendicular to XY at its midpoint is the equidistance locus. */
+  private mirror(goal: string, o: string, x: string, y: string) {
+    const c = this.c;
+    if (!c.apart(x, y)) return undefined;
+    const m = this.midpoint(x, y);
+    if (!m) return undefined;
+    const l = c.lineThrough(x, y),
+      n = c.lineThrough(o, m);
+    if (!l || !n) return undefined;
+    const perpendicular = c.reasons?.get(perpKey(c.parallelClass(l), c.parallelClass(n)));
+    if (!perpendicular) return undefined;
+    return step(goal, 'Point on the perpendicular bisector', [
+      c.reasons?.get(midKey(m, x, y)),
+      ...lineInputs(c, x, y, l),
+      ...lineInputs(c, o, m, n),
+      ...directionInputs(c, l),
+      ...directionInputs(c, n),
+      perpendicular,
+    ]);
+  }
+
+  equalLengths(args: readonly TermArg[], goal: string): Witness | undefined {
+    const scale = args[4];
+    if (args.length !== 5 || !scale || !('lit' in scale) || scale.lit.num !== scale.lit.den)
+      return undefined;
+    const c = this.c;
+    const ids = args.flatMap((x) => ('key' in x ? [x.key] : []));
+    const [a, b, x, y] = ids.map((id) => c.points.find(id));
+    if (!a || !b || !x || !y || !c.apart(a, b) || !c.apart(x, y)) return undefined;
+    const key = `symmetry(${c.segment(a, b)},${c.segment(x, y)})`;
+    const p = [a, b].find((t) => t === x || t === y);
+    let route: Witness | undefined;
+    if (p) {
+      const u = a === p ? b : a,
+        v = x === p ? y : x;
+      route = best(this.mirror(key, p, u, v), equalRadiiAt(c, key, p, u, v));
+    } else route = best(this.halfTurn(key, a, b, x, y), this.halfTurn(key, a, b, y, x));
+    if (!route) return undefined;
+    return step(goal, 'Equal segments', [...aliases(c, ids), route], 0);
+  }
+}

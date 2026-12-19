@@ -12,6 +12,8 @@ For a positive rational k, check whether B − A = t(D − C) for a single ratio
 
 Keep the shorter of a geometric and a vector derivation. A standard entry with a short direct geometric derivation is already accounted for. A named theorem such as the 2 to 1 centroid ratio may still be checked and listed in its fold when a formal vector expansion can recover it. Each such theorem consumes an ordinary local test. Exclude displayed keys from the hidden lists.
 
+Two more exact one-step comparisons use [midpoint symmetry](../../packages/discovery/src/symmetry-witness.ts). When M is the midpoint of distinct X and Y and OM is perpendicular to XY, OX = OY. Require the midpoint, both joins and the perpendicular direction. When M bisects AX and BY with each pair apart, the half turn about M sends AB to XY. Require both midpoint witnesses. Both comparisons require proper target segments and unit scale. [Tests](../../packages/discovery/test/symmetry-witness.test.ts) check both orientations, reflected points, random rational positions and missing premises.
+
 ## Consequences
 
 An equality can now be explained before building an equality class, leaving more of the confirmation budget for other findings. No distance is inferred from numeric coordinates alone. [Tests](../../packages/discovery/test/affine-lengths.test.ts) compare the identities to exact evaluation, reverse the arrows and reject invalid literals, zero directions and independent points at equal or nearly equal distances.
