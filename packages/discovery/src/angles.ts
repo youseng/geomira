@@ -109,7 +109,7 @@ function litAt(args: readonly TermArg[], i: number): Rational | undefined {
 }
 
 /** Pairwise apart, and the first three not collinear (a circle through them). */
-function circleBase(c: ClosureState, pts: readonly string[]): boolean {
+export function circleBase(c: ClosureState, pts: readonly string[]): boolean {
   for (let i = 0; i < pts.length; i++)
     for (let j = i + 1; j < pts.length; j++) if (!c.apart(pts[i] ?? '', pts[j] ?? '')) return false;
   const [a, b, d] = pts;

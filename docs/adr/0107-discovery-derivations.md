@@ -77,6 +77,16 @@ deciding sign outside the existing dimensionless band. A sum congruent to 0° ca
 or ambiguous orientations give no such inference. This permits a local derivation only
 while the configuration retains these orders. Reporting still requires confirmation.
 
+### A chord and its perpendicular diameter
+
+Require four pairwise distinct points D, E, M and K of a known circle with a proper
+noncollinear base and the length equalities MD = ME and KD = KE. Both M and K lie on the
+perpendicular bisector of DE, so MK is a diameter. Normalize the circle to the unit
+circle with M = 1 and K = −1. Then D and E are conjugate and (D − 1)/(D + 1) is purely
+imaginary. Dividing it by its conjugate gives −1, hence harmonic(D, E, M, K). This also
+holds with the two pairs exchanged. All three premises must be recorded. The rule is
+checked over the rationals in `harmonic-diameter.test.ts`.
+
 ## Consequences
 
 A short derivation can be inspected all the way back to definitions and actual displayed

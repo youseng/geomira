@@ -17,6 +17,7 @@ import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import { closureSteps, termArgs, type Closure, type FactData } from './closure';
 import type { TermArg } from './closure-view';
 import { fixedBy, fixedInputs, imagesOf } from './closure-maps';
+import { harmonicByDiameter } from './harmonic-diameter';
 import { harmonicByInversion } from './harmonic-maps';
 import { crossRatioBySection } from './harmonic-sections';
 import { angleWitness, anglesFollow, latticeSteps } from './angle-lattice';
@@ -161,6 +162,9 @@ export class Knowledge {
           trySource('collinear');
       }
     }
+    harmonicByDiameter(c, kind, args, (inputs) => {
+      offer('incidence', step(goal, 'Harmonic division by a perpendicular diameter', inputs));
+    });
     harmonicByInversion(c, kind, args, (inputs) => {
       offer('transport', step(goal, 'Harmonic inverse points', inputs));
     });
@@ -184,6 +188,7 @@ export class Knowledge {
     if (anglesFollow(this.closure, this.vars, this.lattice, kind, args)) return 'angles';
     if (transport && this.transported(kind, args)) return 'transport';
     if (harmonicByInversion(this.closure, kind, args)) return 'transport';
+    if (harmonicByDiameter(this.closure, kind, args)) return 'incidence';
     if (crossRatioBySection(this.closure, kind, args)) return 'incidence';
     return undefined;
   }
