@@ -47,7 +47,11 @@ function* branchChallenge(e: CheckEnv, f: Fact, w: ReturnType<typeof withFact>):
   const dependencies = closureOf(w.doc, args.flatMap(refsOf));
   const defs = w.doc.objects.filter((o) => dependencies.has(o.id)).map((o) => o.def);
   const branch = [...args, ...defs].some((expr) =>
-    callsOf(expr).some(({ call }) => call.selectors.some((s) => s.kind !== 'other')),
+    // Condition paths encode their branch in the mode and ranking point.
+    callsOf(expr).some(
+      ({ call }) =>
+        call.tool === 'condition_path' || call.selectors.some((s) => s.kind !== 'other'),
+    ),
   );
   // An ordinary angle can change lift and an incidence can leave a range without a selector.
   if (!branch && !['angle_eq', 'angle_sum', 'angle_diff', 'on'].includes(f.kind)) return true;
