@@ -26,6 +26,12 @@ Given two defined circles with distinct centers, every common point has zero pow
 
 A single point at tangency supports incidence. A chord needs two distinct points. A nested circle definition or radical axis is allowed in a premise. Check the values of nested circles with the kernel on the screen's existing value map. Only full lines and circles can be named in an incidence conclusion, since being on a carrier says nothing about the range of a segment or arc.
 
+### Radical center
+
+For three circles with noncollinear centers, report their three radical axes concurrent. If a named point lies on two axes, report it on the third. If the third is given by two distinct common points, also report collinearity with those points when all three points are distinct. Subtracting powers gives two independent linear equations. Their solution has equal power to all three circles, so it satisfies the third equation.
+
+Index each known axis by its pair of circles, including common chords. Match triples only when all three pairs are represented. The center triangle must have its minimum altitude and minimum angle sine outside the corresponding decision bands. Disjoint circles are allowed.
+
 ### Spiral similarity
 
 For a direct similarity fixing S with A ↦ C and B ↦ D, let X be a point on both AC and BD. Require six pairwise distinct finite points and noncollinear XAB and XCD. Then X, A, B, S are concyclic, as are X, C, D, S. Also report incidence of S with either circle when named.
