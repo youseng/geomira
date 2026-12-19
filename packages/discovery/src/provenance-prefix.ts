@@ -37,16 +37,28 @@ export function extendsSnapshot(now: Snapshot, prev: Snapshot): boolean {
   );
 }
 
+function group(s: Snapshot, f: FactData | undefined): string | undefined {
+  return f === undefined || f.derivation?.rule === 'library' ? undefined : givenKey(s.kinds, f);
+}
+
 /** End of the preceding batch, when a caller did not retain the previous snapshot. */
 export function beforeLast(s: Snapshot): number {
-  const group = (f: FactData | undefined) =>
-    f === undefined
-      ? undefined
-      : f.derivation?.rule === 'library'
-        ? 'library'
-        : givenKey(s.kinds, f);
-  const key = group(s.extra.at(-1));
+  const key = group(s, s.extra.at(-1));
   let n = s.extra.length;
-  while (n > 0 && group(s.extra[n - 1]) === key) n--;
+  while (n > 0 && group(s, s.extra[n - 1]) === key) n--;
+  return n;
+}
+
+/** The finder supplies prior snapshots in bounded jobs. Cap synchronous standalone rebuilds. */
+const MAX_FRESH_GROUPS = 64;
+
+export function freshPrefix(s: Snapshot): number {
+  if (s.extra.length <= MAX_FRESH_GROUPS) return s.extra.length;
+  let n = 0;
+  for (let count = 0; n < s.extra.length && count < MAX_FRESH_GROUPS; ++count) {
+    const key = group(s, s.extra[n]);
+    do n++;
+    while (n < s.extra.length && group(s, s.extra[n]) === key);
+  }
   return n;
 }

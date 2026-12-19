@@ -266,3 +266,23 @@ it('replays projective transport, an image of infinity and a conic sent to a cir
   check(g, fact(g, 'equal', 'A* A'));
   check(g, fact(g, 'concyclic', 'A* B* C* D*'));
 });
+
+it('a fresh oversized premise list cannot launch unbounded synchronous prefix rebuilding', () => {
+  const f = rectangle();
+  const first = fact(f, 'length', 'A O B O', 1);
+  const other = fact(f, 'length', 'A O D O', 1);
+  const next = fact(f, 'length', 'B O C O', 1);
+  const target = fact(f, 'length', 'A O C O', 1);
+  const earlier = [
+    first,
+    ...Array.from({ length: 63 }, (_, i) => ({ ...other, key: 'link' + String(i) })),
+  ];
+  const extra = [...earlier, next];
+  const fresh = knowledge(f, extra);
+  expect(fresh.derives(target)).toBeDefined();
+  expect(fresh.explain(target)).toBeUndefined();
+  const retained = knowledge(f, extra, knowledge(f, earlier));
+  expect(retained.explain(target)?.cost).toBe(1);
+  const grouped = extra.map((x) => ({ ...x, key: 'one displayed group' }));
+  expect(knowledge(f, grouped).explain(target)?.parents).toEqual(['one displayed group']);
+});

@@ -28,7 +28,7 @@ import type { MapRecord, Terms } from './terms';
 import type { Derivation, DeriveRule } from './types';
 import { closureWitness } from './closure-witness';
 import { aliases, mapSource } from './closure-reasons';
-import { beforeLast, extendsSnapshot, type Snapshot } from './provenance-prefix';
+import { beforeLast, extendsSnapshot, freshPrefix, type Snapshot } from './provenance-prefix';
 import { expand, givenKey, goalKey, step, type Input, type Witness } from './provenance';
 import { formatRational } from '@geomira/num/rational';
 
@@ -83,6 +83,7 @@ type Route = { readonly rule: Derivation['rule']; readonly root: Witness };
 
 export class Knowledge {
   private prior: Knowledge | undefined;
+  private readonly standaloneLimit: number | undefined;
   constructor(
     readonly closure: Closure,
     readonly vars: AngleVars,
@@ -92,6 +93,10 @@ export class Knowledge {
   ) {
     if (previous !== undefined && extendsSnapshot(snapshot, previous.snapshot))
       this.prior = previous;
+    else {
+      const limit = freshPrefix(snapshot);
+      if (limit < snapshot.extra.length) this.standaloneLimit = limit;
+    }
   }
 
   /** The cheapest replayable route found, including all previously shown prefixes. */
@@ -110,15 +115,16 @@ export class Knowledge {
   }
 
   private *prefixes(): Generator<Knowledge> {
-    yield this;
-    for (let k = this.earlier(); k !== undefined; k = k.earlier()) yield k;
+    if (this.standaloneLimit === undefined) yield this;
+    for (let k = this.earlier(); k !== undefined; k = k.earlier())
+      if (k.standaloneLimit === undefined) yield k;
   }
 
   /** The finder passes each prior snapshot. Standalone callers may ask for one fresh prefix. */
   private earlier(): Knowledge | undefined {
     const s = this.snapshot;
     if (this.prior !== undefined || s.extra.length === 0) return this.prior;
-    const n = beforeLast(s);
+    const n = this.standaloneLimit ?? beforeLast(s);
     this.prior = drain(
       knowledgeSteps(s.doc, s.registry, s.kinds, {
         terms: this.closure.terms,

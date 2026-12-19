@@ -48,6 +48,10 @@ Listing every earlier display key as a premise also obscured which statements ac
    congruence changes a pivot. One displayed class supplies its links together under the class
    key. Insert the library as a batch. A claim without a complete explanation cannot be hidden
    on the strength of a screening result.
+   Standalone callers without a preceding snapshot may synchronously reconstruct at most
+   64 displayed groups. For longer lists they use the first 64 groups for explanations to
+   preserve earlier costs. Screening always sees every premise. The finder supplies its own
+   sequence of snapshots in the job, bounded by the result budget (50 by default).
 6. Refuse unsafe integer inputs, products, differences, accumulated weights or costs. A failed
    insertion must leave the entire basis intact. In particular the later subtraction can
    otherwise mask rounding of the product. For m = 2⁵² the rows (1, m − 1) and (0, 2) cannot give
