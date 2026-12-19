@@ -39,6 +39,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-19 13:18 UTC • Integrated cards at `5e72149`. In a combined trial the development goal rate reached 33/41 (80.5%), 0 folded, 0 hidden, median 3 and p90 7 above, 0/872 audit failures. All eight misses changed on fresh draws. The separate solution trial on all 76 development figures found 20/71 eligible steps, 2 folded, 14 hidden and 0/1,117 audit failures. Independent simulated reviewers are rating the 579 upper-tier units. A class could reference a later incidence, fixed in the combined trial. The W2 branch caught a delayed first look in the web test of the 156-object figure. Its time slicing is being addressed before integration. The combined candidate passed the same unchanged test with eight facts.
 
+- 2026-12-19 14:09 UTC • Verified and merged the provenance worker at `74ddd1d`. Finder and claim sources at `2fa01d2` match the measured combined preview. Its 78 focused web tests also passed. Next reduce repeated equalities, check transformed figures and finish the phone layout verification. The combined preview found 33/41 development goals (80.5%), 0 folded, 0 hidden, median 1 and p90 7 above, 0/880 audit failures. The separate 76-drawing solution review went from 20 to 25/71 eligible steps, 3 in folds, 14 hidden and 0/1,109 failures. In the first simulated development review 262/579 upper-tier units were trivial, 210 standard, 51 useful and 56 key. Reviewers also flagged 230 links in 65 mixed classes. We now distinguish order within a range from full-line incidence. A full archived solution checkpoint is running.
+
 ### Done
 
 - [Replayable costs](../packages/discovery/test/provenance-replay.test.ts), [class witnesses](../packages/discovery/test/class-explanation.test.ts), [short angle routes](../packages/discovery/test/circle-paths.test.ts), [range evidence](../packages/discovery/test/hosted-conditions.test.ts), [ranked tiers](../packages/discovery/test/tier-order.test.ts), [standard groups](../packages/discovery/test/fold-order.test.ts) and [rechecked hidden statements](../packages/discovery/test/inspection.test.ts) connect the construction to the displayed result.
@@ -91,7 +93,7 @@ Integration, independent reviews and release verification are in progress.
 
 ### Known bugs
 
-At this intermediate checkpoint the changed screening and the old closure disagree with the frozen cap and trivia fixtures. Reproduce with `pnpm exec vitest run packages/discovery/test/{find,trivial-facts}.test.ts`. The combined trial already resolves the spiral case and explains the harmonic diameter relations. Final integration and the changed grouping contract remain to be checked.
+The interim failures in the cap and trivial-facts tests preceded the integrated search and ranking. The full merged suite is being checked.
 
 The baseline has independent audit failures. Run `pnpm discovery:benchmark --all --out report.md` at a checkpoint to reproduce. The public gate remains closed.
 
