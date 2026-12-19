@@ -19,6 +19,7 @@ import type { Registry } from '@geomira/kernel/registry';
 import type { GuaranteeTerm, MapFacts, MapType } from '@geomira/kernel/tool';
 import type { ValueKind } from '@geomira/kernel/value';
 import type { DefinedTerms } from './closure-defined';
+import { radiusContacts } from './radius-contact';
 import { conditionFacts } from './condition-facts';
 import { drain, type Ticking } from './ticking';
 
@@ -332,8 +333,10 @@ export function* termSteps(
     b.same.push([own, k]);
     if (o.def.kind === 'call') b.call(o.def, own, ref(o.id), String(o.id), 0);
   }
-  if (checked)
+  if (checked) {
     b.instances.push(...(yield* conditionFacts(doc, b.terms, b.exprKeys, objectKey, checked)));
+    b.instances.push(...(yield* radiusContacts(doc, checked, objectKey)));
+  }
   return {
     checked,
     terms: b.terms,
