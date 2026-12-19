@@ -21,6 +21,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0116 | W2        | Affine incidence from definitions                           |
 | 0117 | W2        | Short integer paths in the angle lattice                    |
 | 0118 | W2        | Isolated solutions, midpoints and projective joins          |
+| 0119 | Lead      | Additional circle incidences on unnamed objects             |
 
 ### Progress
 
@@ -31,6 +32,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-19 12:14 UTC • Development checkpoint at `fd48384`. 17/41 eligible found, 0 folded, 5 hidden, median 1, p90 3 above, 0/884 independent audit failures. A separate combined trial exposed an ordinary angle going supplementary as a glider moved. The new chart checks reject it. Integrated result identity, recognition and both libraries through `2898fd9` after green worker verifications. The new searches await the derivation engine. Its first dependency check found type import cycles. A leaf module resolved those in `5c5d807`, with full verification queued. Next connect the search, ranking and inspection. The public gate stays closed.
 
 - 2026-12-19 12:53 UTC • Integrated the verified interface at `c4f1176` and affine incidence at `08147ef`. A combined engine trial found 32/41 eligible, 0 folded, 0 hidden, median 3, p90 7 above and 0/969 independent audit failures after [joint motions](../packages/discovery/test/branch-joint.test.ts) caught an inscribed angle changing arcs. The older finder on `489587a` failed three GitHub tests as expected during integration. The internal engine and card checks continue. A mobile palette scroll fix is being verified separately. The maintainer has also requested [a second review](benchmarks/discovery-solution-protocol.md) covering the steps used in published solutions and any remaining trivial findings.
+
+- 2026-12-19 13:18 UTC • Integrated cards at `5e72149`. In a combined trial the development goal rate reached 33/41 (80.5%), 0 folded, 0 hidden, median 3 and p90 7 above, 0/872 audit failures. All eight misses changed on fresh draws. The separate solution trial on all 76 development figures found 20/71 eligible steps, 2 folded, 14 hidden and 0/1,117 audit failures. Independent simulated reviewers are rating the 579 upper-tier units. A class could reference a later incidence, fixed in the combined trial. The W2 branch caught a delayed first look in the web test of the 156-object figure. Its time slicing is being addressed before integration. The combined candidate passed the same unchanged test with eight facts.
 
 ### Done
 
