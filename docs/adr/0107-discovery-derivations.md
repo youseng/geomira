@@ -43,7 +43,10 @@ Listing every earlier display key as a premise also obscured which statements ac
    remainder directly. This avoids turning a two-midline observation into a long chase
    through unrelated circles. The constant is always
    reduced modulo 180 before using any smaller constant pivot, so a refinement of the
-   modulus also needs evidence.
+   modulus also needs evidence. Cache at most 64 successful equations with at most eight
+   original coefficients after completing a lattice. Opposite signs reuse negated weights.
+   Orientation and the equalities identifying a particular claim's arguments remain specific
+   to each query.
 5. Use the least costly sound witness found among the routes examined, including earlier
    displayed prefixes. This is a bounded search, with no assertion of global optimality.
    On ties use stable iteration order. The finder supplies the preceding snapshot when

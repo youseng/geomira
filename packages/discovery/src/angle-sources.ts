@@ -1,5 +1,5 @@
 /** The original integer equations behind the pivot rows. Keys use term names, never column IDs. */
-import { CONST, MODULUS, type Vector } from './lattice';
+import { CONST, MODULUS, validVector, type Lattice, type Vector } from './lattice';
 import { best, step, type Input, type Witness } from './provenance';
 
 export interface Relation {
@@ -10,6 +10,21 @@ export interface Relation {
 
 /** At most this many source rows for a pivot variable in the two-row shortcut search. */
 const MAX_PAIR_ROWS = 32;
+
+/** Keep short successful answers only, per completed lattice. */
+const MAX_CACHED = 64;
+const MAX_CACHED_WEIGHTS = 8;
+
+function negate(v: Vector): Vector {
+  return new Map([...v].map(([i, x]) => [i, -x]));
+}
+
+/** Reduce the same sign first, whichever orientation was queried first. */
+function signedWeights(l: Lattice, target: Vector, reverse: boolean): Vector | undefined {
+  if (!reverse) return l.combination(target);
+  const w = l.combination(negate(target));
+  return w === undefined ? undefined : negate(w);
+}
 
 interface Known {
   readonly key: string;
@@ -34,6 +49,13 @@ export class AngleSources {
   private readonly original = new Map<number, Witness>();
   private readonly direct = new Map<string, Witness>();
   private readonly neighbors = new Map<number, Known[]>();
+  private readonly cache = new Map<string, { result: Witness; weights: Vector }>();
+  private complete: Lattice | undefined;
+
+  finish(l: Lattice): void {
+    this.cache.clear();
+    this.complete = l;
+  }
 
   /** A stable congruence key, including its sign. The constant is the negative RHS. */
   equation(v: Vector, sign = 1): string {
@@ -47,6 +69,7 @@ export class AngleSources {
 
   /** Every accepted row retains its source. Identical equations share the cheaper witness. */
   remember(i: number, { v, rule, inputs }: Relation): void {
+    this.complete = undefined;
     const key = this.equation(v);
     const source = best(this.direct.get(key), step(key, rule, inputs, 0));
     if (source === undefined) return;
@@ -68,8 +91,11 @@ export class AngleSources {
     return step(`${String(k)} × (${row.output})`, row.rule, row.inputs, Math.abs(k), k);
   }
 
-  private directRow(target: Vector, key = this.equation(target)): Witness | undefined {
-    const opposite = this.equation(target, -1);
+  private directRow(
+    target: Vector,
+    key = this.equation(target),
+    opposite = this.equation(target, -1),
+  ): Witness | undefined {
     const positive = this.direct.get(key);
     const negative = this.direct.get(opposite);
     let result = positive === undefined ? undefined : this.weighted(positive, 1);
@@ -80,11 +106,19 @@ export class AngleSources {
   /** One of two summands must involve any chosen non-constant variable of the target. */
   private pair(target: Vector, key: string, initial: Witness | undefined): Witness | undefined {
     let rows: Known[] | undefined;
+    let pivot = CONST;
     for (const i of target.keys()) {
       if (i === CONST) continue;
       const bucket = this.neighbors.get(i);
       if (bucket === undefined) return initial;
-      if (rows === undefined || bucket.length < rows.length) rows = bucket;
+      if (
+        rows === undefined ||
+        bucket.length < rows.length ||
+        (bucket.length === rows.length && i < pivot)
+      ) {
+        rows = bucket;
+        pivot = i;
+      }
     }
     let result = initial;
     for (const row of rows ?? []) {
@@ -105,24 +139,44 @@ export class AngleSources {
     return result;
   }
 
-  combination(target: Vector, weights: Vector | undefined): Witness | undefined {
+  /** Memoize only the row combination. Orientation and claim aliases belong to the caller. */
+  combination(target: Vector, l: Lattice): Witness | undefined {
+    if (!validVector(target)) return undefined;
     const key = this.equation(target);
-    let result = this.directRow(target, key);
-    if (weights !== undefined) {
-      if ((result?.cost ?? Infinity) > 2) result = this.pair(target, key, result);
-      if ((result?.cost ?? Infinity) <= 2 && weights.size > 1) return result;
-      const parts: Input[] = [];
-      for (const [i, w] of weights) {
-        const raw = this.original.get(i);
-        if (raw === undefined) return result;
-        const source = this.direct.get(raw.output) ?? raw;
-        parts.push(this.weighted(source, w));
-      }
-      result = best(
-        result,
-        step(`sum(${key})`, 'Add directed angles modulo 180°', parts, parts.length === 0 ? 1 : 0),
-      );
-    }
+    const cache = l === this.complete ? this.cache : undefined;
+    const hit = cache?.get(key);
+    if (hit !== undefined) return hit.result;
+    const opposite = this.equation(target, -1);
+    const direct = this.directRow(target, key, opposite);
+    if (direct?.cost === 1) return direct;
+    const reverse = cache?.get(opposite);
+    const weights =
+      reverse === undefined ? signedWeights(l, target, opposite < key) : negate(reverse.weights);
+    if (weights === undefined) return direct;
+    const result = this.solve(target, key, direct, weights);
+    if (
+      result !== undefined &&
+      cache !== undefined &&
+      cache.size < MAX_CACHED &&
+      weights.size <= MAX_CACHED_WEIGHTS
+    )
+      cache.set(key, { result, weights });
     return result;
+  }
+
+  private solve(target: Vector, key: string, direct: Witness | undefined, weights: Vector) {
+    const result = (direct?.cost ?? Infinity) > 2 ? this.pair(target, key, direct) : direct;
+    if ((result?.cost ?? Infinity) <= 2 && weights.size > 1) return result;
+    const parts: Input[] = [];
+    for (const [i, w] of weights) {
+      const raw = this.original.get(i);
+      if (raw === undefined) return result;
+      const source = this.direct.get(raw.output) ?? raw;
+      parts.push(this.weighted(source, w));
+    }
+    return best(
+      result,
+      step(`sum(${key})`, 'Add directed angles modulo 180°', parts, parts.length === 0 ? 1 : 0),
+    );
   }
 }

@@ -37,6 +37,7 @@ export function* latticeSteps(
     if (l.insert(r.v)) vars.sources.remember(n, r);
     if (++n % ROWS_PER_STEP === 0) yield undefined;
   }
+  vars.sources.finish(l);
   return l;
 }
 
@@ -65,7 +66,7 @@ export function angleWitness(
   const rows = factRows(c, vars, kind, args, inputs);
   if (rows === undefined || rows.length === 0) return undefined;
   for (const row of rows) {
-    const source = vars.sources.combination(row, l.combination(row));
+    const source = vars.sources.combination(row, l);
     if (source === undefined) return undefined;
     inputs.push(source);
   }

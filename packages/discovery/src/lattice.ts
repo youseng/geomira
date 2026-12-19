@@ -29,7 +29,7 @@ function minColumn(v: Vector): number | undefined {
 }
 
 /** Only exact integer congruences can participate, even before the first pivot. */
-function valid(v: Vector): boolean {
+export function validVector(v: Vector): boolean {
   for (const x of v.values()) if (!Number.isSafeInteger(x)) return false;
   return true;
 }
@@ -129,7 +129,7 @@ export class Lattice {
   /** Insert atomically. A rejected row leaves no partial pivot change or dangling reference. */
   insert(row: Vector): boolean {
     const i = this.inputs++;
-    if (!valid(row)) return false;
+    if (!validVector(row)) return false;
     let r: BasisRow = { v: normalize(row), weights: new Map([[i, 1]]) };
     const changes = new Map<number, BasisRow>();
     for (;;) {
@@ -162,7 +162,7 @@ export class Lattice {
   }
 
   private reduce(vector: Vector, out?: { weights: Vector }): boolean {
-    if (!valid(vector)) return false;
+    if (!validVector(vector)) return false;
     let v: Vector | undefined = normalize(vector);
     for (;;) {
       const p = minColumn(v);
