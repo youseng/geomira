@@ -139,10 +139,20 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0234 | Lead      | Follow-up checks in the browser                              |
 | 0235 | Lead      | Bounded checks and timing on large searches                  |
 | 0236 | Lead      | Release checks across public and internal products           |
-| 0237 | Lead      | Follow-up to the independent review of every drawing         |
-| 0238 | Lead      | Edge cases in the delivery formats                           |
+| 0237 | Lead      | Point and triangle checks during the long scan               |
+| 0238 | Lead      | Configuration label contrast in both themes                  |
 | 0239 | Lead      | Final measurements across search limits                      |
 | 0240 | Lead      | Release verification following review                        |
+| 0241 | Lead      | Perpendicular bisector and midpoint lengths                  |
+| 0242 | Lead      | Equal angle halves across a common ray                       |
+| 0243 | Lead      | Ray order for reflected lines                                |
+| 0244 | Lead      | Repeated equalities and symmetric displays                   |
+| 0245 | Lead      | Provenance and contact in symmetric drawings                 |
+| 0246 | Lead      | Checks of additional circle relations                        |
+| 0247 | Lead      | Review of general elementary consequences                    |
+| 0248 | Lead      | Legibility of the discovery list                             |
+| 0249 | Lead      | Release checks after the extended reading                    |
+| 0250 | Lead      | Residual numerical limits                                    |
 
 ### Progress
 
