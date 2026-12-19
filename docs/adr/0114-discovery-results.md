@@ -53,6 +53,8 @@ unchecked assertion. Limiting those lists to their first page would violate
    same stored entry, with matching claim data. Add missing class links in
    one undoable batch and single statements in one edit.
 
+When a segment, ray or arc appears directly in a tangency or concurrence, explain that the full supporting curves are used. Range still matters to `on`. For harmonic points the cross ratio can also be −1 on a circle. Keep each [convention note](../../apps/web/test/discovery-carriers.test.tsx) separate from the literal claim.
+
 ## Consequences and alternatives
 
 Checking every retained entry during the search would spend the local test

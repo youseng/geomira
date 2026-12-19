@@ -134,3 +134,18 @@ export function reasonText(f: Finding, stopped: boolean): string {
   if (f.tag) return f.tag.hint;
   return stopped ? 'No derivation found before the time limit.' : 'No derivation found.';
 }
+
+/** Spell out the claim language's range and cross-ratio conventions where they matter. */
+export function claimNote(doc: Document, f: Finding): string | undefined {
+  if (f.kind === 'harmonic')
+    return 'The cross ratio is −1. The four points can be collinear or concyclic.';
+  if (f.kind !== 'tangent' && f.kind !== 'concurrent') return undefined;
+  const ranged = claimArgsOf(f).some((arg) => {
+    const expr = arg.kind === 'ref' ? findObject(doc, arg.id)?.def : arg;
+    return expr?.kind === 'call' && ['segment', 'ray', 'arc'].includes(expr.tool);
+  });
+  if (!ranged) return undefined;
+  return f.kind === 'tangent'
+    ? 'Tangency uses the full supporting lines and circles.'
+    : 'Concurrence uses the full supporting lines.';
+}

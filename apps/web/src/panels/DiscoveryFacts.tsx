@@ -10,6 +10,7 @@ import { MathText } from '../MathText';
 import { DerivationView } from './DiscoveryDerivation';
 import type { EditorStore } from '../store';
 import {
+  claimNote,
   factText,
   type Finding,
   foundText,
@@ -65,6 +66,7 @@ function Statement({ doc, fact, label }: { doc: Document; fact: Finding; label: 
 }
 
 function Evidence({ fact, run, fresh }: CardProps) {
+  const note = claimNote(run.doc, fact);
   const theorem = fact.standard?.name ?? fact.tag?.name;
   const current = fact.verdict.current;
   return (
@@ -73,6 +75,7 @@ function Evidence({ fact, run, fresh }: CardProps) {
         {theorem && <strong>{theorem} · </strong>}
         {reasonText(fact, run.result.stopped)}
       </p>
+      {note && <p className="fact-current">{note}</p>}
       <p className={fresh ? 'verdict-line tone-ok' : 'verdict-line muted'}>
         {fresh ? 'holds in this configuration' : 'held in the earlier figure'} ({fact.rungs})
       </p>
