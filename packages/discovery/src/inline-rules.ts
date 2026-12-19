@@ -5,6 +5,7 @@ import { ONE } from '@geomira/num/rational';
 import { termArgs, type Closure, type FactData } from './closure';
 import { parallelMidline } from './inline-midline';
 import { axisMidpoint, isoscelesAxis } from './axis-witness';
+import { bisectHalves } from './bisector-halves';
 import { circleBase } from './angles';
 import { projectiveJoins } from './projective-joins';
 import { imagesOf } from './closure-maps';
@@ -134,7 +135,17 @@ function bisector(k: Knowledge, f: Fact): Witness | undefined {
   return best(
     step(f.key, 'Equal ordinary angles on the bisector line', [witness(d)]),
     best(
-      sameBisector(k.closure, f.key, p.id, x.id, o.id, y.id),
+      best(
+        sameBisector(k.closure, f.key, p.id, x.id, o.id, y.id),
+        bisectHalves(
+          k.closure,
+          f.key,
+          objectKey(x.id),
+          objectKey(o.id),
+          objectKey(p.id),
+          objectKey(y.id),
+        ),
+      ),
       isoscelesAxis(k, f.key, p.id, x.id, o.id, y.id),
     ),
   );
