@@ -132,6 +132,16 @@ export class Definitions {
     return e?.kind === 'call' ? e : undefined;
   }
 
+  /** A circle with the three given vertices among its construction incidences. */
+  circleThrough(e: Expr | undefined, ...vertices: Triple): boolean {
+    if (!e) return false;
+    const c = this.env.knowledge.closure;
+    const key = e.kind === 'ref' ? objectKey(e.id) : c.terms.exprKeys.get(e);
+    if (key === undefined || !c.isCircle(key)) return false;
+    const on = c.circleSets.get(c.circles.find(key));
+    return vertices.every((p) => on?.has(c.points.find(objectKey(p.id))) === true);
+  }
+
   /** Named line with this carrier. Both endpoint identifications remain premises. */
   line(a: Subject, b: Subject): Subject | undefined {
     const c = this.env.knowledge.closure;

@@ -118,10 +118,32 @@ side extensions. `triangle-library-tangents.test.ts` checks all twelve
 equalities and rejects mixed circles, repeated contacts and accidental
 collinearity.
 
+### Symmedians
+
+Require BC not to be a diameter. Write a, b, c for the side lengths opposite
+A, B, C. In barycentric coordinates the circumcircle is
+a²yz + b²zx + c²xy = 0. Its tangents at B and C are a²z + c²x = 0 and
+a²y + b²x = 0. Their intersection P has coordinates (−a², b², c²).
+It is finite precisely when angle A is not right. Its last two coordinates
+are in the same ratio as the symmedian point's, so AP is the A-symmedian.
+
+Match a finite intersection, the pole of BC, or a point with B and C
+constructed as its two contacts. Tangents may also be perpendiculars to
+the corresponding radii through the points of contact. Require the actual
+circumcircle, using three construction incidences or the known circumcenter
+and a vertex. State membership in the drawn symmedian, collinearity with
+the vertex and symmedian point, or the directed equality ∡BAP = ∡MAC
+where M is the midpoint of BC or the centroid. For three named lines the
+concurrency can be stated even without a named P.
+`triangle-library-symmedians.test.ts` also checks a second circle through
+B and C that happens to match in the current configuration.
+
 ## Consequences
 
 The rules are incomplete. A missing object, a band-ambiguous base, a budget cutoff
 or an unrecognized construction can leave a standard fact among unexplained facts.
+For example, with no named symmedian, symmedian point or median witness,
+the two tangents alone produce no inline symmedian claim.
 Every generated claim uses existing object IDs and existing claim syntax. There is
 no change to the document format, tool registry or mathematical tolerances.
 
