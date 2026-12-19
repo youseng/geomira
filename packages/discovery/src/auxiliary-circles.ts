@@ -1,0 +1,148 @@
+/** ADR-0119. Look for additional incidences without inserting any auxiliary into the drawing.
+ * Residuals and nearby marked points only suppress proposals. All surviving expressions still
+ * go to the ordinary screen and the local test, including every nested call. */
+import { expressionValue } from '@geomira/kernel/evaluate';
+import { call, ref, type Expr } from '@geomira/kernel/expr';
+import type { Circle, Line, Point, Vec } from '@geomira/kernel/value';
+import { zeroThreshold } from '@geomira/num/tolerance';
+import { maybe, type Attempts } from './auxiliary-search';
+import { unnamed, type AuxView, type Shape } from './auxiliary-view';
+
+type Round = Shape<Circle<number>>;
+type Mark = Shape<Point<number>>;
+type Axis = Shape<Line<number>>;
+
+function line(v: AuxView, expr: Expr): Axis | undefined {
+  if (!unnamed(v, expr)) return undefined;
+  const value = expressionValue(expr, v.eval);
+  return value.kind === 'line' ? { expr, value } : undefined;
+}
+
+/** Tangency, a repeated endpoint or a marked intersection gives no new point. */
+function unmarked(v: AuxView, expr: Expr): Mark | undefined {
+  if (!unnamed(v, expr)) return undefined;
+  const value = expressionValue(expr, v.eval);
+  if (value.kind !== 'point') return undefined;
+  const band = zeroThreshold('length', v.eval.ctx);
+  if (v.points.some((p) => Math.hypot(value.x - p.value.x, value.y - p.value.y) <= band))
+    return undefined;
+  return { expr, value };
+}
+
+function* pairs(v: AuxView): Generator<[Round, Round] | undefined, void, unknown> {
+  for (const [i, a] of v.circles.entries()) {
+    yield undefined;
+    if (a.value.arc) continue;
+    for (const b of v.circles.slice(i + 1)) yield b.value.arc ? undefined : [a, b];
+  }
+}
+
+/** A named line, or a join of two marked common points, already supplies
+ * this carrier. Comparing current values here only narrows the proposal list. */
+function* newAxis(v: AuxView, a: Round, b: Round, l: Axis): Generator<undefined, boolean> {
+  const band = zeroThreshold('length', v.eval.ctx);
+  const { p, d } = l.value;
+  const dist = (x: Vec<number>) =>
+    Math.abs((x.x - p.x) * d.y - (x.y - p.y) * d.x) / Math.hypot(d.x, d.y);
+  let shared: Mark | undefined;
+  for (const x of v.points) {
+    yield undefined;
+    if (!maybe(v, 'on', x, a) || !maybe(v, 'on', x, b)) continue;
+    if (shared && Math.hypot(x.value.x - shared.value.x, x.value.y - shared.value.y) > band)
+      return false;
+    shared = x;
+  }
+  for (const x of v.lines) {
+    if (x.expr.kind !== 'ref') break;
+    yield undefined;
+    const { p: q, d: e } = x.value;
+    if (dist(q) <= band && dist({ x: q.x + e.x, y: q.y + e.y }) <= band) return false;
+  }
+  return true;
+}
+
+/** A power comparison at a point off both circles. With four circles, try
+ * three axes through one circle. With only three, concurrence is automatic. */
+export function* axes(v: AuxView): Attempts {
+  const spokes = new Map<Round, Axis[]>();
+  for (const pair of pairs(v)) {
+    yield undefined;
+    if (!pair) continue;
+    const [a, b] = pair;
+    const l = line(v, call('radical_axis', [a.expr, b.expr]));
+    if (!l || !(yield* newAxis(v, a, b, l))) continue;
+    for (const p of v.points) {
+      yield maybe(v, 'on', p, a) || maybe(v, 'on', p, b) ? undefined : maybe(v, 'on', p, l);
+    }
+    const prior = spokes.get(a) ?? [];
+    for (const [i, u] of prior.entries())
+      for (const w of prior.slice(i + 1)) yield maybe(v, 'concurrent', u, w, l);
+    prior.push(l);
+    spokes.set(a, prior);
+  }
+}
+
+/** The two finite pole incidences are reciprocal. Omit the tangent cases
+ * and use the polar of the earlier point for the pair. */
+export function* polars(v: AuxView): Attempts {
+  for (const w of v.circles) {
+    yield undefined;
+    if (w.value.arc) continue;
+    for (const [i, p] of v.points.entries()) {
+      yield undefined;
+      if (maybe(v, 'on', p, w)) continue;
+      const l = line(v, call('polar', [p.expr, w.expr]));
+      if (!l) continue;
+      const { x, y } = w.value.c;
+      const dx = p.value.x - x,
+        dy = p.value.y - y;
+      const band = zeroThreshold('length', v.eval.ctx) * Math.hypot(dx, dy);
+      for (const q of v.points.slice(i + 1)) {
+        // On the center line the conjugate is just the inverse of p.
+        const delta = dx * (q.value.y - y) - dy * (q.value.x - x);
+        yield Math.abs(delta) <= band || maybe(v, 'on', q, w) ? undefined : maybe(v, 'on', q, l);
+      }
+    }
+  }
+}
+
+/** Require a marked common point and a distinct second solution. */
+export function* otherPoints(v: AuxView): Attempts {
+  for (const pair of pairs(v)) {
+    yield undefined;
+    if (!pair) continue;
+    const [a, b] = pair;
+    for (const p of v.points) {
+      yield undefined;
+      if (!maybe(v, 'on', p, a) || !maybe(v, 'on', p, b)) continue;
+      const x = unmarked(v, call('other', [a.expr, b.expr, p.expr]));
+      if (!x) continue;
+      for (const w of v.circles) if (w !== a && w !== b) yield maybe(v, 'on', x, w);
+      // A third marked point on the common chord is covered by the power comparison.
+    }
+  }
+}
+
+/** Search the feet on marked joins. A circle through the source of the
+ * perpendicular often supplies only the diameter construction. */
+export function* projections(v: AuxView): Attempts {
+  if (!v.circles.length) return;
+  const band = zeroThreshold('length', v.eval.ctx);
+  for (const l of v.lines) {
+    yield undefined;
+    const [a, b] = l.points;
+    if (a === undefined || b === undefined) continue;
+    for (const p of v.points) {
+      yield undefined;
+      if (p.expr.kind !== 'ref' || l.points.includes(p.expr.id)) continue;
+      const x = unmarked(v, call('foot', [p.expr, ref(a), ref(b)]));
+      if (!x) continue;
+      for (const w of v.circles) {
+        const o = w.value.c;
+        yield Math.hypot(o.x - p.value.x, o.y - p.value.y) <= band || maybe(v, 'on', p, w)
+          ? undefined
+          : maybe(v, 'on', x, w);
+      }
+    }
+  }
+}

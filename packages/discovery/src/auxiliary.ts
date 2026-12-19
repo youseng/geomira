@@ -1,4 +1,5 @@
 /** A fair and bounded supplementary scan over the existing kinds, with inline arguments. */
+import { axes, polars, otherPoints, projections } from './auxiliary-circles';
 import { deriveSeed } from '@geomira/num/rng';
 import {
   bisectors,
@@ -25,6 +26,10 @@ function* collect(v: AuxView): Ticking<Proposal[]> {
     ['intersections', crossings(v)],
     ['directions', directions(v)],
     ['midpoints', midpoints(v)],
+    ['power', axes(v)],
+    ['polar', polars(v)],
+    ['other', otherPoints(v)],
+    ['feet', projections(v)],
   ]);
   let seen = 0;
   while (scans.size > 0) {

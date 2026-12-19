@@ -13,7 +13,11 @@ export interface Proposal {
 }
 export type Attempts = Generator<Proposal | undefined, void, unknown>;
 
-function maybe(v: AuxView, kind: string, ...xs: Shape<Value<number>>[]): Proposal | undefined {
+export function maybe(
+  v: AuxView,
+  kind: string,
+  ...xs: Shape<Value<number>>[]
+): Proposal | undefined {
   const k = v.s.kinds.get(kind);
   if (!k || k.finder?.notSearched !== undefined) return undefined;
   const r = k.residual(
