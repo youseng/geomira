@@ -28,6 +28,7 @@ import type { MapRecord, Terms } from './terms';
 import type { Derivation, DeriveRule } from './types';
 import { closureWitness } from './closure-witness';
 import { AffineIncidence } from './affine';
+import { reflectedContact } from './tangent-bisector';
 import { contactWitness } from './contact-witness';
 import { Symmetry } from './symmetry-witness';
 import { aliases, mapSource } from './closure-reasons';
@@ -189,6 +190,8 @@ export class Knowledge {
     offer(rule, known);
     if (kind === 'length') offer('incidence', this.symmetry.equalLengths(args, goal));
     offer('incidence', contactWitness(c, kind, args, goal));
+    if (kind === 'tangent')
+      offer('angles', reflectedContact(c, this.vars, this.lattice, args, goal));
     offer('angles', angleWitness(c, this.vars, this.lattice, kind, args, goal));
     if (transport) {
       for (const m of c.terms.maps.values()) {
@@ -240,6 +243,17 @@ export class Knowledge {
       return 'incidence';
     if (contactWitness(this.closure, kind, args, goalKey(this.closure.kinds, kind, args)))
       return 'incidence';
+    if (
+      kind === 'tangent' &&
+      reflectedContact(
+        this.closure,
+        this.vars,
+        this.lattice,
+        args,
+        goalKey(this.closure.kinds, kind, args),
+      )
+    )
+      return 'angles';
     if (anglesFollow(this.closure, this.vars, this.lattice, kind, args)) return 'angles';
     if (transport && this.transported(kind, args)) return 'transport';
     if (harmonicByInversion(this.closure, kind, args)) return 'transport';

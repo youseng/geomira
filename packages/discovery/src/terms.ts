@@ -5,7 +5,7 @@
  * with its definition's key, and every instance of a tool's declared guarantees
  * (`Signature.guarantees`) is recorded over keys, its nested terms registered with their own
  * guarantees in turn. In a closure, omit unavailable calls and guarantees with undefined terms.
- * Only the registry supplies facts. Evaluation can veto their use (ADR-0107).
+ * The registry and nested construction patterns supply facts. Evaluation can veto their use.
  */
 import { assertNever } from '@geomira/num/assert';
 import { abs, formatRational, parseRational, type Rational } from '@geomira/num/rational';
@@ -96,6 +96,7 @@ const CENTER_TOOL = 'center';
 class Builder {
   readonly terms = new Map<string, Term>();
   readonly instances: Instance[] = [];
+  private readonly radial = new Map<string, readonly [string, string]>();
   readonly same: [string, string][] = [];
   readonly centers = new Map<string, string>();
   readonly exprKeys = new Map<Expr, string>();
@@ -134,9 +135,35 @@ class Builder {
     return key;
   }
 
+  /** A distance or a foot uses the whole line, even for rays and segments.
+   * A circle of that radius is tangent to the carrier only for the same center.
+   * All operands and the positive circle must be registered as defined. */
+  private contact(c: CallExpr, self: string, keys: readonly (string | undefined)[]): void {
+    const [o, x] = keys;
+    if (!this.checked || !o || !x || keys.length !== 2) return;
+    if (c.tool === 'foot' || c.tool === 'dist') {
+      const kinds = this.terms.get(x)?.kinds;
+      if (kinds?.length && kinds.every((k) => k === 'line')) {
+        this.radial.set(self, [o, x]);
+        const definition = this.exprKeys.get(c);
+        if (definition) this.radial.set(definition, [o, x]);
+      }
+      return;
+    }
+    if (c.tool !== 'circle') return;
+    const radius = this.radial.get(x);
+    if (radius && radius[0] === o)
+      this.instances.push({
+        claim: 'tangent',
+        args: [self, radius[1]],
+        origin: 'radius from the perpendicular distance',
+      });
+  }
+
   /** The guarantees of `c` (whose value is the term `self`, written as `selfExpr`). */
   call(c: CallExpr, self: string, selfExpr: Expr, place: string, depth: number): void {
     const argKeys = c.args.map((a, i) => this.term(a, `${place}.${String(i)}`, depth + 1));
+    this.contact(c, self, argKeys);
     if (c.tool === CENTER_TOOL && argKeys[0] !== undefined) this.centers.set(argKeys[0], self);
     const spec = this.registry.get(c.tool);
     const kinds = c.args.map((a) => exprKinds(a, this.kinds, this.registry));
@@ -263,7 +290,8 @@ export function* termSteps(
     b.same.push([own, k]);
     if (o.def.kind === 'call') b.call(o.def, own, ref(o.id), String(o.id), 0);
   }
-  if (checked) b.instances.push(...(yield* conditionFacts(doc, b.terms, b.exprKeys, objectKey)));
+  if (checked)
+    b.instances.push(...(yield* conditionFacts(doc, b.terms, b.exprKeys, objectKey, checked)));
   return {
     checked,
     terms: b.terms,

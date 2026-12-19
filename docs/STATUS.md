@@ -29,6 +29,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0124 | Lead      | Independent interval veto for near coincidences             |
 | 0125 | Lead      | Tangencies, bisectors and stated conditions                 |
 | 0126 | Lead      | Kimberling calculations for the interval screen             |
+| 0127 | Lead      | Tangency at a common point and radii on supporting lines    |
+| 0128 | Lead      | Translated marks and direction of joins                     |
 
 ### Progress
 
@@ -46,7 +48,9 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 ### Done
 
-- The [interval screen](adr/0124-interval-screen.md) vetoes near coincidences in [eight examples](../scripts/discovery-benchmark/near-coincidences.test.ts), including two displaced Kimberling centers, a base point off a tangent circle, close radii and a rotation just beyond 60°. The [field](../packages/num/test/interval-field.test.ts) and [claim checks](../packages/discovery/test/precision.test.ts) cover rounding, orders, selectors and singularities. The unchanged [large figure gate](../apps/web/test/find-fairness-150.test.ts) caught the need to enclose a fourth conic intersection conditionally. The fix and the other 90 focused cases passed together.
+- [Stated conditions](../packages/discovery/test/stated-conditions.test.ts) and [tangent bisectors](../packages/discovery/test/tangent-bisector.test.ts) have [derivations](adr/0125-tangencies-and-stated-conditions.md) with mirrored and degenerate cases. [Center evaluation](../packages/kernel/test/kimberling-interval.test.ts) extends the [interval calculation](adr/0126-kimberling-intervals.md) across X(1)–X(200).
+
+- The [interval screen](adr/0124-interval-screen.md) vetoes near coincidences in [ten examples](../scripts/discovery-benchmark/near-coincidences.test.ts), including two displaced Kimberling centers, a base point off a tangent circle, close radii and a rotation just beyond 60°. The [field](../packages/num/test/interval-field.test.ts) and [claim checks](../packages/discovery/test/precision.test.ts) cover rounding, orders, selectors and singularities. The unchanged [large figure gate](../apps/web/test/find-fairness-150.test.ts) caught the need to enclose a fourth conic intersection conditionally. The fix and the other 90 focused cases passed together.
 
 - The [contact](../packages/discovery/test/contact-witness.test.ts), [symmetry](../packages/discovery/test/symmetry-witness.test.ts), [translation and rotation](../packages/discovery/test/similarity-carriers.test.ts) rules and [class summaries](../apps/web/test/discovery-class-focus.test.tsx) address the first development review. [Partition tests](../packages/discovery/test/class-focus.test.ts) cover all three kinds of equality class.
 
@@ -86,6 +90,7 @@ Each entry proposes candidates only. The two decisions give the full hypotheses 
 | Orthic triangle              | With altitude feet D, E, F forming a proper triangle, ∡EDA = ∡ADF modulo 180°. H lies on AD.                                                                                                                    | [Orthic](../packages/discovery/test/triangle-library-orthic.test.ts)              |
 | Incenter–excenter lemma      | The midpoint M of arc BC excluding A is the midpoint of I and the A-excenter, equidistant from both and from B, C. The complementary midpoint satisfies the analogous statement with the B- and C-excenters.    | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)        |
 | Excentral triangle           | The internal and external bisectors are perpendicular. ABC is the orthic triangle of the excenters with orthocenter I. B and C lie on both diameter circles from the preceding row.                             | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)        |
+| Tangent bisectors            | Two distinct tangents through P to a circle centered at O are exchanged by reflection across OP. One tangent and this reflection also give the other.                                                           | [Bisectors](../packages/discovery/test/tangent-bisector.test.ts)                  |
 | Equal tangents               | Two distinct contacts from a vertex to the same incircle or excircle give equal lengths, including on extensions.                                                                                               | [Tangents](../packages/discovery/test/triangle-library-tangents.test.ts)          |
 | Symmedians                   | The finite meet of the circumcircle tangents at B and C lies on the A-symmedian, the isogonal image of the A-median.                                                                                            | [Symmedians](../packages/discovery/test/triangle-library-symmedians.test.ts)      |
 | Simson                       | The three distinct feet of a fourth circumcircle point on the side lines are collinear.                                                                                                                         | [Simson](../packages/discovery/test/configuration-library-simson.test.ts)         |

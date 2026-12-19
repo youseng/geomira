@@ -2,13 +2,17 @@
  * Conditions for using a registry guarantee in a particular diagram. Evaluation only vetoes
  * missing or degenerate premises. It never turns a measured coincidence into a premise.
  */
+import { evalClaim } from '@geomira/claims/eval-claim';
+import { claimKind } from '@geomira/claims/kinds';
+import { FLOOR_MIN } from '@geomira/num/tolerance';
+import type { Rational } from '@geomira/num/rational';
 import { FloatField } from '@geomira/num/float-field';
 import { isInexact } from '@geomira/num/field';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import { ndgFailure, ndgStatus } from '@geomira/claims/ndg';
 import type { Document } from '@geomira/kernel/document';
 import { expressionValue } from '@geomira/kernel/evaluate';
-import type { Expr } from '@geomira/kernel/expr';
+import { lit, type Expr } from '@geomira/kernel/expr';
 import type { Registry } from '@geomira/kernel/registry';
 import type { EvalContext } from '@geomira/kernel/tool';
 import { isUnavailable, numOf, type Value } from '@geomira/kernel/value';
@@ -64,6 +68,39 @@ export class DefinedTerms {
     }
     const result = spec.algebra(FloatField, args, this.ctx);
     return !('kind' in result) && ndgFailure(FloatField, result.ndg, this.ctx) === undefined;
+  }
+
+  /** Additional veto for a stated condition. The defining expression alone
+   * supplies the premise. Reject zero arms, missing terms and unresolved solves. */
+  acceptsCondition(
+    kind: string,
+    points: readonly string[],
+    terms: ReadonlyMap<string, { readonly expr: Expr }>,
+    factor?: Rational,
+  ): boolean {
+    const spec = claimKind(kind);
+    if (!this.ctx || !spec) return false;
+    const vs: Value<number>[] = [];
+    const args: Expr[] = [];
+    for (const key of points) {
+      const p = this.byKey.get(key);
+      const expr = terms.get(key)?.expr;
+      if (p?.kind !== 'point' || !expr) return false;
+      args.push(expr);
+      vs.push(p);
+    }
+    if (factor) {
+      const k = FloatField.fromRational(factor);
+      if (isInexact(k) || k <= 0 || (k === 1 && factor.num !== factor.den)) return false;
+      vs.push(numOf(k, factor));
+      args.push(lit(factor));
+    }
+    if (!(spec.residual(vs, this.ctx) <= FLOOR_MIN)) return false;
+    // A near selector may choose one point of a continuum even though
+    // an arbitrarily small displacement makes the choice ill-conditioned.
+    const id = this.doc.nextId;
+    const doc = { ...this.doc, nextId: id + 1, claims: [{ id, kind, args }] };
+    return evalClaim(doc, id, this.registry).value === 'true';
   }
 
   /** In particular a zero translation has no ratio of displacement lengths. */
