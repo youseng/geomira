@@ -8,6 +8,7 @@ import { axisMidpoint, isoscelesAxis } from './axis-witness';
 import { reflectedArms } from './reflected-arms';
 import { bisectHalves } from './bisector-halves';
 import { contactChord } from './contact-chord';
+import { projectionAlias } from './projection-alias';
 import { circleBase } from './angles';
 import { projectiveJoins } from './projective-joins';
 import { imagesOf } from './closure-maps';
@@ -218,20 +219,22 @@ function reflection(c: Closure, f: Fact, data: FactData): Witness | undefined {
   return route;
 }
 
+function incidence(k: Knowledge, f: Fact, data: FactData) {
+  const c = k.closure;
+  const ends = pair(f.expressions?.[0], 'midpoint');
+  let route =
+    ends && best(axisMidpoint(k, f.key, data, ends), parallelMidline(c, f.key, data, ends));
+  route = best(route, chord(c, f));
+  route = best(route, contactChord(c, f));
+  route = best(route, projectionAlias(c, f));
+  route = best(route, onFullLine(k, f, data));
+  return best(route, bisector(k, f));
+}
+
 export function inlineRule(k: Knowledge, f: Fact, data: FactData): Derivation | undefined {
   if (!f.expressions || !k.closure.admits(data)) return undefined;
-  const ends = f.kind === 'on' ? pair(f.expressions[0], 'midpoint') : undefined;
-  const direct = best(
-    ends && best(axisMidpoint(k, f.key, data, ends), parallelMidline(k.closure, f.key, data, ends)),
-    f.kind === 'equal'
-      ? midpoint(k, f)
-      : f.kind === 'on'
-        ? best(
-            best(chord(k.closure, f), contactChord(k.closure, f)),
-            best(onFullLine(k, f, data), bisector(k, f)),
-          )
-        : undefined,
-  );
+  const direct =
+    f.kind === 'equal' ? midpoint(k, f) : f.kind === 'on' ? incidence(k, f, data) : undefined;
   const mapped = best(
     f.kind === 'on' ? onInvariant(k.closure, f, data) : undefined,
     best(reflection(k.closure, f, data), projectiveJoins(k.closure, f)),
