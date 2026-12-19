@@ -2,6 +2,7 @@
 import { makeCandidate } from './candidates';
 import { asFact } from './confirm';
 import { EQUILATERAL } from './configuration-library-equilateral';
+import { TANGENT_ANGLES } from './configuration-library-tangent-angles';
 import { MIQUEL } from './configuration-library-miquel';
 import { RADICAL_AXIS } from './configuration-library-radical-axis';
 import { RADICAL_CENTER } from './configuration-library-radical-center';
@@ -19,6 +20,7 @@ const ENTRIES: readonly Configuration[] = [
   RADICAL_CENTER,
   SPIRAL,
   EQUILATERAL,
+  TANGENT_ANGLES,
 ];
 
 function propose(env: LibraryEnv, entry: Configuration, p: Proposal): StandardFact | undefined {

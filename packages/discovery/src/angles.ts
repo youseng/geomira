@@ -66,7 +66,7 @@ export function degrees(r: Rational | undefined): number | undefined {
 }
 
 /** The orientation of A, B, C in the figure (sign of cross(A − B, C − B)), if clear. */
-function orientation(c: ClosureState, a: string, b: string, cc: string, inputs?: Input[]) {
+export function orientation(c: ClosureState, a: string, b: string, cc: string, inputs?: Input[]) {
   const [pa, pb, pc] = [c.at(a), c.at(b), c.at(cc)];
   if (pa === undefined || pb === undefined || pc === undefined) return undefined;
   const cross = (pa.x - pb.x) * (pc.y - pb.y) - (pa.y - pb.y) * (pc.x - pb.x);
