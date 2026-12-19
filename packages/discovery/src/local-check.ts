@@ -3,7 +3,7 @@ import { screenSteps, type Screen } from '@geomira/claims/screen';
 import { evalClaim } from '@geomira/claims/eval-claim';
 import { callsOf } from '@geomira/claims/expr-path';
 import { hypothesesInFigure } from '@geomira/claims/figure-hypotheses';
-import { challenges, jointChallenges } from './challenges';
+import { challenges, jointChallenges, sliderChallenges } from './challenges';
 import { runJob } from '@geomira/claims/job';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import { closureOf } from '@geomira/claims/probes';
@@ -42,11 +42,16 @@ export function withFact(
  * Challenge single and joint motions in the free inputs’ own charts. The extra
  * checks can only veto an answer. Nondecisions and rejected hypotheses never count as evidence.
  */
-function* branchChallenge(e: CheckEnv, f: Fact, w: ReturnType<typeof withFact>): Ticking<boolean> {
+function* branchChallenge(
+  e: CheckEnv,
+  f: Fact,
+  w: ReturnType<typeof withFact>,
+): Ticking<string | undefined> {
   const args = claimArgsOf(f);
   const dependencies = closureOf(w.doc, args.flatMap(refsOf));
   const defs = w.doc.objects.filter((o) => dependencies.has(o.id)).map((o) => o.def);
-  const branch = [...args, ...defs].some((expr) =>
+  const symbols = [...args, ...defs];
+  const branch = symbols.some((expr) =>
     // Condition paths encode their branch in the mode and ranking point.
     callsOf(expr).some(
       ({ call }) =>
@@ -54,11 +59,15 @@ function* branchChallenge(e: CheckEnv, f: Fact, w: ReturnType<typeof withFact>):
     ),
   );
   // An ordinary angle can change lift and an incidence can leave a range without a selector.
-  if (!branch && !['angle_eq', 'angle_sum', 'angle_diff', 'on'].includes(f.kind)) return true;
+  const sensitive = branch || ['angle_eq', 'angle_sum', 'angle_diff', 'on'].includes(f.kind);
+  const slider = symbols.some((expr) => callsOf(expr).some(({ call }) => call.tool === 'param'));
+  if (!sensitive && !slider) return undefined;
   const screen =
     e.screen ?? (yield* screenSteps(e.job.doc, e.env.registry, deriveSeed(e.job.seed, 0)));
-  if ('reason' in screen) return false;
-  for (const probe of [challenges, jointChallenges])
+  if ('reason' in screen) return 'cannot check nearby branches';
+  const probes = sensitive ? [challenges, jointChallenges] : [];
+  if (slider) probes.push(sliderChallenges);
+  for (const probe of probes)
     for (const d of probe(w.doc, screen, dependencies)) {
       yield undefined;
       if (
@@ -66,9 +75,12 @@ function* branchChallenge(e: CheckEnv, f: Fact, w: ReturnType<typeof withFact>):
         hypothesesInFigure(d, e.env.registry).some((h) => h.status !== 'holds')
       )
         continue;
-      if (evalClaim(d, w.id, e.env.registry, { kinds: e.kinds }).value === 'false') return false;
+      if (evalClaim(d, w.id, e.env.registry, { kinds: e.kinds }).value === 'false')
+        return probe === sliderChallenges
+          ? 'changes across the slider range'
+          : 'changes on a nearby branch';
     }
-  return true;
+  return undefined;
 }
 
 /** Retain only the check summary. Sample documents have no place in discovery results. */
@@ -105,7 +117,6 @@ export function* checkFact(e: CheckEnv, f: Fact, run: number): Ticking<Verdict |
     const v = r.value.verdict;
     if (v.kind !== 'holds') return v.kind;
     if (v.current?.value !== 'true') return 'does not hold in this drawing';
-    if (!(yield* branchChallenge(e, f, w))) return 'changes on a nearby branch';
-    return summary(v);
+    return (yield* branchChallenge(e, f, w)) ?? summary(v);
   }
 }

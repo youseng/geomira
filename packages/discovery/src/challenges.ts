@@ -8,7 +8,16 @@ import type { Screen } from '@geomira/claims/screen';
 import type { Document } from '@geomira/kernel/document';
 import { figureDiameter } from '@geomira/kernel/figure-size';
 import { assertNever } from '@geomira/num/assert';
-import { add, compare, fromNumber, mul, sub, toNumber, type Rational } from '@geomira/num/rational';
+import {
+  add,
+  compare,
+  fromNumber,
+  mul,
+  rational,
+  sub,
+  toNumber,
+  type Rational,
+} from '@geomira/num/rational';
 
 const RAYS = 8;
 const INPUTS_PER_GROUP = 8;
@@ -138,4 +147,27 @@ export function* jointChallenges(
       });
       if (moves.length >= 2) yield writeFree(doc, moves);
     }
+}
+
+/**
+ * Sliders explicitly expose an interval. Try both ends and the interior eighths
+ * one slider at a time. Exact rational interpolation keeps each sample in range.
+ */
+export function* sliderChallenges(
+  doc: Document,
+  s: Screen,
+  dependencies: ReadonlySet<number>,
+): Generator<Document> {
+  let count = 0;
+  const divisions = 8n;
+  for (const input of s.free) {
+    if (input.kind !== 'param' || !dependencies.has(input.id)) continue;
+    if (++count > INPUTS_PER_GROUP) return;
+    const [min, max, current] = readFree(doc, input) ?? [];
+    if (!min || !max || !current || compare(min, max) >= 0) continue;
+    for (let i = 0n; i <= divisions; i++) {
+      const t = add(min, mul(sub(max, min), rational(i, divisions)));
+      if (compare(current, t) !== 0) yield writeFree(doc, [{ input, values: [min, max, t] }]);
+    }
+  }
 }
