@@ -29,6 +29,7 @@ export interface AuxView {
   readonly named: Set<string>;
   readonly points: Shape<Point<number>>[];
   readonly joined: Set<string>;
+  readonly drawn: Map<number, Set<number>>;
   readonly edges: Map<string, readonly [number, number]>;
   readonly circles: Shape<Circle<number>>[];
   readonly lines: Join[];
@@ -38,7 +39,7 @@ export interface AuxView {
 /** Prefer an edge that was explicitly constructed. Its range is never
  * transferred to the auxiliary line (ADR-0141). */
 function* edges(v: AuxView, def: Expr): Ticking<void> {
-  if (def.kind !== 'call' || !['polygon', 'segment', 'ray'].includes(def.tool)) return;
+  if (def.kind !== 'call' || !['polygon', 'segment', 'ray', 'line'].includes(def.tool)) return;
   const { args } = def;
   const k = v.s.knowledge.closure;
   const order = v.s.pools.order;
@@ -51,6 +52,14 @@ function* edges(v: AuxView, def: Expr): Ticking<void> {
     const p = objectKey(a.id),
       q = objectKey(b.id);
     if (!k.apart(p, q)) continue;
+    const link = (u: number, w: number) => {
+      const set = v.drawn.get(u) ?? new Set<number>();
+      set.add(w);
+      v.drawn.set(u, set);
+    };
+    link(a.id, b.id);
+    link(b.id, a.id);
+    if (def.tool === 'line') continue;
     const line = k.lineThrough(p, q);
     if (line && !v.edges.has(line))
       v.edges.set(
@@ -151,6 +160,7 @@ export function* auxiliaryView(job: FindJob, env: DiscoveryEnv, s: State): Ticki
     named: new Set(),
     joined: new Set(),
     edges: new Map(),
+    drawn: new Map(),
     points: [],
     circles: [],
     lines: [],
