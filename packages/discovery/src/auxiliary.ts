@@ -1,4 +1,5 @@
 /** A fair and bounded supplementary scan over the existing kinds, with inline arguments. */
+import { reflectedSections } from './auxiliary-axis';
 import { centerAngles } from './auxiliary-angles';
 import { definitions } from './triangle-library';
 import { axes, polars, otherPoints, projections } from './auxiliary-circles';
@@ -69,6 +70,7 @@ function* collect(v: AuxView, library: LibraryEnv): Ticking<Proposal[]> {
       bounded(v, 'second intersections of secants', pairedSecants(v, library.doc)),
     ],
     ['reflections', bounded(v, 'chord reflections', reflectedChords(v))],
+    ['axis cuts', bounded(v, 'cuts on symmetry axes', reflectedSections(v, library.doc))],
     ['angles', bounded(v, 'center and foot angles', centerAngles(v, defs))],
   ]);
   let seen = 0;
