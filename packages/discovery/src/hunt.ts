@@ -33,7 +33,7 @@ import type {
 export interface HuntBudget {
   readonly candidatesPerKind: number;
   readonly countLimit: number;
-  /** False candidates solved for (the nearest). */
+  /** Maximum number of candidates shortlisted for solving. */
   readonly targets: number;
   /** Positions reported. */
   readonly positions: number;
@@ -85,7 +85,7 @@ export interface HuntResult {
   readonly seed: Seed;
   readonly budget: HuntBudget;
   readonly positions: readonly Position[];
-  /** Targets solved for, of the false candidates screened. */
+  /** Shortlisted candidates. A stop or the position cap can leave some untried. */
   readonly targets: number;
   readonly falseCandidates: number;
   readonly skipped: Skipped;

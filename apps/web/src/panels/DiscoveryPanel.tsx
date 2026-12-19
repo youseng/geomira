@@ -4,7 +4,7 @@ import { grouped } from '@geomira/discovery/text';
 import type { FindResult } from '@geomira/discovery/types';
 import { print } from '@geomira/lang/print';
 import { assertNever } from '@geomira/num/assert';
-import { FIND_MS, type DoneRun, type JobRun } from '../discovery-runs';
+import { FIND_MS, HUNT_MS, type DoneRun, type JobRun } from '../discovery-runs';
 import { openPosition, viewPosition } from '../discovery-actions';
 import { MathText } from '../MathText';
 import { factText, type DiscoveryProps } from './DiscoveryFacts';
@@ -157,19 +157,23 @@ function FindResultView(
           <li key={c}>{c}</li>
         ))}
       </ul>
-      {r.limits && (
-        <details className="search-limits">
-          <summary>Search limits</summary>
-          <p>The page asks the search to stop after {grouped(FIND_MS / 1000)} seconds.</p>
-          <ul>
-            {r.limits.map((text) => (
-              <li key={text}>{text}</li>
-            ))}
-          </ul>
-        </details>
-      )}
+      {r.limits && <SearchLimits limits={r.limits} ms={FIND_MS} />}
       <p className="seed muted">seed {String(r.seed)}</p>
     </>
+  );
+}
+
+function SearchLimits({ limits, ms }: { limits: readonly string[]; ms: number }) {
+  return (
+    <details className="search-limits">
+      <summary>Search limits</summary>
+      <p>The page asks the search to stop after {grouped(ms / 1000)} seconds.</p>
+      <ul>
+        {limits.map((text) => (
+          <li key={text}>{text}</li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -250,6 +254,7 @@ function HuntBlock(props: DiscoveryProps & { run: JobRun<HuntResult> | undefined
       {done !== null && (
         <>
           {!fresh && <StaleNote onRerun={start} label="Search again" />}
+          <HuntSummary result={done.result} />
           {done.result.positions.length === 0 ? (
             <p className="empty">No special position found.</p>
           ) : (
@@ -266,25 +271,43 @@ function HuntBlock(props: DiscoveryProps & { run: JobRun<HuntResult> | undefined
               ))}
             </ul>
           )}
-          <p className="muted">{huntSummary(done.result)}</p>
+          <HuntSkipped skipped={done.result.skipped} />
+          <SearchLimits limits={positionLimits(done.result.budget)} ms={HUNT_MS} />
+          <p className="seed muted">seed {String(done.result.seed)}</p>
         </>
       )}
     </div>
   );
 }
 
-function huntSummary(r: HuntResult): string {
-  const s = r.skipped;
-  const parts = [
-    `solved for ${grouped(r.targets)} of ${grouped(r.falseCandidates)} near facts`,
-    `skipped ${grouped(s.hypotheses)} contradicting the hypotheses`,
-    `${grouped(s.degenerate)} degenerate (treated as undefined)`,
-    `${grouped(s.repeated)} repeated`,
-    `${grouped(s.notFound)} without a confirmed position`,
-    `${grouped(s.unconfirmed ?? 0)} candidate checks withheld`,
+function positionLimits(b: HuntResult['budget']): string[] {
+  return [
+    `Per relation, count up to ${grouped(b.countLimit)} tuples and check up to ${grouped(b.candidatesPerKind)} candidates.`,
+    `Shortlist up to ${grouped(b.targets)} target${b.targets === 1 ? '' : 's'} and return up to ${grouped(b.positions)} position${b.positions === 1 ? '' : 's'}.`,
   ];
-  if (r.stopped) parts.push('stopped at the time budget');
-  return `${parts.join('; ')}; seed ${String(r.seed)}.`;
+}
+
+function HuntSummary({ result: r }: { result: HuntResult }) {
+  const count = r.positions.length;
+  return (
+    <p className="muted">
+      Shortlisted {grouped(r.targets)} of {grouped(r.falseCandidates)}
+      {r.falseCandidates === 1 ? ' candidate' : ' candidates'}. {grouped(count)} confirmed{' '}
+      {count === 1 ? 'position' : 'positions'}.{r.stopped && ' Search stopped at the time budget.'}
+    </p>
+  );
+}
+
+function HuntSkipped({ skipped: s }: { skipped: HuntResult['skipped'] }) {
+  const reasons: readonly [number, string][] = [
+    [s.hypotheses, 'contradicting the hypotheses'],
+    [s.degenerate, 'degenerate (treated as undefined)'],
+    [s.repeated, 'repeated'],
+    [s.notFound, 'without a confirmed position'],
+    [s.unconfirmed ?? 0, 'with inconclusive checks'],
+  ];
+  const parts = reasons.filter(([n]) => n > 0).map(([n, text]) => `${grouped(n)} ${text}`);
+  return parts.length ? <p className="muted">Skipped {parts.join(', ')}.</p> : null;
 }
 
 /** Discovery in the Claims panel (ADR-0035 decision 16). */

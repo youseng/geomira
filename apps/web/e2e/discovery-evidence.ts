@@ -77,3 +77,30 @@ export async function checkRanges(page: Page) {
   await expectJobs(page, ['find']);
   expect(errors).toEqual([]);
 }
+
+/** ADR-0246. The shortlist and the number of actual positions are independent. */
+export async function checkPositionLimits(
+  search: Locator,
+  press: (target: Locator) => Promise<void>,
+) {
+  const hunt = search.locator('.discovery-hunt');
+  const n = await hunt.locator('.position').count();
+  expect(n).toBeGreaterThan(0);
+  await expect(hunt).toContainText(`${String(n)} confirmed position${n === 1 ? '' : 's'}.`);
+  await expect(hunt).toContainText(/Shortlisted [\d,]+ of [\d,]+ candidates/);
+  const limits = hunt.locator('.search-limits');
+  const control = limits.locator('summary');
+  await press(control);
+  await expect(limits.getByRole('list')).toBeVisible();
+  for (const value of [
+    '20 seconds',
+    '200,000 tuples',
+    '4,000 candidates',
+    '24 targets',
+    '12 positions',
+  ])
+    await expect(limits).toContainText(value);
+  expect(await limits.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await press(control);
+  await expect(limits.getByRole('list')).toBeHidden();
+}

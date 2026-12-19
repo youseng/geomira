@@ -1,5 +1,5 @@
 /** ADR-0111. Every delivery format, on the desktop and 390 × 664 with touch enabled. */
-import { checkedFacts, checkRanges } from './discovery-evidence';
+import { checkedFacts, checkPositionLimits, checkRanges } from './discovery-evidence';
 import { createHash } from 'node:crypto';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { command, RESERVED, tab, text, textArea } from './helpers';
@@ -298,6 +298,7 @@ async function pointerPositions(
   const first = positions.locator('.position').first();
   const view = button(first, 'View');
   await expect(view).toBeVisible(TIME);
+  await checkPositionLimits(search(page), press);
   await press(view);
   await expect(button(page, 'Close view')).toBeInViewport(inside);
   expect(await text(page)).toBe(before);
