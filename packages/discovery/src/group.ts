@@ -13,9 +13,12 @@ import { fromInteger } from '@geomira/num/rational';
 import { makeCandidate, type Candidate } from './candidates';
 import { TICK, type Ticking } from './ticking';
 import { UnionFind } from './uf';
+import type { Recognition, StandardSource } from './types';
 
 /** A unit of the search: one candidate, or a group standing for several (its parts). */
 export interface Unit extends Candidate {
+  readonly identification?: Recognition;
+  readonly standard?: StandardSource;
   /** A class's links (first member = each other member): the claims it is tested and added as. */
   readonly chain?: readonly Candidate[];
   /** The member facts the group stands for (screen-true, not construction facts). */

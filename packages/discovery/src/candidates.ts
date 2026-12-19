@@ -6,6 +6,7 @@
  * argument groups whose float measures satisfy the kind's relation within the screening window
  * instead (sorting, not enumerating every tuple). Nothing here decides a claim: the screen does.
  */
+import type { Expr } from '@geomira/kernel/expr';
 import { assertNever } from '@geomira/num/assert';
 import { TRUE_FACTOR, FLOOR_MAX } from '@geomira/num/tolerance';
 import type { Rational } from '@geomira/num/rational';
@@ -26,6 +27,7 @@ import { sortIndexSteps, TICK, type Ticking } from './ticking';
 export interface Candidate {
   readonly kind: ClaimKindSpec;
   readonly args: readonly ScreenArg[];
+  readonly expressions?: readonly Expr[];
   readonly key: string;
   readonly objects: readonly number[];
 }

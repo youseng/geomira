@@ -25,7 +25,13 @@ import type {
 export { withFact } from './local-check';
 
 export function asFact(c: Candidate): Fact {
-  return { kind: c.kind.name, args: c.args, key: c.key, objects: c.objects };
+  return {
+    kind: c.kind.name,
+    args: c.args,
+    key: c.key,
+    objects: c.objects,
+    ...(c.expressions === undefined ? {} : { expressions: c.expressions }),
+  };
 }
 
 export interface ConfirmEnv extends CheckEnv {
@@ -266,6 +272,10 @@ function foundFact(
 ): FoundFact {
   return {
     ...asFact(u),
+    ...(u.identification === undefined
+      ? {}
+      : { tier: 3 as const, identification: u.identification }),
+    ...(u.standard === undefined ? {} : { tier: 4 as const, standard: u.standard }),
     verdict: v,
     rungs: r.text,
     exact: r.exact,
