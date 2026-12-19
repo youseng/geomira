@@ -19,6 +19,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0114 | W6        | Result cards, grouped lists and inspection                  |
 | 0115 | Lead      | Auxiliary constructions in existing claim kinds             |
 | 0116 | W2        | Affine incidence from definitions                           |
+| 0117 | W2        | Short integer paths in the angle lattice                    |
 
 ### Progress
 
@@ -26,12 +27,40 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-19 11:41 UTC • Confirmation and list retention, measured at `ebede18`. Development found 17/41 (41.5%), 0 folded, 5 hidden, median 1, p90 3 above, 0/860 independent audit failures. The run used a shared CPU alongside branch checks. The finder still uses the original ranking and search. Next integrate the verified identity, provenance, centre recognition, standard groups and browser work.
 
+- 2026-12-19 12:14 UTC • Development checkpoint at `fd48384`. 17/41 eligible found, 0 folded, 5 hidden, median 1, p90 3 above, 0/884 independent audit failures. A separate combined trial exposed an ordinary angle going supplementary as a glider moved. The new chart checks reject it. Integrated result identity, recognition and both libraries through `2898fd9` after green worker verifications. The new searches await the derivation engine. Its first dependency check found type import cycles. A leaf module resolved those in `5c5d807`, with full verification queued. Next connect the search, ranking and inspection. The public gate stays closed.
+
 ### Done
+
+- [Request identity](../apps/web/test/discovery-runs.test.ts) and [editor actions](../apps/web/test/discovery-actions.test.tsx), with [browser coverage](../apps/web/e2e/flows-discovery.spec.ts). Stale claims and assumptions invalidate results and pending callbacks.
+- [Recognition](../packages/discovery/test/recognition.test.ts), [caps](../packages/discovery/test/recognition-budget.test.ts) and the library entries below are verified in their own branches.
+- [Ordinary angle branch](../packages/discovery/test/branch-glider.test.ts) and [each sampling chart](../packages/discovery/test/challenges.test.ts). A synthetic two-circle example had 200 exact local successes and a false nearby drawing.
 
 - Displayed links checked exactly as written and screened on nearby drawings ([confirmation](../packages/discovery/test/confirmation.test.ts), [nearby](../packages/discovery/test/nearby.test.ts)). The nearest-intersection regression reproduces the initial audit failure on a synthetic document.
 - Complete paged results and checked inspection ([lists](../packages/discovery/test/lists.test.ts), [inspection](../packages/discovery/test/inspection.test.ts)). Inline arguments round-trip through [Add as claim](../packages/editor/test/discovery-inline.test.ts).
 - [Recognition confirmations](../packages/discovery/test/identify.test.ts), [attribution](../packages/discovery/test/standard-groups.test.ts), [class identity](../packages/discovery/test/group-identity.test.ts) and [auxiliary constructions](../packages/discovery/test/auxiliary.test.ts) have focused coverage. They enter the search in the integration step.
 - [Benchmark](benchmarks/discovery-metrics.md) and [harness tests](../scripts/discovery-benchmark/benchmark.test.ts), including ADR-0065's unequal fixed radii in a drawing with a far point.
+
+### Standard entries for maintainer review
+
+Each entry proposes candidates only. The two decisions give the full hypotheses and geometric arguments ([triangle entries](adr/0109-standard-triangle-configurations.md), [other configurations](adr/0113-general-configurations.md)). Each row links to its own checks. Use cyclic permutations of the indicated vertices.
+
+| Entry                        | Statement on a nondegenerate configuration                                                                                                                                                                      | Tests                                                                             |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Euler line                   | Distinct O, G, H, N are collinear. GH = 2 OG, OH = 3 OG, ON = NH, OG = 2 GN, GH = 4 GN.                                                                                                                         | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                |
+| Medians                      | If M is the midpoint of BC, AG = 2 GM.                                                                                                                                                                          | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                |
+| Orthocenter and circumcenter | AH = 2 OM for M the midpoint of BC. Away from right triangles, H and O are isogonal conjugates.                                                                                                                 | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                |
+| Reflections of H             | The reflections in BC and in its midpoint lie on the circumcircle. The midpoint reflection is the antipode of A.                                                                                                | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                |
+| Nine-point circle            | The side midpoints, altitude feet and midpoints of AH, BH, CH lie on the circle with center N and radius R/2. Each pair of opposite midpoints forms a diameter.                                                 | [Nine-point](../packages/discovery/test/triangle-library-nine.test.ts)            |
+| Orthic triangle              | With altitude feet D, E, F forming a proper triangle, ∡EDA = ∡ADF modulo 180°. H lies on AD.                                                                                                                    | [Orthic](../packages/discovery/test/triangle-library-orthic.test.ts)              |
+| Incenter–excenter lemma      | The midpoint M of arc BC excluding A is the midpoint of I and the A-excenter, equidistant from both and from B, C. The complementary midpoint satisfies the analogous statement with the B- and C-excenters.    | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)        |
+| Excentral triangle           | The internal and external bisectors are perpendicular. ABC is the orthic triangle of the excenters with orthocenter I. B and C lie on both diameter circles from the preceding row.                             | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)        |
+| Equal tangents               | Two distinct contacts from a vertex to the same incircle or excircle give equal lengths, including on extensions.                                                                                               | [Tangents](../packages/discovery/test/triangle-library-tangents.test.ts)          |
+| Symmedians                   | The finite meet of the circumcircle tangents at B and C lies on the A-symmedian, the isogonal image of the A-median.                                                                                            | [Symmedians](../packages/discovery/test/triangle-library-symmedians.test.ts)      |
+| Simson                       | The three distinct feet of a fourth circumcircle point on the side lines are collinear.                                                                                                                         | [Simson](../packages/discovery/test/configuration-library-simson.test.ts)         |
+| Miquel                       | D, E, F on BC, CA, AB and M on (AEF) and (BFD) imply M on (CDE) for seven distinct points and proper corner triangles.                                                                                          | [Miquel](../packages/discovery/test/configuration-library-miquel.test.ts)         |
+| Radical axis                 | Common points of two nonconcentric circles lie on their radical axis. Two such points determine the axis perpendicular to the line of centers.                                                                  | [Axis](../packages/discovery/test/configuration-library-radical-axis.test.ts)     |
+| Radical center               | For three circles with noncollinear centers, the three radical axes concur. The meet of two lies on the third.                                                                                                  | [Center](../packages/discovery/test/configuration-library-radical-center.test.ts) |
+| Direct spiral similarity     | The similarity centered at S sends A, B to C, D. For X the meet of AC and BD, S lies on (XAB) and (XCD), requiring six distinct finite points and both proper circles. The companion pairing exchanges B and C. | [Spiral](../packages/discovery/test/configuration-library-spiral.test.ts)         |
 
 ### Not done
 
@@ -39,7 +68,7 @@ Integration, independent reviews and release verification are in progress.
 
 ### Known bugs
 
-The prior result identity issue in [the reactivation gates](claims-reactivation.md) is open at baseline. Edit an assumption without changing any objects to reproduce.
+At this intermediate checkpoint the changed screening and the old closure disagree with the frozen cap and trivia fixtures. Reproduce with `pnpm exec vitest run packages/discovery/test/{find,trivial-facts}.test.ts`. The combined trial already resolves the spiral case and explains the harmonic diameter relations. Final integration and the changed grouping contract remain to be checked.
 
 The baseline has independent audit failures. Run `pnpm discovery:benchmark --all --out report.md` at a checkpoint to reproduce. The public gate remains closed.
 
@@ -48,6 +77,8 @@ The baseline has independent audit failures. Run `pnpm discovery:benchmark --all
 No new mathematical assertions at the baseline.
 
 ### Changed frozen tests
+
+- [ADR-0106](adr/0106-discovery-result-identity.md) • `apps/web/test/discovery-runs.test.ts` changes the helper imports, seed, effective budget and three mock callers to echo each request. The view reset test creates a real completed hunt draft. The title and expectation for a claim-only edit now require invalidation.
 
 - [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • `packages/discovery/test/consequences.test.ts` removes the truncation import, updates the description, keeps all 105 test entries, checks 105 visible in the first page and checks the final entry’s key, parent and rule.
 
@@ -86,6 +117,28 @@ Confirmation checkpoint (shared host, before integrating the new searches).
 ```text
 $ pnpm discovery:benchmark --out "$LOG/dev-ebede18.md"
 Development | 48 figures, 49 claims | 17/41 eligible found (41.5%), 0 folded, 5 hidden | above median 1, p90 3 | 0/860 audit failures | median 3631.1 ms, max 35492.9 ms
+```
+
+Glider checks and latest development checkpoint. Worker verification below refers to separate branches.
+
+```text
+$ pnpm exec vitest run packages/discovery/test/{branch-glider,challenges,confirmation,nearby,inspection}.test.ts --maxWorkers=1
+ Test Files  5 passed (5)
+      Tests  18 passed (18)
+$ pnpm discovery:benchmark --out "$LOG/dev-glider.md"
+Development | 48 figures, 49 claims | 17/41 eligible found (41.5%), 0 folded, 5 hidden | above median 1, p90 3 | 0/884 audit failures | median 3353.8 ms, max 17150.7 ms
+$ pnpm verify   # W1, 825de0a
+ Test Files  638 passed (638)
+      Tests  6301 passed (6301)
+$ pnpm verify   # W3, 7dc3a33
+ Test Files  639 passed (639)
+      Tests  6307 passed (6307)
+$ pnpm verify   # W4 triangle entries, 5a5c435
+ Test Files  643 passed (643)
+      Tests  6329 passed (6329)
+$ pnpm verify   # W4 other configurations, 99770b1
+ Test Files  643 passed (643)
+      Tests  6317 passed (6317)
 ```
 
 ### Requests
