@@ -1,17 +1,15 @@
 /** A result must hold on the current drawing and in the local job, for the exact claim printed. */
-import { LOCAL_SIGMA } from '@geomira/claims/constants';
+import { screenSteps, type Screen } from '@geomira/claims/screen';
 import { evalClaim } from '@geomira/claims/eval-claim';
 import { callsOf } from '@geomira/claims/expr-path';
 import { hypothesesInFigure } from '@geomira/claims/figure-hypotheses';
-import { findFree, readFree, writeFree } from '@geomira/claims/free';
+import { challenges } from './challenges';
 import { runJob } from '@geomira/claims/job';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import { closureOf } from '@geomira/claims/probes';
 import type { Verdict } from '@geomira/claims/verdict';
 import type { Document } from '@geomira/kernel/document';
 import { refsOf } from '@geomira/kernel/expr';
-import { figureDiameter } from '@geomira/kernel/figure-size';
-import { add, fromNumber } from '@geomira/num/rational';
 import { deriveSeed } from '@geomira/num/rng';
 import type { Ticking } from './ticking';
 import { claimArgsOf, type DiscoveryEnv, type Fact, type FindJob } from './types';
@@ -21,6 +19,7 @@ export interface CheckEnv {
   readonly env: DiscoveryEnv;
   readonly kinds: ClaimKinds;
   readonly n: number;
+  readonly screen?: Screen;
 }
 
 export function withFact(
@@ -40,15 +39,10 @@ export function withFact(
 
 /**
  * A distance or side comparison can switch branches even when its roots remain well apart.
- * Challenge one free point at a time on the local Gaussian's four-sigma circle. The extra
+ * Challenge one free input at a time at four local standard deviations. The extra
  * checks can only veto an answer. Nondecisions and rejected hypotheses never count as evidence.
  */
-const RAYS = 8;
-const POINTS = 8;
-
 function* branchChallenge(e: CheckEnv, f: Fact, w: ReturnType<typeof withFact>): Ticking<boolean> {
-  const size = figureDiameter(w.doc);
-  if (size === undefined || !(size > 0) || !Number.isFinite(size)) return true;
   const args = claimArgsOf(f);
   const dependencies = closureOf(w.doc, args.flatMap(refsOf));
   const defs = w.doc.objects.filter((o) => dependencies.has(o.id)).map((o) => o.def);
@@ -57,28 +51,17 @@ function* branchChallenge(e: CheckEnv, f: Fact, w: ReturnType<typeof withFact>):
   );
   // The ordinary angle changes its lift at a collinearity even without a selector.
   if (!branch && !['angle_eq', 'angle_sum', 'angle_diff'].includes(f.kind)) return true;
-  const points = findFree(w.doc, () => undefined)
-    .filter((p) => p.kind === 'point' && dependencies.has(p.id))
-    .slice(0, POINTS);
-  const distance = 4 * LOCAL_SIGMA * size;
-  for (const input of points) {
-    const [x, y] = readFree(w.doc, input) ?? [];
-    if (x === undefined || y === undefined) continue;
-    for (let i = 0; i < RAYS; i++) {
-      yield undefined;
-      const phi = (i * 2 * Math.PI) / RAYS;
-      const values = [
-        add(x, fromNumber(distance * Math.cos(phi))),
-        add(y, fromNumber(distance * Math.sin(phi))),
-      ];
-      const d = writeFree(w.doc, [{ input, values }]);
-      if (
-        d.assumptions.length &&
-        hypothesesInFigure(d, e.env.registry).some((h) => h.status !== 'holds')
-      )
-        continue;
-      if (evalClaim(d, w.id, e.env.registry, { kinds: e.kinds }).value === 'false') return false;
-    }
+  const screen =
+    e.screen ?? (yield* screenSteps(e.job.doc, e.env.registry, deriveSeed(e.job.seed, 0)));
+  if ('reason' in screen) return false;
+  for (const d of challenges(w.doc, screen, dependencies)) {
+    yield undefined;
+    if (
+      d.assumptions.length &&
+      hypothesesInFigure(d, e.env.registry).some((h) => h.status !== 'holds')
+    )
+      continue;
+    if (evalClaim(d, w.id, e.env.registry, { kinds: e.kinds }).value === 'false') return false;
   }
   return true;
 }

@@ -41,6 +41,8 @@ export interface Screen {
   readonly values: ReadonlyMap<number, Value<number>>;
   /** The figure's free inputs (findFree), in construction order. */
   readonly free: readonly FreeInput[];
+  /** Evaluated carrier for a free glider's local parameter scale. */
+  glider(input: FreeInput): Value<number> | undefined;
   /** A nearby drawing for screening. An invalid sampling domain yields no sample. */
   localSample(seed: Seed): Document | undefined;
   /** Decides kind(args) in the current figure by the numeric rung. */
@@ -149,6 +151,7 @@ export function* screenSteps(
     values: base,
     free,
     decide,
+    glider,
     localSample: (draw) => localDraw(doc, free, ctx, gliderValue, draw),
     argValues: (kind, args) => valuesOf(kind, args, base),
   };

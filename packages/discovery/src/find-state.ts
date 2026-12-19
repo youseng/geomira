@@ -98,6 +98,7 @@ export function confirmEnv(
     job,
     env,
     kinds: s.kinds,
+    screen: s.screen,
     n: s.budget.n,
     tests,
     before,
