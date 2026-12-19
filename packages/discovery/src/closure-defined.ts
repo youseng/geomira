@@ -15,6 +15,7 @@ import { isUnavailable, numOf, type Value } from '@geomira/kernel/value';
 import type { FactData } from './closure';
 
 export class DefinedTerms {
+  readonly ideal = new Set<string>();
   private readonly byKey = new Map<string, Value<number>>();
   constructor(
     private readonly doc: Document,
@@ -38,6 +39,7 @@ export class DefinedTerms {
         ? expressionValue(expr, { registry, values, field: FloatField, ctx })
         : values.get(id);
     if (v === undefined || isUnavailable(v)) return false;
+    if (v.kind === 'ideal_point') this.ideal.add(key);
     this.byKey.set(key, v);
     return true;
   }

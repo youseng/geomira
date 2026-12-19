@@ -144,8 +144,9 @@ export function* merge(
   return { sets, changed };
 }
 
-/** Lines of one parallel class through one point are one line; returns whether any merged. */
+/** Lines of one parallel class through a common finite point are one line; returns whether any merged. */
 export function parallelsThroughOne(c: ClosureState): boolean {
+  const ideal = new Set([...c.ideal].map((k) => c.points.find(k)));
   const byClass = new Map<string, string[]>();
   for (const l of c.lineSets.keys()) {
     const p = c.parallelClass(l);
@@ -157,7 +158,7 @@ export function parallelsThroughOne(c: ClosureState): boolean {
       for (let j = i + 1; j < ls.length; j++) {
         const [a, b] = [c.lineSets.get(ls[i] ?? ''), c.lineSets.get(ls[j] ?? '')];
         if (a === undefined || b === undefined) continue;
-        const p = [...a].find((q) => b.has(q));
+        const p = [...a].find((q) => b.has(q) && !ideal.has(q));
         if (p === undefined) continue;
         const x = ls[i] ?? '';
         const y = ls[j] ?? '';
@@ -165,11 +166,11 @@ export function parallelsThroughOne(c: ClosureState): boolean {
           c.lines.union(
             x,
             y,
-            c.reasons?.put(`parallel lines(${x},${y})`, 'Parallels through one point coincide', [
-              c.reasons.get(onKey(p, x)),
-              c.reasons.get(onKey(p, y)),
-              c.parallels.why(x, y),
-            ]),
+            c.reasons?.put(
+              `parallel lines(${x},${y})`,
+              'Parallels through one finite point coincide',
+              [c.reasons.get(onKey(p, x)), c.reasons.get(onKey(p, y)), c.parallels.why(x, y)],
+            ),
           )
         )
           changed = true;
@@ -201,7 +202,11 @@ export function* relate(c: ClosureState, inst: readonly Instance[]): Ticking<voi
       else if (k !== undefined) addRatio(c, c.segment(a, b), c.segment(p, q), k, reason);
     }
   }
-  // Perpendicular pairs, then: lines perpendicular to one line are parallel (to a fixpoint).
+  yield* perpendicularPairs(c, inst);
+}
+
+/** Lines perpendicular to one line are parallel. Repeat until every partner is known. */
+function* perpendicularPairs(c: ClosureState, inst: readonly Instance[]): Ticking<void> {
   for (let changed = true; changed;) {
     changed = false;
     c.perps.clear();

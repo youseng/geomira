@@ -152,3 +152,35 @@ it('terms checked with supplied values cannot leak into an independent reconstru
   expect(restored.terms).not.toBe(c.terms);
   expect(restored.isConstruction(target)).toBe(true);
 });
+
+function parallelPair(x: number, y: number, h: number) {
+  return new Figure()
+    .point('A', 0, 0)
+    .point('B', x, y)
+    .point('C', -y * h, x * h)
+    .def('l', 'line', 'A', 'B')
+    .def('m', 'parallel', 'C', 'l');
+}
+
+it('intersecting parallel lines at infinity cannot identify them', () => {
+  const rng = createRng(1107);
+  for (let i = 0; i < lawCount(20); ++i) {
+    const f = parallelPair(1 + rng.nextInt(15), rng.nextInt(21) - 10, 1 + rng.nextInt(5)).def(
+      'I',
+      'intersect',
+      'l',
+      'm',
+    );
+    expect(evaluation(f).values.get(f.id('I'))?.kind).toBe('ideal_point');
+    rejects(f, fact(f, 'on', 'C', 'l'));
+    rejects(f, fact(f, 'collinear', 'A', 'B', 'C'));
+    const k = drain(knowledgeSteps(f.doc, REGISTRY, KINDS));
+    expect(k.explain(fact(f, 'parallel', 'l', 'm'))).toBeDefined();
+  }
+});
+
+it('anonymous ideal intersections also cannot identify parallel lines', () => {
+  const f = parallelPair(2, 1, 2).def('r', 'line', 'A', c('intersect', 'l', 'm'));
+  expect(evaluation(f).values.get(f.id('r'))?.kind).toBe('line');
+  rejects(f, fact(f, 'on', 'C', 'l'));
+});

@@ -80,6 +80,10 @@ lines requires distinct ones, so check the claim kind's non-degeneracy condition
 returning a public derivation. Evaluation can veto a premise or a result. Every positive
 inference still comes from the declared rules.
 
+Two parallel lines sharing a **finite** point are the same line. Every parallel in a
+direction contains its point at infinity, which cannot justify such a merge. Track the
+ideal points among anonymous terms as well as named objects, including after substitution.
+
 ### Incidence on bounded curves
 
 A segment or ray has a supporting line. An arc has a supporting circle. Two equal carriers

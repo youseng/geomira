@@ -174,7 +174,7 @@ export class Closure implements ClosureState {
   readonly place = new Map<string, { readonly x: number; readonly y: number }>();
   /** The band two points must be apart by (the figure's length band). */
   band = Infinity;
-  /** Object keys whose value is a point at infinity (set when the closure is built). */
+  /** Named and anonymous terms whose value is a point at infinity. */
   readonly ideal = new Set<string>();
 
   at(k: string): { readonly x: number; readonly y: number } | undefined {
@@ -313,12 +313,10 @@ function positions(doc: Document, registry: Registry, given: ClosureOptions['val
       : new Map<number, Value<number>>());
   const band = ctx.ok ? bandThreshold('length', ctx.ctx) : Infinity;
   const at = new Map<string, { x: number; y: number }>();
-  const ideal = new Set<string>();
   for (const [id, v] of values) {
     if (v.kind === 'point') at.set(objectKey(id), v);
-    if (v.kind === 'ideal_point') ideal.add(objectKey(id));
   }
-  return { at, band, ideal, values, ctx: ctx.ok ? ctx.ctx : undefined };
+  return { at, band, values, ctx: ctx.ok ? ctx.ctx : undefined };
 }
 
 /** The closure of `doc`'s construction facts (see the module comment). */
@@ -362,7 +360,7 @@ export function* closureSteps(
     for (const [k, v] of pos.at) c.place.set(c.points.find(k), v);
   };
   c.band = pos.band;
-  for (const k of pos.ideal) c.ideal.add(k);
+  for (const k of terms.checked?.ideal ?? []) c.ideal.add(k);
   c.conicSets = conicSetsOf(c, inst);
   const raw = yield* incidences(c, inst);
   yield* fixpoint(c, raw, inst, index, (a, b) => c.apart(a, b));

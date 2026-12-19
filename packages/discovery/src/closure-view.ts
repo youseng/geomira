@@ -40,7 +40,7 @@ export interface ClosureView {
   readonly band: number;
   /** A point's position in the figure (any object of its class), if known. */
   at(k: string): { readonly x: number; readonly y: number } | undefined;
-  /** Object keys whose value in the figure is a point at infinity (ADR-0040). */
+  /** Term keys whose value in the figure is a point at infinity (ADR-0040). */
   readonly ideal: ReadonlySet<string>;
 }
 
