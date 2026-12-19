@@ -41,6 +41,8 @@ export interface Field<T> {
   /** Zero test of a quantity of dimension `dim` (tolerance-aware in FloatField only). */
   isZero(x: T, dim: Dim, ctx: ToleranceContext): boolean;
   sign(x: T, dim: Dim, ctx: ToleranceContext): FieldSign;
+  /** Enclose |x| directly when an interval straddles zero. */
+  abs?(x: T): T;
   sqrt(x: T): T | Inexact;
   sin(degrees: T): T | Inexact;
   cos(degrees: T): T | Inexact;

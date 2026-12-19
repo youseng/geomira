@@ -113,3 +113,15 @@ it('converts large finite midpoints without overflowing intermediate doubles', (
   expect(F.toNumber(box(q(1n << 900n)))).toBe(2 ** 900);
   expect(() => F.toNumber(box(q(1n << 2400n)))).toThrow(RangeError);
 });
+
+it('takes the tight absolute hull even across zero (ADR-0130)', () => {
+  const rng = createRng(581);
+  if (!F.abs) throw new Error('Interval absolute value is missing');
+  for (let i = 0; i < 240; i++) {
+    const lo = BigInt(rng.nextInt(161) - 80);
+    const hi = lo + BigInt(rng.nextInt(101));
+    const out = F.abs({ lo, hi });
+    expect(out.lo).toBe(lo >= 0n ? lo : hi <= 0n ? -hi : 0n);
+    expect(out.hi).toBe(hi >= -lo ? hi : -lo);
+  }
+});

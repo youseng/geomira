@@ -126,6 +126,7 @@ export const IntervalField: Field<Interval> = Object.freeze({
   neg,
   eq: (a, b) => a.lo === a.hi && a.lo === b.lo && a.lo === b.hi,
   isZero,
+  abs: (x) => (x.lo >= 0n ? x : x.hi <= 0n ? neg(x) : { lo: 0n, hi: magnitude(x) }),
   sign: (a) => (a.lo > 0n ? 1 : a.hi < 0n ? -1 : isZero(a) ? 0 : 'ambiguous'),
   sqrt,
   sin,
