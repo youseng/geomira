@@ -307,7 +307,11 @@ function classUnit(
   const [only] = fs;
   if (fs.length === 1 && only !== undefined) return unit(only.c, parts, all);
   const order = (n: readonly number[]) => Math.max(...n.map((id) => env.order.get(id) ?? 0));
-  const ns = [...nodeList].sort(
+  // A segment may come from a theorem or from the scan in either
+  // direction. Emit the same class links whichever source survived.
+  const nodes =
+    kind.name === 'length' ? nodeList.map((n) => [...n].sort(byOrder(env))) : [...nodeList];
+  const ns = nodes.sort(
     (x, y) => order(x) - order(y) || nodeKey(kind.name, x).localeCompare(nodeKey(kind.name, y)),
   );
   const [first, ...rest] = ns;

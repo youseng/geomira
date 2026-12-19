@@ -110,3 +110,16 @@ it('requires a short witness for an assembled group as well as its components', 
   expect(drain(constructionMembers(u, (f) => (f.key === u.key ? 1 : undefined)))).toBeUndefined();
   expect(drain(constructionMembers(u, () => 1))).toHaveLength(3);
 });
+
+it('orders each segment by construction even when the only source is the theorem', () => {
+  const env = { ...groups, order: new Map([2, 3, 4, 1].map((id, i) => [id, i])) };
+  const rows = [standard(2, 3, 'p'), standard(3, 4, 'q')];
+  for (const input of [rows, [...rows].reverse()]) {
+    const u = drain(standardUnits(kinds, env, input, new Set(['p', 'q'])))[0];
+    expect(u?.chain?.map((x) => x.args.slice(0, 4))).toEqual([
+      [{ id: 2 }, { id: 1 }, { id: 3 }, { id: 1 }],
+      [{ id: 2 }, { id: 1 }, { id: 4 }, { id: 1 }],
+    ]);
+    expect(u?.standard?.parents.slice().sort()).toEqual(['p', 'q']);
+  }
+});
