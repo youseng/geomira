@@ -14,6 +14,12 @@ For a noncollinear base triangle ABC, require a fourth point P on the circumcirc
 
 In the generic case the two right-angle circles give ∡XYP = ∡BCP and ∡ZYP = ∡BAP. These angles agree modulo 180° because A, B, C and P are concyclic. A foot at a vertex is allowed by continuity provided all three feet remain distinct. A source at a vertex is excluded.
 
+### Miquel point
+
+For a noncollinear base triangle ABC and D, E, F on the lines BC, CA, AB, require M to belong to both (AEF) and (BFD). Require all seven points finite and pairwise distinct and all three corner triples noncollinear. Report C, D, E, M concyclic and, when (CDE) is named, M on it. Cycle the vertices to cover each possible pair of given circles. Side extensions are allowed.
+
+Indeed ∡DME = ∡DMF + ∡FME = ∡DBF + ∡FAE = ∡DCE modulo 180°. A double intersection at F fails distinctness.
+
 ### Spiral similarity
 
 For a direct similarity fixing S with A ↦ C and B ↦ D, let X be a point on both AC and BD. Require six pairwise distinct finite points and noncollinear XAB and XCD. Then X, A, B, S are concyclic, as are X, C, D, S. Also report incidence of S with either circle when named.

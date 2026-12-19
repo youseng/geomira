@@ -1,13 +1,14 @@
 /** Construction-only configuration patterns (ADR-0113). Confirmation belongs to the finder. */
 import { makeCandidate } from './candidates';
 import { asFact } from './confirm';
+import { MIQUEL } from './configuration-library-miquel';
 import { SIMSON } from './configuration-library-simson';
 import { SPIRAL } from './configuration-library-spiral';
 import { ConfigurationView, type Configuration, type Proposal } from './configuration-library-view';
 import type { LibraryEnv, LibraryReport, StandardFact } from './patterns';
 import type { Ticking } from './ticking';
 
-const ENTRIES: readonly Configuration[] = [SIMSON, SPIRAL];
+const ENTRIES: readonly Configuration[] = [SIMSON, MIQUEL, SPIRAL];
 
 function propose(env: LibraryEnv, entry: Configuration, p: Proposal): StandardFact | undefined {
   const kind = env.kinds.get(p.kind);
