@@ -12,7 +12,7 @@ Record the configured search limits in the result of the worker or page
 job. Use the same functions for the derived triangle and neighborhood
 bounds as the search itself. Include the tuple and first-look bounds,
 triangle and standard point counts, point comparisons, library scans,
-auxiliary candidates, local tests and output limit. Keep these separate
+auxiliary candidates, [ratio search](0112-ratio-chasing.md), local tests and output limit. Keep these separate
 from the counts of hits and the cap sentences. The latter remain visible
 on the page and unchanged in the benchmark.
 

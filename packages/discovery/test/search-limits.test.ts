@@ -63,6 +63,9 @@ it('states the same defaults when interrupted, with no implied number of complet
     '20,000 auxiliary candidates',
     '60 local tests',
     '200 samples',
+    '128 scales',
+    '16 pairs',
+    '64 bits',
     '50 results',
   ])
     expect(text).toContain(phrase);

@@ -24,7 +24,7 @@ const SCALE_LIMIT = 128;
 const MAP_WORK = 512;
 
 export function ratioLimitText(): string {
-  return `Ratio limits per snapshot are ${String(SCALE_LIMIT)} scales, ${String(MAP_WORK)} map steps (${String(MAX_MAP_POINTS)} points per map) and ${String(RULE_WORK)} steps each for bisectors and secants. AA tries ${String(AA_WORK)} pairs per snapshot and per query (${String(AA_POINTS)} extra vertices). Rational components use up to ${String(COMPONENT_BITS)} bits and trial divisors through ${String(DIVISOR_LIMIT)}.`;
+  return `Each round of ratio chasing allows ${String(SCALE_LIMIT)} scales, ${String(MAP_WORK)} map steps (${String(MAX_MAP_POINTS)} points per map) and ${String(RULE_WORK)} steps each for bisectors and secants. Similarity by two angles checks up to ${String(AA_WORK)} pairs per round and per query using up to ${String(AA_POINTS)} extra vertices. Rational components use up to ${String(COMPONENT_BITS)} bits and trial divisors through ${String(DIVISOR_LIMIT)}.`;
 }
 
 export function ratioKind(kind: string): boolean {

@@ -1,6 +1,7 @@
 /** ADR-0154. The parameters are independent of how much of the search ran.
  * Keep these out of the report of caps actually reached. */
 import { MAX_CIRCLE_POINTS } from './angles';
+import { ratioLimitText } from './ratio';
 import { nearbyLimit } from './recognition';
 import { triangleChecks } from './recognition-triangles';
 import { grouped } from './text';
@@ -14,6 +15,7 @@ export function searchLimits(b: Required<FindBudget>): string[] {
     `Compare up to ${grouped(b.centerLimit)} standard positions with ${grouped(nearbyLimit(b))} nearby points in total. Keep up to ${grouped(b.matchLimit)} point matches.`,
     `Check up to ${grouped(b.patternLimit)} patterns and keep up to ${grouped(b.factLimit)} facts per library scan. Use up to ${grouped(MAX_CIRCLE_POINTS)} marks for angle relations on each circle.`,
     `Use up to ${grouped(b.probeLimit)} point pairs for new lines and midpoints. Check up to ${grouped(b.inlineLimit)} auxiliary candidates and keep up to ${grouped(b.factLimit)} matches.`,
+    ratioLimitText(),
     `Run up to ${grouped(b.tests)} local tests with ${grouped(b.n)} samples each and show up to ${grouped(b.results)} results.`,
   ];
 }

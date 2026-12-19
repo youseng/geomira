@@ -66,6 +66,9 @@ export async function checkRanges(page: Page) {
     '4,000 patterns',
     '20,000 auxiliary candidates',
     '200 samples',
+    '128 scales',
+    '16 pairs',
+    '64 bits',
   ])
     await expect(limits).toContainText(item);
   expect(await limits.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
