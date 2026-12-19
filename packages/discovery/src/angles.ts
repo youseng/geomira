@@ -12,7 +12,8 @@
  * convention, ADR-0035 decision 7); an undirected angle uses the orientations of this figure.
  */
 import type { Rational } from '@geomira/num/rational';
-import type { Input } from './provenance';
+import { BAND } from '@geomira/num/tolerance';
+import { step, type Input } from './provenance';
 import { AngleSources } from './angle-sources';
 import { lineDir, pointDir } from './angle-rules';
 import type { ClosureState, TermArg } from './closure-view';
@@ -65,13 +66,19 @@ export function degrees(r: Rational | undefined): number | undefined {
 }
 
 /** The orientation of A, B, C in the figure (sign of cross(A − B, C − B)), if clear. */
-function orientation(c: ClosureState, a: string, b: string, cc: string): 1 | -1 | undefined {
+function orientation(c: ClosureState, a: string, b: string, cc: string, inputs?: Input[]) {
   const [pa, pb, pc] = [c.at(a), c.at(b), c.at(cc)];
   if (pa === undefined || pb === undefined || pc === undefined) return undefined;
   const cross = (pa.x - pb.x) * (pc.y - pb.y) - (pa.y - pb.y) * (pc.x - pb.x);
   const size = Math.hypot(pa.x - pb.x, pa.y - pb.y) * Math.hypot(pc.x - pb.x, pc.y - pb.y);
-  if (!(size > 0) || Math.abs(cross) <= c.band * Math.sqrt(size)) return undefined;
-  return cross > 0 ? 1 : -1;
+  if (!(size > 0) || !Number.isFinite(size) || !(Math.abs(cross) > c.band * Math.sqrt(size)))
+    return undefined;
+  const dot = (pa.x - pb.x) * (pc.x - pb.x) + (pa.y - pb.y) * (pc.y - pb.y);
+  const sign = cross > 0 ? 1 : -1;
+  inputs?.push(
+    step(`orientation(${a},${b},${cc})=${String(sign)}`, 'Orientation in this drawing', [], 0),
+  );
+  return { sign, cos: dot / size };
 }
 
 /** ∡ABC as a row (d(BC) − d(BA)), scaled by s; undefined when a direction is unknown. */
@@ -136,17 +143,8 @@ export function factRows(
         ? [r.equals(0)]
         : undefined;
     }
-    case 'angle_eq': {
-      const [a, b, cc, d, e, f] = k;
-      if (a === undefined || b === undefined || cc === undefined) return undefined;
-      if (d === undefined || e === undefined || f === undefined) return undefined;
-      const [s1, s2] = [orientation(c, a, b, cc), orientation(c, d, e, f)];
-      if (s1 === undefined || s2 === undefined) return undefined;
-      const r = row();
-      return angleRow(c, r, a, b, cc, s1, inputs) && angleRow(c, r, d, e, f, -s2, inputs)
-        ? [r.equals(0)]
-        : undefined;
-    }
+    case 'angle_eq':
+      return linearForm(c, vars, k, 0, -1, inputs);
     case 'angle_sum':
     case 'angle_diff':
       return linearForm(c, vars, k, degrees(litAt(args, 6)), kind === 'angle_sum' ? 1 : -1, inputs);
@@ -191,8 +189,9 @@ function lineRows(
 
 /**
  * angle(A, B, C) ± angle(D, E, F) = θ in this configuration: an undirected angle is its directed
- * angle times the orientation of its points (mod 180°), and the congruence mod 180° with the
- * figure's own value (which the screen confirmed) fixes the sum where the angles stay proper.
+ * angle times its orientation, modulo 180°. Choose the half-turn containing the result by
+ * order. Cosine decreases on (0,180°), so α+β>180° iff cos α < −cos β. Likewise α>β iff
+ * cos α < cos β. The endpoints of each range require straight or zero angles, excluded here.
  */
 function linearForm(
   c: ClosureState,
@@ -206,10 +205,28 @@ function linearForm(
   if (a === undefined || b === undefined || cc === undefined || theta === undefined)
     return undefined;
   if (d === undefined || e === undefined || f === undefined) return undefined;
-  const [s1, s2] = [orientation(c, a, b, cc), orientation(c, d, e, f)];
-  if (s1 === undefined || s2 === undefined) return undefined;
+  const first = orientation(c, a, b, cc, inputs);
+  const second = orientation(c, d, e, f, inputs);
+  if (first === undefined || second === undefined) return undefined;
+  const midpoint = sigma === 1 ? 180 : 0;
+  const offset = theta - midpoint;
+  if (Math.abs(offset) >= 180) return undefined;
+  if (offset !== 0) {
+    const gap = first.cos + sigma * second.cos;
+    if (!(-Math.sign(offset) * gap > BAND)) return undefined;
+    const op = sigma === 1 ? 'sum' : 'difference';
+    inputs?.push(
+      step(
+        `${op}(${k.join(',')})${offset > 0 ? '>' : '<'}${String(midpoint)}°`,
+        'Choose the half-turn in this drawing',
+        [],
+        0,
+      ),
+    );
+  }
   const r = new Row(vars);
-  return angleRow(c, r, a, b, cc, s1, inputs) && angleRow(c, r, d, e, f, sigma * s2, inputs)
+  return angleRow(c, r, a, b, cc, first.sign, inputs) &&
+    angleRow(c, r, d, e, f, sigma * second.sign, inputs)
     ? [r.equals(theta)]
     : undefined;
 }

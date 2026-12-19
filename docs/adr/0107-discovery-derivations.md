@@ -66,6 +66,17 @@ ray, including the midpoint of a reflection, is guaranteed on its supporting lin
 Likewise an inversion can take the carrier of a segment to a circle through its centre
 without the image arc containing that centre.
 
+### Ordinary angles in this drawing
+
+An ordinary sum of 90° and one of 270° have equal residues modulo 180°. To infer a sum or a
+difference of two proper ordinary angles α and β, record both orientations and distinguish
+the two halves of the range. Cosine decreases strictly between 0° and 180°, so α + β > 180°
+exactly when cos α + cos β < 0. Similarly α > β exactly when cos α − cos β < 0. Require the
+deciding sign outside the existing dimensionless band. A sum congruent to 0° can only be
+180° for proper angles, and a difference congruent to 0° can only be 0°. Straight, zero
+or ambiguous orientations give no such inference. This permits a local derivation only
+while the configuration retains these orders. Reporting still requires confirmation.
+
 ## Consequences
 
 A short derivation can be inspected all the way back to definitions and actual displayed
