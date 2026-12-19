@@ -1,4 +1,5 @@
 /** The lattice of closure, map and displayed equations. Screening needs membership only. */
+import { alignments, alignmentWitness } from './angle-alignment';
 import { crossingNormal } from './crossing-normal';
 import { reflectedBisectors } from './tangent-bisector';
 import { mapRows } from './angle-maps';
@@ -76,6 +77,7 @@ export function anglesFollow(
   if (rows.every((v) => l.contains(v))) return true;
   const twice = rows[0] && halfTurn(kind, rows[0]);
   if (twice && l.contains(twice)) return true;
+  if (kind === 'collinear') return !alignments(c, vars, l, args).next().done;
   return kind === 'perpendicular' && crossingNormal(c, vars, l, args) !== undefined;
 }
 
@@ -93,6 +95,11 @@ export function angleWitness(
   if (rows === undefined || rows.length === 0) return undefined;
   for (const row of rows) {
     const source = vars.sources.combination(row, l);
+    if (kind === 'collinear' && args.length === 3 && (!source || source.cost > 1)) {
+      const aligned = alignmentWitness(c, vars, l, args, goal);
+      if (aligned)
+        return best(source && step(goal, 'Angle chasing', [...inputs, source], 0), aligned);
+    }
     if (kind === 'perpendicular' && (!source || source.cost > 1)) {
       const cross = crossingNormal(c, vars, l, args);
       if (cross) {

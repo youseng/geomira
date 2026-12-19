@@ -24,6 +24,7 @@ import { objectKey, termSteps, type Instance, type Terms } from './terms';
 import { UnionFind } from './uf';
 import type { FactData } from './closure-data';
 import { instanceArgs, Reasons, validPremise } from './provenance';
+import { identifyBisectors } from './angle-alignment';
 import { crossingGuard, identifyCrossing, identifySecants } from './common-points';
 import type { Precision } from './precision';
 import { bisectorRadii } from './bisector-radii';
@@ -257,6 +258,7 @@ function* fixpoint(
     }
     // One rule per step: on a large figure each pass of a rule takes milliseconds.
     yield* relate(c, inst);
+    if (yield* identifyBisectors(c)) continue;
     mapLengths(c);
     radii(c);
     yield undefined;
