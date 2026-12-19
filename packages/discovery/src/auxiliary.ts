@@ -2,7 +2,7 @@
 import { reflectedSections } from './auxiliary-axis';
 import { centerAngles } from './auxiliary-angles';
 import { definitions } from './triangle-library';
-import { axes, polars, otherPoints, projections } from './auxiliary-circles';
+import { axes, polars, otherPoints, projections, newMarks } from './auxiliary-circles';
 import { centerCircles, contactLengths } from './auxiliary-contacts';
 import { reflectedChords } from './auxiliary-reflection';
 import { sections } from './auxiliary-sections';
@@ -124,6 +124,7 @@ export function* auxiliaryUnits(
   const tests = proposals.map((p) => ({
     kind: s.kinds.get(p.kind),
     standard: p.standard,
+    expressions: p.args,
     args: p.args.map((e) =>
       e.kind === 'lit' ? { lit: e.value } : { id: e.kind === 'ref' ? e.id : pool.add(e) },
     ),
@@ -131,9 +132,10 @@ export function* auxiliaryUnits(
   const screen = yield* nearbySteps(pool.document(), env.registry, deriveSeed(job.seed, 0));
   if ('reason' in screen) return [];
   const units = new Map<string, Unit>();
-  for (const { kind, args, standard } of tests) {
+  for (const { kind, args, standard, expressions } of tests) {
     yield undefined;
     if (!kind || screen.decide(kind, args).kind !== 'true') continue;
+    if (!newMarks(view, expressions)) continue;
     const c = pool.candidate(kind, args);
     if (!units.has(c.key) || standard)
       units.set(c.key, {

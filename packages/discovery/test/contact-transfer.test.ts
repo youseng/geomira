@@ -111,3 +111,44 @@ it('does not use the equal tangent directions if either crossing circle collapse
     }
   }
 });
+
+// Equal sums of the stereographic parameters give equal tangents at P.
+// In floating point, other() can return a visibly separate near-copy.
+function repeated(scale: number) {
+  return new Figure()
+    .point('J', 1, 0)
+    .point('K', -1, 0)
+    .def('U', 'homothety', 'J', 'K', n(scale))
+    .def('V', 'homothety', 'K', 'J', n(scale))
+    .def('P', 'midpoint', 'U', 'V')
+    .def('r', 'circle', 'U', 'P')
+    .def('s', 'circle', 'V', 'P')
+    .def('A', 'on', 'r', n(880), n(1000))
+    .def('D', 'on', 'r', n(882), n(1000))
+    .def('B', 'on', 's', n(753), n(1000))
+    .def('C', 'on', 's', n(751), n(1000));
+}
+
+it('does not describe a double root as a second contact', () => {
+  for (const scale of [40001, 400001, 4000001]) {
+    const f = repeated(scale);
+    const r = find({ kind: 'find', doc: f.doc, seed: 22631, budget: { n: 12 } }, { registry });
+    if (r.kind !== 'found') throw Error(r.kind);
+    const other = c(
+      'other',
+      c('circumcircle', 'A', 'B', 'P'),
+      c('circumcircle', 'C', 'D', 'P'),
+      'P',
+    );
+    const id = f.claim('equal', other, 'P');
+    expect(evalClaim(f.doc, id, registry)).toEqual({ value: 'true', rung: 'exact over Q' });
+    for (const h of r.facts.filter((x) => x.standard?.name === 'Transfer of tangency')) {
+      const circle = h.expressions?.[0];
+      if (circle?.kind !== 'call') throw Error('Missing contact circle');
+      const q = circle.args[2];
+      if (q?.kind !== 'call') throw Error('Missing contact point');
+      const t = withFact(f.doc, { ...h, kind: 'equal', expressions: [q, f.expr('P')] });
+      expect(evalClaim(t.doc, t.id, registry)).toEqual({ value: 'false', rung: 'exact over Q' });
+    }
+  }
+}, 60000);

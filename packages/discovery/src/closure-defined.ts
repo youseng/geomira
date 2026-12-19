@@ -70,6 +70,21 @@ export class DefinedTerms {
     return this.validation?.positions.get(p) === true;
   }
 
+  /** ADR-0227. A claim can be true even if a purported second point
+   * repeats a named point. Require independent separation for both. */
+  unmarked(expr: Expr, q: Extract<Value<number>, { kind: 'point' }>, kinds: ClaimKinds): boolean {
+    const check = this.validation;
+    const equal = kinds.get('equal');
+    if (!equal || !check?.precision.agrees(expr, q, check.band)) return false;
+    for (const [id, p] of this.values) {
+      if (p.kind !== 'point') continue;
+      if (this.reliable(p)) {
+        if (Math.abs(q.x - p.x) <= check.band && Math.abs(q.y - p.y) <= check.band) return false;
+      } else if (check.precision.test(equal, [expr, ref(id)]) !== 'excluded') return false;
+    }
+    return true;
+  }
+
   private available(key: string, p: Extract<Value<number>, { kind: 'point' }>): boolean {
     const check = this.validation;
     if (!check) return true;

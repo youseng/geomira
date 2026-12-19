@@ -27,6 +27,7 @@ export interface AuxView {
   readonly s: State;
   readonly eval: Evaluation<number>;
   readonly named: Set<string>;
+  readonly unmarked: WeakMap<Expr, Point<number>>;
   readonly points: Shape<Point<number>>[];
   readonly joined: Set<string>;
   readonly drawn: Map<number, Set<number>>;
@@ -158,6 +159,7 @@ export function* auxiliaryView(job: FindJob, env: DiscoveryEnv, s: State): Ticki
     s,
     eval: evaluation,
     named: new Set(),
+    unmarked: new WeakMap(),
     joined: new Set(),
     edges: new Map(),
     drawn: new Map(),

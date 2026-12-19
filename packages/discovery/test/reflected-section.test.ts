@@ -73,3 +73,16 @@ it('keeps a numerical coincidence out of the findings and respects the pattern c
     if (!patternLimit) expect(r.caps.some((s) => s.includes('cuts on symmetry axes'))).toBe(true);
   }
 }, 60000);
+
+it('rejects a mirror cut that coincides with an independently constructed mark', () => {
+  for (const scale of [100000000, 10000000000]) {
+    const f = example(0.1, 0, 1, true);
+    const h = c('homothety', 'C', 'B', n(scale));
+    expect(candidate(scan(f), f)).toHaveLength(1);
+    f.def('Y', 'translate', c('translate', c('midpoint', 'B', 'C'), 'B', h), h, 'B');
+    const hits = candidate(scan(f), f);
+    const id = f.claim('equal', c('intersect', 'h', 'a'), 'Y');
+    expect(evalClaim(f.doc, id, registry)).toEqual({ value: 'true', rung: 'exact over Q' });
+    expect(hits).toHaveLength(0);
+  }
+});

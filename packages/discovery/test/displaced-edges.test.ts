@@ -105,3 +105,17 @@ it('skips the original endpoint correspondence and an already marked translation
   const marked = example(2, 3).def('M', 'translate', 'A', 'B', 'O');
   for (const g of [f, marked]) expect(mirrors(scan(g))).toHaveLength(0);
 });
+
+it('does not regenerate a translated endpoint already drawn via a distant point', () => {
+  for (const scale of [100000000, 10000000000]) {
+    const f = example(0.1, 0);
+    const aux = c('translate', 'A', 'B', 'O');
+    const h = c('homothety', 'T', 'O', n(scale));
+    expect(mirrors(scan(f))).toHaveLength(1);
+    f.def('Y', 'translate', c('translate', aux, 'O', h), h, 'O');
+    const hits = mirrors(scan(f));
+    const id = f.claim('equal', aux, 'Y');
+    expect(evalClaim(f.doc, id, registry)).toEqual({ value: 'true', rung: 'exact over Q' });
+    expect(hits).toHaveLength(0);
+  }
+});

@@ -23,10 +23,27 @@ export function unmarked(v: AuxView, expr: Expr): Mark | undefined {
   if (!unnamed(v, expr)) return undefined;
   const value = expressionValue(expr, v.eval);
   if (value.kind !== 'point') return undefined;
-  const band = zeroThreshold('length', v.eval.ctx);
+  const band = v.s.knowledge.closure.band;
   if (v.points.some((p) => Math.hypot(value.x - p.value.x, value.y - p.value.y) <= band))
     return undefined;
+  v.unmarked.set(expr, value);
   return { expr, value };
+}
+
+/** Check only the points that the proposal relies on being new.
+ * Keep an explicit search for a point equality possible. */
+export function newMarks(v: AuxView, args: readonly Expr[]): boolean {
+  const checked = v.s.knowledge.closure.terms.checked;
+  const pending = [...args];
+  const seen = new Set<Expr>();
+  for (const expr of pending) {
+    if (expr.kind !== 'call' || seen.has(expr)) continue;
+    seen.add(expr);
+    const p = v.unmarked.get(expr);
+    if (p && !checked?.unmarked(expr, p, v.s.kinds)) return false;
+    pending.push(...expr.args);
+  }
+  return true;
 }
 
 function* pairs(v: AuxView): Generator<[Round, Round] | undefined, void, unknown> {

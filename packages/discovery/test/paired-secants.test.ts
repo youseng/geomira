@@ -9,11 +9,11 @@ import { find } from '../src/find';
 import { type Fact } from '../src/types';
 import { scan } from './auxiliary-check';
 
-function drawing(x: number, y: number, carrier: string, center = 'B', radius = 6) {
+function drawing(x: number, y: number, carrier: string, center = 'B', radius = 6, height = 11) {
   const f = new Figure()
     .point('A', -2, 0)
     .point('B', 2, 0)
-    .point('P', x, 11)
+    .point('P', x, height)
     .point('Q', y, -12)
     .def('X', 'midpoint', 'A', 'B')
     .def('w', 'circle', 'A', n(6));
@@ -95,3 +95,17 @@ it('stops at the shared search, result and pattern limits', () => {
     expect(r.caps.some((s) => s.includes(message))).toBe(true);
   }
 }, 60000);
+
+it('recognizes a second secant intersection already marked through a large translation', () => {
+  for (const scale of [100000000, 10000000000]) {
+    const f = drawing(-4, 7, 'line', 'B', 6, -12);
+    const cut = c('other', c('line', 'X', 'P'), 'w', 'K');
+    const h = c('homothety', 'B', 'A', n(scale));
+    expect(pairs(scan(f))).toHaveLength(1);
+    f.def('Y', 'translate', c('translate', cut, 'A', h), h, 'A');
+    const hits = pairs(scan(f));
+    const id = f.claim('equal', cut, 'Y');
+    expect(evalClaim(f.doc, id, registry)).toEqual({ value: 'true', rung: 'exact over Q' });
+    expect(hits).toHaveLength(0);
+  }
+});
