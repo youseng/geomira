@@ -1,25 +1,25 @@
-/**
- * The facts "What is special?" reports (ADR-0035 decision 16, ADR-0039): a fact's text (a class
- * as one chain "MB = MC = MI"), "Add as claim" (a class's links as one edit), and the hidden
- * facts that follow from it, listed under it.
- */
-import { useState } from 'react';
-import { grouped } from '@geomira/discovery/text';
-import {
-  claimArgsOf,
-  type DeriveRule,
-  type Fact,
-  type FoundFact,
-  type FindResult,
-} from '@geomira/discovery/types';
+/** The same checked statement, evidence and edit in all five tiers (ADR-0114). */
+import './discovery-results.css';
+import { memo, useEffect, useId, type ReactNode } from 'react';
+import type { FindResult } from '@geomira/discovery/types';
 import type { EditorState } from '@geomira/editor/state';
 import type { Document } from '@geomira/kernel/document';
-import { addFact, hasFact } from '../discovery-actions';
-import { printClaim } from '@geomira/lang/print-claim';
-import { assertNever } from '@geomira/num/assert';
+import { addFact, hasFact, reportable } from '../discovery-actions';
 import type { DiscoveryRuns, DoneRun } from '../discovery-runs';
 import { MathText } from '../MathText';
+import { DerivationView } from './DiscoveryDerivation';
 import type { EditorStore } from '../store';
+import {
+  factText,
+  type Finding,
+  foundText,
+  identificationText,
+  reasonText,
+  tierLabel,
+  tierOf,
+} from './discovery-text';
+
+export { factText, foundText } from './discovery-text';
 
 export interface DiscoveryProps {
   readonly store: EditorStore;
@@ -27,130 +27,111 @@ export interface DiscoveryProps {
   readonly discovery: DiscoveryRuns;
 }
 
-/** The fact as the claim line would read. */
-export function factText(doc: Document, f: Pick<Fact, 'kind' | 'args' | 'expressions'>): string {
-  return printClaim(doc, f.kind, claimArgsOf(f));
+export interface ResultProps {
+  readonly store: EditorStore;
+  readonly discovery: DiscoveryRuns;
+  readonly run: DoneRun<FindResult>;
+  readonly fresh: boolean;
+  readonly claims: Document['claims'];
 }
 
-/**
- * A reported fact's text: a class (ADR-0039) as one chain "MB = MC = MI" when its links share
- * their left side, else its links joined; any other fact as its claim line.
- */
-export function foundText(
-  doc: Document,
-  f: Pick<FoundFact, 'kind' | 'args' | 'expressions' | 'chain'>,
-): string {
-  if (f.chain === undefined) return factText(doc, f);
-  const texts = f.chain.map((x) => factText(doc, x));
-  const sides = texts.map((t) => t.split(' = '));
-  const left = sides[0]?.[0];
-  return sides.every((p) => p.length === 2 && p[0] === left)
-    ? [left, ...sides.map((p) => p[1])].join(' = ')
-    : texts.join('; ');
+interface CardProps extends ResultProps {
+  readonly fact: Finding;
+  readonly children?: ReactNode;
 }
 
-export function FactCard(
-  props: DiscoveryProps & { fact: FoundFact; fresh: boolean; run: DoneRun<FindResult> },
-) {
-  const { state, discovery, fact, fresh, run } = props;
-  const added = hasFact(state.doc, fact);
-  const ring = () => {
-    if (fresh) discovery.highlight(fact.objects, run.request);
-  };
-  const unring = () => {
-    discovery.highlight([], run.request);
-  };
+/** One readable statement and the literal text of each claim the button adds. */
+function Statement({ doc, fact, label }: { doc: Document; fact: Finding; label: string }) {
+  const id = fact.identification;
+  const text = id ? identificationText(doc, id) : foundText(doc, fact);
+  const separate = id || fact.chain || /[_'*]/u.test(text);
   return (
-    <li
-      className="card fact"
-      data-fact={fact.key}
-      onMouseEnter={ring}
-      onMouseLeave={unring}
-      onFocus={ring}
-      onBlur={unring}
-    >
-      <div className="card-head">
-        <MathText text={foundText(run.doc, fact)} />
+    <>
+      {separate && (
+        <div id={label} className="card-head">
+          <MathText text={text} />
+        </div>
+      )}
+      <div
+        id={separate ? undefined : label}
+        className={separate ? 'fact-claim' : 'card-head fact-claim'}
+      >
+        {(fact.chain ?? [fact]).map((link) => (
+          <code key={link.key}>claim {factText(doc, link)}</code>
+        ))}
       </div>
+    </>
+  );
+}
+
+function Evidence({ fact, run, fresh }: CardProps) {
+  const theorem = fact.standard?.name ?? fact.tag?.name;
+  const current = fact.verdict.current;
+  return (
+    <>
+      <p className="fact-reason">
+        {theorem && <strong>{theorem} · </strong>}
+        {reasonText(fact, run.result.stopped)}
+      </p>
       <p className={fresh ? 'verdict-line tone-ok' : 'verdict-line muted'}>
         {fresh ? 'holds in this configuration' : 'held in the earlier figure'} ({fact.rungs})
       </p>
-      {fact.tag !== undefined && (
-        <p className="lemma" title={fact.tag.hint}>
-          {fact.tag.name}: {fact.tag.hint}
+      {current?.value === 'true' && !fact.chain && !fact.rungs.startsWith(current.rung + ',') && (
+        <p className="fact-current">
+          {fresh ? 'Drawing' : 'Earlier drawing'} · {current.rung}
         </p>
       )}
-      <button
-        type="button"
-        disabled={!fresh || added}
-        onClick={() => {
-          addFact(props, fact);
-        }}
+    </>
+  );
+}
+
+/** Keep nested consequences outside the parent's hover and focus handlers. */
+export const FactCard = memo(function FactCard(props: CardProps) {
+  const { discovery, fact, fresh, run } = props;
+  const label = useId();
+  const ring = () => {
+    if (fresh && discovery.fresh(run, props.store.current().doc))
+      discovery.highlight(fact.objects, run.request);
+  };
+  const clear = () => {
+    if (discovery.getCanvas().highlight === fact.objects) discovery.highlight([], run.request);
+  };
+  useEffect(() => clear, [discovery, fact, run]);
+  if (!reportable(run.result, fact)) return null;
+  const added = hasFact(props, fact);
+  return (
+    <li className="card fact" data-fact={fact.key} data-tier={tierOf(fact)}>
+      <div
+        className="fact-body"
+        role="group"
+        aria-labelledby={label}
+        tabIndex={fresh && added ? 0 : -1}
+        onMouseEnter={ring}
+        onMouseLeave={clear}
+        onFocus={ring}
+        onBlur={clear}
       >
-        {added ? 'Added' : fact.chain === undefined ? 'Add as claim' : 'Add as claims'}
-      </button>
-      {fact.consequences !== undefined && (
-        <ConsequenceList doc={run.doc} fact={fact} consequences={fact.consequences} />
-      )}
+        <div className="fact-tier">
+          Tier {tierOf(fact)} · {tierLabel(fact)}
+        </div>
+        <Statement doc={run.doc} fact={fact} label={label} />
+        <Evidence {...props} />
+        <DerivationView fact={fact} run={run} />
+        <button
+          type="button"
+          aria-describedby={label}
+          disabled={!fresh || added}
+          onClick={(e) => {
+            // Keyboard focus would otherwise fall back to the page when Add disables itself.
+            if (e.detail === 0 && e.currentTarget.matches(':focus'))
+              e.currentTarget.parentElement?.focus({ preventScroll: true });
+            addFact(props, fact);
+          }}
+        >
+          {added ? 'Added' : fact.chain === undefined ? 'Add as claim' : 'Add as claims'}
+        </button>
+      </div>
+      {props.children}
     </li>
   );
-}
-
-/** How a hidden fact follows, in words. */
-function ruleText(r: DeriveRule): string {
-  switch (r) {
-    case 'incidence':
-      return 'incidences and lengths';
-    case 'angles':
-      return 'angle chasing';
-    case 'transport':
-      return 'through a map';
-    case 'part':
-      return 'part of this fact';
-    default:
-      return assertNever(r, 'rule');
-  }
-}
-
-/**
- * The hidden facts that follow once this fact is known (ADR-0039: nothing hidden is lost),
- * listed only once opened.
- */
-function ConsequenceList({
-  doc,
-  fact,
-  consequences,
-}: {
-  doc: Document;
-  fact: FoundFact;
-  consequences: NonNullable<FoundFact['consequences']>;
-}) {
-  const [open, setOpen] = useState(false);
-  const n = consequences.count;
-  return (
-    <details
-      className="consequences"
-      onToggle={(e) => {
-        setOpen(e.currentTarget.open);
-      }}
-    >
-      <summary>
-        {grouped(n)} {n === 1 ? 'consequence' : 'consequences'} of{' '}
-        <MathText text={foundText(doc, fact)} />
-      </summary>
-      {open && (
-        <ul>
-          {consequences.shown.map((h) => (
-            <li key={h.key}>
-              <MathText text={factText(doc, h)} />{' '}
-              <span className="muted">({ruleText(h.rule)})</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {open && n > consequences.shown.length && (
-        <p className="muted">The first {grouped(consequences.shown.length)} are shown.</p>
-      )}
-    </details>
-  );
-}
+});

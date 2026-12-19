@@ -1,0 +1,215 @@
+/* ADR-0114. The same compact result list in Objects and the retained Claims panel. */
+.discovery-find {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.discovery-find .fact {
+  padding: 8px 10px;
+  line-height: 1.4;
+}
+
+.discovery-find .fact[data-tier='1'] {
+  border-inline-start: 3px solid var(--accent);
+}
+
+.discovery-find .fact-tier {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 3px;
+}
+
+.discovery-find .fact[data-tier='1'] > .fact-body > .fact-tier {
+  color: var(--accent);
+}
+
+.discovery-find .fact-claim code {
+  display: block;
+  min-width: 0;
+  font: 12px/1.5 var(--mono);
+  color: var(--muted);
+  user-select: all;
+}
+
+.discovery-find .card-head.fact-claim code {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.discovery-find .fact .card-head .math {
+  font-size: 16px;
+  line-height: 1.4;
+  min-width: 0;
+}
+
+.discovery-find .fact-reason,
+.discovery-find .fact-current,
+.discovery-find .verdict-line {
+  margin: 3px 0 0;
+  font-size: 12px;
+}
+
+.discovery-find .fact-current {
+  color: var(--muted);
+}
+
+.discovery-find .verdict-line.tone-ok {
+  color: var(--ok);
+  font-weight: 500;
+}
+
+.discovery-find .fact-body > button {
+  min-height: 30px;
+  margin-block-start: 6px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.discovery-find .fact:has(> .fact-body:is(:hover, :focus-within)) {
+  border-color: var(--accent);
+}
+
+.discovery-find summary {
+  padding-block: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.discovery-find summary::marker {
+  color: var(--accent);
+}
+
+.discovery-find summary:hover {
+  color: var(--accent);
+}
+
+.discovery-find .standard-facts {
+  border-block-start: 1px solid var(--border);
+  padding-block: 3px;
+}
+
+.discovery-find .standard-facts > summary > span {
+  display: block;
+  margin: 3px 0 0 1em;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.discovery-find .consequences {
+  border-block-start: 1px solid var(--border);
+  margin-top: 6px;
+}
+
+.discovery-find .hidden-overview {
+  border-block-start: 1px solid var(--border);
+  margin-block: 4px 8px;
+  padding-top: 8px;
+}
+
+.discovery-find .hidden-overview > p,
+.discovery-find .inspection-status,
+.discovery-find .inspection-failure {
+  margin: 3px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.discovery-find .inspection-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.discovery-find .inspection-pages button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.discovery-find .inspection-pages input {
+  width: 4.5em;
+  padding-inline: 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
+}
+
+.discovery-find .inspection-pages :is(button, input) {
+  min-height: 30px;
+}
+
+.discovery-find .inspection-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.discovery-find .inspection-list .fact {
+  background: var(--panel2);
+}
+
+@media (max-width: 760px) {
+  .discovery-find summary {
+    padding-block: 12px;
+  }
+
+  .discovery-find .inspection-pages :is(button, input),
+  .discovery-find .fact-body > button,
+  .discovery-find summary {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.discovery-find .fact-derivation {
+  margin-top: 3px;
+  font-size: 12px;
+}
+
+.discovery-find .fact-derivation > summary {
+  margin: 0;
+  color: var(--accent);
+}
+
+.discovery-find .fact-derivation p {
+  margin: 4px 0;
+}
+
+.discovery-find .derivation-key,
+.discovery-find .step-inputs {
+  color: var(--muted);
+}
+
+.discovery-find .derivation-steps {
+  padding-inline-start: 2.45em;
+  margin: 4px 0;
+}
+
+.discovery-find .derivation-steps li,
+.discovery-find .derivation-parents li {
+  font-size: 12px;
+  padding: 4px 0;
+  border-block-start: 1px solid var(--border);
+}
+
+.discovery-find .derivation-steps li::marker {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.discovery-find .step-output,
+.discovery-find .derivation-parents li {
+  font: 14px/1.45 var(--serif);
+}
+
+@media (max-width: 760px) {
+  .discovery-find .fact-derivation button {
+    min-height: 44px;
+  }
+}

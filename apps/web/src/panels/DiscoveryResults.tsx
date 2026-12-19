@@ -1,0 +1,121 @@
+/** ADR-0114. Keep the engine's order and identities, folding standard results by base triangle. */
+import { memo, useMemo, useState } from 'react';
+import { grouped } from '@geomira/discovery/text';
+import type { FoundFact } from '@geomira/discovery/types';
+import { reportable } from '../discovery-actions';
+import { FactCard, type ResultProps } from './DiscoveryFacts';
+import { HiddenFacts } from './DiscoveryHidden';
+import { Inspections } from './discovery-inspection';
+import { tierOf, triangleText } from './discovery-text';
+
+interface Row {
+  readonly fact: FoundFact;
+  readonly consequences?: Inspections;
+}
+
+interface Fold {
+  readonly title: string;
+  readonly names: Set<string>;
+  readonly members: Row[];
+}
+
+/** Use the original index for inspection, even after adjacent members are folded. */
+function group({ store, run, discovery }: ResultProps) {
+  const source = { store, run, discovery };
+  const construction = new Inspections(source, 'construction');
+  const regular: Row[] = [];
+  const folds = new Map<string, Fold>();
+  let consequences = 0;
+  for (const [owner, fact] of run.result.facts.entries()) {
+    if (!reportable(run.result, fact)) continue;
+    const count = fact.consequences?.count ?? 0;
+    consequences += count;
+    const row = count ? { fact, consequences: new Inspections(source, owner) } : { fact };
+    if (tierOf(fact) !== 4) {
+      regular.push(row);
+      continue;
+    }
+    const t = fact.standard?.triangle;
+    const name = fact.standard?.name ?? fact.tag?.name;
+    const key = t ? [...t].sort((a, b) => a - b).join(',') : (name ?? 'standard');
+    const title = t ? 'Standard facts of triangle ' + triangleText(run.doc, t) : 'Standard facts';
+    const fold = folds.get(key) ?? { title, names: new Set<string>(), members: [] };
+    if (name) fold.names.add(name);
+    fold.members.push(row);
+    folds.set(key, fold);
+  }
+  regular.sort((a, b) => tierOf(a.fact) - tierOf(b.fact));
+  return { regular, folds, construction, consequences };
+}
+
+function Member({ row, ...props }: ResultProps & { row: Row }) {
+  return (
+    <FactCard {...props} fact={row.fact}>
+      {row.consequences && <HiddenFacts {...props} book={row.consequences} />}
+    </FactCard>
+  );
+}
+
+/** No nested cards, step lists or inspection work until the group opens. */
+function StandardGroup({ fold, ...props }: ResultProps & { fold: Fold }) {
+  const [open, setOpen] = useState(false);
+  const count = fold.members.length;
+  return (
+    <li>
+      <details
+        className="standard-facts"
+        onToggle={(e) => {
+          if (e.currentTarget === e.target) setOpen(e.currentTarget.open);
+        }}
+      >
+        <summary>
+          Tier 4 · {fold.title} ({grouped(count)} {count === 1 ? 'fact' : 'facts'})
+          <span>{[...fold.names].join(', ')}</span>
+        </summary>
+        {open && (
+          <ul className="standard-members">
+            {fold.members.map((row) => (
+              <Member key={row.fact.key} {...props} row={row} />
+            ))}
+          </ul>
+        )}
+      </details>
+    </li>
+  );
+}
+
+/** Ignore changes to hover, other searches and drawing styles when rendering the list. */
+export const DiscoveryResults = memo(function DiscoveryResults(props: ResultProps) {
+  const { regular, folds, construction, consequences } = useMemo(
+    () => group(props),
+    [props.run, props.store, props.discovery],
+  );
+  return (
+    <>
+      {regular.length + folds.size === 0 ? (
+        <p className="empty">No fact beyond the construction was confirmed.</p>
+      ) : (
+        <ul className="fact-list" aria-label="Facts">
+          {regular.map((row) => (
+            <Member key={row.fact.key} {...props} row={row} />
+          ))}
+          {[...folds].map(([key, fold]) => (
+            <StandardGroup key={key} {...props} fold={fold} />
+          ))}
+        </ul>
+      )}
+      {consequences + construction.count > 0 && (
+        <div className="hidden-overview">
+          <div className="fact-tier">Tier 5 · Hidden</div>
+          {consequences > 0 && (
+            <p>
+              {grouped(consequences)} {consequences === 1 ? 'consequence is' : 'consequences are'}{' '}
+              listed under the findings above.
+            </p>
+          )}
+          <HiddenFacts {...props} book={construction} construction />
+        </div>
+      )}
+    </>
+  );
+});

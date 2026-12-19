@@ -57,6 +57,7 @@ function verdict(kind: Verdict['kind'], regime: Regime = 'local'): Verdict {
     attempts: DISCOVERY_N,
     tally: { ...newCollector().tally, true: DISCOVERY_N },
     rungs: { numeric: DISCOVERY_N },
+    current: { value: 'true', rung: 'numeric' },
     reasons: [],
   };
 }
