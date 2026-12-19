@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { isqrt } from '../src/bigint';
 import { isInexact } from '../src/field';
 import { IntervalField as F, type Interval, UNIT } from '../src/interval-field';
-import { add, div, mul, neg, rational as q, sub, type Rational } from '../src/rational';
+import { add, div, mul, neg, rational as q, sub, toNumber, type Rational } from '../src/rational';
 import { createRng } from '../src/rng';
 import { toleranceContext } from '../src/tolerance';
 
@@ -123,5 +123,19 @@ it('takes the tight absolute hull even across zero (ADR-0130)', () => {
     const out = F.abs({ lo, hi });
     expect(out.lo).toBe(lo >= 0n ? lo : hi <= 0n ? -hi : 0n);
     expect(out.hi).toBe(hi >= -lo ? hi : -lo);
+  }
+});
+
+it('rounds dyadic midpoints across the double range including ties and subnormals', () => {
+  const rng = createRng(21703);
+  const half = UNIT >> 1075n;
+  // Exact ties round to the even representable neighbor.
+  expect(F.toNumber({ lo: half, hi: half })).toBe(0);
+  expect(F.toNumber({ lo: -half, hi: -half })).toBe(-0);
+  expect(F.toNumber({ lo: 3n * half, hi: 3n * half })).toBe(2 * Number.MIN_VALUE);
+  for (let i = 0; i < 120; i++) {
+    const n = BigInt(rng.nextInt(2001) - 1000) << BigInt(rng.nextInt(2100));
+    const hi = n + BigInt(rng.nextInt(9));
+    expect(F.toNumber({ lo: n, hi })).toBe(toNumber(q(n + hi, 2n * UNIT)));
   }
 });

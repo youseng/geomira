@@ -17,7 +17,7 @@ import {
   UNIT,
   type Interval,
 } from './interval';
-import { rational, toNumber } from './rational';
+import { toNumber } from './rational';
 import { specialAtan2, twiceSinOfInteger } from './trig';
 
 export { INTERVAL_BITS, UNIT, type Interval } from './interval';
@@ -114,6 +114,17 @@ function atan2(y: Interval, x: Interval): Interval | Inexact {
   };
 }
 
+// The denominator is a power of two. Its common factor with a nonzero
+// numerator is the lowest set bit of that numerator, capped at the denominator.
+function midpoint(x: Interval) {
+  const n = x.lo + x.hi;
+  if (n === 0n) return 0;
+  const d = 2n * UNIT;
+  const bit = n & -n;
+  const factor = bit > d ? d : bit;
+  return toNumber({ num: n / factor, den: d / factor });
+}
+
 export const IntervalField: Field<Interval> = Object.freeze({
   kind: 'interval',
   name: 'IntervalField',
@@ -133,9 +144,5 @@ export const IntervalField: Field<Interval> = Object.freeze({
   cos: (x) => sin(add(x, integer(90n))),
   atan2,
   fromRational,
-  toNumber: (x) => {
-    const n = x.lo + x.hi;
-    const y = Number(n);
-    return Number.isFinite(y) ? y / (2 * Number(UNIT)) : toNumber(rational(n, 2n * UNIT));
-  },
+  toNumber: midpoint,
 } satisfies Field<Interval>);

@@ -6,8 +6,9 @@ import { inexact, type Inexact } from './field';
 import { type Rational } from './rational';
 
 // ADR-0180. Keep a second half of the mantissa beyond the estimated
-// nonlinear calculation budget. UNIT itself must fit a finite double.
-export const INTERVAL_BITS = 768n;
+// nonlinear calculation budget. Convert through fractions because the
+// scale itself now exceeds a finite double (ADR-0217).
+export const INTERVAL_BITS = 1536n;
 const BITS = INTERVAL_BITS;
 export const UNIT = 1n << BITS;
 const LIMIT = 1n << (4096n + BITS);

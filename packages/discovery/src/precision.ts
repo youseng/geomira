@@ -15,6 +15,7 @@ import { numbersOf, numOf, type Value, type Vec } from '@geomira/kernel/value';
 import { DISCOVERY_COORDINATE_DIVISOR, DISCOVERY_GUARD_BITS } from '@geomira/num/tolerance';
 import { inexact, isInexact, type Field, type Inexact } from '@geomira/num/field';
 import { IntervalField, UNIT, type Interval } from '@geomira/num/interval-field';
+import { fromNumber } from '@geomira/num/rational';
 import { resolvedSteps } from './resolved-step';
 import { ScalarBudget } from './scalar-budget';
 import type { Ticking } from './ticking';
@@ -121,15 +122,14 @@ function value(e: Drawing, arg: Expr | ScreenArg): Value<Interval> {
   return isInexact(x) ? x : numOf(x, arg.lit);
 }
 
-/** ADR-0160. A coordinate of a point used to choose a branch or
- * establish separation. Scaling by a power of two is exact. Allow for
- * truncating a sub-unit component towards zero. */
+/** ADR-0217. Convert doubles to the dyadic scale exactly, even when
+ * the scale exceeds a finite double. Reserve one unit at the boundary. */
 function closeTo(x: number, y: Interval, band: number): boolean {
-  const scaled = x * Number(UNIT);
-  const allowed = (band * Number(UNIT)) / DISCOVERY_COORDINATE_DIVISOR;
-  if (!Number.isFinite(scaled) || !Number.isFinite(allowed) || unresolved(y)) return false;
-  const center = BigInt(Math.trunc(scaled));
-  const slack = BigInt(Math.floor(allowed)) - 1n;
+  if (!Number.isFinite(x) || !Number.isFinite(band) || unresolved(y)) return false;
+  const r = fromNumber(x);
+  const width = fromNumber(band);
+  const center = (r.num * UNIT) / r.den;
+  const slack = (width.num * UNIT) / (width.den * BigInt(DISCOVERY_COORDINATE_DIVISOR)) - 1n;
   return y.lo >= center - slack && y.hi <= center + slack;
 }
 
