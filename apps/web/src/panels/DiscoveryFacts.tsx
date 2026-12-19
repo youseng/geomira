@@ -4,7 +4,7 @@ import { memo, useEffect, type ReactNode } from 'react';
 import type { FindResult } from '@geomira/discovery/types';
 import type { EditorState } from '@geomira/editor/state';
 import type { Document } from '@geomira/kernel/document';
-import { addFact, hasFact } from '../discovery-actions';
+import { addFact, hasFact, reportable } from '../discovery-actions';
 import type { DiscoveryRuns, DoneRun } from '../discovery-runs';
 import { MathText } from '../MathText';
 import { DerivationView } from './DiscoveryDerivation';
@@ -85,7 +85,6 @@ function Evidence({ fact, run, fresh }: CardProps) {
 /** Keep nested consequences outside the parent's hover and focus handlers. */
 export const FactCard = memo(function FactCard(props: CardProps) {
   const { discovery, fact, fresh, run } = props;
-  const added = hasFact(props, fact);
   const ring = () => {
     if (fresh && discovery.fresh(run, props.store.current().doc))
       discovery.highlight(fact.objects, run.request);
@@ -94,11 +93,13 @@ export const FactCard = memo(function FactCard(props: CardProps) {
     if (discovery.getCanvas().highlight === fact.objects) discovery.highlight([], run.request);
   };
   useEffect(() => clear, [discovery, fact, run]);
+  if (!reportable(run.result, fact)) return null;
+  const added = hasFact(props, fact);
   return (
     <li className="card fact" data-fact={fact.key} data-tier={tierOf(fact)}>
       <div
         className="fact-body"
-        tabIndex={fresh && added ? 0 : undefined}
+        tabIndex={fresh && added ? 0 : -1}
         onMouseEnter={ring}
         onMouseLeave={clear}
         onFocus={ring}
@@ -113,7 +114,10 @@ export const FactCard = memo(function FactCard(props: CardProps) {
         <button
           type="button"
           disabled={!fresh || added}
-          onClick={() => {
+          onClick={(e) => {
+            // Keyboard focus would otherwise fall back to the page when Add disables itself.
+            if (e.detail === 0 && e.currentTarget.matches(':focus'))
+              e.currentTarget.parentElement?.focus({ preventScroll: true });
             addFact(props, fact);
           }}
         >

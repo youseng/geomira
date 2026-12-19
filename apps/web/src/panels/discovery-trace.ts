@@ -60,7 +60,7 @@ export class TraceText {
       this.expressions.set(id, expression);
     }
     for (const x of [...result.facts, f]) {
-      if (!reportable(x)) continue;
+      if (!reportable(result, x)) continue;
       this.statements.set(x.key, x);
       for (const link of x.chain ?? []) this.statements.set(link.key, link);
     }

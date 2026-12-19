@@ -1,9 +1,9 @@
 /** ADR-0114. Render the public result surface with the same values a finder job returns. */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { type Verdict } from '@geomira/claims/verdict';
+import type { Verdict } from '@geomira/claims/verdict';
 import type { InspectedFact } from '@geomira/discovery/inspect';
-import type { Fact, FoundFact, Recognition } from '@geomira/discovery/types';
+import { claimArgsOf, type Fact, type FoundFact, type Recognition } from '@geomira/discovery/types';
 import { call, lit, ref } from '@geomira/kernel/expr';
 import { print } from '@geomira/lang/print';
 import { fromInteger } from '@geomira/num/rational';
@@ -163,6 +163,31 @@ describe('ranked results', () => {
     );
   });
 
+  it('requires current-figure confirmation even if every local sample held', () => {
+    const { current, ...samplesOnly } = checked(MID).verdict;
+    expect(current?.value).toBe('true');
+    const f = { ...checked(MID), verdict: samplesOnly };
+    const ctx = finder({ facts: [f] });
+    expect(results([f])).not.toContain('claim collinear(B, C, M)');
+    const hidden: InspectedFact = {
+      ...f,
+      inspection: { owner: 'construction', index: 0, source: MID },
+      rule: 'incidence',
+      parents: [],
+    };
+    expect(card(hidden)).toBe('');
+    addFact(ctx, f);
+    expect(ctx.store.current().doc).toBe(FIGURE);
+  });
+
+  it('does not offer a result checked under a different sampling budget', () => {
+    const f = { ...checked(MID), verdict: { ...checked(MID).verdict, n: 19 } };
+    const ctx = finder({ facts: [f] });
+    expect(results([f])).not.toContain('Add as claim');
+    addFact(ctx, f);
+    expect(ctx.store.current().doc).toBe(FIGURE);
+  });
+
   it('never shows a failed or degenerate check as a finding', () => {
     const v: Verdict = {
       ...EULER.verdict,
@@ -191,6 +216,25 @@ describe('statements and local evidence', () => {
     addFact(ctx, chain);
     expect(print(ctx.store.current().doc)).toContain('claim OA = OB\nclaim OA = OC');
     expect(ctx.store.apply({ kind: 'undo' }).state.doc).toBe(FIGURE);
+    const first = radius(2);
+    ctx.store.apply({ kind: 'addClaim', claim: { kind: first.kind, args: claimArgsOf(first) } });
+    const before = ctx.store.current().doc;
+    addFact({ ...ctx, run: ctx.again() }, chain);
+    expect(ctx.store.current().doc.claims).toHaveLength(2);
+    expect(print(ctx.store.current().doc)).toContain('claim OA = OB\nclaim OA = OC');
+    expect(ctx.store.apply({ kind: 'undo' }).state.doc).toBe(before);
+  });
+
+  it('labels a different drawing rung without attributing an exact check to the samples', () => {
+    const f = {
+      ...checked(MID),
+      verdict: { ...checked(MID).verdict, rungs: { numeric: 200 } },
+      rungs: 'numeric, 200/200',
+      exact: false,
+    };
+    const html = card(f);
+    expect(html).toContain('holds in this configuration (numeric, 200/200)');
+    expect(html).toContain('Drawing · exact over Q');
   });
 
   it('keeps checked expressions, earlier names, evidence and a disabled action after a rename', () => {

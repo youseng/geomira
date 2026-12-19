@@ -27,7 +27,7 @@ function group({ store, run, discovery }: ResultProps) {
   const folds = new Map<string, Fold>();
   let consequences = 0;
   for (const [owner, fact] of run.result.facts.entries()) {
-    if (!reportable(fact)) continue;
+    if (!reportable(run.result, fact)) continue;
     const count = fact.consequences?.count ?? 0;
     consequences += count;
     const row = count ? { fact, consequences: new Inspections(source, owner) } : { fact };
