@@ -153,6 +153,9 @@ function witnesses(
   const s = orientation(c, a, b, x),
     t = orientation(c, d, e, y);
   if (!s || !t) return undefined;
+  // Comparing a triangle with its own permutation can hide the very isosceles
+  // or equilateral observation being sought (ADR-0132). Shared sides are fine.
+  if (new Set([a, b, x, d, e, y].map((p) => c.points.find(p))).size < 4) return undefined;
   const first = angles([b, a, x], [e, d, y], s !== t);
   const second = angles([a, b, x], [d, e, y], s !== t);
   const ok = (args: TermArg[]) => anglesFollow(c, v, l, 'dangle', args);

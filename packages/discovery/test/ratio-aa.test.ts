@@ -251,3 +251,28 @@ it('keeps shown group keys and actual aliases in a translated correspondence', (
   aa(d);
   expect([...d.parents].sort()).toEqual(['shown-angles', 'shown-identification']);
 });
+
+it('requires two triangles even when a permutation of one gives matching angles', () => {
+  for (const f of figures(11260)) {
+    f.def('X', 'rotate', 'A', 'B', n(60)).def('Y', 'rotate', 'A', 'B', n(60));
+    const k = read(f);
+    expect(k.derives(fact(f, 'equal', 'X Y'))).toBeDefined();
+    expect(k.derives(fact(f, 'length', 'B X B A', 1))).toBeDefined();
+    expect(k.derives(fact(f, 'dangle', 'A B X X A B', 1))).toBe('angles');
+    for (const names of ['A X B X', 'A Y B X']) {
+      const item = fact(f, 'length', names, 1);
+      expect(checked(f, item).value).toBe('true');
+      excluded(k, item);
+    }
+  }
+});
+
+it('does not manufacture a second triangle from a displayed identification', () => {
+  const f = new Figure().point('A', 0, 3).point('B', -4, 0).point('C', 4, 0).point('D', -4, 0);
+  const a = fact(f, 'dangle', 'A B C D C A', 1);
+  const match = fact(f, 'equal', 'B D');
+  const k = read(f, [a, match]);
+  const item = fact(f, 'ratio', 'A B B C A C C D');
+  for (const p of [a, match, item]) expect(checked(f, p).value).toBe('true');
+  excluded(k, item);
+});
