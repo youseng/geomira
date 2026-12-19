@@ -4,6 +4,7 @@ import { FLOAT_ARG_LIMIT } from '@geomira/kernel/limits';
 import type { Point } from '@geomira/kernel/value';
 import { BAND, bandThreshold } from '@geomira/num/tolerance';
 import type { RecognitionEnv } from './patterns';
+import { solutionPoints } from './solution-points';
 import { grouped } from './text';
 import { TICK, type Ticking } from './ticking';
 import type { BaseTriangle } from './types';
@@ -23,10 +24,11 @@ const CANDIDATES_PER_TRIANGLE = 128;
 /** Exclude ideal points, unavailable values, evaluation probes and oversized tool inputs. */
 export function* drawingPoints(env: RecognitionEnv): Ticking<Vertices> {
   const points = new Map<number, DrawingPoint>();
+  const paths = solutionPoints(env.doc, env.knowledge.closure);
   for (const [order, { id, def }] of env.doc.objects.entries()) {
     if (order % TICK === 0) yield undefined;
     const value = env.screen.values.get(id);
-    if (value?.kind !== 'point') continue;
+    if (value?.kind !== 'point' || paths.has(id)) continue;
     if (Math.max(Math.abs(value.x), Math.abs(value.y)) > FLOAT_ARG_LIMIT) continue;
     const definition = env.knowledge.closure.terms.exprKeys.get(def);
     points.set(id, { id, order, value, definition });

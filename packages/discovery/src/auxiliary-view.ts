@@ -44,7 +44,7 @@ function* original(job: FindJob, v: AuxView): Ticking<void> {
     const expr = ref(o.id);
     const key = constructionKey(o.def, v.eval.registry);
     if (key !== undefined) v.named.add(key);
-    if (value?.kind === 'point') v.points.push({ expr, value });
+    if (value?.kind === 'point' && v.s.pools.order.has(o.id)) v.points.push({ expr, value });
     if (value?.kind === 'circle') v.circles.push({ expr, value });
     if (value?.kind === 'line' && value.lo === null && value.hi === null) {
       const id = k.lines.find(objectKey(o.id));

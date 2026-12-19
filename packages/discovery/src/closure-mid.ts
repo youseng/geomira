@@ -223,5 +223,43 @@ export function* midpointRules(c: ClosureState, raw: Map<string, Set<string>>): 
   const t = diameters(c, raw);
   yield undefined;
   const r = yield* ratioUnions(c);
-  return t || r || c.ratios.size !== before;
+  const unique = yield* uniqueMidpoints(c);
+  return t || r || unique || c.ratios.size !== before;
+}
+
+/**
+ * In the finite plane 2M=X+Y. Two fixed endpoints determine a unique
+ * midpoint. One endpoint and the midpoint also determine the other endpoint.
+ * Never infer either premise from mere coincidence in the current drawing.
+ */
+function* uniqueMidpoints(c: ClosureState): Ticking<boolean> {
+  const byEndpoints = new Map<string, Midpoint>();
+  const byCenter = new Map<string, Midpoint>();
+  let changed = false;
+  const match = (a: Midpoint, b: Midpoint | undefined, center: boolean) => {
+    if (!b) return;
+    const u = center ? a.m : a.y,
+      v = center ? b.m : b.y;
+    if (c.points.same(u, v) || c.apart(u, v)) return;
+    const rule = center ? 'Unique midpoint' : 'Unique reflection in a point';
+    const source = c.reasons?.put(rule + '(' + u + ',' + v + ')', rule, [
+      c.reasons.get(midKey(a.m, a.x, a.y)),
+      c.reasons.get(midKey(b.m, b.x, b.y)),
+    ]);
+    if (c.reasons && !source) return;
+    if (c.points.union(u, v, source)) changed = true;
+  };
+  for (const [i, t] of midpointsOf(c).entries()) {
+    if (i % TICK === TICK - 1) yield undefined;
+    if (!c.apart(t.x, t.y)) continue;
+    const pair = [t.x, t.y].sort().join('|');
+    match(t, byEndpoints.get(pair), true);
+    byEndpoints.set(pair, t);
+    for (const d of [t, { m: t.m, x: t.y, y: t.x }]) {
+      const key = d.m + '|' + d.x;
+      match(d, byCenter.get(key), false);
+      byCenter.set(key, d);
+    }
+  }
+  return changed;
 }

@@ -3,8 +3,9 @@
  * original curve term and require a premise that actually implies membership in its range.
  */
 import type { Value } from '@geomira/kernel/value';
-import type { ClosureView, TermArg } from './closure-view';
-import { onKey } from './closure-reasons';
+import type { ClosureView, ClosureState, TermArg } from './closure-view';
+import { midpointsOf } from './closure-mid';
+import { midKey, onKey } from './closure-reasons';
 import { objectKey, type Instance } from './terms';
 import { step, type Witness } from './provenance';
 
@@ -14,7 +15,7 @@ export class Ranges {
 
   /** Unknown or anonymous curves are treated conservatively. The kernel exposes all ranges. */
   register(
-    c: ClosureView,
+    c: ClosureState,
     values: ReadonlyMap<number, Value<number>>,
     inst: readonly Instance[],
   ): void {
@@ -26,6 +27,7 @@ export class Ranges {
       )
         this.full.add(objectKey(id));
     }
+    this.midpoints(c);
     for (const x of inst) {
       const [p, k] = x.args;
       if (
@@ -44,6 +46,32 @@ export class Ranges {
         [c.reasons.instance(x), c.points.why(p)],
         0,
       );
+    }
+  }
+
+  /** XY has its midpoint at parameter 1/2 on segment(X,Y) and ray(X,Y).
+   * Never transfer that conclusion through equality of the underlying carriers. */
+  private midpoints(c: ClosureState): void {
+    if (!c.mids.size) return;
+    const mids = new Map(midpointsOf(c).map((t) => [c.segment(t.x, t.y), t]));
+    for (const [k, def] of c.terms.same) {
+      const expr = c.terms.terms.get(def)?.expr;
+      if (expr?.kind !== 'call' || (expr.tool !== 'segment' && expr.tool !== 'ray')) continue;
+      const [a, b] = expr.args;
+      if (a?.kind !== 'ref' || b?.kind !== 'ref') continue;
+      const p = objectKey(a.id),
+        q = objectKey(b.id);
+      if (!c.apart(p, q)) continue;
+      const t = mids.get(c.segment(p, q));
+      if (!t) continue;
+      const key = this.key(c, t.m, k);
+      this.exact.add(key);
+      c.reasons?.put(key, 'Midpoint of the defining endpoints', [
+        c.reasons.get(midKey(t.m, t.x, t.y)),
+        c.points.why(p),
+        c.points.why(q),
+        c.reasons.get(k + '=' + def),
+      ]);
     }
   }
 

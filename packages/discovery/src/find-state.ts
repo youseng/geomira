@@ -2,9 +2,11 @@
 import type { Document } from '@geomira/kernel/document';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import type { Screen } from '@geomira/claims/screen';
-import { poolsOf, type Candidate, type Pools } from './candidates';
+import { solutionPoints } from './solution-points';
+import { makeCandidate, poolsOf, type Candidate, type Pools } from './candidates';
 import { asFact, type ConfirmEnv, type Known } from './confirm';
 import type { Knowledge } from './derive';
+import { explain, LONG_DERIVATION_COST } from './explain';
 import { grouped, groupKind, type TrueFact } from './group';
 import { groupEnv, Learned } from './find-units';
 import { drain } from './ticking';
@@ -18,6 +20,7 @@ export interface State {
   /** What follows from the construction and the maps. */
   readonly knowledge: Knowledge;
   readonly caps: string[];
+  readonly long: Set<string>;
   readonly reports: KindReport[];
   readonly notSearched: { kind: string; reason: string }[];
   /** Screen-true facts of the grouped kinds, by kind (construction facts included). */
@@ -38,8 +41,14 @@ export function begin(
   screen: Screen,
   knowledge: Knowledge,
 ): State {
+  const paths = solutionPoints(doc, knowledge.closure);
+  const equal = kinds.get('equal');
+  const construction: Fact[] = [];
+  if (equal)
+    for (const [path, member] of paths)
+      construction.push(asFact(makeCandidate(equal, [{ id: member }, { id: path }])));
   const pools = poolsOf(
-    doc.objects.map((o) => o.id),
+    doc.objects.map((o) => o.id).filter((id) => !paths.has(id)),
     screen.values,
     screen.ctx.scale,
   );
@@ -50,19 +59,22 @@ export function begin(
     pools,
     knowledge,
     caps: [],
+    long: new Set(),
     reports: [],
     notSearched: [],
     trueFacts: new Map(),
     singles: [],
     kindIndex: new Map(kinds.kinds.map((k, i) => [k.name, i])),
-    construction: [],
+    construction,
     tags: new Map(),
   };
 }
 /** Decides one screened candidate: kept for grouping, a construction fact, a single, or nothing. */
 export function judge(s: State, c: Candidate): void {
   if (s.screen.decide(c.kind, c.args).kind !== 'true') return;
-  const construction = s.knowledge.derives({ kind: c.kind.name, args: c.args }) !== undefined;
+  const derivation = explain(s.knowledge, asFact(c));
+  const construction = derivation !== undefined && derivation.cost < LONG_DERIVATION_COST;
+  if (!construction && derivation) s.long.add(c.key);
   if (construction) s.construction.push(asFact(c));
   if (grouped(c.kind.name)) {
     const list = s.trueFacts.get(c.kind.name) ?? [];

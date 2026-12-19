@@ -19,6 +19,7 @@ import type { Registry } from '@geomira/kernel/registry';
 import type { GuaranteeTerm, MapFacts, MapType } from '@geomira/kernel/tool';
 import type { ValueKind } from '@geomira/kernel/value';
 import type { DefinedTerms } from './closure-defined';
+import { conditionFacts } from './condition-facts';
 import { drain, type Ticking } from './ticking';
 
 /** A recorded fact over term keys (a claim kind's name and its arguments' keys). */
@@ -262,6 +263,7 @@ export function* termSteps(
     b.same.push([own, k]);
     if (o.def.kind === 'call') b.call(o.def, own, ref(o.id), String(o.id), 0);
   }
+  if (checked) b.instances.push(...(yield* conditionFacts(doc, b.terms, b.exprKeys, objectKey)));
   return {
     checked,
     terms: b.terms,
