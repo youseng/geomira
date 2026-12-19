@@ -15,6 +15,7 @@ import type { Registry } from '@geomira/kernel/registry';
 import type { Value } from '@geomira/kernel/value';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import { closureSteps, termArgs, type Closure, type FactData } from './closure';
+import type { Precision } from './precision';
 import type { TermArg } from './closure-view';
 import { fixedBy, fixedInputs, imagesOf } from './closure-maps';
 import { harmonicByDiameter } from './harmonic-diameter';
@@ -332,6 +333,7 @@ export interface KnowledgeOptions {
   readonly extra?: readonly FactData[];
   readonly values?: ReadonlyMap<number, Value<number>>;
   readonly terms?: Terms;
+  readonly precision?: Precision;
   /** A prior displayed prefix, retained by the ranking. */
   readonly previous?: Knowledge;
 }

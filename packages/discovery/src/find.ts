@@ -12,7 +12,7 @@
  */
 import { deriveSeed } from '@geomira/num/rng';
 import { claimKindRegistry } from '@geomira/claims/kind-registry';
-import type { Screen } from '@geomira/claims/screen';
+import type { GuardedScreen } from './precision';
 import { nearbySteps } from './nearby';
 import { begin, judge, learned, confirmEnv, type State } from './find-state';
 import { confirmUnits, type Confirmed, type Known, withFact } from './confirm';
@@ -52,7 +52,7 @@ export function* runFind(
   const kinds = env.kinds ?? claimKindRegistry();
   const budget = { ...DEFAULT_FIND_BUDGET, ...job.budget };
   const screened = yield* asSteps<
-    Screen | { readonly reason: string },
+    GuardedScreen | { readonly reason: string },
     DiscoveryProgress,
     DiscoveryCommand
   >(nearbySteps(job.doc, env.registry, deriveSeed(job.seed, 0)), () =>
@@ -63,7 +63,10 @@ export function* runFind(
   const screen = screened.value;
   if ('reason' in screen) return { kind: 'invalid', reason: screen.reason };
   const built = yield* asSteps<Knowledge, DiscoveryProgress, DiscoveryCommand>(
-    knowledgeSteps(job.doc, env.registry, kinds, { values: screen.values }),
+    knowledgeSteps(job.doc, env.registry, kinds, {
+      values: screen.values,
+      ...(screen.precision ? { precision: screen.precision } : {}),
+    }),
     () => progress('collecting construction facts', 0, 1),
   );
   if ('cmd' in built)

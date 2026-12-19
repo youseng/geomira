@@ -11,7 +11,7 @@ import { expressionValue, type Evaluation } from '@geomira/kernel/evaluate';
 import type { Expr } from '@geomira/kernel/expr';
 import type { Registry } from '@geomira/kernel/registry';
 import type { EvalContext } from '@geomira/kernel/tool';
-import { numbersOf, numOf, type Value } from '@geomira/kernel/value';
+import { numbersOf, numOf, type Value, type Vec } from '@geomira/kernel/value';
 import { DISCOVERY_GUARD_BITS } from '@geomira/num/tolerance';
 import { inexact, isInexact, type Field, type Inexact } from '@geomira/num/field';
 import { IntervalField, UNIT, type Interval } from '@geomira/num/interval-field';
@@ -96,9 +96,62 @@ function value<T>(e: Evaluation<T>, arg: Expr | ScreenArg): Value<T> {
   return isInexact(x) ? x : numOf(x, arg.lit);
 }
 
+/** ADR-0160. A coordinate of a point used to choose a branch or
+ * establish separation. Scaling by a power of two is exact. Allow for
+ * truncating a sub-unit component towards zero. */
+function closeTo(x: number, y: Interval, band: number): boolean {
+  const scaled = x * Number(UNIT);
+  const allowed = (band * Number(UNIT)) / 16;
+  if (!Number.isFinite(scaled) || !Number.isFinite(allowed) || unresolved(y)) return false;
+  const center = BigInt(Math.trunc(scaled));
+  const slack = BigInt(Math.floor(allowed)) - 1n;
+  return y.lo >= center - slack && y.hi <= center + slack;
+}
+
 /** One job-local map for every candidate on this drawing, including inline terms. */
 export class Precision {
-  constructor(private readonly e: Evaluation<Interval>) {}
+  constructor(
+    private readonly e: Evaluation<Interval>,
+    private readonly doc: Document,
+  ) {}
+
+  matches(doc: Document, registry: Registry): boolean {
+    return this.doc === doc && this.e.registry === registry;
+  }
+
+  /** The double position has to agree with the independently evaluated
+   * term, including all intermediate displacements. */
+  agrees(arg: Expr, point: Vec<number>, band: number): boolean {
+    try {
+      const v = value(this.e, arg);
+      return v.kind === 'point' && closeTo(point.x, v.x, band) && closeTo(point.y, v.y, band);
+    } catch (err) {
+      if (!(err instanceof RangeError)) throw err;
+      return false;
+    }
+  }
+
+  /** Unbounded carriers. Require separate directions and, if supplied, a
+   * resolved location of the temporary meeting point. */
+  crossing(a: Expr, b: Expr, band: number, p?: Vec<number>): boolean {
+    try {
+      const l = value(this.e, a),
+        m = value(this.e, b);
+      if (l.kind !== 'line' || m.kind !== 'line') return false;
+      const cross = (u: Vec<Interval>, v: Vec<Interval>) => F.sub(F.mul(u.x, v.y), F.mul(u.y, v.x));
+      const d = cross(l.d, m.d);
+      if (!separate(d)) return false;
+      if (!p) return true;
+      const h = { x: F.sub(m.p.x, l.p.x), y: F.sub(m.p.y, l.p.y) };
+      const t = F.div(cross(h, m.d), d);
+      const x = F.add(l.p.x, F.mul(l.d.x, t)),
+        y = F.add(l.p.y, F.mul(l.d.y, t));
+      return closeTo(p.x, x, band) && closeTo(p.y, y, band);
+    } catch (err) {
+      if (!(err instanceof RangeError)) throw err;
+      return false;
+    }
+  }
 
   /** After a true ordinary decision, decline inconclusive calculations
    * as well as separated ones. Never substitute the drawing residual. */
@@ -153,5 +206,5 @@ export function* precisionSteps(
     }
     if (values.size % 8 === 0) yield undefined;
   }
-  return new Precision(e);
+  return new Precision(e, doc);
 }
