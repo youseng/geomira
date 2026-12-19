@@ -33,6 +33,50 @@ from the evidence collected by a search.
    the payload describes a valid claim test. Local checks performed inside
    the finder are part of `find`.
 
+4. Place both actions in **Objects → Claims**, immediately below the
+   current-figure judgments ([ADR-0098](0098-imo-examples-and-object-claims.md)).
+   Even an empty figure offers both searches. Hovering a fact or moving focus
+   into it rings its objects. The stored claim appears only after an explicit
+   **Add as claim**, in one undoable edit.
+5. Include **Find facts** and **Find positions** at the end of the roving
+   palette in a foldable **Discover** group
+   ([ADR-0091](0091-palette-by-task.md)). Show the full action names in
+   their descriptions and in tool search
+   ([ADR-0089](0089-toolbar-findability.md)). These actions take no picks
+   and leave the selected construction tool alone. The command bar accepts
+   standalone `find`, `discover` and `hunt` commands. The same words in
+   definitions are ordinary identifiers.
+6. The palette, command bar and tool search open the appropriate panel,
+   focus its action and reuse a running search. Tab reaches Cancel during
+   a search. The start button stays in place while progress changes. Viewing
+   a position focuses **Close view**. Activating it or pressing Escape there
+   restores the previous focus where possible. Native dialogs retain
+   exclusive keyboard control ([ADR-0068](0068-native-modal-interaction.md)).
+   Phone layouts use the existing panel and tool strip
+   ([ADR-0074](0074-responsive-workspace.md)).
+
+## Verification and changes to public absence checks
+
+The discovery-only tests exercise direct host calls, the time-sliced page
+fallback, the worker receiver and the boundaries between search and test
+subscriptions. They include invalid envelopes, retired jobs and sample
+counts that cannot produce a local check.
+
+The browser projects exercise both actions on the hosted page, on a PWA
+after stopping its server and reloading offline, and from the single HTML
+file. They cover desktop and a 390 × 664 touch viewport in Chromium, Firefox
+and WebKit. Keyboard-only runs exercise the full path from entering a figure
+to adding a claim, undoing it, viewing a position and opening it. Separate
+pointer runs cover cancellation, visible stale controls and modal isolation.
+The worker message recorder rejects retired jobs even when the same session
+also completes valid searches.
+
+In the internal build, the empty-claims case in
+`apps/web/e2e/object-claims.spec.ts` checks for zero judgment rows and
+requires both search actions. The default build still checks for the
+absence of the whole section until release. The PWA fixture selects the
+matching site build for each run.
+
 ## Consequences
 
 A workspace without Web Workers uses the same time-sliced fallback and
