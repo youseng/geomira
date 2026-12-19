@@ -26,6 +26,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0121 | Lead      | Affine lengths and midpoint incidences                      |
 | 0122 | Lead      | Incidence and parallel lines under similarities             |
 | 0123 | Lead      | Presenting equality classes and ranges                      |
+| 0124 | Lead      | Independent interval veto for near coincidences             |
+| 0125 | Lead      | Tangencies, bisectors and stated conditions                 |
 
 ### Progress
 
@@ -42,6 +44,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-19 14:09 UTC • Verified and merged the provenance worker at `74ddd1d`. Finder and claim sources at `2fa01d2` match the measured combined preview. Its 78 focused web tests also passed. Next reduce repeated equalities, check transformed figures and finish the phone layout verification. The combined preview found 33/41 development goals (80.5%), 0 folded, 0 hidden, median 1 and p90 7 above, 0/880 audit failures. The separate 76-drawing solution review went from 20 to 25/71 eligible steps, 3 in folds, 14 hidden and 0/1,109 failures. In the first simulated development review 262/579 upper-tier units were trivial, 210 standard, 51 useful and 56 key. Reviewers also flagged 230 links in 65 mixed classes. We now distinguish order within a range from full-line incidence. A full archived solution checkpoint is running.
 
 ### Done
+
+- The [contact](../packages/discovery/test/contact-witness.test.ts), [symmetry](../packages/discovery/test/symmetry-witness.test.ts), [translation and rotation](../packages/discovery/test/similarity-carriers.test.ts) rules and [class summaries](../apps/web/test/discovery-class-focus.test.tsx) address the first development review. [Partition tests](../packages/discovery/test/class-focus.test.ts) cover all three kinds of equality class.
 
 - [Replayable costs](../packages/discovery/test/provenance-replay.test.ts), [class witnesses](../packages/discovery/test/class-explanation.test.ts), [short angle routes](../packages/discovery/test/circle-paths.test.ts), [range evidence](../packages/discovery/test/hosted-conditions.test.ts), [ranked tiers](../packages/discovery/test/tier-order.test.ts), [standard groups](../packages/discovery/test/fold-order.test.ts) and [rechecked hidden statements](../packages/discovery/test/inspection.test.ts) connect the construction to the displayed result.
 
@@ -95,6 +99,8 @@ Integration, independent reviews and release verification are in progress.
 
 The interim failures in the cap and trivial-facts tests preceded the integrated search and ranking. The full merged suite is being checked.
 
+A separate numerical review found close radii, identities and angle relations accepted by the standard noise floor or contact band even after 200 samples. The ADR-0124 regression cases and a separate veto are in progress.
+
 The baseline has independent audit failures. Run `pnpm discovery:benchmark --all --out report.md` at a checkpoint to reproduce. The public gate remains closed.
 
 ### Uncertain
@@ -102,6 +108,8 @@ The baseline has independent audit failures. Run `pnpm discovery:benchmark --all
 No new mathematical assertions at the baseline.
 
 ### Changed frozen tests
+
+- [ADR-0111](adr/0111-public-discovery.md) • `apps/web/e2e/pwa-site.ts` selects the actual public or internal build to serve during the offline tests. `flows-discovery.spec.ts` and `file-url.spec.ts` gain disclosure actions before their original checks.
 
 - [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • `packages/discovery/test/rank.test.ts` changes the description and expected ordering to put the tagged unit after the untagged units. The other tie breaks are still exercised.
 - [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • `packages/discovery/test/trivial-facts.test.ts` requires the tested arc midpoint before the sole incenter–excenter class, all three links and the actual parents of its consequences. It checks the complete five-unit nine-point fold including the three orthic bisectors. For the inversion it checks the two fixed points under their three identifications, all eight standard units and both long derivations explicitly.
