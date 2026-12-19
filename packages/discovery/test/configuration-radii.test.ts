@@ -45,7 +45,7 @@ function check(f: Figure, name: string, expected: Arg[], polynomial = false) {
   const { doc, id } = withFact(f.doc, fact);
   const current = evalClaim(doc, id, registry);
   expect(current.value).toBe('true');
-  if (polynomial) expect(current.rung).toBe('exact over Q');
+  if (polynomial) expect(current).toEqual({ value: 'true', rung: 'exact over Q' });
   const entropy = cryptoSource((bytes) => webcrypto.getRandomValues(bytes));
   const r = testClaim(
     { kind: 'testClaim', regime: 'local', doc, claim: id, seed: 177, n: 4 },
