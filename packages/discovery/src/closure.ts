@@ -26,6 +26,7 @@ import type { FactData } from './closure-data';
 import { instanceArgs, Reasons, validPremise } from './provenance';
 import { crossingGuard, identifyCrossing, identifySecants } from './common-points';
 import type { Precision } from './precision';
+import { bisectorRadii } from './bisector-radii';
 import { DefinedTerms } from './closure-defined';
 import { Ranges } from './closure-ranges';
 import { aliases, centerKey, initialize } from './closure-reasons';
@@ -257,6 +258,7 @@ function* fixpoint(
     mapLengths(c);
     radii(c);
     yield undefined;
+    const bisected = yield* bisectorRadii(c, raw.circles);
     const eq = yield* equalDistances(c, raw.circles, apart);
     yield undefined;
     const mapped = mapUnions(c);
@@ -266,7 +268,8 @@ function* fixpoint(
     yield undefined;
     const mid = yield* midpointRules(c, raw.circles);
     yield undefined;
-    outer = parallelsThroughOne(c) || eq || mapped || projected || fixed || mid || conics;
+    outer =
+      parallelsThroughOne(c) || eq || mapped || projected || fixed || mid || conics || bisected;
   }
 }
 
