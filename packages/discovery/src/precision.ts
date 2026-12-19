@@ -13,15 +13,68 @@ import type { Registry } from '@geomira/kernel/registry';
 import type { EvalContext } from '@geomira/kernel/tool';
 import { numbersOf, numOf, type Value } from '@geomira/kernel/value';
 import { DISCOVERY_GUARD_BITS } from '@geomira/num/tolerance';
-import { inexact, isInexact, type Field } from '@geomira/num/field';
+import { inexact, isInexact, type Field, type Inexact } from '@geomira/num/field';
 import { IntervalField, UNIT, type Interval } from '@geomira/num/interval-field';
 import type { Ticking } from './ticking';
 
 // Reserve more than half the 320-bit significand for propagation.
 // Two rationals in this range differ by at least 2^-256 if distinct.
 const MAX_INPUT = 1n << 128n;
+const RESOLUTION = UNIT >> DISCOVERY_GUARD_BITS;
+const separate = (x: Interval) => x.lo > 0n || x.hi < 0n;
+
+/** ADR-0158. An arbitrarily narrow enclosure can still lose a small
+ * contribution when it is added to another expression. Reject nonzero
+ * intermediate values below the resolution budget. A product or quotient
+ * of separated inputs cannot be zero, even if rounding now includes it. */
+function guarded(x: Interval, nonzero = false): Interval {
+  if (x.lo > -RESOLUTION && x.hi < RESOLUTION && (nonzero || separate(x)))
+    throw new RangeError('Nonzero contribution below the discovery resolution');
+  return x;
+}
+
+/** Adding a nonzero unit to a very large term can become an invisible
+ * displacement after division by the large term. Protect relative scale
+ * before the two terms are combined, including subtraction. */
+function combine(a: Interval, b: Interval, operation: 'add' | 'sub') {
+  const x = -a.lo > a.hi ? -a.lo : a.hi;
+  const y = -b.lo > b.hi ? -b.lo : b.hi;
+  if (
+    (x < y >> DISCOVERY_GUARD_BITS && separate(a)) ||
+    (y < x >> DISCOVERY_GUARD_BITS && separate(b))
+  )
+    throw new RangeError('Nonzero relative contribution below the discovery resolution');
+  return guarded(IntervalField[operation](a, b));
+}
+
+function elementary(x: Interval | Inexact) {
+  return isInexact(x) ? x : guarded(x);
+}
+
+/** Even an ordinary-sized angle can be extremely close to an extremum.
+ * The sine or cosine correction is quadratic in the reduced argument. */
+function circular(x: Interval, name: 'sin' | 'cos') {
+  const right = 90n * UNIT;
+  const middle = (x.lo + x.hi) / 2n;
+  const nearest = ((middle + (middle < 0n ? -right / 2n : right / 2n)) / right) * right;
+  if (
+    (x.lo !== nearest || x.hi !== nearest) &&
+    x.lo > nearest - RESOLUTION &&
+    x.hi < nearest + RESOLUTION
+  )
+    return inexact('Unresolved deviation from a quarter turn');
+  return elementary(IntervalField[name](x));
+}
+
 const F: Field<Interval> = Object.freeze({
   ...IntervalField,
+  add: (a, b) => combine(a, b, 'add'),
+  sub: (a, b) => combine(a, b, 'sub'),
+  mul: (a, b) => guarded(IntervalField.mul(a, b), separate(a) && separate(b)),
+  div: (a, b) => guarded(IntervalField.div(a, b), separate(a)),
+  sin: (x) => circular(x, 'sin'),
+  cos: (x) => circular(x, 'cos'),
+  atan2: (y, x) => elementary(IntervalField.atan2(y, x)),
   fromRational(r) {
     if (r.num > MAX_INPUT || r.num < -MAX_INPUT || r.den > MAX_INPUT)
       return inexact('Input exceeds the resolution of the discovery check');
@@ -30,7 +83,7 @@ const F: Field<Interval> = Object.freeze({
 } satisfies Field<Interval>);
 
 function unresolved(x: Interval): boolean {
-  return x.hi - x.lo > UNIT >> DISCOVERY_GUARD_BITS;
+  return x.hi - x.lo > RESOLUTION;
 }
 
 export type GuardedScreen = Screen & { readonly precision?: Precision };
