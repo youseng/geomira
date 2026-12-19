@@ -22,6 +22,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0117 | W2        | Short integer paths in the angle lattice                    |
 | 0118 | W2        | Isolated solutions, midpoints and projective joins          |
 | 0119 | Lead      | Additional circle incidences on unnamed objects             |
+| 0120 | Lead      | Contacts, radii and order on named ranges                   |
+| 0121 | Lead      | Affine lengths and midpoint incidences                      |
 
 ### Progress
 
@@ -36,6 +38,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-19 13:18 UTC • Integrated cards at `5e72149`. In a combined trial the development goal rate reached 33/41 (80.5%), 0 folded, 0 hidden, median 3 and p90 7 above, 0/872 audit failures. All eight misses changed on fresh draws. The separate solution trial on all 76 development figures found 20/71 eligible steps, 2 folded, 14 hidden and 0/1,117 audit failures. Independent simulated reviewers are rating the 579 upper-tier units. A class could reference a later incidence, fixed in the combined trial. The W2 branch caught a delayed first look in the web test of the 156-object figure. Its time slicing is being addressed before integration. The combined candidate passed the same unchanged test with eight facts.
 
 ### Done
+
+- [Slider probes](../packages/discovery/test/slider-challenges.test.ts) guard against a change of branch across the allowed interval. [Result cards](../apps/web/test/discovery-carriers.test.tsx) explain supporting lines and circles and the convention for harmonic points.
 
 - [Grouped cards](../apps/web/test/discovery-cards.test.tsx), [derivations](../apps/web/test/discovery-derivation.test.tsx), [inspection](../apps/web/test/discovery-inspection.test.ts) and [actions](../apps/web/test/discovery-actions.test.tsx) passed on the worker branch. Combined browser checks continue.
 - [Implicit selectors](../packages/discovery/test/branch-conditions.test.ts) cover an isolated solution whose nearest root can change despite 200 local successes.
