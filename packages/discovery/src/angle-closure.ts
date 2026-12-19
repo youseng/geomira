@@ -1,7 +1,7 @@
 /** Congruences of known perpendiculars, circle chords, radii, tangents and constructions. */
 import { AngleVars, MAX_CIRCLE_POINTS, Row, factRows } from './angles';
 import { tangentBisectors } from './tangent-bisector';
-import { diameterRows } from './angle-diameter';
+import { antipodalArc, diameterRows } from './angle-diameter';
 import { constructionRows, pointDir } from './angle-rules';
 import type { Relation } from './angle-sources';
 import { centerKey, directionInputs, onKey, perpKey } from './closure-reasons';
@@ -36,6 +36,8 @@ export function* closureRows(c: ClosureState, vars: AngleVars): Generator<Relati
         };
         const row = normals.add(c, vars, circle, c.segment(p, q), d, inputs);
         if (row) yield row;
+        const arc = antipodalArc(c, vars, circle, pts, p, q, t);
+        if (arc) yield arc;
       }
     const o = c.centerOf.get(circle);
     if (o !== undefined)

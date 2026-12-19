@@ -28,7 +28,11 @@ function add(v: Vector, i: number, k: number) {
   else v.set(i, x);
 }
 
-function attempt(parts: readonly Choice[], target: number): Vector | undefined {
+function attempt(
+  parts: readonly Choice[],
+  target: number,
+  paths: DirectionPaths,
+): Vector | undefined {
   const aux: Vector = new Map(),
     weights: Vector = new Map();
   let total = 0;
@@ -43,7 +47,15 @@ function attempt(parts: readonly Choice[], target: number): Vector | undefined {
       total += factor * e.factor * e.constant;
     }
   }
-  if (aux.size > 0 || (total - (target % MODULUS)) % MODULUS !== 0) return undefined;
+  const difference = (total - (target % MODULUS)) % MODULUS;
+  if (aux.size === 0) return difference === 0 ? weights : undefined;
+  // A supported antipodal pair can account for the remaining half-turn.
+  // Subtract its original rows exactly, with their signed coefficients.
+  if (aux.size !== 2 || Math.abs(difference) !== MODULUS / 2) return undefined;
+  aux.set(CONST, difference);
+  const [arc] = paths.weights(aux);
+  if (!arc) return undefined;
+  for (const [index, k] of arc) add(weights, index, -k);
   return weights;
 }
 
@@ -89,7 +101,7 @@ export class CirclePaths {
       const current = choices[parts.length];
       if (!current) {
         trials++;
-        const w = attempt(parts, target.get(CONST) ?? 0);
+        const w = attempt(parts, target.get(CONST) ?? 0, this.paths);
         if (w) results.push(w);
         return;
       }

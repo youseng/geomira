@@ -3,7 +3,7 @@
 import { MAX_CIRCLE_POINTS, Row, type AngleVars } from './angles';
 import { pointDir } from './angle-rules';
 import type { Relation } from './angle-sources';
-import { centerKey, lineInputs, onInputs } from './closure-reasons';
+import { centerKey, lineInputs, onInputs, onKey } from './closure-reasons';
 import type { ClosureState } from './closure-view';
 import { step, type Input } from './provenance';
 
@@ -78,4 +78,32 @@ export function* diameterRows(c: ClosureState, vars: AngleVars): Generator<Relat
       }
     }
   }
+}
+
+/** ADR-0206. A witnessed right angle VPW on this circle means
+ * V and W are antipodal. This records the difference of the two
+ * half angles directly, without dividing a congruence by two. */
+export function antipodalArc(
+  c: ClosureState,
+  vars: AngleVars,
+  circle: string,
+  marks: readonly string[],
+  a: string,
+  b: string,
+  t: (point: string) => string,
+): Relation | undefined {
+  const r = c.reasons;
+  if (!r || !c.perps.size) return undefined;
+  const diameter = `~dia:${c.segment(a, b)}`;
+  for (const v of marks) {
+    if (v === a || v === b) continue;
+    const right = r.get(onKey(v, diameter));
+    if (!right || !c.apart(a, v) || !c.apart(b, v)) continue;
+    return {
+      v: new Row(vars).add(t(a), 1).add(t(b), -1).equals(90),
+      inputs: [right, ...[a, b, v].map((p) => r.get(onKey(p, circle)))],
+      rule: 'Antipodal endpoints of an inscribed right angle',
+    };
+  }
+  return undefined;
 }
