@@ -123,6 +123,14 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0218 | Lead      | Checking solution steps with two auxiliary objects           |
 | 0219 | Lead      | Cost and coverage of the public builds                       |
 | 0220 | Lead      | Candidate feedback from the independent review               |
+| 0221 | Lead      | Two points on a perpendicular bisector                       |
+| 0222 | Lead      | Resolving the two possible bisectors                         |
+| 0223 | Lead      | Auxiliary marks around a reflection axis                     |
+| 0224 | Lead      | Normal forms for composed maps                               |
+| 0225 | Lead      | Visibility of orientation premises in the inspector          |
+| 0226 | Lead      | Additional structure in intermediate steps                   |
+| 0227 | Lead      | Stability checks on displayed and hidden premises            |
+| 0228 | Lead      | Tests after changes to the public discovery builds           |
 
 ### Progress
 
