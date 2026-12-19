@@ -1,4 +1,5 @@
 /** Additional bounded searches. All confirmations spend the ordinary numbered test budget. */
+import { identifyMiquel } from './miquel-other';
 import { identifyAntipodes } from './antipode';
 import { auxiliaryUnits } from './auxiliary';
 import { orderAuxiliary } from './priority';
@@ -166,7 +167,13 @@ export function* supplements(
   );
   if ('cmd' in matched) return c.finish(matched.cmd);
   s.caps.push(...matched.value.caps);
-  const other = orderAuxiliary(matched.value.units.filter((u) => !plan.roles.has(u.key)));
+  const corners = yield* stage(
+    'matching corner circles',
+    identifyMiquel({ ...pattern(e, s), triangles, points }, matched.value.units),
+  );
+  if ('cmd' in corners) return c.finish(corners.cmd);
+  s.caps.push(...corners.value.caps);
+  const other = orderAuxiliary(corners.value.units.filter((u) => !plan.roles.has(u.key)));
   yield* c.test(other, Math.floor(allowance / 3));
   if (c.interrupted()) return c.finish();
   const before = c.result.runs;

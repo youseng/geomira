@@ -15,6 +15,10 @@ Interleave four additional [scans](../../packages/discovery/src/auxiliary-circle
 
 These comparisons only choose proposals. They cannot establish a premise or move a fact to the hidden list. A check uses the original expression and all of [ADR-0110](0110-confirming-and-ranking-discovery.md).
 
+### Unmarked Miquel point
+
+The [existing Miquel entry](0113-general-configurations.md) also applies to a tested expression with an unnamed second intersection. Read the six distinct marks from the definitions of the three full circles. For a proper base triangle ABC require D on BC, E on CA and F on AB by construction. The proper triples AEF, BFD and CDE must be the definitions of the three circles. The second point M of (AEF) and (BFD) must differ from the six marks. Then ∡DME = ∡DMF + ∡FME = ∡DBF + ∡FAE = ∡DCE modulo 180°. Fold the checked incidence on (CDE). Each such candidate consumes a pattern attempt, with the same reported limit. [Exact and adversarial tests](../../packages/discovery/test/miquel-other.test.ts) include a free point which happens to lie on the side.
+
 ## Consequences
 
 More discoveries can be added in one edit. The bounded search can miss an alternative spelling or use its allowance before reaching a circle. [Tests](../../packages/discovery/test/auxiliary-circles.test.ts) exercise the exact rational rung, the two polar choices, common and concentric circles, projections and existing inverse constructions.

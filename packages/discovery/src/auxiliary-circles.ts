@@ -108,6 +108,8 @@ export function* polars(v: AuxView): Attempts {
 
 /** Require a marked common point and a distinct second solution. */
 export function* otherPoints(v: AuxView): Attempts {
+  // Each unordered triple has one question about the common unmarked intersection.
+  const seen = new Set<string>();
   for (const pair of pairs(v)) {
     yield undefined;
     if (!pair) continue;
@@ -117,7 +119,19 @@ export function* otherPoints(v: AuxView): Attempts {
       if (!maybe(v, 'on', p, a) || !maybe(v, 'on', p, b)) continue;
       const x = unmarked(v, call('other', [a.expr, b.expr, p.expr]));
       if (!x) continue;
-      for (const w of v.circles) if (w !== a && w !== b) yield maybe(v, 'on', x, w);
+      for (const w of v.circles) {
+        if (w === a || w === b || w.value.arc) continue;
+        const proposal = maybe(v, 'on', x, w);
+        const key = [a, b, w]
+          .map((t) => (t.expr.kind === 'ref' ? t.expr.id : 0))
+          .sort((i, j) => i - j)
+          .join(',');
+        if (!proposal || seen.has(key)) yield undefined;
+        else {
+          seen.add(key);
+          yield proposal;
+        }
+      }
       // A third marked point on the common chord is covered by the power comparison.
     }
   }
