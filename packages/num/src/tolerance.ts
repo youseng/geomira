@@ -22,6 +22,10 @@ export const FLOOR_MIN = 1e-14;
  * A wider enclosure cannot resolve a comparison. It never licenses equality. */
 export const DISCOVERY_GUARD_BITS = 128n;
 
+/** ADR-0180. Reserve a second squaring for a squared length or
+ * determinant formed after a converging geometric construction. */
+export const DISCOVERY_STEP_BITS = DISCOVERY_GUARD_BITS / 2n;
+
 /** ADR-0160. An independently enclosed coordinate used for separation or
  * orientation must agree within this fraction of the length band. */
 export const DISCOVERY_COORDINATE_DIVISOR = 16;

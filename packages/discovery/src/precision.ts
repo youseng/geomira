@@ -15,10 +15,11 @@ import { numbersOf, numOf, type Value, type Vec } from '@geomira/kernel/value';
 import { DISCOVERY_COORDINATE_DIVISOR, DISCOVERY_GUARD_BITS } from '@geomira/num/tolerance';
 import { inexact, isInexact, type Field, type Inexact } from '@geomira/num/field';
 import { IntervalField, UNIT, type Interval } from '@geomira/num/interval-field';
+import { resolvedSteps } from './resolved-step';
 import { ScalarBudget } from './scalar-budget';
 import type { Ticking } from './ticking';
 
-// Reserve more than half the 320-bit significand for propagation.
+// Reserve most of the significand for propagation.
 // Two rationals in this range differ by at least 2^-256 if distinct.
 const MAX_INPUT = 1n << 128n;
 const RESOLUTION = UNIT >> DISCOVERY_GUARD_BITS;
@@ -107,11 +108,14 @@ function unresolved(x: Interval): boolean {
 export type GuardedScreen = Screen & { readonly precision?: Precision };
 type Outcome = 'excluded' | 'consistent' | 'unavailable' | 'undefined';
 
-type Drawing = Evaluation<Interval> & { readonly budget: ScalarBudget };
+type Drawing = Evaluation<Interval> & {
+  readonly budget: ScalarBudget;
+  readonly resolved: ReturnType<typeof resolvedSteps>;
+};
 function value(e: Drawing, arg: Expr | ScreenArg): Value<Interval> {
   if ('kind' in arg && arg.kind === 'call' && !e.budget.permits(arg))
     return inexact('Inexact arithmetic exceeds the discovery budget');
-  if ('kind' in arg) return expressionValue(arg, e);
+  if ('kind' in arg) return expressionValue(arg, e, e.resolved);
   if ('id' in arg) return e.values.get(arg.id) ?? inexact('missing reference');
   const x = e.field.fromRational(arg.lit);
   return isInexact(x) ? x : numOf(x, arg.lit);
@@ -218,10 +222,10 @@ export function* precisionSteps(
 ): Ticking<Precision> {
   const values = new Map<number, Value<Interval>>();
   const budget = new ScalarBudget(registry);
-  const e = { field: F, registry, ctx, values, budget };
+  const e = { field: F, registry, ctx, values, budget, resolved: resolvedSteps() };
   for (const o of doc.objects) {
     try {
-      const v = expressionValue(o.def, e);
+      const v = expressionValue(o.def, e, e.resolved);
       values.set(
         o.id,
         budget.record(o.id, o.def, v)

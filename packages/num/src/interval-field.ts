@@ -20,7 +20,7 @@ import {
 import { rational, toNumber } from './rational';
 import { specialAtan2, twiceSinOfInteger } from './trig';
 
-export { UNIT, type Interval } from './interval';
+export { INTERVAL_BITS, UNIT, type Interval } from './interval';
 
 const zero = Object.freeze(integer(0n));
 const one = Object.freeze(integer(1n));
