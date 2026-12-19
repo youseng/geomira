@@ -177,6 +177,30 @@ export function validPremise(f: FactData): boolean {
   return true;
 }
 
+/**
+ * Retain the first complete route to a common step. Replacing it in place
+ * could introduce a forward reference to an input from a later route.
+ * Walk back from the requested member to discard unused premises.
+ */
+export function traceTo(d: Derivation, target: string): Derivation {
+  const supplied = new Set(d.parents);
+  const routes = new Map<string, DerivationStep>();
+  for (const s of d.steps) {
+    // A direct query can end at a parent key. When used inside a
+    // larger explanation, the displayed statement is already available.
+    if (s.output !== target && supplied.has(s.output)) continue;
+    if (!routes.has(s.output)) routes.set(s.output, s);
+  }
+  const needed = new Set([target]);
+  const steps: DerivationStep[] = [];
+  for (const s of [...routes.values()].reverse()) {
+    if (!needed.delete(s.output)) continue;
+    steps.push(s);
+    for (const x of s.inputs) needed.add(x);
+  }
+  return { ...d, parents: d.parents.filter((x) => needed.has(x)), steps: steps.reverse() };
+}
+
 /** Topological order, with one copy of a shared dependency, and only the actual shown parents. */
 export function expand(rule: Derivation['rule'], root: Witness): Derivation | undefined {
   const parents = new Set<string>();
@@ -208,5 +232,8 @@ export function expand(rule: Derivation['rule'], root: Witness): Derivation | un
     return steps.length <= MAX_STEPS;
   };
   if (!visit(root, 0)) return undefined;
-  return { rule, cost: root.cost, parents: [...parents], steps };
+  const d = { rule, cost: root.cost, parents: [...parents], steps };
+  // Remove a nested relabelling of an already displayed premise and the
+  // steps that served only that relabelling (ADR-0175).
+  return d.parents.some((p) => p !== root.output && seen.has(p)) ? traceTo(d, root.output) : d;
 }

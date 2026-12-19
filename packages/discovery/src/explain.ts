@@ -1,10 +1,11 @@
 /** Discovery costs (ADR-0107). A group is short only if every link has a short derivation. */
 import type { ScreenArg } from '@geomira/claims/screen';
 import type { FactData } from './closure';
-import { validPremise } from './provenance';
+import { traceTo, validPremise } from './provenance';
+export { traceTo } from './provenance';
 import { inlineRule } from './inline-rules';
 import type { Knowledge } from './derive';
-import type { Derivation, DerivationStep, Fact } from './types';
+import type { Derivation, Fact } from './types';
 
 export const LONG_DERIVATION_COST = 20;
 export type ArgumentsByKey = ReadonlyMap<string, readonly ScreenArg[]>;
@@ -68,24 +69,6 @@ export function explain(
   );
   const goal = resolve(f, args);
   return goal && validPremise({ ...goal, derivation }) ? derivation : undefined;
-}
-
-/**
- * Retain the first complete route to a common step. Replacing it in place
- * could introduce a forward reference to an input from a later route.
- * Walk back from the requested member to discard unused premises.
- */
-export function traceTo(d: Derivation, target: string): Derivation {
-  const routes = new Map<string, DerivationStep>();
-  for (const s of d.steps) if (!routes.has(s.output)) routes.set(s.output, s);
-  const needed = new Set([target]);
-  const steps: DerivationStep[] = [];
-  for (const s of [...routes.values()].reverse()) {
-    if (!needed.delete(s.output)) continue;
-    steps.push(s);
-    for (const x of s.inputs) needed.add(x);
-  }
-  return { ...d, parents: d.parents.filter((x) => needed.has(x)), steps: steps.reverse() };
 }
 
 export function follows(k: Knowledge, f: Chained, args?: ArgumentsByKey): boolean {

@@ -235,7 +235,8 @@ function part(f: Fact, group: string, d?: Derivation, assembled = false): Fact {
     derivation: {
       parents: d?.parents ?? [group],
       rule: 'part',
-      // The assembled equality class already includes transitivity (ADR-0137).
+      // An assembled class includes transitivity (ADR-0137). Restricting
+      // an incidence derivation reuses the same carrier (ADR-0175).
       cost: (d?.cost ?? 0) + (assembled ? 0 : 1),
       steps: [...steps, { rule: 'Member of the group', inputs: [group], output: f.key }],
     },
@@ -251,7 +252,7 @@ function addDerived(
 ): void {
   const rule = d.rule === 'library' || d.rule === 'ratio' ? 'incidence' : d.rule;
   const add = (fact: Fact, how: DeriveRule) => {
-    const member = part(fact, f.key, d, (f.chain?.length ?? 0) > 1);
+    const member = part(fact, f.key, d, !f.chain || f.chain.length > 1);
     const parents = member.derivation?.parents;
     const owner =
       parents && parents.length < d.parents.length
