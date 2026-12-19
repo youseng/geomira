@@ -22,6 +22,9 @@ import { claimKey, type KeyArg } from '@geomira/claims/symmetry';
 import { drain, TICK, type Ticking } from './ticking';
 import { objectKey, termSteps, type Instance, type Terms } from './terms';
 import { UnionFind } from './uf';
+import type { Derivation } from './types';
+import { Reasons } from './provenance';
+import { aliases, centerKey, initialize, sameDefinition } from './closure-reasons';
 import type { ClosureState, TermArg } from './closure-view';
 import { projectiveLines } from './closure-projective';
 import { constructionRule } from './rules';
@@ -53,14 +56,16 @@ import {
 export interface FactData {
   readonly kind: string;
   readonly args: readonly ScreenArg[];
+  readonly key?: string;
+  readonly derivation?: Derivation;
 }
 
 export class Closure implements ClosureState {
-  readonly points = new UnionFind();
-  readonly lines = new UnionFind();
-  readonly circles = new UnionFind();
-  readonly parallels = new UnionFind();
-  readonly lengths = new UnionFind();
+  readonly points: UnionFind;
+  readonly lines: UnionFind;
+  readonly circles: UnionFind;
+  readonly parallels: UnionFind;
+  readonly lengths: UnionFind;
   /** Line class → its points (point classes). */
   lineSets: Sets = new Map();
   circleSets: Sets = new Map();
@@ -82,7 +87,14 @@ export class Closure implements ClosureState {
   constructor(
     readonly terms: Terms,
     readonly kinds: ClaimKinds,
-  ) {}
+    readonly reasons: Reasons | undefined,
+  ) {
+    this.points = new UnionFind(reasons, 'point');
+    this.lines = new UnionFind(reasons, 'line');
+    this.circles = new UnionFind(reasons, 'circle');
+    this.parallels = new UnionFind(reasons, 'direction');
+    this.lengths = new UnionFind(reasons, 'length');
+  }
 
   isLine(k: string): boolean {
     const t = this.terms.terms.get(k)?.kinds;
@@ -207,6 +219,8 @@ export interface ClosureOptions {
   readonly values?: ReadonlyMap<number, Value<number>>;
   /** The document's terms when already collected (the ranking re-runs the closure). */
   readonly terms?: Terms;
+  /** Only the finder asks for explanations. Construction reuse needs just the sets. */
+  readonly trace?: boolean;
 }
 
 /** Merges lines and circles, ties centres, relates lines, to a fixpoint (see buildClosure). */
@@ -220,10 +234,10 @@ function* fixpoint(
   for (let outer = true; outer;) {
     for (let changed = true; changed;) {
       index();
-      const l = merge(c.lines, raw.lines, c.points, 2, apart);
+      const l = merge(c.lines, raw.lines, c.points, 2, apart, c.reasons);
       c.lineSets = l.sets;
       yield undefined;
-      const k = merge(c.circles, raw.circles, c.points, 3, apart);
+      const k = merge(c.circles, raw.circles, c.points, 3, apart, c.reasons);
       c.circleSets = k.sets;
       changed = l.changed || k.changed || centres(c);
       yield undefined;
@@ -256,8 +270,25 @@ function centres(c: Closure): boolean {
   for (const [circle, center] of [...c.terms.centers, ...c.virtualCenters]) {
     const cls = c.circles.find(circle);
     const known = c.centerOf.get(cls);
-    if (known === undefined) c.centerOf.set(cls, c.points.find(center));
-    else if (c.points.union(known, center)) centred = true;
+    const o = c.points.find(center);
+    const reason = c.reasons?.put(
+      centerKey(o, cls),
+      'Identify the centre',
+      [c.reasons.get(centerKey(center, circle)), c.circles.why(circle), c.points.why(center)],
+      0,
+    );
+    if (known === undefined) c.centerOf.set(cls, o);
+    else if (
+      c.points.union(
+        known,
+        o,
+        c.reasons?.put(`centres(${known},${o})`, 'A circle has one centre', [
+          c.reasons.get(centerKey(known, cls)),
+          reason,
+        ]),
+      )
+    )
+      centred = true;
   }
   return centred;
 }
@@ -301,52 +332,47 @@ export function* closureSteps(
   options: ClosureOptions = {},
 ): Ticking<Closure> {
   const terms = options.terms ?? (yield* termSteps(doc, registry));
-  const c = new Closure(terms, kinds);
+  const c = new Closure(terms, kinds, options.trace === true ? new Reasons() : undefined);
   const given: Instance[] = (options.extra ?? []).map((f) => ({
     claim: f.kind,
     args: f.args.map((a) => ('id' in a ? objectKey(a.id) : `q${formatRational(a.lit)}`)),
   }));
   const inst = [...terms.instances, ...given, ...mapInstances(c)];
+  initialize(c, kinds, options.extra ?? [], inst);
   for (const [a, b] of terms.same) {
-    c.points.union(a, b);
-    c.lines.union(a, b);
-    c.circles.union(a, b);
+    const reason = sameDefinition(c, a, b);
+    c.points.union(a, b, reason);
+    c.lines.union(a, b, reason);
+    c.circles.union(a, b, reason);
   }
   for (const x of inst)
     if (x.claim === 'equal' && x.args[0] !== undefined && x.args[1] !== undefined)
-      c.points.union(x.args[0], x.args[1]);
+      c.points.union(x.args[0], x.args[1], c.reasons?.instance(x));
   const pos = positions(doc, registry, options.values);
-  // Positions by point class, rebuilt whenever point classes may have merged.
-  let byClass = new Map<string, { x: number; y: number }>();
   const index = () => {
-    byClass = new Map();
-    for (const [k, v] of pos.at) byClass.set(c.points.find(k), v);
     c.place.clear();
-    for (const [k, v] of byClass) c.place.set(k, v);
+    for (const [k, v] of pos.at) c.place.set(c.points.find(k), v);
   };
   c.band = pos.band;
   for (const k of pos.ideal) c.ideal.add(k);
-  const apart = (a: string, b: string): boolean => {
-    const [pa, pb] = [byClass.get(c.points.find(a)), byClass.get(c.points.find(b))];
-    return (
-      pa !== undefined &&
-      pb !== undefined &&
-      (Math.abs(pa.x - pb.x) > pos.band || Math.abs(pa.y - pb.y) > pos.band)
-    );
-  };
   c.conicSets = conicSetsOf(c, inst);
-  yield* fixpoint(c, incidences(c, inst), inst, index, apart);
+  yield* fixpoint(c, incidences(c, inst), inst, index, (a, b) => c.apart(a, b));
   index();
   for (const [i, x] of inst.entries()) {
     if (i % TICK === TICK - 1) yield undefined;
     const spec = kinds.get(x.claim);
-    if (spec !== undefined)
-      c.generic.add(
-        claimKey(
-          spec,
-          x.args.map((k) => (k.startsWith('q') ? { key: k } : { key: c.classOf(k) })),
-        ),
-      );
+    if (spec === undefined) continue;
+    const key = claimKey(
+      spec,
+      x.args.map((k) => ({ key: k.startsWith('q') ? k : c.classOf(k) })),
+    );
+    c.generic.add(key);
+    c.reasons?.put(
+      `known(${key})`,
+      'Substitute equal terms',
+      [c.reasons.instance(x), ...aliases(c, x.args)],
+      0,
+    );
   }
   return c;
 }

@@ -1,0 +1,70 @@
+# ADR-0107. Explanations and costs for discovery
+
+Amends [ADR-0039](0039-no-trivial-facts-in-what-is-special.md), decisions 2–4 and 7–8.
+The search still uses the local test. A derivation measures what a solver could infer from
+a figure and earlier displayed facts. It does not certify that a sampled statement is true.
+
+## Context
+
+The previous closure discarded a merge's cause as soon as it united the two classes.
+The angle lattice decided membership without retaining the integer combination. A direct
+midpoint guarantee and a cyclicity found by chasing several angles looked equally routine.
+Listing every earlier display key as a premise also obscured which statements actually mattered.
+
+## Decision
+
+1. Keep the membership query `Knowledge.derives` for candidate screening. Use
+   `Knowledge.explain` to request a derivation for a particular statement. It has a rule family,
+   a cost, the actual displayed parent keys and a topologically ordered list of steps ending in
+   the requested claim key. Each step names its rule, output and inputs. The only inputs that
+   need no earlier step are the displayed parents. All terms use construction keys or document
+   ids, so renaming an object does not change the reasoning.
+2. Save the evidence for class merges separately from the compressed union–find tree. A merge
+   of lines records the two distinct shared points and their incidences. A circle merge uses
+   three pairwise distinct points. A change of representative needs a path of equalities.
+   Keep the reasons for perpendiculars, midpoint and diameter rules, radii, ratios, map
+   incidences, the pencil and section rule, and the sources of every angle equation. The
+   synchronous editor dependency check builds the same closure without this evidence store.
+3. A direct registry guarantee, definition, displayed premise or relabelling of a known
+   statement has cost zero. Applying a geometric rule or a transitivity step costs one in
+   addition to the costs of its immediate premises. Count a repeated input to one rule once.
+   This is a derivation tree cost. When two branches reuse a subderivation both branches
+   contribute to cost, though the output only lists that dependency once. A supplied library
+   derivation contributes its own cost and the keys of the identifications it actually uses.
+4. Each angle pivot carries signed integer coefficients of the original rows. Replaying them
+   must give the exact variable coefficients of the target and the same constant modulo 180°.
+   No row is divided to remove a common factor. In a combination each nonzero coefficient
+   contributes its absolute value, plus the cost of establishing that source row's premises.
+   The initial modulus row is free. A zero vector obtained by identifying directions costs
+   one application. For multiple target congruences every row has to follow. Compare a direct
+   row in either sign with the combination from the echelon basis. The constant is always
+   reduced modulo 180 before using any smaller constant pivot, so a refinement of the
+   modulus also needs evidence.
+5. Use the least costly sound witness found among the routes examined, including earlier
+   displayed prefixes. This is a bounded search, with no assertion of global optimality.
+   On ties use stable iteration order. The finder supplies the preceding snapshot when
+   extending a prefix. Rebuilding from the same ordered premises also supports the comparison.
+   Preserve earlier witnesses even when a later merge picks another representative or a new
+   congruence changes a pivot. One displayed class supplies its links together under the class
+   key. Insert the library as a batch. A claim without a complete explanation cannot be hidden
+   on the strength of a screening result.
+6. Refuse unsafe integer inputs, products, differences, accumulated weights or costs. A failed
+   insertion must leave the entire basis intact. In particular the later subtraction can
+   otherwise mask rounding of the product. For m = 2⁵² the rows (1, m − 1) and (0, 2) cannot give
+   (3, m) because the required difference is odd. The rounded product alone would make the
+   difference even. Bound the support of an expanded integer combination at 256 original
+   rows and each published derivation at 1,024 steps. Exceeding a limit discards that route.
+
+## Consequences
+
+A short derivation can be inspected all the way back to definitions and actual displayed
+premises. The finder may miss a shortcut, particularly in a large lattice with many equivalent
+integer combinations. A membership query can succeed without a publishable witness if expanding
+the source coefficients would overflow. Only the full witness is a reason to hide the result.
+
+## Alternatives
+
+Counting the pivots touched during reduction would change with the column order and would
+understate how many original equations were needed. Searching all integer combinations for
+a minimum would make interactive work unbounded. Re-running the whole closure once for
+every subset of displayed premises would also grow exponentially.

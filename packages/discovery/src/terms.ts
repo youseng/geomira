@@ -22,6 +22,7 @@ import { drain, type Ticking } from './ticking';
 /** A recorded fact over term keys (a claim kind's name and its arguments' keys). */
 export interface Instance {
   readonly claim: string;
+  readonly origin?: string;
   readonly args: readonly string[];
 }
 
@@ -139,7 +140,7 @@ class Builder {
           : this.term(e, `${place}:g${String(gi)}.${String(ti)}`, depth + 1);
       });
       if (args.every((a): a is string => a !== undefined))
-        this.instances.push({ claim: g.claim, args });
+        this.instances.push({ claim: g.claim, args, origin: `By construction (${c.tool})` });
     });
     const where = { c, self: selfExpr, place, depth };
     const map = mapFactsFor(spec, kinds);

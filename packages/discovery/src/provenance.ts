@@ -1,0 +1,149 @@
+/**
+ * ADR-0107. A witness is immutable. In particular compressing a union–find path later cannot
+ * silently change an earlier explanation. An absent prerequisite invalidates the entire route.
+ */
+import { claimKey } from '@geomira/claims/symmetry';
+import type { ClaimKinds } from '@geomira/claims/kind-registry';
+import { formatRational } from '@geomira/num/rational';
+import type { FactData } from './closure';
+import type { TermArg } from './closure-view';
+import { objectKey, type Instance } from './terms';
+import type { Derivation, DerivationStep } from './types';
+
+export interface Witness {
+  readonly output: string;
+  readonly rule: string;
+  readonly cost: number;
+  readonly inputs: readonly Witness[];
+  readonly external?: Derivation;
+  readonly coefficient?: number;
+}
+
+/** null is reflexivity (same term), undefined is an unknown premise. */
+export type Input = Witness | null | undefined;
+
+export function step(
+  output: string,
+  rule: string,
+  sources: readonly Input[] = [],
+  charge = 1,
+  coefficient?: number,
+): Witness | undefined {
+  const inputs: Witness[] = [];
+  let cost = charge;
+  for (const source of sources) {
+    if (source === undefined) return undefined;
+    if (source === null || inputs.includes(source)) continue;
+    inputs.push(source);
+    cost += source.cost;
+  }
+  if (!Number.isSafeInteger(cost) || cost < 0) return undefined;
+  return { output, rule, inputs, cost, ...(coefficient === undefined ? {} : { coefficient }) };
+}
+
+/** Shorter route first, preserving discovery order among ties. */
+export function best(a: Witness | undefined, b: Witness | undefined): Witness | undefined {
+  return b !== undefined && (a === undefined || b.cost < a.cost) ? b : a;
+}
+
+/** A shown link can have a displayed key different from its individual claim key. */
+export function goalKey(kinds: ClaimKinds, kind: string, args: readonly TermArg[]): string {
+  const spec = kinds.get(kind);
+  const text = (a: TermArg) => ('lit' in a ? `q${formatRational(a.lit)}` : a.key);
+  return spec === undefined ? `${kind}(${args.map(text).join('|')})` : claimKey(spec, args);
+}
+
+export function givenKey(kinds: ClaimKinds, f: FactData): string {
+  return (
+    f.key ??
+    goalKey(
+      kinds,
+      f.kind,
+      f.args.map((a) => ('id' in a ? { key: objectKey(a.id) } : a)),
+    )
+  );
+}
+
+/** Raw recorded claims use their original term order, before class substitutions. */
+function raw(x: Instance): string {
+  return `${x.claim}(${x.args.join(',')})`;
+}
+
+/** One index per closure. The editor's synchronous dependency check does not build one. */
+export class Reasons {
+  private readonly facts = new Map<string, Witness>();
+
+  put(output: string, rule: string, sources: readonly Input[] = [], cost = 1): Witness | undefined {
+    const candidate = step(output, rule, sources, cost);
+    const chosen = best(this.facts.get(output), candidate);
+    if (chosen !== undefined && chosen === candidate) this.facts.set(output, chosen);
+    return chosen;
+  }
+
+  get(output: string): Witness | undefined {
+    return this.facts.get(output);
+  }
+
+  instance(x: Instance): Witness | undefined {
+    return this.get(raw(x));
+  }
+
+  seed(kinds: ClaimKinds, x: Instance, given?: FactData): void {
+    const output = raw(x);
+    if (given === undefined) {
+      this.put(output, x.origin ?? 'By construction', [], 0);
+      return;
+    }
+    const external = given.derivation ?? {
+      rule: 'incidence',
+      parents: [givenKey(kinds, given)],
+      steps: [],
+      cost: 0,
+    };
+    const candidate: Witness = {
+      output,
+      rule: 'Shown fact',
+      inputs: [],
+      cost: external.cost,
+      external,
+    };
+    if (best(this.facts.get(output), candidate) === candidate) this.facts.set(output, candidate);
+  }
+}
+
+/** A very large trace can remain a screening hit, but is never returned half-expanded. */
+const MAX_STEPS = 1024;
+
+/** Topological order, with one copy of a shared dependency, and only the actual shown parents. */
+export function expand(rule: Derivation['rule'], root: Witness): Derivation | undefined {
+  const parents = new Set<string>();
+  const seen = new Set<string>();
+  const steps: DerivationStep[] = [];
+  const visit = (x: Witness, depth: number): boolean => {
+    if (seen.has(x.output)) return true;
+    if (depth > MAX_STEPS || x.inputs.some((s) => !visit(s, depth + 1))) return false;
+    if (seen.has(x.output)) return true;
+    const inputs = x.inputs.map((s) => s.output);
+    if (x.external !== undefined) {
+      for (const p of x.external.parents) parents.add(p);
+      for (const s of x.external.steps) {
+        if (!seen.has(s.output)) steps.push(s);
+        seen.add(s.output);
+      }
+      const terminal = x.external.steps.at(-1);
+      if (terminal === undefined) inputs.push(...x.external.parents);
+      else inputs.push(terminal.output);
+    }
+    if (!seen.has(x.output))
+      steps.push({
+        rule: x.rule,
+        inputs,
+        output: x.output,
+        ...(x.coefficient === undefined ? {} : { coefficient: x.coefficient }),
+      });
+    seen.add(x.output);
+    return steps.length <= MAX_STEPS;
+  };
+  if (!visit(root, 0)) return undefined;
+  return { rule, cost: root.cost, parents: [...parents], steps };
+}

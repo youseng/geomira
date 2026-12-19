@@ -12,7 +12,9 @@
  * convention, ADR-0035 decision 7); an undirected angle uses the orientations of this figure.
  */
 import type { Rational } from '@geomira/num/rational';
-import { constructionRows, lineDir, pointDir } from './angle-rules';
+import type { Input } from './provenance';
+import { AngleSources } from './angle-sources';
+import { lineDir, pointDir } from './angle-rules';
 import type { ClosureState, TermArg } from './closure-view';
 import { CONST, type Vector } from './lattice';
 
@@ -21,6 +23,7 @@ export const MAX_CIRCLE_POINTS = 30;
 
 /** Direction and auxiliary variables by name → lattice column. */
 export class AngleVars {
+  readonly sources = new AngleSources();
   private readonly cols = new Map<string, number>();
 
   col(name: string): number {
@@ -28,6 +31,7 @@ export class AngleVars {
     if (c !== undefined) return c;
     const n = this.cols.size;
     this.cols.set(name, n);
+    this.sources.names.push(name);
     return n;
   }
 }
@@ -71,8 +75,16 @@ function orientation(c: ClosureState, a: string, b: string, cc: string): 1 | -1 
 }
 
 /** ∡ABC as a row (d(BC) − d(BA)), scaled by s; undefined when a direction is unknown. */
-function angleRow(c: ClosureState, r: Row, a: string, b: string, cc: string, s: number): boolean {
-  const [ba, bc] = [pointDir(c, b, a), pointDir(c, b, cc)];
+function angleRow(
+  c: ClosureState,
+  r: Row,
+  a: string,
+  b: string,
+  cc: string,
+  s: number,
+  inputs?: Input[],
+): boolean {
+  const [ba, bc] = [pointDir(c, b, a, inputs), pointDir(c, b, cc, inputs)];
   if (ba === undefined || bc === undefined) return false;
   r.add(bc, s).add(ba, -s);
   return true;
@@ -108,6 +120,7 @@ export function factRows(
   vars: AngleVars,
   kind: string,
   args: readonly TermArg[],
+  inputs?: Input[],
 ): Vector[] | undefined {
   const k = keysOf(args) ?? [];
   const row = () => new Row(vars);
@@ -119,7 +132,9 @@ export function factRows(
         return undefined;
       const r = row();
       if (cc === undefined || d === undefined || e === undefined) return undefined;
-      return angleRow(c, r, a, b, cc, 1) && angleRow(c, r, d, e, f, -1) ? [r.equals(0)] : undefined;
+      return angleRow(c, r, a, b, cc, 1, inputs) && angleRow(c, r, d, e, f, -1, inputs)
+        ? [r.equals(0)]
+        : undefined;
     }
     case 'angle_eq': {
       const [a, b, cc, d, e, f] = k;
@@ -128,21 +143,21 @@ export function factRows(
       const [s1, s2] = [orientation(c, a, b, cc), orientation(c, d, e, f)];
       if (s1 === undefined || s2 === undefined) return undefined;
       const r = row();
-      return angleRow(c, r, a, b, cc, s1) && angleRow(c, r, d, e, f, -s2)
+      return angleRow(c, r, a, b, cc, s1, inputs) && angleRow(c, r, d, e, f, -s2, inputs)
         ? [r.equals(0)]
         : undefined;
     }
     case 'angle_sum':
     case 'angle_diff':
-      return linearForm(c, vars, k, degrees(litAt(args, 6)), kind === 'angle_sum' ? 1 : -1);
+      return linearForm(c, vars, k, degrees(litAt(args, 6)), kind === 'angle_sum' ? 1 : -1, inputs);
     case 'dangle_lines':
     case 'parallel':
     case 'perpendicular':
-      return lineRows(c, vars, kind, k, args);
+      return lineRows(c, vars, kind, k, args, inputs);
     case 'collinear':
-      return collinearRows(c, vars, k);
+      return collinearRows(c, vars, k, inputs);
     case 'concyclic':
-      return concyclicRows(c, vars, k);
+      return concyclicRows(c, vars, k, inputs);
     default:
       return undefined;
   }
@@ -155,11 +170,12 @@ function lineRows(
   kind: string,
   k: readonly (string | undefined)[],
   args: readonly TermArg[],
+  inputs?: Input[],
 ): Vector[] | undefined {
   const [l, m] = k;
   const [dl, dm] = [
-    l === undefined ? undefined : lineDir(c, l),
-    m === undefined ? undefined : lineDir(c, m),
+    l === undefined ? undefined : lineDir(c, l, inputs),
+    m === undefined ? undefined : lineDir(c, m, inputs),
   ];
   if (dl === undefined || dm === undefined) return undefined;
   if (kind !== 'dangle_lines')
@@ -184,6 +200,7 @@ function linearForm(
   k: readonly string[],
   theta: number | undefined,
   sigma: 1 | -1,
+  inputs?: Input[],
 ): Vector[] | undefined {
   const [a, b, cc, d, e, f] = k;
   if (a === undefined || b === undefined || cc === undefined || theta === undefined)
@@ -192,7 +209,7 @@ function linearForm(
   const [s1, s2] = [orientation(c, a, b, cc), orientation(c, d, e, f)];
   if (s1 === undefined || s2 === undefined) return undefined;
   const r = new Row(vars);
-  return angleRow(c, r, a, b, cc, s1) && angleRow(c, r, d, e, f, sigma * s2)
+  return angleRow(c, r, a, b, cc, s1, inputs) && angleRow(c, r, d, e, f, sigma * s2, inputs)
     ? [r.equals(theta)]
     : undefined;
 }
@@ -201,14 +218,15 @@ function collinearRows(
   c: ClosureState,
   vars: AngleVars,
   pts: readonly string[],
+  inputs?: Input[],
 ): Vector[] | undefined {
   const [p, q, ...rest] = pts;
   if (p === undefined || q === undefined || rest.length === 0) return undefined;
-  const pq = pointDir(c, p, q);
+  const pq = pointDir(c, p, q, inputs);
   if (pq === undefined) return undefined;
   const out: Vector[] = [];
   for (const x of rest) {
-    const px = pointDir(c, p, x);
+    const px = pointDir(c, p, x, inputs);
     if (px === undefined) return undefined;
     out.push(new Row(vars).add(px, 1).add(pq, -1).equals(0));
   }
@@ -220,6 +238,7 @@ function concyclicRows(
   c: ClosureState,
   vars: AngleVars,
   pts: readonly string[],
+  inputs?: Input[],
 ): Vector[] | undefined {
   const [p, q, s, ...rest] = pts;
   if (p === undefined || q === undefined || s === undefined || rest.length === 0) return undefined;
@@ -227,77 +246,9 @@ function concyclicRows(
   const out: Vector[] = [];
   for (const x of rest) {
     const r = new Row(vars);
-    if (!angleRow(c, r, p, s, q, 1) || !angleRow(c, r, p, x, q, -1)) return undefined;
+    if (!angleRow(c, r, p, s, q, 1, inputs) || !angleRow(c, r, p, x, q, -1, inputs))
+      return undefined;
     out.push(r.equals(0));
-  }
-  return out;
-}
-
-/** The congruences of the closure's perpendicular classes and circles (with centres, tangents). */
-export function* closureRows(c: ClosureState, vars: AngleVars): Generator<Vector, void, unknown> {
-  for (const [p, qs] of c.perps)
-    for (const q of qs)
-      if (p < q) yield new Row(vars).add(`P:${p}`, 1).add(`P:${q}`, -1).equals(90);
-  for (const [circle, set] of c.circleSets) {
-    const out: Vector[] = [];
-    const pts = [...set].slice(0, MAX_CIRCLE_POINTS);
-    const t = (p: string) => `t:${circle}:${p}`;
-    for (let i = 0; i < pts.length; i++)
-      for (let j = i + 1; j < pts.length; j++) {
-        const [p, q] = [pts[i] ?? '', pts[j] ?? ''];
-        const d = pointDir(c, p, q);
-        if (d !== undefined)
-          out.push(new Row(vars).add(d, 1).add(t(p), -1).add(t(q), -1).equals(90));
-      }
-    const o = c.centerOf.get(circle);
-    if (o !== undefined)
-      for (const p of pts) {
-        const d = pointDir(c, o, p);
-        if (d !== undefined) out.push(new Row(vars).add(d, 1).add(t(p), -2).equals(0));
-      }
-    out.push(...tangentRows(c, vars, circle, pts, t));
-    yield* out;
-  }
-  for (const r of constructionRows(c)) {
-    const row = new Row(vars);
-    for (const [name, k] of r.terms) row.add(name, k);
-    yield row.equals(r.value);
-  }
-}
-
-/** The tangent at P to a circle class: direction 2·t_P + 90°. */
-function tangentRows(
-  c: ClosureState,
-  vars: AngleVars,
-  circle: string,
-  pts: readonly string[],
-  t: (p: string) => string,
-): Vector[] {
-  const out: Vector[] = [];
-  for (const pair of c.tangents) {
-    const [x, y] = pair.split('&');
-    const line =
-      x?.startsWith('L') === true
-        ? x.slice(1)
-        : y?.startsWith('L') === true
-          ? y.slice(1)
-          : undefined;
-    const circ =
-      x?.startsWith('C') === true
-        ? x.slice(1)
-        : y?.startsWith('C') === true
-          ? y.slice(1)
-          : undefined;
-    if (line === undefined || circ !== circle) continue;
-    const on = c.lineSets.get(line);
-    const touch = pts.find((p) => on?.has(p) === true);
-    if (touch !== undefined)
-      out.push(
-        new Row(vars)
-          .add(`P:${c.parallelClass(line)}`, 1)
-          .add(t(touch), -2)
-          .equals(90),
-      );
   }
   return out;
 }

@@ -1,84 +1,125 @@
-/**
- * The maps' angle congruences (ADR-0039), for the angle lattice (angle-lattice.ts): a similarity
- * turns every direction by its φ (reverses it when anti: the mirror's axis then bisects φ and
- * every XX* is perpendicular to it), and about a fixed point P of a direct similarity the
- * triangles P X X* are all similar; an inversion with centre O makes ∡OXY = ∡X*Y*O.
- */
+/** Congruences from maps. Every direction substitution carries its incidence witnesses. */
 import { lineDir, pointDir } from './angle-rules';
 import { AngleVars, degrees, Row } from './angles';
 import type { ClosureState } from './closure-view';
 import { imagesOf, pointPairs } from './closure-maps';
-import type { Vector } from './lattice';
+import { mapSource } from './closure-reasons';
+import type { Relation } from './angle-sources';
+import type { Input } from './provenance';
 import type { MapRecord } from './terms';
 
 /** Congruences from the maps of one figure at most (pairs of image pairs grow quadratically). */
 export const MAX_MAP_ROWS = 2000;
 
-/** A map's congruences: a similarity turns every direction by its φ (reverses it when anti). */
-function similarityRows(c: ClosureState, vars: AngleVars, m: MapRecord): Vector[] {
+/** Every direction turns by φ, after reversal for an anti-similarity. */
+function* similarityRows(c: ClosureState, vars: AngleVars, m: MapRecord): Generator<Relation> {
   const s = m.type === 'similarity' ? 1 : -1;
   const phi = `phi:${m.key}`;
-  const out: Vector[] = [];
+  const source = mapSource(c, m.key);
   const turn = degrees(m.turn);
-  if (s === 1 && turn !== undefined) out.push(new Row(vars).add(phi, 1).equals(turn));
+  if (s === 1 && turn !== undefined)
+    yield { v: new Row(vars).add(phi, 1).equals(turn), rule: 'Rotation angle', inputs: [source] };
   const pairs = pointPairs(c, m);
   for (let i = 0; i < pairs.length; i++)
     for (let j = i + 1; j < pairs.length; j++) {
       const [[x, xi], [y, yi]] = [pairs[i] ?? ['', ''], pairs[j] ?? ['', '']];
-      const [d, di] = [pointDir(c, x, y), pointDir(c, xi, yi)];
+      const inputs: Input[] = [source];
+      const [d, di] = [pointDir(c, x, y, inputs), pointDir(c, xi, yi, inputs)];
       if (d !== undefined && di !== undefined)
-        out.push(new Row(vars).add(di, 1).add(d, -s).add(phi, -1).equals(0));
+        yield {
+          v: new Row(vars).add(di, 1).add(d, -s).add(phi, -1).equals(0),
+          rule: 'Similarity of segments',
+          inputs,
+        };
     }
   for (const x of imagesOf(c, m)) {
-    const [d, di] = [lineDir(c, x.pre), lineDir(c, x.img)];
+    const inputs: Input[] = [source];
+    const [d, di] = [lineDir(c, x.pre, inputs), lineDir(c, x.img, inputs)];
     if (d !== undefined && di !== undefined)
-      out.push(new Row(vars).add(di, 1).add(d, -s).add(phi, -1).equals(0));
+      yield {
+        v: new Row(vars).add(di, 1).add(d, -s).add(phi, -1).equals(0),
+        rule: 'Similarity of lines',
+        inputs,
+      };
   }
-  // About a fixed point P of a direct similarity, the triangles P X X* are all similar:
-  // ∡(PX, XX*) is one angle (a variable of the map) for every X.
-  const [p] = m.fixedPoints;
-  if (s === 1 && p !== undefined)
-    for (const [x, xi] of pairs) {
-      const [a, b] = [pointDir(c, x, xi), pointDir(c, p, x)];
-      if (a !== undefined && b !== undefined && !c.points.same(x, p))
-        out.push(new Row(vars).add(a, 1).add(b, -1).add(`alpha:${m.key}`, -1).equals(0));
-    }
-  const axis = m.fixedCurve === undefined ? undefined : lineDir(c, m.fixedCurve);
-  if (s === -1 && axis !== undefined) {
-    out.push(new Row(vars).add(phi, 1).add(axis, -2).equals(0));
-    for (const [x, xi] of pairs) {
-      const d = pointDir(c, x, xi);
-      if (d !== undefined) out.push(new Row(vars).add(d, 1).add(axis, -1).equals(90));
-    }
-  }
-  return out;
+  yield* fixedRows(c, vars, m);
 }
 
-/** An inversion with centre O: ∡OXY = ∡X*Y*O, i.e. d(X*Y*) + d(XY) ≡ d(OX) + d(OY). */
-function inversionRows(c: ClosureState, vars: AngleVars, m: MapRecord): Vector[] {
+/** Triangles P X X* about a fixed point of a direct similarity. Reflected chords are normal to the axis. */
+function* fixedRows(c: ClosureState, vars: AngleVars, m: MapRecord): Generator<Relation> {
+  const pairs = pointPairs(c, m);
+  const [p] = m.fixedPoints;
+  const source = mapSource(c, m.key);
+  if (m.type === 'similarity' && p !== undefined)
+    for (const [x, xi] of pairs) {
+      const inputs: Input[] = [source];
+      const [a, b] = [pointDir(c, x, xi, inputs), pointDir(c, p, x, inputs)];
+      if (a !== undefined && b !== undefined && !c.points.same(x, p))
+        yield {
+          v: new Row(vars).add(a, 1).add(b, -1).add(`alpha:${m.key}`, -1).equals(0),
+          rule: 'Similar triangles about the fixed point',
+          inputs,
+        };
+    }
+  const basis: Input[] = [source];
+  const axis = m.fixedCurve === undefined ? undefined : lineDir(c, m.fixedCurve, basis);
+  if (m.type === 'anti-similarity' && axis !== undefined) {
+    yield {
+      v: new Row(vars).add(`phi:${m.key}`, 1).add(axis, -2).equals(0),
+      rule: 'Reflection axis',
+      inputs: basis,
+    };
+    for (const [x, xi] of pairs) {
+      const inputs = [...basis];
+      const d = pointDir(c, x, xi, inputs);
+      if (d !== undefined)
+        yield {
+          v: new Row(vars).add(d, 1).add(axis, -1).equals(90),
+          rule: 'Reflected points',
+          inputs,
+        };
+    }
+  }
+}
+
+/** An inversion with centre O gives ∡OXY = ∡X*Y*O. */
+function* inversionRows(c: ClosureState, vars: AngleVars, m: MapRecord): Generator<Relation> {
   const o = m.center;
-  if (o === undefined) return [];
+  if (o === undefined) return;
   const pairs = pointPairs(c, m).filter(([x, xi]) => c.apart(x, o) && c.apart(xi, o));
-  const out: Vector[] = [];
   for (let i = 0; i < pairs.length; i++)
     for (let j = i + 1; j < pairs.length; j++) {
       const [[x, xi], [y, yi]] = [pairs[i] ?? ['', ''], pairs[j] ?? ['', '']];
-      const ds = [pointDir(c, xi, yi), pointDir(c, x, y), pointDir(c, o, x), pointDir(c, o, y)];
+      const inputs: Input[] = [mapSource(c, m.key)];
+      const ds = [
+        pointDir(c, xi, yi, inputs),
+        pointDir(c, x, y, inputs),
+        pointDir(c, o, x, inputs),
+        pointDir(c, o, y, inputs),
+      ];
       const [a, b, d1, d2] = ds;
       if (a === undefined || b === undefined || d1 === undefined || d2 === undefined) continue;
-      out.push(new Row(vars).add(a, 1).add(b, 1).add(d1, -1).add(d2, -1).equals(0));
+      yield {
+        v: new Row(vars).add(a, 1).add(b, 1).add(d1, -1).add(d2, -1).equals(0),
+        rule: 'Angles under inversion',
+        inputs,
+      };
     }
-  return out;
 }
 
-/** Every map's congruences (at most MAX_MAP_ROWS). */
-export function mapRows(c: ClosureState, vars: AngleVars): Vector[] {
-  const out: Vector[] = [];
+/** Stop producing map equations as soon as the cap is reached. */
+export function* mapRows(c: ClosureState, vars: AngleVars): Generator<Relation> {
+  let count = 0;
   for (const m of c.terms.maps.values()) {
-    if (m.type === 'similarity' || m.type === 'anti-similarity')
-      out.push(...similarityRows(c, vars, m));
-    if (m.type === 'inversion') out.push(...inversionRows(c, vars, m));
-    if (out.length >= MAX_MAP_ROWS) return out.slice(0, MAX_MAP_ROWS);
+    const rows =
+      m.type === 'inversion'
+        ? inversionRows(c, vars, m)
+        : m.type === 'similarity' || m.type === 'anti-similarity'
+          ? similarityRows(c, vars, m)
+          : [];
+    for (const row of rows) {
+      yield row;
+      if (++count === MAX_MAP_ROWS) return;
+    }
   }
-  return out;
 }

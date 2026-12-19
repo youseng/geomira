@@ -8,6 +8,8 @@
  * has one ratio k to. Every rule is a theorem about the facts it reads, so it stays sound.
  */
 import type { ClosureState } from './closure-view';
+import { centerKey, lineInputs, midKey, onKey, perpKey, ratioKey } from './closure-reasons';
+import type { Witness } from './provenance';
 import type { Ticking } from './ticking';
 
 /** Midpoints the closure records (beyond them it records none: fewer facts follow). */
@@ -17,8 +19,17 @@ export const MAX_MIDPOINTS = 200;
 const MAX_RATIOS = 5000;
 
 /** Records |s| = k·|t| as `s&t&k` (k as `q…`) while the closure is under MAX_RATIOS. */
-export function addRatio(c: ClosureState, s: string, t: string, k: string): void {
-  if (c.ratios.size < MAX_RATIOS) c.ratios.add(`${s}&${t}&${k}`);
+export function addRatio(
+  c: ClosureState,
+  s: string,
+  t: string,
+  k: string,
+  reason: Witness | undefined,
+): void {
+  if (c.ratios.size < MAX_RATIOS) {
+    c.ratios.add(`${s}&${t}&${k}`);
+    c.reasons?.put(ratioKey(s, t, k), 'Length ratio', [reason], 0);
+  }
 }
 
 /** Midlines the rules use (beyond them they use none: fewer facts follow). */
@@ -41,6 +52,19 @@ export function midpointsOf(c: ClosureState): Midpoint[] {
     const id = `${m}|${[x, y].sort().join('|')}`;
     if (seen.has(id)) continue;
     seen.add(id);
+    const [oldM, oldX, oldY] = key.split('|');
+    if (oldM !== undefined && oldX !== undefined && oldY !== undefined)
+      c.reasons?.put(
+        midKey(m, x, y),
+        'Substitute equal terms',
+        [
+          c.reasons.get(midKey(oldM, oldX, oldY)),
+          c.points.why(oldM),
+          c.points.why(oldX),
+          c.points.why(oldY),
+        ],
+        0,
+      );
     out.push({ m, x, y });
     if (out.length >= MAX_MIDPOINTS) break;
   }
@@ -48,14 +72,14 @@ export function midpointsOf(c: ClosureState): Midpoint[] {
 }
 
 /** Midlines: (M, N, Y, Z) with M the midpoint of XY and N of XZ, Y and Z apart. */
-export function midlines(c: ClosureState): (readonly [string, string, string, string])[] {
+export function midlines(c: ClosureState): (readonly [string, string, string, string, string])[] {
   const mids = midpointsOf(c);
   const ends = (d: Midpoint) =>
     [
       [d.x, d.y],
       [d.y, d.x],
     ] as const;
-  const out: (readonly [string, string, string, string])[] = [];
+  const out: (readonly [string, string, string, string, string])[] = [];
   for (let i = 0; i < mids.length; i++)
     for (let j = i + 1; j < mids.length; j++) {
       const [a, b] = [mids[i], mids[j]];
@@ -63,7 +87,7 @@ export function midlines(c: ClosureState): (readonly [string, string, string, st
       for (const [x, y] of ends(a))
         for (const [x2, z] of ends(b))
           if (x === x2 && y !== z && c.apart(y, z)) {
-            out.push([a.m, b.m, y, z]);
+            out.push([a.m, b.m, y, z, x]);
             if (out.length >= MAX_MIDLINES) return out;
           }
     }
@@ -101,7 +125,16 @@ function rightAngles(c: ClosureState): Map<string, { x: string; y: string; ps: S
                 const key = c.segment(x, y);
                 const e = out.get(key) ?? { x, y, ps: new Set<string>() };
                 e.ps.add(v);
-                if (out.size < MAX_DIAMETERS || out.has(key)) out.set(key, e);
+                if (out.size < MAX_DIAMETERS || out.has(key)) {
+                  out.set(key, e);
+                  c.reasons?.put(onKey(v, `~dia:${key}`), 'Thales circle', [
+                    c.reasons.get(perpKey(p, q)),
+                    c.parallels.why(lx),
+                    c.parallels.why(ly),
+                    ...lineInputs(c, v, x, lx),
+                    ...lineInputs(c, v, y, ly),
+                  ]);
+                }
               }
           }
         }
@@ -128,7 +161,16 @@ function diameters(c: ClosureState, raw: Map<string, Set<string>>): boolean {
         changed = true;
       }
     raw.set(key, set);
-    if (m !== undefined) c.virtualCenters.set(key, m);
+    for (const p of [x, y]) c.reasons?.put(onKey(p, key), 'Endpoint of the diameter', [], 0);
+    if (m !== undefined) {
+      c.virtualCenters.set(key, m);
+      c.reasons?.put(
+        centerKey(m, key),
+        'Centre of the diameter circle',
+        [c.reasons.get(midKey(m, x, y))],
+        0,
+      );
+    }
   }
   return changed;
 }
@@ -136,19 +178,25 @@ function diameters(c: ClosureState, raw: Map<string, Set<string>>): boolean {
 /** Segments with one ratio to one segment are equal (both ways). */
 function ratioUnions(c: ClosureState): boolean {
   let changed = false;
-  const byBig = new Map<string, string>();
-  const bySmall = new Map<string, string>();
+  const byBig = new Map<string, { big: string; small: string }>();
+  const bySmall = new Map<string, { big: string; small: string }>();
   for (const r of [...c.ratios]) {
     const [big, small, k] = r.split('&');
     if (big === undefined || small === undefined || k === undefined) continue;
     const kb = `${c.lengths.find(big)}&${k}`;
     const ks = `${c.lengths.find(small)}&${k}`;
     const s = byBig.get(kb);
-    if (s === undefined) byBig.set(kb, small);
-    else if (c.lengths.union(s, small)) changed = true;
+    const reason = (other: { big: string; small: string }, x: string, y: string) =>
+      c.reasons?.put(`equal ratio(${r},${other.big},${other.small})`, 'Equal length ratios', [
+        c.reasons.get(ratioKey(big, small, k)),
+        c.reasons.get(ratioKey(other.big, other.small, k)),
+        c.lengths.why(x, y),
+      ]);
+    if (s === undefined) byBig.set(kb, { big, small });
+    else if (c.lengths.union(s.small, small, reason(s, big, s.big))) changed = true;
     const b = bySmall.get(ks);
-    if (b === undefined) bySmall.set(ks, big);
-    else if (c.lengths.union(b, big)) changed = true;
+    if (b === undefined) bySmall.set(ks, { big, small });
+    else if (c.lengths.union(b.big, big, reason(b, small, b.small))) changed = true;
   }
   return changed;
 }
@@ -156,7 +204,17 @@ function ratioUnions(c: ClosureState): boolean {
 /** One pass of the midpoint rules (raw: the raw circles); returns whether anything was added. */
 export function* midpointRules(c: ClosureState, raw: Map<string, Set<string>>): Ticking<boolean> {
   const before = c.ratios.size;
-  for (const [m, n, y, z] of midlines(c)) addRatio(c, c.segment(y, z), c.segment(m, n), 'q2');
+  for (const [m, n, y, z, x] of midlines(c))
+    addRatio(
+      c,
+      c.segment(y, z),
+      c.segment(m, n),
+      'q2',
+      c.reasons?.put(`midline(${m},${n},${y},${z})`, 'Triangle midline', [
+        c.reasons.get(midKey(m, x, y)),
+        c.reasons.get(midKey(n, x, z)),
+      ]),
+    );
   yield undefined;
   const t = diameters(c, raw);
   yield undefined;

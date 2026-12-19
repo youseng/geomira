@@ -1,0 +1,58 @@
+/** Named premises in the closure (ADR-0107), before and after changing representatives. */
+import type { ClaimKinds } from '@geomira/claims/kind-registry';
+import type { ClosureState, ClosureView } from './closure-view';
+import type { FactData } from './closure';
+import type { Instance } from './terms';
+import type { Input, Witness } from './provenance';
+
+export const onKey = (p: string, curve: string) => `on(${p},${curve})`;
+export const centerKey = (o: string, circle: string) => `center(${circle})=${o}`;
+export const perpKey = (a: string, b: string) => `perpendicular(${[a, b].sort().join(',')})`;
+export const midKey = (m: string, x: string, y: string) =>
+  `midpoint(${[x, y].sort().join(',')})=${m}`;
+export const ratioKey = (s: string, t: string, k: string) => `length(${s}&${t}&${k})`;
+
+export function aliases(c: ClosureView, args: readonly string[]): Input[] {
+  return args.map((k) => {
+    if (k.startsWith('q')) return null;
+    if (c.isLine(k)) return c.lines.why(k);
+    if (c.isCircle(k)) return c.circles.why(k);
+    return c.points.why(k);
+  });
+}
+
+/** Relating a term to a direction uses both the line merge and the parallel merge. */
+export function directionInputs(c: ClosureView, line: string): Input[] {
+  return [c.lines.why(line), c.parallels.why(c.lines.find(line))];
+}
+
+export function onInputs(c: ClosureView, p: string, line: string): Input[] {
+  return [c.points.why(p), c.reasons?.get(onKey(c.points.find(p), line))];
+}
+
+export function lineInputs(c: ClosureView, p: string, q: string, line: string): Input[] {
+  return [...onInputs(c, p, line), ...onInputs(c, q, line)];
+}
+
+export function mapSource(c: ClosureView, map: string): Witness | undefined {
+  return c.reasons?.get(`map(${map})`);
+}
+
+/** Register each source before any class representatives are chosen. */
+export function initialize(
+  c: ClosureState,
+  kinds: ClaimKinds,
+  given: readonly FactData[],
+  inst: readonly Instance[],
+): void {
+  const r = c.reasons;
+  if (r === undefined) return;
+  for (const [i, x] of inst.entries()) r.seed(kinds, x, given[i - c.terms.instances.length]);
+  for (const [k, m] of c.terms.maps) r.put(`map(${k})`, `By construction (${m.type})`, [], 0);
+  for (const [circle, center] of c.terms.centers)
+    r.put(centerKey(center, circle), 'Centre by construction', [], 0);
+}
+
+export function sameDefinition(c: ClosureState, a: string, b: string): Witness | undefined {
+  return c.reasons?.put(`${a}=${b}`, 'Same definition', [], 0);
+}

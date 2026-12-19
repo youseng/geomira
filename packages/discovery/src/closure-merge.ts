@@ -11,6 +11,8 @@ import type { ClosureState } from './closure-view';
 import type { Ticking } from './ticking';
 import type { Instance } from './terms';
 import type { UnionFind } from './uf';
+import type { Reasons } from './provenance';
+import { aliases, centerKey, directionInputs, midKey, onKey, perpKey } from './closure-reasons';
 
 export type Sets = Map<string, Set<string>>;
 
@@ -37,16 +39,20 @@ export function incidences(
   const lines: Sets = new Map();
   const circles: Sets = new Map();
   inst.forEach((x, i) => {
+    const add = (sets: Sets, k: string, p: string) => {
+      addTo(sets, k, p);
+      c.reasons?.put(onKey(p, k), 'Read incidence', [c.reasons.instance(x)], 0);
+    };
     const [p, q] = x.args;
     if (x.claim === 'on' && p !== undefined && q !== undefined) {
-      if (c.isLine(q)) addTo(lines, q, p);
-      else if (c.isCircle(q)) addTo(circles, q, p);
+      if (c.isLine(q)) add(lines, q, p);
+      else if (c.isCircle(q)) add(circles, q, p);
     }
-    if (x.claim === 'collinear') for (const a of x.args) addTo(lines, `~col${String(i)}`, a);
-    if (x.claim === 'concyclic') for (const a of x.args) addTo(circles, `~cyc${String(i)}`, a);
+    if (x.claim === 'collinear') for (const a of x.args) add(lines, `~col${String(i)}`, a);
+    if (x.claim === 'concyclic') for (const a of x.args) add(circles, `~cyc${String(i)}`, a);
     // Concurrent lines (a shown fact) meet at a point that is not an object.
     if (x.claim === 'concurrent')
-      for (const l of x.args) if (c.isLine(l)) addTo(lines, l, `~meet${String(i)}`);
+      for (const l of x.args) if (c.isLine(l)) add(lines, l, `~meet${String(i)}`);
   });
   return { lines, circles };
 }
@@ -56,15 +62,18 @@ function apartAmong(
   shared: readonly string[],
   need: number,
   apart: (a: string, b: string) => boolean,
-): boolean {
-  if (need === 2) return shared.some((p, i) => shared.slice(i + 1).some((q) => apart(p, q)));
-  return shared.some((p, i) =>
-    shared
-      .slice(i + 1)
-      .some(
-        (q, j) => apart(p, q) && shared.slice(i + j + 2).some((r) => apart(p, r) && apart(q, r)),
-      ),
-  );
+): string[] | undefined {
+  for (const [i, p] of shared.entries())
+    for (let j = i + 1; j < shared.length; ++j) {
+      const q = shared[j];
+      if (q === undefined || !apart(p, q)) continue;
+      if (need === 2) return [p, q];
+      for (let k = j + 1; k < shared.length; ++k) {
+        const r = shared[k];
+        if (r !== undefined && apart(p, r) && apart(q, r)) return [p, q, r];
+      }
+    }
+  return undefined;
 }
 
 /**
@@ -79,9 +88,22 @@ export function merge(
   points: UnionFind,
   need: number,
   apart: (a: string, b: string) => boolean,
+  reasons?: Reasons,
 ): { sets: Sets; changed: boolean } {
   const sets: Sets = new Map();
-  for (const [k, s] of raw) for (const p of s) addTo(sets, uf.find(k), points.find(p));
+  for (const [k, s] of raw)
+    for (const p of s) {
+      const cls = uf.find(k);
+      const pt = points.find(p);
+      addTo(sets, cls, pt);
+      if (cls !== k || pt !== p)
+        reasons?.put(
+          onKey(pt, cls),
+          'Substitute equal terms',
+          [reasons.get(onKey(p, k)), uf.why(k), points.why(p)],
+          0,
+        );
+    }
   // Only classes that share a point can merge: index the classes through each point, and
   // collect the shared points of each such pair (canonical pair order: the smaller key first).
   const through = new Map<string, string[]>();
@@ -103,8 +125,17 @@ export function merge(
         else e.pts.push(p);
       }
   let changed = false;
-  for (const { a, b, pts } of shared.values())
-    if (pts.length >= need && apartAmong(pts, need, apart) && uf.union(a, b)) changed = true;
+  for (const { a, b, pts } of shared.values()) {
+    if (pts.length < need) continue;
+    const used = apartAmong(pts, need, apart);
+    if (used === undefined) continue;
+    const reason = reasons?.put(
+      `merge(${a},${b})`,
+      need === 2 ? 'One line through two points' : 'One circle through three points',
+      used.flatMap((p) => [reasons.get(onKey(p, a)), reasons.get(onKey(p, b))]),
+    );
+    if (uf.union(a, b, reason)) changed = true;
+  }
   return { sets, changed };
 }
 
@@ -120,8 +151,23 @@ export function parallelsThroughOne(c: ClosureState): boolean {
     for (let i = 0; i < ls.length; i++)
       for (let j = i + 1; j < ls.length; j++) {
         const [a, b] = [c.lineSets.get(ls[i] ?? ''), c.lineSets.get(ls[j] ?? '')];
-        if (a !== undefined && b !== undefined && [...a].some((p) => b.has(p)))
-          if (c.lines.union(ls[i] ?? '', ls[j] ?? '')) changed = true;
+        if (a === undefined || b === undefined) continue;
+        const p = [...a].find((q) => b.has(q));
+        if (p === undefined) continue;
+        const x = ls[i] ?? '';
+        const y = ls[j] ?? '';
+        if (
+          c.lines.union(
+            x,
+            y,
+            c.reasons?.put(`parallel lines(${x},${y})`, 'Parallels through one point coincide', [
+              c.reasons.get(onKey(p, x)),
+              c.reasons.get(onKey(p, y)),
+              c.parallels.why(x, y),
+            ]),
+          )
+        )
+          changed = true;
       }
   return changed;
 }
@@ -130,12 +176,23 @@ export function relate(c: ClosureState, inst: readonly Instance[]): void {
   for (const x of inst) {
     const [a, b, p, q, k] = x.args;
     if (a === undefined || b === undefined) continue;
+    if (x.claim !== 'parallel' && x.claim !== 'length' && x.claim !== 'tangent') continue;
+    const reason = c.reasons?.put(
+      `class(${x.claim},${x.args.map((z) => c.classOf(z)).join(',')})`,
+      'Substitute equal terms',
+      [c.reasons.instance(x), ...aliases(c, x.args)],
+      0,
+    );
     if (x.claim === 'parallel' && c.isLine(a) && c.isLine(b))
-      c.parallels.union(c.lines.find(a), c.lines.find(b));
-    if (x.claim === 'tangent') c.tangents.add([c.classOf(a), c.classOf(b)].sort().join('&'));
+      c.parallels.union(c.lines.find(a), c.lines.find(b), reason);
+    if (x.claim === 'tangent') {
+      const key = [c.classOf(a), c.classOf(b)].sort().join('&');
+      c.tangents.add(key);
+      c.reasons?.put(`tangent(${key})`, 'Tangency', [reason], 0);
+    }
     if (x.claim === 'length' && p !== undefined && q !== undefined) {
-      if (k === 'q1') c.lengths.union(c.segment(a, b), c.segment(p, q));
-      else if (k !== undefined) addRatio(c, c.segment(a, b), c.segment(p, q), k);
+      if (k === 'q1') c.lengths.union(c.segment(a, b), c.segment(p, q), reason);
+      else if (k !== undefined) addRatio(c, c.segment(a, b), c.segment(p, q), k, reason);
     }
   }
   // Perpendicular pairs, then: lines perpendicular to one line are parallel (to a fixpoint).
@@ -147,12 +204,31 @@ export function relate(c: ClosureState, inst: readonly Instance[]): void {
       if (x.claim !== 'perpendicular' || a === undefined || b === undefined) continue;
       if (!c.isLine(a) || !c.isLine(b)) continue;
       const [pa, pb] = [c.parallelClass(c.lines.find(a)), c.parallelClass(c.lines.find(b))];
+      c.reasons?.put(
+        perpKey(pa, pb),
+        'Perpendicular directions',
+        [c.reasons.instance(x), ...directionInputs(c, a), ...directionInputs(c, b)],
+        0,
+      );
       addTo(c.perps, pa, pb);
       addTo(c.perps, pb, pa);
     }
-    for (const partners of c.perps.values()) {
+    for (const [p, partners] of c.perps) {
       const [first, ...rest] = [...partners];
-      for (const r of rest) if (first !== undefined && c.parallels.union(first, r)) changed = true;
+      if (first === undefined) continue;
+      for (const r of rest)
+        if (
+          c.parallels.union(
+            first,
+            r,
+            c.reasons?.put(
+              `perpendicular to one(${first},${r})`,
+              'Lines perpendicular to one line are parallel',
+              [c.reasons.get(perpKey(p, first)), c.reasons.get(perpKey(p, r))],
+            ),
+          )
+        )
+          changed = true;
     }
   }
 }
@@ -165,8 +241,44 @@ export function radii(c: ClosureState): void {
     const [first, ...rest] = [...pts];
     if (first === undefined) continue;
     for (const p of rest)
-      if (!c.points.same(p, o)) c.lengths.union(c.segment(o, first), c.segment(o, p));
+      if (!c.points.same(p, o))
+        c.lengths.union(
+          c.segment(o, first),
+          c.segment(o, p),
+          c.reasons?.put(`radii(${o},${first},${p})`, 'Equal radii', [
+            c.reasons.get(centerKey(o, circle)),
+            c.reasons.get(onKey(first, circle)),
+            c.reasons.get(onKey(p, circle)),
+          ]),
+        );
   }
+}
+
+/** Re-index old segments before collecting circles centred at a point. */
+function* renameSegments(c: ClosureState): Ticking<boolean> {
+  let changed = false;
+  let work = 0;
+  for (const k of c.lengths.keys()) {
+    if (++work % STEP_WORK === 0) yield undefined;
+    const [a, b] = k.split('|');
+    if (a === undefined || b === undefined || a === '' || b === '') continue;
+    const now = c.segment(a, b);
+    if (
+      now !== k &&
+      c.lengths.union(
+        k,
+        now,
+        c.reasons?.put(
+          `rename(${k},${now})`,
+          'Substitute equal endpoints',
+          [c.points.why(a), c.points.why(b)],
+          0,
+        ),
+      )
+    )
+      changed = true;
+  }
+  return changed;
 }
 
 /**
@@ -183,16 +295,9 @@ export function* equalDistances(
   raw: Sets,
   apart: (a: string, b: string) => boolean,
 ): Ticking<boolean> {
-  let changed = false;
+  let changed = yield* renameSegments(c);
   let work = 0;
-  for (const k of c.lengths.keys()) {
-    if (++work % STEP_WORK === 0) yield undefined;
-    const [a, b] = k.split('|');
-    if (a === undefined || b === undefined || a === '' || b === '') continue;
-    const now = c.segment(a, b);
-    if (now !== k && c.lengths.union(k, now)) changed = true;
-  }
-  const stars = new Map<string, { center: string; pts: Set<string> }>();
+  const stars = new Map<string, { center: string; radius: string; pts: Set<string> }>();
   for (const k of c.lengths.keys()) {
     if (++work % STEP_WORK === 0) yield undefined;
     const [a, b] = k.split('|').map((x) => c.points.find(x));
@@ -203,7 +308,7 @@ export function* equalDistances(
       [b, a],
     ] as const) {
       const key = `~eq:${m}:${cls}`;
-      const star = stars.get(key) ?? { center: m, pts: new Set<string>() };
+      const star = stars.get(key) ?? { center: m, radius: cls, pts: new Set<string>() };
       star.pts.add(x);
       stars.set(key, star);
     }
@@ -230,9 +335,13 @@ export function* equalDistances(
     for (const p of pts)
       if (!(raw.get(key)?.has(p) ?? false)) {
         addTo(raw, key, p);
+        c.reasons?.put(onKey(p, key), 'Equal distances from the centre', [
+          c.lengths.why(c.segment(star.center, p), star.radius),
+        ]);
         changed = true;
       }
     c.virtualCenters.set(key, star.center);
+    c.reasons?.put(centerKey(star.center, key), 'Centre of the equal-distance circle', [], 0);
   }
   return changed;
 }
@@ -250,8 +359,16 @@ function midpoints(
       if (!apart(x, y)) continue;
       const line = c.lineThrough(x, y);
       if (line === undefined || !(c.lineSets.get(line)?.has(c.points.find(m)) ?? false)) continue;
-      addRatio(c, c.segment(x, y), c.segment(m, x), 'q2');
-      addRatio(c, c.segment(x, y), c.segment(m, y), 'q2');
+      const reason = c.reasons?.put(
+        midKey(m, x, y),
+        'An equidistant point on a line is the midpoint',
+        [
+          c.lengths.why(c.segment(m, x), c.segment(m, y)),
+          ...[m, x, y].map((p) => c.reasons?.get(onKey(p, line))),
+        ],
+      );
+      addRatio(c, c.segment(x, y), c.segment(m, x), 'q2', reason);
+      addRatio(c, c.segment(x, y), c.segment(m, y), 'q2', reason);
       if (c.mids.size < MAX_MIDPOINTS) c.mids.add(`${m}|${x}|${y}`);
     }
 }

@@ -8,6 +8,7 @@
  * every point at infinity of the figure on l.
  * Sound: it only follows the map's images; a point at infinity is never put on a line.
  */
+import { mapSource, onInputs, onKey } from './closure-reasons';
 import { imagesOf } from './closure-maps';
 import type { Sets } from './closure-merge';
 import type { ClosureState } from './closure-view';
@@ -26,20 +27,36 @@ export function projectiveLines(c: ClosureState, raw: { readonly lines: Sets }):
   let changed = false;
   for (const m of c.terms.maps.values()) {
     if (m.type !== 'projective') continue;
-    const image = new Map<string, string>();
+    const image = new Map<string, { img: string; pre: string }>();
     const atInfinity: string[] = [];
     for (const x of imagesOf(c, m)) {
-      if (c.ideal.has(x.pre) && c.at(x.img) !== undefined) atInfinity.push(x.img);
+      if (c.ideal.has(x.pre) && c.at(x.img) !== undefined) {
+        atInfinity.push(x.img);
+        if (m.infinityImage !== undefined)
+          c.reasons?.put(onKey(x.img, m.infinityImage), 'Image of a point at infinity', [
+            mapSource(c, m.key),
+          ]);
+      }
       if (c.isLine(x.pre) || c.isCircle(x.pre) || c.at(x.img) === undefined) continue;
-      image.set(c.points.find(x.pre), x.img);
+      image.set(c.points.find(x.pre), x);
     }
     for (const [cls, pts] of c.lineSets) {
-      const imgs = [...pts].flatMap((p) => {
-        const k = image.get(c.points.find(p));
-        return k === undefined ? [] : [k];
-      });
+      const imgs = [...pts].flatMap((p) => image.get(c.points.find(p)) ?? []);
       if (imgs.length < 2) continue;
-      if (addTo(raw.lines, `~proj|${m.key}|${cls}`, imgs)) changed = true;
+      const key = `~proj|${m.key}|${cls}`;
+      for (const x of imgs)
+        c.reasons?.put(onKey(x.img, key), 'Projective image of a line', [
+          mapSource(c, m.key),
+          ...onInputs(c, x.pre, cls),
+        ]);
+      if (
+        addTo(
+          raw.lines,
+          key,
+          imgs.map((x) => x.img),
+        )
+      )
+        changed = true;
     }
     if (m.infinityImage !== undefined && atInfinity.length > 0)
       if (addTo(raw.lines, m.infinityImage, atInfinity)) changed = true;

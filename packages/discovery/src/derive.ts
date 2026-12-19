@@ -16,15 +16,20 @@ import type { Value } from '@geomira/kernel/value';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import { closureSteps, termArgs, type Closure, type FactData } from './closure';
 import type { TermArg } from './closure-view';
-import { fixedBy, imagesOf } from './closure-maps';
+import { fixedBy, fixedInputs, imagesOf } from './closure-maps';
 import { harmonicByInversion } from './harmonic-maps';
 import { crossRatioBySection } from './harmonic-sections';
-import { anglesFollow, latticeSteps } from './angle-lattice';
+import { angleWitness, anglesFollow, latticeSteps } from './angle-lattice';
 import { AngleVars } from './angles';
 import type { Lattice } from './lattice';
-import type { Ticking } from './ticking';
+import { drain, type Ticking } from './ticking';
 import type { MapRecord, Terms } from './terms';
-import type { DeriveRule } from './types';
+import type { Derivation, DeriveRule } from './types';
+import { closureWitness } from './closure-witness';
+import { aliases, mapSource } from './closure-reasons';
+import { beforeLast, extendsSnapshot, type Snapshot } from './provenance-prefix';
+import { expand, givenKey, goalKey, step, type Input, type Witness } from './provenance';
+import { formatRational } from '@geomira/num/rational';
 
 /**
  * Kinds an inversion or another Möbius map keeps (with their objects' images): a Möbius map also
@@ -73,12 +78,97 @@ function keeps(type: MapRecord['type'], kind: string): boolean {
   }
 }
 
+type Route = { readonly rule: Exclude<DeriveRule, 'part'>; readonly root: Witness };
+
 export class Knowledge {
+  private prior: Knowledge | undefined;
   constructor(
     readonly closure: Closure,
     readonly vars: AngleVars,
     readonly lattice: Lattice,
-  ) {}
+    private readonly snapshot: Snapshot,
+    previous?: Knowledge,
+  ) {
+    if (previous !== undefined && extendsSnapshot(snapshot, previous.snapshot))
+      this.prior = previous;
+  }
+
+  /** The cheapest replayable route found, including all previously shown prefixes. */
+  explain(fact: FactData): Derivation | undefined {
+    const args = termArgs(fact.args);
+    const goal = givenKey(this.closure.kinds, fact);
+    let chosen: Derivation | undefined;
+    for (const k of this.prefixes()) {
+      const route = k.route(fact.kind, args, goal, true);
+      if (route === undefined || (chosen !== undefined && chosen.cost < route.root.cost)) continue;
+      const d = expand(route.rule, route.root);
+      if (d !== undefined) chosen = d;
+      if (chosen?.cost === 0) break;
+    }
+    return chosen;
+  }
+
+  private *prefixes(): Generator<Knowledge> {
+    yield this;
+    for (let k = this.earlier(); k !== undefined; k = k.earlier()) yield k;
+  }
+
+  /** The finder passes each prior snapshot. Standalone callers may ask for one fresh prefix. */
+  private earlier(): Knowledge | undefined {
+    const s = this.snapshot;
+    if (this.prior !== undefined || s.extra.length === 0) return this.prior;
+    const n = beforeLast(s);
+    this.prior = drain(
+      knowledgeSteps(s.doc, s.registry, s.kinds, {
+        terms: this.closure.terms,
+        extra: s.extra.slice(0, n),
+        ...(s.values === undefined ? {} : { values: s.values }),
+      }),
+    );
+    return this.prior;
+  }
+
+  private route(
+    kind: string,
+    args: readonly TermArg[],
+    goal: string,
+    transport: boolean,
+  ): Route | undefined {
+    const c = this.closure;
+    let chosen: Route | undefined;
+    const offer = (rule: Route['rule'], root: Witness | undefined) => {
+      if (root !== undefined && (chosen === undefined || root.cost < chosen.root.cost))
+        chosen = { rule, root };
+    };
+    const known = closureWitness(c, kind, args, goal);
+    if (known?.cost === 0) return { rule: 'incidence', root: known };
+    offer('incidence', known);
+    offer('angles', angleWitness(c, this.vars, this.lattice, kind, args, goal));
+    if (transport) {
+      for (const m of c.terms.maps.values()) {
+        if (!keeps(m.type, kind) || (m.type === 'anti-similarity' && kind === 'dangle_lines'))
+          continue;
+        const inputs: Input[] = [mapSource(c, m.key)];
+        const pre = this.preimages(m, args, inputs);
+        if (pre === undefined || pre.every((a, i) => sameArg(a, args[i]))) continue;
+        const trySource = (source: string) => {
+          const route = this.route(source, pre, goalKey(c.kinds, source, pre), false);
+          if (route !== undefined)
+            offer('transport', step(goal, `Image under ${m.type}`, [route.root, ...inputs]));
+        };
+        trySource(kind);
+        if ((m.type === 'inversion' || m.type === 'moebius') && kind === 'concyclic')
+          trySource('collinear');
+      }
+    }
+    harmonicByInversion(c, kind, args, (inputs) => {
+      offer('transport', step(goal, 'Harmonic inverse points', inputs));
+    });
+    crossRatioBySection(c, kind, args, (inputs) => {
+      offer('incidence', step(goal, 'Cross ratio of a pencil', inputs));
+    });
+    return chosen;
+  }
 
   /** The rule `fact` follows by, or undefined (it is not known to follow). */
   derives(fact: FactData): Exclude<DeriveRule, 'part'> | undefined {
@@ -119,7 +209,11 @@ export class Knowledge {
   }
 
   /** The arguments under the map's inverse: images to their sources, fixed objects to themselves. */
-  private preimages(m: MapRecord, args: readonly TermArg[]): TermArg[] | undefined {
+  private preimages(
+    m: MapRecord,
+    args: readonly TermArg[],
+    inputs?: Input[],
+  ): TermArg[] | undefined {
     const c = this.closure;
     const images = imagesOf(c, m);
     const out: TermArg[] = [];
@@ -129,9 +223,14 @@ export class Knowledge {
         continue;
       }
       const hit = images.find((x) => c.classOf(x.img) === c.classOf(a.key));
-      if (hit !== undefined) out.push({ key: hit.pre });
-      else if (fixedBy(c, m, a.key)) out.push(a);
-      else return undefined;
+      if (hit !== undefined) {
+        out.push({ key: hit.pre });
+        if (hit.pre === a.key && fixedBy(c, m, a.key)) inputs?.push(...fixedInputs(c, m, a.key));
+        else if (hit.img !== a.key) inputs?.push(...aliases(c, [a.key, hit.img]));
+      } else if (fixedBy(c, m, a.key)) {
+        out.push(a);
+        inputs?.push(...fixedInputs(c, m, a.key));
+      } else return undefined;
     }
     return out;
   }
@@ -147,6 +246,8 @@ export interface KnowledgeOptions {
   readonly extra?: readonly FactData[];
   readonly values?: ReadonlyMap<number, Value<number>>;
   readonly terms?: Terms;
+  /** A prior displayed prefix, retained by the ranking. */
+  readonly previous?: Knowledge;
 }
 
 /** The knowledge of a document and the facts given, in bounded steps. */
@@ -156,10 +257,24 @@ export function* knowledgeSteps(
   kinds: ClaimKinds,
   options: KnowledgeOptions = {},
 ): Ticking<Knowledge> {
-  const closure = yield* closureSteps(doc, registry, kinds, options);
+  const closure = yield* closureSteps(doc, registry, kinds, { ...options, trace: true });
   yield undefined;
   const vars = new AngleVars();
-  const given = (options.extra ?? []).map((f) => ({ kind: f.kind, args: termArgs(f.args) }));
+  const extra = [...(options.extra ?? [])];
+  const given = extra.map((f) => {
+    const args = termArgs(f.args);
+    const source = closure.reasons?.instance({
+      claim: f.kind,
+      args: args.map((a) => ('key' in a ? a.key : `q${formatRational(a.lit)}`)),
+    });
+    return { kind: f.kind, args, source };
+  });
   const lattice = yield* latticeSteps(closure, vars, given);
-  return new Knowledge(closure, vars, lattice);
+  return new Knowledge(
+    closure,
+    vars,
+    lattice,
+    { doc, registry, kinds, extra, values: options.values },
+    options.previous,
+  );
 }
