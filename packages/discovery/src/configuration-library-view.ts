@@ -3,6 +3,7 @@ import { FloatField } from '@geomira/num/float-field';
 import { expressionValue } from '@geomira/kernel/evaluate';
 import type { Vec } from '@geomira/kernel/value';
 import type { Expr } from '@geomira/kernel/expr';
+import type { Rational } from '@geomira/num/rational';
 import { BAND } from '@geomira/num/tolerance';
 import type { Closure } from './closure';
 import type { LibraryEnv } from './patterns';
@@ -13,6 +14,7 @@ import type { BaseTriangle } from './types';
 export interface Proposal {
   readonly kind: string;
   readonly ids: readonly number[];
+  readonly scale?: Rational;
   readonly triangle?: BaseTriangle;
 }
 

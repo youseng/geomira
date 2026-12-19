@@ -10,6 +10,7 @@
 import { abs, formatRational, fromInteger, sub } from '@geomira/num/rational';
 import { aliases, mapSource, onInputs, onKey } from './closure-reasons';
 import { step, type Input, type Witness } from './provenance';
+import { inverseRotations } from './rotation-closure';
 import { addRatio } from './closure-mid';
 import type { ClosureState } from './closure-view';
 import type { ImageRecord, Instance, MapRecord } from './terms';
@@ -256,7 +257,7 @@ export function fixedIncidences(
   c: ClosureState,
   raw: { lines: Map<string, Set<string>>; circles: Map<string, Set<string>> },
 ): boolean {
-  let changed = false;
+  let changed = inverseRotations(c, raw, MAX_MAP_POINTS);
   for (const m of c.terms.maps.values()) {
     if (carryIncidences(c, m, raw)) changed = true;
     const curve = m.fixedCurve;

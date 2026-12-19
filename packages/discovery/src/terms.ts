@@ -33,6 +33,8 @@ export interface MapRecord {
   readonly involution: boolean;
   /** The translate(A,B) map. A unit ratio and a zero line turn also fit a half-turn. */
   readonly translation?: true;
+  /** Only a rotation specifies a signed turn about its center modulo 360°. */
+  readonly rotation?: true;
   /** ADR-0153. Only the specified conic normalization is known to be central. */
   readonly central?: true;
   /** |X*Y*| / |XY| (a similarity with an exact ratio). */
@@ -95,6 +97,7 @@ const CENTER_TOOL = 'center';
 class Builder {
   readonly terms = new Map<string, Term>();
   readonly instances: Instance[] = [];
+  private readonly rotationNames = new Map<string, string>();
   private readonly parameters = new WeakMap<Expr, string>();
   private readonly radial = new Map<string, readonly [string, string]>();
   readonly same: [string, string][] = [];
@@ -200,11 +203,20 @@ class Builder {
     this.contact(c, self, argKeys);
     const where = { c, self: selfExpr, place, depth };
     const map = mapFactsFor(spec, kinds);
-    if (map !== undefined) this.maps.set(self, this.mapRecord(map, self, where));
+    if (map !== undefined) {
+      const record = this.mapRecord(map, self, where);
+      this.maps.set(self, record);
+      // Naming a rotation first registers its definition without emitting
+      // a second map. An identical embedded rotation still uses that map.
+      const definition = this.exprKeys.get(c);
+      if (record.rotation && definition && !this.rotationNames.has(definition))
+        this.rotationNames.set(definition, self);
+    }
     const image = imageOfFor(spec, kinds);
     const pre = image === undefined ? undefined : argKeys[image.of];
     const of = image === undefined ? undefined : this.termKey(image.map, where, 'm');
-    if (pre !== undefined && of !== undefined) this.images.push({ map: of, pre, img: self });
+    if (pre !== undefined && of !== undefined)
+      this.images.push({ map: this.rotationNames.get(of) ?? of, pre, img: self });
   }
 
   /** The key of a term of a map's data over the call (registered with its own guarantees). */
@@ -228,6 +240,7 @@ class Builder {
       type: m.type,
       involution: m.involution === true,
       ...(m.type === 'projective' && w.c.tool === 'conic_to_circle' ? { central: true } : {}),
+      ...(m.type === 'similarity' && w.c.tool === 'rotate' ? { rotation: true } : {}),
       ...(m.type === 'similarity' && w.c.tool === 'translate' ? { translation: true } : {}),
       ...(ratio === undefined ? {} : { ratio: abs(ratio) }),
       ...(turn === undefined ? {} : { turn }),
