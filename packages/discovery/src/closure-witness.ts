@@ -162,6 +162,30 @@ export function generic(c: Closure, kind: string, args: readonly TermArg[]): Wit
   return c.reasons?.get(`known(${goalKey(c.kinds, kind, cls)})`);
 }
 
+/**
+ * A merge through a third line can replace a short witness with a long chain.
+ * Recover the original triple and the two incidences on the requested full
+ * line. The two anchors must be finite and distinct (ADR-0128).
+ */
+function directLine(c: Closure, goal: string, p: string, line: string): Witness | undefined {
+  const r = c.reasons;
+  if (!r || !c.isLine(line) || !c.at(p)) return undefined;
+  let chosen: Witness | undefined;
+  for (const x of c.terms.instances) {
+    if (x.claim !== 'collinear' || x.args.length !== 3 || !x.args.includes(p)) continue;
+    const [a, b] = x.args.filter((q) => q !== p);
+    if (!a || !b || !c.apart(a, b)) continue;
+    const route = step(goal, 'Line determined by two points', [
+      r.instance(x),
+      r.get(onKey(a, line)),
+      r.get(onKey(b, line)),
+    ]);
+    chosen = best(chosen, route);
+    if (chosen?.cost === 1) break;
+  }
+  return chosen;
+}
+
 function incidence(c: Closure, goal: string, a: string, b: string) {
   const r = c.reasons;
   const other = aliases(c, [a, b]);
@@ -175,7 +199,13 @@ function incidence(c: Closure, goal: string, a: string, b: string) {
     );
   }
   const curve = c.isLine(b) ? c.lines.find(b) : c.circles.find(b);
-  return step(goal, 'Point on the curve', [...other, r?.get(onKey(c.points.find(a), curve))], 0);
+  const viaClass = step(
+    goal,
+    'Point on the curve',
+    [...other, r?.get(onKey(c.points.find(a), curve))],
+    0,
+  );
+  return viaClass && viaClass.cost <= 1 ? viaClass : best(viaClass, directLine(c, goal, a, b));
 }
 
 function concrete(c: Closure, goal: string, kind: string, args: readonly TermArg[], k: string[]) {

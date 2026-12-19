@@ -32,6 +32,15 @@ preserves every line through O. In particular O, X and the image of X
 by a homothety are collinear even when the factor is an expression. This
 use of the direction makes no assertion about its magnitude.
 
+Merging a line through an anonymous point can change which carrier
+represents the class. When asked about a full line, retain the route
+from a recorded collinear triple and two distinct finite anchors
+already known on that line. Its cost is one plus those three premises.
+[The retrieval test](../../packages/discovery/test/carrier-cost.test.ts)
+checks 48 homotheties, including both the ray and the segment from the
+same endpoints where the incidence does not transfer. The shortcut
+never applies to a clipped range.
+
 ## Consequences
 
 The existing pair and map row budgets still apply. The [tests](../../packages/discovery/test/translation-directions.test.ts)
