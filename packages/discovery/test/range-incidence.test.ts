@@ -72,3 +72,33 @@ it('an image on the full line is not necessarily an image on its shorter segment
   check(f, 'X*', 's*', false);
   check(f, 'X*', 'l*', true);
 });
+
+it('a radical centre on an extended common chord need not lie on the chord segment', () => {
+  const f = new Figure()
+    .point('A', 0, 0)
+    .point('B', 6, 0)
+    .point('C', 2, 5)
+    .def('r', 'circle', 'A', 'C')
+    .def('s', 'circle', 'B', 'C')
+    .def('t', 'circle', 'C', n(12))
+    .def('Q', 'other', 'r', 's', 'C')
+    .def('b', 'radical_axis', 's', 't')
+    .def('d', 'radical_axis', 'r', 't')
+    .def('R', 'intersect', 'b', 'd')
+    .def('a', 'segment', 'C', 'Q')
+    .def('l', 'line', 'C', 'Q');
+  const ids = (...xs: string[]) => xs.map((x) => ({ id: f.id(x) }));
+  const common = { kind: 'collinear', args: ids('R', 'C', 'Q'), key: 'radical centre' };
+  const added = withFact(f.doc, common);
+  expect(evalClaim(added.doc, added.id, REGISTRY).value).toBe('true');
+  const k = drain(knowledgeSteps(f.doc, REGISTRY, claimKindRegistry(), { extra: [common] }));
+  const onSegment = { kind: 'on', args: ids('R', 'a') };
+  const tested = withFact(f.doc, onSegment);
+  expect(evalClaim(tested.doc, tested.id, REGISTRY)).toEqual({
+    value: 'false',
+    rung: 'exact over Q',
+  });
+  expect(k.derives(onSegment)).toBeUndefined();
+  expect(k.explain(onSegment)).toBeUndefined();
+  expect(k.explain({ kind: 'on', args: ids('R', 'l') })?.parents).toEqual(['radical centre']);
+});
