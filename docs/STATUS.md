@@ -60,6 +60,9 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0155 | Lead      | Secant products and verified tangent lines                  |
 | 0156 | Lead      | Further consequences of given directions and angles         |
 | 0157 | Lead      | Directly named centers and contacts                         |
+| 0158 | Lead      | Loss of nonzero arithmetic contributions                    |
+| 0159 | Lead      | Projective transport of point cross ratios                  |
+| 0160 | Lead      | Orientation evidence on translated drawings                 |
 
 ### Progress
 
@@ -188,6 +191,7 @@ No proposed theorem with an unresolved hypothesis is used. Full line incidence a
 
 ### Changed frozen tests
 
+- [ADR-0143](adr/0143-rechecking-motions.md) • Addition only in `packages/claims/test/exports.test.ts` for the new `evalAtMoves` runtime name. The check still requires the exact documented export set.
 - [ADR-0136](adr/0136-empty-claims-and-offline.md) • `apps/web/e2e/shortlist.spec.ts` checks for both persistent actions, no old statement, no verdicts, no rows and no current-figure heading on switching examples. This replaces the absent-region check only in builds with discovery.
 
 - [ADR-0129](adr/0129-require-a-resolved-interval-check.md) • Addition only in `packages/num/test/exports.test.ts` for the enclosure resolution setting in the numerical package.
