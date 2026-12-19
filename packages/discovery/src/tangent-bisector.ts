@@ -48,29 +48,91 @@ function* axes(c: ClosureState, vars: AngleVars, circle: string, l: string, m: s
   }
 }
 
-/** Bound pairs by the same per-circle allowance as for chords. Require
- * distinct directions witnessed by two extra marks off the vertex. */
-export function* tangentBisectors(c: ClosureState, vars: AngleVars): Generator<Relation> {
+/** Require distinct directions witnessed by two extra marks off the vertex. */
+function bisector(
+  c: ClosureState,
+  vars: AngleVars,
+  circle: string,
+  first: Contact,
+  other: Contact,
+): Relation | undefined {
+  const { line, source } = first;
+  const m = other.line;
+  for (const { p, v, inputs, left, right } of axes(c, vars, circle, line, m)) {
+    const a = [...left].find((x) => c.apart(x, p)),
+      b = [...right].find((x) => c.apart(x, p));
+    if (!a || !b || !circleBase(c, [a, p, b])) continue;
+    return {
+      v,
+      rule: 'Bisector of two tangents',
+      inputs: [...inputs, source, other.source, ...onInputs(c, a, line), ...onInputs(c, b, m)],
+    };
+  }
+  return undefined;
+}
+
+/** Bound pairs by the same per-circle allowance as for chords. */
+function grouped(c: ClosureState) {
   const byCircle = new Map<string, Contact[]>();
   for (const { circle, line, source } of contacts(c)) {
     const previous = byCircle.get(circle) ?? [];
     if (previous.length >= MAX_CIRCLE_POINTS) continue;
-    for (const other of previous) {
-      const m = other.line;
-      for (const { p, v, inputs, left, right } of axes(c, vars, circle, line, m)) {
-        const a = [...left].find((x) => c.apart(x, p)),
-          b = [...right].find((x) => c.apart(x, p));
-        if (!a || !b || !circleBase(c, [a, p, b])) continue;
-        yield {
-          v,
-          rule: 'Bisector of two tangents',
-          inputs: [...inputs, source, other.source, ...onInputs(c, a, line), ...onInputs(c, b, m)],
-        };
-        break;
-      }
-    }
     previous.push({ line, source });
     byCircle.set(circle, previous);
+  }
+  return byCircle;
+}
+
+export function* tangentBisectors(c: ClosureState, vars: AngleVars): Generator<Relation> {
+  for (const [circle, known] of grouped(c)) {
+    for (const [i, first] of known.entries()) {
+      for (const other of known.slice(0, i)) {
+        const row = bisector(c, vars, circle, first, other);
+        if (row) yield row;
+      }
+    }
+  }
+}
+
+/** ADR-0169. Use the completed original lattice for exactly one further
+ * reflection. At an intersection of the image with a second known
+ * tangent the line to the same center is again a bisector. */
+export const REFLECTION_PAIRS = MAX_CIRCLE_POINTS * MAX_CIRCLE_POINTS;
+export function* reflectedBisectors(
+  c: ClosureState,
+  vars: AngleVars,
+  lattice: Lattice,
+): Generator<Relation | undefined> {
+  if (!c.reasons || c.tangents.size < 2) return;
+  let work = 0;
+  for (const [circle, known] of grouped(c)) {
+    if (known.length < 2 || !c.centerOf.has(circle)) continue;
+    for (const [line, marks] of c.lineSets) {
+      if (marks.size < 2 || known.some((x) => x.line === line)) continue;
+      let source: Witness | undefined;
+      for (const first of known) {
+        if (++work > REFLECTION_PAIRS) return;
+        if (work % 16 === 0) yield undefined;
+        for (const { v, inputs } of axes(c, vars, circle, first.line, line)) {
+          if (!lattice.contains(v)) continue;
+          const angle = vars.sources.combination(v, lattice);
+          const key = 'tangent(C' + circle + '&L' + line + ')';
+          source = best(
+            source,
+            step(key, 'Reflection in a bisector through the center', [
+              first.source,
+              ...inputs,
+              angle,
+            ]),
+          );
+        }
+      }
+      if (!source) continue;
+      for (const other of known) {
+        const row = bisector(c, vars, circle, { line, source }, other);
+        if (row && !lattice.contains(row.v)) yield row;
+      }
+    }
   }
 }
 

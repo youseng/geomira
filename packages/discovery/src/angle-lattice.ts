@@ -1,4 +1,5 @@
 /** The lattice of closure, map and displayed equations. Screening needs membership only. */
+import { reflectedBisectors } from './tangent-bisector';
 import { mapRows } from './angle-maps';
 import { AngleVars, factRows } from './angles';
 import { closureRows } from './angle-closure';
@@ -34,6 +35,16 @@ export function* latticeSteps(
     }
   };
   for (const r of rows()) {
+    if (l.insert(r.v)) vars.sources.remember(n, r);
+    if (++n % ROWS_PER_STEP === 0) yield undefined;
+  }
+  // Freeze all reflection witnesses before adding their consequences.
+  const reflected: Relation[] = [];
+  for (const r of reflectedBisectors(c, vars, l)) {
+    if (r) reflected.push(r);
+    else yield undefined;
+  }
+  for (const r of reflected) {
     if (l.insert(r.v)) vars.sources.remember(n, r);
     if (++n % ROWS_PER_STEP === 0) yield undefined;
   }
