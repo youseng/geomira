@@ -146,13 +146,13 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0241 | Lead      | Perpendicular bisector and midpoint lengths                  |
 | 0242 | Lead      | Equal angle halves across a common ray                       |
 | 0243 | Lead      | Ray order for reflected lines                                |
-| 0244 | Lead      | Repeated equalities and symmetric displays                   |
-| 0245 | Lead      | Provenance and contact in symmetric drawings                 |
-| 0246 | Lead      | Checks of additional circle relations                        |
-| 0247 | Lead      | Review of general elementary consequences                    |
-| 0248 | Lead      | Legibility of the discovery list                             |
-| 0249 | Lead      | Release checks after the extended reading                    |
-| 0250 | Lead      | Residual numerical limits                                    |
+| 0244 | Lead      | Distinct input slots sharing a syntax object                 |
+| 0245 | Lead      | Cancellation during worker startup                           |
+| 0246 | Lead      | Shortlisted candidates and confirmed positions               |
+| 0247 | Lead      | Polar chords and radical axes through a shared contact       |
+| 0248 | Lead      | Alternate descriptions of a perpendicular foot               |
+| 0249 | Lead      | Feedback from the extended reading                           |
+| 0250 | Lead      | Release checks and delivery                                  |
 
 ### Progress
 
@@ -295,6 +295,9 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - The [position audit](benchmarks/discovery-positions.md) ran 4,002 targets. The 335 rounded placements on 99 drawings each reopened with their assumptions intact. All 944 relations, including companion claims, passed on the new placements and were false on the originals. [ADR-0233](adr/0233-check-special-positions-after-reopening.md) keeps this separate from the motion audit.
 - [Interval products](adr/0235-interval-products.md) matched all four corners before and after the change. A combined run of interval and geometric controls passed all 63 tests. The [web job](adr/0236-browser-job-budget.md) at `c8aa4a1` passed the public matrix and ran out of time in the internal suite. The next attempt allows 90 minutes for both matrices together, leaving every individual limit in force.
 
+- [Interleaved searches](adr/0237-check-configurations-during-the-long-scan.md) give configurations a chance to finish during long angle scans. The 169-drawing solution report, upper-tier cards and their display metadata were byte-for-byte identical at `6c0f549` and `fcb742b` for completed jobs. [Configuration labels](adr/0238-configuration-contrast.md) now meet the text contrast requirement in both themes.
+- Kept [independent inputs](adr/0244-ambiguous-free-expressions.md) distinct in the new segment and bisector shortcuts. [Cancellation](adr/0245-worker-startup-cancellation.md) survives worker startup failure. [Special positions](adr/0246-report-shortlisted-candidates.md) reports the shortlist and confirmed counts separately, with the actual run limits.
+
 ### Standard entries for maintainer review
 
 Each entry proposes candidates only. The two decisions give the full hypotheses and geometric arguments ([triangle entries](adr/0109-standard-triangle-configurations.md), [other configurations](adr/0113-general-configurations.md)). Each row links to its own checks. Use cyclic permutations of the indicated vertices.
@@ -339,6 +342,11 @@ Each entry proposes candidates only. The two decisions give the full hypotheses 
 | Transfer of tangency             | For five distinct marks, suppose distinct (ADP) and (BCP) are tangent at P and proper (ABP), (CDP) have a second common point Q distinct from the five. Then proper distinct (ADQ) and (BCQ) are tangent at Q. [ADR-0226](adr/0226-transfer-of-tangency.md)                                                                                                 | [Two pairings and both kinds of contact](../packages/discovery/test/contact-transfer.test.ts)                                                                                                                                         |
 | Shared bisectors                 | With a common vertex and the same two side lines, the choice of the same bisector depends on arm directions and the internal or external choice. [ADR-0229](adr/0229-shared-angle-bisectors.md) • [checks](../packages/discovery/test/shared-bisectors.test.ts)                                                                                             |
 | Stated right angle and cyclicity | An isolated point selected by an exact 90° condition supplies perpendicular directions. Any complementary pair of chords with the required directed angle equality can show that four distinct, noncollinear marks lie on a circle. [ADR-0230](adr/0230-stated-right-angles-and-chords.md) • [checks](../packages/discovery/test/stated-conditions.test.ts) |
+| Half a symmetric segment         | If XY and AB are equal by symmetry and M bisects XY, then AB is twice XM and twice YM. [ADR-0241](adr/0241-halves-of-symmetric-segments.md) • [checks](../packages/discovery/test/symmetric-halves.test.ts)                                                                                                                                                 |
+| Nested bisectors                 | When OP bisects AOB, and OX and OY bisect the adjoining angles AOP and POB, OP bisects XOY on the tested ray branch. [ADR-0242](adr/0242-bisectors-of-halves.md) • [checks](../packages/discovery/test/bisect-halves.test.ts)                                                                                                                               |
+| Reflected arms                   | Reflection of two supporting lines across OP gives an internal bisector of XOY only with compatible ray orientations. [ADR-0243](adr/0243-reflected-arms.md) • [checks](../packages/discovery/test/bisect-halves.test.ts)                                                                                                                                   |
+| Polar chord                      | If tangents from P meet a circle at distinct X and Y, the line XY is the polar of P. [ADR-0247](adr/0247-chords-and-shared-contacts.md) • [checks](../packages/discovery/test/contact-chord.test.ts)                                                                                                                                                        |
+| Common contact                   | The common tangent at the shared contact of two circles with distinct centers is their radical axis. [ADR-0247](adr/0247-chords-and-shared-contacts.md) • [checks](../packages/discovery/test/contact-chord.test.ts)                                                                                                                                        |
 
 ### Independent checks
 
@@ -352,9 +360,13 @@ The third independent mathematical reviewer checked the ratio branch with synthe
 
 The [last synthetic reviewer](benchmarks/discovery-review.md#double-contacts-and-repeated-auxiliary-points) found a double root described as a second contact and three searches proposing a mark already present after numerical cancellation. All nine negative cases and three positive controls passed after ADR-0227. The 36 focused reviewer tests and a separate run of 106 tests across 18 files passed.
 
+Five fresh **simulated** readers rated [every upper-tier card](benchmarks/discovery-readings/README.md) at `6c0f549`. Of 1,219 cards they called 432 trivial, 404 standard, 214 useful and 169 key. They flagged 665 routine links in stronger cards. Of those, 596 appeared only in the details. The first open card was trivial on 12 of 150 drawings with an open card. A [second review](benchmarks/discovery-readings/scope-audit.md) checked three questioned statements over 3,072 positions. The local angle and order choices matter on two. Only the older development drawings and general synthetic cases informed new rules.
+
+A [fresh geometric check](benchmarks/discovery-review.md#repeated-expressions-and-interrupted-work) exercised 3,841 queries and controls, 8,192 generator runs and 92 full searches including 36 stops and 36 cancellations. The shared-expression regression first failed in all three new rules. After ADR-0244 each independent motion defeats the corresponding explanation. A [rules reviewer](benchmarks/discovery-review.md#special-positions-and-engineering-rules) reproduced both worker startup and shortlist-count issues. The corrected cases passed, the long test was split, and the hosted and offline Chromium checks passed in a separate build of the proposed public switch.
+
 ### Not done
 
-The 90% hold-out target and absence of hidden targets remain unmet. The second independent reading of all figures and the public release checks are pending.
+The 90% hold-out target and absence of hidden targets remain unmet. The last rerun after the blind reading and the public release checks are pending.
 
 ### Known bugs
 
@@ -602,6 +614,23 @@ $ pnpm --filter @geomira/web e2e:claims  (same job, 1139 internal tests complete
 ##[error]The operation was canceled.
 $ pnpm --filter @geomira/web exec playwright test …  (hosted Chromium, 169 searches with concurrent validation)
   169 passed (41.6m)
+$ pnpm discovery:benchmark --all --out … --panel …  (fcb742b)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/817 audit failures | median 4445.2 ms, max 14888.1 ms
+Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1430 audit failures | median 4723.1 ms, max 25394.2 ms
+$ pnpm exec vitest run … --maxWorkers=1  (shared syntax and geometry)
+ Test Files  10 passed (10)
+      Tests  43 passed (43)
+$ pnpm exec vitest run … --maxWorkers=1  (worker fallback)
+ Test Files  5 passed (5)
+      Tests  48 passed (48)
+$ pnpm exec vitest run … --maxWorkers=1  (shortlist, interruption and position evidence)
+ Test Files  5 passed (5)
+      Tests  21 passed (21)
+$ pnpm exec vitest run … --maxWorkers=1  (circle contacts and control cases)
+ Test Files  7 passed (7)
+      Tests  35 passed (35)
+$ pnpm --filter @geomira/web exec playwright test … --project=discovery-chromium --workers=1 -g 'hosted|offline'  (staged public build at c908b9b, system Chromium)
+  9 passed (2.6m)
 ```
 
 ### Requests

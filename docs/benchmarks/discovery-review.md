@@ -28,6 +28,12 @@ The reviewer tried three scales of the [double root](../../packages/discovery/te
 
 The same review checked 504 Miquel configurations, 128 choices of tangent rays, 210 inversion cases including displaced centers, 32 bisector projections and 192 axis examples. The circle tests used rational arithmetic. The direction and orientation checks used 32,400 direction pairs, 128,164 choices of half-turn and 128,880 signed turns. The tangency grid included 906 proper transfers, 88 double roots, 560 collapsed crossings and 46 degenerate target triples.
 
+### Repeated expressions and interrupted work
+
+A fresh geometry review of [symmetric lengths](../../packages/discovery/test/symmetric-halves.test.ts) and [angle bisectors](../../packages/discovery/test/bisect-halves.test.ts) found that one syntax object occupying two input slots could make a premise refer to the wrong point. Reuse a point expression, put the first occurrence into the construction, and move the second independently. The shortcut could still explain a relation broken by that move. [ADR-0244](../adr/0244-ambiguous-free-expressions.md) keeps positional keys and withholds ambiguous identity lookups. The reviewer reran all three examples and their controls. Of 3,696 general implication queries, 177 returned explanations and every one retained the required premises. The total including shared inputs, controls, tangencies, scale and degeneracies was 3,841.
+
+The same reviewer checked [interleaved work](../adr/0237-check-configurations-during-the-long-scan.md) on two generators in 8,192 runs. Of 92 full jobs, 20 finished normally, 36 stopped and 36 were cancelled. The checks included interruptions during ranking and the listing of consequences.
+
 ## Special positions and engineering rules
 
 The independent rules review at `569d1e4` included the staged public controls. The cases below use both the original and the proposed drawings.
@@ -40,6 +46,8 @@ The independent rules review at `569d1e4` included the staged public controls. T
 | A factor of 16 was local to the checker. An add-only export test was missing from the change inventory.                             | The factor now lives in [the tolerance module](../../packages/num/src/tolerance.ts), with its value intact. [STATUS](../STATUS.md#changed-frozen-tests) records the export changes under ADRs 0110 and 0160. |
 
 The review also covered purity, source size, dependencies, terminology, seeded randomness and the ADR record. The final repository checks repeat the automated rules.
+
+A separate review of the public switch reproduced two misleading outcomes. The [startup tests](../../apps/web/test/public-discovery.test.ts) keep a worker silent, cancel a search and let the page take over. They also send two successive startup errors. [ADR-0245](../adr/0245-worker-startup-cancellation.md) preserves the request and ignores errors from the discarded worker. A triangle stopped at the first original-position check used to say four candidates were solved. The [reproduction](../../apps/web/test/discovery-position-evidence.test.tsx) now reports four shortlisted candidates and zero confirmed positions. [ADR-0246](../adr/0246-report-shortlisted-candidates.md) also displays the budget. The oversized circle-path test was split without removing checks.
 
 ## What reaches a solver
 
