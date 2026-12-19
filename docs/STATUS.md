@@ -34,6 +34,10 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 ### Done
 
+- [Grouped cards](../apps/web/test/discovery-cards.test.tsx), [derivations](../apps/web/test/discovery-derivation.test.tsx), [inspection](../apps/web/test/discovery-inspection.test.ts) and [actions](../apps/web/test/discovery-actions.test.tsx) passed on the worker branch. Combined browser checks continue.
+- [Implicit selectors](../packages/discovery/test/branch-conditions.test.ts) cover an isolated solution whose nearest root can change despite 200 local successes.
+- The [extended review](benchmarks/discovery-solution-protocol.md) has a [frozen catalogue](benchmarks/solution-steps.json) of 169 readings at `1288670`, selected without access to finder results. Of 162 expressions, 156 are searched, 157 evaluate true here and five have placement discrepancies. Seven drawings have a source step only. The [review tests](../scripts/discovery-review/review.test.ts) check the separate scoring and audit.
+
 - [Coordinated input challenges](../packages/discovery/test/challenges.test.ts) and the [circular order regression](../packages/discovery/test/branch-joint.test.ts) add a veto for motion of several points at once.
 - The [affine identities](../packages/discovery/test/affine.test.ts) and [guards](../packages/discovery/test/affine-guards.test.ts) passed 14 tests, with 6,296 tests green in the worker branch.
 - [Discovery controls](../apps/web/test/discovery-controls.test.tsx), [commands](../apps/web/test/discovery-commands.test.tsx), [job admission](../apps/web/test/discovery-capability.test.ts) and [browser coverage](../apps/web/e2e/discovery-interface.spec.ts) passed worker verification (6,321 tests including repository checks, plus Chromium browser trials).
@@ -148,6 +152,18 @@ $ pnpm verify   # W4 triangle entries, 5a5c435
 $ pnpm verify   # W4 other configurations, 99770b1
  Test Files  643 passed (643)
       Tests  6317 passed (6317)
+$ pnpm verify   # W6 interface, 8a41d48
+ Test Files  642 passed (642)
+      Tests  6321 passed (6321)
+$ pnpm verify   # W2 affine, 9dea73e
+ Test Files  639 passed (639)
+      Tests  6296 passed (6296)
+$ pnpm verify   # W6 cards, eb41b17
+ Test Files  642 passed (642)
+      Tests  6331 passed (6331)
+$ pnpm exec vitest run scripts/discovery-review scripts/discovery-benchmark
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
 ```
 
 ### Requests
