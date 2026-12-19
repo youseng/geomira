@@ -119,6 +119,10 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0214 | Lead      | Equal contact radii from a witnessed angle bisector          |
 | 0215 | Lead      | Configuration labels on displayed identifications            |
 | 0216 | Lead      | Final panel findings and regression checks                   |
+| 0217 | Lead      | Interval resolution for nested geometric constructions       |
+| 0218 | Lead      | Checking solution steps with two auxiliary objects           |
+| 0219 | Lead      | Cost and coverage of the public builds                       |
+| 0220 | Lead      | Candidate feedback from the independent review               |
 
 ### Progress
 
@@ -152,6 +156,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-19 20:35 UTC • At `76c06a2` the development benchmark found 33/41 (80.5%), 1 folded, 0 hidden, median 0 and p90 7 above. The audit found 0/821 failures. Median time was 3,825.3 ms and maximum 22,285.3 ms under load. The development solution check at `e57c496` found 39/71 steps, including 10 in folds, with 12 hidden. That is 39/58 steps stable under independent draws. The independent check had 0/1,039 failures. The additional interval check had 52,600 compatible results and 389 unavailable. A separate replay on all 76 drawings checked 79,411 derivations with no missing inputs, invalid parent order or incorrect current conclusions.
 - The [preceding CI run](https://github.com/youseng/geomira/actions/runs/50529959439) passed both sets of browser tests and exports. A test type error was corrected in `fb757bd`. The first combined verification at `951c832` had 7 failures in 6,992 tests. All seven passed on focused reruns following the changes below, including the renderer with its original timeout. Verification is running again. Next are the blind simulated panel, the remaining classification checks and the public build.
+
+- 2026-12-19 20:57 UTC • At `0718c4d`, development found 33/41, 1 folded, 0 hidden, median 0, p90 7, 0/821 audit failures, median 5658.4 ms, maximum 25101.6 ms. Hold-out found 46/74, 0 folded, 13 hidden, median 0.5, p90 6, 0/1368 audit failures, median 6647.0 ms, maximum 32870.7 ms under concurrent verification. The aggregate regression against `d5fecdc` is three visible eligible goals and one short goal. All four still passed the separate audit, but the independent resolution test withheld them as inconclusive. The seeded blind panel has 149 units. At `fe26c03`, the two tests failing locally and in CI at `eeb9606` pass in isolation, as do the new reflected-contact controls. Next are the full run, higher-precision controls on development drawings, blind panel findings and the updated solution review.
 
 ### Done
 
