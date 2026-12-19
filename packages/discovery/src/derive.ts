@@ -99,6 +99,14 @@ export class Knowledge {
     }
   }
 
+  /** One complete witness in this snapshot only. Never visits or rebuilds an earlier prefix. */
+  explainCurrent(fact: FactData): Derivation | undefined {
+    if (!this.closure.admits(fact)) return undefined;
+    const goal = givenKey(this.closure.kinds, fact);
+    const route = this.route(fact.kind, termArgs(fact.args), goal, true);
+    return route === undefined ? undefined : expand(route.rule, route.root);
+  }
+
   /** The cheapest replayable route found, including all previously shown prefixes. */
   explain(fact: FactData): Derivation | undefined {
     if (!this.closure.admits(fact)) return undefined;

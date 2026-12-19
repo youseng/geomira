@@ -54,7 +54,9 @@ Listing every earlier display key as a premise also obscured which statements ac
    on the strength of a screening result.
    Standalone callers without a preceding snapshot may synchronously reconstruct at most
    64 displayed groups. For longer lists they use the first 64 groups for explanations to
-   preserve earlier costs. Screening always sees every premise. The finder supplies its own
+   preserve earlier costs. Screening always sees every premise. For bulk inspection
+   `Knowledge.explainCurrent` considers all current premises without visiting earlier snapshots.
+   Its cost can differ from the best across prefixes. The finder supplies its own
    sequence of snapshots in the job, bounded by the result budget (50 by default).
 6. Refuse unsafe integer inputs, products, differences, accumulated weights or costs. A failed
    insertion must leave the entire basis intact. In particular the later subtraction can

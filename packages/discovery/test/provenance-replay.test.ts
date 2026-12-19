@@ -280,6 +280,12 @@ it('a fresh oversized premise list cannot launch unbounded synchronous prefix re
   const extra = [...earlier, next];
   const fresh = knowledge(f, extra);
   expect(fresh.derives(target)).toBeDefined();
+  const current = fresh.explainCurrent(target);
+  if (current === undefined) throw new Error('Missing full snapshot witness');
+  replay(f, target, extra, current);
+  expect(current.cost).toBe(1);
+  expect(fresh.explainCurrent(fact(f, 'length', 'A A B B', 1))).toBeUndefined();
+  expect(fresh.explainCurrent(fact(f, 'length', 'A B A C', 1))).toBeUndefined();
   expect(fresh.explain(target)).toBeUndefined();
   const retained = knowledge(f, extra, knowledge(f, earlier));
   expect(retained.explain(target)?.cost).toBe(1);
