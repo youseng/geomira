@@ -16,6 +16,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0111 | W6 and W7 | Public discovery and retained test boundary                 |
 | 0112 | W5        | Length ratios                                               |
 | 0113 | W4        | Simson, Miquel, radical axes and direct spiral similarities |
+| 0114  | W6        | Result cards, grouped lists and inspection                  |
+| 0115  | Lead      | Auxiliary constructions in existing claim kinds             |
 
 ### Progress
 
