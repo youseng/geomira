@@ -297,6 +297,7 @@ function foundFact(
     exact: r.exact,
     standsFor: Math.max(1, u.parts.length),
     ...(u.chain === undefined ? {} : { chain: u.chain.map(asFact) }),
+    ...(u.focusLinks === undefined ? {} : { focusLinks: u.focusLinks }),
     ...(tag === undefined ? {} : { tag }),
   };
 }

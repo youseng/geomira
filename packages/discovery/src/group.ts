@@ -21,6 +21,8 @@ export interface Unit extends Candidate {
   readonly standard?: StandardSource;
   /** A class's links (first member = each other member): the claims it is tested and added as. */
   readonly chain?: readonly Candidate[];
+  /** Indices of checked links to show in the short title of a mixed equality class. */
+  readonly focusLinks?: readonly number[];
   /** The member facts the group stands for (screen-true, not construction facts). */
   readonly parts: readonly Candidate[];
   /**
@@ -228,6 +230,7 @@ function* classGroups(
 ): Ticking<Unit[]> {
   const uf = new UnionFind();
   const nodeOf = new Map<string, number[]>();
+  const known = new UnionFind();
   const plain: Unit[] = [];
   const members: { f: TrueFact; a: string; pairs: [string, string][] }[] = [];
   for (const [i, f] of facts.entries()) {
@@ -250,7 +253,10 @@ function* classGroups(
       nodeOf.set(nodeKey(kind.name, rb), rb);
       pairs.push([nodeKey(kind.name, ra), nodeKey(kind.name, rb)]);
     }
-    for (const [x, y] of pairs) uf.union(x, y);
+    for (const [x, y] of pairs) {
+      uf.union(x, y);
+      if (f.construction) known.union(x, y);
+    }
     members.push({ f, a: ka, pairs });
   }
   const rootOf = (k: string): string => {
@@ -268,7 +274,7 @@ function* classGroups(
   for (const [k, n] of nodeOf) pushTo(byRoot, uf.find(k), n);
   yield undefined;
   for (const [i, [root, fs]] of [...comps].entries()) {
-    const u = classUnit(kind, env, byRoot.get(root) ?? [], fs, checks);
+    const u = classUnit(kind, env, byRoot.get(root) ?? [], fs, checks, known);
     if (u !== undefined) out.push(u);
     if (i % CLASSES_PER_STEP === CLASSES_PER_STEP - 1) yield undefined;
   }
@@ -282,6 +288,7 @@ function classUnit(
   nodeList: readonly number[][],
   fs: readonly TrueFact[],
   checks: ReadonlySet<TrueFact>,
+  known: UnionFind,
 ): Unit | undefined {
   const parts = fs.filter((m) => !m.construction).map((m) => m.c);
   const all = fs.every((m) => m.construction);
@@ -302,11 +309,23 @@ function classUnit(
   const byConstruction = all || tested.length === 0;
   // The long scan can add a member without changing the first link (ADR-0110).
   const key = `class:${links.map((x) => x.key).join(';')}`;
-  return unit({ ...head, key, objects }, parts, byConstruction, {
+  const u = unit({ ...head, key, objects }, parts, byConstruction, {
     links,
     checks: tested,
     members: fs,
   });
+  if (byConstruction || links.length < 2) return u;
+  // Each component is already joined by construction. Keep one actual checked
+  // link per new component for the title. The entire chain is tested and editable.
+  const seen = new Set([known.find(nodeKey(kind.name, first))]);
+  const focusLinks: number[] = [];
+  for (const [i, n] of rest.entries()) {
+    const key = known.find(nodeKey(kind.name, n));
+    if (seen.has(key)) continue;
+    seen.add(key);
+    focusLinks.push(i);
+  }
+  return focusLinks.length && focusLinks.length < links.length ? { ...u, focusLinks } : u;
 }
 
 /** The units of one grouped kind from its screen-true facts. */

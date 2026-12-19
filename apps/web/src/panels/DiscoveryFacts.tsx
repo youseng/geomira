@@ -45,6 +45,27 @@ interface CardProps extends ResultProps {
 function Statement({ doc, fact, label }: { doc: Document; fact: Finding; label: string }) {
   const id = fact.identification;
   const text = id ? identificationText(doc, id) : foundText(doc, fact);
+  if (fact.chain && fact.focusLinks && !id && !fact.standard) {
+    const indices = new Set(fact.focusLinks);
+    const chain = fact.chain.filter((_, i) => indices.has(i));
+    if (chain.length && chain.length < fact.chain.length)
+      return (
+        <>
+          <div id={label} className="card-head">
+            <MathText text={foundText(doc, { ...fact, chain })} />
+          </div>
+          <details className="fact-links">
+            <summary>All {fact.chain.length} claims</summary>
+            <MathText text={text} />
+            <div className="fact-claim">
+              {fact.chain.map((link) => (
+                <code key={link.key}>claim {factText(doc, link)}</code>
+              ))}
+            </div>
+          </details>
+        </>
+      );
+  }
   const separate = id || fact.chain || /[_'*]/u.test(text);
   return (
     <>

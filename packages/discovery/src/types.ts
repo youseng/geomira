@@ -175,6 +175,8 @@ export interface FoundFact extends Fact {
   readonly tag?: LemmaTag;
   /** A class (AB = CD = EF): its links from the first member, the claims it stands for. */
   readonly chain?: readonly Fact[];
+  /** Indices of checked links to show in the short title of a mixed equality class. */
+  readonly focusLinks?: readonly number[];
   /** How many screened facts it stands for (a group: its members; 1 for a single fact). */
   readonly standsFor?: number;
   /** The hidden facts that follow from it (with the facts above it and the construction). */
