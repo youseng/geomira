@@ -15,6 +15,7 @@ import type { Closure, FactData } from './closure';
 import type { Candidate, Pools } from './candidates';
 import { asFact, type Known } from './confirm';
 import { knowledgeSteps, type Knowledge } from './derive';
+import { constructionClass } from './class-route';
 import { groupKind, type GroupEnv, type TrueFact, type Unit } from './group';
 import { orderOf } from './priority';
 import { lemmaTagger } from './lemmas';
@@ -142,7 +143,7 @@ export class Learned implements Known {
 export interface Screened {
   readonly kinds: ClaimKinds;
   readonly pools: Pools;
-  readonly knowledge: { readonly closure: Closure };
+  readonly knowledge: Knowledge;
   /** Screen-true facts of the grouped kinds, by kind (construction facts included). */
   readonly trueFacts: ReadonlyMap<string, readonly TrueFact[]>;
   /** Screen-true facts of the other kinds that do not follow from the construction. */
@@ -151,7 +152,7 @@ export interface Screened {
   readonly kindIndex: ReadonlyMap<string, number>;
   /** Each unit's lemma tag by its key (set while grouping). */
   readonly tags: Map<string, LemmaTag | undefined>;
-  readonly long: ReadonlySet<string>;
+  readonly long: Set<string>;
 }
 
 /** Groups that hold by construction, found while grouping. */
@@ -209,8 +210,8 @@ export function* unitSteps(s: Screened, built: Built): Generator<undefined, Unit
       // Prefer the screened orientation to a star link with the same symmetric key.
       // Preserve the maximal incidences at the head of the construction preview.
       if (u.objects.length > kind.params.length || u.parts.length > 0) {
-        const entries = u.chain ? [...u.parts, ...u.chain] : [u, ...u.parts];
-        for (const c of entries) built.shown.push(asFact(c));
+        if (u.chain) yield* constructionClass(s.knowledge, u, built.shown, out, s.long);
+        else for (const c of [u, ...u.parts]) built.shown.push(asFact(c));
       }
     }
     yield undefined;

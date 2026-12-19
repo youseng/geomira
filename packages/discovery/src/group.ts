@@ -194,6 +194,18 @@ function nodeKey(kind: string, n: readonly number[]): string {
   return [Math.min(a ?? 0, c ?? 0), b, Math.max(a ?? 0, c ?? 0)].join(',');
 }
 
+/** Both senses of a directed equality can join two other equalities. */
+export function equalityPairs(c: Candidate): [string, string][] {
+  const k = c.kind.name;
+  const ns = nodes(k, c);
+  if (!ns) return [];
+  const [a, b] = ns;
+  const forward: [string, string] = [nodeKey(k, a), nodeKey(k, b)];
+  return k === 'dangle'
+    ? [forward, [nodeKey(k, [...a].reverse()), nodeKey(k, [...b].reverse())]]
+    : [forward];
+}
+
 /** The claim "first member = other member" of a class. */
 function link(kind: ClaimKindSpec, a: readonly number[], b: readonly number[]): Candidate {
   const pts = (n: readonly number[]): ScreenArg[] => n.map((id) => ({ id }));

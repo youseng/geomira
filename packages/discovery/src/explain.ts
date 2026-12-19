@@ -55,7 +55,9 @@ export function explain(
   const derivation = traceTo(
     {
       rule: parts.reduce((a, b) => (a.cost >= b.cost ? a : b)).rule,
-      cost: Math.max(...parts.map((x) => x.cost)),
+      // The class represents all pairs. Count the transitive closure here, before
+      // choosing a tier, so reading a member never pushes a short class over it.
+      cost: Math.max(...parts.map((x) => x.cost)) + (links.length > 1 ? 1 : 0),
       parents: [...new Set(parts.flatMap((x) => x.parents))],
       steps: [
         ...parts.flatMap((x) => x.steps),

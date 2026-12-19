@@ -45,11 +45,17 @@ export class Listing {
   constructor(
     readonly shown: readonly FoundFact[],
     readonly construction: Fact[],
+    rejected: readonly string[] = [],
   ) {
+    for (const key of rejected) this.seen.add(key);
     for (const f of shown) {
       this.seen.add(f.key);
       for (const link of f.chain ?? []) this.seen.add(link.key);
     }
+  }
+
+  has(key: string): boolean {
+    return this.seen.has(key);
   }
 
   /** Lists `f`, which follows from snapshot `at` (0: the construction; i: the first i shown facts). */
@@ -127,12 +133,16 @@ export function* listHidden(
   { listing: Listing; untested: number } | 'cancel',
   DiscoveryCommand
 > {
-  const listing = new Listing(ranked.shown, []);
+  const listing = new Listing(
+    ranked.shown,
+    [],
+    t.unconfirmed.map((u) => u.fact.key),
+  );
   if (!(yield* addConstruction(listing, construction, halt))) return 'cancel';
   // A found fact's own unit first: a class rebuilt from its confirmed checks may carry the key
   // of the class it came from, whose parts include the member that failed.
   const byKey = new Map([...units.map((u) => [u.key, u] as const), ...t.unitOf]);
-  const snaps = ranked.snapshots;
+
   for (const h of ranked.hidden) {
     addDerived(listing, h.fact, h.at, h.derivation, byKey.get(h.fact.key));
   }
@@ -140,16 +150,32 @@ export function* listHidden(
     for (const p of byKey.get(f.key)?.parts ?? [])
       if (p.key !== f.key) listing.add(part(asFact(p), f.key), i + 1, 'part');
   });
-  const assessed = new Set(t.tested);
+  // Regrouping can synthesize star links absent from the screen. Check their
+  // derivations just as for the units left when the test budget ran out.
+  const pending = [
+    ...units.filter((u) => !t.tested.has(u.key)),
+    ...t.construction.filter((u) => u.chain),
+  ];
+  const untested = yield* listPending(listing, pending, ranked.snapshots, halt);
+  return untested === 'cancel' ? 'cancel' : { listing, untested };
+}
+
+function* listPending(
+  listing: Listing,
+  pending: readonly Unit[],
+  snaps: Ranked['snapshots'],
+  halt: { stopped: boolean },
+): Generator<DiscoveryProgress, number | 'cancel', DiscoveryCommand> {
+  const assessed = new Set<string>();
   let untested = 0;
-  for (const [i, u] of units.entries()) {
+  for (const [i, u] of pending.entries()) {
     if (!halt.stopped && i % UNITS_PER_STEP === UNITS_PER_STEP - 1) {
       const cmd = yield {
         kind: 'progress',
         job: 'find',
         phase: 'listing consequences',
         done: i,
-        total: units.length,
+        total: pending.length,
       };
       if (cmd === 'cancel') return 'cancel';
       if (cmd === 'stop') halt.stopped = true;
@@ -160,15 +186,46 @@ export function* listHidden(
     const d = halt.stopped ? undefined : snaps.derive(uf, true);
     if (!d || d.cost >= LONG_DERIVATION_COST) {
       untested++;
+      if (!halt.stopped && u.chain) {
+        const cmd = yield* shortMembers(listing, u, snaps);
+        if (cmd === 'cancel') return 'cancel';
+        if (cmd === 'stop') halt.stopped = true;
+      }
       continue;
     }
     addDerived(listing, uf, snaps.owner(d), d, u);
   }
-  return { listing, untested };
+  return untested;
+}
+
+/** A costly or incomplete class may still have individually short facts. */
+function* shortMembers(
+  listing: Listing,
+  u: Unit,
+  snaps: Ranked['snapshots'],
+): Generator<DiscoveryProgress, DiscoveryCommand, DiscoveryCommand> {
+  const members = [...(u.chain ?? []), ...u.parts];
+  for (const [i, c] of members.entries()) {
+    if (i % UNITS_PER_STEP === UNITS_PER_STEP - 1) {
+      const cmd = yield {
+        kind: 'progress',
+        job: 'find',
+        phase: 'listing class members',
+        done: i,
+        total: members.length,
+      };
+      if (cmd) return cmd;
+    }
+    if (listing.has(c.key)) continue;
+    const f = asFact(c);
+    const d = snaps.derive(f, true);
+    if (d && d.cost < LONG_DERIVATION_COST) addDerived(listing, f, snaps.owner(d), d);
+  }
+  return undefined;
 }
 
 /** A checked n-ary membership or a link in an equality class implies each listed part. */
-function part(f: Fact, group: string, d?: Derivation): Fact {
+function part(f: Fact, group: string, d?: Derivation, assembled = false): Fact {
   if (f.key === group) return d ? { ...f, derivation: d } : f;
   const steps = d?.steps ?? [];
   if (d && steps.some((t) => t.output === f.key))
@@ -178,7 +235,8 @@ function part(f: Fact, group: string, d?: Derivation): Fact {
     derivation: {
       parents: d?.parents ?? [group],
       rule: 'part',
-      cost: (d?.cost ?? 0) + 1,
+      // The assembled equality class already includes transitivity (ADR-0137).
+      cost: (d?.cost ?? 0) + (assembled ? 0 : 1),
       steps: [...steps, { rule: 'Member of the group', inputs: [group], output: f.key }],
     },
   };
@@ -193,7 +251,7 @@ function addDerived(
 ): void {
   const rule = d.rule === 'library' || d.rule === 'ratio' ? 'incidence' : d.rule;
   const add = (fact: Fact, how: DeriveRule) => {
-    const member = part(fact, f.key, d);
+    const member = part(fact, f.key, d, (f.chain?.length ?? 0) > 1);
     const parents = member.derivation?.parents;
     const owner =
       parents && parents.length < d.parents.length

@@ -39,8 +39,14 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0134 | Lead      | Construction evidence at infinity                           |
 | 0135 | Lead      | Configuration tags and immediate cyclic consequences        |
 | 0136 | Lead      | Empty claim lists and service worker navigation             |
-| 0137 | Lead      | Further audit of range and class explanations               |
+| 0137 | Lead      | Short routes for every hidden equality                      |
 | 0138 | Lead      | Search of implicit joins and incidences                     |
+| 0139 | Lead      | Order on segments and rays from constructions               |
+| 0140 | Lead      | Inspection of large lists                                   |
+| 0141 | Lead      | Supplementary search for standard intersections             |
+| 0142 | Lead      | Retrieval of structural consequences                        |
+| 0143 | Lead      | Search timing and progress                                  |
+| 0144 | Lead      | Further review of theorem hypotheses                        |
 
 ### Progress
 
@@ -60,6 +66,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 ### Done
 
+- [Equality routes](adr/0137-equality-routes.md) account for transitivity and preserve the short members of a class when budget runs out. All 72 focused tests passed, including [the new cases](../packages/discovery/test/class-route.test.ts) and the unchanged page-fallback gate. In a development replay before the final partial-class pass, 72,852 listed or derived entries from 76 drawings (seed 12035, 60 tests, 10 draws) had ordered inputs, supplied parents, matching outputs and a true current-figure check. This is a diagnostic separate from the independent perturbation audit.
 - [Translated marks](adr/0128-translated-marks.md) use the same displacement whether the transformation was saved or applied directly. [Tests](../packages/discovery/test/translation-directions.test.ts) cover 96 variations and adverse placements. All 80 focused checks passed.
 - [Conditional positions](adr/0130-selected-points.md) now have an independent enclosure for saved ranges, full turns and finite nearest solutions. The [tests](../packages/discovery/test/condition-precision.test.ts) include both sides of the tie band and true and nearly tangent cases. The 87 focused tests passed, including the 150-object test.
 - A [fresh offline navigation](adr/0136-empty-claims-and-offline.md) and [example switching](../apps/web/e2e/shortlist.spec.ts) passed in Chromium. All eight desktop and phone [discovery flows](../apps/web/e2e/discovery-interface.spec.ts) on hosted and offline builds passed, including the configuration label in both states.

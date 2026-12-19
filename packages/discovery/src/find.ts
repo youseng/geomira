@@ -15,7 +15,7 @@ import { claimKindRegistry } from '@geomira/claims/kind-registry';
 import type { Screen } from '@geomira/claims/screen';
 import { nearbySteps } from './nearby';
 import { begin, judge, learned, confirmEnv, type State } from './find-state';
-import { asFact, confirmUnits, type Confirmed, type Known, withFact } from './confirm';
+import { confirmUnits, type Confirmed, type Known, withFact } from './confirm';
 import { divideList, listHidden } from './consequences';
 import { knowledgeSteps, type Knowledge } from './derive';
 import type { Unit } from './group';
@@ -214,9 +214,6 @@ function* confirm(
     cmd: 'stop',
   };
   if (t.cmd === 'cancel') return { kind: 'cancelled' };
-  for (const u of t.construction) {
-    for (const c of u.chain ?? [u]) s.construction.push(asFact(c));
-  }
   // A stop while ranking or listing ends the "follows" checks and the steps: the job then ends
   // without another yield, stopped.
   const halt = { stopped: stoppedBefore || t.cmd === 'stop' };
