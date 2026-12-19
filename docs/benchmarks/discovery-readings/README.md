@@ -4,7 +4,7 @@ At the `6c0f549` checkpoint, five independent **simulated** readers saw each ori
 
 A trivial card repeats a given or a definition, or follows almost immediately. Standard means a familiar theorem or routine configuration. Useful denotes a substantive relation. Key identifies a plausible major step. These judgments refer to the supplied diagram and problem. A useful card may support a different solution from the one selected for comparison.
 
-Two [scope concerns](concerns.md) relate to the choice of bisector and the order of intersections. No reviewer identified a definite false result. The [independent checks](../discovery-review.md) cover different questions, including behavior after nearby motion.
+Two [scope concerns](concerns.md) relate to the choice of bisector and the order of intersections. A [separate reader](scope-audit.md) checked all three cards against the drawing and 3,072 new placements. The internal angle choices and the segment incidence hold on the displayed drawings. Two require the indicated configuration. The [independent checks](../discovery-review.md) cover different questions, including behavior after nearby motion.
 
 ## Ratings
 
