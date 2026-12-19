@@ -92,6 +92,17 @@ function reference(
   };
 }
 
+function saved(input: Drawing, registry: Registry, r: FindResult) {
+  const { doc, goals } = input;
+  const scores = score(input, registry, r);
+  return goals.map((g, i) => {
+    const s = scores[i];
+    if (!s) throw new Error('Missing goal score');
+    const fact = { kind: g.kind, args: [], objects: [], expressions: g.args, key: '' };
+    return { ...s, diagnostic: audit(doc, registry, fact, 0) };
+  });
+}
+
 export function review(source: string, item: Selection, registry: Registry) {
   const input = readFigure(source, registry);
   const { doc } = input;
@@ -107,6 +118,7 @@ export function review(source: string, item: Selection, registry: Registry) {
   return {
     item,
     reference: reference(source, item, input, registry, r),
+    goals: saved(input, registry, r),
     tested: links.length,
     failures,
     packet: { figure: item.figure, source, units },

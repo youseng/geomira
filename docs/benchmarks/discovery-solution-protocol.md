@@ -18,3 +18,9 @@ The [official volumes](../examples-source.md) were consulted via these [archived
 4. For the additional noise review, give independent simulated reviewers the source drawings and the statements of **all** tier 1 and 2 units, including the links of a displayed class. Do not expose reference selections, scores or derivations. Classify direct restatements of definitions, givens and immediate consequences as trivial. A familiar theorem or routine configuration is standard. A substantive new relation is useful. A step judged central to a solution is key. Call out trivial links inside an otherwise useful class. Preserve every flagged observation and its location. The separate, seeded, 20-figure panel still rates its original top ten across all visible tiers.
 
 No part of the product reads the review data. Interpretations from the hold-out partition are for reporting. Changes to search and ranking are developed and tested on synthetic and development figures.
+
+### Reading a miss
+
+The saved goals get the same diagnostic, separately, to help distinguish retrieval failures from coincidences that disappear under motion. Use stream zero of the benchmark audit for each reference, including each saved goal. This pairs the probes where the dependencies agree. The displayed links keep their original independent streams starting at one. Neither a coincidence nor an undefined placement changes the benchmark denominator. A finite sample can miss a rare change of branch.
+
+Run `pnpm discovery:review --out development.md` or at a checkpoint `pnpm discovery:review --all --out docs/benchmarks/discovery-solutions.md --panel review.json`. The panel file is temporary and contains the drawing text and the top two tiers in display order, with no scores.

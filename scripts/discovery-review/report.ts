@@ -96,6 +96,42 @@ function byYear(rows: readonly Row[]) {
   return [...years].map(([key, set]) => summary(key, set));
 }
 
+function saved(rows: readonly Row[]) {
+  const selected = rows.flatMap((r) => r.goals.filter((g) => !g.reason));
+  const stable = selected.filter((g) => !g.diagnostic);
+  const hits = stable.filter((g) => g.above !== undefined);
+  const issues = rows.flatMap((r) =>
+    r.goals.flatMap((g) =>
+      g.reason || (!g.diagnostic && g.above !== undefined)
+        ? []
+        : [
+            cells([
+              r.item.figure,
+              g.statement,
+              g.diagnostic ?? '50/50',
+              g.tier === 5 ? 'hidden' : g.tier === undefined ? 'miss' : 'T' + String(g.tier),
+            ]),
+          ],
+    ),
+  );
+  return [
+    '',
+    '## Saved goals',
+    '',
+    'These checks on the drawing help interpret misses in the [goal benchmark](discovery-final.md). The original denominators still apply. Lists every eligible miss and every eligible goal that did not pass the independent diagnostic.',
+    '',
+    [hits.length, stable.length].join(' / ') +
+      ' of the goals holding on the current drawing and on all 50 fresh samples were shown. ' +
+      String(selected.length - stable.length) +
+      ' other eligible goals did not pass that check.',
+    '',
+    '<!-- prettier-ignore -->',
+    '| Figure | Saved goal | Diagnostic | Result |',
+    '| --- | --- | --- | --- |',
+    ...issues,
+  ];
+}
+
 export function report(rows: readonly Row[]) {
   const sets = groups(rows);
   const headings = [
@@ -129,6 +165,7 @@ export function report(rows: readonly Row[]) {
       '| --- | --- | --- | --- | --- | --- | --- | --- |',
       ...g.set.map(detail),
     ]),
+    ...saved(rows),
     '',
   ].join('\n');
 }

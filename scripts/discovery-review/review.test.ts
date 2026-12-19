@@ -59,3 +59,12 @@ it('reports both missing expressions and unsearched literals', () => {
   expect(report([a, b])).toContain('Inequality');
   expect(report([a, b])).toContain('searched literals');
 });
+
+it('keeps an unstable saved goal distinct from a checked solution step', () => {
+  const row = review(source + 'claim length(A,C,B,C,1)\n', selection, registry);
+  expect(row.goals).toHaveLength(1);
+  expect(row.goals[0]?.diagnostic).toContain('false on draw');
+  expect(row.reference?.diagnostic).toBeUndefined();
+  expect(totals([row])).toMatchObject({ eligible: 1, checked: 1, failures: 0 });
+  expect(report([row])).toContain('Saved goals');
+});
