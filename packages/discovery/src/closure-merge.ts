@@ -370,7 +370,8 @@ function midpoints(
   for (let i = 0; i < pts.length; i++)
     for (let j = i + 1; j < pts.length; j++) {
       const [x, y] = [pts[i] ?? '', pts[j] ?? ''];
-      if (!apart(x, y)) continue;
+      // A half turn inside another definition need not have an object id.
+      if (!apart(x, y) && !c.terms.checked?.apart(x, y, c.band)) continue;
       const line = c.lineThrough(x, y);
       if (line === undefined || !(c.lineSets.get(line)?.has(c.points.find(m)) ?? false)) continue;
       const reason = c.reasons?.put(

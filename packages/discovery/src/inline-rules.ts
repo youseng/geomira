@@ -3,6 +3,7 @@
 import type { Expr } from '@geomira/kernel/expr';
 import { ONE } from '@geomira/num/rational';
 import { termArgs, type Closure, type FactData } from './closure';
+import { parallelMidline } from './inline-midline';
 import { axisMidpoint, isoscelesAxis } from './axis-witness';
 import { circleBase } from './angles';
 import { projectiveJoins } from './projective-joins';
@@ -219,7 +220,7 @@ export function inlineRule(k: Knowledge, f: Fact, data: FactData): Derivation | 
   if (!f.expressions || !k.closure.admits(data)) return undefined;
   const ends = f.kind === 'on' ? pair(f.expressions[0], 'midpoint') : undefined;
   const direct = best(
-    ends && axisMidpoint(k, f.key, data, ends),
+    ends && best(axisMidpoint(k, f.key, data, ends), parallelMidline(k.closure, f.key, data, ends)),
     f.kind === 'equal'
       ? midpoint(k, f)
       : f.kind === 'on'

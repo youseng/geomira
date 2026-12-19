@@ -6,7 +6,7 @@
 import type { Document } from '@geomira/kernel/document';
 import type { CallExpr } from '@geomira/kernel/expr';
 import { FLOAT_ARG_LIMIT } from '@geomira/kernel/limits';
-import type { Line, Point, Value } from '@geomira/kernel/value';
+import { pointOf, type Line, type Point, type Value } from '@geomira/kernel/value';
 import {
   abs,
   add,
@@ -224,13 +224,30 @@ export class AffineIncidence {
     }
   }
 
-  /** No descent into a nested free expression, selector or unknown overload. */
-  private inputs(def: CallExpr, count: number): Term[] | undefined {
+  /** One embedded midpoint of two named finite points. Read no other
+   * nested calls, including further midpoints. */
+  private embedded(def: CallExpr): Term | undefined {
+    if (def.tool !== 'midpoint') return undefined;
+    const [a, b] = this.inputs(def, 2) ?? [];
+    if (!a || !b) return undefined;
+    const t = trace(`midpoint(${a.key},${b.key})`, 'Midpoint (1/2, 1/2)', [a, b]);
+    if (!t) return undefined;
+    const weights = new Map<number, Rational>();
+    for (const p of [a, b]) accumulate(weights, HALF, p.weights);
+    const value = pointOf((a.value.x + b.value.x) / 2, (a.value.y + b.value.y) / 2);
+    return { ...t, weights, value };
+  }
+
+  private inputs(def: CallExpr, count: number, embedded = false): Term[] | undefined {
     if (def.args.length !== count || def.selectors.length !== 0) return undefined;
     const args: Term[] = [];
     for (const arg of def.args) {
-      if (arg.kind !== 'ref') return undefined;
-      const p = this.points.get(arg.id);
+      const p =
+        arg.kind === 'ref'
+          ? this.points.get(arg.id)
+          : embedded && arg.kind === 'call'
+            ? this.embedded(arg)
+            : undefined;
       if (!p || args.some((q) => !apart(p, q, this.band))) return undefined;
       args.push(p);
     }
@@ -241,14 +258,14 @@ export class AffineIncidence {
     const size = Math.max(Math.abs(value.x), Math.abs(value.y));
     // Decline a chart whose floating-point resolution is as coarse as the decision band.
     if (!(size <= FLOAT_ARG_LIMIT && size * Number.EPSILON < this.band)) return undefined;
-    // A nested expression still names a point. Use it as an independent
-    // variable without reading, copying or equating any of its subexpressions.
-    const r = def.args.some((a) => a.kind === 'call') ? undefined : recipe(def.tool);
+    // Other nested expressions still name independent points.
+    const opaque = def.args.some((a) => a.kind === 'call' && a.tool !== 'midpoint');
+    const r = opaque ? undefined : recipe(def.tool);
     if (!r) {
       const step = { output: key, rule: 'Named point', inputs: [] };
       return { key, steps: [step], value, weights: new Map([[id, ONE]]) };
     }
-    const points = this.inputs(def, r.factors.length);
+    const points = this.inputs(def, r.factors.length, true);
     if (!points) return undefined;
     const [a, b, c] = points;
     if (
