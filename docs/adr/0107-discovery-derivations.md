@@ -87,6 +87,15 @@ imaginary. Dividing it by its conjugate gives −1, hence harmonic(D, E, M, K). 
 holds with the two pairs exchanged. All three premises must be recorded. The rule is
 checked over the rationals in `harmonic-diameter.test.ts`.
 
+### Consecutive images under a direct similarity
+
+Let X, Y = S(X), Z = S(Y) be three pairwise distinct points for the direct similarity
+S(z) = kz + b. Then Z − Y = k(Y − X) and Z − X = (1 + k)(Y − X). Thus both directed turns
+from XY and from XZ to YZ depend only on S. Share those turns between triples belonging to
+the same map, recording the image declarations and any equalities joining their endpoints.
+A vanishing side, in particular for k = 0 or k = −1, supplies no row. A reflection does not
+satisfy these identities. See the exact and collapsed cases in `angle-iterates.test.ts`.
+
 ## Consequences
 
 A short derivation can be inspected all the way back to definitions and actual displayed

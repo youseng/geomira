@@ -43,6 +43,40 @@ function* similarityRows(c: ClosureState, vars: AngleVars, m: MapRecord): Genera
       };
   }
   yield* fixedRows(c, vars, m);
+  if (m.type === 'similarity') yield* consecutiveRows(c, vars, m);
+}
+
+/**
+ * S(z) = k·z+b carries X to Y and Y to Z. Relative to XY the vectors YZ and XZ have
+ * multipliers k and 1+k, so the angle at Z depends only on S (and similarly at Y).
+ * Include declared images even when an image object for them was never constructed.
+ */
+function* consecutiveRows(c: ClosureState, vars: AngleVars, m: MapRecord): Generator<Relation> {
+  const edges = new Map<string, readonly [string, string]>();
+  for (const pair of [...m.sends, ...pointPairs(c, m)]) {
+    const pre = c.points.find(pair[0]);
+    if (!edges.has(pre)) edges.set(pre, pair);
+  }
+  for (const [x, y] of edges.values()) {
+    const next = edges.get(c.points.find(y));
+    if (next === undefined) continue;
+    const [alias, z] = next;
+    const inputs: Input[] = [mapSource(c, m.key), c.points.why(y, alias)];
+    const xy = pointDir(c, x, y, inputs);
+    const yz = pointDir(c, y, z, inputs);
+    const xz = pointDir(c, x, z, inputs);
+    if (xy === undefined || yz === undefined || xz === undefined) continue;
+    const rule = 'Consecutive images under a direct similarity';
+    for (const [arm, turn] of [
+      [xy, 'phi'],
+      [xz, 'psi'],
+    ] as const)
+      yield {
+        v: new Row(vars).add(yz, 1).add(arm, -1).add(`${turn}:${m.key}`, -1).equals(0),
+        rule,
+        inputs,
+      };
+  }
 }
 
 /** Triangles P X X* about a fixed point of a direct similarity. Reflected chords are normal to the axis. */
