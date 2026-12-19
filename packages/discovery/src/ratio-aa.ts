@@ -5,7 +5,7 @@ import type { AngleVars } from './angles';
 import type { Closure } from './closure';
 import type { TermArg } from './closure-view';
 import type { Lattice } from './lattice';
-import { goalKey, step, type Input } from './provenance';
+import { step, type Input } from './provenance';
 import { equation, RatioBasis, type Equation, type Segment } from './ratio-lattice';
 import { orientation } from './ratio-theorems';
 import { objectKey } from './terms';
@@ -137,9 +137,13 @@ function* given(c: Closure): Generator<Pair> {
   }
 }
 
-function angles([a, b, x]: Triangle, [d, e, y]: Triangle, reverse: boolean): TermArg[] {
-  const points = [a, b, x, ...(reverse ? [y, e, d] : [d, e, y])];
-  return [{ lit: ONE }, ...points.map((key) => ({ key }))];
+/** Keep the two actual ordered triples in the replay. The canonical
+ * claim key may already be a displayed premise (ADR-0175). */
+function angles(first: Triangle, [d, e, y]: Triangle, reverse: boolean) {
+  const second = reverse ? [y, e, d] : [d, e, y];
+  const args: TermArg[] = [{ lit: ONE }, ...[...first, ...second].map((key) => ({ key }))];
+  const label = `dangle(${first.join(',')})=dangle(${second.join(',')})`;
+  return { args, label };
 }
 
 /** The sign for both angles is fixed by the two triangle orientations. Each proper
@@ -159,14 +163,12 @@ function witnesses(
   const first = angles([b, a, x], [e, d, y], s !== t);
   const second = angles([a, b, x], [d, e, y], s !== t);
   const ok = (args: TermArg[]) => anglesFollow(c, v, l, 'dangle', args);
-  if (!ok(first) || !ok(second)) return undefined;
-  const evidence = (args: TermArg[]) =>
-    angleWitness(c, v, l, 'dangle', args, goalKey(c.kinds, 'dangle', args));
+  if (!ok(first.args) || !ok(second.args)) return undefined;
   return [
     step(`orientation(${b},${a},${x})=${String(s)}`, 'Orientation in this drawing', [], 0),
     step(`orientation(${e},${d},${y})=${String(t)}`, 'Orientation in this drawing', [], 0),
-    evidence(first),
-    evidence(second),
+    angleWitness(c, v, l, 'dangle', first.args, first.label),
+    angleWitness(c, v, l, 'dangle', second.args, second.label),
   ];
 }
 

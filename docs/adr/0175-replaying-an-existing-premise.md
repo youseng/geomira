@@ -16,6 +16,12 @@ other side of the [tier boundary](0117-short-angle-derivations.md).
   other output in dependency order. Remove steps and premises used only
   to restate the supplied input. Relabelling a supplied fact costs zero
   under [ADR-0107](0107-discovery-derivations.md).
+- Two-angle similarity must retain the angle calculation, including
+  which pair of arms is reversed in a reflected correspondence. Label
+  its two equalities with their ordered triples of points. This keeps
+  the calculation distinct from the canonical displayed premise.
+  The [similarity tests](../../packages/discovery/test/aa-angle-evidence.test.ts)
+  check both orientations and the two complete input steps.
 - Clarify [ADR-0137](0137-equality-routes.md) for a derived
   group of incidences. The derivation already supplies a common line,
   circle, point of concurrence or conic for every listed object.
