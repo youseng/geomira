@@ -179,6 +179,12 @@ export class DefinedTerms {
     return evalClaim(doc, id, this.registry).value === 'true';
   }
 
+  /** A finite vector, including an independently checked embedded term. */
+  finite(key: string): boolean {
+    const p = this.byKey.get(key);
+    return p?.kind === 'point' && this.available(key, p);
+  }
+
   /** Non-degeneracy guard for constructed centers that have no named point. */
   apart(a: string, b: string, band: number): boolean {
     const x = this.byKey.get(a);

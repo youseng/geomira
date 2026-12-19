@@ -28,6 +28,7 @@ import { drain, type Ticking } from './ticking';
 import type { MapRecord, Terms } from './terms';
 import type { Derivation, DeriveRule } from './types';
 import { closureWitness } from './closure-witness';
+import { RotatedSums } from './rotated-sums';
 import { AffineIncidence } from './affine';
 import { reflectedContact } from './tangent-bisector';
 import { contactWitness } from './contact-witness';
@@ -43,6 +44,7 @@ type Route = { readonly rule: Derivation['rule']; readonly root: Witness };
 export class Knowledge {
   private prior: Knowledge | undefined;
   private readonly symmetry: Symmetry;
+  private rotations: RotatedSums | undefined;
   private affine: AffineIncidence | undefined;
   private ratios: Ratios | undefined;
   private readonly standaloneLimit: number | undefined;
@@ -72,6 +74,11 @@ export class Knowledge {
    * comparable snapshots of the same (possibly augmented) construction. */
   private shortest(fact: FactData, key: string, base?: Derivation): Derivation | undefined {
     if (base && base.cost <= 1) return base;
+    if (fact.kind === 'length' || fact.kind === 'angle_eq' || fact.kind === 'dangle') {
+      this.rotations ??= this.prior?.rotations ?? new RotatedSums(this.closure);
+      const turned = this.rotations.explain(fact, key);
+      if (turned) return turned;
+    }
     if (!['length', 'collinear', 'parallel', 'equal', 'concurrent', 'on'].includes(fact.kind))
       return base;
     const values = this.closure.terms.checked?.values;
