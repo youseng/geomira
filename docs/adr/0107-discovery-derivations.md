@@ -63,6 +63,21 @@ Listing every earlier display key as a premise also obscured which statements ac
    difference even. Bound the support of an expanded integer combination at 256 original
    rows and each published derivation at 1,024 steps. Exceeding a limit discards that route.
 
+### Unavailable and degenerate premises
+
+Only use guarantees of available definitions. Check named objects in the current evaluation,
+and evaluate anonymous subexpressions as they are registered, including those in guarantees.
+A circle through three collinear points has no circumcentre. Assuming that it had one would
+identify parallel perpendicular bisectors. A spiral with one source point cannot identify
+two different images of it. Even a valid orthocentre H may coincide with the vertex A, in
+which case the line AH gives no perpendicular. Skip a length ratio with a zero denominator.
+
+A foot at an endpoint still supplies incidence. A parallel through a point of its reference
+line still supplies a direction. An actual claim of three collinear points or two parallel
+lines requires distinct ones, so check the claim kind's non-degeneracy conditions before
+returning a public derivation. Evaluation can veto a premise or a result. Every positive
+inference still comes from the declared rules.
+
 ### Incidence on bounded curves
 
 A segment or ray has a supporting line. An arc has a supporting circle. Two equal carriers

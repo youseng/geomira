@@ -101,6 +101,7 @@ export class Knowledge {
 
   /** The cheapest replayable route found, including all previously shown prefixes. */
   explain(fact: FactData): Derivation | undefined {
+    if (!this.closure.admits(fact)) return undefined;
     const args = termArgs(fact.args);
     const goal = givenKey(this.closure.kinds, fact);
     let chosen: Derivation | undefined;
@@ -183,7 +184,8 @@ export class Knowledge {
 
   /** The rule `fact` follows by, or undefined (it is not known to follow). */
   derives(fact: FactData): Exclude<DeriveRule, 'part'> | undefined {
-    return this.derivesTerms(fact.kind, termArgs(fact.args), true);
+    const rule = this.derivesTerms(fact.kind, termArgs(fact.args), true);
+    return rule !== undefined && this.closure.admits(fact) ? rule : undefined;
   }
 
   private derivesTerms(

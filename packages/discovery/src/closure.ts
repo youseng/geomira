@@ -24,6 +24,7 @@ import { objectKey, termSteps, type Instance, type Terms } from './terms';
 import { UnionFind } from './uf';
 import type { Derivation } from './types';
 import { instanceArgs, Reasons } from './provenance';
+import { DefinedTerms } from './closure-defined';
 import { Ranges } from './closure-ranges';
 import { aliases, centerKey, initialize, sameDefinition } from './closure-reasons';
 import type { ClosureState, TermArg } from './closure-view';
@@ -189,9 +190,14 @@ export class Closure implements ClosureState {
     );
   }
 
+  /** A public statement must meet the claim kind's non-degeneracy conditions. */
+  admits(fact: FactData): boolean {
+    return this.terms.checked?.admits(this.kinds, fact) === true;
+  }
+
   /** Whether `kind`(args) follows from the construction (ADR-0035 decision 7). */
   isConstruction(fact: FactData): boolean {
-    return this.holds(fact.kind, termArgs(fact.args));
+    return this.holds(fact.kind, termArgs(fact.args)) && this.admits(fact);
   }
 
   /** Whether `kind` over these terms follows from the closure (keys need not be objects). */
@@ -312,7 +318,7 @@ function positions(doc: Document, registry: Registry, given: ClosureOptions['val
     if (v.kind === 'point') at.set(objectKey(id), v);
     if (v.kind === 'ideal_point') ideal.add(objectKey(id));
   }
-  return { at, band, ideal, values };
+  return { at, band, ideal, values, ctx: ctx.ok ? ctx.ctx : undefined };
 }
 
 /** The closure of `doc`'s construction facts (see the module comment). */
@@ -335,7 +341,15 @@ export function* closureSteps(
   kinds: ClaimKinds,
   options: ClosureOptions = {},
 ): Ticking<Closure> {
-  const terms = options.terms ?? (yield* termSteps(doc, registry));
+  const pos = positions(doc, registry, options.values);
+  const terms =
+    options.terms?.checked?.matches(doc, registry, options.values) === true
+      ? options.terms
+      : yield* termSteps(
+          doc,
+          registry,
+          new DefinedTerms(doc, registry, pos.values, pos.ctx, options.values),
+        );
   const c = new Closure(terms, kinds, options.trace === true ? new Reasons() : undefined);
   const given: Instance[] = (options.extra ?? []).map((f) => ({
     claim: f.kind,
@@ -352,7 +366,6 @@ export function* closureSteps(
   for (const x of inst)
     if (x.claim === 'equal' && x.args[0] !== undefined && x.args[1] !== undefined)
       c.points.union(x.args[0], x.args[1], c.reasons?.instance(x));
-  const pos = positions(doc, registry, options.values);
   const index = () => {
     c.place.clear();
     for (const [k, v] of pos.at) c.place.set(c.points.find(k), v);
