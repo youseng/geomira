@@ -48,11 +48,26 @@ export function neg(a: Interval) {
 export function sub(a: Interval, b: Interval) {
   return bounds(a.lo - b.hi, a.hi - b.lo);
 }
-export function mul(a: Interval, b: Interval) {
-  const products = [a.lo * b.lo, a.lo * b.hi, a.hi * b.lo, a.hi * b.hi];
-  const lo = products.reduce((x, y) => (x < y ? x : y));
-  const hi = products.reduce((x, y) => (x > y ? x : y));
+/** Round both corner products outwards to the interval scale. */
+function product(lo: bigint, hi: bigint) {
   return bounds(lo >> BITS, -(-hi >> BITS));
+}
+
+/** ADR-0235. A factor on one side of zero fixes the direction of
+ * monotonicity in the other argument. Only two sign-changing factors
+ * require comparing products for both the lower and the upper bound. */
+export function mul(a: Interval, b: Interval) {
+  if (a.lo >= 0n)
+    return product((b.lo < 0n ? a.hi : a.lo) * b.lo, (b.hi > 0n ? a.hi : a.lo) * b.hi);
+  if (a.hi <= 0n)
+    return product((b.hi > 0n ? a.lo : a.hi) * b.hi, (b.lo < 0n ? a.lo : a.hi) * b.lo);
+  if (b.lo >= 0n) return product(a.lo * b.hi, a.hi * b.hi);
+  if (b.hi <= 0n) return product(a.hi * b.lo, a.lo * b.lo);
+  const left = a.lo * b.hi,
+    right = a.hi * b.lo;
+  const lowerPair = a.lo * b.lo,
+    upperPair = a.hi * b.hi;
+  return product(left < right ? left : right, lowerPair > upperPair ? lowerPair : upperPair);
 }
 
 /** Division requires a denominator interval separated from zero. */
