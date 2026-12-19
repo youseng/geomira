@@ -183,6 +183,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-19 22:48 UTC • At `6c0f549`, development found 33/41 (1 fold, 0 hidden) and hold-out 48/74 (0 folded, 15 hidden). All 2,247 audited statements passed. One hold-out long derivation moved to a short consequence. Of the 26 missing from the hold-out display, 15 short and 6 absent goals held on the original and 50 independent drawings. The other 5 failed that check. Replacing the 74-goal denominator with a smaller one would change the [frozen measure](benchmarks/discovery-metrics.md). Concurrent validation substantially affected timings. The earlier solution checkpoint at `aa9760c` located 78/156 intermediate steps with 0/2,752 failures. Next are the all-drawing readings, placement checks and real-time browser comparison.
 
+- 2026-12-19 23:02 UTC • At `eab90de` development found 33/41, including 1 folded and 0 hidden, median 0 and p90 7 above, 0/817 failures, median 4,002.6 ms, maximum 19,437.0 ms. At `6c0f549` the 169-drawing review found 73/156 published steps, 12 folded and 37 hidden. All 2,783 displayed statements passed. The five blind readers have 1,219 tier 1 and 2 cards. All 169 hosted searches ran under concurrent load. 49 reached the time limit. The cyclic opposite-angle control passed, but the nine-point case stopped before checking the configuration. Next check the scheduling of standard groups and repeat the real-time review.
+
 ### Done
 
 - [Shared bisectors](adr/0229-shared-angle-bisectors.md) use both arms and the turn at the common vertex. On the development drawing 2009 G8 this removes repeated alignments and brings the saved incidence to first place. [Right angles](adr/0230-stated-right-angles-and-chords.md) stated exactly by a construction enable the other chord witnesses. In 2015 G6 the cyclicity has a short explanation and the target moves from fifth to fourth.
@@ -279,6 +281,9 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - Complete paged results and checked inspection ([lists](../packages/discovery/test/lists.test.ts), [inspection](../packages/discovery/test/inspection.test.ts)). Inline arguments round-trip through [Add as claim](../packages/editor/test/discovery-inline.test.ts).
 - [Recognition confirmations](../packages/discovery/test/identify.test.ts), [attribution](../packages/discovery/test/standard-groups.test.ts), [class identity](../packages/discovery/test/group-identity.test.ts) and [auxiliary constructions](../packages/discovery/test/auxiliary.test.ts) have focused coverage. They enter the search in the integration step.
 - [Benchmark](benchmarks/discovery-metrics.md) and [harness tests](../scripts/discovery-benchmark/benchmark.test.ts), including ADR-0065's unequal fixed radii in a drawing with a far point.
+
+- The [position audit](benchmarks/discovery-positions.md) ran 4,002 targets. The 335 rounded placements on 99 drawings each reopened with their assumptions intact. All 944 relations, including companion claims, passed on the new placements and were false on the originals. [ADR-0233](adr/0233-check-special-positions-after-reopening.md) keeps this separate from the motion audit.
+- [Interval products](adr/0235-interval-products.md) matched all four corners before and after the change. A combined run of interval and geometric controls passed all 63 tests. The [web job](adr/0236-browser-job-budget.md) at `c8aa4a1` passed the public matrix and ran out of time in the internal suite. The next attempt allows 90 minutes for both matrices together, leaving every individual limit in force.
 
 ### Standard entries for maintainer review
 
@@ -559,6 +564,34 @@ ok   add-only: frozen tests compared with run-16c, 0 violation(s)
       Tests  7062 passed (7062)
 $ pnpm export:tex tests/fixtures/out-export --fuzz 60  (GitHub Actions 50544459211, c8aa4a1)
 83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ pnpm verify  (6c0f549, before ADR-0228)
+ Test Files  1 failed | 802 passed (803)
+      Tests  1 failed | 7076 passed (7077)
+$ pnpm discovery:positions --all --out …  (65bb558)
+| Shortlist 2006–2015 | 76 | 46 | 1824 | 161 | 439 | 0 |
+| Shortlist 2016–2025 | 76 | 44 | 1780 | 152 | 436 | 0 |
+| IMO | 17 | 9 | 398 | 22 | 69 | 0 |
+| All | 169 | 99 | 4002 | 335 | 944 | 0 |
+$ pnpm discovery:review --all --out … --panel … --presentation …  (6c0f549)
+| Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 40 | 12 | 17 | 2 / 11 | 40 / 58 | 455 | 0 / 1078 |
+| Shortlist 2016–2025 | 76 | 5 | 2 | 69 | 26 | 0 | 16 | 2 / 11 | 26 / 68 | 616 | 0 / 1430 |
+| IMO | 17 | 0 | 1 | 16 | 7 | 0 | 4 | 1 / 11 | 7 / 15 | 148 | 0 / 275 |
+| All | 169 | 7 | 6 | 156 | 73 | 12 | 37 | 2 / 11 | 73 / 141 | 1219 | 0 / 2783 |
+| Shortlist 2006–2015 | 54978 | 0 | 0 | 0 |
+| Shortlist 2016–2025 | 72902 | 0 | 28 | 0 |
+| IMO | 14025 | 0 | 0 | 0 |
+| All | 141905 | 0 | 28 | 0 |
+$ pnpm discovery:benchmark --all --out … --panel …  (eab90de)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/817 audit failures | median 4002.6 ms, max 19437.0 ms
+$ pnpm exec vitest run …  (interval and geometry controls)
+ Test Files  10 passed (10)
+      Tests  63 passed (63)
+$ pnpm e2e  (GitHub Actions 50544459211, public)
+  1371 passed (30.4m)
+$ pnpm --filter @geomira/web e2e:claims  (same job, 1139 internal tests completed)
+##[error]The operation was canceled.
+$ pnpm --filter @geomira/web exec playwright test …  (hosted Chromium, 169 searches with concurrent validation)
+  169 passed (41.6m)
 ```
 
 ### Requests
