@@ -48,3 +48,26 @@ it('shares a small test budget across inline structural kinds before it sees the
     }
   }
 });
+
+it('keeps unclassified incidences ahead of routine configuration members in a small budget', () => {
+  const folded = (i: number) => ({
+    ...unit('length', i),
+    standard: { name: 'Pedal circle', reason: 'Diameter', parents: [] },
+  });
+  const projecting = (i: number) => ({
+    ...unit('on', i),
+    expressions: [call('foot', [ref(i), ref(i + 1), ref(i + 2)]), ref(90)],
+  });
+  for (const count of [2, 8, 24]) {
+    const radii = Array.from({ length: count }, (_, i) => folded(i + 1));
+    const points = [projecting(51), projecting(55)];
+    for (const input of [
+      [...radii, ...points],
+      [...points, ...radii],
+    ]) {
+      const out = orderAuxiliary(input);
+      expect(out.slice(0, 2)).toEqual(points);
+      expect(out.slice(2)).toEqual(radii);
+    }
+  }
+});

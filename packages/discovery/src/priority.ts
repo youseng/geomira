@@ -77,7 +77,10 @@ export function orderAuxiliary(units: readonly Unit[]): Unit[] {
   return [...units]
     .sort((a, b) => a.objects.length - b.objects.length)
     .map((u) => {
-      const level = priority(u.kind.name, u.expressions);
+      // Known configurations share the later turns with perpendiculars.
+      // Preserve early slots for structural and incidence candidates (ADR-0171).
+      const rank = priority(u.kind.name, u.expressions);
+      const level = u.standard ? Math.max(3, rank) : rank;
       const key = String(level) + '/' + u.kind.name;
       const turn = turns.get(key) ?? 0;
       turns.set(key, turn + 1);
