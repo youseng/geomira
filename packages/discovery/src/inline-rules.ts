@@ -7,6 +7,7 @@ import { parallelMidline } from './inline-midline';
 import { axisMidpoint, isoscelesAxis } from './axis-witness';
 import { reflectedArms } from './reflected-arms';
 import { bisectHalves } from './bisector-halves';
+import { contactChord } from './contact-chord';
 import { circleBase } from './angles';
 import { projectiveJoins } from './projective-joins';
 import { imagesOf } from './closure-maps';
@@ -225,7 +226,10 @@ export function inlineRule(k: Knowledge, f: Fact, data: FactData): Derivation | 
     f.kind === 'equal'
       ? midpoint(k, f)
       : f.kind === 'on'
-        ? best(chord(k.closure, f), best(onFullLine(k, f, data), bisector(k, f)))
+        ? best(
+            best(chord(k.closure, f), contactChord(k.closure, f)),
+            best(onFullLine(k, f, data), bisector(k, f)),
+          )
         : undefined,
   );
   const mapped = best(

@@ -25,7 +25,7 @@ interface ContactContext {
 
 /** Both O and P lie on an actual perpendicular to l at P. In particular this also
  * applies when P was constructed without using a foot tool. */
-function normal(c: Closure, o: string, p: string, l: string) {
+export function normal(c: Closure, o: string, p: string, l: string) {
   const m = c.lineThrough(o, p);
   if (!m || !c.lineSets.get(l)?.has(p) || c.ideal.has(p)) return undefined;
   const a = c.parallelClass(m),
