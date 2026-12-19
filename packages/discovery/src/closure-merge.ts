@@ -178,12 +178,16 @@ export function parallelsThroughOne(c: ClosureState): boolean {
   return changed;
 }
 
+/** A pass mostly skips unrelated facts. Bound those reads separately from recording relations
+ * so repeated closure rebuilds leave time for the next local test (ADR-0052). */
 export function* relate(c: ClosureState, inst: readonly Instance[]): Ticking<void> {
+  let work = 0;
   for (const [i, x] of inst.entries()) {
-    if (i % TICK === TICK - 1) yield undefined;
+    if (i % STEP_WORK === STEP_WORK - 1) yield undefined;
+    if (x.claim !== 'parallel' && x.claim !== 'length' && x.claim !== 'tangent') continue;
     const [a, b, p, q, k] = x.args;
     if (a === undefined || b === undefined) continue;
-    if (x.claim !== 'parallel' && x.claim !== 'length' && x.claim !== 'tangent') continue;
+    if (++work % TICK === 0) yield undefined;
     const reason = c.reasons?.put(
       `class(${x.claim},${x.args.map((z) => c.classOf(z)).join(',')})`,
       'Substitute equal terms',
@@ -202,19 +206,24 @@ export function* relate(c: ClosureState, inst: readonly Instance[]): Ticking<voi
       else if (k !== undefined) addRatio(c, c.segment(a, b), c.segment(p, q), k, reason);
     }
   }
-  yield* perpendicularPairs(c, inst);
+  yield* perpendicularPairs(c, inst, work);
 }
 
 /** Lines perpendicular to one line are parallel. Repeat until every partner is known. */
-function* perpendicularPairs(c: ClosureState, inst: readonly Instance[]): Ticking<void> {
+function* perpendicularPairs(
+  c: ClosureState,
+  inst: readonly Instance[],
+  work: number,
+): Ticking<void> {
   for (let changed = true; changed;) {
     changed = false;
     c.perps.clear();
     for (const [i, x] of inst.entries()) {
-      if (i % TICK === TICK - 1) yield undefined;
+      if (i % STEP_WORK === STEP_WORK - 1) yield undefined;
+      if (x.claim !== 'perpendicular') continue;
       const [a, b] = x.args;
-      if (x.claim !== 'perpendicular' || a === undefined || b === undefined) continue;
-      if (!c.isLine(a) || !c.isLine(b)) continue;
+      if (a === undefined || b === undefined || !c.isLine(a) || !c.isLine(b)) continue;
+      if (++work % TICK === 0) yield undefined;
       const [pa, pb] = [c.parallelClass(c.lines.find(a)), c.parallelClass(c.lines.find(b))];
       c.reasons?.put(
         perpKey(pa, pb),
@@ -228,7 +237,8 @@ function* perpendicularPairs(c: ClosureState, inst: readonly Instance[]): Tickin
     for (const [p, partners] of c.perps) {
       const [first, ...rest] = [...partners];
       if (first === undefined) continue;
-      for (const r of rest)
+      for (const r of rest) {
+        if (++work % TICK === 0) yield undefined;
         if (
           c.parallels.union(
             first,
@@ -241,6 +251,7 @@ function* perpendicularPairs(c: ClosureState, inst: readonly Instance[]): Tickin
           )
         )
           changed = true;
+      }
     }
   }
 }

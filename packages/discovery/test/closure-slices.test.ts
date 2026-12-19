@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest';
 import { claimKindRegistry } from '@geomira/claims/kind-registry';
 import { Figure, REGISTRY } from '../../claims/test/helpers/build';
 import { buildClosure, closureSteps } from '../src/closure';
+import { relate } from '../src/closure-merge';
 import { midpointRules } from '../src/closure-mid';
 import { Reasons } from '../src/provenance';
 import { TICK, type Ticking } from '../src/ticking';
@@ -53,6 +54,33 @@ it('compares at most two other segments per ratio in each bounded batch', () => 
     });
     expect(counts.reduce((a, b) => a + b, 0)).toBe(3 * TICK);
     expect(Math.max(...counts)).toBeLessThanOrEqual(2 * TICK);
+  } finally {
+    recorded.mockRestore();
+  }
+});
+
+it('bounds cheap scans separately from actual relation work on each rebuild', () => {
+  const f = new Figure().point('A', 0, 0).point('B', 1, 1);
+  const c = buildClosure(f.doc, REGISTRY, KINDS, { trace: true });
+  const unrelated = Array.from({ length: 8 * TICK }, () => ({ claim: 'on', args: ['P', 'l'] }));
+  const scans = [...relate(c, unrelated)];
+  expect(scans.length).toBeGreaterThan(0);
+  expect(scans.length).toBeLessThanOrEqual(2);
+  const relevant = Array.from({ length: 3 * TICK }, () => ({
+    claim: 'length',
+    args: ['A', 'P', 'B', 'Q', 'q1'],
+  }));
+  const recorded = vi.spyOn(Reasons.prototype, 'put');
+  try {
+    const counts = batches(relate(c, relevant), () => {
+      const size = recorded.mock.calls.filter(
+        ([, rule]) => rule === 'Substitute equal terms',
+      ).length;
+      recorded.mockClear();
+      return size;
+    });
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(3 * TICK);
+    expect(Math.max(...counts)).toBeLessThanOrEqual(TICK);
   } finally {
     recorded.mockRestore();
   }
