@@ -100,7 +100,15 @@ const Body = memo(function Body({
     case 'Text':
       return <TextPanel state={state} applier={applier} wrapScript={wrapScript} />;
     case 'Objects':
-      return <ObjectsPanel store={store} state={state} undrawable={undrawable} onStyle={onStyle} />;
+      return (
+        <ObjectsPanel
+          store={store}
+          state={state}
+          discovery={discovery}
+          undrawable={undrawable}
+          onStyle={onStyle}
+        />
+      );
     case 'Layers':
       return <LayersPanel store={store} state={state} coincident={coincident} />;
     case 'Claims':

@@ -8,8 +8,18 @@ test('Objects keeps every current verdict after the notices fade, across edits a
   const claims = page.getByRole('region', { name: 'Claims', exact: true });
   const rows = claims.getByRole('listitem');
   const notices = page.getByRole('status', { name: 'Claim results' });
+  const empty = async () => {
+    if (process.env['GEOMIRA_ENGINE_E2E'] !== '1') {
+      await expect(claims).toHaveCount(0);
+      return;
+    }
+    await expect(claims.getByRole('button', { name: 'What is special?' })).toBeVisible();
+    await expect(claims.getByRole('button', { name: 'Special positions' })).toBeVisible();
+    await expect(rows).toHaveCount(0);
+    await expect(claims.getByText('In this figure')).toHaveCount(0);
+  };
   await tab(page, 'Objects');
-  await expect(claims).toHaveCount(0);
+  await empty();
   await command(page, 'A=(-2,0); B=(2,0); M=(0,0); d=dist(A,B)');
   await command(page, 'claim AM = MB; claim AM = AB; claim angle AAB = angle ABM');
   await tab(page, 'Objects');
@@ -38,6 +48,6 @@ test('Objects keeps every current verdict after the notices fade, across edits a
   await (await textArea(page)).fill('A=(0,0)');
   await source.press('Control+Enter');
   await tab(page, 'Objects');
-  await expect(claims).toHaveCount(0);
+  await empty();
   expect(errors).toEqual([]);
 });

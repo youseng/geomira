@@ -1,9 +1,11 @@
 import { useEffect, useState, type KeyboardEvent, type RefObject } from 'react';
-import type { Recipe, SearchHit } from '@geomira/editor/tool-search';
+import { assertNever } from '@geomira/num/assert';
+import type { Discover } from './discovery-commands';
+import type { Recipe } from '@geomira/editor/tool-search';
 import type { ToolId } from '@geomira/editor/tool-state';
 import { HeaderIcon } from './HeaderIcon';
 import { modalOwnsInteraction } from './Modal';
-import { searchHits, SEARCH_TOOLS } from './tool-search';
+import { searchHits, SEARCH_TOOLS, type SearchHit } from './tool-search';
 import { Results } from './ToolSearchResults';
 
 export interface ToolSearchProps {
@@ -11,6 +13,7 @@ export interface ToolSearchProps {
   readonly onChoose: (id: ToolId, value?: string) => void;
   /** A recipe chosen (ADR-0089): its first step's tool is chosen and its steps shown. */
   readonly onRecipe: (recipe: Recipe) => void;
+  readonly onDiscover: Discover;
   readonly inputRef: RefObject<HTMLInputElement | null>;
   readonly recent: readonly string[];
 }
@@ -26,9 +29,20 @@ function useSearch(props: ToolSearchProps) {
         return tool === undefined ? [] : [{ kind: 'tool' as const, tool }];
       });
   const choose = (hit: SearchHit) => {
-    if (hit.kind === 'recipe') onRecipe(hit.recipe);
-    else if (hit.value === undefined) onChoose(hit.tool.id);
-    else onChoose(hit.tool.id, hit.value);
+    switch (hit.kind) {
+      case 'discovery':
+        props.onDiscover(hit.action.id);
+        break;
+      case 'recipe':
+        onRecipe(hit.recipe);
+        break;
+      case 'tool':
+        if (hit.value === undefined) onChoose(hit.tool.id);
+        else onChoose(hit.tool.id, hit.value);
+        break;
+      default:
+        assertNever(hit, 'search result');
+    }
     setQuery('');
     setIndex(-1);
     setOpen(false);

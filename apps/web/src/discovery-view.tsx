@@ -1,4 +1,3 @@
-import { CLAIM_TESTING } from './features';
 /**
  * What the canvas shows of discovery (ADR-0035, ADR-0036): the objects of a hovered fact,
  * ringed, and a viewed document (a special position, a branch fix) drawn instead of the figure
@@ -6,7 +5,7 @@ import { CLAIM_TESTING } from './features';
  * closes with its banner's Close, or when its search inputs change: the canvas never
  * shows a draft over a figure it was not made from.
  */
-import { useMemo, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { Document } from '@geomira/kernel/document';
 import { evalContextFor } from '@geomira/kernel/context';
 import { evaluate } from '@geomira/kernel/evaluate';
@@ -15,6 +14,7 @@ import { buildScene } from '@geomira/scene/build';
 import type { Scene } from '@geomira/scene/types';
 import { sameFigure, type DiscoveryRuns } from './discovery-runs';
 import type { EditorStore } from './store';
+import { modalOwnsInteraction } from './Modal';
 
 /** The scene and the rings the canvas draws, given the discovery store. */
 export function useDiscoveryCanvas(
@@ -38,14 +38,36 @@ export function useDiscoveryCanvas(
 /** The banner over the canvas while a draft is viewed. */
 export function ViewBanner({ discovery }: { discovery: DiscoveryRuns }) {
   const snap = useSyncExternalStore(discovery.subscribe, discovery.getCanvas, discovery.getCanvas);
+  const button = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  // A style-only edit may refresh the draft. Never steal focus on refresh or from a dialog.
+  useLayoutEffect(() => {
+    if (!button.current || modalOwnsInteraction() || document.activeElement === button.current)
+      return;
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    button.current.focus();
+  }, [snap.view?.source, snap.view?.label]);
   if (snap.view === null) return null;
+  const close = () => {
+    if (modalOwnsInteraction()) return;
+    discovery.setView(null);
+    const target = opener.current;
+    if (target?.isConnected && target !== document.body) target.focus();
+    if (!target || target === document.body || document.activeElement !== target)
+      document.querySelector<HTMLElement>('canvas.board')?.focus();
+  };
   return (
     <div className="view-banner" role="status">
-      Viewing {snap.view.label} (a draft: the figure is unchanged).{' '}
+      <span>Viewing {snap.view.label} as a draft. The figure is unchanged.</span>
       <button
         type="button"
-        onClick={() => {
-          if (CLAIM_TESTING) discovery.setView(null);
+        ref={button}
+        onClick={close}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape') return;
+          event.preventDefault();
+          event.stopPropagation();
+          close();
         }}
       >
         Close view

@@ -1,3 +1,4 @@
+import { discoveryCommand, type Discover } from './discovery-commands';
 import { completionAvailable } from './available-tools';
 import type { Size } from '@geomira/scene/viewport';
 import { useMemo, useState, type RefObject } from 'react';
@@ -12,6 +13,7 @@ export interface CommandBarProps {
   readonly store: EditorStore;
   readonly size?: Size | null;
   readonly onApplied?: () => void;
+  readonly onDiscover: Discover;
   readonly inputRef: RefObject<HTMLInputElement | null>;
 }
 
@@ -20,8 +22,21 @@ interface Feedback {
   readonly diagnostics: readonly Diagnostic[];
 }
 
+function runCommand(text: string, { store, size, onApplied, onDiscover }: CommandBarProps) {
+  const search = discoveryCommand(text);
+  if (search !== undefined) onDiscover(search);
+  else {
+    const r = store.command(text, size ?? undefined);
+    if (r === undefined) return;
+    if (r.kind !== 'edit') return { reason: r.reason, diagnostics: r.diagnostics };
+    onApplied?.();
+  }
+  return null;
+}
+
 /** The command bar's state: the line, its cursor, the completions and the last error. */
-function useCommandBar({ store, inputRef, onApplied, size }: CommandBarProps) {
+function useCommandBar(props: CommandBarProps) {
+  const { store, inputRef } = props;
   const [text, setText] = useState('');
   const restoreCaret = useCompletionCaret(text, inputRef);
   const [cursor, setCursor] = useState(0);
@@ -43,14 +58,12 @@ function useCommandBar({ store, inputRef, onApplied, size }: CommandBarProps) {
     setCursor(r.cursor);
   };
   const run = () => {
-    const r = store.command(text, size ?? undefined);
-    if (r === undefined) return;
-    if (r.kind === 'edit') {
-      onApplied?.();
-      setText('');
-      setCursor(0);
-      setFeedback(null);
-    } else setFeedback({ reason: r.reason, diagnostics: r.diagnostics });
+    const error = runCommand(text, props);
+    if (error === undefined) return;
+    setFeedback(error);
+    if (error !== null) return;
+    setText('');
+    setCursor(0);
   };
   const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.nativeEvent.isComposing) return;

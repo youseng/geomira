@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react';
 import type { EditorState } from '@geomira/editor/state';
+import type { Discover } from './discovery-commands';
 import { QuickBar } from './QuickBar';
 import type { EditorStore } from './store';
 import { Palette } from './ToolBar';
@@ -19,6 +20,7 @@ export function ToolsView(p: {
   state: EditorState;
   tools: ToolUiState;
   workspace: Workspace;
+  onDiscover: Discover;
 }) {
   const { store, state, tools } = p;
   const { prefs, toggleFold } = p.workspace;
@@ -43,6 +45,7 @@ export function ToolsView(p: {
       onChoose={choose}
       card={control}
       quick={quick}
+      onDiscover={p.onDiscover}
       folded={prefs.folded}
       onFold={toggleFold}
     />

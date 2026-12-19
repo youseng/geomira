@@ -1,4 +1,4 @@
-import { CLAIM_TESTING } from './features';
+import { CLAIM_TESTING, DISCOVERY } from './features';
 /**
  * The discovery jobs of the page (ADR-0035, ADR-0036): "What is special?" (find), "Special
  * positions" (hunt) and the branch fixes of a claim (branchFix), each run by the worker host
@@ -135,8 +135,9 @@ export class DiscoveryRuns {
   ) {}
 
   /** Follow edits synchronously, even with the discovery panel closed or showing settled state. */
-  follow(store: EditorStore, tests?: TestRuns): () => void {
-    if (!CLAIM_TESTING) return () => undefined;
+  follow(store: EditorStore, internal?: TestRuns): () => void {
+    if (!DISCOVERY) return () => undefined;
+    const tests = CLAIM_TESTING ? internal : undefined;
     this.figure = store;
     this.tests = tests;
     let previous = store.getSnapshot();
@@ -163,6 +164,7 @@ export class DiscoveryRuns {
   }
 
   private accepts(request: DiscoveryJob): boolean {
+    if (request.kind === 'branchFix' ? !CLAIM_TESTING : !DISCOVERY) return false;
     const doc = this.figure?.current().doc ?? request.doc;
     if (!sameFigure(request.doc, doc)) return false;
     return (
@@ -194,7 +196,7 @@ export class DiscoveryRuns {
   }
 
   readonly subscribe = (listener: () => void): (() => void) => {
-    if (!CLAIM_TESTING) return () => undefined;
+    if (!DISCOVERY) return () => undefined;
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   };
@@ -307,12 +309,12 @@ export class DiscoveryRuns {
   }
 
   find(doc: Document): void {
-    if (!CLAIM_TESTING) return;
+    if (!DISCOVERY) return;
     this.run({ kind: 'find', doc, seed: freshSeed(), budget: { n: DISCOVERY_N } }, FIND_MS);
   }
 
   hunt(doc: Document): void {
-    if (!CLAIM_TESTING) return;
+    if (!DISCOVERY) return;
     this.run({ kind: 'hunt', doc, seed: freshSeed() }, HUNT_MS);
   }
 
@@ -354,7 +356,7 @@ export class DiscoveryRuns {
 
   /** The objects to ring on the canvas (a hovered fact), or none. */
   highlight(objects: readonly number[], source?: DiscoveryJob): void {
-    if (!CLAIM_TESTING) return;
+    if (!DISCOVERY) return;
     if (
       objects.length &&
       this.figure !== undefined &&
@@ -370,7 +372,7 @@ export class DiscoveryRuns {
 
   /** Draws `view` on the canvas instead of the figure (null: the figure again). */
   setView(view: DraftView | null): void {
-    if (!CLAIM_TESTING) return;
+    if (!DISCOVERY) return;
     if (view === null) {
       if (this.snapshot.view !== null) this.set({ view });
       return;

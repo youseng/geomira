@@ -1,0 +1,126 @@
+/* ADR-0111. Show a short name beside each action in the folded-group palette. */
+.discovery-picks {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.discovery-picks .tool {
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 4px;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.discovery-picks .tool .icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+/* Keep the two choices compact above Measurements, including when no claim exists yet. */
+.objects .discovery {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+.objects .discovery .sec {
+  margin-block: 8px 2px;
+}
+
+.objects .discovery:not(:has(.run, .stale-note, .fact-list, .position-list, .empty)) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  gap: 0 6px;
+}
+
+.objects .discovery > .sec {
+  grid-column: 1 / -1;
+}
+
+/* A long list can push the next search below the scrollport. Keep the focus ring visible. */
+.objects .discovery button,
+.objects .discovery summary {
+  scroll-margin-block: 6px;
+}
+
+.side .objects .discovery .claim-actions button[data-discovery-start] {
+  /* Leave space for the progress message below the focused action. */
+  scroll-margin-block-end: 3rem;
+  flex: 1;
+  min-height: 32px;
+  border-radius: 6px;
+  border-color: var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.side .objects .discovery .claim-actions button[data-discovery-start]:enabled:hover {
+  border-color: var(--accent);
+}
+
+.discovery button[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.65;
+}
+
+.objects .discovery progress {
+  accent-color: var(--accent);
+  max-width: 100%;
+}
+
+.objects .discovery .card {
+  margin-top: 6px;
+}
+
+.objects .discovery .stale-note {
+  color: var(--amber);
+  background: var(--amber-soft);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.view-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-banner button {
+  flex: none;
+  min-height: 32px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--accent);
+  font-weight: 600;
+  padding: 4px 8px;
+}
+
+.view-banner button:hover {
+  border-color: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .discovery-picks .tool {
+    flex-direction: column;
+    justify-content: center;
+    width: auto;
+    padding: 0 6px;
+    gap: 2px;
+  }
+
+  .side .objects .discovery .claim-actions button[data-discovery-start],
+  .objects .discovery button,
+  .objects .discovery summary,
+  .view-banner button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .objects .discovery summary {
+    padding-block: 12px;
+  }
+}

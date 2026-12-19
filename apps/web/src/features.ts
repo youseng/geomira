@@ -4,4 +4,7 @@
 declare const __GEOMIRA_CLAIM_TESTING__: boolean | undefined;
 export const CLAIM_TESTING =
   typeof __GEOMIRA_CLAIM_TESTING__ === 'boolean' && __GEOMIRA_CLAIM_TESTING__;
-export const CLAIMS_UNAVAILABLE = 'Claim testing and discovery are unavailable in this build.';
+
+/** ADR-0111. A separate build capability for find and hunt. Release activation follows review. */
+export const DISCOVERY = CLAIM_TESTING;
+export const CLAIMS_UNAVAILABLE = 'Claim testing is unavailable in this build.';

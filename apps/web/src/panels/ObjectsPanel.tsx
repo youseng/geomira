@@ -7,12 +7,16 @@ import type { EditorState } from '@geomira/editor/state';
 import { assertNever } from '@geomira/num/assert';
 import type { EditorStore } from '../store';
 import { EyeIcon } from '../SelectionBar';
+import type { DiscoveryRuns } from '../discovery-runs';
+import { DISCOVERY } from '../features';
+import { DiscoverySection } from './DiscoveryPanel';
 import { ClaimList } from '../claim-results';
 import { MeasurementsList } from './MeasurementsList';
 
 export interface ObjectsPanelProps {
   readonly store: EditorStore;
   readonly state: EditorState;
+  readonly discovery?: DiscoveryRuns;
   /** Ids of the curves the canvas cannot place at its zoom (ADR-0023). */
   readonly undrawable: readonly number[];
   /** Opens an object's style card next to its row (ADR-0029). */
@@ -135,11 +139,15 @@ function Row(p: { row: ObjectRow } & ObjectsPanelProps) {
  * a right-click or a long press opens its style card (ADR-0029). Current claim results and
  * measurements (ADR-0048) appear above the layers.
  */
-export function ObjectsPanel({ store, state, undrawable, onStyle }: ObjectsPanelProps) {
+export function ObjectsPanel({ store, state, discovery, undrawable, onStyle }: ObjectsPanelProps) {
   const groups = useMemo(() => objectsByLayer(state), [state]);
   return (
     <div className="objects">
-      <ClaimList />
+      <ClaimList>
+        {DISCOVERY && discovery ? (
+          <DiscoverySection store={store} state={state} discovery={discovery} />
+        ) : null}
+      </ClaimList>
       <MeasurementsList
         store={store}
         state={state}

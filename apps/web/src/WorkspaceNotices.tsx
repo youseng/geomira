@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { CLAIM_TESTING } from './features';
+import { DISCOVERY } from './features';
 import { ErrorBanner } from './Dialogs';
 import { ViewBanner } from './discovery-view';
 import { reportOf, type usePage } from './page';
@@ -40,7 +40,7 @@ export function WorkspaceNotices(p: Props) {
           p.showTab('Text');
         }}
       />
-      {CLAIM_TESTING && <ViewBanner discovery={discovery} />}
+      {DISCOVERY && <ViewBanner discovery={discovery} />}
     </section>
   );
 }

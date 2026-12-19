@@ -154,30 +154,34 @@ export function ClaimFeedback({
 }
 
 /** Keep this small part of Objects live during a drag without rebuilding the object rows. */
-export function ClaimList() {
+export function ClaimList({ children }: { children?: ReactNode }) {
   const current = useContext(Current);
-  if (!current) return null;
-  const { doc, values } = current;
+  if (!current && !children) return null;
   return (
-    <section className="object-group object-claims" aria-label="Claims">
-      <header>
-        <h3>Claims</h3>
-        <span>In this figure</span>
-      </header>
-      <ul>
-        {doc.claims.map((claim) => {
-          const result = values?.get(claim.id);
-          return (
-            <li key={claim.id}>
-              <MathText text={printClaim(doc, claim.kind, claim.args)} />
-              <strong data-result={result?.value}>
-                {result ? verdict[result.value] : 'Checking…'}
-              </strong>
-              {result?.value === 'undefined' && <small>{result.reason}</small>}
-            </li>
-          );
-        })}
-      </ul>
+    <section className="object-group" aria-label="Claims">
+      <div className="object-claims">
+        <header>
+          <h3>Claims</h3>
+          {current && <span>In this figure</span>}
+        </header>
+        {current && (
+          <ul>
+            {current.doc.claims.map((claim) => {
+              const result = current.values?.get(claim.id);
+              return (
+                <li key={claim.id}>
+                  <MathText text={printClaim(current.doc, claim.kind, claim.args)} />
+                  <strong data-result={result?.value}>
+                    {result ? verdict[result.value] : 'Checking…'}
+                  </strong>
+                  {result?.value === 'undefined' && <small>{result.reason}</small>}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+      {children}
     </section>
   );
 }
