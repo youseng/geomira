@@ -20,6 +20,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0115 | Lead      | Auxiliary constructions in existing claim kinds             |
 | 0116 | W2        | Affine incidence from definitions                           |
 | 0117 | W2        | Short integer paths in the angle lattice                    |
+| 0118 | W2        | Isolated solutions, midpoints and projective joins          |
 
 ### Progress
 
@@ -29,7 +30,13 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-19 12:14 UTC • Development checkpoint at `fd48384`. 17/41 eligible found, 0 folded, 5 hidden, median 1, p90 3 above, 0/884 independent audit failures. A separate combined trial exposed an ordinary angle going supplementary as a glider moved. The new chart checks reject it. Integrated result identity, recognition and both libraries through `2898fd9` after green worker verifications. The new searches await the derivation engine. Its first dependency check found type import cycles. A leaf module resolved those in `5c5d807`, with full verification queued. Next connect the search, ranking and inspection. The public gate stays closed.
 
+- 2026-12-19 12:53 UTC • Integrated the verified interface at `c4f1176` and affine incidence at `08147ef`. A combined engine trial found 32/41 eligible, 0 folded, 0 hidden, median 3, p90 7 above and 0/969 independent audit failures after [joint motions](../packages/discovery/test/branch-joint.test.ts) caught an inscribed angle changing arcs. The older finder on `489587a` failed three GitHub tests as expected during integration. The internal engine and card checks continue. A mobile palette scroll fix is being verified separately. The maintainer has also requested [a second review](benchmarks/discovery-solution-protocol.md) covering the steps used in published solutions and any remaining trivial findings.
+
 ### Done
+
+- [Coordinated input challenges](../packages/discovery/test/challenges.test.ts) and the [circular order regression](../packages/discovery/test/branch-joint.test.ts) add a veto for motion of several points at once.
+- The [affine identities](../packages/discovery/test/affine.test.ts) and [guards](../packages/discovery/test/affine-guards.test.ts) passed 14 tests, with 6,296 tests green in the worker branch.
+- [Discovery controls](../apps/web/test/discovery-controls.test.tsx), [commands](../apps/web/test/discovery-commands.test.tsx), [job admission](../apps/web/test/discovery-capability.test.ts) and [browser coverage](../apps/web/e2e/discovery-interface.spec.ts) passed worker verification (6,321 tests including repository checks, plus Chromium browser trials).
 
 - [Request identity](../apps/web/test/discovery-runs.test.ts) and [editor actions](../apps/web/test/discovery-actions.test.tsx), with [browser coverage](../apps/web/e2e/flows-discovery.spec.ts). Stale claims and assumptions invalidate results and pending callbacks.
 - [Recognition](../packages/discovery/test/recognition.test.ts), [caps](../packages/discovery/test/recognition-budget.test.ts) and the library entries below are verified in their own branches.
@@ -77,6 +84,8 @@ The baseline has independent audit failures. Run `pnpm discovery:benchmark --all
 No new mathematical assertions at the baseline.
 
 ### Changed frozen tests
+
+- [ADR-0111](adr/0111-public-discovery.md) • `apps/web/e2e/object-claims.spec.ts` changes the two empty-list checks in builds with discovery. Require both search buttons, zero judgment rows and no current-figure heading before adding claims and after replacing the document.
 
 - [ADR-0106](adr/0106-discovery-result-identity.md) • `apps/web/test/discovery-runs.test.ts` changes the helper imports, seed, effective budget and three mock callers to echo each request. The view reset test creates a real completed hunt draft. The title and expectation for a claim-only edit now require invalidation.
 
