@@ -15,7 +15,11 @@ coordinates today and separate from it on the next drag.
    distinct points, and triples in definitions referring to more points. Include references
    inside calls and selectors. Use the screen's free inputs at the root of each definition
    to identify free points. Names, styles, claims and assumptions supply no candidates.
-   Retain each triple once, with object IDs in document order.
+   Finally, if there is room, take each finite intersection in reverse construction
+   order as a possible third vertex on a side of a three-vertex polygon. This finds
+   triangles introduced by the last steps even when the sides have separate definitions.
+   The same attempt and triangle budgets apply. Retain each triple once, with object
+   IDs in document order. `recognition-side.test.ts` exercises these completions.
 2. Use only finite point values in the kernel's input range. Require every side length
    to reach the length decision band and the smallest absolute sine of the three angles
    to reach the dimensionless decision band. This guard also applies to midpoints and

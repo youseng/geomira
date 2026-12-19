@@ -50,18 +50,20 @@ interface Sources {
   readonly definitions: number[][];
   readonly larger: number[][];
   readonly free: number[];
+  readonly meets: number[];
 }
 
 /** Triangle statements expand to three-vertex polygons, including constructed vertices. */
 function* sources(env: RecognitionEnv, points: Vertices): Ticking<Sources> {
-  const out: Sources = { polygons: [], definitions: [], larger: [], free: [] };
+  const out: Sources = { polygons: [], definitions: [], larger: [], free: [], meets: [] };
   let work = 0;
   for (const input of env.screen.free) {
     if (++work % TICK === 0) yield undefined;
     if (input.kind === 'point' && input.path.length === 0 && points.has(input.id))
       out.free.push(input.id);
   }
-  for (const { def } of env.doc.objects) {
+  for (const { id: point, def } of env.doc.objects) {
+    if (def.kind === 'call' && def.tool === 'intersect' && points.has(point)) out.meets.push(point);
     const seen = new Set<number>();
     const ids: number[] = [];
     for (const id of references(def)) {
@@ -109,7 +111,19 @@ function* candidates(rows: Sources): Generator<BaseTriangle> {
       yield r.value;
       more = true;
     }
-    if (!more) return;
+    if (!more) break;
+  }
+  // Spend spare slots on a new intersection completing a drawn triangle side.
+  // Every attempt, including a duplicate or a flat triple, counts against the cap.
+  for (let i = rows.meets.length - 1; i >= 0; i--) {
+    const p = rows.meets[i];
+    if (p === undefined) continue;
+    for (const [a, b, c] of rows.polygons) {
+      if (a === undefined || b === undefined || c === undefined) continue;
+      yield [a, b, p];
+      yield [b, c, p];
+      yield [c, a, p];
+    }
   }
 }
 
