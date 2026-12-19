@@ -39,7 +39,12 @@ function* pairs(v: AuxView): Generator<[Round, Round] | undefined, void, unknown
 
 /** A named line, or a join of two marked common points, already supplies
  * this carrier. Comparing current values here only narrows the proposal list. */
-function* newAxis(v: AuxView, a: Round, b: Round, l: Axis): Generator<undefined, boolean> {
+function* newAxis(
+  v: AuxView,
+  a: Round,
+  b: Round,
+  l: Axis,
+): Generator<undefined, { shared?: Mark } | undefined> {
   const band = zeroThreshold('length', v.eval.ctx);
   const { p, d } = l.value;
   const dist = (x: Vec<number>) =>
@@ -49,16 +54,16 @@ function* newAxis(v: AuxView, a: Round, b: Round, l: Axis): Generator<undefined,
     yield undefined;
     if (!maybe(v, 'on', x, a) || !maybe(v, 'on', x, b)) continue;
     if (shared && Math.hypot(x.value.x - shared.value.x, x.value.y - shared.value.y) > band)
-      return false;
+      return undefined;
     shared = x;
   }
   for (const x of v.lines) {
     if (x.expr.kind !== 'ref') break;
     yield undefined;
     const { p: q, d: e } = x.value;
-    if (dist(q) <= band && dist({ x: q.x + e.x, y: q.y + e.y }) <= band) return false;
+    if (dist(q) <= band && dist({ x: q.x + e.x, y: q.y + e.y }) <= band) return undefined;
   }
-  return true;
+  return shared ? { shared } : {};
 }
 
 /** A power comparison at a point off both circles. With four circles, try
@@ -70,9 +75,16 @@ export function* axes(v: AuxView): Attempts {
     if (!pair) continue;
     const [a, b] = pair;
     const l = line(v, call('radical_axis', [a.expr, b.expr]));
-    if (!l || !(yield* newAxis(v, a, b, l))) continue;
+    if (!l) continue;
+    const axis = yield* newAxis(v, a, b, l);
+    if (!axis) continue;
+    const h = axis.shared;
+    const x = h && unmarked(v, call('other', [a.expr, b.expr, h.expr]));
     for (const p of v.points) {
-      yield maybe(v, 'on', p, a) || maybe(v, 'on', p, b) ? undefined : maybe(v, 'on', p, l);
+      const point = maybe(v, 'on', p, a) || maybe(v, 'on', p, b) ? undefined : maybe(v, 'on', p, l);
+      // A checked common chord is often the most direct way to state this relation.
+      if (point && h && x) yield maybe(v, 'collinear', p, h, x);
+      yield point;
     }
     const prior = spokes.get(a) ?? [];
     for (const [i, u] of prior.entries())
@@ -132,7 +144,7 @@ export function* otherPoints(v: AuxView): Attempts {
           yield proposal;
         }
       }
-      // A third marked point on the common chord is covered by the power comparison.
+      // The common chord itself is searched with the corresponding axis.
     }
   }
 }

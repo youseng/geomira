@@ -6,7 +6,7 @@ import { termArgs, type Closure, type FactData } from './closure';
 import { circleBase } from './angles';
 import { projectiveJoins } from './projective-joins';
 import { imagesOf } from './closure-maps';
-import { mapSource, onInputs } from './closure-reasons';
+import { aliases, mapSource, onInputs } from './closure-reasons';
 import type { Knowledge } from './derive';
 import { best, expand, step, type Witness } from './provenance';
 import { objectKey, type MapRecord } from './terms';
@@ -142,6 +142,38 @@ function bisector(k: Knowledge, f: Fact): Witness | undefined {
   );
 }
 
+/** An inline radical axis is the line through two distinct common
+ * points. The line and all four circle incidences are required. */
+function chord(c: Closure, f: Fact): Witness | undefined {
+  const [p, l] = f.expressions ?? [];
+  const pairIds = pair(l, 'radical_axis');
+  if (p?.kind !== 'ref' || !pairIds) return undefined;
+  const a = objectKey(pairIds[0]),
+    b = objectKey(pairIds[1]);
+  if (!c.isCircle(a) || !c.isCircle(b) || c.circles.same(a, b)) return undefined;
+  const u = c.circles.find(a),
+    v = c.circles.find(b);
+  const shared = [...(c.circleSets.get(u) ?? [])].filter((x) => c.circleSets.get(v)?.has(x));
+  if (shared.length < 2) return undefined;
+  const point = objectKey(p.id);
+  let route: Witness | undefined;
+  for (const [line, marks] of c.lineSets) {
+    if (!marks.has(c.points.find(point))) continue;
+    const x = shared.find((x) => marks.has(x));
+    const y = x && shared.find((y) => marks.has(y) && c.apart(x, y));
+    if (!x || !y) continue;
+    route = best(
+      route,
+      step(f.key, 'Common chord is the radical axis', [
+        ...aliases(c, [a, b]),
+        ...onInputs(c, point, line),
+        ...[x, y].flatMap((q) => [line, u, v].flatMap((k) => onInputs(c, q, k))),
+      ]),
+    );
+  }
+  return route;
+}
+
 /** A reflection in l exchanges X and Y, so it fixes their midpoint. */
 function onMirror(c: Closure, m: MapRecord, f: Fact, data: FactData): boolean {
   const [x, l] = f.expressions ?? [];
@@ -192,7 +224,7 @@ export function inlineRule(k: Knowledge, f: Fact, data: FactData): Derivation | 
     f.kind === 'equal'
       ? midpoint(k, f)
       : f.kind === 'on'
-        ? best(onFullLine(k, f, data), bisector(k, f))
+        ? best(chord(k.closure, f), best(onFullLine(k, f, data), bisector(k, f)))
         : undefined;
   const mapped = best(
     f.kind === 'on' ? onInvariant(k.closure, f, data) : undefined,
