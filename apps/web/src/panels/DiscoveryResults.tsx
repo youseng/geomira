@@ -48,15 +48,18 @@ function group({ store, run, discovery }: ResultProps) {
   return { regular, folds, construction, consequences };
 }
 
-/** Preserve order and owner indices. Only join adjacent placements or
- * adjacent readings of the same point. A lone identification stays open. */
+/** Preserve order and owner indices. Join adjacent placements, unfinished
+ * comparisons or readings of the same point. A lone identification stays open. */
 function adjacent(rows: Row[]): (Row | Row[])[] {
   const groups: (Row | Row[])[] = [];
   for (const row of rows) {
     const last = groups.at(-1);
     const prior = Array.isArray(last) ? last[0] : last;
     const id = row.fact.identification;
-    if (row.fact.carrierKnown && tierOf(row.fact) === 1) {
+    if (row.fact.rankingIncomplete) {
+      if (Array.isArray(last) && prior?.fact.rankingIncomplete) last.push(row);
+      else groups.push([row]);
+    } else if (row.fact.carrierKnown && tierOf(row.fact) === 1) {
       if (Array.isArray(last) && prior?.fact.carrierKnown) last.push(row);
       else groups.push([row]);
     } else if (id && id.point === prior?.fact.identification?.point) {
@@ -80,7 +83,8 @@ function FactGroup({ rows, fold, ...props }: ResultProps & { rows: Row[]; fold?:
   const [open, setOpen] = useState(false);
   const count = rows.length;
   const point = rows[0]?.fact.identification;
-  const kind = fold ? 'standard' : point ? 'point' : 'range';
+  const partial = rows[0]?.fact.rankingIncomplete;
+  const kind = fold ? 'standard' : point ? 'point' : partial ? 'partial' : 'range';
   return (
     <li>
       <details
@@ -108,6 +112,13 @@ function FactGroup({ rows, fold, ...props }: ResultProps & { rows: Row[]; fold?:
                     </span>
                   ),
               )}
+            </>
+          ) : partial ? (
+            <>
+              Ranking incomplete ({grouped(count)})
+              <span className="configuration-names">
+                The time limit interrupted ranking. These checked facts may include routine steps.
+              </span>
             </>
           ) : (
             <>Tier 1 · Positions on segments, rays and arcs ({grouped(count)})</>

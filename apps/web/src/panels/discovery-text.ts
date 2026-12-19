@@ -106,7 +106,7 @@ export function tierLabel(f: Finding): string {
   const tier = tierOf(f);
   switch (tier) {
     case 1:
-      return 'Unexplained';
+      return f.rankingIncomplete ? 'Ranking incomplete' : 'Unexplained';
     case 2:
       return 'Long derivation';
     case 3:
@@ -128,6 +128,7 @@ export function reasonText(f: Finding, stopped: boolean): string {
     const origin = f.inspection.owner === 'construction' ? 'By construction' : 'Consequence';
     return `${origin} · ${rule}${cost}`;
   }
+  if (f.rankingIncomplete) return 'The time limit interrupted the search for a derivation.';
   if (f.carrierKnown)
     return 'The construction puts the point on the supporting curve. Its position within the drawn range was checked locally.';
   if (f.standard) return f.standard.reason;

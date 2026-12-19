@@ -243,6 +243,7 @@ class Display {
     }
     const d = yield* this.derive(f);
     if (d === undefined) {
+      if (this.stopped()) return yield* this.show({ ...f, tier: 1, rankingIncomplete: true });
       const placement = knownCarrier(f.kind, f, this.snaps.list[0]?.closure);
       yield* this.show({ ...f, tier: 1, ...(placement ? { carrierKnown: true as const } : {}) });
     } else if (!this.stopped() && identifiesMidpoint(f, d, this.shown))
