@@ -55,6 +55,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0150 | Lead      | Simulated review of discovery results                       |
 | 0151 | Lead      | Unnamed constructions in triangle configurations            |
 | 0152 | Lead      | Intersections and transversals                              |
+| 0153 | Lead      | Concurrence under central collineations                     |
+| 0154 | Lead      | Search limits in the results                                |
 
 ### Progress
 

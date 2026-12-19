@@ -23,14 +23,8 @@ import { radiusContacts } from './radius-contact';
 import { conditionFacts } from './condition-facts';
 import { drain, type Ticking } from './ticking';
 
-/** A recorded fact over term keys (a claim kind's name and its arguments' keys). */
-export interface Instance {
-  readonly claim: string;
-  readonly origin?: string;
-  /** True when a projection only uses the infinite carrier of its linear argument. */
-  readonly carrierOnly?: boolean;
-  readonly args: readonly string[];
-}
+import type { Instance } from './closure-data';
+export type { Instance } from './closure-data';
 
 /** A map of the document with its declared facts over term keys (ADR-0039). */
 export interface MapRecord {

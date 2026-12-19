@@ -3,7 +3,7 @@
 import type { Document } from '@geomira/kernel/document';
 import { exprEquals, type CallExpr, type Expr, type RefExpr } from '@geomira/kernel/expr';
 import type { DefinedTerms } from './closure-defined';
-import type { Instance } from './terms';
+import type { Instance } from './closure-data';
 import { TICK, type Ticking } from './ticking';
 
 type Definitions = ReadonlyMap<number, Expr>;

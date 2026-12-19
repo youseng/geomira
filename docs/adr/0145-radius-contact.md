@@ -22,6 +22,8 @@ In each case both tangent lines are normal to u at the common point. Record the 
 
 Subsequent angle and incidence rules can use a selected endpoint. When the prescribed distance, reference, full diameter line or selector cannot be read, the corresponding shortcut is unavailable. The [tests](../../packages/discovery/test/radius-contact.test.ts) cover both orders of internal contact, external contact, reversed axes, gliders, nested intersections, incidental coincidences, independent inline inputs and undefined radii.
 
+The contact scan and the term builder both import the recorded instance type from the closure data module. Keeping the type in the builder created a circular dependency detected by the dependency check.
+
 ## Alternatives
 
 Measurements of distance or near equality of the two roots cannot supply the tangency. Always taking the closest end would accept the wrong branch on the inside circle.
