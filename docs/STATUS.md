@@ -6,77 +6,83 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 ### ADR reservations
 
-| ADR  | Owner     | Scope                                                       |
-| ---- | --------- | ----------------------------------------------------------- |
-| 0106 | W1        | Result identity                                             |
-| 0107 | W2        | Derivation costs, closure and provenance                    |
-| 0108 | W3        | Base triangles and centre recognition                       |
-| 0109 | W4        | Triangle configurations and their hypotheses                |
-| 0110 | Lead      | Confirmation, ranking, groups and search budget             |
-| 0111 | W6 and W7 | Public discovery and retained test boundary                 |
-| 0112 | W5        | Length ratios                                               |
-| 0113 | W4        | Simson, Miquel, radical axes and direct spiral similarities |
-| 0114 | W6        | Result cards, grouped lists and inspection                  |
-| 0115 | Lead      | Auxiliary constructions in existing claim kinds             |
-| 0116 | W2        | Affine incidence from definitions                           |
-| 0117 | W2        | Short integer paths in the angle lattice                    |
-| 0118 | W2        | Isolated solutions, midpoints and projective joins          |
-| 0119 | Lead      | Additional circle incidences on unnamed objects             |
-| 0120 | Lead      | Contacts, radii and order on named ranges                   |
-| 0121 | Lead      | Affine lengths and midpoint incidences                      |
-| 0122 | Lead      | Incidence and parallel lines under similarities             |
-| 0123 | Lead      | Presenting equality classes and ranges                      |
-| 0124 | Lead      | Independent interval veto for near coincidences             |
-| 0125 | Lead      | Tangencies, bisectors and stated conditions                 |
-| 0126 | Lead      | Kimberling calculations for the interval screen             |
-| 0127 | Lead      | Tangency at a common point and radii on supporting lines    |
-| 0128 | Lead      | Translated marks and direction of joins                     |
-| 0129 | Lead      | Inconclusive enclosures and input precision                 |
-| 0130 | Lead      | Enclosures for selected points and condition members        |
-| 0131 | Lead      | Motion checks for every link                                |
-| 0132 | Lead      | Conic anchors and independent gliders                       |
-| 0133 | Lead      | Nondegenerate pencil sections                               |
-| 0134 | Lead      | Construction evidence at infinity                           |
-| 0135 | Lead      | Configuration tags and immediate cyclic consequences        |
-| 0136 | Lead      | Empty claim lists and service worker navigation             |
-| 0137 | Lead      | Short routes for every hidden equality                      |
-| 0138 | Lead      | Search of implicit joins and incidences                     |
-| 0139 | Lead      | Order on segments and rays from constructions               |
-| 0140 | Lead      | Inspection of large lists                                   |
-| 0141 | Lead      | Supplementary search for standard intersections             |
-| 0142 | Lead      | Short routes for every member of a standard group           |
-| 0143 | Lead      | Search timing and progress                                  |
-| 0144 | Lead      | Equal powers and tangent lengths                            |
-| 0145 | Lead      | Radii and the contact of two circles                        |
-| 0146 | Lead      | Reflection of a line in another line                        |
-| 0147 | Lead      | Auxiliary chords and lengths                                |
-| 0148 | Lead      | Order and presentation of placements                        |
-| 0149 | Lead      | Additional review of mathematical hypotheses                |
-| 0150 | Lead      | Simulated review of discovery results                       |
-| 0151 | Lead      | Unnamed constructions in triangle configurations            |
-| 0152 | Lead      | Intersections and transversals                              |
-| 0153 | Lead      | Concurrence under central collineations                     |
-| 0154 | Lead      | Search limits in the results                                |
-| 0155 | Lead      | Secant products and verified tangent lines                  |
-| 0156 | Lead      | Further consequences of given directions and angles         |
-| 0157 | Lead      | Directly named centers and contacts                         |
-| 0158 | Lead      | Loss of nonzero arithmetic contributions                    |
-| 0159 | Lead      | Projective transport of point cross ratios                  |
-| 0160 | Lead      | Orientation evidence on translated drawings                 |
-| 0161 | Lead      | Resolution of convergent arithmetic and geometric means     |
-| 0162 | Lead      | General eligibility and placement audit                     |
-| 0163 | Lead      | Recognizing implicit triangle and line relations            |
-| 0164 | Lead      | Review of visible and folded statements                     |
-| 0165 | Lead      | Midpoint incidences inside compound definitions             |
-| 0166 | Lead      | Rotations and equilateral configurations                    |
-| 0167 | Lead      | Unmarked triangle vertices and projections                  |
-| 0168 | Lead      | Unmarked intersections of joins                             |
-| 0169 | Lead      | Angle relations from tangencies and reflections             |
-| 0170 | Lead      | Inspection cost on larger drawings                          |
-| 0171 | Lead      | Search order for auxiliary constructions                    |
-| 0172 | Lead      | Placement-dependent claims and review findings              |
-| 0173 | Lead      | Geometric evidence in equality classes                      |
-| 0174 | Lead      | Repeated readings on the completed search                   |
+| ADR  | Owner     | Scope                                                        |
+| ---- | --------- | ------------------------------------------------------------ |
+| 0106 | W1        | Result identity                                              |
+| 0107 | W2        | Derivation costs, closure and provenance                     |
+| 0108 | W3        | Base triangles and centre recognition                        |
+| 0109 | W4        | Triangle configurations and their hypotheses                 |
+| 0110 | Lead      | Confirmation, ranking, groups and search budget              |
+| 0111 | W6 and W7 | Public discovery and retained test boundary                  |
+| 0112 | W5        | Length ratios                                                |
+| 0113 | W4        | Simson, Miquel, radical axes and direct spiral similarities  |
+| 0114 | W6        | Result cards, grouped lists and inspection                   |
+| 0115 | Lead      | Auxiliary constructions in existing claim kinds              |
+| 0116 | W2        | Affine incidence from definitions                            |
+| 0117 | W2        | Short integer paths in the angle lattice                     |
+| 0118 | W2        | Isolated solutions, midpoints and projective joins           |
+| 0119 | Lead      | Additional circle incidences on unnamed objects              |
+| 0120 | Lead      | Contacts, radii and order on named ranges                    |
+| 0121 | Lead      | Affine lengths and midpoint incidences                       |
+| 0122 | Lead      | Incidence and parallel lines under similarities              |
+| 0123 | Lead      | Presenting equality classes and ranges                       |
+| 0124 | Lead      | Independent interval veto for near coincidences              |
+| 0125 | Lead      | Tangencies, bisectors and stated conditions                  |
+| 0126 | Lead      | Kimberling calculations for the interval screen              |
+| 0127 | Lead      | Tangency at a common point and radii on supporting lines     |
+| 0128 | Lead      | Translated marks and direction of joins                      |
+| 0129 | Lead      | Inconclusive enclosures and input precision                  |
+| 0130 | Lead      | Enclosures for selected points and condition members         |
+| 0131 | Lead      | Motion checks for every link                                 |
+| 0132 | Lead      | Conic anchors and independent gliders                        |
+| 0133 | Lead      | Nondegenerate pencil sections                                |
+| 0134 | Lead      | Construction evidence at infinity                            |
+| 0135 | Lead      | Configuration tags and immediate cyclic consequences         |
+| 0136 | Lead      | Empty claim lists and service worker navigation              |
+| 0137 | Lead      | Short routes for every hidden equality                       |
+| 0138 | Lead      | Search of implicit joins and incidences                      |
+| 0139 | Lead      | Order on segments and rays from constructions                |
+| 0140 | Lead      | Inspection of large lists                                    |
+| 0141 | Lead      | Supplementary search for standard intersections              |
+| 0142 | Lead      | Short routes for every member of a standard group            |
+| 0143 | Lead      | Search timing and progress                                   |
+| 0144 | Lead      | Equal powers and tangent lengths                             |
+| 0145 | Lead      | Radii and the contact of two circles                         |
+| 0146 | Lead      | Reflection of a line in another line                         |
+| 0147 | Lead      | Auxiliary chords and lengths                                 |
+| 0148 | Lead      | Order and presentation of placements                         |
+| 0149 | Lead      | Additional review of mathematical hypotheses                 |
+| 0150 | Lead      | Simulated review of discovery results                        |
+| 0151 | Lead      | Unnamed constructions in triangle configurations             |
+| 0152 | Lead      | Intersections and transversals                               |
+| 0153 | Lead      | Concurrence under central collineations                      |
+| 0154 | Lead      | Search limits in the results                                 |
+| 0155 | Lead      | Secant products and verified tangent lines                   |
+| 0156 | Lead      | Further consequences of given directions and angles          |
+| 0157 | Lead      | Directly named centers and contacts                          |
+| 0158 | Lead      | Loss of nonzero arithmetic contributions                     |
+| 0159 | Lead      | Projective transport of point cross ratios                   |
+| 0160 | Lead      | Orientation evidence on translated drawings                  |
+| 0161 | Lead      | Resolution of convergent arithmetic and geometric means      |
+| 0162 | Lead      | General eligibility and placement audit                      |
+| 0163 | Lead      | Recognizing implicit triangle and line relations             |
+| 0164 | Lead      | Review of visible and folded statements                      |
+| 0165 | Lead      | Midpoint incidences inside compound definitions              |
+| 0166 | Lead      | Rotations and equilateral configurations                     |
+| 0167 | Lead      | Unmarked triangle vertices and projections                   |
+| 0168 | Lead      | Unmarked intersections of joins                              |
+| 0169 | Lead      | Angle relations from tangencies and reflections              |
+| 0170 | Lead      | Inspection cost on larger drawings                           |
+| 0171 | Lead      | Search order for auxiliary constructions                     |
+| 0172 | Lead      | Placement-dependent claims and review findings               |
+| 0173 | Lead      | Geometric evidence in equality classes                       |
+| 0174 | Lead      | Repeated readings on the completed search                    |
+| 0175 | Lead      | Replaying supplied premises and restricting incidence groups |
+| 0176 | Lead      | Foot and center angle searches                               |
+| 0177 | Lead      | Radii and contacts in checked configurations                 |
+| 0178 | Lead      | Repeated use of unmarked reflected points                    |
+| 0179 | Lead      | Independent mathematical review                              |
+| 0180 | Lead      | Trace and precision safeguards in the release build          |
 
 ### Progress
 
@@ -104,7 +110,18 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-19 18:38 UTC • The last push at `dd83963` passed GitHub verification (6,856 tests) and exports. W5 passed 6,889 tests at `08c0f07` after one renderer timeout. The combined verification at `403873a` is running. At that integration development found 31/41 (75.6%), 0 folded and 2 hidden, median 0 and p90 2 above, 0/810 audit failures, median 4,243.4 ms and maximum 19,944.4 ms. The separate 76-figure development review found 32/71 eligible steps, 5 folded and 14 hidden, with 0/1,029 failures. The additional 52,479 interval checks were compatible. The 153 rotation and related tests passed after integration. Next check the two goals shortened by new ratio derivations and audit the additional unmarked points.
 
+- 2026-12-19 19:13 UTC • The combined checkpoint at `d5fecdc` found 33/41 development goals and 49/74 held out (66.2%). The latter had 14 hidden and 0/1,404 audit failures. Among both sets, 82/102 eligible goals that held here and on 50 fresh samples were visible. No goal or reference reading was used as search input. On 169 drawings the separate review found 67/156 intermediate steps (67/141 stable), including 28/69 for the recent Shortlists and 7/16 for IMO. The 2,707 displayed links all passed 50 fresh checks and 138,057 interval checks including the current drawing. The [three additional configurations](adr/0177-radii-and-contacts.md) at `9fa8632` are under development review. Next examine auxiliary intersections, remaining noise and the independent reviews before turning on public discovery.
+
 ### Done
+
+- [Radii and contacts](adr/0177-radii-and-contacts.md) passed [the new controls](../packages/discovery/test/configuration-radii.test.ts) and the combined configurations, auxiliary, rotation, triangle and 150-object checks. All 122 tests passed. The three expressions appeared inside configuration folds on their development drawings.
+
+- [Additional geometric controls](adr/0179-mirrors-and-substitutions.md) at `a7a3ce7` passed all 23 tests in four files, including oblique mirrors, 48 polynomial radii with four modular draws apiece and false substitutions after inserting the equations.
+- [Reflected tangencies](adr/0169-reflected-tangent-angles.md) passed 82 tests in 16 files. Three textbook angle groups in a development drawing now have short explanations. The four original bisector queries give costs 2, 11, 10 and 11.
+- [Sliced ranking](adr/0170-slice-ranking.md) and the [two AA angle witnesses](../packages/discovery/test/aa-angle-evidence.test.ts) passed 178 tests in 29 files, including the unchanged 150-object first-look check. In an instrumented comparison on 2011 G7, 2012 G1, 2014 G3 and 2015 G2 the maximum time inside one ranking step fell from 113.3 to 30.6 ms. This is a diagnostic on shared CPUs.
+- [Replay and group projections](adr/0175-replaying-an-existing-premise.md) passed 114 focused tests. An initial development replay of 75,294 entries found six redundant parent steps and fourteen subsets projected across the long cutoff. A repeat covering 77,945 entries found no missing or repeated steps, invalid premises, over-threshold hidden costs or contradictions on the current drawings. A subsequent run of the similarity tests found two missing angle labels after pruning. Both original checks and both orientations in the new [regression](../packages/discovery/test/aa-angle-evidence.test.ts) pass at `b203b86`.
+
+- [Parallel chords and midpoints](adr/0173-discoveries-in-length-classes.md) passed 97 focused checks in 16 files. The [hosted phone test](../apps/web/e2e/discovery-interface.spec.ts) passed in Chromium, including the search limits, adding an observation and undoing. The parallel chord fold and the additional midpoint identification recover the two hidden goals from the W5 integration.
 
 - [Inverse rotations and equilateral triangles](adr/0166-inverse-rotations.md) passed [56 checks](../packages/discovery/test/rotation-incidence.test.ts) in 9 files. Placing the length equations in construction closure failed the existing AA and conic-anchor guards. The tested configuration keeps both equalities available.
 - [Ratios](adr/0112-ratio-chasing.md) integrated at `403873a`. The [replay](../packages/discovery/test/ratio-replay.test.ts) and [precision](../packages/discovery/test/ratio-precision.test.ts) checks cover exact factors, source validity and uncertain contacts. The worker passed the full suite unchanged after an isolated renderer timeout. See the separate entries for each theorem below.
@@ -180,37 +197,44 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 Each entry proposes candidates only. The two decisions give the full hypotheses and geometric arguments ([triangle entries](adr/0109-standard-triangle-configurations.md), [other configurations](adr/0113-general-configurations.md)). Each row links to its own checks. Use cyclic permutations of the indicated vertices.
 
-| Entry                        | Statement on a nondegenerate configuration                                                                                                                                                                      | Tests                                                                                                                                                                                                                                 |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Euler line                   | Distinct O, G, H, N are collinear. GH = 2 OG, OH = 3 OG, ON = NH, OG = 2 GN, GH = 4 GN.                                                                                                                         | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                                                                                                                                                                    |
-| Medians                      | If M is the midpoint of BC, AG = 2 GM.                                                                                                                                                                          | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                                                                                                                                                                    |
-| Orthocenter and circumcenter | AH = 2 OM for M the midpoint of BC. Away from right triangles, H and O are isogonal conjugates.                                                                                                                 | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                                                                                                                                                                    |
-| Antipode via two joins       | In a proper ABC with A, O and H noncollinear, the meet of AO with the line joining H to the midpoint of BC lies on (ABC).                                                                                       | [Antipode](../packages/discovery/test/antipode.test.ts)                                                                                                                                                                               |
-| Reflections of H             | The reflections in BC and in its midpoint lie on the circumcircle. The midpoint reflection is the antipode of A.                                                                                                | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                                                                                                                                                                    |
-| Nine-point circle            | The side midpoints, altitude feet and midpoints of AH, BH, CH lie on the circle with center N and radius R/2. Each pair of opposite midpoints forms a diameter.                                                 | [Nine-point](../packages/discovery/test/triangle-library-nine.test.ts)                                                                                                                                                                |
-| Orthic triangle              | With altitude feet D, E, F forming a proper triangle, ∡EDA = ∡ADF modulo 180°. H lies on AD.                                                                                                                    | [Orthic](../packages/discovery/test/triangle-library-orthic.test.ts)                                                                                                                                                                  |
-| Incenter–excenter lemma      | The midpoint M of arc BC excluding A is the midpoint of I and the A-excenter, equidistant from both and from B, C. The complementary midpoint satisfies the analogous statement with the B- and C-excenters.    | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)                                                                                                                                                            |
-| Excentral triangle           | The internal and external bisectors are perpendicular. ABC is the orthic triangle of the excenters with orthocenter I. B and C lie on both diameter circles from the preceding row.                             | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)                                                                                                                                                            |
-| Power and contact            | Given a tangent PX to a and X on b, equal powers at P give a second contact. The powers may agree through a common chord of b with a third circle. PY = PX with Y on a also gives a tangent.                    | [Power](../packages/discovery/test/power-contact.test.ts)                                                                                                                                                                             |
-| Signed secant product        | A and B lie on a line through O. The circle with radius √(OA · OB) and center O meets a second line through O at P and Q. If (ABP) and (ABQ) have distinct centers, that second line is tangent at P and Q.     | [Tests](../packages/discovery/test/secant-contact.test.ts)                                                                                                                                                                            |
-| Shared radius line           | Two distinct circles through a known point on the line of their centers are tangent there. A perpendicular foot on a known tangent can supply a common point.                                                   | [Unnamed centers](../packages/discovery/test/shared-contact.test.ts)                                                                                                                                                                  |
-| Tangent bisectors            | Two distinct tangents through P to a circle centered at O are exchanged by reflection across OP. One tangent and this reflection also give the other.                                                           | [Bisectors](../packages/discovery/test/tangent-bisector.test.ts)                                                                                                                                                                      |
-| Equal tangents               | Two distinct contacts from a vertex to the same incircle or excircle give equal lengths, including on extensions.                                                                                               | [Tangents](../packages/discovery/test/triangle-library-tangents.test.ts)                                                                                                                                                              |
-| Symmedians                   | The finite meet of the circumcircle tangents at B and C lies on the A-symmedian, the isogonal image of the A-median.                                                                                            | [Symmedians](../packages/discovery/test/triangle-library-symmedians.test.ts)                                                                                                                                                          |
-| Simson                       | The three distinct feet of a fourth circumcircle point on the side lines are collinear.                                                                                                                         | [Simson](../packages/discovery/test/configuration-library-simson.test.ts)                                                                                                                                                             |
-| Miquel                       | D, E, F on BC, CA, AB and M on (AEF) and (BFD) imply M on (CDE) for seven distinct points and proper corner triangles.                                                                                          | [Miquel](../packages/discovery/test/configuration-library-miquel.test.ts)                                                                                                                                                             |
-| Radical axis                 | Common points of two nonconcentric circles lie on their radical axis. Two such points determine the axis perpendicular to the line of centers.                                                                  | [Axis](../packages/discovery/test/configuration-library-radical-axis.test.ts)                                                                                                                                                         |
-| Radical center               | For three circles with noncollinear centers, the three radical axes concur. The meet of two lies on the third.                                                                                                  | [Center](../packages/discovery/test/configuration-library-radical-center.test.ts)                                                                                                                                                     |
-| Desargues                    | In two proper perspective triangles with a finite center off the sides, the three distinct finite intersections of corresponding side lines are collinear.                                                      | [Tests](../packages/discovery/test/desargues.test.ts)                                                                                                                                                                                 |
-| Direct spiral similarity     | The similarity centered at S sends A, B to C, D. For X the meet of AC and BD, S lies on (XAB) and (XCD), requiring six distinct finite points and both proper circles. The companion pairing exchanges B and C. | [Spiral](../packages/discovery/test/configuration-library-spiral.test.ts)                                                                                                                                                             |
-| Right angle in a semicircle  | A point on a circle distinct from both ends of a known diameter sees it at a right angle.                                                                                                                       | [Diameter](../packages/discovery/test/thales-directions.test.ts)                                                                                                                                                                      |
-| Isosceles symmetry           | In a proper triangle XOY with equal legs at O, its internal bisector line is the equidistance locus of X and Y. The locus passes through the midpoint of XY.                                                    | [Axes](../packages/discovery/test/axis-witness.test.ts)                                                                                                                                                                               |
-| Midline                      | A line through the midpoint of XT parallel to TY contains the midpoint of XY.                                                                                                                                   | [Midpoints](../packages/discovery/test/midpoint-definitions.test.ts)                                                                                                                                                                  |
-| Inverse rotations            | For rotations with a common center and opposite turns, P lies on a rotated line or circle exactly when its inverse image lies on the original carrier.                                                          | [Rotations](../packages/discovery/test/rotation-incidence.test.ts)                                                                                                                                                                    |
-| Equilateral triangle         | A sixth of a turn about O takes X to Y. For a proper triangle OXY, XY = OX = OY, shown as a checked configuration.                                                                                              | [Sixth turn](../packages/discovery/test/rotation-incidence.test.ts)                                                                                                                                                                   |
-| Ratio chasing                | Positive lengths with a known scale, a similarity, two secants, a cevian on a bisector or corresponding angles of two distinct triangles supply exact multiplicative equations.                                 | [Scale](../packages/discovery/test/ratio-scale.test.ts), [powers](../packages/discovery/test/ratio-circle.test.ts), [bisectors](../packages/discovery/test/ratio-bisector.test.ts), [AA](../packages/discovery/test/ratio-aa.test.ts) |
+| Entry                            | Statement on a nondegenerate configuration                                                                                                                                                                                                                                                                              | Tests                                                                                                                                                                                                                                 |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Euler line                       | Distinct O, G, H, N are collinear. GH = 2 OG, OH = 3 OG, ON = NH, OG = 2 GN, GH = 4 GN.                                                                                                                                                                                                                                 | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                                                                                                                                                                    |
+| Medians                          | If M is the midpoint of BC, AG = 2 GM.                                                                                                                                                                                                                                                                                  | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                                                                                                                                                                    |
+| Orthocenter and circumcenter     | AH = 2 OM for M the midpoint of BC. Away from right triangles, H and O are isogonal conjugates.                                                                                                                                                                                                                         | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                                                                                                                                                                    |
+| Antipode via two joins           | In a proper ABC with A, O and H noncollinear, the meet of AO with the line joining H to the midpoint of BC lies on (ABC).                                                                                                                                                                                               | [Antipode](../packages/discovery/test/antipode.test.ts)                                                                                                                                                                               |
+| Reflections of H                 | The reflections in BC and in its midpoint lie on the circumcircle. The midpoint reflection is the antipode of A.                                                                                                                                                                                                        | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                                                                                                                                                                    |
+| Nine-point circle                | The side midpoints, altitude feet and midpoints of AH, BH, CH lie on the circle with center N and radius R/2. Each pair of opposite midpoints forms a diameter.                                                                                                                                                         | [Nine-point](../packages/discovery/test/triangle-library-nine.test.ts)                                                                                                                                                                |
+| Orthic triangle                  | With altitude feet D, E, F forming a proper triangle, ∡EDA = ∡ADF modulo 180°. H lies on AD.                                                                                                                                                                                                                            | [Orthic](../packages/discovery/test/triangle-library-orthic.test.ts)                                                                                                                                                                  |
+| Incenter–excenter lemma          | The midpoint M of arc BC excluding A is the midpoint of I and the A-excenter, equidistant from both and from B, C. The complementary midpoint satisfies the analogous statement with the B- and C-excenters.                                                                                                            | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)                                                                                                                                                            |
+| Excentral triangle               | The internal and external bisectors are perpendicular. ABC is the orthic triangle of the excenters with orthocenter I. B and C lie on both diameter circles from the preceding row.                                                                                                                                     | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)                                                                                                                                                            |
+| Power and contact                | Given a tangent PX to a and X on b, equal powers at P give a second contact. The powers may agree through a common chord of b with a third circle. PY = PX with Y on a also gives a tangent.                                                                                                                            | [Power](../packages/discovery/test/power-contact.test.ts)                                                                                                                                                                             |
+| Signed secant product            | A and B lie on a line through O. The circle with radius √(OA · OB) and center O meets a second line through O at P and Q. If (ABP) and (ABQ) have distinct centers, that second line is tangent at P and Q.                                                                                                             | [Tests](../packages/discovery/test/secant-contact.test.ts)                                                                                                                                                                            |
+| Shared radius line               | Two distinct circles through a known point on the line of their centers are tangent there. A perpendicular foot on a known tangent can supply a common point.                                                                                                                                                           | [Unnamed centers](../packages/discovery/test/shared-contact.test.ts)                                                                                                                                                                  |
+| Tangent bisectors                | Two distinct tangents through P to a circle centered at O are exchanged by reflection across OP. One tangent and this reflection also give the other.                                                                                                                                                                   | [Bisectors](../packages/discovery/test/tangent-bisector.test.ts)                                                                                                                                                                      |
+| Equal tangents                   | Two distinct contacts from a vertex to the same incircle or excircle give equal lengths, including on extensions.                                                                                                                                                                                                       | [Tangents](../packages/discovery/test/triangle-library-tangents.test.ts)                                                                                                                                                              |
+| Symmedians                       | The finite meet of the circumcircle tangents at B and C lies on the A-symmedian, the isogonal image of the A-median.                                                                                                                                                                                                    | [Symmedians](../packages/discovery/test/triangle-library-symmedians.test.ts)                                                                                                                                                          |
+| Simson                           | The three distinct feet of a fourth circumcircle point on the side lines are collinear.                                                                                                                                                                                                                                 | [Simson](../packages/discovery/test/configuration-library-simson.test.ts)                                                                                                                                                             |
+| Miquel                           | D, E, F on BC, CA, AB and M on (AEF) and (BFD) imply M on (CDE) for seven distinct points and proper corner triangles.                                                                                                                                                                                                  | [Miquel](../packages/discovery/test/configuration-library-miquel.test.ts)                                                                                                                                                             |
+| Radical axis                     | Common points of two nonconcentric circles lie on their radical axis. Two such points determine the axis perpendicular to the line of centers.                                                                                                                                                                          | [Axis](../packages/discovery/test/configuration-library-radical-axis.test.ts)                                                                                                                                                         |
+| Radical center                   | For three circles with noncollinear centers, the three radical axes concur. The meet of two lies on the third.                                                                                                                                                                                                          | [Center](../packages/discovery/test/configuration-library-radical-center.test.ts)                                                                                                                                                     |
+| Desargues                        | In two proper perspective triangles with a finite center off the sides, the three distinct finite intersections of corresponding side lines are collinear.                                                                                                                                                              | [Tests](../packages/discovery/test/desargues.test.ts)                                                                                                                                                                                 |
+| Direct spiral similarity         | The similarity centered at S sends A, B to C, D. For X the meet of AC and BD, S lies on (XAB) and (XCD), requiring six distinct finite points and both proper circles. The companion pairing exchanges B and C.                                                                                                         | [Spiral](../packages/discovery/test/configuration-library-spiral.test.ts)                                                                                                                                                             |
+| Right angle in a semicircle      | A point on a circle distinct from both ends of a known diameter sees it at a right angle.                                                                                                                                                                                                                               | [Diameter](../packages/discovery/test/thales-directions.test.ts)                                                                                                                                                                      |
+| Isosceles symmetry               | In a proper triangle XOY with equal legs at O, its internal bisector line is the equidistance locus of X and Y. The locus passes through the midpoint of XY.                                                                                                                                                            | [Axes](../packages/discovery/test/axis-witness.test.ts)                                                                                                                                                                               |
+| Midline                          | A line through the midpoint of XT parallel to TY contains the midpoint of XY.                                                                                                                                                                                                                                           | [Midpoints](../packages/discovery/test/midpoint-definitions.test.ts)                                                                                                                                                                  |
+| Inverse rotations                | For rotations with a common center and opposite turns, P lies on a rotated line or circle exactly when its inverse image lies on the original carrier.                                                                                                                                                                  | [Rotations](../packages/discovery/test/rotation-incidence.test.ts)                                                                                                                                                                    |
+| Equilateral triangle             | A sixth of a turn about O takes X to Y. For a proper triangle OXY, XY = OX = OY, shown as a checked configuration.                                                                                                                                                                                                      | [Sixth turn](../packages/discovery/test/rotation-incidence.test.ts)                                                                                                                                                                   |
+| Ratio chasing                    | Positive lengths with a known scale, a similarity, two secants, a cevian on a bisector or corresponding angles of two distinct triangles supply exact multiplicative equations.                                                                                                                                         | [Scale](../packages/discovery/test/ratio-scale.test.ts), [powers](../packages/discovery/test/ratio-circle.test.ts), [bisectors](../packages/discovery/test/ratio-bisector.test.ts), [AA](../packages/discovery/test/ratio-aa.test.ts) |
+| Parallel chords                  | For parallel chords XY and UV on a common circle, XU = YV and XV = YU. Either finite meeting of the reflected joins is equidistant from X and Y and from U and V. [ADR-0173](adr/0173-discoveries-in-length-classes.md) • [checks](../packages/discovery/test/parallel-chords.test.ts)                                  |
+| Bisectors at a reflected tangent | If l and n are tangent to the same circle with center O, reflecting l in OP through a common point P gives a third tangent m. At the finite intersection Q of m and n, OQ bisects their directions. [ADR-0169](adr/0169-reflected-tangent-angles.md) • [checks](../packages/discovery/test/reflected-bisectors.test.ts) |
+| Pedal circle                     | If U and V are feet from P on lines through A and the four marks are distinct, AP is twice the circumradius of UAV. [ADR-0177](adr/0177-radii-and-contacts.md) • [checks](../packages/discovery/test/configuration-radii.test.ts)                                                                                       |
+| Equilateral radii                | In a triangle constructed by a sixth turn, the circumradius is twice the inradius. [ADR-0177](adr/0177-radii-and-contacts.md) • [checks](../packages/discovery/test/configuration-radii.test.ts)                                                                                                                        |
+| Incircle and excircle contacts   | On AB, the distance from incircle contact D to the contact of the A-excircle is BC. Report the equality to a known copy of BC at D. [ADR-0177](adr/0177-radii-and-contacts.md) • [checks](../packages/discovery/test/configuration-radii.test.ts)                                                                       |
 
 ### Independent checks
+
+An independent geometry reviewer at `bbc81e3` checked [nine-point radii](adr/0151-unnamed-nine-point-radii.md), [signed power](adr/0155-signed-secant-product.md), [diameter angles](adr/0156-angles-on-diameters.md), [axes](adr/0163-axes-of-isosceles-triangles.md), [parallel midlines](adr/0165-embedded-midpoints.md), [rotations](adr/0166-inverse-rotations.md) and [parallel chords](adr/0173-discoveries-in-length-classes.md). No false implication was found. The reviewer checked 288 oblique positive and 288 negative tangencies, 96 radii over Q and modulo primes, 240 equilateral conclusions and 708 parallel-chord conclusions. No false substitutions were explained among 1,728 radius, 5,200 equilateral and 2,832 chord controls. Two gaps in the committed checks led to [additional tests](adr/0179-mirrors-and-substitutions.md).
 
 Two independent mathematical reviews used synthetic inputs. The first attacked nearby radii, scale, almost-exact rotations, centers and tangencies. The [permanent regressions](../scripts/discovery-benchmark/near-coincidences.test.ts) now pass. A second review at `37bd60b` found a reordered conic parameter hiding a true fact, a pencil transferring across a section through its vertex, loss of precision at large coordinates, missing enclosures, two branch changes after 200 local successes and a nearly parallel pair misidentified as having an ideal intersection. Each became a failing test before the fixes in ADRs 0129 and 0131–0134. The [motion](../packages/discovery/test/branch-inputs.test.ts), [conic](../packages/discovery/test/conic-anchors.test.ts), [pencil](../packages/discovery/test/pencil-guards.test.ts), [interval](../packages/discovery/test/precision-boundaries.test.ts) and [ideal-point](../packages/discovery/test/ideal-premise.test.ts) cases pass.
 
@@ -218,7 +242,7 @@ The third independent mathematical reviewer checked the ratio branch with synthe
 
 ### Not done
 
-Remaining work includes further search and noise checks, the seeded simulated panel, a rules review and release verification. W5 is undergoing full verification before integration.
+Remaining work includes further search and noise checks, the seeded simulated panel, a rules review and release verification. W5 is integrated. The latest full checkpoint is below the 90% hold-out target and still has hidden goals.
 
 ### Known bugs
 
@@ -325,6 +349,13 @@ ok   add-only: frozen tests compared with run-16c, 0 violation(s)
    Duration  689.67s (transform 41.63s, setup 0ms, import 294.65s, tests 1561.51s, environment 74ms)
 Branches     : 90.12% ( 24296/26959 )
 Lines        : 98.04% ( 24079/24559 )
+$ pnpm verify   # W5 integration, 403873a
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ Test Files  762 passed (762)
+      Tests  6924 passed (6924)
+   Duration  794.94s (transform 48.46s, setup 0ms, import 362.03s, tests 1753.08s, environment 93ms)
+Branches     : 90.17% ( 24585/27265 )
+Lines        : 98.06% ( 24314/24795 )
 $ pnpm exec vitest run scripts/discovery-review scripts/discovery-benchmark
  Test Files  2 passed (2)
       Tests  13 passed (13)
@@ -340,6 +371,28 @@ Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 0 folded, 0 
 Hold-out | 77 figures, 80 claims | 50/74 eligible found (67.6%), 0 folded, 13 hidden | above median 1, p90 7 | 0/1443 audit failures | median 6500.3 ms, max 47201.8 ms
 $ pnpm discovery:benchmark --out …  (6c952be)
 Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 0 folded, 0 hidden | above median 1, p90 7 | 0/819 audit failures | median 4507.8 ms, max 36235.3 ms
+$ pnpm discovery:benchmark --all --out …  (d5fecdc)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/812 audit failures | median 3168.7 ms, max 12961.9 ms
+Hold-out | 77 figures, 80 claims | 49/74 eligible found (66.2%), 0 folded, 14 hidden | above median 0, p90 6 | 0/1404 audit failures | median 4682.9 ms, max 21211.9 ms
+$ pnpm discovery:review --all --out … --panel …  (d5fecdc)
+| Set | Figures | No expression | Unsearched | Eligible | Hits | In fold | Hidden | Above med / p90 | Hits / stable | T1 + T2 units | Failures / links |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 32 | 5 | 14 | 2 / 6 | 32 / 58 | 455 | 0 / 1030 |
+| Shortlist 2016–2025 | 76 | 5 | 2 | 69 | 28 | 0 | 14 | 2.5 / 8 | 28 / 68 | 611 | 0 / 1426 |
+| IMO | 17 | 0 | 1 | 16 | 7 | 0 | 4 | 1 / 11 | 7 / 15 | 129 | 0 / 251 |
+| All | 169 | 7 | 6 | 156 | 67 | 5 | 32 | 2 / 8 | 67 / 141 | 1195 | 0 / 2707 |
+| Set | Compatible | Conflicts | Unavailable | Undefined |
+| --- | --- | --- | --- | --- |
+| Shortlist 2006–2015 | 52530 | 0 | 0 | 0 |
+| Shortlist 2016–2025 | 72726 | 0 | 0 | 0 |
+| IMO | 12801 | 0 | 0 | 0 |
+| All | 138057 | 0 | 0 | 0 |
+82 / 102 of the goals holding on the current drawing and on all 50 fresh samples were shown. 13 other eligible goals did not pass that check.
+$ pnpm discovery:benchmark --out …  (a7a3ce7)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/812 audit failures | median 3079.3 ms, max 13765.9 ms
+$ pnpm exec vitest run packages/discovery/test/{configuration*,triangle-library*,ninepoint*,rotation*,auxiliary*}.test.ts apps/web/test/find-fairness-150.test.ts
+ Test Files  20 passed (20)
+      Tests  122 passed (122)
 ```
 
 ### Requests
