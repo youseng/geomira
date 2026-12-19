@@ -1,12 +1,13 @@
 /** The lattice of closure, map and displayed equations. Screening needs membership only. */
+import { crossingNormal } from './crossing-normal';
 import { reflectedBisectors } from './tangent-bisector';
 import { mapRows } from './angle-maps';
 import { AngleVars, factRows } from './angles';
 import { closureRows } from './angle-closure';
 import type { Relation } from './angle-sources';
 import type { ClosureState, TermArg } from './closure-view';
-import { Lattice } from './lattice';
-import { step, type Witness, type Input } from './provenance';
+import { CONST, Lattice, MODULUS, type Vector } from './lattice';
+import { best, step, type Witness, type Input } from './provenance';
 
 /** Rows inserted between two yields of latticeSteps. */
 const ROWS_PER_STEP = 64;
@@ -52,6 +53,16 @@ export function* latticeSteps(
   return l;
 }
 
+/** factRows already checked and recorded the strict half-turn for these
+ * ordinary sums and differences. It contains exactly one multiple of 90°. */
+function halfTurn(kind: string, row: Vector): Vector | undefined {
+  if (kind !== 'angle_sum' && kind !== 'angle_diff') return undefined;
+  if (Math.abs(row.get(CONST) ?? 0) % MODULUS !== MODULUS / 2) return undefined;
+  const twice: Vector = new Map();
+  for (const [i, n] of row) if (i !== CONST) twice.set(i, n * 2);
+  return twice;
+}
+
 /** Whether every congruence of the fact is in the lattice. */
 export function anglesFollow(
   c: ClosureState,
@@ -61,7 +72,11 @@ export function anglesFollow(
   args: readonly TermArg[],
 ): boolean {
   const rows = factRows(c, vars, kind, args);
-  return rows !== undefined && rows.length > 0 && rows.every((v) => l.contains(v));
+  if (!rows?.length) return false;
+  if (rows.every((v) => l.contains(v))) return true;
+  const twice = rows[0] && halfTurn(kind, rows[0]);
+  if (twice && l.contains(twice)) return true;
+  return kind === 'perpendicular' && crossingNormal(c, vars, l, args) !== undefined;
 }
 
 /** All target rows must be witnessed, including any aliases used to translate the claim. */
@@ -78,6 +93,29 @@ export function angleWitness(
   if (rows === undefined || rows.length === 0) return undefined;
   for (const row of rows) {
     const source = vars.sources.combination(row, l);
+    if (kind === 'perpendicular' && (!source || source.cost > 1)) {
+      const cross = crossingNormal(c, vars, l, args);
+      if (cross) {
+        const twice = vars.sources.combination(cross.row, l);
+        const normal = step(goal, 'Nonparallel lines with zero doubled angle', [
+          ...cross.inputs,
+          twice,
+        ]);
+        const direct = source && step(goal, 'Angle chasing', [...inputs, source], 0);
+        return best(direct, normal);
+      }
+    }
+    if (!source || source.cost > 1) {
+      const twice = halfTurn(kind, row);
+      if (twice && l.contains(twice)) {
+        const right = step(goal, 'Only multiple of 90° in this open half-turn', [
+          ...inputs,
+          vars.sources.combination(twice, l),
+        ]);
+        const direct = source && step(goal, 'Angle chasing', [...inputs, source], 0);
+        return best(direct, right);
+      }
+    }
     if (source === undefined) return undefined;
     inputs.push(source);
   }
