@@ -12,6 +12,7 @@ import {
   targetEquation,
   type Segment,
 } from './ratio-lattice';
+import { bisectors, powers, RULE_WORK } from './ratio-theorems';
 import type { ImageRecord } from './terms';
 import type { Derivation } from './types';
 
@@ -19,7 +20,7 @@ const SCALE_LIMIT = 128;
 const MAP_WORK = 512;
 
 export function ratioLimitText(): string {
-  return `Ratio chasing uses up to ${String(SCALE_LIMIT)} scale relations and ${String(MAP_WORK)} similarity checks per snapshot. Rational components are limited to ${String(COMPONENT_BITS)} bits and trial divisors through ${String(DIVISOR_LIMIT)}.`;
+  return `Ratio chasing uses up to ${String(SCALE_LIMIT)} scale relations and ${String(MAP_WORK)} similarity checks per snapshot. Bisectors and secants each allow ${String(RULE_WORK)} steps. Rational components are limited to ${String(COMPONENT_BITS)} bits and trial divisors through ${String(DIVISOR_LIMIT)}.`;
 }
 
 export function ratioKind(kind: string): boolean {
@@ -112,6 +113,8 @@ export class Ratios {
   constructor(private readonly c: ClosureState) {
     scales(c, this.basis);
     similarities(c, this.basis);
+    bisectors(c, this.basis);
+    powers(c, this.basis);
   }
 
   explain(kind: string, args: readonly TermArg[], goal: string): Derivation | undefined {
