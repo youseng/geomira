@@ -18,13 +18,19 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0113 | W4        | Simson, Miquel, radical axes and direct spiral similarities |
 | 0114 | W6        | Result cards, grouped lists and inspection                  |
 | 0115 | Lead      | Auxiliary constructions in existing claim kinds             |
+| 0116 | W2        | Affine incidence from definitions                           |
 
 ### Progress
 
 - 2026-12-19 10:38 UTC • W0. Metrics frozen at `b523ce8` before any change to product behavior. 16/41 eligible found (39.0%), 0 folded, 3 hidden on development, 36/74 eligible found (48.6%), 0 folded, 12 hidden on hold-out. Investigate the independent audit failures using development alone. Next up are identity, provenance, recognition and standard configurations.
 
+- 2026-12-19 11:41 UTC • Confirmation and list retention, measured at `ebede18`. Development found 17/41 (41.5%), 0 folded, 5 hidden, median 1, p90 3 above, 0/860 independent audit failures. The run used a shared CPU alongside branch checks. The finder still uses the original ranking and search. Next integrate the verified identity, provenance, centre recognition, standard groups and browser work.
+
 ### Done
 
+- Displayed links checked exactly as written and screened on nearby drawings ([confirmation](../packages/discovery/test/confirmation.test.ts), [nearby](../packages/discovery/test/nearby.test.ts)). The nearest-intersection regression reproduces the initial audit failure on a synthetic document.
+- Complete paged results and checked inspection ([lists](../packages/discovery/test/lists.test.ts), [inspection](../packages/discovery/test/inspection.test.ts)). Inline arguments round-trip through [Add as claim](../packages/editor/test/discovery-inline.test.ts).
+- [Recognition confirmations](../packages/discovery/test/identify.test.ts), [attribution](../packages/discovery/test/standard-groups.test.ts), [class identity](../packages/discovery/test/group-identity.test.ts) and [auxiliary constructions](../packages/discovery/test/auxiliary.test.ts) have focused coverage. They enter the search in the integration step.
 - [Benchmark](benchmarks/discovery-metrics.md) and [harness tests](../scripts/discovery-benchmark/benchmark.test.ts), including ADR-0065's unequal fixed radii in a drawing with a far point.
 
 ### Not done
@@ -43,7 +49,7 @@ No new mathematical assertions at the baseline.
 
 ### Changed frozen tests
 
-None at the baseline.
+- [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • `packages/discovery/test/consequences.test.ts` removes the truncation import, updates the description, keeps all 105 test entries, checks 105 visible in the first page and checks the final entry’s key, parent and rule.
 
 ### Acceptance command output
 
@@ -73,6 +79,13 @@ Initial checkpoint on the unchanged finder. [Both per-figure tables](benchmarks/
 $ pnpm discovery:benchmark --all --out docs/benchmarks/discovery-baseline.md
 Development | 48 figures, 49 claims | 16/41 eligible found (39.0%), 0 folded, 3 hidden | above median 1, p90 3 | 1/949 audit failures | median 2562.9 ms, max 6440.9 ms
 Hold-out | 77 figures, 80 claims | 36/74 eligible found (48.6%), 0 folded, 12 hidden | above median 1, p90 4 | 0/1648 audit failures | median 1922.2 ms, max 11320.2 ms
+```
+
+Confirmation checkpoint (shared host, before integrating the new searches).
+
+```text
+$ pnpm discovery:benchmark --out "$LOG/dev-ebede18.md"
+Development | 48 figures, 49 claims | 17/41 eligible found (41.5%), 0 folded, 5 hidden | above median 1, p90 3 | 0/860 audit failures | median 3631.1 ms, max 35492.9 ms
 ```
 
 ### Requests
