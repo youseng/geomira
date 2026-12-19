@@ -1,6 +1,7 @@
 /** Congruences of known perpendiculars, circle chords, radii, tangents and constructions. */
 import { AngleVars, MAX_CIRCLE_POINTS, Row, factRows } from './angles';
 import { tangentBisectors } from './tangent-bisector';
+import { diameterRows } from './angle-diameter';
 import { constructionRows, pointDir } from './angle-rules';
 import type { Relation } from './angle-sources';
 import { centerKey, directionInputs, onKey, perpKey } from './closure-reasons';
@@ -48,6 +49,7 @@ export function* closureRows(c: ClosureState, vars: AngleVars): Generator<Relati
       }
     yield* tangentRows(c, vars, circle, pts, t);
   }
+  yield* diameterRows(c, vars);
   yield* tangentBisectors(c, vars);
   for (const x of c.terms.instances) {
     if (x.claim !== 'angle_eq' || x.origin !== 'condition_path') continue;
