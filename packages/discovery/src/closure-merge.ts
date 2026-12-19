@@ -6,6 +6,7 @@
  * point M lie on a circle centred at M, and M is the midpoint of two of them on one line through
  * it. Every step only follows recorded facts; it may miss a fact, never invent one.
  */
+import { apartAmong } from './common-points';
 import { addRatio, MAX_MIDPOINTS } from './closure-mid';
 import type { ClosureState } from './closure-view';
 import { TICK, type Ticking } from './ticking';
@@ -58,23 +59,15 @@ export function* incidences(
   return { lines, circles };
 }
 
-/** Whether `need` of the shared points are pairwise apart in the figure (brute force: sets are small). */
-function apartAmong(
-  shared: readonly string[],
-  need: number,
-  apart: (a: string, b: string) => boolean,
-): string[] | undefined {
-  for (const [i, p] of shared.entries())
-    for (let j = i + 1; j < shared.length; ++j) {
-      const q = shared[j];
-      if (q === undefined || !apart(p, q)) continue;
-      if (need === 2) return [p, q];
-      for (let k = j + 1; k < shared.length; ++k) {
-        const r = shared[k];
-        if (r !== undefined && apart(p, r) && apart(q, r)) return [p, q, r];
-      }
+function throughPoints(sets: Sets): Map<string, string[]> {
+  const through = new Map<string, string[]>();
+  for (const [k, s] of sets)
+    for (const p of s) {
+      const ks = through.get(p);
+      if (ks === undefined) through.set(p, [k]);
+      else ks.push(k);
     }
-  return undefined;
+  return through;
 }
 
 /**
@@ -90,6 +83,7 @@ export function* merge(
   need: number,
   apart: (a: string, b: string) => boolean,
   reasons?: Reasons,
+  identify?: (a: string, b: string, points: readonly string[]) => boolean,
 ): Ticking<{ sets: Sets; changed: boolean }> {
   let work = 0;
   const sets: Sets = new Map();
@@ -109,13 +103,7 @@ export function* merge(
     }
   // Only classes that share a point can merge: index the classes through each point, and
   // collect the shared points of each such pair (canonical pair order: the smaller key first).
-  const through = new Map<string, string[]>();
-  for (const [k, s] of sets)
-    for (const p of s) {
-      const ks = through.get(p);
-      if (ks === undefined) through.set(p, [k]);
-      else ks.push(k);
-    }
+  const through = throughPoints(sets);
   const shared = new Map<string, { a: string; b: string; pts: string[] }>();
   for (const [p, ks] of through)
     for (let i = 0; i < ks.length; i++)
@@ -133,7 +121,10 @@ export function* merge(
     if (++work % STEP_WORK === 0) yield undefined;
     if (pts.length < need) continue;
     const used = apartAmong(pts, need, apart);
-    if (used === undefined) continue;
+    if (used === undefined) {
+      if (identify?.(a, b, pts)) changed = true;
+      continue;
+    }
     const reason = reasons?.put(
       `merge(${a},${b})`,
       need === 2 ? 'One line through two points' : 'One circle through three points',

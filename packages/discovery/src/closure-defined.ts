@@ -12,10 +12,10 @@ import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import { ndgFailure, ndgStatus } from '@geomira/claims/ndg';
 import type { Document } from '@geomira/kernel/document';
 import { expressionValue } from '@geomira/kernel/evaluate';
-import { lit, type Expr } from '@geomira/kernel/expr';
+import { call, lit, ref, type Expr } from '@geomira/kernel/expr';
 import type { Registry } from '@geomira/kernel/registry';
 import type { EvalContext } from '@geomira/kernel/tool';
-import { isUnavailable, numOf, type Value } from '@geomira/kernel/value';
+import { isUnavailable, numOf, type Line, type Value } from '@geomira/kernel/value';
 import type { FactData } from './closure-data';
 
 export class DefinedTerms {
@@ -121,6 +121,34 @@ export class DefinedTerms {
     if (!this.ctx || a?.kind !== 'line' || b?.kind !== 'line') return false;
     const test = { kind: 'nonparallel', u: a.d, v: b.d, what: 'parallel lines' } as const;
     return ndgStatus(FloatField, test, this.ctx) === 'ok';
+  }
+
+  /** Unbounded carriers, solely to check separation from a known
+   * concurrence. Reject unavailable, near-parallel or nonfinite results. */
+  crossing(x: string, y: string) {
+    const a = this.byKey.get(x);
+    const b = this.byKey.get(y);
+    if (!this.ctx || a?.kind !== 'line' || b?.kind !== 'line' || !this.transverse(x, y))
+      return undefined;
+    const full = ({ kind, p, d, chiral }: Line<number>): Line<number> => ({
+      kind,
+      p,
+      d,
+      chiral,
+      lo: null,
+      hi: null,
+    });
+    const values = new Map([
+      [1, full(a)],
+      [2, full(b)],
+    ]);
+    const z = expressionValue(call('intersect', [ref(1), ref(2)]), {
+      values,
+      field: FloatField,
+      registry: this.registry,
+      ctx: this.ctx,
+    });
+    return z.kind === 'point' ? z : undefined;
   }
 
   /** In particular a zero translation has no ratio of displacement lengths. */

@@ -2,6 +2,7 @@
  * Prefer a structural relation to the many angle statements it can explain.
  * Within one level the usual arity and recency rules apply.
  */
+import { callsOf } from '@geomira/claims/expr-path';
 import type { Expr } from '@geomira/kernel/expr';
 import type { Closure } from './closure';
 import { objectKey } from './terms';
@@ -84,4 +85,33 @@ export function orderAuxiliary(units: readonly Unit[]): Unit[] {
     })
     .sort((a, b) => a.level - b.level || a.turn - b.turn)
     .map((x) => x.u);
+}
+
+/** When several inline joins would name the same line, try the actual
+ * collinearity first (ADR-0152). This supplies no premises to the closure. */
+export function commonJoins(facts: readonly Fact[]): ReadonlySet<string> {
+  const joins = new Map<string, readonly [number, number]>();
+  for (const f of facts)
+    for (const expr of f.expressions ?? [])
+      for (const { call } of callsOf(expr)) {
+        if (call.tool !== 'line' || call.args.length !== 2) continue;
+        const [x, y] = call.args;
+        if (x?.kind !== 'ref' || y?.kind !== 'ref' || x.id === y.id) continue;
+        const pair: [number, number] = x.id < y.id ? [x.id, y.id] : [y.id, x.id];
+        joins.set(pair.join(','), pair);
+      }
+  const out = new Set<string>();
+  if (joins.size < 2) return out;
+  for (const f of facts) {
+    if (f.kind !== 'collinear' || f.expressions) continue;
+    const points = new Set(f.objects);
+    let count = 0;
+    for (const [a, b] of joins.values()) {
+      if (points.has(a) && points.has(b) && ++count === 2) {
+        out.add(f.key);
+        break;
+      }
+    }
+  }
+  return out;
 }

@@ -2,7 +2,7 @@
  * longer derivations, identifications and the folded standard entries, in that order.
  * Only facts actually kept for display can become premises or own consequences. */
 import { attribute, displayOrder } from './standard-attribution';
-import { knownCarrier, orderOf } from './priority';
+import { commonJoins, knownCarrier, orderOf } from './priority';
 import { claimsOf, explain, LONG_DERIVATION_COST, type ArgumentsByKey } from './explain';
 import type { Derivation } from './types';
 import type { Document } from '@geomira/kernel/document';
@@ -40,6 +40,8 @@ export function preliminary(
   order: ReadonlyMap<number, number>,
   closure?: Closure,
 ): FoundFact[] {
+  const shared = commonJoins(facts);
+  const level = (f: FoundFact) => (shared.has(f.key) ? -1 : orderOf(f.kind, f, closure));
   const kindIndex = (k: string) => kinds.kinds.findIndex((x) => x.name === k);
   const latest = (f: FoundFact) => Math.max(-1, ...f.objects.map((id) => order.get(id) ?? -1));
   // A group counts as one fact of its kind: an n-ary group its kind's arity, a class its link.
@@ -51,7 +53,7 @@ export function preliminary(
     (a, b) =>
       cmp(a.tier ?? 1, b.tier ?? 1) ||
       cmp(a.tag === undefined ? 0 : 1, b.tag === undefined ? 0 : 1) ||
-      cmp(orderOf(a.kind, a, closure), orderOf(b.kind, b, closure)) ||
+      cmp(level(a), level(b)) ||
       cmp(a.exact ? 0 : 1, b.exact ? 0 : 1) ||
       cmp(size(a), size(b)) ||
       cmp(b.standsFor ?? 1, a.standsFor ?? 1) ||
