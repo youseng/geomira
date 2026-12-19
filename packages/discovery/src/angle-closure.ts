@@ -28,6 +28,7 @@ export function* closureRows(c: ClosureState, vars: AngleVars): Generator<Relati
           yield {
             v: new Row(vars).add(d, 1).add(t(p), -1).add(t(q), -1).equals(90),
             rule: 'Chord direction',
+            arc: { circle, direction: vars.col(d) },
             inputs,
           };
       }
@@ -40,6 +41,7 @@ export function* closureRows(c: ClosureState, vars: AngleVars): Generator<Relati
           yield {
             v: new Row(vars).add(d, 1).add(t(p), -2).equals(0),
             rule: 'Radius direction',
+            arc: { circle, direction: vars.col(d) },
             inputs,
           };
       }
@@ -74,6 +76,7 @@ function* tangentRows(
           .add(t(touch), -2)
           .equals(90),
         rule: 'Tangent direction',
+        arc: { circle, direction: vars.col(`P:${c.parallelClass(line)}`) },
         inputs: [
           c.reasons?.get(`tangent(${pair})`),
           c.reasons?.get(onKey(touch, line)),

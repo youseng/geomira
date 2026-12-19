@@ -1,4 +1,5 @@
 /** Congruences from maps. Every direction substitution carries its incidence witnesses. */
+import { rotationRows } from './rotation-rows';
 import { lineDir, pointDir } from './angle-rules';
 import { AngleVars, degrees, Row } from './angles';
 import type { ClosureState } from './closure-view';
@@ -19,6 +20,7 @@ function* similarityRows(c: ClosureState, vars: AngleVars, m: MapRecord): Genera
   const turn = degrees(m.turn);
   if (s === 1 && turn !== undefined)
     yield { v: new Row(vars).add(phi, 1).equals(turn), rule: 'Rotation angle', inputs: [source] };
+  yield* rotationRows(c, vars, m);
   const pairs = pointPairs(c, m);
   for (let i = 0; i < pairs.length; i++)
     for (let j = i + 1; j < pairs.length; j++) {

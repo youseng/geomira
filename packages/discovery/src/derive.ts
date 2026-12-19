@@ -123,7 +123,8 @@ export class Knowledge {
     return chosen;
   }
 
-  private *prefixes(): Generator<Knowledge> {
+  /** Include the same comparable prefixes for rules that consume inline terms. */
+  *prefixes(): Generator<Knowledge> {
     if (this.standaloneLimit === undefined) yield this;
     for (let k = this.earlier(); k !== undefined; k = k.earlier())
       if (k.standaloneLimit === undefined) yield k;
