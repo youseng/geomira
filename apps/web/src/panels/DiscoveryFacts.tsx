@@ -7,6 +7,7 @@ import type { Document } from '@geomira/kernel/document';
 import { addFact, hasFact } from '../discovery-actions';
 import type { DiscoveryRuns, DoneRun } from '../discovery-runs';
 import { MathText } from '../MathText';
+import { DerivationView } from './DiscoveryDerivation';
 import type { EditorStore } from '../store';
 import {
   factText,
@@ -108,6 +109,7 @@ export const FactCard = memo(function FactCard(props: CardProps) {
         </div>
         <Statement doc={run.doc} fact={fact} />
         <Evidence {...props} />
+        <DerivationView fact={fact} run={run} />
         <button
           type="button"
           disabled={!fresh || added}

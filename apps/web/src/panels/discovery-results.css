@@ -166,3 +166,50 @@
     min-height: 44px;
   }
 }
+
+.discovery-find .fact-derivation {
+  margin-top: 3px;
+  font-size: 12px;
+}
+
+.discovery-find .fact-derivation > summary {
+  margin: 0;
+  color: var(--accent);
+}
+
+.discovery-find .fact-derivation p {
+  margin: 4px 0;
+}
+
+.discovery-find .derivation-key,
+.discovery-find .step-inputs {
+  color: var(--muted);
+}
+
+.discovery-find .derivation-steps {
+  padding-inline-start: 2.45em;
+  margin: 4px 0;
+}
+
+.discovery-find .derivation-steps li,
+.discovery-find .derivation-parents li {
+  font-size: 12px;
+  padding: 4px 0;
+  border-block-start: 1px solid var(--border);
+}
+
+.discovery-find .derivation-steps li::marker {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.discovery-find .step-output,
+.discovery-find .derivation-parents li {
+  font: 14px/1.45 var(--serif);
+}
+
+@media (max-width: 760px) {
+  .discovery-find .fact-derivation button {
+    min-height: 44px;
+  }
+}
