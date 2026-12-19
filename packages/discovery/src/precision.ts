@@ -1,7 +1,7 @@
 /**
- * ADR-0124. Try to falsify an apparent numeric coincidence independently of
+ * ADR-0124 and ADR-0129. Try to falsify an apparent numeric coincidence independently of
  * the figure scale and of the local job's noise estimate. Never accept a
- * candidate on this evidence. An unavailable calculation supplies no evidence.
+ * candidate on this evidence. Withhold a link if this calculation is unavailable.
  */
 import { argMismatch, paramAt, type ClaimKindSpec } from '@geomira/claims/kind';
 import { ndgFailure } from '@geomira/claims/ndg';
@@ -11,12 +11,27 @@ import { expressionValue, type Evaluation } from '@geomira/kernel/evaluate';
 import type { Expr } from '@geomira/kernel/expr';
 import type { Registry } from '@geomira/kernel/registry';
 import type { EvalContext } from '@geomira/kernel/tool';
-import { isUnavailable, numOf, type Value } from '@geomira/kernel/value';
-import { FloatField } from '@geomira/num/float-field';
-import { FLOOR_MIN } from '@geomira/num/tolerance';
-import { inexact, isInexact } from '@geomira/num/field';
-import { IntervalField as F, type Interval } from '@geomira/num/interval-field';
+import { numbersOf, numOf, type Value } from '@geomira/kernel/value';
+import { DISCOVERY_GUARD_BITS } from '@geomira/num/tolerance';
+import { inexact, isInexact, type Field } from '@geomira/num/field';
+import { IntervalField, UNIT, type Interval } from '@geomira/num/interval-field';
 import type { Ticking } from './ticking';
+
+// Reserve more than half the 320-bit significand for propagation.
+// Two rationals in this range differ by at least 2^-256 if distinct.
+const MAX_INPUT = 1n << 128n;
+const F: Field<Interval> = Object.freeze({
+  ...IntervalField,
+  fromRational(r) {
+    if (r.num > MAX_INPUT || r.num < -MAX_INPUT || r.den > MAX_INPUT)
+      return inexact('Input exceeds the resolution of the discovery check');
+    return IntervalField.fromRational(r);
+  },
+} satisfies Field<Interval>);
+
+function unresolved(x: Interval): boolean {
+  return x.hi - x.lo > UNIT >> DISCOVERY_GUARD_BITS;
+}
 
 export type GuardedScreen = Screen & { readonly precision?: Precision };
 type Outcome = 'excluded' | 'consistent' | 'unavailable' | 'undefined';
@@ -32,16 +47,14 @@ function value<T>(e: Evaluation<T>, arg: Expr | ScreenArg): Value<T> {
 export class Precision {
   constructor(private readonly e: Evaluation<Interval>) {}
 
-  /** Only after a true ordinary decision. A failed construction or
-   * a large residual on a numerical-only path can also veto discovery.
-   * Keep all of these cases distinct in the independent audit. */
-  rejects(screen: Screen, k: ClaimKindSpec, args: readonly (Expr | ScreenArg)[]): boolean {
+  /** After a true ordinary decision, decline inconclusive calculations
+   * as well as separated ones. Never substitute the drawing residual. */
+  rejection(k: ClaimKindSpec, args: readonly (Expr | ScreenArg)[]): string | undefined {
     const outcome = this.test(k, args);
-    if (outcome !== 'unavailable') return outcome !== 'consistent';
-    const e = { ...this.e, field: FloatField, values: screen.values };
-    const vs = args.map((a) => value(e, a));
-    if (vs.some(isUnavailable)) return true;
-    return !(screen.residual(k, vs) <= FLOOR_MIN);
+    if (outcome === 'consistent') return undefined;
+    return outcome === 'excluded'
+      ? 'separated at higher precision'
+      : 'higher-precision check inconclusive';
   }
 
   test(k: ClaimKindSpec, args: readonly (Expr | ScreenArg)[]): Outcome {
@@ -51,12 +64,15 @@ export class Precision {
         const v = value(this.e, arg);
         if (v.kind === 'undefined') return 'undefined';
         if (isInexact(v) || argMismatch(k, v, paramAt(k, i), i, '')) return 'unavailable';
+        if (numbersOf(v).some(unresolved)) return 'unavailable';
         vs.push(v);
       }
       const a = k.algebra(F, vs, this.e.ctx);
       if ('kind' in a) return 'unavailable';
       if (a.conditions.some((x) => x.lo > 0n || x.hi < 0n)) return 'excluded';
       if (a.order.some((o) => (o.strict ? o.value.hi <= 0n : o.value.hi < 0n))) return 'excluded';
+      if (a.conditions.some(unresolved) || a.order.some((o) => unresolved(o.value)))
+        return 'unavailable';
       const ndg = ndgFailure(F, a.ndg, this.e.ctx);
       return ndg ? (ndg.status === 'degenerate' ? 'excluded' : 'unavailable') : 'consistent';
     } catch (err) {

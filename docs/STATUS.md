@@ -36,6 +36,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0131 | Lead      | Motion checks for every link                                |
 | 0132 | Lead      | Conic anchors and independent gliders                       |
 | 0133 | Lead      | Nondegenerate pencil sections                               |
+| 0134 | Lead      | Construction evidence at infinity                           |
+| 0135 | Lead      | Configuration tags and immediate cyclic consequences        |
 
 ### Progress
 
@@ -52,6 +54,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-19 14:09 UTC • Verified and merged the provenance worker at `74ddd1d`. Finder and claim sources at `2fa01d2` match the measured combined preview. Its 78 focused web tests also passed. Next reduce repeated equalities, check transformed figures and finish the phone layout verification. The combined preview found 33/41 development goals (80.5%), 0 folded, 0 hidden, median 1 and p90 7 above, 0/880 audit failures. The separate 76-drawing solution review went from 20 to 25/71 eligible steps, 3 in folds, 14 hidden and 0/1,109 failures. In the first simulated development review 262/579 upper-tier units were trivial, 210 standard, 51 useful and 56 key. Reviewers also flagged 230 links in 65 mixed classes. We now distinguish order within a range from full-line incidence. A full archived solution checkpoint is running.
 
 ### Done
+
+- [Inconclusive outcomes](adr/0129-require-a-resolved-interval-check.md) are withheld. The [boundary tests](../packages/discovery/test/precision-boundaries.test.ts) include 18 adverse cases and four controls, with 60 focused tests green. Both directions of the [pencil rule](adr/0133-pencils-and-section-points.md) now require a proper section. [The tests](../packages/discovery/test/pencil-guards.test.ts) cover two false transfers and 36 configurations with both transfers valid.
 
 - The [anchor tests](../packages/discovery/test/conic-anchors.test.ts) caught a false identification from reordering points on a conic. [ADR-0132](adr/0132-conic-anchors.md) also separates independently movable gliders. All 20 focused tests passed.
 
@@ -124,6 +128,8 @@ The baseline has independent audit failures. Run `pnpm discovery:benchmark --all
 No new mathematical assertions at the baseline.
 
 ### Changed frozen tests
+
+- [ADR-0129](adr/0129-require-a-resolved-interval-check.md) • Addition only in `packages/num/test/exports.test.ts` for the enclosure resolution setting in the numerical package.
 
 - [ADR-0124](adr/0124-interval-screen.md) • Additions only in `packages/num/test/exports.test.ts` to check the new subpath, exact runtime names and frozen interval object.
 

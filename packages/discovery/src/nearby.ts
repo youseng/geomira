@@ -42,11 +42,11 @@ export function* nearbySteps(
       if (original.kind !== 'true') return original;
       for (const { s, p } of other) {
         const trial = s.decide(kind, args);
-        if (trial.kind === 'false' || (trial.kind === 'true' && p.rejects(s, kind, args)))
+        if (trial.kind === 'false' || (trial.kind === 'true' && p.rejection(kind, args)))
           return { kind: 'ambiguous', reason: 'changes under a nearby motion' };
       }
-      if (precision.rejects(base, kind, args))
-        return { kind: 'ambiguous', reason: 'separated at higher precision' };
+      const reason = precision.rejection(kind, args);
+      if (reason) return { kind: 'ambiguous', reason };
       return original;
     },
   };

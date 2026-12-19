@@ -108,7 +108,10 @@ export function* checkFact(e: CheckEnv, f: Fact, run: number): Ticking<Verdict |
     const kind = e.kinds.get(f.kind);
     if ('reason' in screen || !kind) return 'cannot check this drawing';
     const p = e.screen?.precision ?? (yield* precisionSteps(e.job.doc, e.env.registry, screen.ctx));
-    if (p.rejects(screen, kind, claimArgsOf(f))) return 'separated at higher precision';
-    return (yield* branchChallenge({ ...e, screen }, f, w)) ?? summary(v);
+    return (
+      (yield* branchChallenge({ ...e, screen }, f, w)) ??
+      p.rejection(kind, claimArgsOf(f)) ??
+      summary(v)
+    );
   }
 }

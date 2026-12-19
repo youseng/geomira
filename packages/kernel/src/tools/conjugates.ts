@@ -10,6 +10,15 @@ import { pointOf, undef, type Value, type Vec } from '../value';
 import { badArgs, pointsOf } from './args';
 import { circumcenterOf, triangle } from './triangle';
 
+/** Divide a vector by a known nonzero weight. Computing the reciprocal
+ * first can lose the entire quotient in fixed-point arithmetic (ADR-0129).
+ * A divisor crossing zero makes the interval calculation unavailable. */
+function divideWeight<T>(F: Field<T>, num: Vec<T>, weight: T): Vec<T> {
+  return F.kind === 'interval'
+    ? { x: F.div(num.x, weight), y: F.div(num.y, weight) }
+    : vScale(F, num, F.div(F.one, weight));
+}
+
 /** |X − Y|². */
 function d2<T>(F: Field<T>, X: Vec<T>, Y: Vec<T>): T {
   const w = vSub(F, X, Y);
@@ -47,7 +56,8 @@ function isogonal<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): 
   if (F.isZero(pow, 'area', ctx))
     return undef('P is on the circumcircle: its isogonal conjugate is at infinity');
   const S = F.neg(F.mul(F.mul(t.cross, t.cross), pow));
-  const X = vAdd(F, A, vScale(F, vAdd(F, vScale(F, t.u, wu), vScale(F, t.v, uv)), F.div(F.one, S)));
+  const num = vAdd(F, vScale(F, t.u, wu), vScale(F, t.v, uv));
+  const X = vAdd(F, A, divideWeight(F, num, S));
   return pointOf(X.x, X.y);
 }
 
@@ -62,7 +72,7 @@ function symmedian<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext):
   if ('kind' in t) return t;
   const [b2, c2] = [vDot(F, t.v, t.v), vDot(F, t.u, t.u)];
   const sum = vAdd(F, vScale(F, t.u, b2), vScale(F, t.v, c2));
-  const d = vScale(F, sum, F.div(F.one, F.add(b2, c2)));
+  const d = divideWeight(F, sum, F.add(b2, c2));
   return { kind: 'line', p: { x: t.a.x, y: t.a.y }, d, lo: null, hi: null, chiral: false };
 }
 
@@ -84,7 +94,7 @@ export function symmedianPoint<T>(
   const a2 = d2(F, t.v, t.u);
   // a² + b² + c² > 0: the vertices are distinct (triangle() checked them).
   const sum = vAdd(F, vScale(F, t.u, b2), vScale(F, t.v, c2));
-  const K = vAdd(F, t.a, vScale(F, sum, F.div(F.one, F.add(a2, F.add(b2, c2)))));
+  const K = vAdd(F, t.a, divideWeight(F, sum, F.add(a2, F.add(b2, c2))));
   return pointOf(K.x, K.y);
 }
 

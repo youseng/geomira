@@ -18,6 +18,10 @@ export const BAND = 1e-7;
 /** Lower clamp of the noise floor, so that "0 < 100·0" cannot fail on exact-looking results. */
 export const FLOOR_MIN = 1e-14;
 
+/** Minimum absolute resolution of a discovery enclosure, in fractional bits.
+ * A wider enclosure cannot resolve a comparison. It never licenses equality. */
+export const DISCOVERY_GUARD_BITS = 128n;
+
 /** A sample whose noise floor exceeds this is ILL-CONDITIONED (invalid, not false). */
 export const FLOOR_MAX = 1e-6;
 
