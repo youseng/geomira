@@ -1,5 +1,82 @@
 # STATUS
 
+## Run • Olympiad discovery • NOT ACCEPTED, awaiting maintainer review
+
+Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task takes the merged repository as its baseline. It does not change the acceptance status of earlier work. The maintainer subsequently requested a PR and merge, overriding the delivery instructions in §§0 and 7 of the [task](prompts/discovery-for-olympiad-solvers.md).
+
+### ADR reservations
+
+| ADR  | Owner     | Scope                                                       |
+| ---- | --------- | ----------------------------------------------------------- |
+| 0106 | W1        | Result identity                                             |
+| 0107 | W2        | Derivation costs, closure and provenance                    |
+| 0108 | W3        | Base triangles and centre recognition                       |
+| 0109 | W4        | Triangle configurations and their hypotheses                |
+| 0110 | Lead      | Confirmation, ranking, groups and search budget             |
+| 0111 | W6 and W7 | Public discovery and retained test boundary                 |
+| 0112 | W5        | Length ratios                                               |
+| 0113 | W4        | Simson, Miquel, radical axes and direct spiral similarities |
+
+### Progress
+
+- 2026-12-19 10:38 UTC • W0. Metrics frozen at `b523ce8` before any change to product behavior. 16/41 eligible found (39.0%), 0 folded, 3 hidden on development, 36/74 eligible found (48.6%), 0 folded, 12 hidden on hold-out. Investigate the independent audit failures using development alone. Next up are identity, provenance, recognition and standard configurations.
+
+### Done
+
+- [Benchmark](benchmarks/discovery-metrics.md) and [harness tests](../scripts/discovery-benchmark/benchmark.test.ts), including ADR-0065's unequal fixed radii in a drawing with a far point.
+
+### Not done
+
+Integration, independent reviews and release verification are in progress.
+
+### Known bugs
+
+The prior result identity issue in [the reactivation gates](claims-reactivation.md) is open at baseline. Edit an assumption without changing any objects to reproduce.
+
+The baseline has independent audit failures. Run `pnpm discovery:benchmark --all --out report.md` at a checkpoint to reproduce. The public gate remains closed.
+
+### Uncertain
+
+No new mathematical assertions at the baseline.
+
+### Changed frozen tests
+
+None at the baseline.
+
+### Acceptance command output
+
+Node v22.24.0 and pnpm 10.28.0. Base `pnpm install --frozen-lockfile && pnpm verify` on the clean checkout.
+
+```text
+Done in 1s using pnpm v10.28.0
+All matched files use Prettier code style!
+✔ no dependency violations found (1194 modules, 6777 dependencies cruised)
+ok   tolerance: 1963 files scanned, 0 violation(s)
+ok   file-length: 1963 files scanned, 0 violation(s)
+ok   test-count: 6274 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 1963 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 1963 files scanned, 0 violation(s)
+ Test Files  635 passed (635)
+      Tests  6274 passed (6274)
+   Duration  450.10s (transform 32.48s, setup 0ms, import 230.92s, tests 938.70s, environment 70ms)
+Statements   : 95.51% ( 23318/24413 )
+Branches     : 89.52% ( 19376/21642 )
+Lines        : 97.67% ( 19270/19728 )
+```
+
+Initial checkpoint on the unchanged finder. [Both per-figure tables](benchmarks/discovery-baseline.md) include exclusions, caps, counts and failures.
+
+```text
+$ pnpm discovery:benchmark --all --out docs/benchmarks/discovery-baseline.md
+Development | 48 figures, 49 claims | 16/41 eligible found (39.0%), 0 folded, 3 hidden | above median 1, p90 3 | 1/949 audit failures | median 2562.9 ms, max 6440.9 ms
+Hold-out | 77 figures, 80 claims | 36/74 eligible found (48.6%), 0 folded, 12 hidden | above median 1, p90 4 | 0/1648 audit failures | median 1922.2 ms, max 11320.2 ms
+```
+
+### Requests
+
+Maintainer review and acceptance remain separate from the requested merge.
+
 ## ISL Examples and live contest claims (ADR-0104, ADR-0105)
 
 ### Done
