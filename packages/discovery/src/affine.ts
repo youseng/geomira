@@ -241,7 +241,9 @@ export class AffineIncidence {
     const size = Math.max(Math.abs(value.x), Math.abs(value.y));
     // Decline a chart whose floating-point resolution is as coarse as the decision band.
     if (!(size <= FLOAT_ARG_LIMIT && size * Number.EPSILON < this.band)) return undefined;
-    const r = recipe(def.tool);
+    // A nested expression still names a point. Use it as an independent
+    // variable without reading, copying or equating any of its subexpressions.
+    const r = def.args.some((a) => a.kind === 'call') ? undefined : recipe(def.tool);
     if (!r) {
       const step = { output: key, rule: 'Named point', inputs: [] };
       return { key, steps: [step], value, weights: new Map([[id, ONE]]) };

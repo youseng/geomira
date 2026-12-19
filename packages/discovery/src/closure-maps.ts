@@ -146,6 +146,40 @@ export function mapUnions(c: ClosureState): boolean {
   return changed;
 }
 
+/** ADR-0122. A similarity carries points of a line or circle to its image.
+ * Include the fixed points, with their actual incidence as a premise.
+ * Only the carriers enter the raw sets. Range evidence remains separate. */
+function carryIncidences(
+  c: ClosureState,
+  m: MapRecord,
+  raw: { lines: Map<string, Set<string>>; circles: Map<string, Set<string>> },
+): boolean {
+  if (m.type !== 'similarity' && m.type !== 'anti-similarity') return false;
+  let changed = false;
+  for (const x of imagesOf(c, m)) {
+    const line = c.isLine(x.pre) && c.isLine(x.img);
+    if (!line && !(c.isCircle(x.pre) && c.isCircle(x.img))) continue;
+    const from = line ? c.lines.find(x.pre) : c.circles.find(x.pre);
+    const points = line ? c.lineSets.get(from) : c.circleSets.get(from);
+    if (!points) continue;
+    const target = line ? raw.lines : raw.circles;
+    const marked = target.get(x.img) ?? new Set<string>();
+    for (const [p, q] of pointPairs(c, m)) {
+      if (!points.has(c.points.find(p)) || marked.has(q) || !c.at(p) || !c.at(q)) continue;
+      const reason = c.reasons?.put(onKey(q, x.img), 'Incidence under a similarity', [
+        mapSource(c, m.key),
+        ...aliases(c, [x.pre]),
+        ...onInputs(c, p, from),
+      ]);
+      if (c.reasons && !reason) continue;
+      marked.add(q);
+      target.set(x.img, marked);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 /**
  * A point a reflection in a line or a circle inversion fixes is on its mirror (the fixed set
  * is exactly that curve): added to the curve's raw incidences (raw: the raw lines and circles).
@@ -157,6 +191,7 @@ export function fixedIncidences(
 ): boolean {
   let changed = false;
   for (const m of c.terms.maps.values()) {
+    if (carryIncidences(c, m, raw)) changed = true;
     const curve = m.fixedCurve;
     if (curve === undefined || (m.type !== 'inversion' && m.type !== 'anti-similarity')) continue;
     const sets = c.isLine(curve) ? raw.lines : c.isCircle(curve) ? raw.circles : undefined;
