@@ -1,64 +1,34 @@
 /**
  * The find job's confirmation (ADR-0035 decision 11, ADR-0039): each unit (a fact, or a group
  * standing for several) is appended to the document as a claim and tested by claims' runJob in
- * the LOCAL regime; a class is tested check by check (group.ts), and when a check fails it is
+ * the LOCAL regime; a class is tested link by link, and when a check fails it is
  * rebuilt from the checks that hold (a numeric coincidence of the screen never sinks the facts
  * it was grouped with); an n-ary group that fails is tested part by part after the other units.
  * Only HOLDS IN THIS CONFIGURATION is reported, with the rungs used. Every runJob is one test of the budget; each
  * sample is one step of the job.
  */
-import { deriveSeed } from '@geomira/num/rng';
-import type { Document } from '@geomira/kernel/document';
-import type { ClaimKinds } from '@geomira/claims/kind-registry';
-import { runJob } from '@geomira/claims/job';
 import type { Verdict } from '@geomira/claims/verdict';
 import type { Candidate } from './candidates';
 import type { Unit } from './group';
+import { checkFact, type CheckEnv } from './local-check';
+import { asSteps } from './ticking';
 import { rungText } from './text';
-import {
-  claimArgsOf,
-  type DiscoveryCommand,
-  type DiscoveryEnv,
-  type DiscoveryProgress,
-  type Fact,
-  type FindJob,
-  type FoundFact,
-  type LemmaTag,
-  type Unconfirmed,
+import type {
+  DiscoveryCommand,
+  DiscoveryProgress,
+  Fact,
+  FoundFact,
+  LemmaTag,
+  Unconfirmed,
 } from './types';
 
-/** The document with the fact as a claim, and the claim's id. */
-export function withFact(
-  doc: Document,
-  f: Pick<Fact, 'kind' | 'args' | 'expressions'>,
-): { doc: Document; id: number } {
-  const id = doc.nextId;
-  return {
-    doc: {
-      ...doc,
-      nextId: id + 1,
-      claims: [...doc.claims, { id, kind: f.kind, args: claimArgsOf(f) }],
-    },
-    id,
-  };
-}
+export { withFact } from './local-check';
 
 export function asFact(c: Candidate): Fact {
   return { kind: c.kind.name, args: c.args, key: c.key, objects: c.objects };
 }
 
-/** What a local test of a unit gave: its verdicts, the host's command, or why it did not run. */
-type Tested =
-  | { readonly kind: 'verdicts'; readonly verdicts: readonly Verdict[] }
-  | { readonly kind: 'command'; readonly cmd: 'cancel' | 'stop' }
-  | { readonly kind: 'failed'; readonly reason: string }
-  | { readonly kind: 'budget' };
-
-export interface ConfirmEnv {
-  readonly job: FindJob;
-  readonly env: DiscoveryEnv;
-  readonly kinds: ClaimKinds;
-  readonly n: number;
+export interface ConfirmEnv extends CheckEnv {
   /** runJob runs allowed in all (the test budget), the runs made before included. */
   readonly tests: number;
   /** runJob runs made before, by an earlier round (ADR-0052; none: 0). They number the seeds. */
@@ -84,43 +54,11 @@ function progress(phase: string, done: number, total: number): DiscoveryProgress
   return { kind: 'progress', job: 'find', phase, done, total };
 }
 
-/** One runJob of one claim; `run` numbers it (its seed and the progress line). */
-function* testClaim(
-  e: ConfirmEnv,
-  c: Candidate,
-  run: number,
-  total: number,
-): Generator<DiscoveryProgress, Tested, DiscoveryCommand> {
-  const w = withFact(e.job.doc, asFact(c));
-  const it = runJob(
-    {
-      kind: 'testClaim',
-      regime: 'local',
-      doc: w.doc,
-      claim: w.id,
-      seed: deriveSeed(e.job.seed, run + 1),
-      n: e.n,
-    },
-    {
-      registry: e.env.registry,
-      kinds: e.kinds,
-      ...(e.env.entropy === undefined ? {} : { entropy: e.env.entropy }),
-    },
-  );
-  for (let r = it.next(); ; r = it.next()) {
-    if (r.done === true) {
-      const v = r.value;
-      if (v.kind === 'verdict') return { kind: 'verdicts', verdicts: [v.verdict] };
-      return { kind: 'failed', reason: v.kind === 'invalid' ? v.reason : 'cancelled' };
-    }
-    const cmd = yield progress(`testing ${String(run + 1)} of ${String(total)}`, run, total);
-    if (cmd !== undefined) return { kind: 'command', cmd };
-  }
-}
-
-/** The claims a unit is tested as: a class's checks (group.ts), else itself. */
+/** Check the links as displayed, even when a smaller spanning forest would join the class. */
 function claimsOf(u: Unit): readonly Candidate[] {
-  return u.checks ?? [u];
+  if (u.chain === undefined) return [u];
+  // The independent bridges also guard regrouping when a link fails.
+  return [...new Map([...(u.checks ?? []), ...u.chain].map((c) => [c.key, c])).values()];
 }
 
 /** The rungs of every link, as one text when they agree. */
@@ -169,19 +107,15 @@ function* testUnit(
 ): Generator<DiscoveryProgress, Outcomes | { cmd: 'cancel' | 'stop' }, DiscoveryCommand> {
   const out: Outcomes = new Map();
   for (const c of claimsOf(u)) {
-    const t = yield* testClaim(e, c, p.runs, p.total);
-    p.runs++;
-    if (t.kind === 'command') return { cmd: t.cmd };
-    const v = t.kind === 'verdicts' ? t.verdicts[t.verdicts.length - 1] : undefined;
-    const o =
-      v?.kind === 'holds'
-        ? { holds: v }
-        : {
-            not:
-              t.kind === 'failed' ? t.reason : t.kind === 'budget' ? 'budget' : (v?.kind ?? 'none'),
-          };
+    const run = p.runs++;
+    const t = yield* asSteps<Verdict | string, DiscoveryProgress, DiscoveryCommand>(
+      checkFact(e, asFact(c), run),
+      () => progress(`testing ${String(run + 1)} of ${String(p.total)}`, run, p.total),
+    );
+    if ('cmd' in t) return { cmd: t.cmd };
+    const o = typeof t.value === 'string' ? { not: t.value } : { holds: t.value };
     out.set(c.key, o);
-    if ('not' in o && u.checks === undefined) break;
+    if ('not' in o && u.chain === undefined) break;
   }
   return out;
 }
@@ -208,7 +142,7 @@ function holding(u: Unit, out: Outcomes): Verdict[] | undefined {
  * unconfirmed and its parts are tested on their own after the other units.
  */
 function settleFailed(e: ConfirmEnv, u: Unit, out: Outcomes, p: Progress): void {
-  if (u.checks === undefined) {
+  if (u.chain === undefined) {
     const bad = [...out.values()].find((o) => 'not' in o);
     p.unconfirmed.push({
       fact: asFact(u),
@@ -219,7 +153,7 @@ function settleFailed(e: ConfirmEnv, u: Unit, out: Outcomes, p: Progress): void 
     return;
   }
   const ok = new Set<string>();
-  for (const c of u.checks) {
+  for (const c of claimsOf(u)) {
     const o = out.get(c.key);
     if (o !== undefined && 'holds' in o) ok.add(c.key);
     else
