@@ -8,6 +8,12 @@ The finder can label a familiar result after finding it ([ADR-0035](0035-finder-
 
 Each entry has a name, its explanation and a matcher over the construction closure. Read only definitions, registry map facts and closure classes. The input knowledge contains no displayed facts, so these entries have no identification parents. Point names and claims play no part. Use coordinates to reject coincidences, ambiguous or degenerate triangles and other failed nondegeneracy conditions. Use the existing decision band. Return claims on existing object IDs. The screen can reject a proposal. The finder must check the current figure and run the local test before displaying a proposal or adding it to the closure and angle lattice.
 
+### Simson line
+
+For a noncollinear base triangle ABC, require a fourth point P on the circumcircle and distinct perpendicular feet X, Y, Z onto BC, CA, AB. Report X, Y, Z collinear. Membership of A, B, C and P in one circle class is necessary. For each foot the closure must establish both side incidence and perpendicularity of the line to P. This covers an intersection with a perpendicular as well as the foot tool.
+
+In the generic case the two right-angle circles give ∡XYP = ∡BCP and ∡ZYP = ∡BAP. These angles agree modulo 180° because A, B, C and P are concyclic. A foot at a vertex is allowed by continuity provided all three feet remain distinct. A source at a vertex is excluded.
+
 ### Spiral similarity
 
 For a direct similarity fixing S with A ↦ C and B ↦ D, let X be a point on both AC and BD. Require six pairwise distinct finite points and noncollinear XAB and XCD. Then X, A, B, S are concyclic, as are X, C, D, S. Also report incidence of S with either circle when named.
