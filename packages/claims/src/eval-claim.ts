@@ -13,7 +13,10 @@ import type { Registry } from '@geomira/kernel/registry';
 import { EXACT_BUDGET_BITS } from './constants';
 import type { ClaimKinds } from './kind-registry';
 import { CURRENT_FIGURE_SEED } from './current';
-import { prepare } from './prepare';
+import { evalContextFor } from '@geomira/kernel/context';
+import { writeFree, type Assignment } from './free';
+import { chartValues, prepare, type Prepared } from './prepare';
+import { closureOf } from './probes';
 import { decideSample, type RungName, type SampleOutcome } from './rungs';
 
 export type ClaimValue =
@@ -62,10 +65,60 @@ export function evalClaim(
 ): ClaimValue {
   const p = prepare(doc, claimId, registry, options.kinds);
   if (!p.ok) return { value: 'undefined', status: 'invalid', reason: p.reason };
-  const outcome = decideSample(p.prepared, p.prepared.doc, {
+  return current(p.prepared, options);
+}
+
+function current(prep: Prepared, options: EvalOptions): ClaimValue {
+  const outcome = decideSample(prep, prep.doc, {
     budgetBits: options.budgetBits ?? EXACT_BUDGET_BITS,
     rng: createRng(options.seed ?? CURRENT_FIGURE_SEED),
     hypotheses: false,
   });
   return valueOf(outcome);
+}
+
+/**
+ * Repeated current-figure checks on the same construction (ADR-0143). Only
+ * root literal edits preserve every site and chart probe expression verbatim.
+ * Rebuild for other edits and for changes in the set of active gliders.
+ * Each call starts from the original coordinates and a fresh noise stream.
+ */
+export function evalAtMoves(
+  doc: Document,
+  claimId: number,
+  registry: Registry,
+  options: EvalOptions = {},
+): (moves: readonly Assignment[]) => ClaimValue {
+  const p = prepare(doc, claimId, registry, options.kinds);
+  const fresh = (moves: readonly Assignment[]) =>
+    evalClaim(writeFree(doc, moves), claimId, registry, options);
+  if (!p.ok) return fresh;
+  const prep = p.prepared;
+  const roots = new Map(prep.free.filter((x) => !x.path.length).map((x) => [x.id, x]));
+  const probes = prep.doc.objects.slice(doc.objects.length);
+  const charts = prep.gliderProbes;
+  const keep = charts.length
+    ? closureOf(
+        prep.doc,
+        charts.map((x) => x.probe),
+      )
+    : undefined;
+  return (moves) => {
+    for (const { input } of moves) {
+      const original = roots.get(input.id);
+      if (!original || input.path.length || input.slots.some((x, i) => original.slots[i] !== x))
+        return fresh(moves);
+    }
+    const placed = writeFree(doc, moves);
+    const c = evalContextFor(placed);
+    if (!c.ok) return { value: 'undefined', status: 'invalid', reason: c.reason };
+    const moved = { ...prep.doc, objects: [...placed.objects, ...probes] };
+    const gliderObjects = charts.length
+      ? chartValues(moved, registry, c.ctx, charts, keep)
+      : prep.gliderObjects;
+    for (const { key } of charts) {
+      if (gliderObjects.get(key)?.kind !== prep.gliderObjects.get(key)?.kind) return fresh(moves);
+    }
+    return current({ ...prep, doc: moved, baseCtx: c.ctx, gliderObjects }, options);
+  };
 }

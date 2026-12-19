@@ -3,7 +3,7 @@
  * These deterministic challenges may veto a local verdict and never raise its tally.
  */
 import { LOCAL_SIGMA } from '@geomira/claims/constants';
-import { readFree, writeFree, type FreeInput } from '@geomira/claims/free';
+import { readFree, writeFree, type Assignment, type FreeInput } from '@geomira/claims/free';
 import type { Screen } from '@geomira/claims/screen';
 import type { Document } from '@geomira/kernel/document';
 import { figureDiameter } from '@geomira/kernel/figure-size';
@@ -97,18 +97,18 @@ function charts(doc: Document, s: Screen, dependencies: ReadonlySet<number>) {
 }
 
 /** Fixed radii are constants. Change only relevant free inputs in their own chart. */
-export function* challenges(
+export function* singleMoves(
   doc: Document,
   s: Screen,
   dependencies: ReadonlySet<number>,
-): Generator<Document> {
+): Generator<Assignment[]> {
   const size = figureDiameter(doc) ?? s.ctx.scale;
   const d = DEVIATIONS * LOCAL_SIGMA * (size > 0 ? size : s.ctx.scale);
   if (!(d > 0 && Number.isFinite(d))) return;
   for (const { input, v } of charts(doc, s, dependencies)) {
     for (let i = 0; i < (input.kind === 'point' ? RAYS : 2); i++) {
       const values = move(s, input, v, d, i, DEVIATIONS);
-      if (values) yield writeFree(doc, [{ input, values }]);
+      if (values) yield [{ input, values }];
     }
   }
 }
@@ -125,11 +125,11 @@ function reversed(row: number, column: number): boolean {
  * neither individual challenge reaches. Try all pairs of signs through an
  * orthogonal array, in at most 16 rows, along the same eight rays as above.
  */
-export function* jointChallenges(
+export function* jointMoves(
   doc: Document,
   s: Screen,
   dependencies: ReadonlySet<number>,
-): Generator<Document> {
+): Generator<Assignment[]> {
   const group = charts(doc, s, dependencies);
   if (group.length < 2) return;
   const size = figureDiameter(doc) ?? s.ctx.scale;
@@ -145,7 +145,7 @@ export function* jointChallenges(
         const values = move(s, input, v, d, index, JOINT_DEVIATIONS);
         return values ? [{ input, values }] : [];
       });
-      if (moves.length >= 2) yield writeFree(doc, moves);
+      if (moves.length >= 2) yield moves;
     }
 }
 
@@ -153,11 +153,11 @@ export function* jointChallenges(
  * Sliders explicitly expose an interval. Try both ends and the interior eighths
  * one slider at a time. Exact rational interpolation keeps each sample in range.
  */
-export function* sliderChallenges(
+export function* sliderMoves(
   doc: Document,
   s: Screen,
   dependencies: ReadonlySet<number>,
-): Generator<Document> {
+): Generator<Assignment[]> {
   let count = 0;
   const divisions = 8n;
   for (const input of s.free) {
@@ -167,7 +167,18 @@ export function* sliderChallenges(
     if (!min || !max || !current || compare(min, max) >= 0) continue;
     for (let i = 0n; i <= divisions; i++) {
       const t = add(min, mul(sub(max, min), rational(i, divisions)));
-      if (compare(current, t) !== 0) yield writeFree(doc, [{ input, values: [min, max, t] }]);
+      if (compare(current, t) !== 0) yield [{ input, values: [min, max, t] }];
     }
   }
 }
+
+/** Materialise the same sequence for inspection without preparing a claim. */
+function placements(generate: typeof singleMoves) {
+  return function* (doc: Document, screen: Screen, dependencies: ReadonlySet<number>) {
+    for (const changes of generate(doc, screen, dependencies)) yield writeFree(doc, changes);
+  };
+}
+
+export const challenges = placements(singleMoves);
+export const jointChallenges = placements(jointMoves);
+export const sliderChallenges = placements(sliderMoves);
