@@ -9,9 +9,11 @@
  * with the same literal. The rule reads what the closure knows (the line and circle classes and
  * the facts it was given), so a pair like harmonic(A, C; P, X) and the pencil cutting it out is
  * one fact, not two. Sound: every incidence used is one the closure holds; the four lines are
- * distinct line classes and the four points distinct point classes.
+ * distinct classes. Require five geometrically separated finite points and a vertex off the
+ * first chord or section line (ADR-0133).
  */
 import { claimKey, type KeyArg } from '@geomira/claims/symmetry';
+import { circleBase } from './angles';
 import { aliases, lineInputs, onKey } from './closure-reasons';
 import type { Input } from './provenance';
 import type { Closure } from './closure';
@@ -83,6 +85,7 @@ function fromPoints(
     for (const s of c.lineSets.values())
       for (const o of s) if (!onLine.some(([, t]) => t.has(o))) centres.add(o);
   for (const o of centres) {
+    if (!circleBase(c, [o, ...pts])) continue;
     const ls = pts.map((p) => c.lineThrough(o, p));
     const classes = ls.flatMap((l) => (l === undefined ? [] : [`L${l}`]));
     if (classes.length !== 4 || !distinct(classes)) continue;
@@ -125,21 +128,13 @@ function fromLines(
     for (const [curve, t] of sections) {
       const pts = sets.map((s) => common([s, t]).filter((p) => p !== o));
       if (pts.some((x) => x.length !== 1)) continue;
-      const classes = pts.map((x) => `P${x[0] ?? ''}`);
+      const marks = pts.map((x) => x[0] ?? '');
+      if (!circleBase(c, [o, ...marks])) continue;
+      const classes = marks.map((x) => `P${x}`);
       if (!distinct(classes)) continue;
       const known = given(c, PAIRED[kind] ?? '', classes, lits);
       if (known === undefined) continue;
-      trace?.(
-        section(
-          c,
-          known,
-          o,
-          ls,
-          classes.map((x) => x.slice(1)),
-          curve,
-          t.has(o),
-        ),
-      );
+      trace?.(section(c, known, o, ls, marks, curve, t.has(o)));
       return true;
     }
   }
