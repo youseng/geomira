@@ -38,10 +38,11 @@ from the evidence collected by a search.
    Even an empty figure offers both searches. Hovering a fact or moving focus
    into it rings its objects. The stored claim appears only after an explicit
    **Add as claim**, in one undoable edit.
-5. Include **Find facts** and **Find positions** at the end of the roving
-   palette in a foldable **Discover** group
-   ([ADR-0091](0091-palette-by-task.md)). Show the full action names in
-   their descriptions and in tool search
+5. Put **Find facts** and **Find positions** in a foldable **Discover**
+   group just before **Measure** in the roving palette
+   ([ADR-0091](0091-palette-by-task.md)). Keeping the measurement group
+   last lets the whole group fit when a phone scrolls to the final tool.
+   Show the full action names in their descriptions and in tool search
    ([ADR-0089](0089-toolbar-findability.md)). These actions take no picks
    and leave the selected construction tool alone. The command bar accepts
    standalone `find`, `discover` and `hunt` commands. The same words in

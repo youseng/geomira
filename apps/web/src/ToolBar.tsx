@@ -38,6 +38,11 @@ export interface PaletteProps extends ToolBarProps {
 const DISCOVERY_GROUP = { id: 'discovery', label: 'Discover', tools: [] } as const;
 type Group = (typeof AVAILABLE_GROUPS)[number] | typeof DISCOVERY_GROUP;
 
+// Keep Measure at the end so scrolling to its last tool reveals the entire phone group.
+const WITH_DISCOVERY = AVAILABLE_GROUPS.flatMap<Group>((group) =>
+  group.id === 'measure' ? [DISCOVERY_GROUP, group] : [group],
+);
+
 /**
  * Quick gains and loses rows as tools enter the recent list. Keep a palette pick at its
  * previous position in the scroller through the same commit, including when other groups
@@ -64,11 +69,6 @@ function usePickAnchor(horizontal: boolean) {
   };
 }
 
-/** The keys of the toolbar's focusable buttons in page order: `fold:` a heading, else a tool. */
-function stopsOf(groups: readonly Group[], shown: (g: Group) => readonly ToolUI[], fold: boolean) {
-  return groups.flatMap((g) => [...(fold ? [`fold:${g.id}`] : []), ...shown(g).map((t) => t.id)]);
-}
-
 /**
  * The tool palette (Geomdraw's left column; on a phone a strip along the bottom): the editor's
  * tools in their labelled groups (packages/editor tool-groups), each an icon with its
@@ -85,13 +85,14 @@ export function Palette(p: PaletteProps) {
   const anchor = usePickAnchor(horizontal);
   const shown = (g: Group) =>
     folded.includes(g.id) ? g.tools.filter((t) => t.id === state.tool) : g.tools;
-  const groups =
-    p.onDiscover && DISCOVERY_ACTIONS.length
-      ? [...AVAILABLE_GROUPS, DISCOVERY_GROUP]
-      : AVAILABLE_GROUPS;
-  const stops = stopsOf(groups, shown, onFold !== undefined);
-  if (p.onDiscover && !folded.includes(DISCOVERY_GROUP.id))
-    stops.push(...DISCOVERY_ACTIONS.map((a) => a.id));
+  const groups = p.onDiscover && DISCOVERY_ACTIONS.length ? WITH_DISCOVERY : AVAILABLE_GROUPS;
+  const stops = groups.flatMap((g) => {
+    const ids =
+      g.id === DISCOVERY_GROUP.id && !folded.includes(g.id)
+        ? DISCOVERY_ACTIONS.map((a) => a.id)
+        : shown(g).map((t) => t.id);
+    return onFold ? [`fold:${g.id}`, ...ids] : ids;
+  });
   const stop = stops.includes(focus) ? focus : stops[0];
   return (
     <nav className="palette" aria-label="Tool palette">

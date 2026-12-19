@@ -30,6 +30,12 @@ it.each(AVAILABLE_GROUPS)('keeps named tools in $label first', ({ tools }) => {
     expect(searchHits(tool.label)[0]).toMatchObject({ kind: 'tool', tool: { id: tool.id } });
 });
 
+it('keeps the measurement tools at the end of the scrollable strip', () => {
+  const html = renderToString(<App />);
+  const groups = Array.from(html.matchAll(/data-fold="([^"]+)"/gu), (match) => match[1]);
+  expect(groups.slice(-2)).toEqual(['discovery', 'measure']);
+});
+
 it('keeps the palette commands in the roving toolbar with their full names', () => {
   const html = renderToString(<App />);
   expect(html).toContain('role="group" aria-label="Discover"');
