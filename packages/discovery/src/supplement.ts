@@ -4,7 +4,9 @@ import { identifyAntipodes } from './antipode';
 import { auxiliaryUnits } from './auxiliary';
 import { orderAuxiliary } from './priority';
 import { configurationLibrary } from './configuration-library';
-import { confirmUnits, joined, type Confirmed, type ConfirmEnv } from './confirm';
+import { resolveInline } from './inline-knowledge';
+import { explanationSteps, LONG_DERIVATION_COST } from './explain';
+import { asFact, confirmUnits, joined, type Confirmed, type ConfirmEnv } from './confirm';
 import { groupEnv, tagUnit } from './find-units';
 import type { State } from './find-state';
 import type { Unit } from './group';
@@ -15,6 +17,7 @@ import { recognitionSteps } from './recognition';
 import { constructionMembers, standardUnits } from './standard-groups';
 import { asSteps, type Ticking } from './ticking';
 import { triangleLibrary } from './triangle-library';
+import { DEFAULT_FIND_BUDGET } from './types';
 import type { BaseTriangle, DiscoveryCommand, DiscoveryProgress } from './types';
 
 type Scheduled<T> = Generator<DiscoveryProgress, T, DiscoveryCommand>;
@@ -74,6 +77,31 @@ function* library(
     selected.push(u);
   }
   return selected;
+}
+
+/**
+ * A pair of inline joins can have a one-step explanation even when
+ * neither line is named. Give unexplained candidates the first turns.
+ * The provisional probe document is used only for scheduling.
+ */
+function* schedule(
+  e: ConfirmEnv,
+  s: State,
+  units: readonly Unit[],
+  share: number,
+): Ticking<Unit[]> {
+  const list = orderAuxiliary(units);
+  if (!share || list.length <= share) return list;
+  const preview = list.slice(0, DEFAULT_FIND_BUDGET.tests);
+  const resolved = yield* resolveInline(e.job.doc, e.env.registry, s, preview.map(asFact));
+  const early: Unit[] = [],
+    later: Unit[] = [];
+  for (const u of preview) {
+    yield undefined;
+    const d = yield* explanationSteps(resolved.knowledge, asFact(u), resolved.arguments);
+    (d && d.cost < LONG_DERIVATION_COST ? later : early).push(u);
+  }
+  return [...early, ...list.slice(preview.length), ...later];
 }
 
 /** Number the tests continuously. An unconfirmed proposal is never learned as a premise. */
@@ -175,8 +203,12 @@ export function* supplements(
   );
   if ('cmd' in corners) return c.finish(corners.cmd);
   s.caps.push(...corners.value.caps);
-  const other = orderAuxiliary(corners.value.units.filter((u) => !plan.roles.has(u.key)));
-  yield* c.test(other, Math.floor(allowance / 3));
+  const pool = corners.value.units.filter((u) => !plan.roles.has(u.key));
+  const share = Math.floor(allowance / 3);
+  const ordered = yield* stage('ordering auxiliary claims', schedule(e, s, pool, share));
+  if ('cmd' in ordered) return c.finish(ordered.cmd);
+  const other = ordered.value;
+  yield* c.test(other, share);
   if (c.interrupted()) return c.finish();
   const before = c.result.runs;
   const fresh = ordinary.filter((u) => !c.result.tested.has(u.key));
