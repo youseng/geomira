@@ -96,9 +96,17 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0191 | Lead      | Per-claim evidence on a special position                     |
 | 0192 | Lead      | Confirm new position facts before and after moving           |
 | 0193 | Lead      | Restrict glider motion in drawing units                      |
-| 0194 | Lead      | Preserve independent explanations in traced closures         |
+| 0194 | Lead      | Independent witnesses for reflected chords                   |
 | 0195 | Lead      | Recheck extended solution review findings                    |
 | 0196 | Lead      | Final release and verification                               |
+| 0197 | Lead      | Bind free subexpressions in construction guarantees          |
+| 0198 | Lead      | Independent target evaluation at rounded positions           |
+| 0199 | Lead      | Review coverage and cap effects                              |
+| 0200 | Lead      | Ancestors of nonlinear operations in constrained figures     |
+| 0201 | Lead      | Classifications and controls after the panel                 |
+| 0202 | Lead      | Public build checks and release limits                       |
+| 0203 | Lead      | Follow-up from independent claim audits                      |
+| 0204 | Lead      | Review of special-position target coverage                   |
 
 ### Progress
 
