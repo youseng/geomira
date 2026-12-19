@@ -12,7 +12,7 @@ import type { Expr } from '@geomira/kernel/expr';
 import type { Registry } from '@geomira/kernel/registry';
 import type { EvalContext } from '@geomira/kernel/tool';
 import { numbersOf, numOf, type Value, type Vec } from '@geomira/kernel/value';
-import { DISCOVERY_GUARD_BITS } from '@geomira/num/tolerance';
+import { DISCOVERY_COORDINATE_DIVISOR, DISCOVERY_GUARD_BITS } from '@geomira/num/tolerance';
 import { inexact, isInexact, type Field, type Inexact } from '@geomira/num/field';
 import { IntervalField, UNIT, type Interval } from '@geomira/num/interval-field';
 import { ScalarBudget } from './scalar-budget';
@@ -122,7 +122,7 @@ function value(e: Drawing, arg: Expr | ScreenArg): Value<Interval> {
  * truncating a sub-unit component towards zero. */
 function closeTo(x: number, y: Interval, band: number): boolean {
   const scaled = x * Number(UNIT);
-  const allowed = (band * Number(UNIT)) / 16;
+  const allowed = (band * Number(UNIT)) / DISCOVERY_COORDINATE_DIVISOR;
   if (!Number.isFinite(scaled) || !Number.isFinite(allowed) || unresolved(y)) return false;
   const center = BigInt(Math.trunc(scaled));
   const slack = BigInt(Math.floor(allowed)) - 1n;

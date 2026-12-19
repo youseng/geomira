@@ -12,6 +12,8 @@ Require the absolute cross product of the two arms of an ordinary angle to excee
 
 These are vetoes on using a value as a witness. No measured equality, incidence or angle becomes a premise. Keep the current untraced editor closure separate.
 
+The denominator of the permitted fraction is `DISCOVERY_COORDINATE_DIVISOR` in [the tolerance module](../../packages/num/src/tolerance.ts). Keep the power-of-two scaling before the division. The [exports inventory](../../packages/num/test/exports.test.ts) checks this additional name.
+
 ## Consequences
 
 [Regressions](../../packages/discovery/test/angle-orientation.test.ts) include opposite rays after translation and reflection, cancellation inside an inline expression, named and anonymous intersections, a temporary concurrence, narrow crossings that supplied false midpoint and secant hypotheses, and 50 exact positive and negative angle transfers. A construction without a reliable enclosure may have fewer derivations. The ordinary local job and the independent checks of displayed facts still apply.

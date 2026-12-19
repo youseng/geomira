@@ -20,6 +20,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
     module: tolerance,
     names: [
       'BAND',
+      'DISCOVERY_COORDINATE_DIVISOR',
       'DISCOVERY_GUARD_BITS',
       'EPS',
       'EXPORT_TOL',

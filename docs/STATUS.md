@@ -274,6 +274,8 @@ No proposed theorem with an unresolved hypothesis is used. Full line incidence a
 
 ### Changed frozen tests
 
+- [ADR-0160](adr/0160-reliable-orientations.md) • Addition only in `packages/num/test/exports.test.ts` for `DISCOVERY_COORDINATE_DIVISOR`. Independent rules review moved the existing factor of 16 into the shared tolerance module. The calculation and bound are unchanged.
+
 - [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • Additions only in `packages/discovery/test/exports.test.ts` for `./inspect`, checking the two names `hiddenAt` and `inspectHidden` at `a912842`.
 
 - [ADR-0143](adr/0143-rechecking-motions.md) • Addition only in `packages/claims/test/exports.test.ts` for the new `evalAtMoves` runtime name. The check still requires the exact documented export set.
