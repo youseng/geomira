@@ -12,13 +12,13 @@ import type { State } from './find-state';
 import type { Unit } from './group';
 import { identify, knownPoints } from './identify';
 import { lemmaTagger } from './lemmas';
-import type { KnownPoint } from './patterns';
+import type { KnownPoint, LibraryReport } from './patterns';
 import { recognitionSteps } from './recognition';
 import { constructionMembers, standardUnits } from './standard-groups';
 import { asSteps, type Ticking } from './ticking';
 import { triangleLibrary } from './triangle-library';
 import { DEFAULT_FIND_BUDGET } from './types';
-import type { BaseTriangle, DiscoveryCommand, DiscoveryProgress } from './types';
+import type { BaseTriangle, DiscoveryCommand, DiscoveryProgress, Fact } from './types';
 
 type Scheduled<T> = Generator<DiscoveryProgress, T, DiscoveryCommand>;
 
@@ -51,25 +51,24 @@ function* matches(e: ConfirmEnv, s: State) {
 }
 
 function* library(
-  e: ConfirmEnv,
   s: State,
-  triangles: readonly BaseTriangle[],
+  source: Ticking<LibraryReport>,
   points: readonly KnownPoint[],
+  construction: Fact[],
+  seen: Set<string>,
 ): Ticking<Unit[]> {
-  const env = { ...pattern(e, s), triangles, points, miquelBases: s.miquelBases };
-  const a = yield* triangleLibrary(env);
-  const b = yield* configurationLibrary(env);
-  s.caps.push(...a.caps, ...b.caps);
+  const built = yield* source;
+  s.caps.push(...built.caps);
   const groups = groupEnv(s.knowledge.closure, s.pools);
   const given = new Set(points.flatMap((p) => (p.byDefinition ? [] : [p.factKey])));
-  const units = yield* standardUnits(s.kinds, groups, [...a.facts, ...b.facts], given);
+  const units = yield* standardUnits(s.kinds, groups, built.facts, given, seen);
   const tagger = lemmaTagger(s.knowledge.closure);
   const selected: Unit[] = [];
   for (const u of units) {
     yield undefined;
     const members = yield* constructionMembers(u, (f) => s.knowledge.geometric(f)?.cost);
     if (members) {
-      s.construction.push(...members);
+      construction.push(...members);
       continue;
     }
     const tag = tagUnit(tagger, u);
@@ -155,17 +154,40 @@ class Checks {
   }
 }
 
-/**
- * Preserve a majority share of display slots for the main search. Spend unused
- * identification and standard slots on later candidates. The first look has already
- * run in a two-round job. When interrupted only completed checks survive.
- */
-export function* supplements(
+type Checked = { units: Unit[]; tested: Confirmed };
+
+interface Early {
+  readonly c: Checks;
+  readonly allowance: number;
+  readonly slots: number;
+  readonly left: number;
+  readonly roles: ReadonlySet<string>;
+  readonly triangles: readonly BaseTriangle[];
+  readonly points: readonly KnownPoint[];
+  readonly built: Fact[];
+  readonly seen: Set<string>;
+}
+
+/** Only reuse an ordinary unit for the same complete statement. */
+function attach(c: Checks, ordinary: readonly Unit[], units: readonly Unit[]) {
+  const original = new Map(ordinary.map((u) => [u.key, u]));
+  const groups = units.map((u) => {
+    const base = original.get(u.key);
+    return base && u.standard ? { ...base, standard: u.standard } : u;
+  });
+  c.attach(groups);
+  return groups;
+}
+
+/** Reserve the same shares as a single pass. Start the point and triangle
+ * checks during the long scan. They depend only on the original drawing,
+ * its construction closure and checked point identifications. */
+export function* earlyChecks(
   e: ConfirmEnv,
   s: State,
   ordinary: readonly Unit[],
   prior?: Confirmed,
-): Scheduled<{ units: Unit[]; tested: Confirmed }> {
+): Scheduled<Early | Checked> {
   const c = new Checks(e, prior ?? (yield* confirmUnits(e, [])));
   const allowance = e.tests - c.result.runs;
   const slots = Math.floor(s.budget.results / 2);
@@ -175,16 +197,57 @@ export function* supplements(
   yield* c.test(plan.units, Math.min(slots, Math.floor(allowance / 4)));
   if (c.interrupted()) return c.finish();
   const points = knownPoints(plan, c.result.found);
-  const std = yield* stage('matching standard configurations', library(e, s, triangles, points));
-  if ('cmd' in std) return c.finish(std.cmd);
-  const original = new Map(ordinary.map((u) => [u.key, u]));
-  const groups = std.value.map((u) => {
-    const base = original.get(u.key);
-    return base && u.standard ? { ...base, standard: u.standard } : u;
-  });
-  c.attach(groups);
+  const seen = new Set<string>();
+  const built: Fact[] = [];
+  const source = triangleLibrary({ ...pattern(e, s), triangles, points });
+  const std = yield* stage(
+    'matching standard configurations',
+    library(s, source, points, built, seen),
+  );
+  if ('cmd' in std) {
+    s.construction.push(...built);
+    return c.finish(std.cmd);
+  }
+  const groups = attach(c, ordinary, std.value);
   const taken = c.result.found.filter((f) => f.standard || f.identification).length;
-  yield* c.test(groups, Math.min(slots - taken, Math.floor(allowance / 3)));
+  const share = Math.min(slots - taken, Math.floor(allowance / 3));
+  const before = c.result.runs;
+  yield* c.test(groups, share);
+  if (c.interrupted()) {
+    s.construction.push(...built);
+    return c.finish();
+  }
+  const left = share - (c.result.runs - before);
+  const roles = new Set(plan.roles.keys());
+  return { c, allowance, slots, left, roles, triangles, points, built, seen };
+}
+
+/** Only completed checks survive interruption. The second grouping may add
+ * Miquel bases, so the general configurations still wait for it. */
+export function* supplements(
+  e: ConfirmEnv,
+  s: State,
+  ordinary: readonly Unit[],
+  early?: Early,
+): Scheduled<Checked> {
+  const start = early ?? (yield* earlyChecks(e, s, ordinary));
+  if ('tested' in start) return start;
+  const { c, allowance, slots, left, roles, triangles, points, built, seen } = start;
+  s.construction.push(...built);
+  const source = configurationLibrary({
+    ...pattern(e, s),
+    triangles,
+    points,
+    miquelBases: s.miquelBases,
+  });
+  const std = yield* stage(
+    'matching standard configurations',
+    library(s, source, points, s.construction, seen),
+  );
+  if ('cmd' in std) return c.finish(std.cmd);
+  const groups = attach(c, ordinary, std.value);
+  const taken = c.result.found.filter((f) => f.standard || f.identification).length;
+  yield* c.test(groups, Math.min(slots - taken, left));
   if (c.interrupted()) return c.finish();
   const aux = yield* stage(
     'checking auxiliary constructions',
@@ -203,7 +266,7 @@ export function* supplements(
   );
   if ('cmd' in corners) return c.finish(corners.cmd);
   s.caps.push(...corners.value.caps);
-  const pool = corners.value.units.filter((u) => !plan.roles.has(u.key));
+  const pool = corners.value.units.filter((u) => !roles.has(u.key));
   const share = Math.floor(allowance / 3);
   const ordered = yield* stage('ordering auxiliary claims', schedule(e, s, pool, share));
   if ('cmd' in ordered) return c.finish(ordered.cmd);

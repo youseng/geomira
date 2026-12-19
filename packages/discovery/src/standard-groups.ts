@@ -34,9 +34,9 @@ export function* standardUnits(
   groups: GroupEnv,
   rows: readonly StandardFact[],
   shown: ReadonlySet<string>,
+  seen = new Set<string>(),
 ): Ticking<Unit[]> {
   const sets = new Map<string, Match[]>();
-  const seen = new Set<string>();
   for (const { fact, source } of rows) {
     if (seen.has(fact.key) || !source.parents.every((p) => shown.has(p))) continue;
     const k = kinds.get(fact.kind);

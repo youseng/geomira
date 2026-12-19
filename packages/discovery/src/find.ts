@@ -19,7 +19,8 @@ import { confirmUnits, type Confirmed, type Known, withFact } from './confirm';
 import { divideList, listHidden } from './consequences';
 import { knowledgeSteps, type Knowledge } from './derive';
 import type { Unit } from './group';
-import { supplements } from './supplement';
+import { earlyChecks, supplements } from './supplement';
+import { interleave } from './interleave';
 import { resolveInline, type Resolved } from './inline-knowledge';
 import { type Built, unitSteps } from './find-units';
 import { rankFacts, type Ranked } from './rank';
@@ -146,15 +147,26 @@ function* twoRounds(
     s.reports.push(...lookReports(looks));
     return yield* confirm(job, env, s, units1, t1);
   }
-  const scan = yield* longScan(looks, s.pools, s.budget, (c) => {
-    judge(s, c);
-  });
-  if (scan.cmd === 'cancel') return { kind: 'cancelled' };
+  const e = confirmEnv(job, env, s, known, s.budget.tests, t1.runs);
+  const { scan, other } = yield* interleave(
+    longScan(looks, s.pools, s.budget, (c) => {
+      judge(s, c);
+    }),
+    earlyChecks(e, s, units1, t1),
+  );
   s.reports.push(...scan.reports);
-  if (scan.cmd === 'stop') {
+  const ends = () => {
     list(s, first.built);
-    return yield* confirm(job, env, s, units1, { ...t1, cmd: 'stop' });
-  }
+    const checked = !other
+      ? { units: [], tested: t1 }
+      : 'tested' in other
+        ? other
+        : other.c.finish();
+    if (other && 'built' in other) s.construction.push(...other.built);
+    const cmd = scan.cmd ?? checked.tested.cmd ?? 'stop';
+    return confirm(job, env, s, [...units1, ...checked.units], { ...checked.tested, cmd });
+  };
+  if (scan.cmd || !other || 'tested' in other) return yield* ends();
   const rejected = new Set(t1.unconfirmed.map((u) => u.fact.key));
   for (const [kind, list] of s.trueFacts)
     s.trueFacts.set(
@@ -163,15 +175,11 @@ function* twoRounds(
     );
   const second = yield* grouping(s);
   if (second.units === 'cancel') return { kind: 'cancelled' };
-  if (second.units === 'stop') {
-    list(s, first.built);
-    return yield* confirm(job, env, s, units1, { ...t1, cmd: 'stop' });
-  }
+  if (second.units === 'stop') return yield* ends();
   list(s, second.built);
   const all = second.units;
 
-  const e = confirmEnv(job, env, s, known, s.budget.tests, t1.runs);
-  const t2 = yield* supplements(e, s, all, t1);
+  const t2 = yield* supplements(e, s, all, other);
   return yield* confirm(job, env, s, [...all, ...t2.units], t2.tested);
 }
 
