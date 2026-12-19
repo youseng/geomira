@@ -4,7 +4,7 @@ import { evalClaim } from '@geomira/claims/eval-claim';
 import { testClaim } from '@geomira/claims/job';
 import { createRng, cryptoSource } from '@geomira/num/rng';
 import { expect, it } from 'vitest';
-import { c, Figure, near, REGISTRY as registry } from '../../claims/test/helpers/build';
+import { c, Figure, n, near, REGISTRY as registry } from '../../claims/test/helpers/build';
 import { withFact } from '../src/confirm';
 import { find } from '../src/find';
 import type { Fact } from '../src/types';
@@ -112,6 +112,27 @@ it('reports only checked configuration members under the ordinary caps', () => {
       expect(row.tier).toBe(4);
       expect(row.standard?.name).toBe('Reflected chord');
       expect(row.verdict.kind).toBe('holds');
+    }
+  }
+}, 60000);
+
+it('skips a third mark that currently coincides with either chord endpoint', () => {
+  for (const side of [1, -1]) {
+    for (const w of [0, '1/1000000000000', 3 * side]) {
+      for (const first of [false, true]) {
+        const f = new Figure().point('O', 0, 0).point('T', 5, 0).def('w', 'circle', 'O', 'T');
+        const add = () => f.def('U', 'on', 'w', n(w === 3 * side ? 4 : 1), n(w));
+        if (first) add();
+        f.def('B', 'on', 'w', n(2), n(-side));
+        if (!first) add();
+        f.point('P', 2, 4 * side).def('M', 'foot', 'O', 'T', 'P');
+        const rows = matches(f, scan(f));
+        expect(rows).toHaveLength(1);
+        for (const row of rows) {
+          const { doc, id } = withFact(f.doc, row);
+          expect(evalClaim(doc, id, registry).value).toBe('true');
+        }
+      }
     }
   }
 }, 60000);

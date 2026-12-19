@@ -2,34 +2,48 @@
 import { expressionValue } from '@geomira/kernel/evaluate';
 import { call, ref } from '@geomira/kernel/expr';
 import { circleBase } from './angles';
-import { unmarked } from './auxiliary-circles';
 import { endpoint } from './auxiliary-contacts';
 import { maybe, type Attempts } from './auxiliary-search';
-import type { AuxView } from './auxiliary-view';
+import { unnamed, type AuxView } from './auxiliary-view';
 import { objectKey } from './terms';
 
 /** If OM is perpendicular to TM then O is equidistant from T and its
  * reflection through M. B supplies the third point of the circle. */
-function chord(v: AuxView, o: number, m: number, t: number, b: number) {
+function* chord(v: AuxView, o: number, m: number, t: number, marks: readonly number[]): Attempts {
   const k = v.s.knowledge.closure;
   const om = k.lineThrough(objectKey(o), objectKey(m));
   const tm = k.lineThrough(objectKey(t), objectKey(m));
   if (!om || !tm || !k.perps.get(k.parallelClass(om))?.has(k.parallelClass(tm))) return;
-  if (!circleBase(k, [o, m, t, b].map(objectKey))) return;
-  const y = unmarked(v, call('reflect', [ref(t), ref(m)]));
+  if (!circleBase(k, [o, m, t].map(objectKey))) return;
+  // A second endpoint already on this line by construction also
+  // rules out the reverse description of a named reflection.
+  const through = k.lineSets.get(k.lines.find(tm));
+  for (const b of marks) {
+    yield undefined;
+    if (b !== t && through?.has(k.points.find(objectKey(b)))) return;
+  }
+  const y = call('reflect', [ref(t), ref(m)]);
   const x = endpoint(v, o);
-  if (!y || !x) return;
-  const expr = call('circumcenter', [ref(b), y.expr, ref(t)]);
-  const value = expressionValue(expr, v.eval);
-  if (value.kind !== 'point') return;
-  const p = maybe(v, 'equal', x, { expr, value });
-  const standard = {
-    name: 'Reflected chord',
-    parents: [],
-    reason:
-      'The perpendicular from the center bisects the chord. Reflecting the endpoint through its foot gives another point on the same circle.',
-  };
-  return p && { ...p, standard };
+  if (!x || !unnamed(v, y)) return;
+  // A preceding glider can coincide with either endpoint. Keep
+  // looking until one nonsingular triangle supplies a witness.
+  for (const b of marks) {
+    yield undefined;
+    if (b === t || b === m || !circleBase(k, [o, m, t, b].map(objectKey))) continue;
+    const expr = call('circumcenter', [ref(b), y, ref(t)]);
+    const value = expressionValue(expr, v.eval);
+    if (value.kind !== 'point') continue;
+    const p = maybe(v, 'equal', x, { expr, value });
+    const standard = {
+      name: 'Reflected chord',
+      parents: [],
+      reason:
+        'The perpendicular from the center bisects the chord. Reflecting the endpoint through its foot gives another point on the same circle.',
+    };
+    if (!p) continue;
+    yield { ...p, standard };
+    return;
+  }
 }
 
 /** Use only known centers, radii and perpendiculars. One third point
@@ -55,11 +69,10 @@ export function* reflectedChords(v: AuxView): Attempts {
     }
     if (marks.length < 2) continue;
     for (const t of marks) {
-      const b = marks[0] === t ? marks[1] : marks[0];
-      if (b === undefined) continue;
       for (const m of ids.values()) {
-        if (m === b || m === o || m === t) continue;
-        yield chord(v, o, m, t, b);
+        if (m === o || m === t) continue;
+        yield undefined;
+        yield* chord(v, o, m, t, marks);
       }
     }
   }
