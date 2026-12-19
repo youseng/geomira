@@ -54,6 +54,23 @@ Repeated points are omitted from the circle claim.
 The tests in `triangle-library-euler.test.ts` check all three vertices, both
 orders of the triangle, alternate constructions and missing premises.
 
+### Nine-point circle
+
+For K the midpoint of AH, the identity H = A + B + C gives M = N − A/2
+and K = N + A/2. Thus MK is a diameter of the circle centered at N with
+radius R/2, where R is the circumradius. The foot of the altitude from A also
+lies on the circle because the lines to M and K are perpendicular there, or
+the foot coincides with an endpoint. Repeat at B and C.
+
+State one concyclicity, each named diameter's collinearity with N, and its
+length as a circumradius or as another diameter when O is missing. A known
+N supplies equal radii to up to three distinct points. This identifies the
+center of the whole group through the closure's equal-distance rule. With O,
+one such radius gives the factor of two. A drawn nine-point circle is linked
+by incidences at up to three points, even for a partial configuration.
+`triangle-library-nine.test.ts` checks the complete and partial patterns and
+the resulting equalities of all nine radii.
+
 ## Consequences
 
 The rules are incomplete. A missing object, a band-ambiguous base, a budget cutoff
