@@ -167,3 +167,84 @@ it('the actual worker accepts only discovery searches, including for untyped mes
     if (m.type === 'found') expect(m.result.kind).toBe(m.id === 1 ? 'found' : 'positions');
   }
 });
+
+/** ADR-0245. The queued worker never sends ready. All work moves to a real page runner. */
+function silentWorker() {
+  const tasks: (() => void)[] = [];
+  const events = new EventTarget();
+  const worker = {
+    postMessage: vi.fn<(message: ToWorker) => void>(),
+    terminate: vi.fn(),
+    addEventListener: events.addEventListener.bind(events),
+  };
+  let expire: () => void = vi.fn();
+  const inline = new InlineRunner({ registry }, { now: () => 0, later: (f) => tasks.push(f) });
+  const host = new TestHost({
+    createWorker: () => worker,
+    inline: () => inline,
+    setTimer: (f) => {
+      expire = f;
+      return vi.fn();
+    },
+  });
+  const fail = () => events.dispatchEvent(new Event('error'));
+  const finish = () => {
+    while (tasks.length) tasks.shift()?.();
+    expect(worker.terminate).toHaveBeenCalledTimes(1);
+    expect(host.runner().kind).toBe('page');
+  };
+  return {
+    host,
+    worker,
+    expire: () => {
+      expire();
+    },
+    fail,
+    finish,
+  };
+}
+
+it.each([find, hunt])('retains cancellation and stop for separate queued $kind jobs', (job) => {
+  const { host, expire, finish, worker } = silentWorker();
+  const start = () => {
+    const callbacks = { error: vi.fn(), progress: vi.fn(), result: vi.fn() };
+    const id = host.startDiscovery(job, callbacks);
+    return { ...callbacks, id };
+  };
+  const cancelled = start();
+  const stopped = start();
+  const both = start();
+  const live = start();
+  host.cancel(cancelled.id);
+  host.stop(cancelled.id);
+  host.stop(stopped.id);
+  host.stop(both.id);
+  host.cancel(both.id);
+  expire();
+  finish();
+  for (const cb of [cancelled, stopped, both, live]) {
+    expect(cb.error).not.toHaveBeenCalled();
+    expect(cb.result).toHaveBeenCalledTimes(1);
+  }
+  for (const cb of [cancelled, both]) {
+    expect(cb.result).toHaveBeenCalledWith({ kind: 'cancelled' });
+    expect(cb.progress).not.toHaveBeenCalled();
+  }
+  const kind = job.kind === 'find' ? 'found' : 'positions';
+  expect(stopped.result).toHaveBeenCalledWith(expect.objectContaining({ kind, stopped: true }));
+  expect(live.result).toHaveBeenCalledWith(expect.objectContaining({ kind, stopped: false }));
+  for (const [m] of worker.postMessage.mock.calls)
+    expect(m.type === 'discover' ? m.job.kind : m.type).toMatch(/^(find|hunt|stop|cancel)$/);
+});
+
+it('ignores errors from a terminated worker during fallback', () => {
+  const { host, fail, finish } = silentWorker();
+  const callbacks = { progress: vi.fn(), result: vi.fn(), error: vi.fn() };
+  const id = host.startDiscovery(find, callbacks);
+  host.cancel(id);
+  fail();
+  fail();
+  finish();
+  expect(callbacks.error).not.toHaveBeenCalled();
+  expect(callbacks.result).toHaveBeenCalledExactlyOnceWith({ kind: 'cancelled' });
+});

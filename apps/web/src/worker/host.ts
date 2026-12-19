@@ -60,6 +60,8 @@ type Pending = (
 ) & {
   /** The page runner's id, after a fallback. */
   inline?: number;
+  /** A request made before the worker acknowledged startup (ADR-0245). */
+  command?: 'cancel' | 'stop';
 };
 
 /** The browser's: a module worker (or the single-file build's inlined one) and Web Crypto. */
@@ -133,13 +135,13 @@ export class TestHost {
     this.worker = w;
     this.set({ kind: 'starting' });
     w.addEventListener('message', (e) => {
-      this.onMessage(e.data);
+      if (w === this.worker) this.onMessage(e.data);
     });
     w.addEventListener('error', (e) => {
-      this.onError(e.message);
+      if (w === this.worker) this.onError(e.message);
     });
     this.cancelReady = this.deps.setTimer(() => {
-      if (this.state.kind === 'starting')
+      if (w === this.worker && this.state.kind === 'starting')
         this.fallback(`the worker did not start within ${String(READY_MS / 1000)} s`);
     }, READY_MS);
   }
@@ -193,10 +195,11 @@ export class TestHost {
   /** From now on the page runs every job; jobs already sent move to it. */
   private fallback(reason: string): void {
     this.cancelReady?.();
-    this.worker?.terminate();
+    const failed = this.worker;
     this.worker = null;
+    failed?.terminate();
     this.set({ kind: 'page', reason });
-    for (const p of this.jobs.values()) this.runOnPage(p);
+    for (const p of this.jobs.values()) if (p.inline === undefined) this.runOnPage(p);
   }
 
   private runOnPage(p: Pending): void {
@@ -204,13 +207,16 @@ export class TestHost {
     switch (p.kind) {
       case 'test':
         p.inline = this.page.start(p.job, p.callbacks);
-        return;
+        break;
       case 'discovery':
         p.inline = this.page.startDiscovery(p.job, p.callbacks);
-        return;
+        break;
       default:
-        assertNever(p, 'job');
+        return assertNever(p, 'job');
     }
+    // The first page slice is deferred, so this reaches it before any search.
+    if (p.command === 'cancel') this.page.cancel(p.inline);
+    else if (p.command === 'stop') this.page.stop(p.inline);
   }
 
   /** Starts the worker ahead of the first test (the page calls it once it is idle). */
@@ -281,7 +287,10 @@ export class TestHost {
     const p = this.jobs.get(id);
     if (p === undefined) return;
     if (p.inline !== undefined) this.page?.cancel(p.inline);
-    else this.worker?.postMessage({ type: 'cancel', id });
+    else {
+      p.command = 'cancel';
+      this.worker?.postMessage({ type: 'cancel', id });
+    }
   }
 
   /** The time budget of a discovery job is over: it finishes with what it has confirmed. */
@@ -289,6 +298,9 @@ export class TestHost {
     const p = this.jobs.get(id);
     if (p === undefined) return;
     if (p.inline !== undefined) this.page?.stop(p.inline);
-    else this.worker?.postMessage({ type: 'stop', id });
+    else {
+      p.command ??= 'stop';
+      this.worker?.postMessage({ type: 'stop', id });
+    }
   }
 }

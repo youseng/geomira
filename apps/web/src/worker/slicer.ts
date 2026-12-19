@@ -85,6 +85,7 @@ export function runSliced<P, R>(
       while (
         r.done !== true &&
         !cancelled() &&
+        (stopSent || !stopped()) &&
         clock.now() - begin + predicted() <= options.sliceMs
       )
         r = step();
