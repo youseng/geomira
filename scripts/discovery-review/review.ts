@@ -1,7 +1,12 @@
 /** Offline analysis only. The finder receives the original drawing stripped of every goal. */
 import { evalClaim } from '../../packages/claims/src/eval-claim';
 import { claimKindRegistry } from '../../packages/claims/src/kind-registry';
-import { claimArgsOf, type Fact, type FindResult } from '../../packages/discovery/src/types';
+import {
+  claimArgsOf,
+  type Fact,
+  type FindResult,
+  type FoundFact,
+} from '../../packages/discovery/src/types';
 import type { Registry } from '../../packages/kernel/src/registry';
 import { printClaim } from '../../packages/lang/src/print-claim';
 import { combine, inspectLink } from './precision';
@@ -104,6 +109,16 @@ function saved(input: Drawing, registry: Registry, r: FindResult) {
   });
 }
 
+/** Join only after rating. Match the collapsed tier 1 placements and short class titles. */
+export function presentation(f: Pick<FoundFact, 'tier' | 'carrierKnown' | 'tag' | 'focusLinks'>) {
+  return {
+    tier: f.tier ?? 1,
+    placement: f.carrierKnown === true && (f.tier ?? 1) === 1,
+    configuration: f.tag !== undefined,
+    focusLinks: f.focusLinks ?? null,
+  };
+}
+
 export function review(source: string, item: Selection, registry: Registry) {
   const input = readFigure(source, registry);
   const { doc } = input;
@@ -131,6 +146,7 @@ export function review(source: string, item: Selection, registry: Registry) {
     conflicts,
     failures,
     packet: { figure: item.figure, source, units },
+    presentation: top.map(presentation),
   };
 }
 

@@ -24,6 +24,7 @@ const selections = catalogue(
 );
 const all = process.argv.includes('--all');
 const panel = pathFor('--panel');
+const presentation = pathFor('--presentation');
 const out = pathFor('--out');
 const registry = createRegistry();
 const rows: Row[] = [];
@@ -47,3 +48,7 @@ if (panel)
       2,
     ) + '\n',
   );
+if (presentation) {
+  const visibility = rows.map((r) => ({ figure: r.item.figure, presentation: r.presentation }));
+  writeFileSync(presentation, JSON.stringify(visibility, null, 2) + '\n');
+}

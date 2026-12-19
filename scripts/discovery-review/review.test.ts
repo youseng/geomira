@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { createRegistry } from '../../packages/kernel/src/registry';
 import { readFigure } from '../discovery-benchmark/measure';
-import { catalogue, review, type Selection } from './review';
+import { NINE_POINT } from '../../packages/discovery/src/lemmas';
+import { catalogue, presentation, review, type Selection } from './review';
 import { report, totals } from './report';
 
 const registry = createRegistry();
@@ -33,6 +34,7 @@ it('evaluates intermediate steps even without a saved claim and counts hidden on
   const row = review(source, selection, registry);
   expect(row.reference).toMatchObject({ value: 'true', tier: 5 });
   expect(totals([row])).toMatchObject({ eligible: 1, hits: 0, hidden: 1, checked: 1 });
+  expect(row.presentation).toEqual([]);
   expect(row.packet).toEqual({ figure, source, units: [] });
   expect(report([row])).toContain('2006 G1');
 });
@@ -67,4 +69,19 @@ it('keeps an unstable saved goal distinct from a checked solution step', () => {
   expect(row.reference?.diagnostic).toBeUndefined();
   expect(totals([row])).toMatchObject({ eligible: 1, checked: 1, failures: 0 });
   expect(report([row])).toContain('Saved goals');
+});
+
+it('keeps tier, short titles and collapsed placements out of the review packet', () => {
+  expect(presentation({ carrierKnown: true })).toEqual({
+    tier: 1,
+    placement: true,
+    configuration: false,
+    focusLinks: null,
+  });
+  expect(presentation({ tier: 2, focusLinks: [1], tag: NINE_POINT, carrierKnown: true })).toEqual({
+    tier: 2,
+    placement: false,
+    configuration: true,
+    focusLinks: [1],
+  });
 });
