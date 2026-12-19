@@ -29,9 +29,35 @@ export interface AuxView {
   readonly named: Set<string>;
   readonly points: Shape<Point<number>>[];
   readonly joined: Set<string>;
+  readonly edges: Map<string, readonly [number, number]>;
   readonly circles: Shape<Circle<number>>[];
   readonly lines: Join[];
   readonly mids: Mid[];
+}
+
+/** Prefer an edge that was explicitly constructed. Its range is never
+ * transferred to the auxiliary line (ADR-0141). */
+function* edges(v: AuxView, def: Expr): Ticking<void> {
+  if (def.kind !== 'call' || !['polygon', 'segment', 'ray'].includes(def.tool)) return;
+  const { args } = def;
+  const k = v.s.knowledge.closure;
+  const order = v.s.pools.order;
+  const count = def.tool === 'polygon' ? args.length : 1;
+  for (let i = 0; i < count; i++) {
+    if (i % 32 === 31) yield undefined;
+    const a = args[i],
+      b = args[(i + 1) % args.length];
+    if (a?.kind !== 'ref' || b?.kind !== 'ref' || !order.has(a.id) || !order.has(b.id)) continue;
+    const p = objectKey(a.id),
+      q = objectKey(b.id);
+    if (!k.apart(p, q)) continue;
+    const line = k.lineThrough(p, q);
+    if (line && !v.edges.has(line))
+      v.edges.set(
+        line,
+        (order.get(a.id) ?? 0) < (order.get(b.id) ?? 0) ? [a.id, b.id] : [b.id, a.id],
+      );
+  }
 }
 
 /** Index named curves once, including known points of each line. */
@@ -42,6 +68,7 @@ function* original(job: FindJob, v: AuxView): Ticking<void> {
     if (++n % 16 === 0) yield undefined;
     const value = v.eval.values.get(o.id);
     const expr = ref(o.id);
+    yield* edges(v, o.def);
     const key = constructionKey(o.def, v.eval.registry);
     if (key !== undefined) v.named.add(key);
     if (value?.kind === 'point' && v.s.pools.order.has(o.id)) v.points.push({ expr, value });
@@ -69,7 +96,8 @@ export function unnamed(v: AuxView, e: Expr): boolean {
   return key !== undefined && !v.named.has(key);
 }
 
-/** One representative per line class, taking its earliest two distinct points. */
+/** One representative per line class. In the absence of an explicit edge,
+ * take the earliest two distinct points. */
 function join(v: AuxView, a: number, b: number): void {
   const k = v.s.knowledge.closure;
   const id = k.lineThrough(objectKey(a), objectKey(b));
@@ -82,7 +110,8 @@ function join(v: AuxView, a: number, b: number): void {
   }
   const p = points[0] ?? a;
   const q = points.find((x) => k.apart(objectKey(p), objectKey(x)));
-  const expr = call('line', (q === undefined ? [a, b] : [p, q]).map(ref));
+  const edge = id === undefined ? undefined : v.edges.get(id);
+  const expr = call('line', (edge ?? (q === undefined ? [a, b] : [p, q])).map(ref));
   if (!unnamed(v, expr)) return;
   const value = expressionValue(expr, v.eval);
   if (value.kind === 'line') v.lines.push({ expr, value, points });
@@ -121,6 +150,7 @@ export function* auxiliaryView(job: FindJob, env: DiscoveryEnv, s: State): Ticki
     eval: evaluation,
     named: new Set(),
     joined: new Set(),
+    edges: new Map(),
     points: [],
     circles: [],
     lines: [],

@@ -45,7 +45,16 @@ export function* midpoints(v: AuxView): Attempts {
         yield undefined;
         continue;
       }
-      yield maybe(v, 'on', m, l);
+      const proposed = maybe(v, 'on', m, l);
+      // If both endpoints are on the line, the ordinary named incidence
+      // is stronger. Only suppress this proposal, never infer collinearity.
+      const whole =
+        proposed &&
+        m.points.every((id) => {
+          const value = v.eval.values.get(id);
+          return value?.kind === 'point' && maybe(v, 'on', { value, expr: ref(id) }, l);
+        });
+      yield whole ? undefined : proposed;
     }
     for (const c of v.circles) yield maybe(v, 'on', m, c);
   }
@@ -99,8 +108,11 @@ export function* crossings(v: AuxView): Attempts {
         if (!c || c.expr.kind === 'ref') continue;
         const { p, d } = c.value;
         const gap = Math.abs((x.value.x - p.x) * d.y - (x.value.y - p.y) * d.x);
-        if (gap <= Math.hypot(d.x, d.y) * v.eval.ctx.scale * WINDOW)
-          yield maybe(v, 'concurrent', a, b, c);
+        if (!(gap <= Math.hypot(d.x, d.y) * v.eval.ctx.scale * WINDOW)) continue;
+        // A shared endpoint would already name the meet. If the two lines
+        // coincide, that pair cannot define an isolated intersection at all.
+        if (c.points.some((id) => a.points.includes(id) || b.points.includes(id))) continue;
+        yield maybe(v, 'concurrent', a, b, c);
       }
     }
   }

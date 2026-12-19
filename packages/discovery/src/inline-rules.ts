@@ -91,6 +91,36 @@ function onInvariant(c: Closure, f: Fact, data: FactData): Witness | undefined {
   return undefined;
 }
 
+/** An internal bisector is symmetric in its two rays. Only replace individual
+ * points by known equals. Sharing the line of a ray can reverse its direction. */
+function sameBisector(c: Closure, key: string, point: number, x: number, o: number, y: number) {
+  let found: Witness | undefined;
+  for (const row of c.terms.instances) {
+    const [p, l] = row.args;
+    if (row.claim !== 'on' || !p || !l || !c.points.same(p, objectKey(point))) continue;
+    const curve = c.terms.terms.get(l)?.expr;
+    if (curve?.kind !== 'call' || curve.tool !== 'bisector' || curve.args.length !== 3) continue;
+    const [a, b, d] = curve.args;
+    if (a?.kind !== 'ref' || b?.kind !== 'ref' || d?.kind !== 'ref') continue;
+    const equal = (i: number, j: number) => c.points.why(objectKey(i), objectKey(j));
+    for (const [start, end] of [
+      [a, d],
+      [d, a],
+    ] as const)
+      found = best(
+        found,
+        step(key, 'Substitution in the same internal bisector', [
+          c.reasons?.instance(row),
+          c.points.why(p, objectKey(point)),
+          equal(b.id, o),
+          equal(start.id, x),
+          equal(end.id, y),
+        ]),
+      );
+  }
+  return found;
+}
+
 /**
  * With two non-collinear arms, equal ordinary angles mean the vector to P
  * is orthogonal to the difference of the two unit arms. The bisector line
@@ -106,7 +136,10 @@ function bisector(k: Knowledge, f: Fact): Witness | undefined {
   if (!circleBase(k.closure, [x.id, o.id, y.id].map(objectKey))) return undefined;
   const args = [x.id, o.id, p.id, p.id, o.id, y.id].map((id) => ({ id }));
   const d = k.explainCurrent({ kind: 'angle_eq', args });
-  return step(f.key, 'Equal ordinary angles on the bisector line', [witness(d)]);
+  return best(
+    step(f.key, 'Equal ordinary angles on the bisector line', [witness(d)]),
+    sameBisector(k.closure, f.key, p.id, x.id, o.id, y.id),
+  );
 }
 
 /** A reflection in l exchanges X and Y, so it fixes their midpoint. */
