@@ -1,0 +1,1523 @@
+[
+  {
+    "figure": "isl-2006-g1",
+    "source": "2006 G1",
+    "page": 36,
+    "solution": "unnumbered",
+    "step": "The sum condition puts B, C, I and P on one circle. Its centre on AI lets the solution compare AP and AI using the triangle inequality.",
+    "claim": "concyclic(B, C, I, P)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2006-g10",
+    "source": "2006 G10",
+    "page": 53,
+    "solution": "2, lemma",
+    "step": "For side AB, the width of the associated decagon is twice the distance from D to AB. This width converts the maximal triangle area into a contribution to the decagon’s area.",
+    "claim": "length(translate(translate(translate(translate(B, E, D), B, C), A, E), C, D), foot(translate(translate(translate(translate(B, E, D), B, C), A, E), C, D), line(A, B)), D, foot(D, line(A, B)), 2)",
+    "limit": "Specialised to this pentagon, with D farthest from AB. Starting at A, the ordered vectors AB, ED, BC, AE and CD reach the opposite side of the auxiliary decagon. Moving vertices may change this order."
+  },
+  {
+    "figure": "isl-2006-g2",
+    "source": "2006 G2",
+    "page": 37,
+    "solution": "1",
+    "step": "AD, BC and KL meet at one point. This point serves as the centre of a homothety between the two auxiliary circles.",
+    "claim": "concurrent(line(A, D), line(B, C), line(K, L))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2006-g3",
+    "source": "2006 G3",
+    "page": 39,
+    "solution": "unnumbered",
+    "step": "Let Q = AC ∩ BD and R = AD ∩ CE. Parallelism of QR and CD gives the equal division ratios needed in Ceva’s theorem.",
+    "claim": "parallel(line(intersect(line(A, C), line(B, D)), intersect(line(A, D), line(C, E))), line(C, D))",
+    "limit": "The two auxiliary intersections Q and R are constructed inline."
+  },
+  {
+    "figure": "isl-2006-g4",
+    "source": "2006 G4",
+    "page": 40,
+    "solution": "unnumbered",
+    "step": "Angles CDJ and ALK have the same size. The parallel to KL through J then forms an isosceles triangle with JD and AC.",
+    "claim": "dangle(1, C, D, J, K, L, A)",
+    "limit": "The directed form reverses ALK for the opposite orientations."
+  },
+  {
+    "figure": "isl-2006-g5",
+    "source": "2006 G5",
+    "page": 41,
+    "solution": "1",
+    "step": "C₁, E and C are collinear. This puts E on the circle of diameter CJ and allows the solution to transfer angles to E.",
+    "claim": "collinear(C_1, E, C)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2006-g6",
+    "source": "2006 G6",
+    "page": 43,
+    "solution": "1",
+    "step": "The homothety centred at E places D on EB. Together with its counterpart at F this identifies D as an orthocentre.",
+    "claim": "collinear(E, D, B)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2006-g7",
+    "source": "2006 G7",
+    "page": 46,
+    "solution": "unnumbered",
+    "step": "The common tangent p_a is parallel to BC. Locating this line between the incentre and the midline gives the homothety used for the scale factor.",
+    "claim": "parallel(p_a, line(B, C))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2006-g8",
+    "source": "2006 G8",
+    "page": 48,
+    "solution": "unnumbered",
+    "step": "Let Q be the second intersection of the circles through ABP and CDP. The circles through BCQ and DAQ are tangent there, so the inward half-disks can be separated.",
+    "claim": "tangent(circumcircle(B, C, other(circumcircle(A, B, P), circumcircle(C, D, P), P)), circumcircle(D, A, other(circumcircle(A, B, P), circumcircle(C, D, P), P)))",
+    "limit": "Q and the auxiliary circles are constructed inline. The claim tests tangency, while the solution also establishes that it is external."
+  },
+  {
+    "figure": "isl-2006-g9",
+    "source": "2006 G9",
+    "page": 49,
+    "solution": "unnumbered",
+    "step": "The second meeting point of u and v also lies on z. This Miquel point gives a common directed angle for the subsequent rotation.",
+    "claim": "on(other(u, v, C_1), z)",
+    "limit": "The Miquel point is the inline intersection other than C₁."
+  },
+  {
+    "figure": "isl-2007-g1",
+    "source": "2007 G1",
+    "page": 40,
+    "solution": "1",
+    "step": "Symmetry of P and Q on the chord CR gives RP = CQ. This cancels a length in the ratio of the two areas.",
+    "claim": "length(R, P, C, Q, 1)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2007-g2",
+    "source": "2007 G2",
+    "page": 42,
+    "solution": "2",
+    "step": "Reflect T in M to get S. The point X is the circumcentre of BST, so the angles at T and S can be compared using central angles at X.",
+    "claim": "equal(X, circumcenter(B, reflect(T, M), T))",
+    "limit": "The reflection S is constructed inline."
+  },
+  {
+    "figure": "isl-2007-g3",
+    "source": "2007 G3",
+    "page": 43,
+    "solution": "unnumbered",
+    "step": "The image Q′ of Q under the homothety about P of factor −AD/BC is concyclic with A, Q and D. This transfers angle DAQ to DQ′Q.",
+    "claim": "concyclic(A, homothety(Q, P, -ratio(A, D, B, C)), Q, D)",
+    "limit": "Q′ is constructed inline. The supplied coordinates of Q satisfy the angle condition exactly, which a drag can change."
+  },
+  {
+    "figure": "isl-2007-g4",
+    "source": "2007 G4",
+    "page": 44,
+    "solution": "unnumbered",
+    "step": "The two strict comparisons of CF with CG lead to contradictions, leaving CF = CG. The base angles of FGC then give the required bisector.",
+    "claim": "length(C, F, C, G, 1)",
+    "limit": "F is placed numerically. In the saved rational coordinates E misses the circle through BCD slightly, and CF falls short of CG by about 4.87 × 10⁻¹⁵. The exact check is false."
+  },
+  {
+    "figure": "isl-2007-g5",
+    "source": "2007 G5",
+    "page": 45,
+    "solution": "1",
+    "step": "Pascal’s theorem puts Y, called B₀ in the solution, on the midline A₁C₁. The three midline incidences supply the similar triangles for the area comparison.",
+    "claim": "collinear(Y, A_1, C_1)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2007-g6",
+    "source": "2007 G6",
+    "page": 47,
+    "solution": "unnumbered, lemma",
+    "step": "Joining one point on each side of a triangle gives an inner triangle whose area is at least the smallest corner area. The solution uses this to rule out two adjacent small triangles.",
+    "claim": null,
+    "limit": "The lemma compares areas using a minimum and an inequality. Its triangle is auxiliary to the pictured quadrilateral."
+  },
+  {
+    "figure": "isl-2007-g7",
+    "source": "2007 G7",
+    "page": 51,
+    "solution": "1",
+    "step": "Angles KID and IAD coincide. This expresses angle KID as half the difference of the base angles, the key comparison in both cases.",
+    "claim": "dangle(1, K, I, D, I, A, D)",
+    "limit": "A is placed numerically for IE = IF. This intermediate equality holds independently of that condition."
+  },
+  {
+    "figure": "isl-2007-g8",
+    "source": "2007 G8",
+    "page": 54,
+    "solution": "unnumbered, alternative in comment",
+    "step": "The line joining the incentres X of ADP and Y of BCP meets KL on AB. This is the concurrence needed for the first application of Desargues’ theorem.",
+    "claim": "concurrent(line(X, Y), line(K, L), line(A, B))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2008-g1",
+    "source": "2008 G1",
+    "page": 31,
+    "solution": "2",
+    "step": "The second intersection of ω_b and ω_c lies on AH. The common chord then gives equal powers of A with respect to the two circles.",
+    "claim": "collinear(A, H, other(ω_b, ω_c, H))",
+    "limit": "The second intersection, called A′ in the solution, is constructed inline."
+  },
+  {
+    "figure": "isl-2008-g2",
+    "source": "2008 G2",
+    "page": 32,
+    "solution": "unnumbered",
+    "step": "Parallelism of the bases and cyclicity of AEBF imply that CDFE is cyclic. The power of I then relates ID and IC to IF and IE.",
+    "claim": "concyclic(C, D, F, E)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2008-g3",
+    "source": "2008 G3",
+    "page": 33,
+    "solution": "1",
+    "step": "The homothety taking P to E and E to Q gives a common intersection of AD, PQ and BC. Comparing powers there yields the cyclicity test.",
+    "claim": "concurrent(line(A, D), line(P, Q), line(B, C))",
+    "limit": "Here PE differs from QE. The midpoint case uses parallel lines instead."
+  },
+  {
+    "figure": "isl-2008-g4",
+    "source": "2008 G4",
+    "page": 35,
+    "solution": "1",
+    "step": "Similarity of BPH and BEP gives ∠BPE = ∠BHP. This determines the inclination of PE for the final angle sum.",
+    "claim": "dangle(1, B, P, E, P, orthocenter(A, B, C), B)",
+    "limit": "H is the orthocentre of ABC, constructed inline. Reversing BHP accounts for the opposite orientations."
+  },
+  {
+    "figure": "isl-2008-g6",
+    "source": "2008 G6",
+    "page": 38,
+    "solution": "1, part (i)",
+    "step": "The feet K and L of P on AB and BC give KL parallel to AC. This aligns one diagonal with a side of the rectangle of feet.",
+    "claim": "parallel(line(foot(P, A, B), foot(P, B, C)), line(A, C))",
+    "limit": "K and L are constructed inline. The argument assumes the prescribed angle sums for the placed P."
+  },
+  {
+    "figure": "isl-2008-g7",
+    "source": "2008 G7",
+    "page": 42,
+    "solution": "unnumbered",
+    "step": "The contacts P of ω₁ and Q of ω₂ with AC satisfy AP = CQ. This identifies each contact as the other triangle’s excircle contact.",
+    "claim": "length(A, foot(center(ω_1), A, C), C, foot(center(ω_2), A, C), 1)",
+    "limit": "Both contacts are constructed inline as feet of the incircle centres."
+  },
+  {
+    "figure": "isl-2009-g1",
+    "source": "2009 G1",
+    "page": 49,
+    "solution": "1",
+    "step": "With E between F and C, K, E, F and I are concyclic. This transfers the 45° angle at F to I and determines the apex angle.",
+    "claim": "concyclic(K, E, foot(incenter(A, B, C), A, C), incenter(A, B, C))",
+    "limit": "I is the incentre of ABC and F its incircle contact on AC, both constructed inline. The supplied placement is in the E ≠ F case."
+  },
+  {
+    "figure": "isl-2009-g2",
+    "source": "2009 G2",
+    "page": 52,
+    "solution": "1",
+    "step": "The tangent at M and the midline MY give ∠QPA = ∠YXM. This supplies one of the angles proving similarity of APQ and MXY.",
+    "claim": "dangle(1, Q, P, A, M, X, Y)",
+    "limit": "X and Y are K and L in the booklet. The directed angle reverses YXM for the opposite orientations."
+  },
+  {
+    "figure": "isl-2009-g3",
+    "source": "2009 G3",
+    "page": 54,
+    "solution": "1",
+    "step": "The A-excircle contact P on AB satisfies ZP = ZS. This gives the power equality at Z used to identify ZC as a radical axis.",
+    "claim": "length(Z, foot(excenter(A, B, C), A, B), Z, S, 1)",
+    "limit": "P is the foot of the A-excentre on the line AB, constructed inline."
+  },
+  {
+    "figure": "isl-2009-g4",
+    "source": "2009 G4",
+    "page": 58,
+    "solution": "3",
+    "step": "F lies on the polar of E with respect to w. This supplies the dot product of their position vectors in the power calculation.",
+    "claim": "on(F, polar(E, w))",
+    "limit": "The polar of E is constructed inline."
+  },
+  {
+    "figure": "isl-2009-g5",
+    "source": "2009 G5",
+    "page": 60,
+    "solution": "1",
+    "step": "In the booklet’s notation OC = 2 OX. This bounds the radial scale used in the area comparison by 2.",
+    "claim": "length(O, intersect(parallel(A, line(O, C)), parallel(C, line(O, A))), O, intersect(line(A, C), line(O, intersect(parallel(A, line(O, C)), parallel(C, line(O, A))))), 2)",
+    "limit": "The booklet’s maximizing pair A and B is realized by local A and C, with twice the triangle area equal to 14. The corner C of R₁ and its radial intersection X are constructed inline and differ from the local labels."
+  },
+  {
+    "figure": "isl-2009-g6",
+    "source": "2009 G6",
+    "page": 64,
+    "solution": "2",
+    "step": "The radius O₁P is twice E₁M for the midpoint M of PH₁. The solution uses this to compare E₁M and E₂N relative to the two orthocentre distances.",
+    "claim": "length(O_1, P, E_1, midpoint(P, H_1), 2)",
+    "limit": "M is constructed inline. The analogous midpoint N is on PH₂."
+  },
+  {
+    "figure": "isl-2009-g7",
+    "source": "2009 G7",
+    "page": 66,
+    "solution": "unnumbered",
+    "step": "CI bisects ∠YCX. Equal distances from I to CX and CY then yield the relation between IX and IY used in the cosine calculation.",
+    "claim": "dangle(1, Y, C, I, I, C, X)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2009-g8",
+    "source": "2009 G8",
+    "page": 68,
+    "solution": "1",
+    "step": "C lies on the circle through the three incentres. This transfers angles to reflections of C across the sides of their triangle.",
+    "claim": "concyclic(C, I_1, I_2, I_3)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2010-g1",
+    "source": "2010 G1",
+    "page": 46,
+    "solution": "1, case 2",
+    "step": "A, F, Q and P lie on a circle, allowing ∠AQP to be read as ∠AFP.",
+    "claim": "concyclic(A, F, Q, P)",
+    "limit": "The selected P lies on the ray FE. The other branch is treated on the preceding page."
+  },
+  {
+    "figure": "isl-2010-g2",
+    "source": "2010 G2",
+    "page": 47,
+    "solution": "1",
+    "step": "The similarity of PKM and PCA yields PM/KM = PA/CA. A second triangle comparison lets the solution relate LM/KM to PA/PB.",
+    "claim": "similar_opposite(P, K, M, P, C, A)",
+    "limit": "This similarity has opposite orientations and is outside the searched kinds. It holds for either order of CA and CB, before the later use of the position of S."
+  },
+  {
+    "figure": "isl-2010-g3",
+    "source": "2010 G3",
+    "page": 51,
+    "solution": "1",
+    "step": "For i = 2, A₃P is twice the circumradius of P₂A₃P₃. Comparing this diameter with the circle through X₂, A₃ and X₃ gives the side bound.",
+    "claim": "length(A_3, P, A_3, circumcenter(P_2, A_3, P_3), 2)",
+    "limit": "The centre is constructed inline. Index 2 qualifies because P has power −366/125 with respect to the circle through X₂, A₃ and X₃."
+  },
+  {
+    "figure": "isl-2010-g4",
+    "source": "2010 G4",
+    "page": 53,
+    "solution": "1",
+    "step": "The arc midpoint D satisfies DC = DI. Substituting DI for DC finishes the chain of ratios needed for Menelaus’ theorem.",
+    "claim": "length(D, C, D, I, 1)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2010-g5",
+    "source": "2010 G5",
+    "page": 56,
+    "solution": "2",
+    "step": "The midline through M gives ∠MDE = ∠CBD. This identifies the angle α used in applying the sine rule to ADE.",
+    "claim": "dangle(1, M, D, E, D, B, C)",
+    "limit": "Page 55 defines α as ∠CBD. The directed form reverses CBD for the opposite orientations. D is placed numerically."
+  },
+  {
+    "figure": "isl-2010-g6",
+    "source": "2010 G6",
+    "page": 57,
+    "solution": "1",
+    "step": "The circumradius of XYZ is twice its inradius. Their difference is therefore exactly the inradius needed for the bound on the distance between incentres.",
+    "claim": "length(circumcenter(X, Y, Z), X, incenter(X, Y, Z), foot(incenter(X, Y, Z), Y, Z), 2)",
+    "limit": "The centres and the contact on YZ used to express the two radii are constructed inline."
+  },
+  {
+    "figure": "isl-2010-g7",
+    "source": "2010 G7",
+    "page": 61,
+    "solution": "unnumbered, lemma 1",
+    "step": "The two circles touching rays h₁ and h₂ have their centres on the same bisector through B. This gives a homothety centred at B and the common radius to height ratio.",
+    "claim": "collinear(B, O_1, O_3)",
+    "limit": "The small circles have numerically placed centres O₁ and O₃, corresponding to P and P′ in Figure 2. In the saved coordinates O₃ misses the line BO₁ by about 6.66 × 10⁻¹⁵. The exact check is false."
+  },
+  {
+    "figure": "isl-2011-g1",
+    "source": "2011 G1",
+    "page": 45,
+    "solution": "unnumbered",
+    "step": "∠C′LB′ and ∠CAB are supplementary. This expresses ∠C′OB′ in terms of ∠CAB and yields the bound ∠CAB < 60°.",
+    "claim": "angle_sum(C', L, B', C, A, B, 180)",
+    "limit": "The drawing places A numerically to put O on ω. The supplementary angles follow from tangency."
+  },
+  {
+    "figure": "isl-2011-g2",
+    "source": "2011 G2",
+    "page": 47,
+    "solution": "1",
+    "step": "At the diagonal intersection M, the products MB₁ · MA₃ and MA₂ · MA₄ agree. This determines the second intersection B₁ for rewriting the first denominator.",
+    "claim": "length_product(intersect(line(A_1, A_3), line(A_2, A_4)), other(line(A_1, A_3), w_1, A_3), intersect(line(A_1, A_3), line(A_2, A_4)), A_3, intersect(line(A_1, A_3), line(A_2, A_4)), A_2, intersect(line(A_1, A_3), line(A_2, A_4)), A_4)",
+    "limit": "The solution uses signed products. Both have the same sign here, so the unsigned equality applies. The finder does not search eight-point length products."
+  },
+  {
+    "figure": "isl-2011-g3",
+    "source": "2011 G3",
+    "page": 49,
+    "solution": "unnumbered",
+    "step": "The projection of E onto AD also lies on ω_E. This supplies the fourth pedal point used to compare powers on the radical axis.",
+    "claim": "on(foot(E, D, A), ω_E)",
+    "limit": "The fourth foot is unnamed. The solution calls it P, while P in the drawing is an intersection of ω_E and ω_F."
+  },
+  {
+    "figure": "isl-2011-g4",
+    "source": "2011 G4",
+    "page": 51,
+    "solution": "1",
+    "step": "LX = LD, where L is the solution’s W. Together with LA = LD this identifies the circumcentre of ADX.",
+    "claim": "length(L, X, L, D, 1)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2011-g5",
+    "source": "2011 G5",
+    "page": 54,
+    "solution": "2",
+    "step": "Pascal’s theorem gives FI parallel to BC and hence to the tangent at D. This sets up a homothety taking the intersection of the tangents at D and E to I.",
+    "claim": "parallel(line(F, I), line(B, C))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2011-g6",
+    "source": "2011 G6",
+    "page": 55,
+    "solution": "1",
+    "step": "AD = DF. This makes triangle AFD isosceles and simplifies the ratios from Menelaus’s theorem.",
+    "claim": "length(A, D, D, F, 1)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2011-g7",
+    "source": "2011 G7",
+    "page": 58,
+    "solution": "1",
+    "step": "∠FAB = ∠BCD. This shows why the two rotated images of B are reflections of each other across EO.",
+    "claim": "angle_eq(F, A, B, B, C, D)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2011-g8",
+    "source": "2011 G8",
+    "page": 62,
+    "solution": "1, claim 2",
+    "step": "BY and CZ meet on ω, giving a vertex for the inscribed hexagon in Pascal’s theorem. Here Y and Z are the solution’s B′ and C′.",
+    "claim": "on(intersect(line(B, Y), line(C, Z)), ω)",
+    "limit": "The intersection I is unnamed in the drawing."
+  },
+  {
+    "figure": "isl-2012-g1",
+    "source": "2012 G1",
+    "page": 29,
+    "solution": "unnumbered",
+    "step": "Reflection in BF gives SM = AK. This lets the solution compare SM and TM via the two tangents from A.",
+    "claim": "length(S, M, A, K, 1)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2012-g2",
+    "source": "2012 G2",
+    "page": 30,
+    "solution": "unnumbered",
+    "step": "∠FDG = ∠FBE. Together with proportional adjacent sides, this shows that triangles FDG and FBE are similar.",
+    "claim": "angle_eq(F, D, G, F, B, E)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2012-g3",
+    "source": "2012 G3",
+    "page": 31,
+    "solution": "unnumbered",
+    "step": "A, B, I₁ and I₂ lie on a circle. This gives the angle at I₁ used to show that I₁I₂ is perpendicular to the radical axis.",
+    "claim": "concyclic(A, B, I_1, I_2)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2012-g4",
+    "source": "2012 G4",
+    "page": 32,
+    "solution": "unnumbered",
+    "step": "X, A, Y′ and P lie on a circle. With the circumcircle of ABC this gives XD · DY′ = AD · DP = BD · DC.",
+    "claim": "concyclic(X, A, reflect(Y, perp_bisector(B, C)), intersect(line(A, D), perp_bisector(B, C)))",
+    "limit": "The drawing leaves two points unnamed. The perpendicular bisector of BC meets AD at P and reflects Y to Y′."
+  },
+  {
+    "figure": "isl-2012-g5",
+    "source": "2012 G5",
+    "page": 33,
+    "solution": "unnumbered",
+    "step": "K₁, L, K and L₁ lie on a circle. This provides the circle to which AL and BK are tangent.",
+    "claim": "concyclic(other(line(A, X), circle(B, C), K), L, K, other(line(B, X), circle(A, C), L))",
+    "limit": "The unnamed points K₁ and L₁ are the second intersections on AX and BX with the circles through C centred at B and A respectively."
+  },
+  {
+    "figure": "isl-2012-g6",
+    "source": "2012 G6",
+    "page": 34,
+    "solution": "unnumbered",
+    "step": "Miquel’s theorem puts P on the circumcircle of AEF. This transfers an angle at P to an angle at A in the final argument.",
+    "claim": "concyclic(A, E, F, P)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2012-g7",
+    "source": "2012 G7",
+    "page": 36,
+    "solution": "unnumbered, lemma (1)",
+    "step": "The lemma uses u + v = x + y to link the two product comparisons. In triangle CJD this reads 180° − ∠CJD = ∠AIB.",
+    "claim": "angle_sum(C, J, D, A, I, B, 180)",
+    "limit": "The drawing reverses the two circles’ roles. In the lemma’s application on page 37 use O = U, (P,Q,R,S) = (C,D,A,B) and (O₁,O₂) = (J,I)."
+  },
+  {
+    "figure": "isl-2012-g8",
+    "source": "2012 G8",
+    "page": 38,
+    "solution": "1",
+    "step": "The three radical axes pairing ω with u, v and z meet at Q. This supplies a second point of equal power for the three circles through P.",
+    "claim": "concurrent(radical_axis(ω, u), radical_axis(ω, v), radical_axis(ω, z))",
+    "limit": "The axes AA′, BB′ and CC′ are unnamed in the drawing. The solution proves their concurrence on page 39."
+  },
+  {
+    "figure": "isl-2013-g1",
+    "source": "2013 G1",
+    "page": 39,
+    "solution": "unnumbered",
+    "step": "A lies on the radical axis of ω₁ and ω₂. Thus AW contains their second intersection Z, allowing the solution to use AW · AZ as a power.",
+    "claim": "on(A, radical_axis(ω_1, ω_2))",
+    "limit": "The drawing leaves the axis WZ unnamed."
+  },
+  {
+    "figure": "isl-2013-g2",
+    "source": "2013 G2",
+    "page": 40,
+    "solution": "2",
+    "step": "TX is parallel to AC. This yields ∠XTA = ∠TAM and identifies MATX as an isosceles trapezoid.",
+    "claim": "parallel(line(T, X), line(A, C))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2013-g3",
+    "source": "2013 G3",
+    "page": 42,
+    "solution": "1, equation (1)",
+    "step": "The distances from Q to AC and BC sum to its distance from AB. Expressing these distances in terms of the rhombus side gives the sine identity used for the contradiction.",
+    "claim": "length_sum(Q, foot(Q, A, C), Q, foot(Q, B, C), Q, foot(Q, A, B))",
+    "limit": "The solution’s L is Q. Its rounded coordinates miss the distance equality by about 1.73 × 10⁻¹⁷, so this claim fails exact evaluation. The feet are unnamed and the finder does not search length sums."
+  },
+  {
+    "figure": "isl-2013-g4",
+    "source": "2013 G4",
+    "page": 43,
+    "solution": "1",
+    "step": "D, R, C and Q lie on a circle. This gives ∠DRQ = ∠DCQ for the angle comparison in triangle QRB.",
+    "claim": "concyclic(D, R, C, Q)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2013-g5",
+    "source": "2013 G5",
+    "page": 46,
+    "solution": "1",
+    "step": "CF is the perpendicular bisector of PR. This is one of the three bisectors that meet at the circumcentre of PQR.",
+    "claim": "equal(translate(E, D, C), reflect(translate(A, B, C), line(C, F)))",
+    "limit": "The unnamed vertices P and R complete the parallelograms CDEP and ABCR. Here ∠A > ∠D, so P and R are distinct."
+  },
+  {
+    "figure": "isl-2013-g6",
+    "source": "2013 G6",
+    "page": 51,
+    "solution": "2",
+    "step": "KC = KB. This gives congruence of triangles KB₁C and KC₁B, yielding the angle identity in equation (2).",
+    "claim": "length(K, C, K, B, 1)",
+    "limit": "The solution relabels vertices on page 50. Its (A,B,C,Q) correspond here to (B,A,C,K). The drawing places A numerically."
+  },
+  {
+    "figure": "isl-2014-g1",
+    "source": "2014 G1",
+    "page": 51,
+    "solution": "1",
+    "step": "∠BMP = ∠NCQ. This makes triangles BPM and BSC similar, where S is the intersection of BM and CN.",
+    "claim": "angle_eq(B, M, P, N, C, Q)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2014-g2",
+    "source": "2014 G2",
+    "page": 52,
+    "solution": "comment, alternative solution",
+    "step": "Desargues’ theorem puts BC ∩ LM, CA ∩ MK and AB ∩ KL on one line. Its path through the exterior regions determines a pair of triangles to compare.",
+    "claim": "collinear(intersect(line(B, C), line(L, M)), intersect(line(C, A), line(M, K)), intersect(line(A, B), line(K, L)))",
+    "limit": "The three intersections P, Q and R in the published alternative argument are unnamed in the drawing."
+  },
+  {
+    "figure": "isl-2014-g3",
+    "source": "2014 G3",
+    "page": 53,
+    "solution": "unnumbered",
+    "step": "O, K, P and Q lie on a circle. This makes OK and PQ two of the radical axes in the concurrence argument.",
+    "claim": "concyclic(O, center(Γ), P, Q)",
+    "limit": "The solution’s K is the unnamed centre of Γ."
+  },
+  {
+    "figure": "isl-2014-g4",
+    "source": "2014 G4",
+    "page": 54,
+    "solution": "1",
+    "step": "The radical axes AP, BC and MQ meet at X. This allows the use of Miquel’s theorem in triangle XPC and puts X on the circle through A, B and Q.",
+    "claim": "concurrent(line(A, P), line(B, C), line(M, Q))",
+    "limit": "The drawing is in the nonparallel case. The solution treats the parallel case separately."
+  },
+  {
+    "figure": "isl-2014-g5",
+    "source": "2014 G5",
+    "page": 58,
+    "solution": "unnumbered, second solution of (1)",
+    "step": "∠BAC = ∠HAD. This makes the bisector of ∠CAH also bisect ∠BAD in the Apollonius circle argument.",
+    "claim": "angle_eq(B, A, C, H, A, D)",
+    "limit": "The drawing places S and T numerically. The angle identity holds independently of those points."
+  },
+  {
+    "figure": "isl-2014-g6",
+    "source": "2014 G6",
+    "page": 59,
+    "solution": "1",
+    "step": "∠K₁E₁F₁ = ∠BAC. This fixes the base angles of the first isosceles triangle, and the same argument proves the two triangles similar.",
+    "claim": "angle_eq(K_1, E_1, F_1, B, A, C)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2014-g7",
+    "source": "2014 G7",
+    "page": 65,
+    "solution": "1",
+    "step": "IY is perpendicular to IA. Thus AIX is right-angled at I, so the point on AX equidistant from I and A is its midpoint W.",
+    "claim": "perpendicular(line(Y, I), line(A, I))",
+    "limit": "The solution uses the hypothesis that I, X and Y are collinear. The drawing places A numerically to meet this condition."
+  },
+  {
+    "figure": "isl-2015-g1",
+    "source": "2015 G1",
+    "page": 44,
+    "solution": "1",
+    "step": "B, G, C and H lie on a circle. This transfers ∠CGH to ∠CBH and links the angles at J and A.",
+    "claim": "concyclic(B, G, C, H)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2015-g2",
+    "source": "2015 G2",
+    "page": 45,
+    "solution": "1, equation (1)",
+    "step": "∠KFA = ∠AGL. Together with the symmetry of AF and AG, this makes FK and GL reflections across AO.",
+    "claim": "angle_eq(K, F, A, A, G, L)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2015-g3",
+    "source": "2015 G3",
+    "page": 47,
+    "solution": "1",
+    "step": "QD bisects ∠PQL. The angle bisector theorem then gives PD/DL = PQ/QL for the spiral similarity argument.",
+    "claim": "angle_eq(P, Q, D, D, Q, foot(Q, D, B))",
+    "limit": "The foot L of Q on DB is unnamed in the drawing."
+  },
+  {
+    "figure": "isl-2015-g4",
+    "source": "2015 G4",
+    "page": 49,
+    "solution": "1, equation (2)",
+    "step": "∠MTA = ∠BMP. The solution combines this with equation (1) to show BSM and BMT similar, where S is the parallelogram centre.",
+    "claim": "angle_eq(M, T, A, B, M, P)",
+    "limit": "The solution states (2) before choosing sides in Case 1. With V rounded, VM differs slightly from VB and T falls just off g. The angles differ by about 6.65 × 10⁻¹⁵ degrees, so the exact check fails."
+  },
+  {
+    "figure": "isl-2015-g5",
+    "source": "2015 G5",
+    "page": 52,
+    "solution": "1",
+    "step": "C, P, I′ and H′ lie on a circle. Inversion about Q sends Γ to this circle and fixes C, so it must also fix their other intersection P.",
+    "claim": "concyclic(C, P, I', H')",
+    "limit": null
+  },
+  {
+    "figure": "isl-2015-g6",
+    "source": "2015 G6",
+    "page": 55,
+    "solution": "2",
+    "step": "M, H and Q lie on a line through A′, the antipode of A. The circles with diameters HQ and HA′ therefore have a common tangent at H.",
+    "claim": "collinear(M, H, Q)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2015-g7",
+    "source": "2015 G7",
+    "page": 59,
+    "solution": "2",
+    "step": "∠QWV = ∠VUP. This proves the right triangles UPV and WQV similar and supplies a ratio for equation (2).",
+    "claim": "angle_eq(Q, W, V, V, U, P)",
+    "limit": "The incentres (I,J,K) in the solution are (U,V,W) in the drawing."
+  },
+  {
+    "figure": "isl-2015-g8",
+    "source": "2015 G8",
+    "page": 63,
+    "solution": "1",
+    "step": "The solution uses [BCE] = [ABC] + [ACE] − [ABE] = [ABC] to justify exchanging AC for BE while preserving triangle areas.",
+    "claim": null,
+    "limit": "Here the solution’s (A,B,C,D) are (C,B,A,E). Area arithmetic is unavailable, and the drawing already constructs the parallelogram ABCE by translation."
+  },
+  {
+    "figure": "isl-2016-g1",
+    "source": "2016 G1",
+    "page": 48,
+    "solution": "2, method 1",
+    "step": "EFMX is an isosceles trapezoid. Its circumcircle supplies the third circle in the radical axis argument.",
+    "claim": "concyclic(E, F, M, X)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2016-g2",
+    "source": "2016 G2",
+    "page": 50,
+    "solution": "1, method 1",
+    "step": "The angles FIB and ICB are equal. This gives the similarity of FBI and IBC used to evaluate BF.",
+    "claim": "dangle(1, F, I, B, I, C, B)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2016-g3",
+    "source": "2016 G3",
+    "page": 54,
+    "solution": "unnumbered",
+    "step": "Matching BC to the second longest side gives A′B ≥ BC ≥ A′C. These inequalities determine the two disk boundaries used to define the second set.",
+    "claim": null,
+    "limit": "The drawing shows this placement as A. The side inequalities are outside the claim language, and the similarity itself is built in."
+  },
+  {
+    "figure": "isl-2016-g4",
+    "source": "2016 G4",
+    "page": 56,
+    "solution": "1",
+    "step": "E is equidistant from B and the reflection of I in AC, called I′ in the solution and J here. This lets the solution use the external bisector at D.",
+    "claim": "length(E, J, E, B, 1)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2016-g5",
+    "source": "2016 G5",
+    "page": 61,
+    "solution": "1",
+    "step": "Let Q be the midpoint of AH and S′ the intersection of QM with the perpendicular to XY through S. Cyclicity of D, S′, S and Q allows an angle transfer to the nine-point centre.",
+    "claim": "concyclic(D, intersect(perp(S, line(X, Y)), line(midpoint(A, H), M)), S, midpoint(A, H))",
+    "limit": "The drawing has no named Q or S′. Both are constructed inline as in the solution."
+  },
+  {
+    "figure": "isl-2016-g6",
+    "source": "2016 G6",
+    "page": 66,
+    "solution": "2",
+    "step": "Q lies on the circle through B, P and D. The solution then transfers the angle XQP to XBP.",
+    "claim": "on(Q, ω)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2016-g7",
+    "source": "2016 G7",
+    "page": 71,
+    "solution": "2, part b",
+    "step": "The power of P gives a circle through X, I, O and Y. This allows the solution to read angle XIY at O.",
+    "claim": "concyclic(X, I, O, Y)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2016-g8",
+    "source": "2016 G8",
+    "page": 72,
+    "solution": "unnumbered",
+    "step": "The angle bisector gives BA₁/A₁C = BA/AC. The solution uses this ratio to compare A₁ with a second point on BC and establish that angle A₁B₁C₁ is acute.",
+    "claim": "ratio(B, A_1, A_1, C, B, A, A, C)",
+    "limit": "The finder does not search general equalities of two length ratios."
+  },
+  {
+    "figure": "isl-2017-g1",
+    "source": "2017 G1",
+    "page": 58,
+    "solution": "1",
+    "step": "The perpendicular bisectors of AC and BD meet on the internal bisector at E. This supplies the half-angle at E in the quadrilateral angle sum.",
+    "claim": "concurrent(perp_bisector(A, C), perp_bisector(B, D), bisector(A, E, D))",
+    "limit": "The three auxiliary bisectors are constructed inline."
+  },
+  {
+    "figure": "isl-2017-g2",
+    "source": "2017 G2",
+    "page": 60,
+    "solution": "2",
+    "step": "RJ is parallel to AR′. Reflecting A in S then gives a point on RJ for the cyclic quadrilateral argument.",
+    "claim": "parallel(line(R, J), line(A, R'))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2017-g3",
+    "source": "2017 G3",
+    "page": 61,
+    "solution": "unnumbered",
+    "step": "AH is tangent at H to the circle through P, Q and H. The similarity with ABC then identifies the corresponding tangent at A.",
+    "claim": "tangent(line(A, H), w)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2017-g4",
+    "source": "2017 G4",
+    "page": 63,
+    "solution": "3",
+    "step": "M bisects an arc PQ, so MP = MQ. The tangent at M is therefore parallel to PQ, as needed for the homothety.",
+    "claim": "length(M, P, M, Q, 1)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2017-g5",
+    "source": "2017 G5",
+    "page": 64,
+    "solution": "1",
+    "step": "The radical axes AC, A₁C₁ and BE meet at one point. Its power links the given circle to the circle through A, C and D.",
+    "claim": "concurrent(line(A, C), line(A_1, C_1), line(B, E))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2017-g6",
+    "source": "2017 G6",
+    "page": 66,
+    "solution": "1",
+    "step": "From V, follow the direction UA₁ to the perimeter of the second heptagon. Rotating this point about V by one seventh of a turn gives another boundary point of the inscribed construction.",
+    "claim": "on(rotate(intersect(ray(V, translate(A_1, U, V)), segment(B_2, B_3)), V, 360/7), segment(B_3, B_4))",
+    "limit": "This checks one rotation. In the supplied drawing the ray meets B₂B₃ and the rotated point lies on B₃B₄."
+  },
+  {
+    "figure": "isl-2017-g7",
+    "source": "2017 G7",
+    "page": 71,
+    "solution": "unnumbered",
+    "step": "X, I_b, I_d and I lie on the same Apollonius circle. Its diameter through X gives the angle bisectors at I.",
+    "claim": "concyclic(X, I_b, I_d, I)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2018-g1",
+    "source": "2018 G1",
+    "page": 38,
+    "solution": "2",
+    "step": "The fourth vertex X of parallelogram FXAD lies on Γ. Repeating the construction at G gives the isosceles trapezoid used to compare base angles.",
+    "claim": "on(translate(F, D, A), Γ)",
+    "limit": "X is the inline image of F under the translation taking D to A."
+  },
+  {
+    "figure": "isl-2018-g2",
+    "source": "2018 G2",
+    "page": 40,
+    "solution": "unnumbered",
+    "step": "The perpendicular to PC at Y meets AM at Z. The circle through B, X, Z and M makes angle BXZ a right angle.",
+    "claim": "concyclic(B, X, intersect(line(A, M), perp(Y, line(P, C))), M)",
+    "limit": "Z is an auxiliary intersection constructed inline."
+  },
+  {
+    "figure": "isl-2018-g3",
+    "source": "2018 G3",
+    "page": 42,
+    "solution": "unnumbered, claim",
+    "step": "For ε > 0, an inscribed triangle of perimeter at least 4 + 2ε has area at least √((2 + ε)ε³) by Heron’s formula. This bounds how many fit in the disk.",
+    "claim": null,
+    "limit": "The area bound is an inequality under a perimeter hypothesis. The drawing gives a sample family without this hypothesis."
+  },
+  {
+    "figure": "isl-2018-g4",
+    "source": "2018 G4",
+    "page": 44,
+    "solution": "unnumbered",
+    "step": "The directed angles BA₁C and B₂A₁C₂ coincide. Rearranging this equality gives the angle of the direct similarity from A₁BB₂ to A₁CC₂.",
+    "claim": "dangle(1, B, A_1, C, B_2, A_1, C_2)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2018-g5",
+    "source": "2018 G5",
+    "page": 46,
+    "solution": "1, claim 1",
+    "step": "The reflections of the transversal in x, y and z meet at one point. This gives the candidate centre of the homothety between the circles.",
+    "claim": "concurrent(reflect(m, x), reflect(m, y), reflect(m, z))",
+    "limit": "The three reflected lines are inline expressions. The transversal ℓ is named m in the drawing."
+  },
+  {
+    "figure": "isl-2018-g6",
+    "source": "2018 G6",
+    "page": 52,
+    "solution": "2, part 2",
+    "step": "Inversion and similarity give XB/XD = AB/CD. The sine law in part 1 uses this equality to compare the sines of angles AXB and CXD.",
+    "claim": "ratio(X, B, X, D, A, B, C, D)",
+    "limit": "The finder does not search general equalities of two length ratios. X is placed numerically to satisfy the angle conditions."
+  },
+  {
+    "figure": "isl-2018-g7",
+    "source": "2018 G7",
+    "page": 54,
+    "solution": "unnumbered, claim 2",
+    "step": "P lies on the circumcircle of XYZ. This identifies the point where the solution tests tangency to OP.",
+    "claim": "on(P, u)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2019-g1",
+    "source": "2019 G1",
+    "page": 58,
+    "solution": "unnumbered, alternative in comment",
+    "step": "The two tangent lines meet at T on Γ. The resulting cyclic quadrilateral gives the angle comparison for parallelism.",
+    "claim": "on(T, Γ)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2019-g2",
+    "source": "2019 G2",
+    "page": 59,
+    "solution": "unnumbered",
+    "step": "Angles FDB and CDE are equal. Their halves give similar right triangles that relate DM and DN to the two inradii.",
+    "claim": "dangle(1, F, D, B, C, D, E)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2019-g3",
+    "source": "2019 G3",
+    "page": 60,
+    "solution": "2, first case",
+    "step": "Pappus’ theorem puts both intersections PP₁ ∩ QQ₁ and AQ ∩ BP on a line through C. This line becomes the radical axis of the two auxiliary circles.",
+    "claim": "collinear(C, intersect(line(P, P_1), line(Q, Q_1)), intersect(line(A, Q), line(B, P)))",
+    "limit": "Both intersections are inline. This case requires PP₁ and QQ₁ to meet at a finite point."
+  },
+  {
+    "figure": "isl-2019-g4",
+    "source": "2019 G4",
+    "page": 63,
+    "solution": "2",
+    "step": "Let B₃ and C₃ be the second intersections of BP and CP with the circle. Matching C₁ on PC₃ to X on PB₃ gives ∠XCP = ∠B₃CB₁, so CX and CB₁ are isogonal.",
+    "claim": "dangle(1, divide(P, other(line(B, P), w, B), ratio(P, C_1, P, other(line(C, P), w, C))), C, P, other(line(B, P), w, B), C, B_1)",
+    "limit": "B₃, C₃ and X are constructed inline. The angle equality uses the similarity alone, independently of the later containment inequalities."
+  },
+  {
+    "figure": "isl-2019-g5",
+    "source": "2019 G5",
+    "page": 66,
+    "solution": "1",
+    "step": "Reflect P across AB to P′. The circle through A, P′, the foot F on AB and the midpoint M of P′E transfers angle AFM to AP′M.",
+    "claim": "concyclic(A, reflect(P, line(A, B)), foot(P, line(A, B)), midpoint(reflect(P, line(A, B)), E))",
+    "limit": "The auxiliary points are constructed inline. The circle exists independently of whether P lies on CE."
+  },
+  {
+    "figure": "isl-2019-g6",
+    "source": "2019 G6",
+    "page": 71,
+    "solution": "1",
+    "step": "The midpoint L of BC is concyclic with P, Q and D. This transfers angle QDP to QLP in the final sum.",
+    "claim": "concyclic(P, Q, D, midpoint(B, C))",
+    "limit": "L is constructed inline. The four points are distinct in this drawing, where D differs from L."
+  },
+  {
+    "figure": "isl-2019-g7",
+    "source": "2019 G7",
+    "page": 74,
+    "solution": "1, step 2",
+    "step": "Q lies on the circumcircle of BIC. This permits a second intersection with PQ and the ensuing angle transfer at I.",
+    "claim": "concyclic(B, I, C, Q)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2019-g8",
+    "source": "2019 G8",
+    "page": 79,
+    "solution": "2, lemma 1",
+    "step": "If each side line of a triangle receives a point distinct from both vertices on it, the three vertex circles have a common second intersection by Miquel’s theorem. This gives a candidate fixed point.",
+    "claim": null,
+    "limit": "The drawing assigns values on three concurrent lines at X. It lacks the triangle of lines and the corresponding values of the function."
+  },
+  {
+    "figure": "isl-2020-g1",
+    "source": "2020 G1",
+    "page": 50,
+    "solution": "1",
+    "step": "The perpendicular bisector m of PQ reflects C to F. It is thus also the perpendicular bisector of CF and contains the circumcentre of ABC.",
+    "claim": "equal(reflect(C, m), F)",
+    "limit": "This uses the supplied exact placement of C. Moving the free vertices can break the isosceles and collinearity hypotheses."
+  },
+  {
+    "figure": "isl-2020-g2",
+    "source": "2020 G2",
+    "page": 53,
+    "solution": "2",
+    "step": "The two angle bisectors meet at the circumcentre of APB. Identifying Q with this centre gives the equal distances to A and B.",
+    "claim": "equal(Q, circumcenter(A, P, B))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2020-g3",
+    "source": "2020 G3",
+    "page": 54,
+    "solution": "1",
+    "step": "Reflecting A in BD gives a point on the circumcircle of BEK. The analogous incidence for DFL identifies the proposed point of tangency.",
+    "claim": "on(reflect(A, m), u)",
+    "limit": "The reflected point A′ is constructed inline."
+  },
+  {
+    "figure": "isl-2020-g4",
+    "source": "2020 G4",
+    "page": 55,
+    "solution": "unnumbered, lemma",
+    "step": "Among the six largest disks, one chosen point is at least as far from O as the radius of another disk. Removing its disk gives the induction step.",
+    "claim": null,
+    "limit": "The lemma needs an existential choice of indices and a length inequality. Neither is a single supported claim."
+  },
+  {
+    "figure": "isl-2020-g5",
+    "source": "2020 G5",
+    "page": 58,
+    "solution": "2",
+    "step": "L and N lie on a common angle bisector through the intersection of AB and CD. The resulting symmetry provides a kite for the application of Monge’s theorem.",
+    "claim": "concurrent(line(A, B), line(C, D), line(L, N))",
+    "limit": "The solution’s ordering exchanges A with D and B with C here. This leaves the three lines unchanged as a set."
+  },
+  {
+    "figure": "isl-2020-g6",
+    "source": "2020 G6",
+    "page": 60,
+    "solution": "1",
+    "step": "Intersect v again with the circle of diameter I I_A. This second point also lies on u, making it the candidate point of tangency.",
+    "claim": "on(other(v, diameter_circle(I, I_A), I_A), u)",
+    "limit": "The auxiliary diameter circle and its second intersection with v are constructed inline."
+  },
+  {
+    "figure": "isl-2020-g7",
+    "source": "2020 G7",
+    "page": 64,
+    "solution": "unnumbered, step 1",
+    "step": "The orthocentre of ABC lies on the radical axis of ω_A and ω_B. Together with P it fixes the line carrying the second common point.",
+    "claim": "on(orthocenter(A, B, C), radical_axis(ω_A, ω_B))",
+    "limit": "The orthocentre and radical axis are constructed inline."
+  },
+  {
+    "figure": "isl-2020-g8",
+    "source": "2020 G8",
+    "page": 66,
+    "solution": "1, step 2",
+    "step": "X lies on the common tangent at I. This gives the direction of IX in the final angle comparison.",
+    "claim": "tangent(line(I, X), ω_B)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2021-g1",
+    "source": "2021 G1",
+    "page": 42,
+    "solution": "1, common remarks",
+    "step": "R lies on the circumcircle of ABC. This makes ∠BAC supplementary to ∠CRB in the final collinearity argument.",
+    "claim": "concyclic(A, B, C, R)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2021-g2",
+    "source": "2021 G2",
+    "page": 44,
+    "solution": "unnumbered",
+    "step": "Reflection across the diameter through I gives XT = YZ, cancelling one side from each perimeter.",
+    "claim": "length(X, T, Y, Z, 1)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2021-g4",
+    "source": "2021 G4",
+    "page": 49,
+    "solution": "1",
+    "step": "TK is parallel to BD. This supplies a pair of corresponding sides in the homothety that yields concurrency.",
+    "claim": "parallel(line(T, K), line(B, D))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2021-g5",
+    "source": "2021 G5",
+    "page": 52,
+    "solution": "1",
+    "step": "The tangent at B meets AC at a point equidistant from B and B₁. This places that point on the radical axis of the two circles through D.",
+    "claim": "length(intersect(tangent(B, w), line(A, C)), B, intersect(tangent(B, w), line(A, C)), B_1, 1)",
+    "limit": "The tangent intersection L_B is unnamed in the drawing."
+  },
+  {
+    "figure": "isl-2021-g6",
+    "source": "2021 G6",
+    "page": 56,
+    "solution": "unnumbered",
+    "step": "For odd n ≥ 5, a longest diagonal has length less than ℓ − 1, where ℓ is the number of edges on its longer boundary chain. This contradicts the perimeter bound from trapezoid containment.",
+    "claim": null,
+    "limit": "The diagram shows one pentagon. Claim syntax does not express the strict bound on a longest diagonal."
+  },
+  {
+    "figure": "isl-2021-g7",
+    "source": "2021 G7",
+    "page": 60,
+    "solution": "1, common remarks",
+    "step": "B, F, E and C are concyclic. Equal secant products at the intersection of BC and EF set up the inversion.",
+    "claim": "concyclic(B, F, E, C)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2021-g8",
+    "source": "2021 G8",
+    "page": 66,
+    "solution": "2",
+    "step": "The line from the excentre J through X meets ω again at L with JL equal to the diameter of ω. This puts the midpoint of JK on ω for the antipode K of L.",
+    "claim": "length(center(Ω_A), other(line(center(Ω_A), X), ω, X), center(ω), A, 2)",
+    "limit": "The excentre, circumcentre and second intersection L are constructed inline."
+  },
+  {
+    "figure": "isl-2022-g1",
+    "source": "2022 G1",
+    "page": 46,
+    "solution": "1",
+    "step": "C, D, Q and S are concyclic. This transfers ∠DCQ to ∠DSQ for the last angle comparison.",
+    "claim": "concyclic(C, D, Q, S)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2022-g2",
+    "source": "2022 G2",
+    "page": 48,
+    "solution": "1",
+    "step": "Reflection across BC takes line BA to BX. The corresponding reflection at C then locates the intersection of BX and CY on AF.",
+    "claim": "dangle(1, A, B, C, C, B, X)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2022-g3",
+    "source": "2022 G3",
+    "page": 49,
+    "solution": "1",
+    "step": "The tangency at A and cyclicity of ABCD give ∠CBD = ∠AQD. This supplies the second angle for the similarity of ADQ and CDB.",
+    "claim": "angle_eq(C, B, D, A, Q, D)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2022-g4",
+    "source": "2022 G4",
+    "page": 51,
+    "solution": "1",
+    "step": "AZ is parallel to BC. Together with cyclicity of CDXZ, this gives the angle equality needed for tangency at Z.",
+    "claim": "parallel(line(A, Z), line(B, C))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2022-g5",
+    "source": "2022 G5",
+    "page": 53,
+    "solution": "1",
+    "step": "P₁P₂, Q₁Q₂ and R₁R₂ meet at the centre of the homothety between the two triangles. The solution calls these vertices D, E and F with the same subscripts.",
+    "claim": "concurrent(line(P_1, P_2), line(Q_1, Q_2), line(R_1, R_2))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2022-g6",
+    "source": "2022 G6",
+    "page": 56,
+    "solution": "1",
+    "step": "Q and H are harmonic conjugates with respect to A and M, the solution’s I. Thus Q is the internal homothety centre of the circles centred at A and M through H.",
+    "claim": "harmonic(A, M, Q, H)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2022-g7",
+    "source": "2022 G7",
+    "page": 58,
+    "solution": "unnumbered",
+    "step": "For S = BC′ ∩ B′C, line SX is tangent to Ω at X, called D in the solution. The midpoint of segment SX therefore has equal powers with respect to ω and Ω.",
+    "claim": "tangent(line(X, intersect(line(B, C'), line(B', C))), Ω)",
+    "limit": "The intersection S is unnamed in the drawing."
+  },
+  {
+    "figure": "isl-2022-g8",
+    "source": "2022 G8",
+    "page": 60,
+    "solution": "unnumbered",
+    "step": "B, I, J and B′ are concyclic, with J denoting the solution’s I′. This places the intersection of BB′ and IJ on the radical axis used in the homothety argument.",
+    "claim": "concyclic(B, I, J, B')",
+    "limit": null
+  },
+  {
+    "figure": "isl-2023-g1",
+    "source": "2023 G1",
+    "page": 57,
+    "solution": "1",
+    "step": "AD is parallel to BC. Thus B and C have equal distances to AD, allowing an area comparison on a common base.",
+    "claim": "parallel(line(A, D), line(B, C))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2023-g2",
+    "source": "2023 G2",
+    "page": 61,
+    "solution": "2",
+    "step": "Q is the circumcentre of PCD. Its equal distances to P, C and D provide two isosceles triangles for the final angle calculation.",
+    "claim": "equal(Q, circumcenter(P, C, D))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2023-g3",
+    "source": "2023 G3",
+    "page": 63,
+    "solution": "1",
+    "step": "The auxiliary parallelogram gives AM parallel to PC, one pair of corresponding sides in the homothety used for concurrency.",
+    "claim": "parallel(line(A, M), line(P, C))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2023-g4",
+    "source": "2023 G4",
+    "page": 67,
+    "solution": "2",
+    "step": "L, P and S are collinear. This gives a right angle at P that places an auxiliary vertex of Pascal’s hexagon on ω.",
+    "claim": "collinear(L, P, S)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2023-g5",
+    "source": "2023 G5",
+    "page": 69,
+    "solution": "1",
+    "step": "Of the two intersections of AO with circle BXD, the one farther from A lies on circle BOC. This identifies the same point for the symmetric argument with CYE.",
+    "claim": "concyclic(B, O, C, intersect(u, m, far_from(A)))",
+    "limit": "The solution’s point Z is constructed inline using the specified farther intersection."
+  },
+  {
+    "figure": "isl-2023-g6",
+    "source": "2023 G6",
+    "page": 74,
+    "solution": "1",
+    "step": "A is the midpoint of XD. Substituting XA for AD in a side ratio gives the similarity between PDC and PAX.",
+    "claim": "equal(A, midpoint(X, D))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2023-g7",
+    "source": "2023 G7",
+    "page": 77,
+    "solution": "1, claim 2",
+    "step": "HA = HX, where X is the solution’s A₁. Together with its cyclic counterparts this identifies the circumcircle of XYZ as an Apollonius circle.",
+    "claim": "length(H, A, H, X, 1)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2023-g8",
+    "source": "2023 G8",
+    "page": 80,
+    "solution": "unnumbered",
+    "step": "B₁, C₁, B₂ and C₂ lie on a circle. This and the two analogous circles supply a radical centre with equal powers for the three given circles.",
+    "claim": "concyclic(B_1, C_1, B_2, C_2)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2024-g1",
+    "source": "2024 G1",
+    "page": 64,
+    "solution": "1",
+    "step": "EF is parallel to AD. This completes two parallelograms and transfers the perpendicular bisector question to a second segment on EF.",
+    "claim": "parallel(line(E, F), line(A, D))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2024-g2",
+    "source": "2024 G2",
+    "page": 67,
+    "solution": "1",
+    "step": "If A′ is the reflection of A in I, then B, P, A′ and X lie on a circle. This turns ∠APX into ∠A′BC in the angle sum.",
+    "claim": "concyclic(B, P, reflect(A, I), X)",
+    "limit": "The reflected point A′ is unnamed in the drawing."
+  },
+  {
+    "figure": "isl-2024-g3",
+    "source": "2024 G3",
+    "page": 71,
+    "solution": "2, part b",
+    "step": "C, E, K and L are concyclic. This transfers ∠ECM to ∠MKL and gives KL parallel to AB.",
+    "claim": "concyclic(C, E, K, L)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2024-g4",
+    "source": "2024 G4",
+    "page": 75,
+    "solution": "3",
+    "step": "The circumcentres of PCX and PDY determine a line parallel to the line joining the circumcentres of ABC and ABD. This fixes the direction of the common chord through P.",
+    "claim": "parallel(line(circumcenter(P, C, X), circumcenter(P, D, Y)), line(center(u), center(v)))",
+    "limit": "All four centres are unnamed in the drawing."
+  },
+  {
+    "figure": "isl-2024-g5",
+    "source": "2024 G5",
+    "page": 77,
+    "solution": "1",
+    "step": "∠ZAK = ∠IAY. Together with the corresponding equality for W and X this matches the parts of the requested angles at A.",
+    "claim": "angle_eq(Z, A, K, I, A, Y)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2024-g6",
+    "source": "2024 G6",
+    "page": 81,
+    "solution": "2",
+    "step": "The internal bisector at A meets BC on the line joining T to the intersection of the tangents at B and C. This identifies a homothety centre by Monge’s theorem.",
+    "claim": "collinear(T, intersect(bisector(B, A, C), m), intersect(tangent(B, Γ), tangent(C, Γ)))",
+    "limit": "The intersections K and D are unnamed in the drawing."
+  },
+  {
+    "figure": "isl-2024-g7",
+    "source": "2024 G7",
+    "page": 82,
+    "solution": "1, claim 1",
+    "step": "∠(M_A, P, B) = ∠CDA. This gives a similarity relating lengths on BX to the ratio AI/ID.",
+    "claim": "angle_eq(M_A, P, B, C, D, A)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2024-g8",
+    "source": "2024 G8",
+    "page": 95,
+    "solution": "3",
+    "step": "J_B lies on the circumcircle of AIB. This lets the solution reconstruct J_B from the intersection of I_B J_C and J_B I_C as that intersection varies.",
+    "claim": "concyclic(A, I, B, J_B)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2025-g1",
+    "source": "2025 G1",
+    "page": 65,
+    "solution": "1",
+    "step": "AX = AY by equal powers and tangency. The base angles of AXY then give equal tangent lengths from Q.",
+    "claim": "length(A, X, A, Y, 1)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2025-g2",
+    "source": "2025 G2",
+    "page": 67,
+    "solution": "1",
+    "step": "∠(B, I_C, Y) = ∠(X, I_B, C). These are the included angles in the similarity argument.",
+    "claim": "angle_eq(B, I_C, Y, X, I_B, C)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2025-g3",
+    "source": "2025 G3",
+    "page": 70,
+    "solution": "1",
+    "step": "T is the reflection of Q across CR. This gives TQ parallel to BD and leads to the cyclic quadrilateral XCST.",
+    "claim": "equal(T, reflect(Q, line(C, R)))",
+    "limit": null
+  },
+  {
+    "figure": "isl-2025-g4",
+    "source": "2025 G4",
+    "page": 73,
+    "solution": "2",
+    "step": "D, A, M and P are concyclic. Taking powers at the intersection of AP and MN gives one of the two products used to construct a parallelogram.",
+    "claim": "concyclic(D, A, M, P)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2025-g5",
+    "source": "2025 G5",
+    "page": 76,
+    "solution": "2, claim 2.1",
+    "step": "D, O and B are collinear. This lets the solution calculate the cross ratio of the pencil at R on the line DB.",
+    "claim": "collinear(D, O, B)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2025-g6",
+    "source": "2025 G6",
+    "page": 78,
+    "solution": "1",
+    "step": "Q lies on Ω. This lets the solution use the tangent at A to compare two pencils of lines by directed angles.",
+    "claim": "on(Q, Ω)",
+    "limit": null
+  },
+  {
+    "figure": "isl-2025-g7",
+    "source": "2025 G7",
+    "page": 80,
+    "solution": "1",
+    "step": "Dilate w to Ω from S, sending the contacts on AX and ℓ to E and F respectively. AE and UF meet on SD at the centre of the homothety between the auxiliary triangles.",
+    "claim": "concurrent(line(A, homothety(foot(I, a), S, div(radius(Ω), radius(w)))), line(other(line(A, pole(line(S, D), Ω)), Ω, A), homothety(foot(I, ell), S, div(radius(Ω), radius(w)))), line(S, D))",
+    "limit": "The contact images and U are unnamed. U is the second intersection with Ω of the line from A to the pole of SD."
+  },
+  {
+    "figure": "imo-2015-p3",
+    "source": "2015 G6",
+    "page": 55,
+    "solution": "2",
+    "step": "Q lies on MH. The tangent at H to the circle through K, Q and H is therefore perpendicular to MH in the radical centre argument.",
+    "claim": "collinear(M, H, Q)",
+    "limit": null
+  },
+  {
+    "figure": "imo-2015-p4",
+    "source": "2015 G2",
+    "page": 46,
+    "solution": "Comment 2",
+    "step": "∠KFA equals ∠BGE. Similarity with triangle BGE then gives ∠KFA = ∠AGL, which makes FK and GL symmetric about AO.",
+    "claim": "angle_eq(K, F, A, B, G, E)",
+    "limit": null
+  },
+  {
+    "figure": "imo-2016-p1",
+    "source": "2016 G1",
+    "page": 48,
+    "solution": "2, method 1",
+    "step": "E, F, M and X lie on a circle. This completes a set of three circles with BD, EM and FX as their radical axes.",
+    "claim": "concyclic(E, F, M, X)",
+    "limit": null
+  },
+  {
+    "figure": "imo-2017-p4",
+    "source": "2017 G2",
+    "page": 60,
+    "solution": "2",
+    "step": "RK is parallel to AT. The reflection of A in S therefore lies on RK, setting up the cyclic quadrilateral used for tangency.",
+    "claim": "parallel(line(R, K), line(A, T))",
+    "limit": null
+  },
+  {
+    "figure": "imo-2018-p1",
+    "source": "2018 G1",
+    "page": 38,
+    "solution": "2",
+    "step": "Translating F by the vector DA gives a point on Γ. The corresponding translation of G by EA completes a cyclic isosceles trapezoid.",
+    "claim": "on(translate(F, D, A), Γ)",
+    "limit": "The fourth vertex of the auxiliary parallelogram is constructed inline."
+  },
+  {
+    "figure": "imo-2018-p6",
+    "source": "2018 G6",
+    "page": 51,
+    "solution": "2, part 1, equation (1)",
+    "step": "XB/XD equals AB/CD. The sine rule then gives equal sines for ∠AXB and ∠CXD.",
+    "claim": "ratio(X, B, X, D, A, B, C, D)",
+    "limit": "The finder does not search ratios of four lengths. With X rounded as stored, the two ratios differ by about 6.8 × 10⁻¹⁷."
+  },
+  {
+    "figure": "imo-2019-p2",
+    "source": "2019 G3",
+    "page": 60,
+    "solution": "2, intersecting case",
+    "step": "By Pappus’s theorem, C, A₁Q ∩ B₁P and AQ ∩ BP lie on one line. It becomes the radical axis of the two auxiliary circles.",
+    "claim": "collinear(C, intersect(line(A_1, Q), line(B_1, P)), intersect(line(A, Q), line(B, P)))",
+    "limit": "Both intersections are constructed inline. This case assumes lines PP₁ and QQ₁ meet at a finite point."
+  },
+  {
+    "figure": "imo-2019-p6",
+    "source": "2019 G7",
+    "page": 74,
+    "solution": "1, step 2",
+    "step": "Q lies on the circumcircle of BIC. Where QP meets that circle again, the solution transfers the angle at Q to I.",
+    "claim": "concyclic(B, I, C, Q)",
+    "limit": null
+  },
+  {
+    "figure": "imo-2020-p1",
+    "source": "2020 G2",
+    "page": 52,
+    "solution": "2",
+    "step": "The circumcentre of APB lies on the circle through A, D and P. The equal radii to A and P then put this centre on the bisector of ∠ADP.",
+    "claim": "concyclic(A, D, P, circumcenter(A, P, B))",
+    "limit": "The circumcentre of APB is an inline construction."
+  },
+  {
+    "figure": "imo-2021-p3",
+    "source": "2021 G7",
+    "page": 60,
+    "solution": "Common remarks before solution 1",
+    "step": "B, F, E and C are concyclic. Thus BC ∩ EF has equal powers with respect to the circles through BDC and DEF.",
+    "claim": "concyclic(B, F, E, C)",
+    "limit": null
+  },
+  {
+    "figure": "imo-2021-p4",
+    "source": "2021 G2",
+    "page": 44,
+    "solution": "unnumbered",
+    "step": "Reflection in the line from I to the centre of Ω gives XT = YZ. These terms cancel in the perimeter comparison.",
+    "claim": "length(X, T, Y, Z, 1)",
+    "limit": null
+  },
+  {
+    "figure": "imo-2022-p4",
+    "source": "2022 G1",
+    "page": 46,
+    "solution": "1",
+    "step": "C, D, Q and S are concyclic. This transfers ∠DCQ to ∠DSQ in the final angle chase.",
+    "claim": "concyclic(C, D, Q, S)",
+    "limit": null
+  },
+  {
+    "figure": "imo-2023-p2",
+    "source": "2023 G4",
+    "page": 67,
+    "solution": "2",
+    "step": "L, P and S are collinear. So LP is perpendicular to the line joining P to the antipode of S, which helps locate another point on ω for Pascal’s theorem.",
+    "claim": "collinear(L, P, S)",
+    "limit": null
+  },
+  {
+    "figure": "imo-2023-p6",
+    "source": "2023 G8",
+    "page": 80,
+    "solution": "unnumbered",
+    "step": "B₁, C₁, B₂ and C₂ are concyclic. Applying the radical axis theorem to this circle and its two cyclic counterparts gives the meeting point of A₁A₂, B₁B₂ and C₁C₂.",
+    "claim": "concyclic(B_1, C_1, B_2, C_2)",
+    "limit": null
+  },
+  {
+    "figure": "imo-2024-p4",
+    "source": "2024 G2",
+    "page": 67,
+    "solution": "1",
+    "step": "The reflection A′ of A in I lies on the circle through B, P and X. This yields ∠APX = ∠A′BC.",
+    "claim": "concyclic(B, P, reflect(A, I), X)",
+    "limit": "The reflection is an inline construction."
+  },
+  {
+    "figure": "imo-2025-p2",
+    "source": "2025 G4",
+    "page": 73,
+    "solution": "2",
+    "step": "D, A, M and P are concyclic. At Q = AP ∩ MN, this gives QA · QP = QM · QD.",
+    "claim": "concyclic(D, A, M, P)",
+    "limit": null
+  },
+  {
+    "figure": "imo-2026-p2",
+    "source": "https://github.com/MechMath/IMO2026/blob/47ff510110dd400c98aee2ead3be0f53f7b8ba04/IMO2026/Q2/solution.lean#L676-L841",
+    "page": null,
+    "solution": "independent, MechMath Agent Team, certificate_pos",
+    "step": "∠KCA and ∠MKB are supplementary. The solution uses the first to fix the direction of CK and the second to find BK by the sine rule.",
+    "claim": "angle_sum(K, C, A, M, K, B, 180)",
+    "limit": "K is a numerical placement. For its stored coordinates, the angle sum falls about 2.4 × 10⁻¹⁴ degrees short of 180°, so exact rational evaluation returns false."
+  }
+]
