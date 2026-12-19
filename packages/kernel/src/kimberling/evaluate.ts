@@ -1,6 +1,6 @@
 import { BAND, EPS } from '@geomira/num/tolerance';
 import { barycentrics } from './catalog';
-import { corner, cyclic, type Triple } from './coordinates';
+import { NUMERIC, corner, cyclic, type Triple } from './coordinates';
 
 const ROUNDOFF = 32 * Number.EPSILON;
 
@@ -23,6 +23,7 @@ function resolved(i: number, sides: Triple<number>, reference: Triple<number>) {
     const twiceArea = Math.sqrt((a + b + c) * (b + c - a) * (a + c - b) * (a + b - c)) / 2;
     const next = normalized(
       barycentrics(
+        NUMERIC,
         i,
         cyclic(nearby, (x, y, z) => corner(x, y, z, twiceArea)),
       ),
@@ -51,6 +52,7 @@ export function triangleWeights(i: number, ux: number, uy: number, vx: number, v
   });
   const area = Math.abs((ux / scale) * (vy / scale) - (uy / scale) * (vx / scale));
   const weights = barycentrics(
+    NUMERIC,
     i,
     cyclic(unit, (a, b, c) => corner(a, b, c, area)),
   );

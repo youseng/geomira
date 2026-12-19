@@ -1,6 +1,7 @@
 import { inexact, isInexact, type Field } from '@geomira/num/field';
 import { fromNumber } from '@geomira/num/rational';
 import { EPS } from '@geomira/num/tolerance';
+import { encloseCenter } from '../kimberling/enclose';
 import { triangleWeights } from '../kimberling/evaluate';
 import type { ToolSpec, EvalContext } from '../tool';
 import { type Value, pointOf, undef } from '../value';
@@ -61,6 +62,7 @@ function kimberling<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext)
   if ('kind' in t) return t;
   const classical = classicalCenters[i - 1];
   if (classical) return classical(F, vertices, ctx);
+  if (F.kind === 'interval') return encloseCenter(F, t, i, ctx);
   if (F.kind !== 'float')
     return inexact('This Kimberling center uses numerical barycentric coordinates');
   return location(F, t, i);

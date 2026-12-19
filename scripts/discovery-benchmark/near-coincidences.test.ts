@@ -74,3 +74,16 @@ it.each([7, 110])('rejects a displaced numeric center X(%i)', (index) => {
   );
   expect([...shown, ...hidden]).not.toContain('P = ' + name);
 });
+
+it.each([7, 110])(
+  'uses exact input even when a homothety rounds to the identity near X(%i)',
+  (index) => {
+    const name = 'kimberling(A, B, C, ' + String(index) + ')';
+    const input = 'A=(0,0)\nB=(6,0)\nC=(2,4)\nP=homothety(' + name + ',A,';
+    const { shown, hidden } = findings(input + '1.00000000000000001)');
+    expect([...shown, ...hidden]).not.toContain('P = ' + name);
+    expect([...shown, ...hidden]).not.toContain('concyclic(A, B, C, P)');
+    const exact = findings(input + '1)');
+    expect(exact.shown).toContain('P = ' + name);
+  },
+);
