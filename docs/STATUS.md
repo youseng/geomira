@@ -167,8 +167,12 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-19 20:57 UTC • At `0718c4d`, development found 33/41, 1 folded, 0 hidden, median 0, p90 7, 0/821 audit failures, median 5658.4 ms, maximum 25101.6 ms. Hold-out found 46/74, 0 folded, 13 hidden, median 0.5, p90 6, 0/1368 audit failures, median 6647.0 ms, maximum 32870.7 ms under concurrent verification. The aggregate regression against `d5fecdc` is three visible eligible goals and one short goal. All four still passed the separate audit, but the independent resolution test withheld them as inconclusive. The seeded blind panel has 149 units. At `fe26c03`, the two tests failing locally and in CI at `eeb9606` pass in isolation, as do the new reflected-contact controls. Next are the full run, higher-precision controls on development drawings, blind panel findings and the updated solution review.
 
+- 2026-12-19 21:52 UTC • At `0b26803`, development found 33/41 and hold-out found 49/74, up three visible and one short from the previous hold-out checkpoint. All 2,228 audited statements passed. The earlier 20-figure [simulated panel](benchmarks/discovery-panel.md) rated 44 trivial and 25 standard cards in tiers 1 and 2, including judgments of whole classes. The subsequent changes use configuration labels, shorter class headings and additional derivations. At `6669afa` development had 33/41 (80.5%), 1 folded, 0 hidden, median 1 and p90 7 above, 0/799 audit failures, median 4965.3 ms, maximum 27485.5 ms. Full verification at `7717b8c` passed 7,046 tests. Next are the full solution check, independent rereading and public release checks.
+
 ### Done
 
+- [Configuration badges](../apps/web/test/discovery-cards.test.tsx) identify centers and standard groups. [Short cyclic consequences](../packages/discovery/test/cyclic-trivia.test.ts) stay out of the result list. Separate checks cover [equal distances](../packages/discovery/test/axis-extension.test.ts), [angle order at crossings](../packages/discovery/test/bisector-crossing.test.ts) and the [orientation notation](../apps/web/test/discovery-orientation.test.tsx).
+- Search can find [paired secants](../packages/discovery/test/paired-secants.test.ts), [a reflected mark and an axis intersection](../packages/discovery/test/reflected-section.test.ts) and [equal displacements reflected in a drawn line](../packages/discovery/test/displaced-edges.test.ts) with unnamed points. [Nested cuts](../packages/discovery/test/deep-cuts.test.ts) retain 1,536 fractional bits for independent checks.
 - The [independent calculation](adr/0180-resolution-through-geometry.md) tracks cancellation through nested calls, with [controls](adr/0200-coordinates-and-intersection-selection.md) for coordinate copying and root selection. The [construction check](adr/0189-check-construction-preconditions.md) rejects near contacts as premises. [Term registration](adr/0197-bound-guarantee-arguments.md) reuses the argument slots of repeated guarantees. The chord, secant and convergence suites passed 67 checks.
 - Special positions now recheck the [new scale](adr/0190-special-position-scale.md), [individual evidence](adr/0191-special-position-evidence.md), [original and proposed drawings](adr/0192-check-the-change.md) and [motion including rounding](adr/0193-glider-displacement.md). The focused run passed 31 tests and the additional grid-boundary case passed with both export checks.
 - The [common chord normal](adr/0205-common-chord-normals.md) and [inscribed complements](adr/0206-complementary-angles.md) keep routine relations out of the main list. The five checks expected on the nine-point configuration are unchanged. [Perpendicular bisectors](adr/0182-perpendicular-bisector-radii.md) and [translations](adr/0183-translation-incidences.md) restore two more construction explanations. Both passed 48 exact drawings and controls on incorrect substitutions.
@@ -280,7 +284,7 @@ Each entry proposes candidates only. The two decisions give the full hypotheses 
 | Equal tangents                   | Two distinct contacts from a vertex to the same incircle or excircle give equal lengths, including on extensions.                                                                                                                                                                                                       | [Tangents](../packages/discovery/test/triangle-library-tangents.test.ts)                                                                                                                                                              |
 | Symmedians                       | The finite meet of the circumcircle tangents at B and C lies on the A-symmedian, the isogonal image of the A-median.                                                                                                                                                                                                    | [Symmedians](../packages/discovery/test/triangle-library-symmedians.test.ts)                                                                                                                                                          |
 | Simson                           | The three distinct feet of a fourth circumcircle point on the side lines are collinear.                                                                                                                                                                                                                                 | [Simson](../packages/discovery/test/configuration-library-simson.test.ts)                                                                                                                                                             |
-| Miquel                           | D, E, F on BC, CA, AB and M on (AEF) and (BFD) imply M on (CDE) for seven distinct points and proper corner triangles.                                                                                                                                                                                                  | [Miquel](../packages/discovery/test/configuration-library-miquel.test.ts)                                                                                                                                                             |
+| Miquel                           | D, E, F on BC, CA, AB and M on (AEF) and (BFD) imply M on (CDE) for seven distinct points and proper corner triangles.                                                                                                                                                                                                  | [Miquel](../packages/discovery/test/configuration-library-miquel.test.ts) and [additional side triangles](../packages/discovery/test/miquel-corner.test.ts) under [ADR-0186](adr/0186-miquel-corners.md)                              |
 | Radical axis                     | Common points of two nonconcentric circles lie on their radical axis. Two such points determine the axis perpendicular to the line of centers.                                                                                                                                                                          | [Axis](../packages/discovery/test/configuration-library-radical-axis.test.ts)                                                                                                                                                         |
 | Radical center                   | For three circles with noncollinear centers, the three radical axes concur. The meet of two lies on the third.                                                                                                                                                                                                          | [Center](../packages/discovery/test/configuration-library-radical-center.test.ts)                                                                                                                                                     |
 | Desargues                        | In two proper perspective triangles with a finite center off the sides, the three distinct finite intersections of corresponding side lines are collinear.                                                                                                                                                              | [Tests](../packages/discovery/test/desargues.test.ts)                                                                                                                                                                                 |
@@ -299,6 +303,7 @@ Each entry proposes candidates only. The two decisions give the full hypotheses 
 | Reflected chord                  | Given B and T on the circle with center O and OM perpendicular to MT, O is the circumcenter of B, T and the reflection of T through M when that triangle is proper. [ADR-0178](adr/0178-reflected-chords.md) • [checks](../packages/discovery/test/auxiliary-reflection.test.ts)                                        |
 | Tangent and diameter             | From a tangent point, the chord to the nearer end of a diameter through the source bisects the angle between the tangent ray and the perpendicular to the diameter. [ADR-0176](adr/0176-angles-with-an-unmarked-point.md) • [checks](../packages/discovery/test/auxiliary-angles.test.ts)                               |
 | Concentric tangencies            | Two tangent pairs to the same inner circle from distinct points of a concentric outer circle subtend equal ordinary angles when their rays have matching orientations. [ADR-0211](adr/0211-tangent-angles-between-concentric-circles.md)                                                                                | [All ray orientations](../packages/discovery/test/concentric-tangents.test.ts)                                                                                                                                                        |
+| Transfer of tangency             | For five distinct marks, suppose distinct (ADP) and (BCP) are tangent at P and proper (ABP), (CDP) have a second common point Q distinct from the five. Then proper distinct (ADQ) and (BCQ) are tangent at Q. [ADR-0226](adr/0226-transfer-of-tangency.md)                                                             | [Two pairings and both kinds of contact](../packages/discovery/test/contact-transfer.test.ts)                                                                                                                                         |
 
 ### Independent checks
 
@@ -312,13 +317,12 @@ The third independent mathematical reviewer checked the ratio branch with synthe
 
 ### Not done
 
-Remaining work includes further search and noise checks, follow-up to the seeded simulated panel, a rules check and release verification. W5 is integrated. The latest full checkpoint is below the 90% hold-out target and still has hidden goals.
+The 90% hold-out target and absence of hidden targets remain unmet. The second independent reading of all figures and the public release checks are pending.
 
 ### Known bugs
 
-The interim failures in the cap and trivial-facts tests preceded the integrated search and ranking. CI at `3a83523` had one outdated group assertion, the phone toolbar clipping check, seven empty-list assertions and four WebKit offline navigation failures. [The group test](../packages/editor/test/discovery-groups.test.ts) now checks the identification and group order. Focused Chromium checks passed on the current code. WebKit and the full suites await rechecking.
-
-The baseline has one independent audit failure. Run `pnpm discovery:benchmark --all --out report.md` at a checkpoint to reproduce. The public gate remains closed.
+- The internal numerical claim tester can accept a false coincidence after nested circumcenters and trigonometric evaluation. Use the input and length comparison in [the reproduction](../packages/discovery/test/angular-convergence.test.ts) with the local tester alone. Discovery now vetoes this result. Explicit local and global testing remain internal.
+- At the baseline, `pnpm discovery:benchmark --all --out report.md` produced one independent failure. The same check at `0b26803` produced none. The earlier clipping, empty list, navigation and verification failures were corrected. The [public browser run](https://github.com/youseng/geomira/actions/runs/50538859327) passed those cases.
 
 ### Uncertain
 
@@ -486,6 +490,23 @@ $ pnpm exec vitest run packages/discovery/test/{auxiliary*,configuration*,parall
 $ pnpm exec vitest run packages/discovery/test/auxiliary-angles.test.ts
  Test Files  1 passed (1)
       Tests  6 passed (6)
+$ pnpm verify  (fe26c03)
+ Test Files  790 passed (790)
+      Tests  7028 passed (7028)
+$ pnpm discovery:review --out … --panel …  (after ADR-0217)
+| Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 38 | 10 | 14 | 2 / 10 | 38 / 58 | 476 | 0 / 1064 |
+$ pnpm discovery:benchmark --all --out …  (0b26803)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 1, p90 7 | 0/822 audit failures | median 4644.8 ms, max 18192.4 ms
+Hold-out | 77 figures, 80 claims | 49/74 eligible found (66.2%), 0 folded, 14 hidden | above median 0, p90 6 | 0/1406 audit failures | median 4884.8 ms, max 24773.3 ms
+$ pnpm verify  (7717b8c)
+ Test Files  796 passed (796)
+      Tests  7046 passed (7046)
+Statements   : 95.54% ( 30597/32025 )
+Branches     : 90.27% ( 25691/28459 )
+Functions    : 99.27% ( 6014/6058 )
+Lines        : 98.1% ( 25275/25762 )
+$ pnpm discovery:benchmark --out …  (6669afa)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 1, p90 7 | 0/799 audit failures | median 4965.3 ms, max 27485.5 ms
 ```
 
 ### Requests
