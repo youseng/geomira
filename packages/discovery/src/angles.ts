@@ -70,15 +70,19 @@ function orientation(c: ClosureState, a: string, b: string, cc: string, inputs?:
   const [pa, pb, pc] = [c.at(a), c.at(b), c.at(cc)];
   if (pa === undefined || pb === undefined || pc === undefined) return undefined;
   const cross = (pa.x - pb.x) * (pc.y - pb.y) - (pa.y - pb.y) * (pc.x - pb.x);
-  const size = Math.hypot(pa.x - pb.x, pa.y - pb.y) * Math.hypot(pc.x - pb.x, pc.y - pb.y);
-  if (!(size > 0) || !Number.isFinite(size) || !(Math.abs(cross) > c.band * Math.sqrt(size)))
-    return undefined;
+  const aLen = Math.hypot(pa.x - pb.x, pa.y - pb.y),
+    bLen = Math.hypot(pc.x - pb.x, pc.y - pb.y);
+  const size = aLen * bLen;
+  // ADR-0160. Each endpoint is within band/16 per coordinate. Bound
+  // determinant error by the longest arm and a relative roundoff term.
+  const bound = Math.max(c.band * Math.max(aLen, bLen), BAND * size);
+  if (!(size > 0) || !Number.isFinite(size) || !(Math.abs(cross) > bound)) return undefined;
   const dot = (pa.x - pb.x) * (pc.x - pb.x) + (pa.y - pb.y) * (pc.y - pb.y);
   const sign = cross > 0 ? 1 : -1;
   inputs?.push(
     step(`orientation(${a},${b},${cc})=${String(sign)}`, 'Orientation in this drawing', [], 0),
   );
-  return { sign, cos: dot / size };
+  return { sign, cos: dot / size, uncertainty: c.band * (1 / aLen + 1 / bLen) };
 }
 
 /** ∡ABC as a row (d(BC) − d(BA)), scaled by s; undefined when a direction is unknown. */
@@ -213,7 +217,8 @@ function linearForm(
   if (Math.abs(offset) >= 180) return undefined;
   if (offset !== 0) {
     const gap = first.cos + sigma * second.cos;
-    if (!(-Math.sign(offset) * gap > BAND)) return undefined;
+    if (!(-Math.sign(offset) * gap > Math.max(BAND, first.uncertainty + second.uncertainty)))
+      return undefined;
     const op = sigma === 1 ? 'sum' : 'difference';
     inputs?.push(
       step(

@@ -25,6 +25,7 @@ import { UnionFind } from './uf';
 import type { FactData } from './closure-data';
 import { instanceArgs, Reasons, validPremise } from './provenance';
 import { crossingGuard, identifyCrossing, identifySecants } from './common-points';
+import type { Precision } from './precision';
 import { DefinedTerms } from './closure-defined';
 import { Ranges } from './closure-ranges';
 import { aliases, centerKey, initialize } from './closure-reasons';
@@ -222,6 +223,7 @@ export interface ClosureOptions {
   readonly terms?: Terms;
   /** Only the finder asks for explanations. Construction reuse needs just the sets. */
   readonly trace?: boolean;
+  readonly precision?: Precision;
 }
 
 /** Merges lines and circles, ties centres, relates lines, to a fixpoint (see buildClosure). */
@@ -334,15 +336,22 @@ export function* closureSteps(
   kinds: ClaimKinds,
   options: ClosureOptions = {},
 ): Ticking<Closure> {
-  const pos = positions(doc, registry, options.values);
-  const terms =
+  const reused =
     options.terms?.checked?.matches(doc, registry, options.values) === true
       ? options.terms
-      : yield* termSteps(
-          doc,
-          registry,
-          new DefinedTerms(doc, registry, pos.values, pos.ctx, options.values),
-        );
+      : undefined;
+  const pos = positions(doc, registry, reused?.checked?.values ?? options.values);
+  const terms =
+    reused ??
+    (yield* termSteps(
+      doc,
+      registry,
+      new DefinedTerms(doc, registry, pos.values, pos.ctx, options.values),
+    ));
+  if (options.trace && terms.checked) {
+    yield* terms.checked.checkPositions(terms.terms, options.precision);
+    for (const [k, p] of pos.at) if (!terms.checked.reliable(p)) pos.at.delete(k);
+  }
   const extra = (options.extra ?? []).filter(validPremise);
   const c = new Closure(terms, kinds, options.trace === true ? new Reasons() : undefined, extra);
   const given: Instance[] = extra.map((f) => ({

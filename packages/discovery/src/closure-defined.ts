@@ -4,7 +4,7 @@
  */
 import { evalClaim } from '@geomira/claims/eval-claim';
 import { claimKind } from '@geomira/claims/kinds';
-import { FLOOR_MIN } from '@geomira/num/tolerance';
+import { FLOOR_MIN, bandThreshold } from '@geomira/num/tolerance';
 import type { Rational } from '@geomira/num/rational';
 import { FloatField } from '@geomira/num/float-field';
 import { isInexact } from '@geomira/num/field';
@@ -16,6 +16,8 @@ import { call, lit, ref, type Expr } from '@geomira/kernel/expr';
 import type { Registry } from '@geomira/kernel/registry';
 import type { EvalContext } from '@geomira/kernel/tool';
 import { isUnavailable, numOf, type Line, type Value } from '@geomira/kernel/value';
+import { precisionSteps, type Precision } from './precision';
+import { TICK, type Ticking } from './ticking';
 import type { FactData } from './closure-data';
 
 export class DefinedTerms {
@@ -28,6 +30,59 @@ export class DefinedTerms {
     private readonly ctx: EvalContext | undefined,
     private readonly provided: ReadonlyMap<number, Value<number>> | undefined,
   ) {}
+
+  private validation?: {
+    precision: Precision;
+    band: number;
+    terms: ReadonlyMap<string, { readonly expr: Expr }>;
+    positions: WeakMap<object, boolean>;
+  };
+
+  /** ADR-0160. Keep one independently checked table across ranking prefixes.
+   * Anonymous terms are evaluated on demand. */
+  *checkPositions(
+    terms: ReadonlyMap<string, { readonly expr: Expr }>,
+    given?: Precision,
+  ): Ticking<void> {
+    if (this.validation || !this.ctx) return;
+    const precision =
+      given?.matches(this.doc, this.registry) === true
+        ? given
+        : yield* precisionSteps(this.doc, this.registry, this.ctx);
+    const band = bandThreshold('length', this.ctx);
+    const positions = new WeakMap<object, boolean>();
+    let work = 0;
+    for (const [id, v] of this.values) {
+      if (++work % TICK === 0) yield undefined;
+      if (v.kind === 'point' && positions.get(v) !== false)
+        positions.set(v, precision.agrees(ref(id), v, band));
+    }
+    this.validation = { precision, band, terms, positions };
+  }
+
+  /** Only checked named positions can witness a sign in a traced closure. */
+  reliable(p: object): boolean {
+    return this.validation?.positions.get(p) === true;
+  }
+
+  private available(key: string, p: Extract<Value<number>, { kind: 'point' }>): boolean {
+    const check = this.validation;
+    if (!check) return true;
+    const known = check.positions.get(p);
+    if (known !== undefined) return known;
+    const e = check.terms.get(key)?.expr;
+    const ok = !!e && check.precision.agrees(e, p, check.band);
+    check.positions.set(p, ok);
+    return ok;
+  }
+
+  private meet(x: string, y: string, p?: { x: number; y: number }): boolean {
+    const check = this.validation;
+    if (!check) return true;
+    const a = check.terms.get(x)?.expr,
+      b = check.terms.get(y)?.expr;
+    return !!a && !!b && check.precision.crossing(a, b, check.band, p);
+  }
 
   /** Reuse only a term table checked on these immutable inputs. */
   matches(doc: Document, registry: Registry, values?: ReadonlyMap<number, Value<number>>): boolean {
@@ -110,6 +165,8 @@ export class DefinedTerms {
     return (
       x?.kind === 'point' &&
       y?.kind === 'point' &&
+      this.available(a, x) &&
+      this.available(b, y) &&
       (Math.abs(x.x - y.x) > band || Math.abs(x.y - y.y) > band)
     );
   }
@@ -120,7 +177,7 @@ export class DefinedTerms {
     const b = this.byKey.get(y);
     if (!this.ctx || a?.kind !== 'line' || b?.kind !== 'line') return false;
     const test = { kind: 'nonparallel', u: a.d, v: b.d, what: 'parallel lines' } as const;
-    return ndgStatus(FloatField, test, this.ctx) === 'ok';
+    return ndgStatus(FloatField, test, this.ctx) === 'ok' && this.meet(x, y);
   }
 
   /** Unbounded carriers, solely to check separation from a known
@@ -148,7 +205,7 @@ export class DefinedTerms {
       registry: this.registry,
       ctx: this.ctx,
     });
-    return z.kind === 'point' ? z : undefined;
+    return z.kind === 'point' && this.meet(x, y, z) ? z : undefined;
   }
 
   /** In particular a zero translation has no ratio of displacement lengths. */
@@ -165,6 +222,8 @@ export class DefinedTerms {
       this.ctx !== undefined &&
       a?.kind === 'point' &&
       b?.kind === 'point' &&
+      this.available(x, a) &&
+      this.available(y, b) &&
       ndgStatus(FloatField, { kind: 'distinct', a, b, what: 'zero denominator' }, this.ctx) === 'ok'
     );
   }
