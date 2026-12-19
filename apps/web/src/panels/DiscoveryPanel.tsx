@@ -193,13 +193,16 @@ function PositionCard(
         <MathText text={text} />
       </div>
       <ul className="new-facts" aria-label="New facts">
-        {p.facts.map((f) => (
-          <li key={f.key}>
-            <MathText text={factText(p.doc, f)} />
-          </li>
-        ))}
+        {p.facts.map((f) => {
+          const rung = f.rung ?? (f.key === p.target.key ? p.rung : undefined);
+          return (
+            <li key={f.key}>
+              <MathText text={factText(p.doc, f)} />
+              {rung && <span className="muted"> holds there ({rung})</span>}
+            </li>
+          );
+        })}
       </ul>
-      <p className="muted">holds there ({p.rung})</p>
       <div className="claim-actions">
         <button
           type="button"

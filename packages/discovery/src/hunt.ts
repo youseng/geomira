@@ -52,6 +52,10 @@ export interface HuntJob {
   readonly budget?: Partial<HuntBudget>;
 }
 
+/** Legacy single-target snapshots carry evidence only on the position.
+ * New jobs attach the decision to every individual statement. */
+type PositionFact = Fact & { readonly rung?: string };
+
 /** A special position: a complete document and what is new there. */
 export interface Position {
   readonly doc: Document;
@@ -61,7 +65,7 @@ export interface Position {
   /** The fact solved for (true here, false in the current figure). */
   readonly target: Fact;
   /** Every target true here, the solved one first. */
-  readonly facts: readonly Fact[];
+  readonly facts: readonly PositionFact[];
   /** The rung the claim tester decided the target with here. */
   readonly rung: string;
 }
@@ -152,13 +156,16 @@ function* tryInput(h: Hunt, t: Target, input: FreeInput): Generator<undefined, v
     h.skipped[k]++;
     return;
   }
-  const others = h.targets
-    .filter((o) => o !== t)
-    .filter((o) => {
-      const w = withFact(r.doc, asFact(o.c));
-      return evalClaim(w.doc, w.id, h.env.registry, { kinds: h.kinds }).value === 'true';
-    });
-  const facts = [asFact(t.c), ...others.map((o) => asFact(o.c))];
+  const target = { ...asFact(t.c), rung: r.rung };
+  const facts: PositionFact[] = [target];
+  for (const o of h.targets) {
+    if (o === t) continue;
+    yield undefined;
+    const f = asFact(o.c);
+    const w = withFact(r.doc, f);
+    const v = evalClaim(w.doc, w.id, h.env.registry, { kinds: h.kinds });
+    if (v.value === 'true') facts.push({ ...f, rung: v.rung });
+  }
   // The same input making the same facts true is the same special position.
   const key = `${String(input.id)}:${input.path.join('.')}:${facts
     .map((f) => f.key)
@@ -173,7 +180,7 @@ function* tryInput(h: Hunt, t: Target, input: FreeInput): Generator<undefined, v
     doc: r.doc,
     object: input.id,
     path: input.path,
-    target: asFact(t.c),
+    target,
     facts,
     rung: r.rung,
   });
