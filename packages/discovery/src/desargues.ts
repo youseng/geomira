@@ -60,12 +60,34 @@ function choices(v: AuxView, vertex: number, o: number): number[] {
   return v.s.pools.point.filter((id) => id !== o && id !== vertex && known(id));
 }
 
+/** A second base triangle, or three direct constructions each naming
+ * its source vertex and the center. Mere incidence with three rays can
+ * pick many unrelated triples of diagonal points in a quadrilateral. */
+function correspondences(v: AuxView, triangles: readonly BaseTriangle[]) {
+  const key = (t: BaseTriangle) => [...t].sort((a, b) => a - b).join(',');
+  const known = new Set(triangles.map(key));
+  const { terms, same } = v.s.knowledge.closure.terms;
+  const defs = new Map(same);
+  const direct = (id: number, x: number | undefined, o: number) => {
+    const term = defs.get(objectKey(id));
+    const e = term === undefined ? undefined : terms.get(term)?.expr;
+    if (e?.kind !== 'call') return false;
+    return (
+      e.args.some((a) => a.kind === 'ref' && a.id === o) &&
+      e.args.some((a) => a.kind === 'ref' && a.id === x)
+    );
+  };
+  return (a: BaseTriangle, b: BaseTriangle, o: number) =>
+    known.has(key(b)) || b.every((id, i) => direct(id, a[i], o));
+}
+
 function* candidates(
   v: AuxView,
   triangles: readonly BaseTriangle[],
 ): Generator<(() => Proposal | undefined) | undefined> {
   const k = v.s.knowledge.closure;
   const seen = new Set<string>();
+  const corresponds = correspondences(v, triangles);
   for (const t of triangles)
     for (const o of v.s.pools.point) {
       yield undefined;
@@ -86,6 +108,10 @@ function* candidates(
       for (const d of left)
         for (const e of middle)
           for (const f of right) {
+            if (!corresponds(t, [d, e, f], o)) {
+              yield undefined;
+              continue;
+            }
             // Exchanging the triangles or permuting their corresponding vertices
             // gives the same axis. Exchanging only one pair can give a different one.
             const first = [

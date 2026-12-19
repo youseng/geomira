@@ -102,3 +102,29 @@ it('requires a known common point, two proper triangles and three finite distinc
   expect(stopped.units).toEqual([]);
   expect(stopped.caps.some((s) => s.includes('Desargues'))).toBe(true);
 });
+
+it('does not invent a second triangle from unrelated diagonal points of a quadrilateral', () => {
+  const f = new Figure()
+    .point('A', 0, 0)
+    .point('B', 5, 1)
+    .point('C', 6, 5)
+    .point('D', 1, 3)
+    .def('E', 'intersect', c('line', 'A', 'B'), c('line', 'C', 'D'))
+    .def('F', 'intersect', c('line', 'A', 'D'), c('line', 'B', 'C'))
+    .def('P', 'intersect', c('line', 'A', 'C'), c('line', 'B', 'D'))
+    .def('X', 'intersect', c('line', 'A', 'C'), c('line', 'E', 'F'));
+  const { doc, kinds, screen, knowledge } = environment(f, []);
+  const search = (...triangles: readonly (readonly [number, number, number])[]) => {
+    const state = begin(doc, DEFAULT_FIND_BUDGET, kinds, screen, knowledge);
+    return drain(
+      auxiliaryUnits({ kind: 'find', doc, seed: 73 }, { registry }, state, triangles),
+    ).filter((x) => x.standard?.name === 'Desargues');
+  };
+  expect(search(abc(f))).toEqual([]);
+  const groups = search(abc(f), [f.id('E'), f.id('F'), f.id('P')]);
+  expect(groups).toHaveLength(1);
+  for (const group of groups) {
+    const goal = withFact(doc, asFact(group));
+    expect(evalClaim(goal.doc, goal.id, registry)).toEqual({ value: 'true', rung: 'exact over Q' });
+  }
+});
