@@ -94,36 +94,49 @@ describe('tangents and symmedians', () => {
     expect(proposals(namedLines(right()))).toEqual([]);
   });
 
-  it('uses tested centers behind radius perpendiculars, the centroid and the symmedian point', () => {
-    const f = base()
-      .def('O', 'intersect', c('perp_bisector', 'B', 'C'), c('perp_bisector', 'A', 'B'))
-      .def('G', 'centroid', 'A', 'B', 'C')
-      .def('U', 'isogonal', 'G', 'A', 'B', 'C')
-      .def(
-        'P',
-        'intersect',
-        c('perp', 'B', c('line', 'O', 'B')),
-        c('perp', 'C', c('line', 'O', 'C')),
-      )
-      .def(
-        'Q',
-        'intersect',
-        c('tangent', 'B', c('circle', 'O', 'B')),
-        c('tangent', 'C', c('circle', 'O', 'C')),
-      );
-    const g = role(f, 'G', 'centroid');
-    const k = role(f, 'U', 'symmedian_point', undefined, c('symmedian_point', 'A', 'B', 'C'));
-    const o = role(f, 'O', 'circumcenter', undefined, c('circumcenter', 'A', 'B', 'C'));
-    expect(proposals(environment(f, [g, k]))).toEqual([]);
-    const env = environment(f, [g, k, o]);
-    const rows = proposals(env);
-    const parents = (s: string) => rows.find((x) => show(f.doc, x.fact) === s)?.source.parents;
-    for (const p of ['P', 'Q']) {
-      expect(parents(`collinear(A, ${p}, U)`)?.slice().sort()).toEqual(['known-O', 'known-U']);
-      expect(parents(`dangle(1, B, A, ${p}, G, A, C)`)).toEqual(['known-O']);
-    }
-    localChecks(env);
-  });
+  it.each([false, true])(
+    'uses tested centers behind radius perpendiculars, the centroid and the symmedian point (explicit bisectors %s)',
+    (explicit) => {
+      const axis = (a: string, b: string) =>
+        explicit ? c('perp_bisector', a, b) : c('perp', c('midpoint', a, b), c('line', a, b));
+      const f = base()
+        .def('O', 'intersect', axis('B', 'C'), axis('A', 'B'))
+        .def('G', 'centroid', 'A', 'B', 'C')
+        .def('U', 'isogonal', 'G', 'A', 'B', 'C')
+        .def(
+          'P',
+          'intersect',
+          c('perp', 'B', c('line', 'O', 'B')),
+          c('perp', 'C', c('line', 'O', 'C')),
+        )
+        .def(
+          'Q',
+          'intersect',
+          c('tangent', 'B', c('circle', 'O', 'B')),
+          c('tangent', 'C', c('circle', 'O', 'C')),
+        );
+      const g = role(f, 'G', 'centroid');
+      const k = role(f, 'U', 'symmedian_point', undefined, c('symmedian_point', 'A', 'B', 'C'));
+      const o = role(f, 'O', 'circumcenter', undefined, c('circumcenter', 'A', 'B', 'C'));
+      const before = proposals(environment(f, [g, k]));
+      if (explicit) {
+        // ADR-0182. The circle through B is already known to contain A and C.
+        expect(before.map((x) => [show(f.doc, x.fact), x.source.parents])).toEqual([
+          ['collinear(A, Q, U)', ['known-U']],
+          ['dangle(1, B, A, Q, G, A, C)', []],
+        ]);
+      } else expect(before).toEqual([]);
+      const env = environment(f, [g, k, o]);
+      const rows = proposals(env);
+      const parents = (s: string) => rows.find((x) => show(f.doc, x.fact) === s)?.source.parents;
+      for (const p of ['P', 'Q']) {
+        const center = p === 'Q' && explicit ? [] : ['known-O'];
+        expect(parents(`collinear(A, ${p}, U)`)?.slice().sort()).toEqual([...center, 'known-U']);
+        expect(parents(`dangle(1, B, A, ${p}, G, A, C)`)).toEqual(center);
+      }
+      localChecks(env);
+    },
+  );
 
   it('recognizes the reverse construction via two distinct contact points from P', () => {
     const f = new Figure()

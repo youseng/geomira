@@ -34,7 +34,7 @@ import { reflectedContact } from './tangent-bisector';
 import { contactWitness } from './contact-witness';
 import { Symmetry } from './symmetry-witness';
 import { ratioKind, Ratios } from './ratio';
-import { aliases, mapSource } from './closure-reasons';
+import { aliases, mapSource, onInputs } from './closure-reasons';
 import { beforeLast, extendsSnapshot, freshPrefix, type Snapshot } from './provenance-prefix';
 import { expand, givenKey, goalKey, step, type Input, type Witness } from './provenance';
 import { formatRational } from '@geomira/num/rational';
@@ -186,6 +186,7 @@ export class Knowledge {
     const rule = known?.external?.rule ?? 'incidence';
     if (known?.cost === 0) return { rule, root: known };
     offer(rule, known);
+    if (transport && kind === 'collinear') offer('transport', this.invertedLine(args, goal));
     if (kind === 'length') offer('incidence', this.symmetry.equalLengths(args, goal));
     offer('incidence', contactWitness(c, kind, args, goal));
     if (kind === 'tangent')
@@ -254,6 +255,12 @@ export class Knowledge {
       return 'angles';
     if (anglesFollow(this.closure, this.vars, this.lattice, kind, args)) return 'angles';
     if (transport && this.transported(kind, args)) return 'transport';
+    if (
+      transport &&
+      kind === 'collinear' &&
+      this.invertedLine(args, goalKey(this.closure.kinds, kind, args))
+    )
+      return 'transport';
     if (harmonicByInversion(this.closure, kind, args)) return 'transport';
     if (harmonicByDiameter(this.closure, kind, args)) return 'incidence';
     if (crossRatioBySection(this.closure, kind, args)) return 'incidence';
@@ -278,6 +285,30 @@ export class Knowledge {
         return true;
     }
     return false;
+  }
+
+  /** ADR-0213. Three finite images of distinct points on a circle through the center. */
+  private invertedLine(args: readonly TermArg[], goal: string): Witness | undefined {
+    const c = this.closure;
+    if (args.length !== 3) return undefined;
+    for (const m of c.terms.maps.values()) {
+      if (m.type !== 'inversion' || !m.center) continue;
+      const inputs: Input[] = [mapSource(c, m.key)];
+      const pre = this.preimages(m, 'collinear', args, inputs);
+      if (!pre) continue;
+      const keys = [m.center, ...pre.flatMap((a) => ('key' in a ? [a.key] : []))];
+      if (keys.length !== 4 || !keys.every((p, i) => keys.slice(0, i).every((q) => c.apart(p, q))))
+        continue;
+      for (const [circle, points] of c.circleSets) {
+        if (!keys.every((p) => points.has(c.points.find(p)))) continue;
+        const result = step(goal, 'Invert a circle through the center', [
+          ...inputs,
+          ...keys.flatMap((p) => onInputs(c, p, circle)),
+        ]);
+        if (result) return result;
+      }
+    }
+    return undefined;
   }
 
   /** The arguments under the map's inverse: images to their sources, fixed objects to themselves. */

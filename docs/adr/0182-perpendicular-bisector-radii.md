@@ -12,6 +12,8 @@ A circle can be drawn with its center at the intersection of two lines, one the 
 
 Radii, chords and membership can use this incidence. Segment and arc bounds remain separate. [Controls](../../packages/discovery/test/bisector-radii.test.ts) check both endpoint orders, exact rational and modular decisions on reflected drawings, a required shown premise, shifted centers, an unrelated radius, collapsed endpoints and incorrect substitutions.
 
+The [symmedian test](../../packages/discovery/test/triangle-library-symmedians.test.ts) now checks both paths. The intersection of two explicit perpendicular bisectors gives all three circle incidences. With each axis built through a midpoint, the matcher still needs the tested circumcenter. The two radius perpendiculars require the center identification in both versions.
+
 ## Alternatives
 
 Matching the two distances in the current drawing cannot justify the explanation. Using the name of the circle would miss anonymous constructions.

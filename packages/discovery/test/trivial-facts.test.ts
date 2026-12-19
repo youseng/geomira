@@ -7,6 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Document } from '@geomira/kernel/document';
+import { call, ref } from '@geomira/kernel/expr';
 import { find } from '../src/find';
 import type { FindResult, FoundFact } from '../src/types';
 import {
@@ -193,6 +194,43 @@ const MAPS = [
   ['spiral similarity', spiralFigure],
 ] as const;
 
+// ADR-0182 and ADR-0213. Account for all eight former configuration units.
+function checkInversionRoutes(f: ReturnType<typeof incenterInversionFigure>, r: FindResult) {
+  const long = r.facts.filter((x) => x.tier === 2);
+  expect(long.map((x) => x.kind)).toEqual(['harmonic', 'on', 'angle_eq', 'angle_sum']);
+  expect(
+    long
+      .filter((x) => x.kind === 'harmonic' || x.kind === 'angle_sum')
+      .flatMap((x) => shownTexts(f.doc, x)),
+  ).toEqual(['harmonic(A, A*, I*, I_a*)', 'angle_sum(C, I_a*, A*, A*, B*, I_a*, 90)']);
+  const point = (name: string) => ref(f.id(name));
+  expect(long[1]?.expressions).toEqual([
+    point('I*'),
+    call('bisector', ['A*', 'C', 'A'].map(point)),
+  ]);
+  expect(long[2]?.chain).toHaveLength(13);
+  expect(long[2]?.focusLinks).toHaveLength(1);
+  const grouped = r.facts.filter((x) => x.tier === 4);
+  expect(grouped.map((x) => x.standard?.name)).toEqual(
+    Array.from({ length: 2 }, () => 'Incenter–excenter lemma'),
+  );
+  expect(grouped.map((x) => x.kind)).toEqual(['length', 'equal']);
+  const short = r.facts.flatMap((x) => [
+    ...(x.consequences?.shown ?? []),
+    ...(x.consequences?.remaining ?? []),
+  ]);
+  const route = (text: string) => short.find((x) => show(f.doc, x) === text)?.derivation;
+  expect(route('collinear(C, A*, B*)')?.steps.at(-1)?.rule).toBe(
+    'Invert a circle through the center',
+  );
+  expect(route('concyclic(I, B*, C*, I_a*)')?.steps.at(-1)?.rule).toBe('Points on one circle');
+  expect(route('length(I*, I_a*, C, M, 2)')?.steps.at(-1)?.rule).toBe('Length ratio');
+  expect(route('angle_eq(I, B, I_a, I, C*, I_a)')).toBeDefined();
+  expect(route('equal(C, C*)')?.steps.map((s) => s.rule)).toEqual(
+    expect.arrayContaining(['Equal radii from a perpendicular bisector', 'Fixed by the map']),
+  );
+}
+
 describe('more maps: nothing that holds by the map alone (ADR-0039)', () => {
   for (const [name, make] of MAPS.slice(0, lawCount(MAPS.length)))
     it(
@@ -208,7 +246,7 @@ describe('more maps: nothing that holds by the map alone (ADR-0039)', () => {
     it('the incenter–excenter figure under the inversion in circle(M, B): I and I_a are fixed', () => {
       const f = incenterInversionFigure();
       const r = found(f.doc);
-      // The more informative tested readings of the images now own the two equalities.
+      // The two image identifications and the arc midpoint own the fixed points.
       const ids = r.facts.filter((x) => x.tier === 3);
       expect(ids.map((x) => [x.identification?.point, x.identification?.role])).toEqual([
         [f.id('I_a*'), 'excenter'],
@@ -224,15 +262,9 @@ describe('more maps: nothing that holds by the map alone (ADR-0039)', () => {
             return show(f.doc, h);
           });
       });
-      expect(fixed).toEqual(['equal(I_a, I_a*)', 'equal(I, I*)']);
+      expect(fixed).toEqual(['equal(I_a, I_a*)', 'equal(I, I*)', 'equal(C, C*)']);
       expect(r.facts.filter((x) => x.tier === 1)).toEqual([]);
-      expect(r.facts.filter((x) => x.tier === 2).flatMap((x) => shownTexts(f.doc, x))).toEqual([
-        'harmonic(A, A*, I*, I_a*)',
-        'angle_sum(C, I_a*, A*, A*, B*, I_a*, 90)',
-      ]);
-      expect(r.facts.filter((x) => x.tier === 4).map((x) => x.standard?.name)).toEqual(
-        Array.from({ length: 8 }, () => 'Incenter–excenter lemma'),
-      );
+      checkInversionRoutes(f, r);
       for (const x of r.facts) {
         expect(x.verdict.kind).toBe('holds');
         if (x.tier !== 3) expect(x.derivation?.steps.at(-1)?.output).toBe(x.key);
