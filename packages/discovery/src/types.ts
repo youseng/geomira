@@ -249,7 +249,13 @@ export interface Unconfirmed {
   readonly verdict: string;
 }
 
+/** A name used only inside a replay trace. Never a document reference in a statement. */
+export interface InlineTerm {
+  readonly id: number;
+  readonly expression: Expr;
+}
 export interface FindResult {
+  readonly inlineTerms?: readonly InlineTerm[];
   readonly kind: 'found';
   readonly seed: Seed;
   readonly budget: FindBudget;
