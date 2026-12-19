@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { c, Figure, n, orient } from '../../claims/test/helpers/build';
+import { evalClaim } from '@geomira/claims/eval-claim';
+import { c, Figure, n, orient, REGISTRY } from '../../claims/test/helpers/build';
 import { checkEntry, checkHidden, figures, proposals } from './configuration-library-helpers';
 
 const NAME = 'Radical center';
@@ -21,11 +22,11 @@ function pairs(f: Figure): Figure {
     .def('d', 'radical_axis', 'r', 't');
 }
 
-function mixed(f: Figure): Figure {
+function mixed(f: Figure, radius = 1): Figure {
   return f
     .def('r', 'circle', 'A', 'C')
     .def('s', 'circle', 'B', 'C')
-    .def('t', 'circle', 'C', n(1))
+    .def('t', 'circle', 'C', n(radius))
     .def('Q', 'other', 's', 'r', 'C')
     .def('b', 'radical_axis', 's', 't')
     .def('d', 'radical_axis', 'r', 't')
@@ -97,6 +98,14 @@ describe('radical center (ADR-0113)', () => {
     const f = mixed(triangle()).def('a', 'line', 'C', 'Q').def('otherline', 'line', 'A', 'B');
     checkHidden(f, checkEntry(f, NAME, [THREE, ON, CHORD]));
     checkEntry(mixed(triangle()).def('a', 'ray', 'C', 'Q'), NAME, [CHORD]);
+  });
+
+  it('reports collinearity when the radical center lies beyond the common chord segment', () => {
+    // Q = (2, −5), R = (2, −47/5). Incidence with the supporting line is insufficient.
+    const f = mixed(triangle(), 12).def('a', 'segment', 'C', 'Q');
+    checkEntry(f, NAME, [CHORD]);
+    const id = f.claim('on', 'R', 'a');
+    expect(evalClaim(f.doc, id, REGISTRY)).toEqual({ value: 'false', rung: 'exact over Q' });
   });
 
   it('rejects repeated or collinear centers, nearly parallel axes and a tangent double chord', () => {
