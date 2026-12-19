@@ -1,6 +1,7 @@
 /** ADR-0110. Establish the tested library first. Present unexplained findings before
  * longer derivations, identifications and the folded standard entries, in that order.
  * Only facts actually kept for display can become premises or own consequences. */
+import { parallelChords } from './parallel-chords';
 import { attribute, displayOrder } from './standard-attribution';
 import { commonJoins, knownCarrier, orderOf } from './priority';
 import { claimsOf, explain, LONG_DERIVATION_COST, type ArgumentsByKey } from './explain';
@@ -113,6 +114,36 @@ export interface Ranked {
   readonly beyond: number;
 }
 
+/** ADR-0173. When a mixed class supplies MX and MY, retain the independently
+ * checked identification as well. A class of radii in a fold stays together. */
+function identifiesMidpoint(f: FoundFact, d: Derivation, shown: readonly FoundFact[]): boolean {
+  if (f.kind !== 'equal' || !f.expressions || f.chain) return false;
+  const m = f.expressions.find((a) => a.kind === 'ref');
+  const mid = f.expressions.find((a) => a.kind === 'call' && a.tool === 'midpoint');
+  if (!m || mid?.kind !== 'call') return false;
+  const [x, y] = mid.args;
+  if (x?.kind !== 'ref' || y?.kind !== 'ref' || x.id === y.id) return false;
+  const parents = d.parents.map((k) => shown.find((v) => v.key === k));
+  if (parents.some((p) => !p || p.tier === 4)) return false;
+  return parents.some((p) => {
+    if (p?.kind !== 'length' || !p.chain || p.chain.length < 2) return false;
+    const ends = new Set<number>();
+    for (const link of p.chain) {
+      const scale = link.args[4];
+      if (link.expressions || !scale || !('lit' in scale) || scale.lit.num !== scale.lit.den)
+        continue;
+      for (const j of [0, 2]) {
+        const a = link.args[j],
+          b = link.args[j + 1];
+        if (!a || !b || !('id' in a) || !('id' in b)) continue;
+        if (a.id === m.id) ends.add(b.id);
+        if (b.id === m.id) ends.add(a.id);
+      }
+    }
+    return ends.has(x.id) && ends.has(y.id);
+  });
+}
+
 class Display {
   readonly snaps: Snapshots;
   private readonly shown: FoundFact[] = [];
@@ -163,11 +194,17 @@ class Display {
 
   /** Show a long fact only after exhausting shortcuts through the unexplained ones. */
   *consider(f: FoundFact, long?: FoundFact[]): Ticking<void> {
+    if (!this.stopped()) {
+      const chords = parallelChords(this.snaps.last.closure, f, this.shown);
+      if (chords) return yield* this.show(chords);
+    }
     const d = this.stopped() ? f.derivation : this.snaps.derive(f);
     if (d === undefined) {
       const placement = knownCarrier(f.kind, f, this.snaps.list[0]?.closure);
       yield* this.show({ ...f, tier: 1, ...(placement ? { carrierKnown: true as const } : {}) });
-    } else if (d.cost < LONG_DERIVATION_COST) this.hidden.push({ fact: f, derivation: d });
+    } else if (!this.stopped() && identifiesMidpoint(f, d, this.shown))
+      yield* this.show({ ...f, tier: 3, derivation: d });
+    else if (d.cost < LONG_DERIVATION_COST) this.hidden.push({ fact: f, derivation: d });
     else if (long) long.push({ ...f, tier: 2, derivation: d });
     else {
       const standard = attribute(this.shown, d.parents);

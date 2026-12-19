@@ -106,7 +106,7 @@ export interface StandardSource {
   readonly name: string;
   readonly triangle?: BaseTriangle;
   readonly reason: string;
-  /** Keys of the confirmed identifications required by this entry. */
+  /** Keys of the confirmed identifications or displayed hypotheses required by this entry. */
   readonly parents: readonly string[];
 }
 

@@ -58,6 +58,7 @@ it('states the same defaults when interrupted, with no implied number of complet
     '41,408 nearby points',
     '128 point matches',
     '4,000 patterns',
+    '30 marks per circle for angles and additional parallel chords',
     '64 facts',
     '120 point pairs',
     '20,000 auxiliary candidates',
