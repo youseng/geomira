@@ -116,14 +116,18 @@ export async function openDiscovery(page: Page, delivery: Delivery) {
 /** Reach a real control by keyboard alone with no DOM focus overrides. */
 export async function reach(page: Page, control: Locator) {
   await expect(control).toBeVisible();
-  // Firefox can leave the document at its final Tab stop. Move toward the control in DOM order.
-  const back = await control.evaluate((node) => {
-    const active = document.activeElement;
-    return active && !!(active.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING);
-  });
+  // A newly disabled action can leave focus on the document while Tab resumes near
+  // the action. Follow the current DOM order each time so we need no end-of-page wrap.
   for (let i = 0; i < 60; i++) {
-    if (await control.evaluate((node) => node === document.activeElement)) return;
-    await page.keyboard.press(back ? 'Shift+Tab' : 'Tab');
+    const key = await control.evaluate((node) => {
+      const active = document.activeElement;
+      if (active === node) return null;
+      return active && active.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING
+        ? 'Shift+Tab'
+        : 'Tab';
+    });
+    if (key === null) return;
+    await page.keyboard.press(key);
   }
   await expect(control).toBeFocused();
 }
@@ -170,4 +174,57 @@ export async function keyboardSearch(page: Page, label: string) {
     .toBe(true);
   await expect(search).toHaveValue('');
   await expect(search).toHaveAttribute('aria-expanded', 'false');
+}
+
+/** Catch even a transient unconfirmed statement during lazy inspection. */
+export async function observeEvidence(group: Locator) {
+  const guard = await group.evaluateHandle((root) => {
+    const missed = new Set<string>();
+    const watch = new MutationObserver(() => {
+      for (const line of root.querySelectorAll('.fact-claim code')) {
+        const checked = line.closest('.fact')?.querySelector('.verdict-line')?.textContent;
+        if (!checked || !/[1-9][0-9]*[/][1-9][0-9]*/u.test(checked)) missed.add(line.textContent);
+      }
+    });
+    watch.observe(root, { subtree: true, childList: true, characterData: true });
+    return () => {
+      watch.disconnect();
+      return [...missed];
+    };
+  });
+  return async () => {
+    const missing = await guard.evaluate((finish) => finish());
+    await guard.dispose();
+    expect(missing, 'all revealed statements carried a completed check').toEqual([]);
+  };
+}
+
+/** ADR-0114. Standard entries start folded, including after a panel remount. */
+export async function expandEuler(
+  page: Page,
+  press: 'keyboard' | ((target: Locator) => Promise<void>) = (target) => target.click(),
+) {
+  const group = page.locator('.standard-facts').filter({ hasText: 'Euler line' }).first();
+  const summary = group.locator(':scope > summary');
+  await expect(summary).toBeVisible({ timeout: 180_000 });
+  await expect(group).toHaveJSProperty('open', false);
+  await expect(summary).toContainText('Standard facts of triangle ABC');
+  await expect(summary).toContainText('Euler line');
+  const count = /\(([0-9,]+) facts?\)/u.exec(await summary.innerText())?.[1];
+  if (!count) throw new Error('The folded group does not state its member count.');
+  const line = group
+    .locator('.fact[data-fact^="collinear("]')
+    .filter({ hasText: 'Euler line' })
+    .first();
+  await expect(line).toBeHidden();
+  if (press === 'keyboard') {
+    await reach(page, summary);
+    await page.keyboard.press('Enter');
+  } else await press(summary);
+  await expect(group).toHaveJSProperty('open', true);
+  await expect(line).toBeVisible();
+  await expect(group.locator('.standard-members > .fact')).toHaveCount(
+    Number(count.replaceAll(',', '')),
+  );
+  return line;
 }

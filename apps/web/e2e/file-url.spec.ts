@@ -1,3 +1,4 @@
+import { expandEuler } from './discovery-browser';
 import { downloadSharedGeo, hostedRecipient, openSharedGeo } from './share-recipient';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
@@ -199,6 +200,7 @@ test('What is special? from the file: the Euler line, and Add as claim', async (
     await command(page, line);
   await tab(page, 'Claims');
   await page.getByRole('button', { name: 'What is special?' }).click();
+  await expandEuler(page);
   const euler = page
     .getByRole('list', { name: 'Facts' })
     .locator('.fact')

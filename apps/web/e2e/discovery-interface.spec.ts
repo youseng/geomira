@@ -2,7 +2,15 @@
 import { createHash } from 'node:crypto';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { command, RESERVED, tab, text, textArea } from './helpers';
-import { expectJobs, keyboardSearch, openDiscovery, reach, typeCommand } from './discovery-browser';
+import {
+  expandEuler,
+  observeEvidence,
+  expectJobs,
+  keyboardSearch,
+  openDiscovery,
+  reach,
+  typeCommand,
+} from './discovery-browser';
 
 const FIGURE = [
   'A=(1,5)',
@@ -30,6 +38,96 @@ async function picture(page: Page) {
   return createHash('sha256').update(data).digest('hex');
 }
 
+async function checkedFacts(cards: Locator, allowed: readonly string[]) {
+  const shown = await cards.evaluateAll((entries) =>
+    entries.map((card) => {
+      const read = (selector: string) => card.querySelector(selector)?.textContent.trim() ?? '';
+      return {
+        tier: card.getAttribute('data-tier') ?? '',
+        label: read('.fact-tier'),
+        reason: read('.fact-reason'),
+        claims: Array.from(card.querySelectorAll('.fact-claim code'), (el) => el.textContent),
+        evidence: read('.verdict-line'),
+        action: read(':scope > .fact-body > button'),
+      };
+    }),
+  );
+  expect(shown.length).toBeGreaterThan(0);
+  for (const row of shown) {
+    expect(allowed).toContain(row.tier);
+    expect(row.label).toContain('Tier ' + row.tier + ' · ');
+    expect(row.reason).not.toBe('');
+    expect(row.claims.length).toBeGreaterThan(0);
+    for (const line of row.claims) expect(line).toMatch(/^claim .+/u);
+    expect(row.evidence).toMatch(/(?:exact over Q|numeric(?:al)?), [1-9]\d*\/[1-9]\d*/u);
+    expect(row.action).toMatch(/^(?:Add as claims?|Added)$/u);
+  }
+}
+
+async function keyboardDerivation(page: Page, card: Locator) {
+  const derivation = card.locator('.fact-derivation');
+  await reach(page, derivation.locator(':scope > summary'));
+  await page.keyboard.press('Enter');
+  await expect(derivation).toHaveJSProperty('open', true);
+  const first = derivation.locator('.derivation-steps > li').first();
+  await expect(first).toBeVisible();
+  await expect(first.locator('.step-output')).not.toBeEmpty();
+  await page.keyboard.press('Enter');
+  await expect(derivation).toHaveJSProperty('open', false);
+}
+
+async function keyboardConsequence(page: Page, list: Locator) {
+  const summary = list.locator(':scope > summary');
+  await expect(list).toHaveJSProperty('open', false);
+  await expect(list.locator('.fact-claim')).toHaveCount(0);
+  const checkEvidence = await observeEvidence(list);
+  await reach(page, summary);
+  await page.keyboard.press('Enter');
+  const member = list.locator('.fact[data-tier="5"]').first();
+  await expect(member).toBeVisible(TIME);
+  await checkedFacts(member, ['5']);
+  const before = await picture(page);
+  await reach(page, button(member, 'Add as claim'));
+  await expect.poll(() => picture(page)).not.toBe(before);
+  await keyboardDerivation(page, member);
+  await checkEvidence();
+  await reach(page, summary);
+  await page.keyboard.press('Enter');
+  await expect(list).toHaveJSProperty('open', false);
+}
+
+async function keyboardHidden(page: Page, found: Locator) {
+  const hidden = found.locator('.construction-facts');
+  await expect(hidden.locator('.fact-claim')).toHaveCount(0);
+  const checkEvidence = await observeEvidence(hidden);
+  await reach(page, hidden.locator(':scope > summary'));
+  await page.keyboard.press('Enter');
+  await expect(hidden.locator('li').first()).toBeVisible(TIME);
+  const member = hidden.locator('.fact[data-tier="5"]').first();
+  await expect(member).toBeVisible(TIME);
+  await checkedFacts(member, ['5']);
+  await expect(member.locator('.fact-reason')).toContainText(
+    /incidence|construction|length|angle|map/iu,
+  );
+  await expect(button(member, 'Add as claim')).toBeEnabled();
+  const before = await picture(page);
+  await reach(page, button(member, 'Add as claim'));
+  await expect.poll(() => picture(page)).not.toBe(before);
+  await keyboardDerivation(page, member);
+  const claim = member.locator('.fact-claim code').first();
+  const first = await claim.innerText();
+  await reach(page, button(hidden, 'Next'));
+  await page.keyboard.press('Enter');
+  await expect(hidden.locator('.inspection-pages input')).toHaveValue('2');
+  await expect(member).toBeVisible(TIME);
+  await checkedFacts(member, ['5']);
+  await expect(claim).not.toHaveText(first);
+  await reach(page, hidden.locator(':scope > summary'));
+  await checkEvidence();
+  await page.keyboard.press('Enter');
+  await expect(hidden).toHaveJSProperty('open', false);
+}
+
 /** Enter from search, inspect a result on the canvas and record it in one keyboard edit. */
 async function keyboardFind(page: Page) {
   await keyboardSearch(page, FIND);
@@ -40,7 +138,13 @@ async function keyboardFind(page: Page) {
   await expect(found.getByRole('list', { name: 'Caps' })).toBeVisible(TIME);
   await expect(found.getByRole('list', { name: 'Caps' })).not.toBeEmpty();
   expect(await found.innerText()).not.toMatch(RESERVED);
-  const fact = found.locator('.fact').filter({ hasText: 'Euler line' }).first();
+  const fact = await expandEuler(page, 'keyboard');
+  // New shortcuts can move an entire family into a folded group. Check every displayed row.
+  await checkedFacts(found.locator('.fact-list .fact'), ['1', '2', '3', '4']);
+  await expect(found.locator('.standard-members > .fact:not([data-tier="4"])')).toHaveCount(0);
+  await expect(fact.locator('.fact-claim code')).toContainText(
+    /^claim collinear\([OHG], [OHG], [OHG]\)$/u,
+  );
   await expect(fact).toBeVisible();
   await expect(fact).toContainText(/exact over Q, \d+\/\d+/u);
   const add = button(fact, 'Add as claim');
@@ -50,16 +154,27 @@ async function keyboardFind(page: Page) {
   await expect.poll(() => picture(page)).not.toBe(before);
   await page.keyboard.press('Enter');
   await expect(button(fact, 'Added')).toBeDisabled();
+  await expect(fact.locator(':scope > .fact-body')).toBeFocused();
   await expect(judgments(page)).toHaveText(['True', 'True']);
   await expect(found.locator('.stale-note')).toBeVisible();
   await page.keyboard.press('Control+z');
   await expect(judgments(page)).toHaveText(['True']);
   await expect(found.locator('.stale-note')).toHaveCount(0);
   await expect(add).toBeEnabled();
-  const hidden = found.locator('.construction-facts');
-  await reach(page, hidden.locator('summary'));
-  await page.keyboard.press('Enter');
-  await expect(hidden.locator('li').first()).toBeVisible(TIME);
+  await keyboardDerivation(page, fact);
+  // The first confirmed owner depends on which checks finish before the time limit.
+  const groups = found.locator('.fact-list .consequences');
+  const overview = found.locator('.hidden-overview > p');
+  if (await groups.count()) {
+    await expect(overview).toContainText(/[1-9][0-9,]* consequences? /u);
+    await keyboardConsequence(page, groups.first());
+  } else {
+    await expect(overview).toHaveCount(0);
+    await expect(found.getByRole('list', { name: 'Caps' })).toContainText(
+      'stopped at the time budget',
+    );
+  }
+  await keyboardHidden(page, found);
 }
 
 async function keyboardPositions(page: Page) {
@@ -133,11 +248,11 @@ async function cancelFromPalette(
 async function pointerFind(page: Page, press: (target: Locator) => Promise<void>) {
   const found = search(page).locator('.discovery-find');
   await press(button(found, FIND));
-  const card = found.locator('.fact').filter({ hasText: 'Euler line' }).first();
+  const card = await expandEuler(page, press);
   await expect(card).toBeVisible(TIME);
   await page.mouse.move(0, 0);
   const before = await picture(page);
-  await card.hover();
+  await card.locator('.fact-body').hover();
   await expect.poll(() => picture(page)).not.toBe(before);
   await page.mouse.move(0, 0);
   await expect.poll(() => picture(page)).toBe(before);

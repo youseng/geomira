@@ -1,3 +1,4 @@
+import { expandEuler } from './discovery-browser';
 import { expect, test, type Page } from '@playwright/test';
 import { claimItem, command, openApp, RESERVED, tab, text, textArea } from './helpers';
 
@@ -35,6 +36,7 @@ test('What is special? finds the Euler line; Add as claim is one undoable edit',
   await page.getByRole('button', { name: 'What is special?' }).click();
   const facts = page.getByRole('list', { name: 'Facts' });
   await expect(facts).toBeVisible({ timeout: 120_000 });
+  await expandEuler(page);
   const euler = facts.locator('.fact').filter({ hasText: 'Euler line' }).first();
   await expect(euler).toBeVisible();
   await expect(euler.locator('.verdict-line')).toHaveText(
@@ -46,6 +48,8 @@ test('What is special? finds the Euler line; Add as claim is one undoable edit',
   expect(await page.locator('.discovery').innerText()).not.toMatch(RESERVED);
   const before = await text(page);
   await tab(page, 'Claims');
+  // The native disclosure starts closed when Claims remounts after visiting Text.
+  await expandEuler(page);
   const add = euler.getByRole('button', { name: 'Add as claim', exact: true });
   const stale = page.locator('.discovery-find .stale-note');
   await command(page, 'style A [color=red]');
