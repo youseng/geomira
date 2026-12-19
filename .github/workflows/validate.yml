@@ -31,7 +31,7 @@ jobs:
   web:
     runs-on: ubuntu-24.04
     # Public and internal three-engine matrices share this job; their individual limits stay fixed.
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       GEOMIRA_BASE: /${{ github.event.repository.name }}/
       GEOMIRA_BUILD: ${{ github.sha }}
