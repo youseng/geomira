@@ -102,3 +102,21 @@ it('a radical centre on an extended common chord need not lie on the chord segme
   expect(k.explain(onSegment)).toBeUndefined();
   expect(k.explain({ kind: 'on', args: ids('R', 'l') })?.parents).toEqual(['radical centre']);
 });
+
+it('a true range premise for a foot still depends on that premise', () => {
+  const f = new Figure()
+    .point('A', 0, 0)
+    .point('B', 2, 0)
+    .point('P', 1, 3)
+    .def('s', 'segment', 'A', 'B')
+    .def('X', 'foot', 'P', 's');
+  const target = { kind: 'on', args: [{ id: f.id('X') }, { id: f.id('s') }] };
+  const premise = { ...target, key: 'interior foot' };
+  const added = withFact(f.doc, target);
+  expect(evalClaim(added.doc, added.id, REGISTRY).value).toBe('true');
+  expect(
+    drain(knowledgeSteps(f.doc, REGISTRY, claimKindRegistry())).derives(target),
+  ).toBeUndefined();
+  const k = drain(knowledgeSteps(f.doc, REGISTRY, claimKindRegistry(), { extra: [premise] }));
+  expect(k.explain(target)?.parents).toEqual(['interior foot']);
+});

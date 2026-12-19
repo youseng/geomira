@@ -66,7 +66,11 @@ export function givenKey(kinds: ClaimKinds, f: FactData): string {
 
 /** Raw recorded claims use their original term order, before class substitutions. */
 function raw(x: Instance): string {
-  return `${x.claim}(${x.args.join(',')})`;
+  const key = `${x.claim}(${x.args.join(',')})`;
+  // The incidence store's on(P,k) denotes membership of the carrier. A given on(P,k)
+  // can instead require a range. Neither may replace that original premise.
+  if (x.claim !== 'on') return key;
+  return x.carrierOnly === true ? `carrier(${key})` : `recorded(${key})`;
 }
 
 /** Symmetries of a claim can depend on its literal, e.g. length ratio one. */
