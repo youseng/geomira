@@ -9,7 +9,7 @@
  * `derives` names the rule a fact follows by; every rule is sound, so a fact it does not name
  * is never hidden.
  */
-import { assertNever } from '@geomira/num/assert';
+import { keeps } from './map-invariants';
 import type { Document } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
 import type { Value } from '@geomira/kernel/value';
@@ -37,53 +37,6 @@ import { aliases, mapSource } from './closure-reasons';
 import { beforeLast, extendsSnapshot, freshPrefix, type Snapshot } from './provenance-prefix';
 import { expand, givenKey, goalKey, step, type Input, type Witness } from './provenance';
 import { formatRational } from '@geomira/num/rational';
-
-/**
- * Kinds an inversion or another Möbius map keeps (with their objects' images): a Möbius map also
- * keeps the complex cross ratio of four points up to conjugation, so their real cross ratio
- * (ADR-0040).
- */
-const MOEBIUS_KINDS: readonly string[] = [
-  'equal',
-  'on',
-  'tangent',
-  'concyclic',
-  'cross_ratio',
-  'harmonic',
-];
-
-/**
- * Kinds a projective map keeps (ADR-0040): equal points, the incidence of points and lines, and
- * cross ratios on a line or in a pencil. Point ratios on circles need not survive.
- */
-const PROJECTIVE_KINDS: readonly string[] = [
-  'equal',
-  'on',
-  'collinear',
-  'concurrent',
-  'cross_ratio',
-  'harmonic',
-  'cross_ratio_lines',
-  'harmonic_lines',
-  // ADR-0042: a projective map sends a conic to a conic.
-  'conconic',
-];
-
-/** Whether a map of this type keeps facts of this kind. */
-function keeps(type: MapRecord['type'], kind: string): boolean {
-  switch (type) {
-    case 'similarity':
-    case 'anti-similarity':
-      return true;
-    case 'inversion':
-    case 'moebius':
-      return MOEBIUS_KINDS.includes(kind);
-    case 'projective':
-      return PROJECTIVE_KINDS.includes(kind);
-    default:
-      return assertNever(type, 'map type');
-  }
-}
 
 type Route = { readonly rule: Derivation['rule']; readonly root: Witness };
 
@@ -130,16 +83,18 @@ export class Knowledge {
 
   /** Affine identities cost at most one. Ratio witnesses also consult earlier
    * displays, so a changed basis cannot make a previous explanation more expensive. */
-  private algebra(
+  private *algebra(
     fact: FactData,
     key: string,
     base?: Derivation,
     earlier = false,
-  ): Derivation | undefined {
+  ): Ticking<Derivation | undefined> {
     let chosen = this.shortest(fact, key, base);
     if (chosen?.cost === 0 || chosen?.cost === 1 || !ratioKind(fact.kind)) return chosen;
     const args = termArgs(fact.args);
+    let visited = 0;
     for (const k of earlier ? this.prefixes() : [this]) {
+      if (++visited % 4 === 0) yield undefined;
       k.ratios ??= new Ratios(k.closure, k.vars, k.lattice);
       const d = k.ratios.explain(fact.kind, args, key);
       if (d && (!chosen || d.cost < chosen.cost)) chosen = d;
@@ -155,7 +110,7 @@ export class Knowledge {
     const goal = givenKey(this.closure.kinds, fact);
     const route = this.route(fact.kind, termArgs(fact.args), goal, true);
     const base = route && expand(route.rule, route.root);
-    return vectors ? this.algebra(fact, goal, base) : base;
+    return vectors ? drain(this.algebra(fact, goal, base)) : base;
   }
 
   /** One complete witness in this snapshot only. Never visits or rebuilds an earlier prefix. */
@@ -165,18 +120,25 @@ export class Knowledge {
 
   /** The cheapest replayable route found, including all previously shown prefixes. */
   explain(fact: FactData): Derivation | undefined {
+    return drain(this.explainSteps(fact));
+  }
+
+  /** ADR-0170. A single result can require every earlier angle or ratio basis. */
+  *explainSteps(fact: FactData): Ticking<Derivation | undefined> {
     if (!this.closure.admits(fact)) return undefined;
     const args = termArgs(fact.args);
     const goal = givenKey(this.closure.kinds, fact);
     let chosen: Derivation | undefined;
+    let visited = 0;
     for (const k of this.prefixes()) {
+      if (++visited % 4 === 0) yield undefined;
       const route = k.route(fact.kind, args, goal, true);
       if (route === undefined || (chosen !== undefined && chosen.cost < route.root.cost)) continue;
       const d = expand(route.rule, route.root);
       if (d !== undefined) chosen = d;
       if (chosen?.cost === 0) break;
     }
-    return this.algebra(fact, goal, chosen, true);
+    return yield* this.algebra(fact, goal, chosen, true);
   }
 
   /** Include the same comparable prefixes for rules that consume inline terms. */
@@ -256,7 +218,7 @@ export class Knowledge {
     const rule = this.derivesTerms(fact.kind, termArgs(fact.args), true);
     if (!this.closure.admits(fact)) return undefined;
     if (rule) return rule;
-    return this.algebra(fact, givenKey(this.closure.kinds, fact)) ? 'incidence' : undefined;
+    return drain(this.algebra(fact, givenKey(this.closure.kinds, fact))) ? 'incidence' : undefined;
   }
 
   private derivesTerms(

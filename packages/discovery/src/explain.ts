@@ -3,6 +3,7 @@ import type { ScreenArg } from '@geomira/claims/screen';
 import type { FactData } from './closure';
 import { traceTo, validPremise } from './provenance';
 export { traceTo } from './provenance';
+import { drain, type Ticking } from './ticking';
 import { inlineRule } from './inline-rules';
 import type { Knowledge } from './derive';
 import type { Derivation, Fact } from './types';
@@ -33,16 +34,35 @@ export function explain(
   args?: ArgumentsByKey,
   currentOnly = false,
 ): Derivation | undefined {
+  return drain(explanationSteps(k, f, args, currentOnly ? 'current' : 'all'));
+}
+
+/** Yield between links and inline shortcuts during interactive ranking. */
+export function* explanationSteps(
+  k: Knowledge,
+  f: Chained,
+  args?: ArgumentsByKey,
+  mode: 'ranking' | 'current' | 'all' = 'ranking',
+): Ticking<Derivation | undefined> {
+  const sliced = mode === 'ranking';
   const parts: Derivation[] = [];
   const links = f.chain ?? [f];
   for (const x of links) {
     const data = resolve(x, args);
     if (!data) return undefined;
-    let d = currentOnly ? k.explainCurrent(data) : k.explain(data);
+    if (sliced && parts.length) yield undefined;
+    let d =
+      mode === 'current'
+        ? k.explainCurrent(data)
+        : sliced
+          ? yield* k.explainSteps(data)
+          : k.explain(data);
     // The shortest inline route may require the old carrier representative.
     // Every shortcut costs at least one application. Bulk screening uses just the last view.
     if (x.expressions && (!d || d.cost > 1)) {
-      for (const prefix of currentOnly ? [k] : k.prefixes()) {
+      let visited = 0;
+      for (const prefix of mode === 'current' ? [k] : k.prefixes()) {
+        if (sliced && ++visited % 2 === 0) yield undefined;
         const shortcut = inlineRule(prefix, x, data);
         if (shortcut && (!d || d.cost > shortcut.cost)) d = shortcut;
         if (d?.cost === 1) break;

@@ -4,14 +4,20 @@
 import { parallelChords } from './parallel-chords';
 import { attribute, displayOrder } from './standard-attribution';
 import { commonJoins, knownCarrier, orderOf } from './priority';
-import { claimsOf, explain, LONG_DERIVATION_COST, type ArgumentsByKey } from './explain';
+import {
+  claimsOf,
+  explain,
+  explanationSteps,
+  LONG_DERIVATION_COST,
+  type ArgumentsByKey,
+} from './explain';
 import type { Derivation } from './types';
 import type { Document } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
 import type { Value } from '@geomira/kernel/value';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import type { FactData, Closure } from './closure';
-import type { Ticking } from './candidates';
+import { drain, type Ticking } from './ticking';
 import { knowledgeSteps, type Knowledge } from './derive';
 import type { Terms } from './terms';
 import type { Fact, FoundFact } from './types';
@@ -84,12 +90,17 @@ class Snapshots {
   }
 
   derive(f: Chained, currentOnly = false): Derivation | undefined {
-    const current = explain(this.last, f, this.env.arguments, currentOnly);
+    return currentOnly
+      ? explain(this.last, f, this.env.arguments, true)
+      : drain(this.deriveSteps(f));
+  }
+
+  *deriveSteps(f: Chained): Ticking<Derivation | undefined> {
+    const current = yield* explanationSteps(this.last, f, this.env.arguments);
     const k = this.env.construction;
     // Resolving an inline term may change the chosen carrier or the integer basis.
-    if (currentOnly || !k || k === this.list[0] || f.expressions || current?.cost === 0)
-      return current;
-    const base = explain(k, f);
+    if (!k || k === this.list[0] || f.expressions || current?.cost === 0) return current;
+    const base = yield* explanationSteps(k, f);
     return base && (!current || base.cost <= current.cost) ? base : current;
   }
 
@@ -192,13 +203,24 @@ class Display {
     }
   }
 
+  /** A partial derivation cannot hide a checked statement. */
+  private *derive(f: FoundFact): Ticking<Derivation | undefined> {
+    const g = this.snaps.deriveSteps(f);
+    while (!this.stopped()) {
+      const next = g.next();
+      if (next.done) return next.value;
+      yield undefined;
+    }
+    return f.derivation;
+  }
+
   /** Show a long fact only after exhausting shortcuts through the unexplained ones. */
   *consider(f: FoundFact, long?: FoundFact[]): Ticking<void> {
     if (!this.stopped()) {
       const chords = parallelChords(this.snaps.last.closure, f, this.shown);
       if (chords) return yield* this.show(chords);
     }
-    const d = this.stopped() ? f.derivation : this.snaps.derive(f);
+    const d = yield* this.derive(f);
     if (d === undefined) {
       const placement = knownCarrier(f.kind, f, this.snaps.list[0]?.closure);
       yield* this.show({ ...f, tier: 1, ...(placement ? { carrierKnown: true as const } : {}) });
@@ -263,6 +285,9 @@ export function* rankFacts(
     yield* d.consider(f, long);
     if (!stopped()) yield undefined;
   }
-  for (const f of long) yield* d.consider(f);
+  for (const f of long) {
+    yield* d.consider(f);
+    if (!stopped()) yield undefined;
+  }
   return d.finish();
 }
