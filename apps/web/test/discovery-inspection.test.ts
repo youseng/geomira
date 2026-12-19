@@ -1,18 +1,21 @@
 /** ADR-0114. The real inspector and editor, with controllable browser slices. */
 import { describe, expect, it } from 'vitest';
 import type { InspectedFact } from '@geomira/discovery/inspect';
+import { CONSTRUCTION_SHOWN } from '@geomira/discovery/types';
 import { ref } from '@geomira/kernel/expr';
+import { parse } from '@geomira/lang/parse';
+import { fromInteger } from '@geomira/num/rational';
 import { print } from '@geomira/lang/print';
 import { addFact } from '../src/discovery-actions';
-import { Inspections, inspectionPage } from '../src/panels/discovery-inspection';
+import { Inspections, inspectionPage, PAGE_SIZE } from '../src/panels/discovery-inspection';
 import { fact, finder, FIGURE } from './discovery-card-fixture';
+import { registry } from './helpers';
 
 const MID = fact('collinear', 2, 3, 7);
 const MEDIAN = fact('collinear', 1, 6, 7);
 const FALSE = fact('collinear', 1, 2, 3);
 
-function begin() {
-  const ctx = finder({ construction: { count: 3, shown: [MID], remaining: [FALSE, MEDIAN] } });
+function controlled(ctx: ReturnType<typeof finder>) {
   const queue: (() => void)[] = [];
   let t = 0;
   const clock = {
@@ -26,6 +29,12 @@ function begin() {
   const answers: number[] = [];
   const open = () => book.start(0, (index) => answers.push(index));
   return { ...ctx, queue, finish, book, answers, open };
+}
+
+function begin() {
+  return controlled(
+    finder({ construction: { count: 3, shown: [MID], remaining: [FALSE, MEDIAN] } }),
+  );
 }
 
 function checked() {
@@ -46,6 +55,51 @@ describe('hidden entry checks', () => {
     expect(indices).toEqual(Array.from({ length: n }, (_, i) => i));
     expect(inspectionPage(0, 0)).toEqual([]);
     expect(inspectionPage(n, n)).toEqual([]);
+  });
+
+  it('checks the last page past the preview cap and abandons the previous page', () => {
+    const last = CONSTRUCTION_SHOWN;
+    const count = last + 1;
+    const shown = Array.from({ length: last }, () => MID);
+    const ctx = controlled(finder({ construction: { count, shown, remaining: [MEDIAN] } }));
+    const { book, queue, answers } = ctx;
+    ctx.open();
+    queue.shift()?.();
+    const page = Math.floor(last / PAGE_SIZE);
+    book.start(page, (index) => answers.push(index));
+    ctx.finish();
+    expect(answers).toEqual(inspectionPage(count, page));
+    expect(book.read(0)).toBeUndefined();
+    const item = book.read(last);
+    if (!item || 'reason' in item) throw new Error('expected a checked median');
+    expect(item.inspection.source).toBe(MEDIAN);
+    addFact(ctx, item);
+    expect(print(ctx.store.current().doc)).toContain('claim collinear(A, G, M)');
+    expect(ctx.store.apply({ kind: 'undo' }).state.doc).toBe(FIGURE);
+  });
+
+  it('keeps OA = OB out of even an expanded entry on the ADR-0065 drawing', () => {
+    const doc = parse(
+      `@version 1
+O=(0,0)
+F=(1000,0)
+c=circle(O,0.01)
+d=circle(O,0.02)
+A=on(c,0)
+B=on(d,0)
+claim length(O,A,O,B,1)`,
+      registry,
+    ).doc;
+    const sides = fact('length', 1, 5, 1, 6);
+    const candidate = { ...sides, args: [...sides.args, { lit: fromInteger(1) }] };
+    const ctx = controlled(finder({ construction: { count: 1, shown: [candidate] } }, doc));
+    expect(doc.objects.map((x) => x.name)).toEqual(['O', 'F', 'c', 'd', 'A', 'B']);
+    ctx.open();
+    ctx.finish();
+    expect(ctx.answers).toEqual([0]);
+    expect(Object.keys(ctx.book.read(0) ?? {})).toEqual(['reason']);
+    expect(ctx.jobs.map(({ job }) => job.kind)).toEqual(['find']);
+    expect(ctx.store.current().doc).toBe(doc);
   });
 
   it('exposes nothing on the first slice, skips a failed row and reuses finished checks', () => {

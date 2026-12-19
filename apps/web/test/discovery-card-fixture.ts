@@ -49,12 +49,12 @@ export function checked(f: Fact): FoundFact {
   return { ...f, verdict, rungs: 'exact over Q, 200/200', exact: true };
 }
 
-export function finder(fields: Partial<FindResult> = {}) {
+export function finder(fields: Partial<FindResult> = {}, figure = FIGURE) {
   const fail = (reason: string): never => {
     throw new Error(reason);
   };
   const store = new EditorStore({ registry }, fail);
-  store.open(FIGURE, 'example');
+  store.open(figure, 'example');
   const jobs: { job: DiscoveryJob; cb: DiscoveryCallbacks }[] = [];
   const host: DiscoveryHost = {
     startDiscovery: (job, cb) => jobs.push({ job, cb }),
