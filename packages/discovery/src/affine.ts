@@ -8,6 +8,7 @@ import type { CallExpr } from '@geomira/kernel/expr';
 import { FLOAT_ARG_LIMIT } from '@geomira/kernel/limits';
 import type { Line, Point, Value } from '@geomira/kernel/value';
 import {
+  abs,
   add,
   div,
   eq,
@@ -306,8 +307,24 @@ export class AffineIncidence {
     return conclusion(key, `Collinear at parameters ${parameters.join(', ')}`, ...points);
   }
 
+  /** AB = k·CD when B−A = ±k(D−C) coefficient by coefficient. */
+  private length(key: string, args: FactData['args']): Derivation | undefined {
+    const factor = args[4];
+    if (args.length !== 5 || !factor || !('lit' in factor) || factor.lit.num <= 0n)
+      return undefined;
+    const [a, b, c, d] = args
+      .slice(0, 4)
+      .map((arg) => ('id' in arg ? this.points.get(arg.id) : undefined));
+    if (!a || !b || !c || !d || !apart(a, b, this.band) || !apart(c, d, this.band))
+      return undefined;
+    const t = multiplier(offset(c, d), offset(a, b));
+    if (!t || !eq(abs(t), factor.lit)) return undefined;
+    return conclusion(key, `Length by vector multiplier ${formatRational(t)}`, a, b, c, d);
+  }
+
   /** Unsupported signatures, ranged lines, coincidences and incomplete routes return no result. */
   explain({ kind, args, key }: FactData & { readonly key: string }): Derivation | undefined {
+    if (kind === 'length') return this.length(key, args);
     if (
       kind !== 'equal' &&
       kind !== 'on' &&

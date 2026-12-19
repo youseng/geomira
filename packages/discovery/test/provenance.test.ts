@@ -34,8 +34,8 @@ function key(f: FactData): string {
 }
 
 /** Every input is present before use. The claimed statement is the last output. */
-function trace(k: Knowledge, target: FactData): Derivation {
-  const d = k.explain(target);
+function trace(k: Knowledge, target: FactData, geometric = false): Derivation {
+  const d = geometric ? k.geometric(target) : k.explain(target);
   if (d === undefined) throw new Error('No witness for ' + key(target));
   expect(d.steps.at(-1)?.output).toBe(key(target));
   const available = new Set(d.parents);
@@ -112,7 +112,12 @@ describe('closure witnesses', () => {
     expect(middle.steps.some((s) => s.rule.includes('midline'))).toBe(true);
     const foot = trace(k, fact(f, 'length', 'M', 'D', 'M', 'A', 1));
     expect(foot.steps.some((s) => s.rule.includes('Thales'))).toBe(true);
-    const sides = trace(k, fact(f, 'length', 'M', 'N', 'B', 'L', 1));
+    const target = fact(f, 'length', 'M', 'N', 'B', 'L', 1);
+    const shortest = trace(k, target);
+    expect(shortest.cost).toBe(1);
+    expect(shortest.steps.at(-1)?.rule).toContain('vector multiplier');
+    const sides = trace(k, target, true);
+    expect(sides.cost).toBeGreaterThan(shortest.cost);
     expect(sides.steps.some((s) => s.rule.includes('ratio'))).toBe(true);
   });
 

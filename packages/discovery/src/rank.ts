@@ -2,7 +2,6 @@
  * longer derivations, identifications and the folded standard entries, in that order.
  * Only facts actually kept for display can become premises or own consequences. */
 import { attribute, displayOrder } from './standard-attribution';
-import { AffineIncidence } from './affine';
 import { orderOf } from './priority';
 import { claimsOf, explain, LONG_DERIVATION_COST, type ArgumentsByKey } from './explain';
 import type { Derivation } from './types';
@@ -68,7 +67,6 @@ type Chained = Fact & { readonly chain?: readonly Fact[] };
 class Snapshots {
   readonly list: Knowledge[];
   private readonly at = new Map<string, number>();
-  private affine: AffineIncidence | undefined;
   constructor(
     initial: Knowledge,
     private readonly env: RankEnv,
@@ -84,16 +82,6 @@ class Snapshots {
 
   derive(f: Chained, currentOnly = false): Derivation | undefined {
     const current = explain(this.last, f, this.env.arguments, currentOnly);
-    const args = f.expressions ? this.env.arguments?.get(f.key) : undefined;
-    if (args && (current?.cost ?? Infinity) > 1) {
-      const k = this.last.closure;
-      const data = { kind: f.kind, key: f.key, args };
-      if (k.admits(data)) {
-        this.affine ??= new AffineIncidence(this.env.doc, this.env.values, k.band);
-        const d = this.affine.explain(data);
-        if (d) return d;
-      }
-    }
     const k = this.env.construction;
     // Resolving an inline term may change the chosen carrier or the integer basis.
     if (currentOnly || !k || k === this.list[0] || f.expressions || current?.cost === 0)

@@ -20,7 +20,7 @@ export class DefinedTerms {
   constructor(
     private readonly doc: Document,
     private readonly registry: Registry,
-    private readonly values: ReadonlyMap<number, Value<number>>,
+    readonly values: ReadonlyMap<number, Value<number>>,
     private readonly ctx: EvalContext | undefined,
     private readonly provided: ReadonlyMap<number, Value<number>> | undefined,
   ) {}

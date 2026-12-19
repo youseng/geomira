@@ -27,6 +27,7 @@ import { drain, type Ticking } from './ticking';
 import type { MapRecord, Terms } from './terms';
 import type { Derivation, DeriveRule } from './types';
 import { closureWitness } from './closure-witness';
+import { AffineIncidence } from './affine';
 import { contactWitness } from './contact-witness';
 import { aliases, mapSource } from './closure-reasons';
 import { beforeLast, extendsSnapshot, freshPrefix, type Snapshot } from './provenance-prefix';
@@ -84,6 +85,7 @@ type Route = { readonly rule: Derivation['rule']; readonly root: Witness };
 
 export class Knowledge {
   private prior: Knowledge | undefined;
+  private affine: AffineIncidence | undefined;
   private readonly standaloneLimit: number | undefined;
   constructor(
     readonly closure: Closure,
@@ -100,12 +102,32 @@ export class Knowledge {
     }
   }
 
-  /** One complete witness in this snapshot only. Never visits or rebuilds an earlier prefix. */
-  explainCurrent(fact: FactData): Derivation | undefined {
+  /** Formal identities have no displayed premises. Share the index across
+   * comparable snapshots of the same (possibly augmented) construction. */
+  private shortest(fact: FactData, key: string, base?: Derivation): Derivation | undefined {
+    if (base && base.cost <= 1) return base;
+    if (!['length', 'collinear', 'parallel', 'equal', 'concurrent', 'on'].includes(fact.kind))
+      return base;
+    const values = this.closure.terms.checked?.values;
+    if (!values) return base;
+    this.affine ??=
+      this.prior?.affine ?? new AffineIncidence(this.snapshot.doc, values, this.closure.band);
+    return this.affine.explain({ ...fact, key }) ?? base;
+  }
+
+  /** Prior to formal vector expansion. A named theorem with an equivalent
+   * algebraic computation is still useful inside its standard group. */
+  geometric(fact: FactData): Derivation | undefined {
     if (!this.closure.admits(fact)) return undefined;
     const goal = givenKey(this.closure.kinds, fact);
     const route = this.route(fact.kind, termArgs(fact.args), goal, true);
-    return route === undefined ? undefined : expand(route.rule, route.root);
+    return route && expand(route.rule, route.root);
+  }
+
+  /** One complete witness in this snapshot only. Never visits or rebuilds an earlier prefix. */
+  explainCurrent(fact: FactData): Derivation | undefined {
+    if (!this.closure.admits(fact)) return undefined;
+    return this.shortest(fact, givenKey(this.closure.kinds, fact), this.geometric(fact));
   }
 
   /** The cheapest replayable route found, including all previously shown prefixes. */
@@ -121,7 +143,7 @@ export class Knowledge {
       if (d !== undefined) chosen = d;
       if (chosen?.cost === 0) break;
     }
-    return chosen;
+    return this.shortest(fact, goal, chosen);
   }
 
   /** Include the same comparable prefixes for rules that consume inline terms. */
@@ -196,7 +218,9 @@ export class Knowledge {
   /** The rule `fact` follows by, or undefined (it is not known to follow). */
   derives(fact: FactData): Exclude<DeriveRule, 'part'> | undefined {
     const rule = this.derivesTerms(fact.kind, termArgs(fact.args), true);
-    return rule !== undefined && this.closure.admits(fact) ? rule : undefined;
+    if (!this.closure.admits(fact)) return undefined;
+    if (rule) return rule;
+    return this.shortest(fact, givenKey(this.closure.kinds, fact)) ? 'incidence' : undefined;
   }
 
   private derivesTerms(

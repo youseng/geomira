@@ -3,7 +3,7 @@ import { identifyAntipodes } from './antipode';
 import { auxiliaryUnits } from './auxiliary';
 import { orderAuxiliary } from './priority';
 import { configurationLibrary } from './configuration-library';
-import { follows } from './explain';
+import { LONG_DERIVATION_COST } from './explain';
 import { asFact, confirmUnits, joined, type Confirmed, type ConfirmEnv } from './confirm';
 import { groupEnv, tagUnit } from './find-units';
 import type { State } from './find-state';
@@ -65,7 +65,7 @@ function* library(
   for (const u of units) {
     yield undefined;
     const links = (u.chain ?? [u]).map(asFact);
-    if (links.every((f) => follows(s.knowledge, f))) {
+    if (links.every((f) => (s.knowledge.geometric(f)?.cost ?? Infinity) < LONG_DERIVATION_COST)) {
       s.construction.push(...links, ...u.parts.map(asFact));
       continue;
     }
