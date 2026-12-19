@@ -168,15 +168,31 @@ function settleFailed(e: ConfirmEnv, u: Unit, out: Outcomes, p: Progress): void 
         verdict: o !== undefined && 'not' in o ? o.not : 'none',
       });
   }
+  const covered = new Set<string>();
   for (const v of e.regroup(u, ok)) {
-    p.tested.add(v.key);
     if (v.construction) p.construction.push(v);
     else {
       const vs = holding(v, out);
       const last = vs?.[vs.length - 1];
-      if (vs !== undefined && last !== undefined)
-        found(p, v, foundFact(v, last, rungsOf(vs), e.tag(v)));
+      if (vs === undefined || last === undefined) continue;
+      const unit = u.standard === undefined ? v : { ...v, standard: u.standard };
+      found(p, unit, foundFact(unit, last, rungsOf(vs), e.tag(v)));
     }
+    p.tested.add(v.key);
+    for (const c of [...claimsOf(v), ...v.parts]) covered.add(c.key);
+  }
+  // Regrouping may require a new link we never tested. Keep the checks that did pass.
+  for (const c of claimsOf(u)) {
+    const v = out.get(c.key);
+    if (covered.has(c.key) || !v || !('holds' in v)) continue;
+    const unit = {
+      ...c,
+      parts: [c],
+      construction: false,
+      ...(u.standard === undefined ? {} : { standard: u.standard }),
+    };
+    p.tested.add(c.key);
+    found(p, unit, foundFact(unit, v.holds, rungText(v.holds), e.tag(unit)));
   }
 }
 

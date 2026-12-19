@@ -98,6 +98,15 @@ describe('confirmation of exactly what is displayed', () => {
     expect(r.unconfirmed.map((t) => t.fact.key)).toContain(b.key);
   });
 
+  it('retains a tested link when a different member fails and no class can be rebuilt', () => {
+    const b = claim(f, 'length', 'AMBC');
+    const r = confirm(f, a, { key: 'group', checks: [a], chain: [a, b] });
+    expect(r.found.map((x) => x.key)).toEqual([a.key]);
+    expect(r.found[0]?.verdict.tally.true).toBe(200);
+    expect(r.unconfirmed.map((x) => x.fact.key)).toEqual([b.key]);
+    expect(r.runs).toBe(2);
+  });
+
   it('keeps local tallies and the current check without retaining sample documents', () => {
     const v = confirm(f, a).found[0]?.verdict;
     expect(v?.current?.value).toBe('true');
