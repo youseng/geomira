@@ -203,6 +203,20 @@ describe('ranked results', () => {
 });
 
 describe('statements and local evidence', () => {
+  it('describes each keyboard action with its own statement, including an identification', () => {
+    const html = results([checked(MID), identified(CENTER)]);
+    const labels = [...html.matchAll(/role="group" aria-labelledby="([^"]+)"/gu)].map((m) => m[1]);
+    expect(new Set(labels).size).toBe(2);
+    const [statement, role] = labels;
+    expect(html).toContain(
+      `id="${statement}" class="card-head fact-claim"><code>claim collinear(B, C, M)`,
+    );
+    expect(html).toContain(
+      `id="${role}" class="card-head"><span class="math">H is the orthocenter`,
+    );
+    for (const id of labels) expect(html).toContain(`aria-describedby="${id}">Add as claim`);
+  });
+
   it('prints every link of a length class and edits them together', () => {
     const radius = (p: number): Fact => {
       const row = fact('length', 4, 1, 4, p);

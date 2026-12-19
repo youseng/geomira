@@ -1,6 +1,6 @@
 /** The same checked statement, evidence and edit in all five tiers (ADR-0114). */
 import './discovery-results.css';
-import { memo, useEffect, type ReactNode } from 'react';
+import { memo, useEffect, useId, type ReactNode } from 'react';
 import type { FindResult } from '@geomira/discovery/types';
 import type { EditorState } from '@geomira/editor/state';
 import type { Document } from '@geomira/kernel/document';
@@ -41,18 +41,21 @@ interface CardProps extends ResultProps {
 }
 
 /** One readable statement and the literal text of each claim the button adds. */
-function Statement({ doc, fact }: { doc: Document; fact: Finding }) {
+function Statement({ doc, fact, label }: { doc: Document; fact: Finding; label: string }) {
   const id = fact.identification;
   const text = id ? identificationText(doc, id) : foundText(doc, fact);
   const separate = id || fact.chain || /[_'*]/u.test(text);
   return (
     <>
       {separate && (
-        <div className="card-head">
+        <div id={label} className="card-head">
           <MathText text={text} />
         </div>
       )}
-      <div className={separate ? 'fact-claim' : 'card-head fact-claim'}>
+      <div
+        id={separate ? undefined : label}
+        className={separate ? 'fact-claim' : 'card-head fact-claim'}
+      >
         {(fact.chain ?? [fact]).map((link) => (
           <code key={link.key}>claim {factText(doc, link)}</code>
         ))}
@@ -85,6 +88,7 @@ function Evidence({ fact, run, fresh }: CardProps) {
 /** Keep nested consequences outside the parent's hover and focus handlers. */
 export const FactCard = memo(function FactCard(props: CardProps) {
   const { discovery, fact, fresh, run } = props;
+  const label = useId();
   const ring = () => {
     if (fresh && discovery.fresh(run, props.store.current().doc))
       discovery.highlight(fact.objects, run.request);
@@ -99,6 +103,8 @@ export const FactCard = memo(function FactCard(props: CardProps) {
     <li className="card fact" data-fact={fact.key} data-tier={tierOf(fact)}>
       <div
         className="fact-body"
+        role="group"
+        aria-labelledby={label}
         tabIndex={fresh && added ? 0 : -1}
         onMouseEnter={ring}
         onMouseLeave={clear}
@@ -108,11 +114,12 @@ export const FactCard = memo(function FactCard(props: CardProps) {
         <div className="fact-tier">
           Tier {tierOf(fact)} · {tierLabel(fact)}
         </div>
-        <Statement doc={run.doc} fact={fact} />
+        <Statement doc={run.doc} fact={fact} label={label} />
         <Evidence {...props} />
         <DerivationView fact={fact} run={run} />
         <button
           type="button"
+          aria-describedby={label}
           disabled={!fresh || added}
           onClick={(e) => {
             // Keyboard focus would otherwise fall back to the page when Add disables itself.

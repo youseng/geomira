@@ -5,6 +5,8 @@ import type { InspectedFact } from '@geomira/discovery/inspect';
 import type { Derivation, FoundFact } from '@geomira/discovery/types';
 import { call, ref } from '@geomira/kernel/expr';
 import { parse } from '@geomira/lang/parse';
+import { fromInteger } from '@geomira/num/rational';
+import { FactCard } from '../src/panels/DiscoveryFacts';
 import { registry } from './helpers';
 import { DerivationView, Replay } from '../src/panels/DiscoveryDerivation';
 import { TraceText } from '../src/panels/discovery-trace';
@@ -34,12 +36,74 @@ const DERIVATION: Derivation = {
   ],
 };
 
+/**
+ * A condensed replay of ∠BOM + ∠BHC = 180° on FIGURE, including the two orientation
+ * checks. Keep a stable card fixture even if a later search finds a shorter route.
+ */
+function longChase(): FoundFact {
+  const f = fact('angle_sum', 2, 4, 7, 2, 5, 3);
+  const key = 'angle_sum(#2|#4|#7|#2|#5|#3|q180)';
+  const setup = [
+    'orientation(#2,#5,#3)=1',
+    'orientation(#2,#4,#7)=1',
+    'on(#4,perp_bisector(#2,#3;))',
+    'on(#7,perp_bisector(#2,#3;))',
+    'direction(line(#1,#5;),perp_bisector(#2,#3;))',
+  ];
+  const rows = [
+    '1 × (-1·t:~eq:#4:#1|#4:#1 + -1·t:~eq:#4:#1|#4:#2 + 1·P:line(#1,#2;) ≡ 90°)',
+    '-1 × (-1·P:line(#3,#5;) + 1·P:line(#1,#2;) ≡ 90°)',
+    '1 × (-1·P:line(#2,#3;) + 1·P:line(#1,#5;) ≡ 90°)',
+    '1 × (-1·t:~eq:#4:#1|#4:#2 + -1·t:~eq:#4:#1|#4:#3 + 1·P:line(#2,#3;) ≡ 90°)',
+    '-1 × (-1·t:~eq:#4:#1|#4:#1 + -1·t:~eq:#4:#1|#4:#3 + 1·P:line(#1,#3;) ≡ 90°)',
+    '1 × (-1·P:line(#2,#5;) + 1·P:line(#1,#3;) ≡ 90°)',
+    '-1 × (-2·t:~eq:#4:#1|#4:#2 + 1·S:#2|#4 ≡ 0°)',
+  ];
+  const sum = 'sum(-1·P:line(#2,#5;) + -1·S:#2|#4 + 1·P:line(#1,#5;) + 1·P:line(#3,#5;) ≡ 0°)';
+  const steps = [
+    ...setup.map((output) => ({ rule: 'In this drawing', inputs: [], output })),
+    ...rows.map((output) => ({
+      rule: 'Chord, radius or altitude direction',
+      inputs: [],
+      output,
+      coefficient: output.startsWith('-') ? -1 : 1,
+    })),
+    { rule: 'Add directed angles modulo 180°', inputs: rows, output: sum },
+    { rule: 'Angle chasing', inputs: [...setup, sum], output: key },
+  ];
+  return {
+    ...checked({ ...f, key, args: [...f.args, { lit: fromInteger(180) }] }),
+    tier: 2,
+    derivation: { rule: 'angles', cost: 15, parents: [], steps },
+  };
+}
+
 function replay(f: FoundFact | InspectedFact) {
   const { run } = finder({ facts: [EULER, MEDIAN], inlineTerms: [LINE] });
   return renderToStaticMarkup(<Replay run={run} fact={f} />);
 }
 
 describe('the text of a replay', () => {
+  it('shows the tier, checked claim, rule, cost and replay of a long derivation together', () => {
+    const f = longChase();
+    const ctx = finder({ facts: [f] });
+    const card = renderToStaticMarkup(<FactCard {...ctx} fresh claims={[]} fact={f} />);
+    for (const text of [
+      'data-tier="2"',
+      'Tier 2 · Long derivation',
+      'claim ∠BOM + ∠BHC = 180',
+      'Follows by angle chasing (cost 15)',
+      'Derivation · 14 steps',
+      'Add as claim',
+    ])
+      expect(card).toContain(text);
+    const open = replay(f);
+    expect(open).toContain('−d(line(B, H)) − d(BO) + d(line(A, H)) + d(line(C, H)) ≡ 0°');
+    expect(open).toContain('From steps 1, 2, 3, 4, 5, 13');
+    expect(open).toContain('∠BOM + ∠BHC = 180');
+    expect(open).not.toMatch(/#\d|~eq|NaN|undefined/u);
+  });
+
   it('resolves claims, selectors, temporary objects, construction aliases and class substitutions', () => {
     const { run } = finder({ facts: [EULER], inlineTerms: [LINE] });
     const text = new TraceText(FIGURE, run.result, MIDPOINT);
