@@ -111,10 +111,21 @@ async function cancelFromPalette(
   await expect(palette.locator('button[tabindex="0"]')).toHaveCount(1);
   await expect(find).toHaveAttribute('title', FIND);
   await expect(hunt).toHaveAttribute('title', HUNT);
+  const measure = palette.getByRole('group', { name: /^Measure(?: \/ Claim)?$/u });
+  const controls = await measure.getByRole('button').all();
+  const previous = touch ? 'ArrowLeft' : 'ArrowUp';
   await palette.locator('button[tabindex="0"]').press('End');
+  // The right edge of the phone strip must still fit the full group (ADR-0074).
+  for (const control of controls.reverse()) {
+    await expect(control).toBeFocused();
+    if (touch) await expect(control).toBeInViewport(inside);
+    await page.keyboard.press(previous);
+  }
   await expect(hunt).toBeFocused();
-  await page.keyboard.press(touch ? 'ArrowLeft' : 'ArrowUp');
+  await page.keyboard.press(previous);
   await expect(find).toBeFocused();
+  await expect(find).toBeInViewport(inside);
+  await expect(hunt).toBeInViewport(inside);
   await press(find);
   const start = button(search(page), FIND);
   await expect(start).toBeFocused();
