@@ -125,7 +125,7 @@ export class Closure implements ClosureState {
   }
 
   /** The line classes through a point class, indexed once per `lineSets` (merges replace it). */
-  private linesAt(p: string): readonly string[] {
+  linesAt(p: string): readonly string[] {
     if (this.lineIndex?.sets !== this.lineSets) {
       const at = new Map<string, string[]>();
       for (const [l, s] of this.lineSets)

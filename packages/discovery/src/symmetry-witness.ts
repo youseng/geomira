@@ -1,5 +1,5 @@
 /** ADR-0121. Equal lengths from a line of symmetry or from a common midpoint. */
-import { circleBase } from './angles';
+import { circleBase, MAX_CIRCLE_POINTS } from './angles';
 import type { Closure } from './closure';
 import type { TermArg } from './closure-data';
 import { midpointsOf } from './closure-mid';
@@ -87,6 +87,39 @@ export class Symmetry {
     ]);
   }
 
+  /** A point of the line through two points equidistant from X and Y.
+   * Use recorded length classes only, never another query of this rule. */
+  private throughCenters(goal: string, p: string, x: string, y: string) {
+    const c = this.c;
+    if (!c.apart(x, y)) return undefined;
+    let result: Witness | undefined;
+    for (const l of c.linesAt(p)) {
+      const marks = c.lineSets.get(l);
+      if (!marks || marks.size < 3) continue;
+      let first: { o: string; d: Witness } | undefined;
+      let scanned = 0;
+      for (const o of marks) {
+        if (++scanned > MAX_CIRCLE_POINTS) break;
+        if (o === p || !c.apart(o, x) || !c.apart(o, y)) continue;
+        const d = c.lengths.why(c.segment(o, x), c.segment(o, y));
+        if (!d) continue;
+        if (first && c.apart(first.o, o)) {
+          result = best(
+            result,
+            step(goal, 'Two points determine the perpendicular bisector', [
+              first.d,
+              d,
+              ...lineInputs(c, first.o, o, l),
+              ...onInputs(c, p, l),
+            ]),
+          );
+        }
+        if (!first || d.cost < first.d.cost) first = { o, d };
+      }
+    }
+    return result;
+  }
+
   equalLengths(args: readonly TermArg[], goal: string): Witness | undefined {
     const scale = args[4];
     if (args.length !== 5 || !scale || !('lit' in scale) || scale.lit.num !== scale.lit.den)
@@ -103,6 +136,7 @@ export class Symmetry {
         v = x === p ? y : x;
       route = best(this.mirror(key, p, u, v), equalRadiiAt(c, key, p, u, v));
       if (!route || route.cost > 2) route = best(route, this.axis(key, p, u, v));
+      if (!route || route.cost > 1) route = best(route, this.throughCenters(key, p, u, v));
     } else route = best(this.halfTurn(key, a, b, x, y), this.halfTurn(key, a, b, y, x));
     if (!route) return undefined;
     return step(goal, 'Equal segments', [...aliases(c, ids), route], 0);
