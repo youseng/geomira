@@ -30,7 +30,7 @@ import {
 /** The document with the fact as a claim, and the claim's id. */
 export function withFact(
   doc: Document,
-  f: { kind: string; args: Fact['args'] },
+  f: Pick<Fact, 'kind' | 'args' | 'expressions'>,
 ): { doc: Document; id: number } {
   const id = doc.nextId;
   return {

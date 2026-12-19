@@ -10,7 +10,7 @@ import { claimArgsOf, type Chooser, type Fact } from '@geomira/discovery/types';
 import { chooseSelectors } from './choice';
 import type { Edit } from './edit';
 
-type FactData = Pick<Fact, 'kind' | 'args'>;
+type FactData = Pick<Fact, 'kind' | 'args' | 'expressions'>;
 
 /**
  * The edit that adds a reported fact as a claim; a class (AB = CD = EF, ADR-0039) adds the
