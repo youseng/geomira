@@ -63,10 +63,29 @@ function* thirdCircle(
   }
 }
 
+/** A tagged configuration can have side lines outside the center search.
+ * Keep the original base order when it is already in the list. */
+function* candidates(v: ConfigurationView): Generator<BaseTriangle | undefined, void, unknown> {
+  const seen = new Set<string>();
+  for (const t of v.env.triangles) {
+    seen.add(JSON.stringify(t.map((i) => v.point(i)).sort()));
+    yield t;
+  }
+  for (const [key, hints] of v.env.miquelBases ?? []) {
+    if (seen.has(key)) {
+      yield undefined;
+      continue;
+    }
+    const [a, b, c] = hints.map((p) => v.points.get(p));
+    yield a === undefined || b === undefined || c === undefined ? undefined : [a, b, c];
+  }
+}
+
 /** Any pair of corners can be given. Keep the original base triangle for grouping. */
 function* match(v: ConfigurationView): Attempts {
-  for (const triangle of v.env.triangles) {
+  for (const triangle of candidates(v)) {
     yield undefined;
+    if (!triangle) continue;
     const [a, b, c] = triangle;
     if (!v.distinct(a, b, c) || !v.proper(a, b, c)) continue;
     yield* thirdCircle(v, triangle, [a, b, c]);

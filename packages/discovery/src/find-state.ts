@@ -1,4 +1,5 @@
 /** Job-local search state and the adapters shared by the first look and the long scan. */
+import type { MiquelBase } from './patterns';
 import type { Document } from '@geomira/kernel/document';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import type { Screen } from '@geomira/claims/screen';
@@ -30,6 +31,8 @@ export interface State {
   construction: Fact[];
   /** Each kind's registry index (the test order). */
   readonly kindIndex: ReadonlyMap<string, number>;
+  /** Candidate side lines from grouping, rechecked by the configuration library. */
+  readonly miquelBases: Map<string, MiquelBase>;
   /** Each unit's lemma tag by its key (set while grouping). */
   readonly tags: Map<string, LemmaTag | undefined>;
 }
@@ -67,6 +70,7 @@ export function begin(
     kindIndex: new Map(kinds.kinds.map((k, i) => [k.name, i])),
     construction,
     tags: new Map(),
+    miquelBases: new Map(),
   };
 }
 /** Decides one screened candidate: kept for grouping, a construction fact, a single, or nothing. */

@@ -7,6 +7,7 @@
  * units to test, in test order, from the screen's true facts (ADR-0039 decision 6; the find job
  * groups them once per round, ADR-0052).
  */
+import type { MiquelBase } from './patterns';
 import type { Document } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
 import type { Value } from '@geomira/kernel/value';
@@ -150,6 +151,8 @@ export interface Screened {
   readonly singles: readonly Candidate[];
   /** Each kind's registry index (the test order). */
   readonly kindIndex: ReadonlyMap<string, number>;
+  /** Candidate side lines from grouping, rechecked by the configuration library. */
+  readonly miquelBases?: Map<string, MiquelBase>;
   /** Each unit's lemma tag by its key (set while grouping). */
   readonly tags: Map<string, LemmaTag | undefined>;
   readonly long: Set<string>;
@@ -220,7 +223,7 @@ export function* unitSteps(s: Screened, built: Built): Generator<undefined, Unit
     out.push({ ...c, parts: [c], construction: false });
     if (i % TICK === TICK - 1) yield undefined;
   }
-  const tagger = lemmaTagger(s.knowledge.closure);
+  const tagger = lemmaTagger(s.knowledge.closure, s.miquelBases);
   for (const [i, u] of out.entries()) {
     s.tags.set(u.key, tagUnit(tagger, u));
     if (i % UNITS_PER_STEP === UNITS_PER_STEP - 1) yield undefined;

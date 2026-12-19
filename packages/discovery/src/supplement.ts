@@ -56,7 +56,7 @@ function* library(
   triangles: readonly BaseTriangle[],
   points: readonly KnownPoint[],
 ): Ticking<Unit[]> {
-  const env = { ...pattern(e, s), triangles, points };
+  const env = { ...pattern(e, s), triangles, points, miquelBases: s.miquelBases };
   const a = yield* triangleLibrary(env);
   const b = yield* configurationLibrary(env);
   s.caps.push(...a.caps, ...b.caps);

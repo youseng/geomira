@@ -32,7 +32,11 @@ export interface RecognitionReport {
 export type KnownPoint = Recognition &
   ({ readonly byDefinition: true } | { readonly byDefinition: false; readonly factKey: string });
 
+/** Side lines suggested by a tag. These are search inputs, never premises. */
+export type MiquelBase = readonly [string, string, string];
+
 export interface LibraryEnv extends PatternEnv {
+  readonly miquelBases?: ReadonlyMap<string, MiquelBase>;
   readonly triangles: readonly BaseTriangle[];
   readonly points: readonly KnownPoint[];
   /** Bound on pattern matches attempted, including those failing hypotheses. */
