@@ -139,7 +139,7 @@ export const DISCOVERY_GROUPS: readonly {
   discoveryGroup('contacts', 'contact-challenges', 'contact-gap', 'crossing-normal'),
   discoveryGroup('contact-power', 'contact-chord', 'contact-transfer', 'contact-witness'),
   discoveryGroup('secants', 'power-contact', 'secant-contact', 'tangent-bisector'),
-  discoveryGroup('radii', 'radius-contact', 'bisector-radii', 'configuration-radii'),
+  ...splitDiscovery('radii', ['radius-contact'], ['bisector-radii'], ['configuration-radii']),
   discoveryGroup('centers', 'recognition', 'recognition-triangles', 'identify', 'solution-points'),
   discoveryGroup('conditions', 'condition-facts', 'right-condition', 'projection-alias'),
   discoveryGroup('ranking', 'rank', 'class-route'),
