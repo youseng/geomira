@@ -11,10 +11,10 @@ These are checks of references and current values. [The solution review](discove
 <!-- prettier-ignore -->
 | Set | Drawings | Explanations checked | Errors |
 | --- | --- | --- | --- |
-| Shortlist 2006–2015 | 76 | 78996 | 0 |
-| Shortlist 2016–2025 | 76 | 101241 | 0 |
-| IMO | 17 | 18777 | 0 |
-| All | 169 | 199014 | 0 |
+| Shortlist 2006–2015 | 76 | 80407 | 0 |
+| Shortlist 2016–2025 | 76 | 101892 | 0 |
+| IMO | 17 | 18899 | 0 |
+| All | 169 | 201198 | 0 |
 
 ## Direct restatements
 
@@ -25,19 +25,19 @@ The independent [scanner](../../scripts/discovery-review/direct.ts) uses named i
 <!-- prettier-ignore -->
 | Set | Location | Links | Equal halves | Midpoint on line | Radii | Same circle | Known cyclic supplements |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Shortlist 2006–2015 | Tiers 1 and 2 | 877 | 0 | 0 | 0 | 0 | 0 |
+| Shortlist 2006–2015 | Tiers 1 and 2 | 760 | 0 | 0 | 0 | 0 | 0 |
 | Shortlist 2006–2015 | Identifications | 152 | 0 | 0 | 0 | 0 | 0 |
-| Shortlist 2006–2015 | Configurations in folds | 60 | 0 | 0 | 0 | 0 | 0 |
-| Shortlist 2006–2015 | Hidden | 78846 | 37 | 37 | 67 | 146 | 531 |
-| Shortlist 2016–2025 | Tiers 1 and 2 | 1178 | 0 | 0 | 0 | 0 | 0 |
-| Shortlist 2016–2025 | Identifications | 175 | 0 | 0 | 0 | 0 | 0 |
-| Shortlist 2016–2025 | Configurations in folds | 80 | 0 | 0 | 0 | 0 | 0 |
-| Shortlist 2016–2025 | Hidden | 101060 | 13 | 13 | 170 | 303 | 1129 |
-| IMO | Tiers 1 and 2 | 246 | 0 | 0 | 0 | 0 | 0 |
+| Shortlist 2006–2015 | Configurations in folds | 75 | 0 | 0 | 0 | 0 | 0 |
+| Shortlist 2006–2015 | Hidden | 80215 | 37 | 37 | 67 | 146 | 523 |
+| Shortlist 2016–2025 | Tiers 1 and 2 | 1110 | 0 | 0 | 0 | 0 | 0 |
+| Shortlist 2016–2025 | Identifications | 180 | 0 | 0 | 0 | 0 | 0 |
+| Shortlist 2016–2025 | Configurations in folds | 84 | 0 | 0 | 0 | 0 | 0 |
+| Shortlist 2016–2025 | Hidden | 101667 | 13 | 13 | 170 | 303 | 1129 |
+| IMO | Tiers 1 and 2 | 235 | 0 | 0 | 0 | 0 | 0 |
 | IMO | Identifications | 19 | 0 | 0 | 0 | 0 | 0 |
-| IMO | Configurations in folds | 11 | 0 | 0 | 0 | 0 | 0 |
-| IMO | Hidden | 18726 | 6 | 6 | 24 | 75 | 218 |
-| All | Tiers 1 and 2 | 2301 | 0 | 0 | 0 | 0 | 0 |
-| All | Identifications | 346 | 0 | 0 | 0 | 0 | 0 |
-| All | Configurations in folds | 151 | 0 | 0 | 0 | 0 | 0 |
-| All | Hidden | 198632 | 56 | 56 | 261 | 524 | 1878 |
+| IMO | Configurations in folds | 13 | 0 | 0 | 0 | 0 | 0 |
+| IMO | Hidden | 18856 | 6 | 6 | 24 | 75 | 209 |
+| All | Tiers 1 and 2 | 2105 | 0 | 0 | 0 | 0 | 0 |
+| All | Identifications | 351 | 0 | 0 | 0 | 0 | 0 |
+| All | Configurations in folds | 172 | 0 | 0 | 0 | 0 | 0 |
+| All | Hidden | 200738 | 56 | 56 | 261 | 524 | 1861 |

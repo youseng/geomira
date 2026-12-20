@@ -2,15 +2,15 @@
 
 When a draft names M as the midpoint of AB, the equality AM = MB adds nothing. This check compares every link in tiers 1 and 2 to the [declared properties of the drawing tools](../../packages/kernel/src/guarantees.ts). It covers a different question from the [direct pattern check](discovery-explanations.md#direct-restatements), which also looks for common consequences that take more than one tool call.
 
-The check found **zero direct repeats in 1,301 links visible when the results open**. Two links in expanded equality lists repeated a tool guarantee. Neither was needed in the title. No placement in a folded list was a direct repeat. The [simulated readings](discovery-readings/README.md) count a much wider range of things a solver might find routine.
+The check found **zero direct repeats in 1,251 links visible when the results open**. Two links in expanded equality lists repeated a tool guarantee. Neither was needed in the title. No placement in a folded list was a direct repeat. The [simulated readings](discovery-readings/README.md) count a much wider range of things a solver might find routine.
 
 <!-- prettier-ignore -->
 | Set | Guarantees | Open | Matches | Placement fold | Matches | Class details | Matches |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Shortlist 2006–2015 | 2488 | 473 | 0 | 28 | 0 | 376 | 1 |
-| Shortlist 2016–2025 | 2981 | 668 | 0 | 37 | 0 | 473 | 1 |
-| IMO | 620 | 160 | 0 | 4 | 0 | 82 | 0 |
-| All | 6089 | 1301 | 0 | 69 | 0 | 931 | 2 |
+| Shortlist 2006–2015 | 2488 | 438 | 0 | 31 | 0 | 291 | 1 |
+| Shortlist 2016–2025 | 2981 | 664 | 0 | 39 | 0 | 407 | 1 |
+| IMO | 620 | 149 | 0 | 4 | 0 | 82 | 0 |
+| All | 6089 | 1251 | 0 | 74 | 0 | 780 | 2 |
 
 In [2014 G1](discovery-readings/isl-2014.md#isl-2014-g1), P is the center of the point reflection sending A to M. The second result brings AP and AQ together. Expand the class to see AP = PM. In [2021 G6](discovery-readings/isl-2021.md#isl-2021-g6), the fifth link in the first class is AB = AT. Both links remain inspectable as part of the complete class.
 
@@ -26,7 +26,6 @@ A direct syntactic match is a diagnostic. There can be unavailable terms or dege
 ## Reproduction
 
 From the repository root run
-
 ```
 pnpm discovery:review --all --out report.md --panel panel.json --presentation display.json
 ```
@@ -179,7 +178,7 @@ isl-2014-g1 2 2 details AP = PM
 isl-2021-g6 1 5 details AB = AT
 {
   drawings: 169,
-  totals: { keys: 6089, open: 1301, fold: 69, details: 931, tag: 0 },
+  totals: { keys: 6089, open: 1251, fold: 74, details: 780, tag: 0 },
   matches: { open: 0, fold: 0, details: 2, tag: 0 }
 }
 ```

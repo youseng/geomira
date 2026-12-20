@@ -73,6 +73,6 @@ As an additional check, keep the Shortlist drawing whenever both versions exist.
 <!-- prettier-ignore -->
 | Retained drawings | Drawings | Goals before | Goals now | Solution steps before | Solution steps now |
 | --- | --- | --- | --- | --- | --- |
-| 2006–2015 Shortlists | 76 | 16 / 41 | 33 / 41 | 10 / 71 | 41 / 71 |
-| 2016–2025 Shortlists and IMO 2026 | 77 | 28 / 61 | 37 / 61 | 13 / 70 | 27 / 70 |
-| All distinct problems | 153 | 44 / 102 | 70 / 102 | 23 / 141 | 68 / 141 |
+| 2006–2015 Shortlists | 76 | 16 / 41 | 33 / 41 | 10 / 71 | 45 / 71 |
+| 2016–2025 Shortlists and IMO 2026 | 77 | 28 / 61 | 38 / 61 | 13 / 70 | 30 / 70 |
+| All distinct problems | 153 | 44 / 102 | 71 / 102 | 23 / 141 | 75 / 141 |

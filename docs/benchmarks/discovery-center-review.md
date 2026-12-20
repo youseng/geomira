@@ -30,6 +30,12 @@ At revision `93c1185aa7`, the kernel’s numeric test passed all seven originals
 
 All 252 equilateral, repeated-vertex and collinear checks returned undefined. Another 420 checks covered right, obtuse, nearly equilateral and scalene triangles, including reflections and all vertex permutations. Their largest relative discrepancy was below $6\times10^{-15}$.
 
+## Rechecking the final panel
+
+The [last simulated reader](discovery-panel-final.md) flagged the same seven entries on drawings 10 and 15. The source text, order and content of every card on each of those drawings matched the preceding panel exactly. The reviewer saw no formulas.
+
+At `385ecb8`, the same check with root seed `912202667` accepted seven originals and 896 fresh placements. All 903 inputs were available. The largest discrepancy between the reconstructed center and target was below $3\times 10^{-100}$ times the longest side. Applying the polynomials to the kernel's own vertices gave an error below $3\times 10^{-15}$ on the same scale. The 252 singular controls returned undefined and the 420 remaining controls matched.
+
 [gg]: https://github.com/geogebra/geogebra/blob/21392621861a6778d9c73acdcc25ae25f5cc21e7/source/shared/common/src/main/java/org/geogebra/common/kernel/barycentric/AlgoKimberlingWeights.java#L477-L635
 [rz]: https://github.com/dan-reznik/ellipse-mounted-loci-p5js/blob/c0f5a73659bed07f0ba4e9f477545abbe3e1e08a/xn_1k.js#L1547-L2146
 [keys]: https://github.com/youseng/geomira/blob/93c1185aa7af668776c9e81145516efdc2634937/packages/kernel/test/helpers/kimberling-reference.ts

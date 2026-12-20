@@ -9,12 +9,13 @@
 <!-- prettier-ignore -->
 | Card | Display | Checked statements | Rating | Reason | Trivial links |
 | --- | --- | --- | --- | --- | --- |
-| 1 | T1 | `collinear(H, M, Q)` | standard | The antipode of A reflects H across M and lies on HQ. | – |
-| 2 | T1 | `on(intersect(line(B, K), line(C, H)), u)` | useful | The intersection on CH makes its join to Q parallel to AB. | – |
-| 3 | T1 | `on(intersect(line(C, K), line(B, H)), u)` | standard | Interchanging B and C repeats the preceding perpendicular construction. | – |
-| 4 | T1 | `tangent(u, v)` | key | The contact at K is the requested conclusion. | – |
-| 5 | T1 | `on(C, polar(B, u))` | useful | The conjugacy identifies the power of M with the square of MB. | – |
-| 6 | T1 · Placement fold | `on(H, af)` | trivial | The orthocenter already lies on the altitude AF. | – |
+| 1 | T1 | `collinear(H, M, Q)` | key | The antipode of A lies on HQ and is the reflection of H in M so the diameter line passes through M. | – |
+| 2 | T1 | `on(intersect(line(B, K), line(C, H)), u)` | useful | The intersection on BK gives an extra point on the circle with diameter HQ using the altitude from C. | – |
+| 3 | T1 | `on(intersect(line(C, K), line(B, H)), u)` | useful | The altitude from B supplies the complementary point on CK on the same diameter circle. | – |
+| 4 | T1 | `tangent(u, v)` | key | The two specified circles touch as required. | – |
+| 5 | T1 | `on(C, polar(B, u))` | useful | Conjugacy of B and C converts the diameter circle into a power relation on the line BC. | – |
+| 6 | T1 · Placement fold | `on(H, af)` | trivial | H lies inside the acute triangle on the altitude AF. | – |
+| 7 | T2 | `concyclic(A, F, M, Q)` | standard | The right angles at F and Q now lie on diameter AM since M lies on QH. | – |
 
 ## imo-2015-p4
 
@@ -23,16 +24,12 @@
 <!-- prettier-ignore -->
 | Card | Display | Checked statements | Rating | Reason | Trivial links |
 | --- | --- | --- | --- | --- | --- |
-| 1 | T1 | `collinear(A, O, X)` | key | Putting X on the line of centers settles the target. | – |
-| 2 | T1 | `on(intersect(line(A, F), line(E, L)), Γ)` | useful | The antipode of F on Γ unexpectedly lies on EL. | – |
-| 3 | T1 | `on(intersect(line(A, G), line(D, K)), Γ)` | standard | The same antipode argument applies at D after exchanging the two sides. | – |
-| 4 | T2 | `on(A, bisector(L, X, F))` | trivial | The established axis AX reflects F to G on XL. | – |
-| 5 | T2 · Title 1 | `∡KFG = ∡FGL`<br>`∡KFG = ∡FGX`<br>`∡KFG = ∡XFG` | trivial | Reflection across AX exchanges the base angles and K lies on FX. | – |
-| 6 | T2 | `∡XGA = ∡AFX` | trivial | Reflection across AX swaps these two angles at F and G. | – |
-| 7 | T2 · Title 1 | `∡KFO = ∡OGL`<br>`∡KFO = ∡XFO`<br>`∡KFO = ∡OGX` | trivial | The same reflection fixes O and exchanges FX and GX. | – |
-| 8 | T2 | `∡ALX = ∡ADK` | standard | Transfer the angle at L to E and use the antipode of G on DK. | – |
-| 9 | T2 | `∠ALG - ∠AGD = 90` | trivial | The previous angle equality and the right angle between GD and DK give this difference. | – |
-| 10 | T2 | `∠CGD + ∠AXG = 180` | standard | Combine the preceding angle difference with the tangent angle for chord AC. | – |
+| 1 | T1 | `collinear(A, O, X)` | key | The two secants meet on the required line of centres. | – |
+| 2 | T1 | `on(intersect(line(A, F), line(E, L)), Γ)` | useful | EL passes through the antipode of F on Γ, giving a right angle at E. | – |
+| 3 | T1 | `on(intersect(line(A, G), line(D, K)), Γ)` | useful | DK passes through the matching antipode of G and is perpendicular to DG. | – |
+| 4 | T2 | `∡ALX = ∡ADK` | useful | The angle at L links the G secant directly to the direction of DK. | – |
+| 5 | T2 · Title 4, 5 | `∡EFB = ∡CGD`<br>`∡EFB = ∡AXF`<br>`∡EFB = ∡AXK`<br>`∡EFB = ∡GXA`<br>`∡EFB = ∡GXO`<br>`∡EFB = ∡LXA`<br>`∡EFB = ∡LXO`<br>`∡EFB = ∡OXF`<br>`∡EFB = ∡OXK` | standard | Angles on the two circles transfer to X, where the line of centres exchanges F and G. | 3 · XK is XF.<br>4 · XA is already the perpendicular bisector direction of FG.<br>5 · XO follows XA.<br>6 · XL follows XG.<br>7 · XL and XO follow XG and XA.<br>8 · XO follows XA in the angle with XF.<br>9 · XO and XK follow XA and XF. |
+| 6 | T2 | `∠ALG - ∠AGD = 90` | standard | The earlier angle at L and the right angle between DK and DG reduce this to AD equal to AG. | – |
 
 ## imo-2016-p1
 
@@ -41,20 +38,18 @@
 <!-- prettier-ignore -->
 | Card | Display | Checked statements | Rating | Reason | Trivial links |
 | --- | --- | --- | --- | --- | --- |
-| 1 | T1 | `parallel(line(B, X), line(F, D))` | useful | The direction of BX unexpectedly matches a chord through F. | – |
-| 2 | T1 | `parallel(line(C, F), line(D, X))` | standard | The base angles of AED put DE along the parallel EX. | – |
-| 3 | T1 | `parallel(line(intersect(line(B, F), line(A, D)), intersect(line(F, A), line(B, D))), line(B, A))` | useful | Intersecting opposite sides exposes a second line in the direction of AB. | – |
-| 4 | T1 | `concurrent(line(B, M), line(A, E), line(F, D))` | useful | A second concurrence connects the midpoint to the equal side construction. | – |
-| 5 | T1 | `parallel(ad, f)` | key | Translating AD onto FX makes the target lines much easier to locate. | – |
-| 6 | T1 | `concurrent(b, f, m)` | key | These are the three lines of the requested concurrence. | – |
-| 7 | T1 | `concurrent(de, mx, f)` | trivial | The lines MX and FX already meet at X on DE. | – |
-| 8 | T1 | `concurrent(ad, ex, b)` | trivial | The lines AD and BD already meet at D on EX. | – |
-| 9 | T1 | `concyclic(B, C, F, D, X)` | key | Putting both D and X on the circle with diameter CF reveals a common center. | – |
-| 10 | T1 | `on(D, ex)` | trivial | The parallel through X from card two already contains D. | – |
-| 11 | T2 | `parallel(ab, m)` | standard | The two parallelograms and equal radii at M give EM the reflected direction of AD. | – |
-| 12 | T2 · Title 3 | `FE = AE`<br>`FE = DE`<br>`FE = BM`<br>`FE = CM`<br>`FE = FM`<br>`FE = DM`<br>`FE = MX` | standard | The parallelogram EFMD transfers a radius to FE. | 2 · AE and DE are given equal.<br>3 · BM and DM are radii of the earlier circle.<br>4 · BM and CM are radii about M.<br>5 · FM is another radius about M.<br>7 · MX copies AE by translation. |
-| 13 | T2 · Title 3 | `BD = CD`<br>`BD = AD`<br>`BD = EM`<br>`BD = FX` | standard | Chasing the base angles puts B on the circle centered at D through A and C. | 2 · AD and CD are given equal.<br>3 · The reflected lines AD and EM span the same parallels.<br>4 · The parallel sides AD and FX span the same two parallels. |
-| 14 | T2 · Title 3, 6 | `∡BDA = ∡BEA`<br>`∡BDA = ∡FEA`<br>`∡BDA = ∡BMC`<br>`∡BDA = ∡BMF`<br>`∡BDA = ∡BMA`<br>`∡BDA = ∡DMX` | useful | The angle at E reveals a circle through A, B and D and aligns BE with FE. | 4 · MC and MF are the same line.<br>5 · MA also lies on CF.<br>6 · DM and MX follow FE and EA by the earlier parallelograms. |
+| 1 | T1 | `parallel(line(B, X), line(F, D))` | useful | The parallel through B connects the translated point X with the auxiliary line FD. | – |
+| 2 | T1 | `parallel(line(C, F), line(D, X))` | useful | This puts D on the line of the translated edge EX. | – |
+| 3 | T1 | `parallel(line(intersect(line(B, F), line(A, D)), intersect(line(F, A), line(B, D))), line(B, A))` | useful | The two intersections cut off a triangle similar to FBA inside the extended side lines. | – |
+| 4 | T1 | `concurrent(line(B, M), line(A, E), line(F, D))` | useful | The auxiliary intersection of BM and AE also lies on FD. | – |
+| 5 | T1 | `parallel(ad, f)` | key | The direction of FX is now controlled by the original bisector AD for the concurrency argument. | – |
+| 6 | T1 | `concurrent(b, f, m)` | key | The three lines named in the problem have a common point. | – |
+| 7 | T1 | `concyclic(B, C, F, D, X)` | key | Both D and X join B on the circle with diameter CF and center M. | – |
+| 8 | T1 | `on(D, ex)` | trivial | DX was already parallel to CF and EX is the parallel through X by construction. | – |
+| 9 | T2 | `concyclic(B, A, D, E, M)` | useful | The second five point circle connects the two isosceles constructions to B and M. | – |
+| 10 | T2 | `concyclic(F, E, M, X)` | useful | The circle identifies FEMX as an isosceles trapezoid and relates its legs and diagonals. | – |
+| 11 | T2 · Title 1, 3, 6 | `FE = AE`<br>`FE = DE`<br>`FE = BM`<br>`FE = CM`<br>`FE = FM`<br>`FE = DM`<br>`FE = MX` | standard | The trapezoid legs and the offset between D and E tie FE to the radius of the first circle. | 2 · The given equality EA equals ED substitutes into the first link.<br>4 · CM and BM are radii of the established circle centered at M.<br>5 · FM and CM are equal by the midpoint construction.<br>6 · DM is another radius of the same circle centered at M.<br>7 · MX equals AE by the parallelogram so this repeats the first link. |
+| 12 | T2 · Title 3 | `BD = CD`<br>`BD = AD`<br>`BD = EM`<br>`BD = FX` | standard | Equal angles on the diameter circle and equal diagonals of the two cyclic trapezoids give the common length. | 2 · The first link and the given AD equals DC give this equality directly. |
 
 ## imo-2017-p4
 
@@ -101,20 +96,21 @@ No tier 1 or tier 2 result.
 <!-- prettier-ignore -->
 | Card | Display | Checked statements | Rating | Reason | Trivial links |
 | --- | --- | --- | --- | --- | --- |
-| 1 | T1 | `on(intersect(line(B, Q), line(E, F)), u)` | useful | Extending BQ to EF gives a new point on the circle through C. | – |
-| 2 | T1 | `on(intersect(line(C, Q), line(E, F)), v)` | standard | Swapping the sides repeats the same tangent and chord chase. | – |
-| 3 | T1 | `on(intersect(line(I, Q), line(E, R)), u)` | useful | The new intersection on ER brings the incenter into the circle through C. | – |
-| 4 | T1 | `on(intersect(line(I, Q), line(F, R)), v)` | standard | The matching FR construction follows by the same circle chase. | – |
+| 1 | T1 | `on(intersect(line(B, Q), line(E, F)), u)` | useful | The secant BQ reaches the opposite circle exactly on the contact chord EF. | – |
+| 2 | T1 | `on(intersect(line(C, Q), line(E, F)), v)` | useful | The matching crossing of CQ puts a second point of the other circle on EF. | – |
+| 3 | T1 | `on(intersect(line(I, Q), line(E, R)), u)` | useful | The line IQ cuts the first auxiliary circle on the incircle chord ER. | – |
+| 4 | T1 | `on(intersect(line(I, Q), line(F, R)), v)` | useful | The second intersection on IQ links the other auxiliary circle to FR. | – |
 | 5 | T1 | `concurrent(line(C, F), line(A, D), line(B, E))` | standard | The three contact cevians meet at the Gergonne point. | – |
-| 6 | T1 | `concurrent(i, p, h)` | key | This is the requested concurrence with the perpendicular at A. | – |
-| 7 | T1 | `concyclic(D, E, F, R, P)` | trivial | The three contacts and the two secant points already lie on the incircle. | – |
-| 8 | T1 | `harmonic(E, F; R, P)` | standard | A is the pole of EF and the secant AR yields harmonic division. | – |
-| 9 | T1 | `concurrent(p, line(I, R), line(E, F))` | key | The intersection of IR and EF gives a second way to locate the target line PQ. | – |
-| 10 | T1 | `conconic(B, C, I, E, F, Q)` | useful | One conic links Q and I with both pairs of side points. | – |
-| 11 | T1 | `conconic(A, I, D, E, F, R)` | useful | Adding A and I to four contact circle points gives a new conic constraint. | – |
-| 12 | T2 | `concyclic(B, C, I, Q)` | key | The circle through B, C and I fixes the direction of IQ relative to QC. | – |
-| 13 | T2 · Title 6, 7, 9, 10, 12 | `∡ABI = ∡IBC`<br>`∡ABI = ∡IBD`<br>`∡ABI = ∡IFD`<br>`∡ABI = ∡FBI`<br>`∡ABI = ∡FDI`<br>`∡ABI = ∡RDE`<br>`∡ABI = ∡REA`<br>`∡ABI = ∡REC`<br>`∡ABI = ∡RFE`<br>`∡ABI = ∡APE`<br>`∡ABI = ∡RPE`<br>`∡ABI = ∡IQC` | standard | The perpendicular chord DR transfers the half angle at B to arc RE. | 1 · BI already bisects the angle at B.<br>2 · BD lies along BC in the bisector identity.<br>4 · BF lies along BA.<br>5 · The equal radii ID and IF repeat the base angle at F.<br>8 · EA and EC are the same line.<br>9 · RFE and RDE subtend the same chord.<br>10 · PA lies along PR and the chord is still RE.<br>11 · PR and PA are the same line.<br>12 · The preceding BCIQ circle transfers the angle at B directly. |
-| 14 | T2 · Title 6, 7, 8, 10, 12 | `∡ACI = ∡ICB`<br>`∡ACI = ∡ICD`<br>`∡ACI = ∡IED`<br>`∡ACI = ∡ECI`<br>`∡ACI = ∡EDI`<br>`∡ACI = ∡RDF`<br>`∡ACI = ∡REF`<br>`∡ACI = ∡RFA`<br>`∡ACI = ∡RFB`<br>`∡ACI = ∡APF`<br>`∡ACI = ∡RPF`<br>`∡ACI = ∡IQB` | standard | The perpendicular chord construction likewise identifies arc RF with the half angle at C. | 1 · CI already bisects the angle at C.<br>2 · CD lies along CB in the bisector identity.<br>4 · CE lies along CA.<br>5 · The equal radii ID and IE repeat the base angle at E.<br>7 · REF and RDF subtend the same chord.<br>9 · FA and FB are the same line.<br>10 · PA lies along PR and the chord is still RF.<br>11 · PR and PA are the same line.<br>12 · The BCIQ circle transfers the angle at C directly. |
+| 6 | T1 | `concurrent(i, p, h)` | key | The radical axis meets DI on the required perpendicular at A. | – |
+| 7 | T1 | `concyclic(D, E, F, R, P)` | trivial | All five points were chosen on the incircle. | – |
+| 8 | T1 | `harmonic(E, F; R, P)` | standard | The secant RP through the intersection of the tangents at E and F gives harmonic division on the circle. | – |
+| 9 | T1 | `concurrent(p, line(I, R), line(E, F))` | key | A second description of the radical axis through the crossing of IR and EF fixes its direction from P. | – |
+| 10 | T1 | `conconic(B, C, I, E, F, Q)` | useful | The conic joins Q and I to the two tangencies and the base vertices. | – |
+| 11 | T1 | `conconic(A, I, D, E, F, R)` | useful | A second conic ties both ends of DR to the contact pair and the axis AI. | – |
+| 12 | T1 · Title 2 | `∡ADB = ∡ADC`<br>`∡ADB = ∡RIQ` | useful | The inclination of IQ to the radius IR is controlled by the contact cevian AD. | 1 · DB and DC give the same directed line. |
+| 13 | T2 | `concyclic(B, C, I, Q)` | useful | The common point Q lies on the circumcircle of BIC, making its directions accessible from the base. | – |
+| 14 | T2 · Title 6, 7, 9, 10, 12 | `∡ABI = ∡IBC`<br>`∡ABI = ∡IBD`<br>`∡ABI = ∡IFD`<br>`∡ABI = ∡FBI`<br>`∡ABI = ∡FDI`<br>`∡ABI = ∡RDE`<br>`∡ABI = ∡REA`<br>`∡ABI = ∡REC`<br>`∡ABI = ∡RFE`<br>`∡ABI = ∡APE`<br>`∡ABI = ∡RPE`<br>`∡ABI = ∡IQC` | standard | The contact triangle at B and DR perpendicular to EF carry the half-angle to chord RE. | 1 · BI bisects the angle at B.<br>2 · BD follows BC in that bisector equality.<br>4 · BF follows BA.<br>5 · IF and ID are equal radii in the triangle of link three.<br>8 · EC follows EA.<br>9 · RFE repeats RDE on chord RE.<br>10 · PA follows PR on the same angle over RE.<br>11 · RPE repeats the preceding angle.<br>12 · IQC repeats IBC on the earlier circle through B, C, I and Q. |
+| 15 | T2 · Title 6, 7, 8, 10, 12 | `∡ACI = ∡ICB`<br>`∡ACI = ∡ICD`<br>`∡ACI = ∡IED`<br>`∡ACI = ∡ECI`<br>`∡ACI = ∡EDI`<br>`∡ACI = ∡RDF`<br>`∡ACI = ∡REF`<br>`∡ACI = ∡RFA`<br>`∡ACI = ∡RFB`<br>`∡ACI = ∡APF`<br>`∡ACI = ∡RPF`<br>`∡ACI = ∡IQB` | standard | The contact triangle at C and the normal to EF give the corresponding angle on RF. | 1 · CI bisects the angle at C.<br>2 · CD follows CB.<br>4 · CE follows CA.<br>5 · IE and ID are equal radii in the triangle of link three.<br>7 · REF and RDF subtend RF.<br>9 · FB follows FA.<br>10 · PA follows PR in the angle on RF.<br>11 · RPF repeats the preceding angle.<br>12 · IQB repeats ICB on the circle through B, C, I and Q. |
 
 ## imo-2020-p1
 
@@ -145,27 +141,11 @@ No tier 1 or tier 2 result.
 <!-- prettier-ignore -->
 | Card | Display | Checked statements | Rating | Reason | Trivial links |
 | --- | --- | --- | --- | --- | --- |
-| 1 | T1 | `concurrent(line(Z, Y), line(X, T), line(B, D))` | standard | Pascal on XAYZCT gives the three intersections directly. | – |
-| 2 | T1 | `IT = IZ` | standard | The bisector at C cuts equal arcs from T and Z to I. | – |
-| 3 | T1 | `IY = IX` | standard | The bisector at A gives the companion pair of equal chords. | – |
-| 4 | T1 · Title 1 | `∡DIB = ∡DCX`<br>`∡DIB = ∡DAZ`<br>`∡DIB = ∡YIZ`<br>`∡DIB = ∡YXZ`<br>`∡DIB = ∡YAZ`<br>`∡DIB = ∡YCZ`<br>`∡DIB = ∡YCB`<br>`∡DIB = ∡YTZ`<br>`∡DIB = ∡TIX`<br>`∡DIB = ∡TZX`<br>`∡DIB = ∡TYX`<br>`∡DIB = ∡TAX`<br>`∡DIB = ∡TAB`<br>`∡DIB = ∡TCX` | useful | The angle between the bisectors at B and D links the chords YZ and XT. | 3 · The second link already measures the chord YZ at A.<br>4 · X simply replaces I on the same chord YZ.<br>5 · AY is the same line as AD in the second link.<br>6 · C sees the chord YZ already measured at A.<br>7 · CB is the same line as CZ in the sixth link.<br>8 · T sees that same chord YZ.<br>9 · The first link already measures chord TX at C.<br>10 · Z sees the same chord TX as I.<br>11 · The vertex Y gives another view of TX.<br>12 · The vertex A gives the same angle on TX.<br>13 · AB replaces AX on the same line in the twelfth link.<br>14 · CT replaces CD on the same line in the first link. |
-| 5 | T2 | `ZY = XT` | trivial | The previous equal inscribed angles already give equal chords ZY and XT. | – |
-| 6 | T2 | `∡ZYX = ∡YXT` | standard | The two equal chord pairs through I give reflection symmetry exchanging X with Y and Z with T. | – |
-| 7 | T2 | `∡ZTX = ∡YZT` | trivial | These are the same arcs ZX and YT seen from the other vertices. | – |
-| 8 | T2 | `∡ZTX = ∡DAT` | trivial | Replace D by Y on AD and reuse the equal arcs ZX and YT. | – |
-| 9 | T2 | `∡ZYX = ∡YIT` | trivial | Moving the vertex to I keeps the angle subtending YT. | – |
-| 10 | T2 | `∡ZYX = ∡YAT` | trivial | Moving the vertex to A keeps the angle subtending YT. | – |
-| 11 | T2 | `∡ZYX = ∡YCT` | trivial | The vertex C sees the same chord YT as A. | – |
-| 12 | T2 | `∡ZTX = ∡YIT` | trivial | T and Y see the same chord ZX in the ninth finding. | – |
-| 13 | T2 | `∡ZTX = ∡YCT` | trivial | The earlier comparison at C already matches the angle subtending ZX. | – |
-| 14 | T2 | `∡ZIX = ∡YXT` | trivial | I and Y see the same chord ZX from the sixth finding. | – |
-| 15 | T2 | `∡ZIX = ∡YZT` | trivial | Z and X see the same chord YT from the previous finding. | – |
-| 16 | T2 | `∡ZAX = ∡YXT` | trivial | Moving the vertex from I to A preserves the angle on ZX. | – |
-| 17 | T2 | `∡ZAX = ∡YZT` | trivial | The same comparison just views YT from Z. | – |
-| 18 | T2 | `∡ZIX = ∡DAT` | trivial | AD coincides with AY and the eighth finding already compares these arcs. | – |
-| 19 | T2 | `∡ZIX = ∡YCT` | trivial | This repeats the thirteenth comparison from I instead of T. | – |
-| 20 | T2 | `∡ZAX = ∡YIT` | trivial | A replaces Y as the vertex on chord ZX in the ninth finding. | – |
-| 21 | T2 | `∡TCY = ∡BAZ` | trivial | Reverse both angles of the same chord comparison and use AB along AX. | – |
+| 1 | T1 | `concurrent(line(Z, Y), line(X, T), line(B, D))` | standard | Pascal on the cyclic hexagon XAYZCT puts this crossing on BD. | – |
+| 2 | T1 | `IT = IZ` | standard | The bisector CI makes equal inscribed angles on the chords IT and IZ. | – |
+| 3 | T1 | `IY = IX` | standard | The bisector AI gives the matching equality of chords IY and IX. | – |
+| 4 | T2 | `parallel(line(Z, T), line(X, Y))` | standard | The two chords share the perpendicular bisector through I and the circumcenter. | – |
+| 5 | T2 · Title 1 | `∡DIB = ∡DCX`<br>`∡DIB = ∡DAZ`<br>`∡DIB = ∡YIZ`<br>`∡DIB = ∡YXZ`<br>`∡DIB = ∡YAZ`<br>`∡DIB = ∡YCZ`<br>`∡DIB = ∡YCB`<br>`∡DIB = ∡YTZ`<br>`∡DIB = ∡TIX`<br>`∡DIB = ∡TZX`<br>`∡DIB = ∡TYX`<br>`∡DIB = ∡TAX`<br>`∡DIB = ∡TAB`<br>`∡DIB = ∡TCX` | useful | The angle between the bisectors at D and B equals the inscribed angles on the two matching cross chords. | – |
 
 ## imo-2022-p4
 
@@ -223,7 +203,7 @@ No tier 1 or tier 2 result.
 | 21 | T1 | `BA_1 = CA_1`<br>`BA_1 = A_1A_2` | trivial | The first equality is given and the second cycles the new radius relation. | – |
 | 22 | T1 | `on(B, bisector(C_2, B_1, A_2))` | trivial | The two rays lie symmetrically on the lines B_1A and B_1C. | – |
 | 23 | T1 · Title 1, 2 | `∡BA_1A = ∡AA_1C`<br>`∡BA_1A = ∡BA_2C`<br>`∡BA_1A = ∡BA_2B_1`<br>`∡BA_1A = ∡C_1A_2C`<br>`∡BA_1A = ∡C_1A_2B_1`<br>`∡BA_1A = ∡AA_1B_2`<br>`∡BA_1A = ∡C_2A_1A` | standard | The new circle about A_1 halves the central angle at A_2. | 1 · The median through A bisects the apex angle.<br>3 · B_1 lies on A_2C.<br>4 · C_1 lies on A_2B.<br>5 · Both substitutions follow the defining lines of A_2.<br>6 · B_2 lies on A_1C.<br>7 · C_2 lies on A_1B. |
-| 24 | T1 · Title 3 | `∡BB_1C = ∡AB_1B`<br>`∡BB_1C = ∡BB_1A_2`<br>`∡BB_1C = ∡C_1B_2C`<br>`∡BB_1C = ∡C_1B_2A_1`<br>`∡BB_1C = ∡AB_2C`<br>`∡BB_1C = ∡AB_2A_1`<br>`∡BB_1C = ∡C_2B_1B` | trivial | The same central angle relation at B_1 repeats with collinear ray substitutions. | – |
+| 24 | T2 · Title 3 | `∡BB_1C = ∡AB_1B`<br>`∡BB_1C = ∡BB_1A_2`<br>`∡BB_1C = ∡C_1B_2C`<br>`∡BB_1C = ∡C_1B_2A_1`<br>`∡BB_1C = ∡AB_2C`<br>`∡BB_1C = ∡AB_2A_1`<br>`∡BB_1C = ∡C_2B_1B` | trivial | The same central angle relation at B_1 repeats with collinear ray substitutions. | – |
 | 25 | T2 | `∡CAA_1 = ∡A_1AB`<br>`∡CAA_1 = ∡ABB_1`<br>`∡CAA_1 = ∡B_1BC`<br>`∡CAA_1 = ∡BCC_1`<br>`∡CAA_1 = ∡C_1CA` | trivial | Each angle is half a vertex angle of the equilateral triangle. | – |
 | 26 | T2 · Title 1 | `∡A_1BB_1 = ∡C_1CA_1`<br>`∡A_1BB_1 = ∡C_1CB_2`<br>`∡A_1BB_1 = ∡C_2BB_1` | standard | Subtracting equal base angles from the two half vertex angles gives the match. | 2 · B_2 lies on CA_1.<br>3 · C_2 lies on BA_1. |
 
@@ -253,27 +233,34 @@ No tier 1 or tier 2 result.
 <!-- prettier-ignore -->
 | Card | Display | Checked statements | Rating | Reason | Trivial links |
 | --- | --- | --- | --- | --- | --- |
-| 1 | T1 | `on(intersect(h, line(M, E)), w)` | key | The radius line ME singles out a candidate for the required contact point. | – |
-| 2 | T1 | `on(intersect(h, line(N, F)), w)` | useful | The radius through F supplies a second way to locate contact. | – |
-| 3 | T1 | `on(intersect(line(N, F), line(M, E)), w)` | useful | The crossing of both radius lines lies on the target circle independently of h. | – |
-| 4 | T1 | `on(intersect(line(P, H), line(B, C)), w)` | useful | The altitude through P locates a new point on the circle via BC. | – |
-| 5 | T1 | `on(intersect(line(P, H), line(B, D)), w)` | useful | The other line through B locates the second end of this chord. | – |
-| 6 | T1 | `on(intersect(line(P, H), line(C, E)), w)` | useful | The line CE supplies another route to the chord on PH. | – |
-| 7 | T1 | `on(intersect(line(P, H), line(D, F)), w)` | standard | Exchanging the two circles gives the corresponding intercept from DF. | – |
-| 8 | T1 | `on(intersect(line(B, C), line(D, P)), Γ)` | useful | The radius DP of the auxiliary circle locates a second point of Γ on BC. | – |
-| 9 | T1 | `on(intersect(line(C, P), line(B, D)), Ω)` | standard | Exchanging the circles gives the companion incidence on Ω. | – |
-| 10 | T1 | `concurrent(line(A, H), line(M, E), line(D, F))` | useful | The line AH links the radius through E to the chord DF. | – |
-| 11 | T1 | `concurrent(line(M, A), line(C, P), line(D, H))` | useful | The altitude intersection H enters a new concurrence with the two center lines. | – |
-| 12 | T1 | `concurrent(line(N, A), line(C, H), line(D, P))` | standard | The previous concurrence transfers by swapping the circles. | – |
-| 13 | T1 | `concurrent(line(N, F), line(A, H), line(C, E))` | standard | Exchanging E and F gives the other concurrence on AH. | – |
-| 14 | T1 | `tangent(h, w)` | key | The required tangency is now explicit. | – |
-| 15 | T1 · Title 1 | `∡MCH = ∡HDM`<br>`∡MCH = ∡HDN`<br>`∡MCH = ∡HDC`<br>`∡MCH = ∡NCH`<br>`∡MCH = ∡DCH` | trivial | The altitude PH already bisects CD perpendicularly and all four base points are collinear. | – |
-| 16 | T2 | `parallel(line(N, F), line(M, A))` | useful | This parallel identifies the direction of the second candidate contact line. | – |
-| 17 | T2 | `∡EBA = ∡ABF` | standard | The parallel radii and the common secant give equal inscribed angles. | – |
-| 18 | T2 | `∡EMH = ∡MPC` | useful | This ties the altitude through M to a base angle at the auxiliary center. | – |
-| 19 | T2 | `∡EBA = ∡ADF` | trivial | The earlier angle ABF subtends AF just like ADF. | – |
-| 20 | T2 | `∡BDP = ∡PME` | standard | The base angles of PCD and the previous altitude angle give this equality. | – |
-| 21 | T2 | `∠BFD - ∠EMH = 90` | standard | The angle at F transfers to A and the center line supplies the right angle. | – |
+| 1 | T1 | `on(intersect(h, line(M, E)), w)` | key | The radius ME picks out a candidate point of contact on the proposed tangent. | – |
+| 2 | T1 | `on(intersect(h, line(N, F)), w)` | useful | The other radius NF supplies a second way to locate the point on h. | – |
+| 3 | T1 | `on(intersect(line(N, F), line(M, E)), w)` | trivial | This recovers the same point where the two preceding radii reach h. | – |
+| 4 | T1 | `on(intersect(line(P, H), line(B, C)), w)` | useful | The altitude PH meets BC at a new point of the target circle. | – |
+| 5 | T1 | `on(intersect(line(P, H), line(B, D)), w)` | useful | The other crossing of PH with the circle is on BD. | – |
+| 6 | T1 | `on(intersect(line(P, H), line(C, E)), w)` | useful | CE goes through the preceding BD point on the altitude. | – |
+| 7 | T1 | `on(intersect(line(P, H), line(D, F)), w)` | useful | DF passes through the BC point on the altitude, completing the two crossings. | – |
+| 8 | T1 | `on(intersect(line(B, C), line(D, P)), Γ)` | useful | The second intersection of BC with Γ lies on the circumradius DP. | – |
+| 9 | T1 | `on(intersect(line(C, P), line(B, D)), Ω)` | useful | The other circumradius CP gives the corresponding intersection of BD with Ω. | – |
+| 10 | T1 | `concurrent(line(A, H), line(M, E), line(D, F))` | useful | AH contains the crossing of ME and DF, connecting H to the prospective contact radius. | – |
+| 11 | T1 | `concurrent(line(M, A), line(C, P), line(D, H))` | useful | The crossing of MA and CP lies on the line DH through the orthocentre. | – |
+| 12 | T1 | `concurrent(line(N, A), line(C, H), line(D, P))` | useful | The companion crossing of NA and DP identifies the direction CH. | – |
+| 13 | T1 | `concurrent(line(N, F), line(A, H), line(C, E))` | useful | AH also passes through the crossing of the other radius NF with CE. | – |
+| 14 | T1 | `tangent(h, w)` | key | The parallel through H touches the required circle. | – |
+| 15 | T1 · Title 1 | `∡MCH = ∡HDM`<br>`∡MCH = ∡HDN`<br>`∡MCH = ∡HDC`<br>`∡MCH = ∡NCH`<br>`∡MCH = ∡DCH` | trivial | PH is the perpendicular bisector of CD, and the remaining labels merely repeat the base line. | – |
+| 16 | T2 | `concyclic(N, D, P, F)` | useful | The circle through N, D and F extends to P, relating the radius NF to DP. | – |
+| 17 | T2 | `concyclic(M, C, P, E)` | useful | The companion circle through M, C and E also reaches P. | – |
+| 18 | T2 | `concyclic(M, A, D, P)` | standard | The base angles of MAC, PAC and PCD give matching angles MAP and MDP. | – |
+| 19 | T2 | `concyclic(N, A, C, P)` | standard | The base angles of NAD, PAD and PCD similarly give matching angles NAP and NCP. | – |
+| 20 | T2 | `parallel(line(N, F), line(M, A))` | standard | The circles through NDPF and MADP transfer the same angle on the line AP to the base. | – |
+| 21 | T2 · Title 2 | `∡MHC = ∡ECH`<br>`∡MHC = ∡HDB` | useful | The angle at the orthocentre connects CH to the two secant directions CE and DB. | – |
+| 22 | T2 | `∡EBA = ∡ABF` | standard | The parallel radii pair the two central angles, giving equal inscribed angles at B. | – |
+| 23 | T2 · Title 1 | `∠BCP = ∠PNF`<br>`∠BCP = ∠PDF` | standard | The shared crossing of BC and DF on the perpendicular bisector of CD gives the reflected angle pair. | 2 · PDF and PNF already stand on PF in the same circle. |
+| 24 | T2 | `∡BDP = ∡PME` | standard | Reflecting BD to CE in PH and using the circle through MCEP transfers the angle to M. | – |
+| 25 | T2 | `∡DBN = ∡EMH` | standard | The reflected base angles at B and the altitude MH convert the radius direction into this angle. | – |
+| 26 | T2 | `∡HNF = ∡MBC` | standard | The matching angle uses NH perpendicular to PM and the earlier parallel between NF and MA. | – |
+| 27 | T2 | `∠BEC + ∠FNH = 90` | standard | The cyclic angles on Ω and the preceding angle at N reduce the sum to a radius and chord relation. | – |
+| 28 | T2 | `∠BFD - ∠EMH = 90` | standard | The corresponding cyclic angle on Γ and the earlier angle at M give the right-angle difference. | – |
 
 ## imo-2026-p2
 

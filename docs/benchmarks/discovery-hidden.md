@@ -7,11 +7,11 @@ The [inspector](../../packages/discovery/src/inspect.ts) took the first matching
 <!-- prettier-ignore -->
 | Target | Hidden | Under construction | Under results | Opened | Withheld | Audit failures |
 | --- | --- | --- | --- | --- | --- | --- |
-| Saved goal | 15 | 0 | 15 | 15 | 0 | 0 |
-| Solution step | 33 | 11 | 22 | 33 | 0 | 0 |
-| All | 48 | 11 | 37 | 48 | 0 | 0 |
+| Saved goal | 14 | 0 | 14 | 14 | 0 | 0 |
+| Solution step | 24 | 8 | 16 | 24 | 0 | 0 |
+| All | 38 | 8 | 30 | 38 | 0 | 0 |
 
-Each revealed statement was checked again on the current drawing and on 50 independent local placements. This tests the actual stored expression, which may use a different order of arguments or contain more members than the target. The additional interval check had 2,448 compatible results, 0 conflicts and 0 unavailable or undefined evaluations.
+Each revealed statement was checked again on the current drawing and on 50 independent local placements. This tests the actual stored expression, which may use a different order of arguments or contain more members than the target. The additional interval check had 1,938 compatible results, 0 conflicts and 0 unavailable or undefined evaluations.
 
 ## Where to look
 
@@ -20,54 +20,44 @@ Ranks refer to the complete, seeded run. “Result 3, item 2” means the second
 <!-- prettier-ignore -->
 | Drawing | Target | Matched expression | Location | Inspection | Cost | Actual statement |
 | --- | --- | --- | --- | --- | --- | --- |
-| [isl-2006-g4](../../examples/isl/isl-2006-g4.geo) | Step | `∡CDJ = ∡KLA` | Result 3, item 11 | numeric, 200/200 | 4 | `∡JDC = ∡ALK` |
-| [isl-2006-g6](../../examples/isl/isl-2006-g6.geo) | Step | `collinear(E, D, B)` | Construction, item 4 | numeric, 200/200 | 12 | `collinear(D, E, B)` |
-| [isl-2006-g7](../../examples/isl/isl-2006-g7.geo) | Step | `parallel(p_a, line(B, C))` | Result 31, item 1 | numeric, 200/200 | 3 | `parallel(p_a, line(B, C))` |
+| [isl-2006-g4](../../examples/isl/isl-2006-g4.geo) | Step | `∡CDJ = ∡KLA` | Result 3, item 14 | numeric, 200/200 | 4 | `∡JDC = ∡ALK` |
+| [isl-2006-g7](../../examples/isl/isl-2006-g7.geo) | Step | `parallel(p_a, line(B, C))` | Result 29, item 1 | numeric, 200/200 | 3 | `parallel(p_a, line(B, C))` |
 | [isl-2007-g7](../../examples/isl/isl-2007-g7.geo) | Step | `∡KID = ∡IAD` | Result 10, item 1 | numeric, 200/200 | 2 | `∡DAI = ∡DIK` |
-| [isl-2008-g2](../../examples/isl/isl-2008-g2.geo) | Step | `concyclic(C, D, F, E)` | Result 2, item 5 | numeric, 197/200 | 3 | `concyclic(D, C, E, F)` |
+| [isl-2009-g7](../../examples/isl/isl-2009-g7.geo) | Step | `∡YCI = ∡ICX` | Construction, item 46 | numeric, 200/200 | 5 | `∡XCI = ∡ICY` |
 | [isl-2011-g1](../../examples/isl/isl-2011-g1.geo) | Step | `∠C'LB' + ∠CAB = 180` | Construction, item 270 | numeric, 200/200 | 4 | `∠B'LC' + ∠BAC = 180` |
 | [isl-2011-g6](../../examples/isl/isl-2011-g6.geo) | Step | `AD = DF` | Result 10, item 3 | numeric, 200/200 | 1 | `DF = AD` |
 | [isl-2012-g2](../../examples/isl/isl-2012-g2.geo) | Step | `∠FDG = ∠FBE` | Construction, item 416 | numeric, 200/200 | 11 | `∠FDG = ∠EBF` |
-| [isl-2012-g6](../../examples/isl/isl-2012-g6.geo) | Step | `concyclic(A, E, F, P)` | Construction, item 8 | numeric, 200/200 | 13 | `concyclic(A, F, E, P)` |
-| [isl-2013-g1](../../examples/isl/isl-2013-g1.geo) | Step | `on(A, radical_axis(ω_1, ω_2))` | Result 3, item 1 | exact over Q, 200/200 | 3 | `on(A, radical_axis(ω_1, ω_2))` |
-| [isl-2014-g1](../../examples/isl/isl-2014-g1.geo) | Step | `∠BMP = ∠NCQ` | Result 5, item 18 | numeric, 200/200 | 11 | `∠QCN = ∠BMP` |
+| [isl-2014-g1](../../examples/isl/isl-2014-g1.geo) | Step | `∠BMP = ∠NCQ` | Result 4, item 18 | numeric, 200/200 | 11 | `∠QCN = ∠BMP` |
 | [isl-2014-g5](../../examples/isl/isl-2014-g5.geo) | Step | `∠BAC = ∠HAD` | Construction, item 84 | numeric, 200/200 | 8 | `∠DAH = ∠CAB` |
-| [isl-2015-g1](../../examples/isl/isl-2015-g1.geo) | Step | `concyclic(B, G, C, H)` | Construction, item 38 | exact over Q, 200/200 | 9 | `concyclic(B, C, H, G)` |
-| [isl-2015-g2](../../examples/isl/isl-2015-g2.geo) | Step | `∠KFA = ∠AGL` | Result 6, item 7 | numeric, 197/200 | 1 | `∠AGL = ∠AFK` |
-| [isl-2015-g7](../../examples/isl/isl-2015-g7.geo) | Step | `∠QWV = ∠VUP` | Result 20, item 41 | numeric, 200/200 | 12 | `∠VWQ = ∠VUP` |
-| [isl-2016-g1](../../examples/isl/isl-2016-g1.geo) | Step | `concyclic(E, F, M, X)` | Result 17, item 6 | numeric, 200/200 | 10 | `concyclic(F, E, M, X)` |
-| [isl-2016-g2](../../examples/isl/isl-2016-g2.geo) | Step | `∡FIB = ∡ICB` | Result 6, item 5 | numeric, 200/200 | 11 | `∡BIF = ∡BCI` |
+| [isl-2015-g2](../../examples/isl/isl-2015-g2.geo) | Step | `∠KFA = ∠AGL` | Result 7, item 287 | numeric, 196/200 | 9 | `∠AGL = ∠AFK` |
+| [isl-2015-g7](../../examples/isl/isl-2015-g7.geo) | Step | `∠QWV = ∠VUP` | Result 20, item 18 | numeric, 200/200 | 12 | `∠VWQ = ∠VUP` |
+| [isl-2016-g2](../../examples/isl/isl-2016-g2.geo) | Step | `∡FIB = ∡ICB` | Construction, item 240 | numeric, 200/200 | 10 | `∡BIF = ∡BCI` |
 | [isl-2016-g4](../../examples/isl/isl-2016-g4.geo) | Goal | `on(J, w)` | Result 13, item 7 | numeric, 200/200 | 1 | `on(J, w)` |
 | [isl-2016-g6](../../examples/isl/isl-2016-g6.geo) | Goal | `perpendicular(line(P, Q), line(A, C))` | Result 13, item 1 | numeric, 200/200 | 2 | `perpendicular(line(A, C), line(P, Q))` |
-| [isl-2016-g6](../../examples/isl/isl-2016-g6.geo) | Step | `on(Q, ω)` | Result 8, item 13 | numeric, 200/200 | 1 | `on(Q, ω)` |
+| [isl-2016-g6](../../examples/isl/isl-2016-g6.geo) | Step | `on(Q, ω)` | Result 8, item 11 | numeric, 200/200 | 1 | `on(Q, ω)` |
 | [isl-2017-g1](../../examples/isl/isl-2017-g1.geo) | Goal | `concurrent(m, line(A, C), line(B, D))` | Result 3, item 1 | numeric, 200/200 | 2 | `concurrent(m, line(B, D), line(C, A))` |
 | [isl-2018-g4](../../examples/isl/isl-2018-g4.geo) | Goal | `concurrent(line(A, A_2), line(B, B_2), line(C, C_2))` | Result 2, item 2 | exact over Q, 200/200 | 3 | `concurrent(a, b, c)` |
 | [isl-2018-g4](../../examples/isl/isl-2018-g4.geo) | Step | `∡BA_1C = ∡B_2A_1C_2` | Result 11, item 48 | exact over Q, 200/200 | 8 | `∡B_2A_1C_2 = ∡BA_1C` |
-| [isl-2019-g1](../../examples/isl/isl-2019-g1.geo) | Step | `on(T, Γ)` | Result 2, item 8 | exact over Q, 200/200 | 1 | `on(T, Γ)` |
+| [isl-2018-g7](../../examples/isl/isl-2018-g7.geo) | Step | `on(P, u)` | Result 6, item 1 | numeric, 200/200 | 1 | `on(P, u)` |
+| [isl-2019-g1](../../examples/isl/isl-2019-g1.geo) | Step | `on(T, Γ)` | Result 2, item 11 | exact over Q, 200/200 | 1 | `on(T, Γ)` |
 | [isl-2019-g2](../../examples/isl/isl-2019-g2.geo) | Step | `∡FDB = ∡CDE` | Result 4, item 19 | exact over Q, 200/200 | 7 | `∡EDC = ∡BDF` |
 | [isl-2020-g2](../../examples/isl/isl-2020-g2.geo) | Goal | `AQ = BQ` | Result 3, item 1 | numeric, 200/200 | 1 | `AQ = BQ` |
-| [isl-2021-g1](../../examples/isl/isl-2021-g1.geo) | Step | `concyclic(A, B, C, R)` | Result 1, item 1 | exact over Q, 200/200 | 13 | `concyclic(A, B, C, R)` |
 | [isl-2022-g2](../../examples/isl/isl-2022-g2.geo) | Step | `∡ABC = ∡CBX` | Construction, item 63 | exact over Q, 200/200 | 14 | `∡CBX = ∡ABC` |
 | [isl-2022-g3](../../examples/isl/isl-2022-g3.geo) | Step | `∠CBD = ∠AQD` | Result 5, item 4 | numeric, 200/200 | 3 | `∠CBD = ∠AQD` |
-| [isl-2022-g4](../../examples/isl/isl-2022-g4.geo) | Goal | `tangent(line(D, Z), u)` | Result 13, item 4 | exact over Q, 200/200 | 4 | `tangent(line(D, Z), u)` |
-| [isl-2022-g8](../../examples/isl/isl-2022-g8.geo) | Step | `concyclic(B, I, J, B')` | Result 9, item 1 | numeric, 200/200 | 13 | `concyclic(I, J, B, B')` |
+| [isl-2022-g4](../../examples/isl/isl-2022-g4.geo) | Goal | `tangent(line(D, Z), u)` | Result 16, item 4 | exact over Q, 200/200 | 4 | `tangent(line(D, Z), u)` |
+| [isl-2022-g4](../../examples/isl/isl-2022-g4.geo) | Step | `parallel(line(A, Z), line(B, C))` | Result 17, item 1 | exact over Q, 200/200 | 14 | `parallel(line(A, Z), line(B, C))` |
 | [isl-2023-g2](../../examples/isl/isl-2023-g2.geo) | Goal | `on(E, ω)` | Result 3, item 7 | numeric, 200/200 | 1 | `on(E, ω)` |
 | [isl-2024-g2](../../examples/isl/isl-2024-g2.geo) | Goal | `∠KIL + ∠YPX = 180°` | Result 11, item 33 | numeric, 200/200 | 2 | `∠KIL + ∠XPY = 180` |
-| [isl-2024-g3](../../examples/isl/isl-2024-g3.geo) | Step | `concyclic(C, E, K, L)` | Result 15, item 2 | numeric, 200/200 | 1 | `concyclic(C, E, K, L)` |
 | [isl-2024-g4](../../examples/isl/isl-2024-g4.geo) | Goal | `parallel(line(P, Q), line(A, B))` | Result 1, item 1 | exact over Q, 200/200 | 4 | `parallel(line(A, B), line(P, Q))` |
 | [isl-2024-g5](../../examples/isl/isl-2024-g5.geo) | Goal | `∠WAY = ∠ZAX` | Result 1, item 3 | numeric, 200/200 | 1 | `∠XAZ = ∠WAY` |
 | [isl-2024-g5](../../examples/isl/isl-2024-g5.geo) | Step | `∠ZAK = ∠IAY` | Result 2, item 4 | numeric, 200/200 | 1 | `∠KAZ = ∠IAY` |
-| [isl-2024-g6](../../examples/isl/isl-2024-g6.geo) | Goal | `∠BAJ = ∠JAC` | Result 1, item 17 | numeric, 200/200 | 17 | `∠CAJ = ∠BAJ` |
+| [isl-2024-g6](../../examples/isl/isl-2024-g6.geo) | Goal | `∠BAJ = ∠JAC` | Result 8, item 20 | numeric, 200/200 | 6 | `∠CAJ = ∠BAJ` |
 | [isl-2025-g2](../../examples/isl/isl-2025-g2.geo) | Goal | `perpendicular(line(B, Y), line(C, X))` | Result 4, item 1 | numeric, 200/200 | 2 | `perpendicular(line(B, Y), line(C, X))` |
-| [isl-2025-g2](../../examples/isl/isl-2025-g2.geo) | Step | `∠BI_CY = ∠XI_BC` | Construction, item 370 | numeric, 200/200 | 16 | `∠CI_BX = ∠BI_CY` |
-| [isl-2025-g3](../../examples/isl/isl-2025-g3.geo) | Goal | `perpendicular(line(C, X), line(A, B))` | Result 5, item 1 | exact over Q, 200/200 | 10 | `perpendicular(line(A, B), line(C, X))` |
-| [isl-2025-g4](../../examples/isl/isl-2025-g4.geo) | Step | `concyclic(D, A, M, P)` | Construction, item 253 | numeric, 200/200 | 8 | `concyclic(M, A, D, P)` |
+| [isl-2025-g2](../../examples/isl/isl-2025-g2.geo) | Step | `∠BI_CY = ∠XI_BC` | Construction, item 380 | numeric, 200/200 | 16 | `∠CI_BX = ∠BI_CY` |
 | [isl-2025-g5](../../examples/isl/isl-2025-g5.geo) | Goal | `∠DRO = ∠ORB` | Result 7, item 1 | numeric, 200/200 | 7 | `∠BRO = ∠DRO` |
 | [isl-2025-g6](../../examples/isl/isl-2025-g6.geo) | Step | `on(Q, Ω)` | Result 10, item 25 | exact over Q, 200/200 | 1 | `on(Q, Ω)` |
-| [imo-2015-p4](../../examples/imo/imo-2015-p4.geo) | Step | `∠KFA = ∠BGE` | Construction, item 771 | numeric, 200/200 | 15 | `∠BGE = ∠AFK` |
-| [imo-2016-p1](../../examples/imo/imo-2016-p1.geo) | Step | `concyclic(E, F, M, X)` | Result 21, item 38 | numeric, 200/200 | 14 | `concyclic(F, E, M, X)` |
+| [imo-2015-p4](../../examples/imo/imo-2015-p4.geo) | Step | `∠KFA = ∠BGE` | Construction, item 772 | numeric, 197/200 | 15 | `∠BGE = ∠AFK` |
 | [imo-2024-p4](../../examples/imo/imo-2024-p4.geo) | Goal | `∠KIL + ∠YPX = 180°` | Result 11, item 32 | numeric, 200/200 | 2 | `∠KIL + ∠XPY = 180` |
-| [imo-2025-p2](../../examples/imo/imo-2025-p2.geo) | Step | `concyclic(D, A, M, P)` | Construction, item 253 | numeric, 200/200 | 8 | `concyclic(M, A, D, P)` |
 
 ## Reproduction
 
