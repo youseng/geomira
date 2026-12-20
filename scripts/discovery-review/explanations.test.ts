@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { createRegistry } from '../../packages/kernel/src/registry';
-import type { Derivation } from '../../packages/discovery/src/types';
+import type { Derivation, Fact, FoundFact, HiddenFact } from '../../packages/discovery/src/types';
 import { readFigure, run } from '../discovery-benchmark/measure';
 import { directChecks } from './direct';
 import { auditReasons, checkSteps } from './explanations';
@@ -77,4 +77,68 @@ it('replays later pages and detects a truncated construction list', () => {
   expect(report.groups.hidden.supplement).toBeGreaterThan(0);
   const broken = { ...result, construction: { ...result.construction, shown: [] } };
   expect(auditReasons(doc, registry, broken).errors).toContain('missing hidden entries');
+}, 60000);
+
+it('distinguishes a circle through three points from a center and a radius', () => {
+  const points = 'A=(0,0)\nB=(2,0)\nC=(0,3)\n';
+  for (const name of ['circle', 'circumcircle']) {
+    for (const triple of ['A,B,C', 'A,B,(0,3)', '(0,0),B,C']) {
+      const drawing =
+        points + 'w=' + name + '(' + triple + ')\nD=on(w,2)\nE=on(w,55)\nF=on(w,134)\n';
+      const quad = triple.startsWith('(') ? 'B,C,D,E' : 'A,B,D,F';
+      expect(scan(drawing, ['concyclic(' + quad + ')', 'length(A,B,A,D,1)'])).toEqual([
+        'circle',
+        undefined,
+      ]);
+    }
+  }
+});
+
+it('tracks a named diameter, a named center and circles with an inline center', () => {
+  const points = 'A=(1,1)\nB=(3,1)\n';
+  const c = 'D=on(w,66)\nE=on(w,123)\nF=on(w,231)\nO=center(w)\n';
+  for (const w of ['circle((2,1),A)', 'diameter_circle(A,B)']) {
+    const source = points + 'w=' + w + '\n' + c;
+    expect(scan(source, ['concyclic(A,D,E,F)', 'length(O,E,O,F,1)'])).toEqual(['circle', 'radii']);
+  }
+});
+
+it('requires a consequence to use its owner and no later premises', () => {
+  const { doc } = readFigure(cyclic, registry);
+  const r = run(doc, registry).result;
+  const [a, b, x] = r.construction.shown;
+  if (!a || !b || !x) throw Error('Missing construction facts.');
+  const shown = (f: Fact): FoundFact => ({
+    ...f,
+    verdict: {} as FoundFact['verdict'],
+    rungs: '',
+    exact: false,
+  });
+  const item = (parent: string): HiddenFact => ({
+    ...x,
+    rule: 'part',
+    parents: [parent],
+    derivation: {
+      cost: 1,
+      rule: 'part',
+      parents: [parent],
+      steps: [{ rule: 'part', inputs: [parent], output: x.key }],
+    },
+  });
+  const list = (p: string) => ({ count: 1, shown: [item(p)] });
+  const first = shown(a),
+    second = shown(b);
+  function check(firstParent: string, secondParent: string) {
+    const facts = [
+      { ...first, consequences: list(firstParent) },
+      { ...second, consequences: list(secondParent) },
+    ];
+    return auditReasons(doc, registry, { ...r, facts, construction: { count: 0, shown: [] } })
+      .errors;
+  }
+  expect(check(a.key, b.key)).toEqual([]);
+  expect(check(b.key, b.key)).toContain(x.key + ' • missing premise');
+  expect(check(a.key, a.key)).toContain(x.key + ' • wrong owner');
+  const forged = { ...r, facts: [first], construction: list(a.key) };
+  expect(auditReasons(doc, registry, forged).errors).toContain(x.key + ' • missing premise');
 }, 60000);

@@ -50,23 +50,25 @@ export function auditReasons(doc: Document, registry: Registry, r: FindResult) {
     const match = direct(f);
     if (match) tally[match]++;
   }
-  function replay(f: Fact, tier: 2 | 4 | 5) {
+  function replay(f: Fact, tier: 2 | 4 | 5, owner?: string) {
     checked++;
     const d = f.derivation ?? construction.explain(f);
-    const issue = d ? checkSteps(f.key, d, tier === 4 ? seen : visible) : 'no explanation';
+    const issue = d ? checkSteps(f.key, d, tier === 2 ? visible : seen) : 'no explanation';
     if (issue) errors.push(f.key + ' • ' + issue);
+    if (owner !== undefined && d && !d.parents.includes(owner))
+      errors.push(f.key + ' • wrong owner');
     if (tier === 5 && d && d.cost >= LONG_DERIVATION_COST)
       errors.push(f.key + ' • hidden long derivation');
     const w = withFact(doc, f);
     const current = evalClaim(w.doc, w.id, registry);
     if (current.value !== 'true') errors.push(f.key + ' • ' + current.value);
   }
-  function hidden(list: FactList<Fact>) {
+  function hidden(list: FactList<Fact>, owner?: string) {
     const all = [...list.shown, ...(list.remaining ?? [])];
     if (all.length !== list.count) errors.push('missing hidden entries');
     for (const f of all) {
       scan(f, 'hidden');
-      replay(f, 5);
+      replay(f, 5, owner);
     }
   }
 
@@ -76,7 +78,7 @@ export function auditReasons(doc: Document, registry: Registry, r: FindResult) {
     for (const link of f.chain ?? [f]) scan(link, group);
     if (f.tier === 2 || f.tier === 4) replay(f, f.tier);
     seen.add(f.key);
-    if (f.consequences) hidden(f.consequences);
+    if (f.consequences) hidden(f.consequences, f.key);
   }
   return { groups, checked, errors };
 }

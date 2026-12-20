@@ -22,7 +22,9 @@ At a checkpoint, run `pnpm discovery:audit --all --out report.md`.
    derivation when it is absent from the compact result. Follow the
    references from available premises in order, check for reuse of output
    keys and require the final key to match the entry. A folded conclusion
-   must have its premises earlier in the list. Check the cost threshold
+   must have its premises earlier in the list. Check a construction entry
+   with no displayed premises. A consequence must cite the result it is
+   filed under and cannot use a later result. Check the cost threshold
    for hidden entries. Exit with an error if any of these checks fail.
 2. Separately count a few common restatements in each part of the result.
    Use a [small independent reader](../../scripts/discovery-review/direct.ts)
@@ -31,6 +33,10 @@ At a checkpoint, run `pnpm discovery:audit --all --out report.md`.
    already known to be cyclic. Include each explicit link of an equality
    class. The [controls](../../scripts/discovery-review/explanations.test.ts)
    distinguish information already available from a later observation.
+   Three arguments to `circle` supply points on the circle, including
+   when a point is written inline. Only the two-argument form specifies
+   the center first. Track explicit centers, diameter endpoints and
+   gliders on the named circle even when a defining term is unnamed.
 
 ## Consequences
 

@@ -11,25 +11,34 @@ function named(x: Expr) {
 }
 
 function construction(doc: Document) {
-  const centers = new Map<number, number>();
+  const centers: [number, number][] = [];
   const halves = new Map<number, Points>();
   const circles = new Map<number, Set<number>>();
   for (const { id, def } of doc.objects) {
     if (def.kind !== 'call') continue;
-    const [a, b, c] = def.args.map(named);
+    const refs = def.args.map(named);
+    const [a, b] = refs;
+    if (def.tool === 'midpoint' && a !== undefined && b !== undefined)
+      halves.set(id, new Set([a, b]));
+    if (def.tool === 'center' && a !== undefined) centers.push([a, id]);
+    if (def.tool === 'circle' && def.args.length === 2) {
+      if (a !== undefined) centers.push([id, a]);
+      circles.set(id, new Set(b === undefined ? [] : [b]));
+    } else if (['circle', 'circumcircle', 'diameter_circle'].includes(def.tool)) {
+      // circle(A,B,C) has three incidence points, even with an unnamed third argument.
+      circles.set(id, new Set(refs.filter((x) => x !== undefined)));
+    } else if (['incircle', 'excircle', 'ninepoint_circle'].includes(def.tool)) {
+      circles.set(id, new Set());
+    }
+  }
+  for (const { id, def } of doc.objects) {
+    if (def.kind !== 'call') continue;
+    const [a, b] = def.args.map(named);
     if (def.tool === 'intersect' || def.tool === 'other') {
       if (a !== undefined) circles.get(a)?.add(id);
       if (b !== undefined) circles.get(b)?.add(id);
     }
-    if (a === undefined) continue;
-    if (def.tool === 'midpoint' && b !== undefined) halves.set(id, new Set([a, b]));
-    if (def.tool === 'circle') {
-      centers.set(id, a);
-      circles.set(id, new Set(b === undefined ? [] : [b]));
-    }
-    if (def.tool === 'circumcircle' && b !== undefined && c !== undefined)
-      circles.set(id, new Set([a, b, c]));
-    if (def.tool === 'on') circles.get(a)?.add(id);
+    if (def.tool === 'on' && a !== undefined) circles.get(a)?.add(id);
   }
   return { centers, halves, circles };
 }
