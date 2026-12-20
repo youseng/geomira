@@ -282,12 +282,13 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-20 14:49 UTC • The angle closure job reached its time limit after reporting 538/574 planned changes. Split angles at declaration boundaries and run the closure file separately. Next verify the requested beta switch in all three deliveries. The 94 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
 - 2026-12-20 14:59 UTC • The maintainer requested an opt-in beta. Added **View → Settings → Discovery (beta)** for both searches. Local Chromium exercised the initial off state, saved settings, denied storage and closing a preview on both layouts. Both CI runs passed on the earlier `1b77539`. At `d62ba68` development remained at 33/41 with one folded, none hidden and no failures in 759 fresh checks. Next run the release and internal suites on the opt-in change and check the remaining long mutation jobs.
 - 2026-12-20 15:12 UTC • The ratio-rows job hit its limit at 444 of 489. Split the two files over four jobs. With the opt-in beta at 034f33a development found 33/41 with one folded and none hidden. All 759 checks passed. Next check the remaining main jobs and verify the release builds. The 97 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
+- 2026-12-20 15:27 UTC • The main lattice and search jobs timed out after 500 of 749 and 340 of 528. Split each into six parts. Both export jobs on 42863f2 passed. Next check the five remaining main reports and the two browser suites. The 107 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
 
 ### Done
 
 - [ADR-0272](adr/0272-discovery-beta.md) makes both searches an opt-in beta. [Preference checks](../apps/web/test/public-discovery-beta.test.tsx) cover older workspaces and the tool index. [Run tests](../apps/web/test/discovery-beta.test.ts) cover cancellation, stale callbacks and independent internal branch work. [Browser checks](../apps/web/e2e/discovery-beta.spec.ts) cover unsolicited jobs, commands, panel and palette visibility, current verdicts, reloads, the preview and denied storage. The [worker boundary](adr/0111-public-discovery.md), algorithms, time budgets and measured example corpus stay unchanged.
 
-- [ADR-0271](adr/0271-discovery-mutation-ranges.md) distributes discovery over 97 jobs and retains the aggregate 75% threshold. The tests check ownership of every source line and breaks between declarations or class members.
+- [ADR-0271](adr/0271-discovery-mutation-ranges.md) distributes discovery over 107 jobs and retains the aggregate 75% threshold. The tests check ownership of every source line and breaks between declarations or class members.
 
 - A second test for the [radical axis](../packages/discovery/test/auxiliary-circles.test.ts) keeps a candidate when another line only crosses the axis, then drops the duplicate when the axis itself is drawn. A [projection](../packages/discovery/test/projection-alias.test.ts) must cite the incidence used to change its endpoints. The [right angle check](../packages/discovery/test/stated-conditions.test.ts) rejects a pair of different supplementary angles, including opposite angles on a circle. In a separate worktree, each new test failed on a corresponding incorrect change to the rule. All 23 tests passed on the actual code.
 
@@ -1649,6 +1650,16 @@ $ Compare the revised matrix with Stryker 10 and the original scope
 113 total jobs, 97 discovery, 26138 mutants in exactly one job, all original parent assignments intact
 Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned once
 Stryker instrumented 97 discovery groups, identical multiset of 26138 mutations.
+$ pnpm exec vitest run scripts/mutation-discovery.test.ts (new ids against previous groups)
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+$ pnpm exec vitest run scripts/mutation*.test.ts scripts/stryker-timeouts.test.ts
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+$ Compare the revised matrix with Stryker 10 and the original scope
+123 total jobs, 107 discovery, 26138 mutants in exactly one job, all original parent assignments intact
+Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned once
+Stryker instrumented 107 discovery groups, identical multiset of 26138 mutations.
 ```
 
 ### Requests

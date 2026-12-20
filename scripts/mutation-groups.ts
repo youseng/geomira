@@ -88,7 +88,12 @@ export const DISCOVERY_GROUPS: readonly {
   ]),
   ...splitDiscovery('ratios', ...sections('ratio-aa', 120), ...sections('ratio-theorems', 93)),
   ...splitDiscovery('ratio-rows', ...sections('ratio-lattice', 111, 175), ['ratio']),
-  discoveryGroup('lattice', 'lattice', 'consequences', 'explain'),
+  ...splitDiscovery(
+    'lattice',
+    ...sections('lattice', 106),
+    ...sections('consequences', 161),
+    ...sections('explain', 95),
+  ),
   ...splitDiscovery('provenance', ['provenance-prefix'], ...sections('provenance', 131), [
     'closure-reasons',
   ]),
@@ -138,7 +143,12 @@ export const DISCOVERY_GROUPS: readonly {
   discoveryGroup('centers', 'recognition', 'recognition-triangles', 'identify', 'solution-points'),
   discoveryGroup('conditions', 'condition-facts', 'right-condition', 'projection-alias'),
   discoveryGroup('ranking', 'rank', 'class-route'),
-  discoveryGroup('search', 'priority', 'probe-pool', 'scalar-budget'),
+  ...splitDiscovery(
+    'search',
+    ...sections('priority', 35),
+    ['probe-pool'],
+    ...sections('scalar-budget', 51, 101),
+  ),
   discoveryGroup('motion', 'challenges', 'interior'),
   discoveryGroup('lines', 'common-points', 'parallel-chords', 'projective-joins'),
   discoveryGroup(
