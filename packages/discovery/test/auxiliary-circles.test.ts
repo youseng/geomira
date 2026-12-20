@@ -156,3 +156,16 @@ it('leaves an inverse pair and a radical axis already marked by two common point
   expect(all).not.toContainEqual([f.expr('Q'), f.expr(c('polar', 'P', 'w'))]);
   expect(all).not.toContainEqual([f.expr('P'), f.expr(axis('w', 'z'))]);
 });
+
+it('stops offering an auxiliary polar once that exact line is in the drawing', () => {
+  const f = new Figure()
+    .point('O', 0, 0)
+    .point('P', 2, 0)
+    .def('w', 'circle', 'O', n(4))
+    .def('Q', 'on', c('perp', c('apply', c('inversion', 'w'), 'P'), line('O', 'P')), n(1));
+  const polar = c('polar', 'P', 'w');
+  scan(f).has('on', 'Q', polar);
+  f.def('p', 'polar', 'P', 'w');
+  const auxiliary = scan(f).units.map((u) => u.expressions);
+  expect(auxiliary).not.toContainEqual([f.expr('Q'), f.expr(polar)]);
+});

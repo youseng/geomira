@@ -277,6 +277,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 ### Done
 
+- The [polar test](../packages/discovery/test/auxiliary-circles.test.ts) checks that drawing the polar removes the corresponding auxiliary suggestion. The [midpoint test](../packages/discovery/test/midpoint-names.test.ts) checks that two names for the same midpoint give only one midline. The two guards were already in place. A local mutation run showed that removing either one could escape the earlier assertions.
+
 - [Two more midpoints](benchmarks/imo-2026-p2-midpoints.geo) puts a five-point circle second at [41 positions](benchmarks/discovery-results.md#two-more-midpoints) with no saved claims. The [proof](discovery.md#find-a-step-toward-the-proof) uses two radical axes and includes the cases where P = N or Q = M. [Inspect 17 checks](benchmarks/imo-2026-p2-radical-axes.geo) in the distinct-point case.
 
 - [Four checks](benchmarks/imo-2026-p2-four-checks.geo) keeps the original coordinates and adds the three givens as checks. [Angles only](benchmarks/imo-2026-p2-angles.geo) sets up the points without saved claims or circles. The guide explains how to find the four new circles and inspect the hidden angle step.
@@ -1480,6 +1482,15 @@ $ Two radical axes, claim evaluation and separate 50-sample checks
 17 true, 17 passed
 $ Midpoints and radical axes on the single-file build, desktop and phone, network disabled
   4 passed (32.7s)
+$ Discovery mutation probe, 23 changes on eight lines before adding the duplicate checks
+File                  |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+All files             |  83.33 |   83.33 |        6 |         4 |          2 |        0 |       11 |
+$ Two surviving changes reproduced in a temporary copy, with the new tests
+ Test Files  2 failed (2)
+      Tests  2 failed | 6 passed (8)
+$ Same tests, original implementation
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
 
 $ Original and four-check worksheets in Chromium, desktop and phone, single file with network disabled
   4 passed (21.3s)
