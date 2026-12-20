@@ -79,7 +79,7 @@ export const DISCOVERY_GROUPS: readonly {
   // The final glob still covers find.ts and every file added after these lists.
   discoveryGroup('positions', 'hunt', 'position', 'text'),
   discoveryGroup('branches', 'branch-sites', 'branch-fix'),
-  discoveryGroup('angle-closure', 'angles', 'angle-closure'),
+  ...splitDiscovery('angle-closure', ...sections('angles', 108, 192), ['angle-closure']),
   ...splitDiscovery('angle-lattice', ['angle-maps'], ...sections('angle-lattice', 117), [
     'angle-diameter',
   ]),

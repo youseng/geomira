@@ -278,10 +278,11 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 13:14 UTC • The first discovery mutation runs reached the job limit in 10 groups. [ADR-0271](adr/0271-discovery-mutation-ranges.md) splits those and two other long runs by source file and line range. The new jobs selected the same 26,138 source changes. The next nightly will measure duration and detection. The development repeat found 33/41 goals, 1 folded, 0 hidden, with 0/759 independent failures.
 - 2026-12-20 14:02 UTC • The public site opened and the Euler search passed on Pages. The auxiliary search mutation job timed out with 387 of 539 changes tested. Group m completed in 141 minutes with 104 cached results. We split both jobs under [ADR-0271](adr/0271-discovery-mutation-ranges.md) and will check the remaining reports. The 91 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
+- 2026-12-20 14:49 UTC • The angle closure job reached its time limit after reporting 538/574 planned changes. Split angles at declaration boundaries and run the closure file separately. Next verify the requested beta switch in all three deliveries. The 94 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
 
 ### Done
 
-- [ADR-0271](adr/0271-discovery-mutation-ranges.md) distributes discovery over 91 jobs and retains the aggregate 75% threshold. The tests check ownership of every source line and breaks between declarations or class members.
+- [ADR-0271](adr/0271-discovery-mutation-ranges.md) distributes discovery over 94 jobs and retains the aggregate 75% threshold. The tests check ownership of every source line and breaks between declarations or class members.
 
 - A second test for the [radical axis](../packages/discovery/test/auxiliary-circles.test.ts) keeps a candidate when another line only crosses the axis, then drops the duplicate when the axis itself is drawn. A [projection](../packages/discovery/test/projection-alias.test.ts) must cite the incidence used to change its endpoints. The [right angle check](../packages/discovery/test/stated-conditions.test.ts) rejects a pair of different supplementary angles, including opposite angles on a circle. In a separate worktree, each new test failed on a corresponding incorrect change to the rule. All 23 tests passed on the actual code.
 
@@ -1572,6 +1573,16 @@ $ GitHub Actions 50613110841 / smoke / job 156230462462 (7d9ee1f, attempt 2)
   ✓  1 [pages] › e2e/pages-smoke.spec.ts:11:1 › the site opens, draws an example, and its landing page leads to the app (2.0s)
   ✓  2 [pages] › e2e/pages-smoke.spec.ts:46:1 › the site can search the Euler example and open its configuration (2.4s)
   2 passed (5.5s)
+$ pnpm exec vitest run scripts/mutation-discovery.test.ts (new ids against previous groups)
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+$ pnpm exec vitest run scripts/mutation*.test.ts scripts/stryker-timeouts.test.ts
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+$ Compare the revised matrix with Stryker 10 and the original scope
+110 total jobs, 94 discovery, 26138 mutants in exactly one job, all original parent assignments intact
+Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned once
+Stryker instrumented 94 discovery groups, identical multiset of 26138 mutations.
 ```
 
 ### Requests

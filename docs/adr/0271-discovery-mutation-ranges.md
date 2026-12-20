@@ -12,6 +12,7 @@ counts planned changes for this run after any reuse of cached results.
 
 | Job                                                                                                     | Last reported progress | New parts |
 | ------------------------------------------------------------------------------------------------------- | ---------------------: | --------: |
+| [discovery-angle-closure](https://github.com/youseng/geomira/actions/runs/50613110828/job/156173893297) |              538 / 574 |         4 |
 | [discovery-angle-lattice](https://github.com/youseng/geomira/actions/runs/50613110828/job/156173893197) |              549 / 652 |         4 |
 | [discovery-angle-sources](https://github.com/youseng/geomira/actions/runs/50613110828/job/156173893411) |              458 / 607 |         4 |
 | [discovery-aux-search](https://github.com/youseng/geomira/actions/runs/50613110828/job/156173893285)    |              387 / 539 |         6 |
@@ -33,7 +34,7 @@ valid. We divide b into three parts, e into two and m into four.
 
 ## Decision
 
-Split these 14 groups into smaller jobs, using whole files where possible.
+Split these 15 groups into smaller jobs, using whole files where possible.
 For a large file, give the inclusive last lines of the sections to
 [the group builder](../../scripts/mutation-groups.ts).
 The next section starts on the following line. The last covers the rest of
@@ -57,8 +58,8 @@ individual test cases, timeouts and workflow triggers stay in place.
 
 ## Consequences
 
-The [matrix](../../scripts/mutation-shards.ts) has 91 discovery jobs and
-107 jobs overall. Each additional job runs startup checks and needs
+The [matrix](../../scripts/mutation-shards.ts) has 94 discovery jobs and
+110 jobs overall. Each additional job runs startup checks and needs
 a runner slot. This can increase queueing time. The limits apply to each
 job separately. Only a full run can establish actual times and scores.
 
