@@ -1,3 +1,4 @@
+import { toggleDiscovery } from './discovery-setting';
 import { expandEuler } from './discovery-browser';
 import { expect, test, type Page } from '@playwright/test';
 import { claimItem, command, openApp, RESERVED, tab, text, textArea } from './helpers';
@@ -31,6 +32,7 @@ test('What is special? finds the Euler line; Add as claim is one undoable edit',
 }) => {
   test.setTimeout(SLOW);
   const errors = await openApp(page);
+  await toggleDiscovery(page, true);
   for (const line of TRIANGLE) await command(page, line);
   await tab(page, 'Claims');
   await page.getByRole('button', { name: 'What is special?' }).click();
@@ -83,6 +85,7 @@ test('What is special? finds the Euler line; Add as claim is one undoable edit',
 test('Special positions: View is a draft, Open as new figure opens it', async ({ page }) => {
   test.setTimeout(SLOW);
   const errors = await openApp(page);
+  await toggleDiscovery(page, true);
   for (const line of ['A = (1, 5)', 'B = (-3, 0)', 'C = (4, 1)', 'O = circumcenter(A, B, C)'])
     await command(page, line);
   await command(page, 'M = midpoint(B, C)');

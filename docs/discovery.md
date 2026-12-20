@@ -1,5 +1,7 @@
 # What can Geomira find?
 
+Turn on **View → Settings → Discovery (beta)** first. Both searches start off. They can miss useful facts or include familiar ones. The switch leaves saved claims and their current verdicts alone.
+
 Open **Objects → Claims → What is special?** or type `find`. The search runs when you ask. It works on a blank claim list. A result must survive checks on the current construction and nearby drawings. [How to read, highlight and add results](workspace.md#explore-a-drawing).
 
 ## Automatic search

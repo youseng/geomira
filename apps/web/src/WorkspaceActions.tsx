@@ -43,6 +43,20 @@ function WorkspaceSettings({ workspace }: { workspace: Workspace }) {
         />
         Wrap script lines
       </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={workspace.prefs.discoveryBeta}
+          onChange={(e) => {
+            workspace.update({ discoveryBeta: e.target.checked });
+          }}
+          aria-describedby="discovery-beta-help"
+        />
+        Discovery (beta)
+      </label>
+      <p id="discovery-beta-help" className="muted">
+        What is special? · Special positions
+      </p>
     </fieldset>
   );
 }

@@ -32,7 +32,7 @@ export interface PaletteProps extends ToolBarProps {
   readonly folded?: readonly string[];
   /** Folds or opens a group; without it the headings are plain text. */
   readonly onFold?: (group: string) => void;
-  readonly onDiscover?: Discover;
+  readonly onDiscover?: Discover | undefined;
 }
 
 const DISCOVERY_GROUP = { id: 'discovery', label: 'Discover', tools: [] } as const;

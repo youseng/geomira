@@ -1,5 +1,5 @@
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createRegistry } from '@geomira/kernel/registry';
 import { print } from '@geomira/lang/print';
 import { parse } from '@geomira/lang/parse';
@@ -30,7 +30,11 @@ const storeOf = () =>
   });
 
 describe('the public release permits discovery while keeping claim testing internal', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   it('has a discovery palette and no retired claim actions, tab, shortcut hint or worker status', () => {
+    vi.stubGlobal('localStorage', { getItem: () => JSON.stringify({ discoveryBeta: true }) });
     const html = renderToString(<App />);
     for (const text of [
       'Claim to test',

@@ -13,7 +13,7 @@ export interface ToolSearchProps {
   readonly onChoose: (id: ToolId, value?: string) => void;
   /** A recipe chosen (ADR-0089): its first step's tool is chosen and its steps shown. */
   readonly onRecipe: (recipe: Recipe) => void;
-  readonly onDiscover: Discover;
+  readonly onDiscover: Discover | undefined;
   readonly inputRef: RefObject<HTMLInputElement | null>;
   readonly recent: readonly string[];
 }
@@ -23,7 +23,7 @@ function useSearch(props: ToolSearchProps) {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(-1);
   const hits: readonly SearchHit[] = query.trim()
-    ? searchHits(query)
+    ? searchHits(query, props.onDiscover !== undefined)
     : recent.flatMap((id) => {
         const tool = SEARCH_TOOLS.find((t) => t.id === id);
         return tool === undefined ? [] : [{ kind: 'tool' as const, tool }];
@@ -31,7 +31,7 @@ function useSearch(props: ToolSearchProps) {
   const choose = (hit: SearchHit) => {
     switch (hit.kind) {
       case 'discovery':
-        props.onDiscover(hit.action.id);
+        props.onDiscover?.(hit.action.id);
         break;
       case 'recipe':
         onRecipe(hit.recipe);

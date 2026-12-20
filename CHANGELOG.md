@@ -7,6 +7,7 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ### Discovery
 
+- Turn on **Discovery (beta)** in **View → Settings** to try both searches. It starts off. Turning it off cancels searches and closes previews. Saved claims and current verdicts stay available.
 - Use **Objects → Claims**, the **Discover** palette group or tool search for **What is special?** and **Special positions**, including offline and single-file builds.
 - See unexplained relationships first, then longer derivations, recognized centers and folded standard configurations. Inspect the checks and shorter consequences, highlight objects and add findings as claims with one undo.
 - Look for **Configuration** beside names such as **Nine-point circle**, **Reim’s theorem** and **Radical axis**. Routine angle consequences stay in the hidden list.

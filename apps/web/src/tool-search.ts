@@ -19,8 +19,8 @@ export const SEARCH_TOOLS: readonly ToolUI[] = AVAILABLE_GROUPS.flatMap((group) 
  * The hits for a query among the public tools in palette order (ADR-0089: the editor's ranking
  * over labels, other names, Kimberling centers and recipes).
  */
-export function searchHits(query: string): readonly SearchHit[] {
-  const commands = discoveryMatches(query).map((action): SearchHit => ({
+export function searchHits(query: string, discovery = true): readonly SearchHit[] {
+  const commands = (discovery ? discoveryMatches(query) : []).map((action): SearchHit => ({
     kind: 'discovery',
     action,
   }));

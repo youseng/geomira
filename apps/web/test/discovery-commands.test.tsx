@@ -1,15 +1,27 @@
 import { renderToString } from 'react-dom/server';
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { App } from '../src/App';
 import { discoveryCommand } from '../src/discovery-commands';
 import { DiscoveryRuns } from '../src/discovery-runs';
-import { SidePanel } from '../src/SidePanel';
+import { useWorkspace } from '../src/workspace';
+import { SidePanel, type SidePanelProps } from '../src/SidePanel';
 import { TestRuns } from '../src/test-runs';
 import { EditorStore } from '../src/store';
 import { searchHits } from '../src/tool-search';
 import { AVAILABLE_GROUPS } from '../src/available-tools';
 import { buildScene } from '@geomira/scene/build';
 import { registry } from './helpers';
+
+function betaWorkspace() {
+  vi.stubGlobal('localStorage', { getItem: () => JSON.stringify({ discoveryBeta: true }) });
+}
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function WorkspacePanel(props: SidePanelProps) {
+  return <SidePanel {...props} workspace={useWorkspace()} />;
+}
 
 it('indexes the two searches by label, task and aliases', () => {
   for (const query of ['What is special?', 'what is special', 'find', 'find facts', 'discover'])
@@ -31,12 +43,14 @@ it.each(AVAILABLE_GROUPS)('keeps named tools in $label first', ({ tools }) => {
 });
 
 it('keeps the measurement tools at the end of the scrollable strip', () => {
+  betaWorkspace();
   const html = renderToString(<App />);
   const groups = Array.from(html.matchAll(/data-fold="([^"]+)"/gu), (match) => match[1]);
   expect(groups.slice(-2)).toEqual(['discovery', 'measure']);
 });
 
 it('keeps the palette commands in the roving toolbar with their full names', () => {
+  betaWorkspace();
   const html = renderToString(<App />);
   expect(html).toContain('role="group" aria-label="Discover"');
   for (const label of ['What is special?', 'Special positions']) {
@@ -56,8 +70,9 @@ it('offers discovery under Objects → Claims before the first claim, without st
     cancel: vi.fn(),
     stop: vi.fn(),
   };
+  betaWorkspace();
   const html = renderToString(
-    <SidePanel
+    <WorkspacePanel
       store={store}
       state={state}
       scene={buildScene(state.doc, state.values.values, registry)}

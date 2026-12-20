@@ -133,3 +133,26 @@ export function matchesRequest(job: DiscoveryJob, r: DiscoveryOutcome): boolean 
       return assertNever(r, 'discovery result');
   }
 }
+
+/** A figure can run one job per slot, with a separate branch fix per claim. */
+export type Slot = 'find' | 'hunt' | `fix:${string}`;
+
+export function slotOf(job: DiscoveryJob): Slot {
+  switch (job.kind) {
+    case 'find':
+    case 'hunt':
+      return job.kind;
+    case 'branchFix':
+      return fixSlot(job.claim);
+    default:
+      return assertNever(job, 'discovery job');
+  }
+}
+
+export function fixSlot(claim: number): Slot {
+  return `fix:${String(claim)}`;
+}
+
+export function claimOf(slot: `fix:${string}`): number {
+  return Number(slot.slice(4));
+}

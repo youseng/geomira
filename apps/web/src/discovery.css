@@ -35,6 +35,16 @@
   gap: 0 6px;
 }
 
+.discovery .beta-badge {
+  margin-inline-start: 3px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
 .objects .discovery > .sec {
   grid-column: 1 / -1;
 }

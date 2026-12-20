@@ -16,7 +16,15 @@ import type { DiscoveryJob, DiscoveryOutcome } from '@geomira/discovery/job';
 import type { DiscoveryProgress, FindResult } from '@geomira/discovery/types';
 import type { Document } from '@geomira/kernel/document';
 import { assertNever } from '@geomira/num/assert';
-import { matchesRequest, sameFigure, withDraftDefinitions } from './discovery-identity';
+import {
+  claimOf,
+  fixSlot,
+  slotOf,
+  type Slot,
+  matchesRequest,
+  sameFigure,
+  withDraftDefinitions,
+} from './discovery-identity';
 import type { EditorStore } from './store';
 import { branchRegime, type Regime, type TestRuns } from './test-runs';
 import type { DiscoveryCallbacks } from './worker/host';
@@ -98,33 +106,12 @@ function freshSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
 }
 
-type Slot = 'find' | 'hunt' | `fix:${string}`;
-
-function slotOf(job: DiscoveryJob): Slot {
-  switch (job.kind) {
-    case 'find':
-    case 'hunt':
-      return job.kind;
-    case 'branchFix':
-      return fixSlot(job.claim);
-    default:
-      return assertNever(job, 'discovery job');
-  }
-}
-
-function fixSlot(claim: number): Slot {
-  return `fix:${String(claim)}`;
-}
-
-function claimOf(slot: `fix:${string}`): number {
-  return Number(slot.slice(4));
-}
-
 export class DiscoveryRuns {
   private snapshot: DiscoverySnapshot = EMPTY;
   private readonly listeners = new Set<() => void>();
   /** The current job of each slot, and the cancel of its time budget. */
   private readonly current = new Map<Slot, { id: number; source: Source; untime: () => void }>();
+  private searchEnabled = DISCOVERY;
   private figure: EditorStore | undefined;
   private tests: TestRuns | undefined;
 
@@ -163,8 +150,20 @@ export class DiscoveryRuns {
     };
   }
 
+  /** ADR-0272. Drop searches and their previews while retaining internal branch work. */
+  setSearchEnabled(enabled: boolean): void {
+    if (this.searchEnabled === enabled) return;
+    this.searchEnabled = DISCOVERY && enabled;
+    if (this.searchEnabled) return;
+    this.cancelFind();
+    this.cancelHunt();
+    const { fixes, view } = this.snapshot;
+    this.snapshot = EMPTY;
+    this.set({ fixes, view: view?.source.kind === 'branchFix' ? view : null });
+  }
+
   private accepts(request: DiscoveryJob): boolean {
-    if (request.kind === 'branchFix' ? !CLAIM_TESTING : !DISCOVERY) return false;
+    if (request.kind === 'branchFix' ? !CLAIM_TESTING : !this.searchEnabled) return false;
     const doc = this.figure?.current().doc ?? request.doc;
     if (!sameFigure(request.doc, doc)) return false;
     return (
@@ -309,12 +308,12 @@ export class DiscoveryRuns {
   }
 
   find(doc: Document): void {
-    if (!DISCOVERY) return;
+    if (!this.searchEnabled) return;
     this.run({ kind: 'find', doc, seed: freshSeed(), budget: { n: DISCOVERY_N } }, FIND_MS);
   }
 
   hunt(doc: Document): void {
-    if (!DISCOVERY) return;
+    if (!this.searchEnabled) return;
     this.run({ kind: 'hunt', doc, seed: freshSeed() }, HUNT_MS);
   }
 
@@ -356,7 +355,7 @@ export class DiscoveryRuns {
 
   /** The objects to ring on the canvas (a hovered fact), or none. */
   highlight(objects: readonly number[], source?: DiscoveryJob): void {
-    if (!DISCOVERY) return;
+    if (!this.searchEnabled) return;
     if (
       objects.length &&
       this.figure !== undefined &&

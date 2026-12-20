@@ -176,6 +176,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0269 | Lead      | Keep the initial drawing when recovery finds no document                        |
 | 0270 | Lead      | Reproduce both valid sample counts in the internal claim flow                   |
 | 0271 | Lead      | Distribute long discovery mutation jobs without changing the score gate         |
+| 0272 | Lead      | Discovery beta switch and search cancellation                                   |
 
 ### Progress
 
@@ -279,8 +280,11 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-20 13:14 UTC • The first discovery mutation runs reached the job limit in 10 groups. [ADR-0271](adr/0271-discovery-mutation-ranges.md) splits those and two other long runs by source file and line range. The new jobs selected the same 26,138 source changes. The next nightly will measure duration and detection. The development repeat found 33/41 goals, 1 folded, 0 hidden, with 0/759 independent failures.
 - 2026-12-20 14:02 UTC • The public site opened and the Euler search passed on Pages. The auxiliary search mutation job timed out with 387 of 539 changes tested. Group m completed in 141 minutes with 104 cached results. We split both jobs under [ADR-0271](adr/0271-discovery-mutation-ranges.md) and will check the remaining reports. The 91 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
 - 2026-12-20 14:49 UTC • The angle closure job reached its time limit after reporting 538/574 planned changes. Split angles at declaration boundaries and run the closure file separately. Next verify the requested beta switch in all three deliveries. The 94 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
+- 2026-12-20 14:59 UTC • The maintainer requested an opt-in beta. Added **View → Settings → Discovery (beta)** for both searches. Local Chromium exercised the initial off state, saved settings, denied storage and closing a preview on both layouts. Both CI runs passed on the earlier `1b77539`. At `d62ba68` development remained at 33/41 with one folded, none hidden and no failures in 759 fresh checks. Next run the release and internal suites on the opt-in change and check the remaining long mutation jobs.
 
 ### Done
+
+- [ADR-0272](adr/0272-discovery-beta.md) makes both searches an opt-in beta. [Preference checks](../apps/web/test/public-discovery-beta.test.tsx) cover older workspaces and the tool index. [Run tests](../apps/web/test/discovery-beta.test.ts) cover cancellation, stale callbacks and independent internal branch work. [Browser checks](../apps/web/e2e/discovery-beta.spec.ts) cover unsolicited jobs, commands, panel and palette visibility, current verdicts, reloads, the preview and denied storage. The [worker boundary](adr/0111-public-discovery.md), algorithms, time budgets and measured example corpus stay unchanged.
 
 - [ADR-0271](adr/0271-discovery-mutation-ranges.md) distributes discovery over 94 jobs and retains the aggregate 75% threshold. The tests check ownership of every source line and breaks between declarations or class members.
 
@@ -531,6 +535,9 @@ Hold-out retrieval is 49/74 (66.2%), below the 90% target. Fourteen eligible goa
 No proposed theorem with an unresolved hypothesis is used. Full line incidence alone gives no order on a segment. The distinction is visible on the result card. Unsupported numerical branches are withheld.
 
 ### Changed frozen tests
+
+- [ADR-0272](adr/0272-discovery-beta.md) • `apps/web/test/public-claims-off.test.tsx` and `apps/web/test/discovery-commands.test.tsx` supply an enabled workspace for the existing positive assertions. `apps/web/e2e/discovery-browser.ts` checks for the initial absence of the palette and uses the real setting for discovery and Pages smoke tests.
+- [ADR-0272](adr/0272-discovery-beta.md) • Additions only in `apps/web/e2e/fallback-discovery.spec.ts`, `file-url.spec.ts`, `flows-discovery.spec.ts`, `object-claims.spec.ts`, `public-release.spec.ts` and `shortlist.spec.ts`. Opt in before exercising the two actions, keep all original assertions and check idle public startup before opt-in. The workerless timing interval and size stay unchanged.
 
 - [ADR-0271](adr/0271-discovery-mutation-ranges.md) • `scripts/mutation-discovery.test.ts` retains the 49 previous ids and pins all subdivisions with their parent caches. Replaced ownership of whole files with ownership of complete line ranges and added a check against cuts through function bodies and class members.
 
@@ -1583,6 +1590,45 @@ $ Compare the revised matrix with Stryker 10 and the original scope
 110 total jobs, 94 discovery, 26138 mutants in exactly one job, all original parent assignments intact
 Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned once
 Stryker instrumented 94 discovery groups, identical multiset of 26138 mutations.
+$ pnpm discovery:benchmark (d62ba68)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 4009.5 ms, max 16654.4 ms
+$ GitHub Actions 50630758779 / verify / job 156228780209 (1b77539 before the beta switch)
+ Test Files  829 passed (829)
+      Tests  7203 passed (7203)
+All files          |   95.56 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50630758779 / exports / job 156228780213 (1b77539 before the beta switch)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50630758779 / web / job 156228780004 (1b77539 before the beta switch)
+  1450 passed (24.4m)
+  1268 passed (21.1m)
+$ GitHub Actions 50630762492 / verify / job 156228790819 (1b77539 before the beta switch)
+ Test Files  829 passed (829)
+      Tests  7203 passed (7203)
+All files          |   95.56 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50630762492 / exports / job 156228790809 (1b77539 before the beta switch)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50630762492 / web / job 156228790608 (1b77539 before the beta switch)
+  1450 passed (34.4m)
+  1268 passed (30.2m)
+$ pnpm exec vitest run apps/web/test/{public-discovery-beta.test.tsx,discovery-beta.test.ts} (first run, then after implementation)
+Test Files  2 failed (2)
+Tests  5 failed (5)
+Test Files  2 passed (2)
+Tests  5 passed (5)
+$ Targeted discovery, palette, settings and public boundary tests
+Test Files  24 passed (24)
+Tests  134 passed (134)
+$ Chromium, initial discovery switch, previous claims and contest examples on desktop and phone
+6 passed (49.1s)
+$ Chromium, discovery-beta.spec.ts (public, then internal)
+6 passed (1.0m)
+6 passed (55.9s)
+$ Chromium, local public build, IMO 2026 P2 angles, phone and desktop (offline HTML with network off, then hosted)
+2 passed (25.4s)
+2 passed (29.2s)
+  The local browser blocks file:// navigation with ERR_BLOCKED_BY_ADMINISTRATOR. The offline run served the HTML bytes directly to the browser. The GitHub jobs check file://.
 ```
 
 ### Requests

@@ -30,12 +30,13 @@ ADR-0035 and ADR-0036), the problem library,
 write-ups, general animation, macros, accounts. Constructed numerical loci and
 single-driver sweep playback moved into the public app by ADR-0100.
 
-### Public release boundary (ADR-0065, ADR-0093, ADR-0098, ADR-0111)
+### Public release boundary (ADR-0065, ADR-0093, ADR-0098, ADR-0111, ADR-0272)
 
 Hosted and single-file builds evaluate claims on the current drawing. They show the marks,
 timed notices and results in Objects → Claims described in ADR-0093 and ADR-0098.
-Hosted, installed offline and single-file builds also offer What is special? (`find`) and
-Special positions (`hunt`), with an explicit preview of a position. Both start on demand.
+Hosted, installed offline and single-file builds offer What is special? (`find`) and
+Special positions (`hunt`) as an opt-in beta. Discovery starts off. Both searches
+start on demand after the user enables them. A position requires an explicit preview.
 Keep the dedicated Claim tool, local/global Test interface, counterexample documents, branch
 diagnosis and branch-fix previews internal. Public builds must never dispatch `testClaim` or
 `branchFix`, prewarm the search worker or subscribe to internal test results. Discovery may run local
@@ -617,7 +618,15 @@ reasons; first the Measurements: every number with its definition and value as s
 each row has an eye that hides or shows its object, ADR-0060), Layers (shown, active, locked;
 a new layer, a layer's name and "move the selection here" from the panel, ADR-0060), Help.
 Style is edited in the object card. Objects includes the current claim results (ADR-0098).
-Objects → Claims also exposes discovery, including on a drawing with no claims. The palette,
+View → Settings → Discovery (beta) controls both searches (ADR-0272). The local
+workspace remembers an explicit opt-in when storage permits. A fresh or older workspace
+defaults to off. Documents and URLs cannot change the preference. Turning it off cancels
+the searches and clears search results, highlights and the position preview. Claims in
+the document, their current verdicts and the editing history stay intact. While off,
+omit discovery from the panels, palette and tool search. Standalone discovery commands
+direct the user to Settings without dispatching a job.
+
+When enabled, Objects → Claims exposes discovery even before the first claim. The palette,
 tool search and standalone commands `find`, `discover` and `hunt` reach the same actions
 (ADR-0111). Display progress, cancellation, limits and stale status. Present unexplained
 findings, longer derivations and angle converses, tested identifications, folded standard groups and inspectable
@@ -640,7 +649,7 @@ packages/discovery (ADR-0035). The host, fallback and worker receiver each enfor
 build boundary. Explicit internal builds also accept `testClaim` in packages/claims
 (`local` or `global`, document, claim, seed and sample count) and `branchFix` in
 packages/discovery (ADR-0036). The claim tester yields progress after each sample.
-Public builds start the search worker only on request. Without workers the page runs
+Public builds start the search worker only on explicit request with discovery enabled. Without workers the page runs
 allowed jobs in slices (ADR-0030, ADR-0037, ADR-0052). The 150-object finder gate
 requires every task to stay at or below 150 ms and fewer than 1% above 16 ms.
 

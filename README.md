@@ -108,8 +108,8 @@ figure. Entering a claim shows **True**, **False**, or **Undefined** for three s
 The marks stay on the figure. A change in that claim’s result shows it again for three seconds.
 Open **Objects → Claims** at any time to see each statement and its current result, including
 the reason for an undefined value. Claims survive saves, shares and reopening.
-Use **What is special?** to look for unexpected relations or **Special positions** to explore
-placements. [The workspace guide](docs/workspace.md#explore-a-drawing) explains the checks,
+Turn on **View → Settings → Discovery (beta)** to try **What is special?** and
+**Special positions**. Discovery starts off and can miss useful relations. [The workspace guide](docs/workspace.md#explore-a-drawing) explains the checks,
 limits and claim edits. Local and global Test controls remain internal.
 See [the Olympiad evaluation](docs/benchmarks/discovery-results.md) for the results on
 the bundled diagrams, including comparisons with published solution steps.

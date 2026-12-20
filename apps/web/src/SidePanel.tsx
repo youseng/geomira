@@ -71,6 +71,7 @@ type BodyProps = Pick<
   readonly coincident: number;
   readonly applier: TextApplier;
   readonly wrapScript: boolean;
+  readonly showDiscovery: boolean;
 };
 
 function PanelWriteUp({ store, tab }: Pick<SidePanelProps, 'store' | 'tab'>) {
@@ -91,6 +92,7 @@ const Body = memo(function Body({
   coincident,
   applier,
   wrapScript,
+  showDiscovery,
   undrawable,
   onStyle,
 }: BodyProps) {
@@ -104,7 +106,7 @@ const Body = memo(function Body({
         <ObjectsPanel
           store={store}
           state={state}
-          discovery={discovery}
+          {...(showDiscovery ? { discovery } : {})}
           undrawable={undrawable}
           onStyle={onStyle}
         />
@@ -120,6 +122,7 @@ const Body = memo(function Body({
           state={state}
           runs={runs}
           discovery={discovery}
+          showDiscovery={showDiscovery}
           claimBox={claimBox}
         />
       );
@@ -187,6 +190,7 @@ export function SidePanel(props: SidePanelProps) {
           coincident={scene.coincident.length}
           applier={applier}
           wrapScript={props.workspace?.prefs.wrapScript ?? true}
+          showDiscovery={props.workspace?.prefs.discoveryBeta ?? false}
           undrawable={undrawable}
           onStyle={onStyle}
         />

@@ -1,3 +1,4 @@
+import { toggleDiscovery } from './discovery-setting';
 import { expect, test } from '@playwright/test';
 import { command, openApp, tab } from './helpers';
 
@@ -95,6 +96,7 @@ test('without workers, What is special? on 150 objects completes on the page wit
     Reflect.deleteProperty(window, 'Worker');
   });
   await openApp(page, 'index.html');
+  await toggleDiscovery(page, true);
   const lines = figure();
   expect(lines).toHaveLength(150);
   for (const line of lines) await command(page, line);

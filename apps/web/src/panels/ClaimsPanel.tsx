@@ -18,6 +18,7 @@ import { DiscoverySection } from './DiscoveryPanel';
 import { RunLine } from './RunLine';
 
 export interface ClaimsPanelProps {
+  readonly showDiscovery?: boolean;
   readonly store: EditorStore;
   readonly state: EditorState;
   readonly runs: TestRuns;
@@ -164,7 +165,14 @@ function Claim(props: ClaimProps) {
  * Test and Test globally, and the verdict lines (SPEC §10.5 wording) with their monospace
  * detail; results for an earlier figure are greyed and offer Re-test.
  */
-export function ClaimsPanel({ store, state, runs, discovery, claimBox }: ClaimsPanelProps) {
+export function ClaimsPanel({
+  store,
+  state,
+  runs,
+  discovery,
+  claimBox,
+  showDiscovery,
+}: ClaimsPanelProps) {
   const deferred = useDeferredValue(state);
   const claims = useMemo(() => claimRows(deferred, store.env), [deferred, store]);
   const hyps = useMemo(() => hypothesisRows(deferred, store.env), [deferred, store]);
@@ -208,7 +216,7 @@ export function ClaimsPanel({ store, state, runs, discovery, claimBox }: ClaimsP
           </ul>
         </>
       )}
-      <DiscoverySection store={store} state={state} discovery={discovery} />
+      {showDiscovery && <DiscoverySection store={store} state={state} discovery={discovery} />}
     </div>
   );
 }
