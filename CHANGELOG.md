@@ -10,7 +10,7 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 - Use **Objects → Claims**, the **Discover** palette group or tool search for **What is special?** and **Special positions**, including offline and single-file builds.
 - See unexplained relationships first, then longer derivations, recognized centers and folded standard configurations. Inspect the checks and shorter consequences, highlight objects and add findings as claims with one undo.
 - Look for **Configuration** beside names such as **Nine-point circle**, **Reim’s theorem** and **Radical axis**. Routine angle consequences stay in the hidden list.
-- Look for **Circle from angles** and **Line from angles** when given angles reveal new structure. The [search guide](docs/discovery.md) includes a movable version of IMO 2026 P2.
+- Look for **Circle from angles**, **Line from angles** and **Parallel from angles** when given angles reveal new structure. The [search guide](docs/discovery.md) includes a movable version of IMO 2026 P2.
 - Preview positions and see when results go stale after an edit. Saved figures keep the same format.
 
 ### Upgrading an existing session

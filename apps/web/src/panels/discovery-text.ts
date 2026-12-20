@@ -108,8 +108,10 @@ export function tierLabel(f: Finding): string {
     case 1:
       return f.rankingIncomplete ? 'Ranking incomplete' : 'Unexplained';
     case 2:
-      if ('fromAngles' in f)
+      if ('fromAngles' in f) {
+        if (f.kind === 'parallel') return 'Parallel from angles';
         return f.kind === 'collinear' ? 'Line from angles' : 'Circle from angles';
+      }
       return 'Long derivation';
     case 3:
       return 'Identification';

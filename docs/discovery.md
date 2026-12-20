@@ -28,7 +28,7 @@ These are the 17 kinds tried by the general search. The last column gives the la
 
 Larger incidences can appear as one group. Five points on a circle, for example, can give a single five-point result. Equal lengths or angles can also form a class. The search tries some auxiliary constructions, such as lines through pairs of marked points. It cannot enumerate every expression you can write.
 
-**Which direction matters?** If the given angles imply a new circle, look for **Circle from angles** or a named configuration. If the points already lie on a constructed circle, its immediate chord angles and supplementary angles belong in the hidden index. The finder checks the orientation of ordinary angles. Equal ordinary angles subtending AB from opposite sides generally do not give a cyclic quadrilateral.
+**Which direction matters?** If the given angles imply a new circle, look for **Circle from angles** or a named configuration. If the points already lie on a constructed circle, its immediate chord angles and supplementary angles belong in the hidden index. Look for **Parallel from angles** when a pair of lines is parallel by alternate angles or a bisector combined with another angle relation. The finder checks the orientation of ordinary angles. Equal ordinary angles subtending AB from opposite sides generally do not give a cyclic quadrilateral.
 
 ## Recognized configurations
 

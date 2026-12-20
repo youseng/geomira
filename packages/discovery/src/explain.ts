@@ -120,11 +120,28 @@ function usesAngles(k: Knowledge, d: Derivation): boolean {
   );
 }
 
+// ADR-0265. Equal alternate angles give a pair of parallel lines.
+// Also keep the result of combining a bisector with a different
+// angle relation. A shared normal or a translated line is routine.
+function parallelFromAngles(k: Knowledge, d: Derivation): boolean {
+  if (d.steps.some((s) => s.rule === STATED_ANGLE)) return true;
+  if (
+    k.closure.premises.some(
+      (p) => p.key && d.parents.includes(p.key) && (p.kind === 'dangle' || p.kind === 'angle_eq'),
+    )
+  )
+    return true;
+  const rules = new Set(d.steps.filter((s) => s.coefficient !== undefined).map((s) => s.rule));
+  return rules.has('Angle bisector') && rules.size > 1 && usesAngles(k, d);
+}
+
 /** Consider the converse before its chord and angle consequences. Only
  * the normal local checks can turn one of these candidates into a result. */
 export function structureFromAngles(k: Knowledge, f: Fact, d: Derivation): boolean {
-  if ((f.kind !== 'concyclic' && f.kind !== 'collinear') || f.expressions) return false;
-  if (d.rule !== 'angles' || !d.cost || !usesAngles(k, d)) return false;
+  if (d.rule !== 'angles' || !d.cost) return false;
+  if (f.kind === 'parallel') return parallelFromAngles(k, d);
+  if ((f.kind !== 'concyclic' && f.kind !== 'collinear') || f.expressions || !usesAngles(k, d))
+    return false;
   const c = k.closure;
   const points = f.objects.map((id) => c.points.find(objectKey(id)));
   const sets = f.kind === 'collinear' ? c.lineSets : c.circleSets;

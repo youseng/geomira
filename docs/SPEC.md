@@ -441,7 +441,9 @@ Order the results as follows (ADR-0107, ADR-0110, ADR-0117, ADR-0215).
    the premises. Retain the actual rows, dependencies and orientation checks.
    Also show a checked new circle or alignment obtained from an angle condition
    or a combination of angle relations (ADR-0259), even when its derivation is
-   short. Label the converse with the actual cost. Use the standard group when a
+   short. Include parallelism from a stated or displayed angle equality or a bisector
+   combined with another angle rule (ADR-0265). Label the converse with its actual
+   cost. Use the standard group when a
    named theorem applies. Immediate angle consequences of known circles stay hidden.
 3. Locally checked identifications. Keep the names visible when grouping them.
 4. Standard configurations, folded by triangle where possible. Label identifications
