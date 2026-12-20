@@ -82,7 +82,7 @@ export function orientation(c: ClosureState, a: string, b: string, cc: string, i
   inputs?.push(
     step(`orientation(${a},${b},${cc})=${String(sign)}`, 'Orientation in this drawing', [], 0),
   );
-  return { sign, cos: dot / size, uncertainty: c.band * (1 / aLen + 1 / bLen) };
+  return { sign, sin: cross / size, cos: dot / size, uncertainty: c.band * (1 / aLen + 1 / bLen) };
 }
 
 /** ∡ABC as a row (d(BC) − d(BA)), scaled by s; undefined when a direction is unknown. */

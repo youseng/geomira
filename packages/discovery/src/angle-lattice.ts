@@ -1,9 +1,10 @@
 /** The lattice of closure, map and displayed equations. Screening needs membership only. */
+import { BAND } from '@geomira/num/tolerance';
 import { alignments, alignmentWitness } from './angle-alignment';
 import { crossingNormal } from './crossing-normal';
 import { reflectedBisectors } from './tangent-bisector';
 import { mapRows } from './angle-maps';
-import { AngleVars, factRows } from './angles';
+import { AngleVars, factRows, orientation } from './angles';
 import { closureRows } from './angle-closure';
 import type { Relation } from './angle-sources';
 import type { ClosureState, TermArg } from './closure-view';
@@ -64,6 +65,46 @@ function halfTurn(kind: string, row: Vector): Vector | undefined {
   return twice;
 }
 
+/** ADR-0262. A doubled equation says the two angles agree modulo 90°.
+ * In the original variables check independently that the difference
+ * (or sum) is not an odd quarter turn. Only the requested branch remains.
+ * Do not divide a row of the lattice or add a new unguarded equation. */
+function unambiguousTurn(
+  c: ClosureState,
+  l: Lattice,
+  kind: string,
+  args: readonly TermArg[],
+  row: Vector,
+  inputs?: Input[],
+) {
+  if (kind !== 'angle_eq' && kind !== 'dangle' && kind !== 'angle_sum') return undefined;
+  if (kind === 'angle_sum' && row.get(CONST) !== -MODULUS) return undefined;
+  const twice: Vector = new Map();
+  for (const [i, n] of row) if (i !== CONST) twice.set(i, n * 2);
+  if (!l.contains(twice)) return undefined;
+  const names = args.flatMap((t) => ('key' in t ? [t.key] : []));
+  const [a, b, p, d, e, q] = names;
+  if (!a || !b || !p || !d || !e || !q) return undefined;
+  const first = orientation(c, a, b, p, inputs);
+  const second = orientation(c, d, e, q, inputs);
+  if (!first || !second) return undefined;
+  const product = first.sin * second.sin;
+  const directed = kind === 'dangle' ? product : Math.abs(product);
+  const cosine = first.cos * second.cos + (kind === 'angle_sum' ? -directed : directed);
+  const bound = Math.max(BAND, 2 * (first.uncertainty + second.uncertainty));
+  if (!Number.isFinite(cosine) || !(Math.abs(cosine) > bound)) return undefined;
+  const op = kind === 'angle_sum' ? 'sum' : 'difference';
+  inputs?.push(
+    step(
+      `cos(${op}(${kind},${names.join(',')})) ≠ 0`,
+      'Not an odd quarter turn in this drawing',
+      [],
+      0,
+    ),
+  );
+  return twice;
+}
+
 /** Four marks give three possible pairs of complementary chords. The
  * two chords in a pair give the same row up to sign. Keep the original
  * order first. Every order passes the usual distinctness and circle test. */
@@ -95,6 +136,7 @@ export function anglesFollow(
   if (!rows?.length) return false;
   const twice = rows[0] && halfTurn(kind, rows[0]);
   if (twice && l.contains(twice)) return true;
+  if (rows[0] && unambiguousTurn(c, l, kind, args, rows[0])) return true;
   if (kind === 'collinear') return !alignments(c, vars, l, args).next().done;
   return kind === 'perpendicular' && crossingNormal(c, vars, l, args) !== undefined;
 }
@@ -158,7 +200,14 @@ function fromRows(
         return best(direct, right);
       }
     }
-    if (source === undefined) return undefined;
+    if (source === undefined) {
+      const twice = unambiguousTurn(c, l, kind, args, row, inputs);
+      if (!twice) return undefined;
+      return step(goal, 'Doubled angles with the quarter turn excluded', [
+        ...inputs,
+        vars.sources.combination(twice, l),
+      ]);
+    }
     inputs.push(source);
   }
   return step(goal, 'Angle chasing', inputs, 0);
