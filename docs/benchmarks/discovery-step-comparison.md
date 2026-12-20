@@ -10,10 +10,10 @@ Both columns count a visible step, including a member of a folded standard group
 | Set | Baseline | Current | Both | Gained | Lost | Ahead before | Ahead now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Shortlist 2006–2015 | 10 / 71 | 41 / 71 | 8 | 33 | 2 | 1.5 / 7 | 2 / 11 |
-| Shortlist 2016–2025 | 13 / 69 | 26 / 69 | 9 | 17 | 4 | 2 / 5 | 2 / 11 |
-| IMO | 3 / 16 | 7 / 16 | 3 | 4 | 0 | 5 / 7 | 1 / 11 |
-| Held-out | 16 / 85 | 33 / 85 | 12 | 21 | 4 | 2.5 / 5 | 2 / 11 |
-| All | 26 / 156 | 74 / 156 | 20 | 54 | 6 | 2 / 7 | 2 / 11 |
+| Shortlist 2016–2025 | 13 / 69 | 27 / 69 | 9 | 18 | 4 | 2 / 5 | 2 / 11 |
+| IMO | 3 / 16 | 8 / 16 | 3 | 5 | 0 | 5 / 7 | 1.5 / 11 |
+| Held-out | 16 / 85 | 35 / 85 | 12 | 23 | 4 | 2.5 / 5 | 2 / 11 |
+| All | 26 / 156 | 76 / 156 | 20 | 56 | 6 | 2 / 7 | 2 / 11 |
 
 ## Independent check of the same runs
 
@@ -23,10 +23,10 @@ The audit covers every displayed link, including links unrelated to the selected
 | Set | Failures / links before | Failures / links now | Visible saved goals before |
 | --- | --- | --- | --- |
 | Shortlist 2006–2015 | 3 / 1186 | 0 / 1089 | 16 / 41 |
-| Shortlist 2016–2025 | 0 / 1475 | 0 / 1432 | 28 / 60 |
-| IMO | 0 / 360 | 0 / 275 | 8 / 14 |
-| Held-out | 0 / 1835 | 0 / 1707 | 36 / 74 |
-| All | 3 / 3021 | 0 / 2796 | 52 / 115 |
+| Shortlist 2016–2025 | 0 / 1475 | 0 / 1433 | 28 / 60 |
+| IMO | 0 / 360 | 0 / 276 | 8 / 14 |
+| Held-out | 0 / 1835 | 0 / 1709 | 36 / 74 |
+| All | 3 / 3021 | 0 / 2798 | 52 / 115 |
 
 ## Individual selections
 
@@ -120,7 +120,7 @@ The [step table](discovery-solutions.md) gives the expression, solution number, 
 | [isl-2016-g7](../../examples/isl/isl-2016-g7.geo) | Shortlist 2016–2025 | Hidden | T1 (4) | Gained |
 | [isl-2016-g8](../../examples/isl/isl-2016-g8.geo) | Shortlist 2016–2025 | Unsearched | Unsearched | – |
 | [isl-2017-g1](../../examples/isl/isl-2017-g1.geo) | Shortlist 2016–2025 | Miss | Miss | – |
-| [isl-2017-g2](../../examples/isl/isl-2017-g2.geo) | Shortlist 2016–2025 | Miss | Hidden | – |
+| [isl-2017-g2](../../examples/isl/isl-2017-g2.geo) | Shortlist 2016–2025 | Miss | T4 (2) | Gained |
 | [isl-2017-g3](../../examples/isl/isl-2017-g3.geo) | Shortlist 2016–2025 | Miss | T1 (0) | Gained |
 | [isl-2017-g4](../../examples/isl/isl-2017-g4.geo) | Shortlist 2016–2025 | Shown (5) | T1 (7) | Both |
 | [isl-2017-g5](../../examples/isl/isl-2017-g5.geo) | Shortlist 2016–2025 | Miss | T1 (2) | Gained |
@@ -190,7 +190,7 @@ The [step table](discovery-solutions.md) gives the expression, solution number, 
 | [imo-2015-p3](../../examples/imo/imo-2015-p3.geo) | IMO | Shown (7) | T1 (0) | Both |
 | [imo-2015-p4](../../examples/imo/imo-2015-p4.geo) | IMO | Miss | Hidden | – |
 | [imo-2016-p1](../../examples/imo/imo-2016-p1.geo) | IMO | Miss | Hidden | – |
-| [imo-2017-p4](../../examples/imo/imo-2017-p4.geo) | IMO | Miss | Hidden | – |
+| [imo-2017-p4](../../examples/imo/imo-2017-p4.geo) | IMO | Miss | T4 (2) | Gained |
 | [imo-2018-p1](../../examples/imo/imo-2018-p1.geo) | IMO | Miss | Miss | – |
 | [imo-2018-p6](../../examples/imo/imo-2018-p6.geo) | IMO | Unsearched | Unsearched | – |
 | [imo-2019-p2](../../examples/imo/imo-2019-p2.geo) | IMO | Miss | Miss | – |

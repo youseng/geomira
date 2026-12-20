@@ -8,10 +8,10 @@ The [inspector](../../packages/discovery/src/inspect.ts) took the first matching
 | Target | Hidden | Under construction | Under results | Opened | Withheld | Audit failures |
 | --- | --- | --- | --- | --- | --- | --- |
 | Saved goal | 15 | 0 | 15 | 15 | 0 | 0 |
-| Solution step | 35 | 13 | 22 | 35 | 0 | 0 |
-| All | 50 | 13 | 37 | 50 | 0 | 0 |
+| Solution step | 33 | 11 | 22 | 33 | 0 | 0 |
+| All | 48 | 11 | 37 | 48 | 0 | 0 |
 
-Each revealed statement was checked again on the current drawing and on 50 independent local placements. This tests the actual stored expression, which may use a different order of arguments or contain more members than the target. The additional interval check had 2,550 compatible results, 0 conflicts and 0 unavailable or undefined evaluations.
+Each revealed statement was checked again on the current drawing and on 50 independent local placements. This tests the actual stored expression, which may use a different order of arguments or contain more members than the target. The additional interval check had 2,448 compatible results, 0 conflicts and 0 unavailable or undefined evaluations.
 
 ## Where to look
 
@@ -41,7 +41,6 @@ Ranks refer to the complete, seeded run. “Result 3, item 2” means the second
 | [isl-2016-g6](../../examples/isl/isl-2016-g6.geo) | Goal | `perpendicular(line(P, Q), line(A, C))` | Result 13, item 1 | numeric, 200/200 | 2 | `perpendicular(line(A, C), line(P, Q))` |
 | [isl-2016-g6](../../examples/isl/isl-2016-g6.geo) | Step | `on(Q, ω)` | Result 8, item 13 | numeric, 200/200 | 1 | `on(Q, ω)` |
 | [isl-2017-g1](../../examples/isl/isl-2017-g1.geo) | Goal | `concurrent(m, line(A, C), line(B, D))` | Result 3, item 1 | numeric, 200/200 | 2 | `concurrent(m, line(B, D), line(C, A))` |
-| [isl-2017-g2](../../examples/isl/isl-2017-g2.geo) | Step | `parallel(line(R, J), line(A, R'))` | Construction, item 292 | numeric, 200/200 | 19 | `parallel(line(R, J), line(R', A))` |
 | [isl-2018-g4](../../examples/isl/isl-2018-g4.geo) | Goal | `concurrent(line(A, A_2), line(B, B_2), line(C, C_2))` | Result 2, item 2 | exact over Q, 200/200 | 3 | `concurrent(a, b, c)` |
 | [isl-2018-g4](../../examples/isl/isl-2018-g4.geo) | Step | `∡BA_1C = ∡B_2A_1C_2` | Result 11, item 48 | exact over Q, 200/200 | 8 | `∡B_2A_1C_2 = ∡BA_1C` |
 | [isl-2019-g1](../../examples/isl/isl-2019-g1.geo) | Step | `on(T, Γ)` | Result 2, item 8 | exact over Q, 200/200 | 1 | `on(T, Γ)` |
@@ -67,7 +66,6 @@ Ranks refer to the complete, seeded run. “Result 3, item 2” means the second
 | [isl-2025-g6](../../examples/isl/isl-2025-g6.geo) | Step | `on(Q, Ω)` | Result 10, item 25 | exact over Q, 200/200 | 1 | `on(Q, Ω)` |
 | [imo-2015-p4](../../examples/imo/imo-2015-p4.geo) | Step | `∠KFA = ∠BGE` | Construction, item 771 | numeric, 200/200 | 15 | `∠BGE = ∠AFK` |
 | [imo-2016-p1](../../examples/imo/imo-2016-p1.geo) | Step | `concyclic(E, F, M, X)` | Result 21, item 38 | numeric, 200/200 | 14 | `concyclic(F, E, M, X)` |
-| [imo-2017-p4](../../examples/imo/imo-2017-p4.geo) | Step | `parallel(line(R, K), line(A, T))` | Construction, item 292 | numeric, 200/200 | 19 | `parallel(line(R, K), line(T, A))` |
 | [imo-2024-p4](../../examples/imo/imo-2024-p4.geo) | Goal | `∠KIL + ∠YPX = 180°` | Result 11, item 32 | numeric, 200/200 | 2 | `∠KIL + ∠XPY = 180` |
 | [imo-2025-p2](../../examples/imo/imo-2025-p2.geo) | Step | `concyclic(D, A, M, P)` | Construction, item 253 | numeric, 200/200 | 8 | `concyclic(M, A, D, P)` |
 

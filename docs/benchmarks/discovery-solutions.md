@@ -8,9 +8,9 @@ Each drawing gets one step from one route to a solution. Hits include listed mem
 | Set | Figures | No expression | Unsearched | Eligible | Hits | In fold | Hidden | Above med / p90 | Hits / stable | T1 + T2 units | Failures / links |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 41 | 12 | 15 | 2 / 11 | 41 / 58 | 450 | 0 / 1089 |
-| Shortlist 2016–2025 | 76 | 5 | 2 | 69 | 26 | 0 | 16 | 2 / 11 | 26 / 68 | 612 | 0 / 1432 |
-| IMO | 17 | 0 | 1 | 16 | 7 | 0 | 4 | 1 / 11 | 7 / 15 | 148 | 0 / 275 |
-| All | 169 | 7 | 6 | 156 | 74 | 12 | 35 | 2 / 11 | 74 / 141 | 1210 | 0 / 2796 |
+| Shortlist 2016–2025 | 76 | 5 | 2 | 69 | 27 | 1 | 15 | 2 / 11 | 27 / 68 | 612 | 0 / 1433 |
+| IMO | 17 | 0 | 1 | 16 | 8 | 1 | 3 | 1.5 / 11 | 8 / 15 | 148 | 0 / 276 |
+| All | 169 | 7 | 6 | 156 | 76 | 14 | 33 | 2 / 11 | 76 / 141 | 1210 | 0 / 2798 |
 
 ## Second check of displayed links
 
@@ -20,9 +20,9 @@ One interval calculation for the original drawing and each successful independen
 | Set | Compatible | Conflicts | Unavailable | Undefined |
 | --- | --- | --- | --- | --- |
 | Shortlist 2006–2015 | 55539 | 0 | 0 | 0 |
-| Shortlist 2016–2025 | 73004 | 0 | 28 | 0 |
-| IMO | 14025 | 0 | 0 | 0 |
-| All | 142568 | 0 | 28 | 0 |
+| Shortlist 2016–2025 | 73055 | 0 | 28 | 0 |
+| IMO | 14076 | 0 | 0 | 0 |
+| All | 142670 | 0 | 28 | 0 |
 
 ## By year
 
@@ -40,7 +40,7 @@ One interval calculation for the original drawing and each successful independen
 | isl-2014 | 7 | 0 | 0 | 7 | 3 | 1 | 2 | 2 / 3 | 3 / 5 | 32 | 0 / 83 |
 | isl-2015 | 8 | 1 | 0 | 7 | 3 | 1 | 3 | 8 / 13 | 3 / 6 | 67 | 0 / 142 |
 | isl-2016 | 8 | 1 | 1 | 6 | 2 | 0 | 3 | 4 / 4 | 2 / 6 | 72 | 0 / 182 |
-| isl-2017 | 7 | 0 | 0 | 7 | 4 | 0 | 1 | 1.5 / 7 | 4 / 7 | 78 | 0 / 166 |
+| isl-2017 | 7 | 0 | 0 | 7 | 5 | 1 | 0 | 2 / 7 | 5 / 7 | 78 | 0 / 167 |
 | isl-2018 | 7 | 1 | 1 | 5 | 1 | 0 | 1 | 4 / 4 | 1 / 5 | 39 | 0 / 114 |
 | isl-2019 | 8 | 1 | 0 | 7 | 1 | 0 | 2 | 11 / 11 | 1 / 7 | 42 | 0 / 110 |
 | isl-2020 | 8 | 1 | 0 | 7 | 3 | 0 | 0 | 2 / 8 | 3 / 6 | 46 | 0 / 92 |
@@ -51,7 +51,7 @@ One interval calculation for the original drawing and each successful independen
 | isl-2025 | 7 | 0 | 0 | 7 | 2 | 0 | 3 | 5.5 / 8 | 2 / 7 | 78 | 0 / 136 |
 | imo-2015 | 2 | 0 | 0 | 2 | 1 | 0 | 1 | 0 / 0 | 1 / 2 | 16 | 0 / 26 |
 | imo-2016 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | – / – | 0 / 1 | 14 | 0 / 35 |
-| imo-2017 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | – / – | 0 / 1 | 2 | 0 / 2 |
+| imo-2017 | 1 | 0 | 0 | 1 | 1 | 1 | 0 | 2 / 2 | 1 / 1 | 2 | 0 / 3 |
 | imo-2018 | 2 | 0 | 1 | 1 | 0 | 0 | 0 | – / – | 0 / 1 | 3 | 0 / 3 |
 | imo-2019 | 2 | 0 | 0 | 2 | 1 | 0 | 0 | 11 / 11 | 1 / 2 | 17 | 0 / 46 |
 | imo-2020 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | – / – | 0 / 1 | 1 | 0 / 1 |
@@ -160,7 +160,7 @@ Physical page numbers count from the cover. The result column gives the tier wit
 | [isl-2016-g7](../../examples/isl/isl-2016-g7.geo) | 2016 G7, sol. 2, part b, p. 71 | The power of P gives a circle through X, I, O and Y. This allows the solution to read angle XIY at O. | `concyclic(X, I, O, Y)` | true • numeric • 50/50 | T1 (4) | 0 / 51 | – |
 | [isl-2016-g8](../../examples/isl/isl-2016-g8.geo) | 2016 G8, sol. unnumbered, p. 72 | The angle bisector gives BA₁/A₁C = BA/AC. The solution uses this ratio to compare A₁ with a second point on BC and establish that angle A₁B₁C₁ is acute. | `BA_1/A_1C = BA/AC` | true • numeric • 50/50 | eight points: too many tuples to search in v1 | 0 / 1 | The finder does not search general equalities of two length ratios. |
 | [isl-2017-g1](../../examples/isl/isl-2017-g1.geo) | 2017 G1, sol. 1, p. 58 | The perpendicular bisectors of AC and BD meet on the internal bisector at E. This supplies the half-angle at E in the quadrilateral angle sum. | `concurrent(perp_bisector(A, C), perp_bisector(B, D), bisector(A, E, D))` | true • numeric • 50/50 | miss | 0 / 5 | The three auxiliary bisectors are constructed inline. |
-| [isl-2017-g2](../../examples/isl/isl-2017-g2.geo) | 2017 G2, sol. 2, p. 60 | RJ is parallel to AR′. Reflecting A in S then gives a point on RJ for the cyclic quadrilateral argument. | `parallel(line(R, J), line(A, R'))` | true • numeric • 50/50 | hidden | 0 / 2 | – |
+| [isl-2017-g2](../../examples/isl/isl-2017-g2.geo) | 2017 G2, sol. 2, p. 60 | RJ is parallel to AR′. Reflecting A in S then gives a point on RJ for the cyclic quadrilateral argument. | `parallel(line(R, J), line(A, R'))` | true • numeric • 50/50 | T4 (2) | 0 / 3 | – |
 | [isl-2017-g3](../../examples/isl/isl-2017-g3.geo) | 2017 G3, sol. unnumbered, p. 61 | AH is tangent at H to the circle through P, Q and H. The similarity with ABC then identifies the corresponding tangent at A. | `tangent(line(A, H), w)` | true • exact over Q • 50/50 | T1 (0) | 0 / 11 | – |
 | [isl-2017-g4](../../examples/isl/isl-2017-g4.geo) | 2017 G4, sol. 3, p. 63 | M bisects an arc PQ, so MP = MQ. The tangent at M is therefore parallel to PQ, as needed for the homothety. | `MP = MQ` | true • numeric • 50/50 | T1 (7) | 0 / 46 | – |
 | [isl-2017-g5](../../examples/isl/isl-2017-g5.geo) | 2017 G5, sol. 1, p. 64 | The radical axes AC, A₁C₁ and BE meet at one point. Its power links the given circle to the circle through A, C and D. | `concurrent(line(A, C), line(A_1, C_1), line(B, E))` | true • numeric • 50/50 | T1 (2) | 0 / 11 | – |
@@ -236,7 +236,7 @@ Physical page numbers count from the cover. The result column gives the tier wit
 | [imo-2015-p3](../../examples/imo/imo-2015-p3.geo) | 2015 G6, sol. 2, p. 55 | Q lies on MH. The tangent at H to the circle through K, Q and H is therefore perpendicular to MH in the radical centre argument. | `collinear(M, H, Q)` | true • numeric • 50/50 | T1 (0) | 0 / 6 | – |
 | [imo-2015-p4](../../examples/imo/imo-2015-p4.geo) | 2015 G2, sol. Comment 2, p. 46 | ∠KFA equals ∠BGE. Similarity with triangle BGE then gives ∠KFA = ∠AGL, which makes FK and GL symmetric about AO. | `∠KFA = ∠BGE` | true • numeric • 50/50 | hidden | 0 / 20 | – |
 | [imo-2016-p1](../../examples/imo/imo-2016-p1.geo) | 2016 G1, sol. 2, method 1, p. 48 | E, F, M and X lie on a circle. This completes a set of three circles with BD, EM and FX as their radical axes. | `concyclic(E, F, M, X)` | true • numeric • 50/50 | hidden | 0 / 35 | – |
-| [imo-2017-p4](../../examples/imo/imo-2017-p4.geo) | 2017 G2, sol. 2, p. 60 | RK is parallel to AT. The reflection of A in S therefore lies on RK, setting up the cyclic quadrilateral used for tangency. | `parallel(line(R, K), line(A, T))` | true • numeric • 50/50 | hidden | 0 / 2 | – |
+| [imo-2017-p4](../../examples/imo/imo-2017-p4.geo) | 2017 G2, sol. 2, p. 60 | RK is parallel to AT. The reflection of A in S therefore lies on RK, setting up the cyclic quadrilateral used for tangency. | `parallel(line(R, K), line(A, T))` | true • numeric • 50/50 | T4 (2) | 0 / 3 | – |
 | [imo-2018-p1](../../examples/imo/imo-2018-p1.geo) | 2018 G1, sol. 2, p. 38 | Translating F by the vector DA gives a point on Γ. The corresponding translation of G by EA completes a cyclic isosceles trapezoid. | `on(translate(F, D, A), Γ)` | true • numeric • 50/50 | miss | 0 / 3 | The fourth vertex of the auxiliary parallelogram is constructed inline. |
 | [imo-2018-p6](../../examples/imo/imo-2018-p6.geo) | 2018 G6, sol. 2, part 1, equation (1), p. 51 | XB/XD equals AB/CD. The sine rule then gives equal sines for ∠AXB and ∠CXD. | `XB/XD = AB/CD` | true • numeric • false on draw 1 (numeric) | eight points: too many tuples to search in v1 | 0 / 0 | The finder does not search ratios of four lengths. With X rounded as stored, the two ratios differ by about 6.8 × 10⁻¹⁷. |
 | [imo-2019-p2](../../examples/imo/imo-2019-p2.geo) | 2019 G3, sol. 2, intersecting case, p. 60 | By Pappus’s theorem, C, A₁Q ∩ B₁P and AQ ∩ BP lie on one line. It becomes the radical axis of the two auxiliary circles. | `collinear(C, intersect(line(A_1, Q), line(B_1, P)), intersect(line(A, Q), line(B, P)))` | true • exact over Q • 50/50 | miss | 0 / 3 | Both intersections are constructed inline. This case assumes lines PP₁ and QQ₁ meet at a finite point. |

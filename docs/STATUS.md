@@ -219,7 +219,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 02:55 UTC • [ADR-0256](adr/0256-discovery-mutation-groups.md) distributes the new discovery files across the nightly jobs. At `ffee5fa` the earlier layout would have left 17,877 of 25,405 mutants in one job. The revised layout assigns at most 632 on this source. The partition, threshold and timeout tests passed. Under concurrent load, the initial Stryker test run reached one five-second test timeout. Repeat it independently. The development and hold-out results remain 33/41 and 48/74.
 
-- 2026-12-20 02:57 UTC • The final [explanation audit](benchmarks/discovery-explanations.md) found no errors in 199,006 entries. The [public preview](benchmarks/discovery-browser.md) completed 162 of 169 finder runs without a time stop. Across seven slower drawings and two rounds, 30 seconds finished more rankings but did not recover additional reference steps. The default remains 20 seconds per request. Public activation and validation follow.
+- 2026-12-20 02:57 UTC • Before adding Reim’s theorem, the [explanation audit](benchmarks/discovery-explanations.md) found no errors in 199,006 entries. The [public preview](benchmarks/discovery-browser.md) completed 162 of 169 finder runs without a time stop. Across seven slower drawings and two rounds, 30 seconds finished more rankings but did not recover additional reference steps. The default remains 20 seconds per request. Public activation and validation follow.
 
 - 2026-12-20 03:02 UTC • [ADR-0257](adr/0257-reim.md) names a checked parallelism previously hidden by the directed angle calculation. The 24 rational configurations passed exact and local checks. Repeat the archive and public checks with this rule.
 
@@ -230,6 +230,10 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-20 03:23 UTC • On the [Reim build](adr/0257-reim.md) the 125 drawings with saved goals kept all 129 goal rows at the same ranks. The two versions of [2017 G2, Solution 2](https://www.imo-official.org/assets/documents/problems/2017/IMO2017SL.pdf#page=60) each gained a folded step. In the IMO drawing this is RK parallel to AT. The full archive rerun and the hosted trial are in progress.
 
 - 2026-12-20 03:24 UTC • W7. Enabled the two discovery actions in the public builds. Regenerated both registry guides. Verify the shipping configuration on the branch and the merge candidate.
+
+- 2026-12-20 04:05 UTC • The full rerun includes [Reim’s theorem](adr/0257-reim.md). The [comparison with published steps](benchmarks/discovery-step-comparison.md) shows 56 gains and 6 losses since baseline. No displayed statement failed the independent checks. Five of the 169 hosted searches reached the time limit. We [replayed those five drawings twice](benchmarks/discovery-browser.md#twenty-or-thirty-seconds). At 30 seconds, eight of ten searches finished, up from three, with no extra selected steps.
+
+- 2026-12-20 04:13 UTC • The shipping build at `58cd4d9` passed local verification and [branch CI](https://github.com/youseng/geomira/actions/runs/50575434252), including 1,429 public and 1,246 internal browser checks. All 83 export inputs behaved as expected. The hosted worker used on the 169 drawings matches this release byte for byte. The following commit changes only the evaluation reports and this log. The PR records the final verification and the checks of its merge candidate.
 
 ### Done
 
@@ -404,6 +408,10 @@ The 45 entries below propose candidates. The finder checks each candidate before
 
 ### Independent checks
 
+The [final benchmark](benchmarks/discovery-results.md) and [solution review](benchmarks/discovery-solutions.md) include the Reim rule. The finder surfaced **76/156** eligible steps, up from 26. Of those, 65 came in the first ten results. The earlier Shortlists contributed 41/71, the recent Shortlists 27/69 and the IMO drawings 8/16. Counting [distinct problems](benchmarks/discovery-coverage.md#counting-each-problem-once) gives 68/141. Two gains come from the same solution in different notation. In [2017 G2, Solution 2](https://www.imo-official.org/assets/documents/problems/2017/IMO2017SL.pdf#page=60) the step is RJ parallel to AR′. The IMO drawing uses RK parallel to AT.
+
+All 2,798 displayed links passed on the current figure and 50 fresh placements each. The [additional interval check](benchmarks/discovery-solutions.md#second-check-of-displayed-links) found 142,670 compatible cases, 28 unavailable and no conflicts. The [explanation audit](benchmarks/discovery-explanations.md) checked 199,014 entries and found all 1,878 known supplementary-angle pairs hidden. The tier 1 and 2 statements and the data used to rate the first open cards matched the previous review byte for byte.
+
 The [tool guarantee check](benchmarks/discovery-guarantees.md) compared all 2,301 links in tiers 1 and 2 with 6,089 direct statements from registered tool signatures. There were no exact repeats in the 1,301 open links or 69 placement folds. Two were available in the details of larger classes. The [source check](benchmarks/discovery-coverage.md) located all 168 booklet citations in the correct problem sections. IMO 2026 P2 has a separate source.
 
 The [simulated medalist panel](benchmarks/discovery-panel.md) used the frozen seed 41207 at `0718c4d`. Its independent reader saw only the 20 numbered sources and up to ten ordered units in each. The 149 ratings were 63 trivial, 30 standard, 35 useful and 21 key. Among tiers 1 and 2 the reader rated 44 trivial and 25 standard. The report lists all those statements, 50 routine links in mixed classes and the other ratings. These are subjective judgments. The [point identification change](adr/0215-group-identifications-of-one-point.md) labels every recognition as **Configuration** and lists all names for adjacent readings of a point in one heading.
@@ -430,7 +438,7 @@ The [three baseline disagreements](benchmarks/discovery-review.md#replaying-the-
 
 On the public preview with the first scheduler, all 169 searches returned through the dedicated worker. A separate check of 2,852 statements found no failures. With the shared scheduler all four focused examples passed on desktop and at 390 × 664. They cover the original nine-point example, the same drawing without the named circle and saved claims, direct cyclic supplements, and the polar incidence from 2009 G4. The two nine-point searches on both viewports displayed the group even though they reached the time limit. The other two searches finished within it.
 
-On the [hosted candidate](benchmarks/discovery-browser.md), 82/115 eligible goals and 74/156 selected solution steps were visible, including five goals and three steps in **Ranking incomplete**. The 2,798 links passed on the current drawing and 50 independent placements. The additional interval check gave 142,670 compatible results and 28 unavailable calculations with no conflicts. All 1,648 direct opposite-angle sums from known cyclic quadrilaterals were hidden. Another 1,218 links passed in the paired worker replays and 46 passed in the eight other built-in examples.
+On the [hosted candidate](benchmarks/discovery-browser.md), 82/115 eligible goals and 76/156 selected steps were visible, including one goal in **Ranking incomplete**. All 156 solution-step outcomes agreed with the complete run. The 2,825 links passed on the current drawing and 50 independent placements. The interval check returned 144,047 compatible results, 28 unavailable or undefined and zero conflicts. All 1,844 direct opposite-angle sums from known cyclic quadrilaterals were hidden. Another 2,041 links passed in the paired worker replays over the two versions and 46 passed in the eight other built-in examples.
 
 All 169 [phone-sized searches](benchmarks/discovery-browser.md#special-positions-on-a-phone-sized-screen) for special positions returned without a stop. Enter and Escape opened and closed all 335 previews. The original documents were unchanged. After applying and reopening each proposed edit separately, all 944 statements passed the independent checks.
 
@@ -441,7 +449,7 @@ Hold-out retrieval is 48/74 (64.9%), below the 90% target. Fifteen eligible goal
 ### Known bugs
 
 - Related results can still be repetitive. In [drawing 7 of the second panel](benchmarks/discovery-panel-followup.md), compare the seven cyclicities in positions 4 through 10. Similar arguments need separate incidence and order information before one can explain the others.
-- Some short consequences can be useful in a solution. The [inspection report](benchmarks/discovery-hidden.md) gives all 15 such goals and 35 intermediate steps, with the parent or construction section to open. Each passed the current check and 50 fresh checks. These matches get no benchmark credit.
+- Some short consequences can be useful in a solution. The [inspection report](benchmarks/discovery-hidden.md) gives all 15 such goals and 33 intermediate steps, with the parent or construction section to open. Each passed the current check and 50 fresh checks. These matches get no benchmark credit.
 
 - The internal numerical claim tester can accept a false coincidence after nested circumcenters and trigonometric evaluation. Use the input and length comparison in [the reproduction](../packages/discovery/test/angular-convergence.test.ts) with the local tester alone. Discovery now vetoes this result. Explicit local and global testing remain internal.
 - At the baseline, `pnpm discovery:benchmark --all --out report.md` produced one independent failure. The same check at `0b26803` produced none. The earlier clipping, empty list, navigation and verification failures were corrected. The [public browser run](https://github.com/youseng/geomira/actions/runs/50538859327) passed those cases.
@@ -987,6 +995,67 @@ $ pnpm docs:tools
 wrote /workspace/geomira/docs/tools.md
 $ pnpm docs:lang
 wrote /workspace/geomira/docs/language.md
+
+$ pnpm discovery:benchmark --all --out report.md --panel blind.md  (fa1e598, then 33527f6, same CPU affinity)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/830 audit failures | median 4450.1 ms, max 20853.5 ms
+Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1431 audit failures | median 6696.8 ms, max 35351.0 ms
+Development | 48 figures, 49 claims | 16/41 eligible found (39.0%), 0 folded, 3 hidden | above median 1, p90 3 | 1/949 audit failures | median 3394.2 ms, max 10293.4 ms
+Hold-out | 77 figures, 80 claims | 36/74 eligible found (48.6%), 0 folded, 12 hidden | above median 1, p90 4 | 0/1648 audit failures | median 2371.0 ms, max 22517.7 ms
+$ pnpm discovery:review --all --out solutions.md --panel upper.json --presentation visible.json
+| All | 169 | 7 | 6 | 156 | 76 | 14 | 33 | 2 / 11 | 76 / 141 | 1210 | 0 / 2798 |
+| All | 142670 | 0 | 28 | 0 |
+$ Before and after, including standard groups
+| All | 26 / 156 | 76 / 156 | 20 | 56 | 6 | 2 / 7 | 2 / 11 |
+| All | 3 / 3021 | 0 / 2798 | 52 / 115 |
+| All distinct problems | 153 | 44 / 102 | 70 / 102 | 23 / 141 | 68 / 141 |
+$ pnpm discovery:audit --all --out report.md
+| All | 169 | 199014 | 0 |
+| All | Tiers 1 and 2 | 2301 | 0 | 0 | 0 | 0 | 0 |
+| All | Identifications | 346 | 0 | 0 | 0 | 0 | 0 |
+| All | Configurations in folds | 151 | 0 | 0 | 0 | 0 | 0 |
+| All | Hidden | 198632 | 56 | 56 | 261 | 524 | 1878 |
+$ pnpm exec tsx inspect-matches.ts <previously matched drawings>
+| All | 48 | 11 | 37 | 48 | 0 | 0 |
+$ Public Chromium, 169 drawings with the Reim rule
+  169 passed (24.0m)
+| All | 82 / 115 | 1 | 14 | 1 |
+| All | 76 / 156 | 14 | 33 | 0 |
+| All | 169 | 5 | 11 | 4.6 | 12.79 | 20.59 | 0 / 2825 |
+$ Paired worker replays at 20 and 30 seconds (current and earlier builds)
+| Combined | 20 s | 3 / 10 | 519 | 84 | 5 / 8 | 2 / 10 | 0 / 411 |
+| Combined | 30 s | 8 / 10 | 582 | 0 | 4 / 8 | 2 / 10 | 0 / 412 |
+| Combined | 20 s | 6 / 14 | 746 | 106 | 10 / 12 | 6 / 14 | 0 / 594 |
+| Combined | 30 s | 12 / 14 | 838 | 0 | 8 / 12 | 6 / 14 | 0 / 624 |
+$ Open the two 2017 examples and check Reim’s theorem
+  2 passed (16.3s)
+
+$ pnpm verify  (local 58cd4d9)
+ Test Files  819 passed (819)
+      Tests  7162 passed (7162)
+All files          |   95.55 |    90.34 |   99.31 |   98.15 |
+$ GitHub Actions 50575434252 / verify / job 156056653889  (58cd4d9)
+ Test Files  819 passed (819)
+      Tests  7162 passed (7162)
+All files          |   95.55 |    90.34 |   99.31 |   98.15 |
+$ GitHub Actions 50575434252 / exports / job 156056654077  (58cd4d9)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50575434252 / web / job 156056653981  (58cd4d9)
+  1429 passed (24.4m)
+  1246 passed (21.0m)
+$ pnpm rules  (from pnpm verify)
+ok   tolerance: 2463 files scanned, 0 violation(s)
+ok   file-length: 2463 files scanned, 0 violation(s)
+ok   test-count: 7162 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2463 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2463 files scanned, 0 violation(s)
+$ pnpm build && playwright test --project=discovery-chromium --project=pages --grep="hosted|offline|smoke" --workers=1  (local Chromium)
+  15 passed (1.4m)
+$ Compare the hosted browser trial with the public release worker, SHA-256
+ecc5e7328ef45b7798277703d4f6d7f89360836360c8c5686034449c5a39ce85  test-worker-C_RWqQ8y.js
+$ Four .geo documents without claims, import, search, keyboard expansion, add and undo
+  4 passed (42.1s)
 ```
 
 ### Requests

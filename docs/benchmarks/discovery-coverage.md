@@ -4,8 +4,6 @@ The [drawing index](../examples-source.md) covers 152 of the 156 numbered geomet
 
 I compared the geometry headings of all 20 [archived booklets](discovery-solution-protocol.md#scope-and-sources) with the [catalogue test](../../apps/web/test/shortlist-coverage.test.ts), the example file names and the [solution selections](solution-steps.json). Each annual sequence runs from G1 to the number in the first count column. Count both versions of 2021 G3 as one problem number. Each year links to its official booklet.
 
-I checked the physical page of each [selection](discovery-solutions.md) against the geometry solution headings and the start of the number theory section in the same volume. All 168 booklet references fall in the correct problem section. For the 120 references starting with a solution number, the page lies within the range of that solution, allowing two solutions to share a page. The other 48 pages are at or after the start of a solution, remark or comment in that section. These checks locate the references. The readers chose the mathematical relations separately. [IMO 2026 P2](https://github.com/MechMath/IMO2026/blob/47ff510110dd400c98aee2ead3be0f53f7b8ba04/IMO2026/Q2/solution.lean#L676-L841) has its own source and no booklet page.
-
 <!-- prettier-ignore -->
 | Year | Numbered G problems | Drawings and selections | Outside the drawing set |
 | --- | --- | --- | --- |
@@ -76,5 +74,5 @@ As an additional check, keep the Shortlist drawing whenever both versions exist.
 | Retained drawings | Drawings | Goals before | Goals now | Solution steps before | Solution steps now |
 | --- | --- | --- | --- | --- | --- |
 | 2006–2015 Shortlists | 76 | 16 / 41 | 33 / 41 | 10 / 71 | 41 / 71 |
-| 2016–2025 Shortlists and IMO 2026 | 77 | 28 / 61 | 37 / 61 | 13 / 70 | 26 / 70 |
-| All distinct problems | 153 | 44 / 102 | 70 / 102 | 23 / 141 | 67 / 141 |
+| 2016–2025 Shortlists and IMO 2026 | 77 | 28 / 61 | 37 / 61 | 13 / 70 | 27 / 70 |
+| All distinct problems | 153 | 44 / 102 | 70 / 102 | 23 / 141 | 68 / 141 |

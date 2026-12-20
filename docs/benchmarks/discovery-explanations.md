@@ -12,9 +12,9 @@ These are checks of references and current values. [The solution review](discove
 | Set | Drawings | Explanations checked | Errors |
 | --- | --- | --- | --- |
 | Shortlist 2006–2015 | 76 | 78996 | 0 |
-| Shortlist 2016–2025 | 76 | 101237 | 0 |
-| IMO | 17 | 18773 | 0 |
-| All | 169 | 199006 | 0 |
+| Shortlist 2016–2025 | 76 | 101241 | 0 |
+| IMO | 17 | 18777 | 0 |
+| All | 169 | 199014 | 0 |
 
 ## Direct restatements
 
@@ -31,13 +31,13 @@ The independent [scanner](../../scripts/discovery-review/direct.ts) uses named i
 | Shortlist 2006–2015 | Hidden | 78846 | 37 | 37 | 67 | 146 | 531 |
 | Shortlist 2016–2025 | Tiers 1 and 2 | 1178 | 0 | 0 | 0 | 0 | 0 |
 | Shortlist 2016–2025 | Identifications | 175 | 0 | 0 | 0 | 0 | 0 |
-| Shortlist 2016–2025 | Configurations in folds | 79 | 0 | 0 | 0 | 0 | 0 |
-| Shortlist 2016–2025 | Hidden | 101057 | 13 | 13 | 170 | 303 | 1129 |
+| Shortlist 2016–2025 | Configurations in folds | 80 | 0 | 0 | 0 | 0 | 0 |
+| Shortlist 2016–2025 | Hidden | 101060 | 13 | 13 | 170 | 303 | 1129 |
 | IMO | Tiers 1 and 2 | 246 | 0 | 0 | 0 | 0 | 0 |
 | IMO | Identifications | 19 | 0 | 0 | 0 | 0 | 0 |
-| IMO | Configurations in folds | 10 | 0 | 0 | 0 | 0 | 0 |
-| IMO | Hidden | 18723 | 6 | 6 | 24 | 75 | 218 |
+| IMO | Configurations in folds | 11 | 0 | 0 | 0 | 0 | 0 |
+| IMO | Hidden | 18726 | 6 | 6 | 24 | 75 | 218 |
 | All | Tiers 1 and 2 | 2301 | 0 | 0 | 0 | 0 | 0 |
 | All | Identifications | 346 | 0 | 0 | 0 | 0 | 0 |
-| All | Configurations in folds | 149 | 0 | 0 | 0 | 0 | 0 |
-| All | Hidden | 198626 | 56 | 56 | 261 | 524 | 1878 |
+| All | Configurations in folds | 151 | 0 | 0 | 0 | 0 | 0 |
+| All | Hidden | 198632 | 56 | 56 | 261 | 524 | 1878 |

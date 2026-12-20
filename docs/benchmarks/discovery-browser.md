@@ -1,6 +1,6 @@
 # Discovery in the public browser
 
-The [goal benchmark](discovery-final.md) and [published steps](discovery-solutions.md) let each search finish. This additional check times **What is special?** through the public interface. The app requests a stop at 20 seconds. A checked relation may still need ranking when that happens.
+The [goal benchmark](discovery-final.md) and [published steps](discovery-solutions.md) let each search finish. The main tables use the last run with [Reim’s theorem](../adr/0257-reim.md). This additional check times **What is special?** through the public interface. The app requests a stop at 20 seconds. A checked relation may still need ranking when that happens.
 
 ## Method
 
@@ -14,40 +14,42 @@ After the search, match the returned keys and expressions using the [frozen crit
 
 Hits include folded findings. The incomplete column is the subset behind **Ranking incomplete**. The hidden count is separate and gets no credit. A dash means there was no eligible goal or reference. Each example has at most one prespecified solution step.
 
+All 156 selected step outcomes matched the completed search, including every tier assignment. Of the 115 eligible saved goals, 114 also matched. The exception was [2025 G3](../../examples/isl/isl-2025-g3.geo), where the browser returned the goal in **Ranking incomplete**. The completed search places it in the short consequences.
+
 ### Saved goals
 
 <!-- prettier-ignore -->
 | Set | Hits / eligible | In standard fold | Hidden | Incomplete |
 | --- | --- | --- | --- | --- |
-| Shortlist 2006–2015 | 33 / 41 | 1 | 0 | 1 |
-| Shortlist 2016–2025 | 38 / 60 | 0 | 13 | 4 |
+| Shortlist 2006–2015 | 33 / 41 | 1 | 0 | 0 |
+| Shortlist 2016–2025 | 38 / 60 | 0 | 13 | 1 |
 | IMO | 11 / 14 | 0 | 1 | 0 |
-| Hold-out | 49 / 74 | 0 | 14 | 4 |
-| All | 82 / 115 | 1 | 14 | 5 |
+| Hold-out | 49 / 74 | 0 | 14 | 1 |
+| All | 82 / 115 | 1 | 14 | 1 |
 
 ### Steps from published solutions
 
 <!-- prettier-ignore -->
 | Set | Hits / eligible | In standard fold | Hidden | Incomplete |
 | --- | --- | --- | --- | --- |
-| Shortlist 2006–2015 | 41 / 71 | 12 | 15 | 1 |
-| Shortlist 2016–2025 | 26 / 69 | 0 | 16 | 2 |
-| IMO | 7 / 16 | 0 | 4 | 0 |
-| Hold-out | 33 / 85 | 0 | 20 | 2 |
-| All | 74 / 156 | 12 | 35 | 3 |
+| Shortlist 2006–2015 | 41 / 71 | 12 | 15 | 0 |
+| Shortlist 2016–2025 | 27 / 69 | 1 | 15 | 0 |
+| IMO | 8 / 16 | 1 | 3 | 0 |
+| Hold-out | 35 / 85 | 2 | 18 | 0 |
+| All | 76 / 156 | 14 | 33 | 0 |
 
 ## Browser timing and evidence
 
 <!-- prettier-ignore -->
 | Set | Drawings | Stopped | Empty lists | Median s | p90 s | Max s | Errors / links |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Shortlist 2006–2015 | 76 | 1 | 6 | 5.03 | 14.12 | 20.54 | 0 / 1098 |
-| Shortlist 2016–2025 | 76 | 6 | 4 | 8.08 | 20.06 | 20.84 | 0 / 1425 |
-| IMO | 17 | 0 | 1 | 5.32 | 16.09 | 18.48 | 0 / 275 |
-| Hold-out | 93 | 6 | 5 | 7.71 | 17.36 | 20.84 | 0 / 1700 |
-| All | 169 | 7 | 11 | 5.59 | 16.46 | 20.84 | 0 / 2798 |
+| Shortlist 2006–2015 | 76 | 0 | 6 | 2.99 | 8.77 | 16.35 | 0 / 1089 |
+| Shortlist 2016–2025 | 76 | 4 | 4 | 6.3 | 14.05 | 20.59 | 0 / 1457 |
+| IMO | 17 | 1 | 1 | 5.69 | 17.9 | 20.57 | 0 / 279 |
+| Hold-out | 93 | 5 | 5 | 6.06 | 14.05 | 20.59 | 0 / 1736 |
+| All | 169 | 5 | 11 | 4.6 | 12.79 | 20.59 | 0 / 2825 |
 
-Of 142,698 additional interval evaluations, 142,670 were compatible, 0 conflicted, 28 were unavailable and 0 were undefined. An unavailable calculation supplies no interval evidence.
+Of 144,075 additional interval evaluations, 144,047 were compatible, 0 conflicted, 28 were unavailable and 0 were undefined. An unavailable calculation supplies no interval evidence.
 
 An earlier run during concurrent validation reached the time limit on 49 of 169 drawings. On two development examples at 390 × 664 the stop left eight and six unfinished comparisons respectively. Both groups opened by keyboard. All 23 statements in those two runs passed the independent audit.
 
@@ -58,30 +60,67 @@ Apply the [syntactic checks](discovery-explanations.md#direct-restatements) to t
 <!-- prettier-ignore -->
 | Place | Links | Equal halves | Midpoint on line | Radii | On one circle | Known supplements |
 | --- | --- | --- | --- | --- | --- | --- |
-| Open, tiers 1 and 2 | 1965 | 0 | 0 | 0 | 0 | 0 |
+| Open, tiers 1 and 2 | 2175 | 0 | 0 | 0 | 0 | 0 |
 | Placement fold | 69 | 0 | 0 | 0 | 0 | 0 |
-| Ranking incomplete | 270 | 0 | 0 | 0 | 0 | 0 |
-| Identifications | 345 | 0 | 0 | 0 | 0 | 0 |
-| Standard groups | 149 | 0 | 0 | 0 | 0 | 0 |
-| Hidden | 178999 | 56 | 56 | 261 | 524 | 1648 |
+| Ranking incomplete | 84 | 0 | 0 | 0 | 0 | 0 |
+| Identifications | 346 | 0 | 0 | 0 | 0 | 0 |
+| Standard groups | 151 | 0 | 0 | 0 | 0 | 0 |
+| Hidden | 189432 | 56 | 56 | 261 | 524 | 1844 |
 
 ## Repeat runs and machine load
 
-The following searches used fresh application seeds. Other computations can affect whether a search finishes. The first run used the public switch with nested timers in the worker and the [original progress counter](../adr/0253-interrupted-confirmations.md) alongside other validation jobs. The second run used the corrected counter and the [message scheduler](../adr/0254-worker-slice-scheduling.md) in the public candidate. The order of checks was unchanged. Seeds and processor load also varied, so we cannot attribute the difference to a single cause.
+The following searches used fresh application seeds. Other computations can affect whether a search finishes. The first run used the public switch with nested timers in the worker and the [original progress counter](../adr/0253-interrupted-confirmations.md) alongside other validation jobs. The second run used the corrected counter and the [message scheduler](../adr/0254-worker-slice-scheduling.md) in the public candidate. The last run adds the [Reim rule](../adr/0257-reim.md) with the same scheduler. Seeds and processor load also varied, so we cannot attribute the difference to a single cause.
 
 <!-- prettier-ignore -->
 | Run | Reached limit | Median s | Goals | Steps | Partial cards | Failed / checked | Immediate repeats |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Original scheduler | 27 | 8.06 | 83 / 115 | 74 / 156 | 498 | 0 / 2852 | 0 |
 | Message scheduler | 7 | 5.59 | 82 / 115 | 74 / 156 | 135 | 0 / 2798 | 0 |
+| With Reim’s theorem | 5 | 4.6 | 82 / 115 | 76 / 156 | 62 | 0 / 2825 | 0 |
 
-5 drawings reached the limit both times. In the second run, all 7,340 local-test progress events had the current test number within the announced total. The [focused tests](../../packages/discovery/test/confirmation-progress.test.ts) also interrupt a check directly and verify the counters after group retries.
+Five drawings reached the limit in both the first and last runs. In the last run, all 5,530 local-test progress events had the current test number within the announced total. The [focused tests](../../packages/discovery/test/confirmation-progress.test.ts) also interrupt a check directly and verify the counters after group retries.
 
 ## Twenty or thirty seconds
 
-The default is **20 seconds** for each search. In the complete browser trial 162 of 169 finder runs finished before a stop. For a closer look, replay the 7 stopped inputs at both 20 and 30 seconds. The longer limit finished 12 of 14 replays, compared with 6 at 20 seconds. It changed the number of cards awaiting ranking from 106 to 0. The examples were selected for being slow, so these replay rates apply only to the selected drawings.
+### Release candidate
 
-Start a fresh hosted Chromium worker with the captured document and the usual 200 samples. Send a stop request at each deadline. Measure from worker start to the returned result, excluding page actions. The worker finishes the current slice before handling the request. Alternate which limit runs first. Use each drawing’s original seed in round 1. In round 2 use seed 12035 and reverse the order. Processor load varied. Compare hits across the two limits within a round. Each round uses the same seven drawings.
+The default is **20 seconds**. The browser returned 164 of 169 searches in less than 20 seconds. We replayed all five stopped searches with both limits, alternating which limit ran first. We timed each fresh worker from startup until it returned a result. This excludes page actions. Each pair used the same document, seed and 200-sample setting. The first round used each recorded seed. The second used 12035 throughout and reversed the order of the two limits. The jobs used the release worker on a shared machine. These are selected slow cases, so their finish rates do not estimate the rate across drawings.
+
+<!-- prettier-ignore -->
+| Round | Limit | Finished | Completed checks | Awaiting ranking | Saved goals | Solution steps | Errors / links |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 20 s | 1 / 5 | 246 | 49 | 3 / 4 | 1 / 5 | 0 / 210 |
+| 1 | 30 s | 4 / 5 | 291 | 0 | 2 / 4 | 1 / 5 | 0 / 206 |
+| 2 | 20 s | 2 / 5 | 273 | 35 | 2 / 4 | 1 / 5 | 0 / 201 |
+| 2 | 30 s | 4 / 5 | 291 | 0 | 2 / 4 | 1 / 5 | 0 / 206 |
+| Combined | 20 s | 3 / 10 | 519 | 84 | 5 / 8 | 2 / 10 | 0 / 411 |
+| Combined | 30 s | 8 / 10 | 582 | 0 | 4 / 8 | 2 / 10 | 0 / 412 |
+
+The results below use the [same scoring rules](discovery-metrics.md). T1 to T4 count toward retrieval, including incomplete results in a fold. A dash means no eligible target. A change reads from 20 to 30 seconds. A stop can arrive after the last candidate check while the worker orders the results.
+
+<!-- prettier-ignore -->
+| Round | Drawing | 20 s | 30 s | Awaiting ranking at 20 / 30 | Goal | Step |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | isl-2017-g6 | 20.02 stop | 30.43 stop | 5 / 0 | – | miss |
+| 1 | isl-2023-g6 | 20.07 stop | 28.00 done | 28 / 0 | miss | miss |
+| 1 | isl-2023-g7 | 20.15 stop | 26.46 done | 0 / 0 | T1 | T1 |
+| 1 | isl-2025-g3 | 20.05 stop | 20.61 done | 16 / 0 | T1 → hidden | miss |
+| 1 | imo-2015-p4 | 13.70 done | 13.00 done | 0 / 0 | T1 | hidden |
+| 2 | isl-2017-g6 | 20.04 stop | 30.49 stop | 10 / 0 | – | miss |
+| 2 | isl-2023-g6 | 20.07 stop | 27.16 done | 25 / 0 | miss | miss |
+| 2 | isl-2023-g7 | 20.36 stop | 23.15 done | 0 / 0 | T1 | T1 |
+| 2 | isl-2025-g3 | 17.77 done | 17.34 done | 0 / 0 | hidden | miss |
+| 2 | imo-2015-p4 | 11.25 done | 11.49 done | 0 / 0 | T1 | hidden |
+
+Across the ten matched pairs, 30 seconds let eight searches finish, up from three. It cleared all 84 pending rankings. Neither round gained a selected step. Both limits found the step in 2023 G7. The one changed goal was 2025 G3 in the first round. At 20 seconds it was still awaiting ranking. At 30 seconds it had moved into the short consequences.
+
+We kept 20 seconds for the public search. It covered 164 of 169 drawings on this machine. Extra time helped on some large drawings, particularly with ranking, but even 30 seconds left 2017 G6 unfinished in both rounds. A slower device or a busy browser can reach the limit earlier in the search.
+
+### Earlier run before the Reim configuration
+
+In the earlier run with the same scheduler, 162 of 169 finder runs finished before a stop. The numbers in this section refer to that build. We replayed the seven stopped inputs at both limits. The longer limit finished 12 of 14 replays, compared with 6 at 20 seconds. It changed the number of cards awaiting ranking from 106 to 0. The examples were selected for being slow, so these replay rates apply only to the selected drawings.
+
+The two rounds followed the same worker and seed protocol as the release candidate. Both used all seven drawings.
 
 <!-- prettier-ignore -->
 | Round | Limit | Finished | Completed checks | Awaiting ranking | Saved goals | Solution steps | Errors / links |
@@ -336,172 +375,172 @@ T1–T4 give the tier in the worker result. T5 denotes a hidden match. Partial g
 <!-- prettier-ignore -->
 | Drawing | Seed | ms | Stopped | Cards | Partial | Incomplete matches | Goals | Step | Errors / links |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| isl-2006-g1 | 363108767 | 1446 | no | 1 | 0 | – | – | T1 | 0 / 1 |
-| isl-2006-g10 | 345938091 | 916 | no | 0 | 0 | – | – | miss | 0 / 0 |
-| isl-2006-g2 | 2745633938 | 2013 | no | 2 | 0 | – | T1 | T1 | 0 / 2 |
-| isl-2006-g3 | 425273830 | 2991 | no | 5 | 0 | – | T1 | T1 | 0 / 6 |
-| isl-2006-g4 | 2070978185 | 2595 | no | 3 | 0 | – | T1 | T5 | 0 / 5 |
-| isl-2006-g5 | 1391168485 | 11546 | no | 23 | 0 | – | – | T1 | 0 / 48 |
-| isl-2006-g6 | 386815945 | 7017 | no | 10 | 0 | – | – | T5 | 0 / 30 |
-| isl-2006-g7 | 2412288121 | 13199 | no | 27 | 0 | – | – | T5 | 0 / 49 |
-| isl-2006-g8 | 485155606 | 1423 | no | 1 | 0 | – | – | T4 | 0 / 2 |
-| isl-2006-g9 | 3637324221 | 10306 | no | 5 | 0 | – | – | T4 | 0 / 28 |
-| isl-2007-g1 | 3043348191 | 5572 | no | 5 | 0 | – | – | T1 | 0 / 19 |
-| isl-2007-g2 | 2060565733 | 3452 | no | 5 | 0 | – | – | T4 | 0 / 19 |
-| isl-2007-g3 | 2221683710 | 915 | no | 1 | 0 | – | miss | miss | 0 / 2 |
-| isl-2007-g4 | 1683986384 | 1927 | no | 2 | 0 | – | miss | miss | 0 / 2 |
-| isl-2007-g5 | 4277140565 | 14125 | no | 11 | 0 | – | – | T1 | 0 / 29 |
-| isl-2007-g6 | 1160553335 | 1025 | no | 0 | 0 | – | – | – | 0 / 0 |
-| isl-2007-g7 | 572221581 | 4555 | no | 5 | 0 | – | – | T5 | 0 / 15 |
-| isl-2007-g8 | 1501441368 | 12213 | no | 19 | 0 | – | T1 | T1 | 0 / 31 |
-| isl-2008-g1 | 3478652831 | 8192 | no | 19 | 0 | – | – | T2 | 0 / 19 |
-| isl-2008-g2 | 1836923318 | 3575 | no | 2 | 0 | – | – | T5 | 0 / 6 |
-| isl-2008-g3 | 2122569463 | 1439 | no | 0 | 0 | – | miss | miss | 0 / 0 |
-| isl-2008-g4 | 1380504324 | 5455 | no | 12 | 0 | – | T1 | T1 | 0 / 17 |
-| isl-2008-g6 | 787913914 | 897 | no | 0 | 0 | – | – | miss | 0 / 0 |
-| isl-2008-g7 | 367253701 | 2957 | no | 4 | 0 | – | T1 | T1 | 0 / 4 |
-| isl-2009-g1 | 3818846356 | 1406 | no | 1 | 0 | – | – | miss | 0 / 1 |
-| isl-2009-g2 | 423719248 | 1435 | no | 1 | 0 | – | miss | miss | 0 / 1 |
-| isl-2009-g3 | 1289959849 | 4145 | no | 5 | 0 | – | T1 | T4 | 0 / 9 |
-| isl-2009-g4 | 2046243392 | 2971 | no | 6 | 0 | – | T1 | T1 | 0 / 10 |
-| isl-2009-g5 | 2531067834 | 5105 | no | 11 | 0 | – | – | miss | 0 / 13 |
-| isl-2009-g6 | 2682740078 | 5027 | no | 8 | 0 | – | T1 | T4 | 0 / 12 |
-| isl-2009-g7 | 610618026 | 5038 | no | 7 | 0 | – | – | T1 | 0 / 14 |
-| isl-2009-g8 | 2576222720 | 12905 | no | 6 | 0 | – | T1 | T1 | 0 / 14 |
-| isl-2010-g1 | 3116907104 | 11431 | no | 11 | 0 | – | T1 | T4 | 0 / 17 |
-| isl-2010-g2 | 4045077184 | 2441 | no | 3 | 0 | – | – | – | 0 / 4 |
-| isl-2010-g3 | 2392265101 | 5519 | no | 1 | 0 | – | – | T4 | 0 / 5 |
-| isl-2010-g4 | 234992592 | 4507 | no | 5 | 0 | – | T1 | T4 | 0 / 11 |
-| isl-2010-g5 | 1517565774 | 2392 | no | 2 | 0 | – | miss | miss | 0 / 2 |
-| isl-2010-g6 | 291867422 | 2075 | no | 1 | 0 | – | – | T4 | 0 / 3 |
-| isl-2010-g7 | 743995636 | 5093 | no | 0 | 0 | – | – | miss | 0 / 0 |
-| isl-2011-g1 | 896443297 | 2490 | no | 4 | 0 | – | – | T5 | 0 / 4 |
-| isl-2011-g2 | 141590127 | 2427 | no | 4 | 0 | – | – | – | 0 / 4 |
-| isl-2011-g3 | 2229357571 | 15849 | no | 24 | 0 | – | T1 | T1 | 0 / 42 |
-| isl-2011-g4 | 1706310804 | 9230 | no | 16 | 0 | – | T1 | T1 | 0 / 45 |
-| isl-2011-g5 | 2035983992 | 14311 | no | 11 | 0 | – | – | T1 | 0 / 31 |
-| isl-2011-g6 | 4159574172 | 15032 | no | 11 | 0 | – | T3 | T5 | 0 / 37 |
-| isl-2011-g7 | 1317864330 | 12444 | no | 19 | 0 | – | T4 | T4 | 0 / 32 |
-| isl-2011-g8 | 3070083999 | 4207 | no | 4 | 0 | – | T1 | T1 | 0 / 4 |
-| isl-2012-g1 | 3657860132 | 20538 | yes | 8 | 26 | goal, step | T1 | T1 | 0 / 57 |
-| isl-2012-g2 | 931133532 | 7837 | no | 8 | 0 | – | T1 | T5 | 0 / 24 |
-| isl-2012-g3 | 2634721346 | 7590 | no | 13 | 0 | – | T1 | T1 | 0 / 49 |
-| isl-2012-g4 | 2552733161 | 5057 | no | 8 | 0 | – | T1 | T1 | 0 / 13 |
-| isl-2012-g5 | 3413316397 | 5053 | no | 6 | 0 | – | T1 | T1 | 0 / 21 |
-| isl-2012-g6 | 3528294084 | 2994 | no | 2 | 0 | – | T1 | T5 | 0 / 3 |
-| isl-2012-g7 | 3393323479 | 5526 | no | 2 | 0 | – | – | miss | 0 / 2 |
-| isl-2012-g8 | 2922780216 | 2963 | no | 3 | 0 | – | – | T1 | 0 / 3 |
-| isl-2013-g1 | 2580855207 | 9104 | no | 6 | 0 | – | T1 | T5 | 0 / 6 |
-| isl-2013-g2 | 2082527079 | 12701 | no | 8 | 0 | – | miss | T1 | 0 / 21 |
-| isl-2013-g3 | 123889428 | 3586 | no | 0 | 0 | – | – | – | 0 / 0 |
-| isl-2013-g4 | 3697808450 | 4330 | no | 4 | 0 | – | T1 | T1 | 0 / 4 |
-| isl-2013-g5 | 2248004866 | 6248 | no | 11 | 0 | – | T1 | T1 | 0 / 17 |
-| isl-2013-g6 | 3644812740 | 1483 | no | 4 | 0 | – | – | miss | 0 / 4 |
-| isl-2014-g1 | 1940096709 | 4501 | no | 5 | 0 | – | T1 | T5 | 0 / 17 |
-| isl-2014-g2 | 1772473780 | 4013 | no | 3 | 0 | – | – | T4 | 0 / 7 |
-| isl-2014-g3 | 1905713137 | 10164 | no | 13 | 0 | – | T1 | T1 | 0 / 34 |
-| isl-2014-g4 | 1371215951 | 1422 | no | 1 | 0 | – | – | T1 | 0 / 1 |
-| isl-2014-g5 | 1170402162 | 1926 | no | 1 | 0 | – | miss | T5 | 0 / 1 |
-| isl-2014-g6 | 3263686939 | 6033 | no | 6 | 0 | – | – | miss | 0 / 10 |
-| isl-2014-g7 | 3695512764 | 6011 | no | 4 | 0 | – | miss | miss | 0 / 13 |
-| isl-2015-g1 | 2936730306 | 5050 | no | 6 | 0 | – | T1 | T5 | 0 / 16 |
-| isl-2015-g2 | 3555649785 | 16495 | no | 11 | 0 | – | T1 | T5 | 0 / 20 |
-| isl-2015-g3 | 2853069538 | 6138 | no | 7 | 0 | – | T1 | T4 | 0 / 23 |
-| isl-2015-g4 | 3223560863 | 2107 | no | 1 | 0 | – | – | miss | 0 / 1 |
-| isl-2015-g5 | 244337860 | 19689 | no | 17 | 0 | – | T1 | T1 | 0 / 20 |
-| isl-2015-g6 | 561564442 | 5337 | no | 6 | 0 | – | T1 | T1 | 0 / 6 |
-| isl-2015-g7 | 639430729 | 17605 | no | 22 | 0 | – | – | T5 | 0 / 54 |
-| isl-2015-g8 | 341347044 | 1422 | no | 2 | 0 | – | – | – | 0 / 2 |
-| isl-2016-g1 | 689629240 | 15419 | no | 15 | 0 | – | T1 | T5 | 0 / 28 |
-| isl-2016-g2 | 2343511791 | 7610 | no | 6 | 0 | – | T1 | T5 | 0 / 31 |
-| isl-2016-g3 | 1560258808 | 954 | no | 2 | 0 | – | – | – | 0 / 2 |
-| isl-2016-g4 | 4172661234 | 8602 | no | 13 | 0 | – | T5 | T1 | 0 / 41 |
-| isl-2016-g5 | 3142377288 | 12743 | no | 15 | 0 | – | T1 | miss | 0 / 15 |
-| isl-2016-g6 | 2638643480 | 17361 | no | 13 | 0 | – | T5 | T5 | 0 / 13 |
-| isl-2016-g7 | 817224018 | 16547 | no | 20 | 0 | – | T1 | T1 | 0 / 51 |
-| isl-2016-g8 | 2139461320 | 2444 | no | 1 | 0 | – | – | – | 0 / 1 |
-| isl-2017-g1 | 2498030597 | 2931 | no | 5 | 0 | – | T5 | miss | 0 / 5 |
-| isl-2017-g2 | 4015878372 | 2505 | no | 2 | 0 | – | T1 | T5 | 0 / 2 |
-| isl-2017-g3 | 3329873937 | 6197 | no | 11 | 0 | – | – | T1 | 0 / 11 |
-| isl-2017-g4 | 2231112001 | 11360 | no | 15 | 0 | – | T1 | T1 | 0 / 46 |
-| isl-2017-g5 | 1760045310 | 8713 | no | 9 | 0 | – | T1 | T1 | 0 / 11 |
-| isl-2017-g6 | 2456754403 | 20350 | yes | 6 | 5 | – | – | miss | 0 / 37 |
-| isl-2017-g7 | 168081494 | 12416 | no | 17 | 0 | – | miss | T1 | 0 / 31 |
-| isl-2018-g1 | 3603337557 | 5445 | no | 3 | 0 | – | T1 | miss | 0 / 3 |
-| isl-2018-g2 | 309660563 | 6195 | no | 4 | 0 | – | T1 | miss | 0 / 23 |
-| isl-2018-g3 | 1653390654 | 2276 | no | 1 | 0 | – | – | – | 0 / 3 |
-| isl-2018-g4 | 780922872 | 14802 | no | 11 | 0 | – | T5, miss | T5 | 0 / 23 |
-| isl-2018-g5 | 4213591486 | 9691 | no | 10 | 0 | – | T1 | miss | 0 / 24 |
-| isl-2018-g6 | 2172813189 | 905 | no | 0 | 0 | – | miss | – | 0 / 0 |
-| isl-2018-g7 | 1189917770 | 20837 | yes | 2 | 25 | goal, step | T1 | T1 | 0 / 50 |
-| isl-2019-g1 | 2656134016 | 4339 | no | 3 | 0 | – | T1 | T5 | 0 / 3 |
-| isl-2019-g2 | 3806074995 | 8307 | no | 7 | 0 | – | T1 | T5 | 0 / 9 |
-| isl-2019-g3 | 3567097532 | 2992 | no | 2 | 0 | – | T1 | miss | 0 / 3 |
-| isl-2019-g4 | 471122365 | 4517 | no | 2 | 0 | – | – | miss | 0 / 7 |
-| isl-2019-g5 | 1769265417 | 982 | no | 0 | 0 | – | – | miss | 0 / 0 |
-| isl-2019-g6 | 1739431521 | 12180 | no | 12 | 0 | – | – | miss | 0 / 45 |
-| isl-2019-g7 | 11684975 | 14222 | no | 17 | 0 | – | T1 | T2 | 0 / 43 |
-| isl-2019-g8 | 2534411023 | 963 | no | 0 | 0 | – | – | – | 0 / 0 |
-| isl-2020-g1 | 3739392300 | 4029 | no | 2 | 0 | – | miss | miss | 0 / 5 |
-| isl-2020-g2 | 3015209175 | 5014 | no | 3 | 0 | – | T5 | T3 | 0 / 5 |
-| isl-2020-g3 | 3618800415 | 7735 | no | 4 | 0 | – | T1 | miss | 0 / 12 |
-| isl-2020-g4 | 676140694 | 937 | no | 0 | 0 | – | – | – | 0 / 0 |
-| isl-2020-g5 | 3335186481 | 10192 | no | 7 | 0 | – | – | T1 | 0 / 14 |
-| isl-2020-g6 | 1498674690 | 5483 | no | 5 | 0 | – | T1 | miss | 0 / 9 |
-| isl-2020-g7 | 1327745607 | 12256 | no | 10 | 0 | – | miss, miss | miss | 0 / 10 |
-| isl-2020-g8 | 266267989 | 16666 | no | 17 | 0 | – | T1 | T1 | 0 / 37 |
-| isl-2021-g1 | 633436295 | 5589 | no | 8 | 0 | – | T1 | T5 | 0 / 8 |
-| isl-2021-g2 | 667963817 | 13042 | no | 21 | 0 | – | – | T2 | 0 / 34 |
-| isl-2021-g4 | 3190551899 | 5022 | no | 3 | 0 | – | T1 | T1 | 0 / 6 |
-| isl-2021-g5 | 2406968792 | 2477 | no | 1 | 0 | – | miss | miss | 0 / 1 |
-| isl-2021-g6 | 3041567439 | 1974 | no | 2 | 0 | – | – | – | 0 / 9 |
-| isl-2021-g7 | 142846446 | 2925 | no | 5 | 0 | – | T1 | T1 | 0 / 9 |
-| isl-2021-g8 | 3076805203 | 2984 | no | 1 | 0 | – | T1 | miss | 0 / 1 |
-| isl-2022-g1 | 1427613261 | 4659 | no | 6 | 0 | – | T1 | T1 | 0 / 15 |
-| isl-2022-g2 | 3779534718 | 5550 | no | 5 | 0 | – | T1 | T5 | 0 / 12 |
-| isl-2022-g3 | 2917102789 | 6845 | no | 5 | 0 | – | T1 | T5 | 0 / 17 |
-| isl-2022-g4 | 3713592811 | 14664 | no | 11 | 0 | – | T5 | T1 | 0 / 15 |
-| isl-2022-g5 | 3436950464 | 20609 | yes | 13 | 11 | goal | T1 | miss | 0 / 49 |
-| isl-2022-g6 | 4020869304 | 7709 | no | 9 | 0 | – | – | T1 | 0 / 18 |
-| isl-2022-g7 | 3616978707 | 12709 | no | 7 | 0 | – | T1 | miss | 0 / 10 |
-| isl-2022-g8 | 3842193027 | 20485 | no | 10 | 0 | – | – | T5 | 0 / 29 |
-| isl-2023-g1 | 1912189476 | 6623 | no | 8 | 0 | – | T1 | T1 | 0 / 8 |
-| isl-2023-g2 | 2340293509 | 14290 | no | 7 | 0 | – | T5 | miss | 0 / 30 |
-| isl-2023-g3 | 1949760604 | 6581 | no | 5 | 0 | – | T1 | T1 | 0 / 9 |
-| isl-2023-g4 | 3143752910 | 5569 | no | 5 | 0 | – | T1 | T1 | 0 / 7 |
-| isl-2023-g5 | 996629023 | 5074 | no | 4 | 0 | – | miss | miss | 0 / 13 |
-| isl-2023-g6 | 2602041367 | 20398 | yes | 3 | 25 | – | miss | miss | 0 / 35 |
-| isl-2023-g7 | 2994400349 | 20499 | yes | 8 | 20 | goal, step | T1 | T1 | 0 / 44 |
-| isl-2023-g8 | 999931673 | 12730 | no | 28 | 0 | – | – | T1 | 0 / 49 |
-| isl-2024-g1 | 2452535391 | 5638 | no | 5 | 0 | – | T1 | T1 | 0 / 8 |
-| isl-2024-g2 | 2079167458 | 9915 | no | 13 | 0 | – | T5 | miss | 0 / 20 |
-| isl-2024-g3 | 3433571102 | 11165 | no | 12 | 0 | – | T1 | T5 | 0 / 19 |
-| isl-2024-g4 | 331363230 | 8080 | no | 6 | 0 | – | T5 | miss | 0 / 22 |
-| isl-2024-g5 | 3212417727 | 2997 | no | 2 | 0 | – | T5 | T5 | 0 / 2 |
-| isl-2024-g6 | 1730856224 | 9050 | no | 12 | 0 | – | T5 | miss | 0 / 18 |
-| isl-2024-g7 | 2649967897 | 20057 | no | 20 | 0 | – | T1 | miss | 0 / 59 |
-| isl-2024-g8 | 2834327040 | 11988 | no | 13 | 0 | – | – | T1 | 0 / 43 |
-| isl-2025-g1 | 1867480246 | 8078 | no | 9 | 0 | – | T1 | T1 | 0 / 9 |
-| isl-2025-g2 | 1003510121 | 9758 | no | 14 | 0 | – | T5 | T5 | 0 / 36 |
-| isl-2025-g3 | 1510133028 | 20216 | yes | 3 | 23 | goal | T1 | miss | 0 / 42 |
-| isl-2025-g4 | 2530255231 | 12187 | no | 21 | 0 | – | T1 | T5 | 0 / 25 |
-| isl-2025-g5 | 673315979 | 16463 | no | 9 | 0 | – | T5 | T1 | 0 / 17 |
-| isl-2025-g6 | 2356242071 | 10706 | no | 9 | 0 | – | T1 | T5 | 0 / 13 |
-| isl-2025-g7 | 2722599509 | 6568 | no | 8 | 0 | – | – | miss | 0 / 11 |
-| imo-2015-p3 | 281418004 | 5324 | no | 6 | 0 | – | T1 | T1 | 0 / 6 |
-| imo-2015-p4 | 765778222 | 13715 | no | 11 | 0 | – | T1 | T5 | 0 / 20 |
-| imo-2016-p1 | 1107236033 | 18475 | no | 18 | 0 | – | T1 | T5 | 0 / 35 |
-| imo-2017-p4 | 4091101032 | 2492 | no | 2 | 0 | – | T1 | T5 | 0 / 2 |
-| imo-2018-p1 | 4029125598 | 4737 | no | 3 | 0 | – | – | miss | 0 / 3 |
-| imo-2018-p6 | 1031336530 | 985 | no | 0 | 0 | – | miss | – | 0 / 0 |
-| imo-2019-p2 | 2007341816 | 2980 | no | 2 | 0 | – | T1 | miss | 0 / 3 |
-| imo-2019-p6 | 17324533 | 16094 | no | 17 | 0 | – | T1 | T2 | 0 / 43 |
-| imo-2020-p1 | 3251869015 | 1915 | no | 1 | 0 | – | T1 | miss | 0 / 1 |
-| imo-2021-p3 | 1452031631 | 3498 | no | 5 | 0 | – | T1 | T1 | 0 / 9 |
-| imo-2021-p4 | 2626613112 | 15929 | no | 21 | 0 | – | – | T2 | 0 / 34 |
-| imo-2022-p4 | 1434437984 | 5090 | no | 6 | 0 | – | T1 | T1 | 0 / 15 |
-| imo-2023-p2 | 4086766397 | 6593 | no | 5 | 0 | – | T1 | T1 | 0 / 7 |
-| imo-2023-p6 | 428064012 | 11188 | no | 28 | 0 | – | – | T1 | 0 / 49 |
-| imo-2024-p4 | 2222058689 | 7700 | no | 13 | 0 | – | T5 | miss | 0 / 20 |
-| imo-2025-p2 | 914586922 | 10606 | no | 21 | 0 | – | T1 | T5 | 0 / 25 |
-| imo-2026-p2 | 1347136444 | 1919 | no | 1 | 0 | – | miss | miss | 0 / 3 |
+| isl-2006-g1 | 1226573497 | 1484 | no | 1 | 0 | – | – | T1 | 0 / 1 |
+| isl-2006-g10 | 617113538 | 948 | no | 0 | 0 | – | – | miss | 0 / 0 |
+| isl-2006-g2 | 1761012930 | 2462 | no | 2 | 0 | – | T1 | T1 | 0 / 2 |
+| isl-2006-g3 | 4027096206 | 3107 | no | 5 | 0 | – | T1 | T1 | 0 / 6 |
+| isl-2006-g4 | 2805271040 | 2452 | no | 3 | 0 | – | T1 | T5 | 0 / 5 |
+| isl-2006-g5 | 2068798746 | 11281 | no | 23 | 0 | – | – | T1 | 0 / 48 |
+| isl-2006-g6 | 972428527 | 6125 | no | 10 | 0 | – | – | T5 | 0 / 30 |
+| isl-2006-g7 | 518118903 | 9125 | no | 27 | 0 | – | – | T5 | 0 / 49 |
+| isl-2006-g8 | 1149816185 | 892 | no | 1 | 0 | – | – | T4 | 0 / 2 |
+| isl-2006-g9 | 689749943 | 8024 | no | 5 | 0 | – | – | T4 | 0 / 28 |
+| isl-2007-g1 | 1708781452 | 3910 | no | 5 | 0 | – | – | T1 | 0 / 19 |
+| isl-2007-g2 | 640455093 | 2467 | no | 5 | 0 | – | – | T4 | 0 / 19 |
+| isl-2007-g3 | 1404257243 | 1430 | no | 1 | 0 | – | miss | miss | 0 / 2 |
+| isl-2007-g4 | 2844274126 | 1407 | no | 2 | 0 | – | miss | miss | 0 / 2 |
+| isl-2007-g5 | 1753397594 | 8616 | no | 11 | 0 | – | – | T1 | 0 / 29 |
+| isl-2007-g6 | 610033249 | 349 | no | 0 | 0 | – | – | – | 0 / 0 |
+| isl-2007-g7 | 754545998 | 2375 | no | 5 | 0 | – | – | T5 | 0 / 15 |
+| isl-2007-g8 | 2909274182 | 7438 | no | 19 | 0 | – | T1 | T1 | 0 / 31 |
+| isl-2008-g1 | 3255063858 | 6067 | no | 19 | 0 | – | – | T2 | 0 / 19 |
+| isl-2008-g2 | 2025424848 | 2414 | no | 2 | 0 | – | – | T5 | 0 / 6 |
+| isl-2008-g3 | 266218409 | 2398 | no | 0 | 0 | – | miss | miss | 0 / 0 |
+| isl-2008-g4 | 1836417167 | 3967 | no | 12 | 0 | – | T1 | T1 | 0 / 17 |
+| isl-2008-g6 | 881670107 | 377 | no | 0 | 0 | – | – | miss | 0 / 0 |
+| isl-2008-g7 | 791244543 | 1922 | no | 4 | 0 | – | T1 | T1 | 0 / 4 |
+| isl-2009-g1 | 3854366351 | 874 | no | 1 | 0 | – | – | miss | 0 / 1 |
+| isl-2009-g2 | 2161115401 | 1399 | no | 1 | 0 | – | miss | miss | 0 / 1 |
+| isl-2009-g3 | 2794139424 | 2918 | no | 5 | 0 | – | T1 | T4 | 0 / 9 |
+| isl-2009-g4 | 33595390 | 2427 | no | 6 | 0 | – | T1 | T1 | 0 / 10 |
+| isl-2009-g5 | 2079221590 | 2933 | no | 11 | 0 | – | – | miss | 0 / 13 |
+| isl-2009-g6 | 2714691885 | 3440 | no | 8 | 0 | – | T1 | T4 | 0 / 12 |
+| isl-2009-g7 | 3523400564 | 2634 | no | 7 | 0 | – | – | T1 | 0 / 14 |
+| isl-2009-g8 | 3335523872 | 7860 | no | 6 | 0 | – | T1 | T1 | 0 / 14 |
+| isl-2010-g1 | 3064473470 | 7069 | no | 11 | 0 | – | T1 | T4 | 0 / 17 |
+| isl-2010-g2 | 1626148869 | 1925 | no | 3 | 0 | – | – | – | 0 / 4 |
+| isl-2010-g3 | 950731534 | 3426 | no | 1 | 0 | – | – | T4 | 0 / 5 |
+| isl-2010-g4 | 1549846009 | 2926 | no | 5 | 0 | – | T1 | T4 | 0 / 11 |
+| isl-2010-g5 | 1931794164 | 1400 | no | 2 | 0 | – | miss | miss | 0 / 2 |
+| isl-2010-g6 | 2212796541 | 1389 | no | 1 | 0 | – | – | T4 | 0 / 3 |
+| isl-2010-g7 | 616700624 | 2955 | no | 0 | 0 | – | – | miss | 0 / 0 |
+| isl-2011-g1 | 1338252104 | 2116 | no | 4 | 0 | – | – | T5 | 0 / 4 |
+| isl-2011-g2 | 2913149415 | 2423 | no | 4 | 0 | – | – | – | 0 / 4 |
+| isl-2011-g3 | 2901370591 | 9539 | no | 24 | 0 | – | T1 | T1 | 0 / 42 |
+| isl-2011-g4 | 1024700771 | 6531 | no | 16 | 0 | – | T1 | T1 | 0 / 45 |
+| isl-2011-g5 | 881554954 | 7995 | no | 11 | 0 | – | – | T1 | 0 / 31 |
+| isl-2011-g6 | 2986224944 | 7041 | no | 11 | 0 | – | T3 | T5 | 0 / 37 |
+| isl-2011-g7 | 777468122 | 6650 | no | 19 | 0 | – | T4 | T4 | 0 / 32 |
+| isl-2011-g8 | 2828405972 | 2383 | no | 4 | 0 | – | T1 | T1 | 0 / 4 |
+| isl-2012-g1 | 3931834962 | 16346 | no | 25 | 0 | – | T3 | T1 | 0 / 48 |
+| isl-2012-g2 | 1272536687 | 7150 | no | 8 | 0 | – | T1 | T5 | 0 / 24 |
+| isl-2012-g3 | 1634490790 | 7629 | no | 13 | 0 | – | T1 | T1 | 0 / 49 |
+| isl-2012-g4 | 4153898245 | 4038 | no | 8 | 0 | – | T1 | T1 | 0 / 13 |
+| isl-2012-g5 | 1291742818 | 3492 | no | 6 | 0 | – | T1 | T1 | 0 / 21 |
+| isl-2012-g6 | 96555945 | 1943 | no | 2 | 0 | – | T1 | T5 | 0 / 3 |
+| isl-2012-g7 | 217613582 | 3979 | no | 2 | 0 | – | – | miss | 0 / 2 |
+| isl-2012-g8 | 691169525 | 2041 | no | 3 | 0 | – | – | T1 | 0 / 3 |
+| isl-2013-g1 | 1698366591 | 5491 | no | 6 | 0 | – | T1 | T5 | 0 / 6 |
+| isl-2013-g2 | 3774802198 | 8773 | no | 8 | 0 | – | miss | T1 | 0 / 21 |
+| isl-2013-g3 | 1090532194 | 1883 | no | 0 | 0 | – | – | – | 0 / 0 |
+| isl-2013-g4 | 3272093368 | 2997 | no | 4 | 0 | – | T1 | T1 | 0 / 4 |
+| isl-2013-g5 | 1967601785 | 3971 | no | 11 | 0 | – | T1 | T1 | 0 / 17 |
+| isl-2013-g6 | 2415459505 | 1657 | no | 4 | 0 | – | – | miss | 0 / 4 |
+| isl-2014-g1 | 3579257714 | 2989 | no | 5 | 0 | – | T1 | T5 | 0 / 17 |
+| isl-2014-g2 | 2773378782 | 1904 | no | 3 | 0 | – | – | T4 | 0 / 7 |
+| isl-2014-g3 | 1328358523 | 6770 | no | 13 | 0 | – | T1 | T1 | 0 / 34 |
+| isl-2014-g4 | 2392142038 | 900 | no | 1 | 0 | – | – | T1 | 0 / 1 |
+| isl-2014-g5 | 3752765980 | 1420 | no | 1 | 0 | – | miss | T5 | 0 / 1 |
+| isl-2014-g6 | 2459317397 | 4988 | no | 6 | 0 | – | – | miss | 0 / 10 |
+| isl-2014-g7 | 3276181158 | 3471 | no | 4 | 0 | – | miss | miss | 0 / 13 |
+| isl-2015-g1 | 3779310242 | 3995 | no | 6 | 0 | – | T1 | T5 | 0 / 16 |
+| isl-2015-g2 | 366042777 | 13494 | no | 11 | 0 | – | T1 | T5 | 0 / 20 |
+| isl-2015-g3 | 1312929158 | 4530 | no | 7 | 0 | – | T1 | T4 | 0 / 23 |
+| isl-2015-g4 | 869337299 | 1391 | no | 1 | 0 | – | – | miss | 0 / 1 |
+| isl-2015-g5 | 863040073 | 11731 | no | 17 | 0 | – | T1 | T1 | 0 / 20 |
+| isl-2015-g6 | 2766283089 | 3089 | no | 6 | 0 | – | T1 | T1 | 0 / 6 |
+| isl-2015-g7 | 94488292 | 9977 | no | 22 | 0 | – | – | T5 | 0 / 54 |
+| isl-2015-g8 | 1831118742 | 1403 | no | 2 | 0 | – | – | – | 0 / 2 |
+| isl-2016-g1 | 3817847500 | 9577 | no | 15 | 0 | – | T1 | T5 | 0 / 28 |
+| isl-2016-g2 | 2500058577 | 5764 | no | 6 | 0 | – | T1 | T5 | 0 / 31 |
+| isl-2016-g3 | 3657516461 | 866 | no | 2 | 0 | – | – | – | 0 / 2 |
+| isl-2016-g4 | 4113665869 | 6668 | no | 13 | 0 | – | T5 | T1 | 0 / 41 |
+| isl-2016-g5 | 2842698766 | 7622 | no | 15 | 0 | – | T1 | miss | 0 / 15 |
+| isl-2016-g6 | 4220255951 | 8554 | no | 13 | 0 | – | T5 | T5 | 0 / 13 |
+| isl-2016-g7 | 2516372779 | 11109 | no | 20 | 0 | – | T1 | T1 | 0 / 51 |
+| isl-2016-g8 | 766943385 | 2176 | no | 1 | 0 | – | – | – | 0 / 1 |
+| isl-2017-g1 | 3891605161 | 2344 | no | 5 | 0 | – | T5 | miss | 0 / 5 |
+| isl-2017-g2 | 3138878217 | 1410 | no | 3 | 0 | – | T1 | T4 | 0 / 3 |
+| isl-2017-g3 | 2961495567 | 3988 | no | 11 | 0 | – | – | T1 | 0 / 11 |
+| isl-2017-g4 | 1670416916 | 7039 | no | 15 | 0 | – | T1 | T1 | 0 / 46 |
+| isl-2017-g5 | 2529949813 | 5991 | no | 9 | 0 | – | T1 | T1 | 0 / 11 |
+| isl-2017-g6 | 2476597378 | 20591 | yes | 28 | 0 | – | – | miss | 0 / 60 |
+| isl-2017-g7 | 1401981874 | 9200 | no | 17 | 0 | – | miss | T1 | 0 / 31 |
+| isl-2018-g1 | 3452571777 | 2943 | no | 3 | 0 | – | T1 | miss | 0 / 3 |
+| isl-2018-g2 | 2092974357 | 2930 | no | 4 | 0 | – | T1 | miss | 0 / 23 |
+| isl-2018-g3 | 3164780977 | 1392 | no | 1 | 0 | – | – | – | 0 / 3 |
+| isl-2018-g4 | 89111334 | 7003 | no | 11 | 0 | – | T5, miss | T5 | 0 / 23 |
+| isl-2018-g5 | 157170834 | 4944 | no | 10 | 0 | – | T1 | miss | 0 / 24 |
+| isl-2018-g6 | 3894838644 | 874 | no | 0 | 0 | – | miss | – | 0 / 0 |
+| isl-2018-g7 | 4020017906 | 6947 | no | 10 | 0 | – | T1 | T1 | 0 / 38 |
+| isl-2019-g1 | 2430450350 | 1946 | no | 3 | 0 | – | T1 | T5 | 0 / 3 |
+| isl-2019-g2 | 1386851365 | 4526 | no | 7 | 0 | – | T1 | T5 | 0 / 9 |
+| isl-2019-g3 | 1707580832 | 3046 | no | 2 | 0 | – | T1 | miss | 0 / 3 |
+| isl-2019-g4 | 2878724447 | 3566 | no | 2 | 0 | – | – | miss | 0 / 7 |
+| isl-2019-g5 | 971234251 | 953 | no | 0 | 0 | – | – | miss | 0 / 0 |
+| isl-2019-g6 | 3556092447 | 6084 | no | 12 | 0 | – | – | miss | 0 / 45 |
+| isl-2019-g7 | 3049493353 | 7633 | no | 17 | 0 | – | T1 | T2 | 0 / 43 |
+| isl-2019-g8 | 978285652 | 381 | no | 0 | 0 | – | – | – | 0 / 0 |
+| isl-2020-g1 | 2227557569 | 3043 | no | 2 | 0 | – | miss | miss | 0 / 5 |
+| isl-2020-g2 | 357306328 | 2457 | no | 3 | 0 | – | T5 | T3 | 0 / 5 |
+| isl-2020-g3 | 3714585099 | 5489 | no | 4 | 0 | – | T1 | miss | 0 / 12 |
+| isl-2020-g4 | 313264422 | 978 | no | 0 | 0 | – | – | – | 0 / 0 |
+| isl-2020-g5 | 3649988184 | 6521 | no | 7 | 0 | – | – | T1 | 0 / 14 |
+| isl-2020-g6 | 3888671563 | 4686 | no | 5 | 0 | – | T1 | miss | 0 / 9 |
+| isl-2020-g7 | 4186798648 | 7617 | no | 10 | 0 | – | miss, miss | miss | 0 / 10 |
+| isl-2020-g8 | 2633781663 | 13850 | no | 17 | 0 | – | T1 | T1 | 0 / 37 |
+| isl-2021-g1 | 3677526793 | 5019 | no | 8 | 0 | – | T1 | T5 | 0 / 8 |
+| isl-2021-g2 | 1032247363 | 12739 | no | 21 | 0 | – | – | T2 | 0 / 34 |
+| isl-2021-g4 | 2764607960 | 3965 | no | 3 | 0 | – | T1 | T1 | 0 / 6 |
+| isl-2021-g5 | 2476927067 | 1966 | no | 1 | 0 | – | miss | miss | 0 / 1 |
+| isl-2021-g6 | 176681213 | 2002 | no | 2 | 0 | – | – | – | 0 / 9 |
+| isl-2021-g7 | 3695884155 | 2956 | no | 5 | 0 | – | T1 | T1 | 0 / 9 |
+| isl-2021-g8 | 3425841039 | 2487 | no | 1 | 0 | – | T1 | miss | 0 / 1 |
+| isl-2022-g1 | 4178432925 | 6764 | no | 6 | 0 | – | T1 | T1 | 0 / 15 |
+| isl-2022-g2 | 1847573931 | 8201 | no | 5 | 0 | – | T1 | T5 | 0 / 12 |
+| isl-2022-g3 | 2125780515 | 8364 | no | 5 | 0 | – | T1 | T5 | 0 / 17 |
+| isl-2022-g4 | 3126055480 | 13712 | no | 11 | 0 | – | T5 | T1 | 0 / 15 |
+| isl-2022-g5 | 858983820 | 17861 | no | 14 | 0 | – | T1 | miss | 0 / 40 |
+| isl-2022-g6 | 1319397990 | 5459 | no | 9 | 0 | – | – | T1 | 0 / 18 |
+| isl-2022-g7 | 3801872624 | 10630 | no | 7 | 0 | – | T1 | miss | 0 / 10 |
+| isl-2022-g8 | 2294147430 | 15740 | no | 10 | 0 | – | – | T5 | 0 / 29 |
+| isl-2023-g1 | 704626300 | 4977 | no | 8 | 0 | – | T1 | T1 | 0 / 8 |
+| isl-2023-g2 | 2711433188 | 11614 | no | 7 | 0 | – | T5 | miss | 0 / 30 |
+| isl-2023-g3 | 1039001584 | 3953 | no | 5 | 0 | – | T1 | T1 | 0 / 9 |
+| isl-2023-g4 | 4162933874 | 4730 | no | 5 | 0 | – | T1 | T1 | 0 / 7 |
+| isl-2023-g5 | 626990358 | 4498 | no | 4 | 0 | – | miss | miss | 0 / 13 |
+| isl-2023-g6 | 728956475 | 20451 | yes | 3 | 39 | – | miss | miss | 0 / 49 |
+| isl-2023-g7 | 4112276060 | 20447 | yes | 30 | 0 | – | T1 | T1 | 0 / 59 |
+| isl-2023-g8 | 1212192645 | 11470 | no | 28 | 0 | – | – | T1 | 0 / 49 |
+| isl-2024-g1 | 140885273 | 5746 | no | 5 | 0 | – | T1 | T1 | 0 / 8 |
+| isl-2024-g2 | 2483848628 | 10121 | no | 13 | 0 | – | T5 | miss | 0 / 20 |
+| isl-2024-g3 | 3296528467 | 9698 | no | 12 | 0 | – | T1 | T5 | 0 / 19 |
+| isl-2024-g4 | 3313002201 | 8116 | no | 6 | 0 | – | T5 | miss | 0 / 22 |
+| isl-2024-g5 | 297424042 | 2464 | no | 2 | 0 | – | T5 | T5 | 0 / 2 |
+| isl-2024-g6 | 2071383331 | 8189 | no | 12 | 0 | – | T5 | miss | 0 / 18 |
+| isl-2024-g7 | 4256431418 | 19061 | no | 20 | 0 | – | T1 | miss | 0 / 59 |
+| isl-2024-g8 | 762979282 | 11055 | no | 13 | 0 | – | – | T1 | 0 / 43 |
+| isl-2025-g1 | 1603063735 | 6061 | no | 9 | 0 | – | T1 | T1 | 0 / 9 |
+| isl-2025-g2 | 3843853490 | 8603 | no | 14 | 0 | – | T5 | T5 | 0 / 36 |
+| isl-2025-g3 | 329479678 | 20533 | yes | 3 | 23 | goal | T1 | miss | 0 / 42 |
+| isl-2025-g4 | 2490949823 | 14053 | no | 21 | 0 | – | T1 | T5 | 0 / 25 |
+| isl-2025-g5 | 2703540187 | 13892 | no | 9 | 0 | – | T5 | T1 | 0 / 17 |
+| isl-2025-g6 | 2519968510 | 10347 | no | 9 | 0 | – | T1 | T5 | 0 / 13 |
+| isl-2025-g7 | 3567643551 | 6552 | no | 8 | 0 | – | – | miss | 0 / 11 |
+| imo-2015-p3 | 1076843723 | 5686 | no | 6 | 0 | – | T1 | T1 | 0 / 6 |
+| imo-2015-p4 | 438486555 | 20570 | yes | 14 | 0 | – | T1 | T5 | 0 / 23 |
+| imo-2016-p1 | 1619944918 | 17902 | no | 18 | 0 | – | T1 | T5 | 0 / 35 |
+| imo-2017-p4 | 2654161289 | 2596 | no | 3 | 0 | – | T1 | T4 | 0 / 3 |
+| imo-2018-p1 | 1366970350 | 5708 | no | 3 | 0 | – | – | miss | 0 / 3 |
+| imo-2018-p6 | 531655816 | 1201 | no | 0 | 0 | – | miss | – | 0 / 0 |
+| imo-2019-p2 | 402898455 | 3163 | no | 2 | 0 | – | T1 | miss | 0 / 3 |
+| imo-2019-p6 | 2859827126 | 10891 | no | 17 | 0 | – | T1 | T2 | 0 / 43 |
+| imo-2020-p1 | 815980371 | 1415 | no | 1 | 0 | – | T1 | miss | 0 / 1 |
+| imo-2021-p3 | 531092155 | 3537 | no | 5 | 0 | – | T1 | T1 | 0 / 9 |
+| imo-2021-p4 | 292344588 | 12786 | no | 21 | 0 | – | – | T2 | 0 / 34 |
+| imo-2022-p4 | 1092199462 | 5073 | no | 6 | 0 | – | T1 | T1 | 0 / 15 |
+| imo-2023-p2 | 2766626436 | 4597 | no | 5 | 0 | – | T1 | T1 | 0 / 7 |
+| imo-2023-p6 | 962785093 | 12860 | no | 28 | 0 | – | – | T1 | 0 / 49 |
+| imo-2024-p4 | 1961111661 | 8087 | no | 13 | 0 | – | T5 | miss | 0 / 20 |
+| imo-2025-p2 | 711805289 | 12407 | no | 21 | 0 | – | T1 | T5 | 0 / 25 |
+| imo-2026-p2 | 3306809137 | 2528 | no | 1 | 0 | – | miss | miss | 0 / 3 |
