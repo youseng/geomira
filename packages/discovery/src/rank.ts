@@ -2,6 +2,7 @@
  * longer derivations, identifications and the folded standard entries, in that order.
  * Only facts actually kept for display can become premises or own consequences. */
 import { parallelChords } from './parallel-chords';
+import { discoveredAxis } from './inline-rules';
 import { centralConic } from './central-conic';
 import { attribute, displayOrder } from './standard-attribution';
 import { commonJoins, knownCarrier, orderOf } from './priority';
@@ -245,6 +246,8 @@ class Display {
       if (group) return yield* this.show(group);
     }
     const d = yield* this.derive(f);
+    const axis = !this.stopped() && discoveredAxis(this.snaps.last.closure, f, d, this.shown);
+    if (axis && d) return yield* this.show({ ...f, tier: 4, standard: axis, derivation: d });
     if (d === undefined) {
       if (this.stopped()) return yield* this.show({ ...f, tier: 1, rankingIncomplete: true });
       const placement = knownCarrier(f.kind, f, this.snaps.list[0]?.closure);

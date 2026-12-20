@@ -16,7 +16,7 @@ import { aliases, mapSource, onInputs } from './closure-reasons';
 import type { Knowledge } from './derive';
 import { best, expand, step, witness, type Witness } from './provenance';
 import { objectKey, type MapRecord } from './terms';
-import type { Derivation, Fact } from './types';
+import type { Derivation, Fact, FoundFact, StandardSource } from './types';
 
 function pair(e: Expr | undefined, tool: string): [number, number] | undefined {
   if (e?.kind !== 'call' || e.tool !== tool || e.args.length !== 2) return undefined;
@@ -143,6 +143,36 @@ function bisector(k: Knowledge, f: Fact): Witness | undefined {
   return best(route, reflectedArms(k.closure, f.key, ...rays));
 }
 
+const CHORD_RULE = 'Common chord is the radical axis';
+
+/** ADR-0263. Keep the equal-power interpretation when the solver has
+ * just discovered a third point on a common chord. Both the incidence
+ * and its collinearity premise must already have passed confirmation. */
+export function discoveredAxis(
+  c: Closure,
+  f: FoundFact,
+  d: Derivation | undefined,
+  shown: readonly FoundFact[],
+): StandardSource | undefined {
+  if (!d?.parents.length || f.kind !== 'on' || f.chain) return undefined;
+  const end = d.steps.at(-1);
+  if (end?.rule !== CHORD_RULE || end.output !== f.key) return undefined;
+  const [p, l] = f.expressions ?? [];
+  const pairIds = pair(l, 'radical_axis');
+  if (p?.kind !== 'ref' || !pairIds) return undefined;
+  const point = c.points.find(objectKey(p.id));
+  if (pairIds.some((id) => c.circleSets.get(c.circles.find(objectKey(id)))?.has(point)))
+    return undefined;
+  const parents = d.parents.map((k) => shown.find((t) => t.key === k));
+  if (parents.some((t) => !t || t.tier === 4) || !parents.some((t) => t?.kind === 'collinear'))
+    return undefined;
+  return {
+    name: 'Radical axis',
+    reason: 'The common chord passes through the point, so its two powers agree.',
+    parents: d.parents,
+  };
+}
+
 /** An inline radical axis is the line through two distinct common
  * points. The line and all four circle incidences are required. */
 function chord(c: Closure, f: Fact): Witness | undefined {
@@ -165,7 +195,7 @@ function chord(c: Closure, f: Fact): Witness | undefined {
     if (!x || !y) continue;
     route = best(
       route,
-      step(f.key, 'Common chord is the radical axis', [
+      step(f.key, CHORD_RULE, [
         ...aliases(c, [a, b]),
         ...onInputs(c, point, line),
         ...[x, y].flatMap((q) => [line, u, v].flatMap((k) => onInputs(c, q, k))),

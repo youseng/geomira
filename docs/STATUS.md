@@ -166,6 +166,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0261 | Lead      | Angles subtended by a common chord from its axis of symmetry      |
 | 0262 | Lead      | Reflected halves of adjacent bisectors                            |
 | 0263 | Lead      | Recognize an equal-power point on a newly discovered common chord |
+| 0264 | Lead      | Diameter circles and the perpendicular foot                       |
 
 ### Progress
 
@@ -245,6 +246,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-20 05:21 UTC • Rechecked the converse change with the map guard in place. In the 2006–15 development set, displayed solution steps rose from 41/71 to 45/71. Four were recovered and none lost. Saved goals held at 33/41, none hidden. Ten checked conics in 2009 G5 now share one configuration group. Next check short angle deductions and remeasure.
 
 - 2026-12-20 05:23 UTC • [PR validation](https://github.com/youseng/geomira/actions/runs/50579645687) of the first release build at `1a62838` passed too. The merge candidate had the same tree. Rerun both workflows on the updated branch before merge.
+
+- 2026-12-20 05:35 UTC • Tested reflections and the two possible bisectors in the new angle routes. Development goals remain 33/41 with no hidden goals and no audit failures. The timing below overlaps other checks on the same CPU. A separate run will measure speed. In 2013 G1, the independently confirmed radical-axis reading now accompanies the new collinearity in a fold. Next check projections and the remaining solutions.
 
 ### Done
 
@@ -393,7 +396,7 @@ The 45 entries below propose candidates. The finder checks each candidate before
 | Simson                            | The three distinct feet of a fourth circumcircle point on the side lines are collinear.                                                                                                                                                                     | [Simson](../packages/discovery/test/configuration-library-simson.test.ts)                                                                                                                                                             |
 | Miquel                            | D, E, F on BC, CA, AB and M on (AEF) and (BFD) imply M on (CDE) for seven distinct points and proper corner triangles.                                                                                                                                      | [Miquel](../packages/discovery/test/configuration-library-miquel.test.ts) and [additional side triangles](../packages/discovery/test/miquel-corner.test.ts) under [ADR-0186](adr/0186-miquel-corners.md)                              |
 | Reim’s theorem                    | Circles U,V,A,C and U,V,B,D, with U,A,B and V,C,D collinear and six distinct marks, give AC parallel to BD.                                                                                                                                                 | [Chords and secants](../packages/discovery/test/reim.test.ts) under [ADR-0257](adr/0257-reim.md)                                                                                                                                      |
-| Radical axis                      | Common points of two nonconcentric circles lie on their radical axis. Two such points determine the axis perpendicular to the line of centers.                                                                                                              | [Axis](../packages/discovery/test/configuration-library-radical-axis.test.ts)                                                                                                                                                         |
+| Radical axis                      | Common points of two nonconcentric circles lie on their radical axis. Two such points determine the axis perpendicular to the line of centers.                                                                                                              | [Axis](../packages/discovery/test/configuration-library-radical-axis.test.ts) • [third point](../packages/discovery/test/discovered-axis.test.ts) • [ADR-0263](adr/0263-discovered-axis.md)                                           |
 | Radical center                    | For three circles with noncollinear centers, the three radical axes concur. The meet of two lies on the third.                                                                                                                                              | [Center](../packages/discovery/test/configuration-library-radical-center.test.ts)                                                                                                                                                     |
 | Desargues                         | In two proper perspective triangles with a finite center off the sides, the three distinct finite intersections of corresponding side lines are collinear.                                                                                                  | [Tests](../packages/discovery/test/desargues.test.ts)                                                                                                                                                                                 |
 | Direct spiral similarity          | The similarity centered at S sends A, B to C, D. For X the meet of AC and BD, S lies on (XAB) and (XCD), requiring six distinct finite points and both proper circles. The companion pairing exchanges B and C.                                             | [Spiral](../packages/discovery/test/configuration-library-spiral.test.ts)                                                                                                                                                             |
@@ -1132,6 +1135,18 @@ GitHub Actions • web • https://github.com/youseng/geomira/actions/runs/50579
 GitHub Actions • exports • https://github.com/youseng/geomira/actions/runs/50579645687/job/156069717031
 TeX and Asymptote fixtures compiled.
 83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+
+$ pnpm exec vitest run packages/discovery/test/{common-chord,common-chord-normal,chord-reflection,circle-from-angles}.test.ts --maxWorkers=1
+Test Files  4 passed (4)
+Tests  21 passed (21)
+$ pnpm exec vitest run packages/discovery/test/{doubled-angles,angle-orientation,angle-lift,bisector-crossing,bisect-halves,shared-bisectors,circle-from-angles,angle-iterates}.test.ts --maxWorkers=1
+Test Files  8 passed (8)
+Tests  47 passed (47)
+$ pnpm discovery:benchmark (through ADR-0262, development)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/762 audit failures | median 4009.4 ms, max 44138.8 ms
+$ pnpm exec vitest run packages/discovery/test/discovered-axis.test.ts --maxWorkers=1
+Test Files  1 passed (1)
+Tests  3 passed (3)
 ```
 
 ### Requests
