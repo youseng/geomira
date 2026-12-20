@@ -34,7 +34,7 @@ Larger incidences can appear as one group. Five points on a circle, for example,
 
 On selected base triangles the finder compares existing points with the incenter, centroid, circumcenter, orthocenter, nine-point center, symmedian point and Kimberling centers through X(200). It also checks excenters, side midpoints, altitude feet and both arc midpoints opposite each vertex.
 
-Look under **Configuration** for names such as **Nine-point circle**, **Miquel point**, **Reim’s theorem**, **Radical axis** and **Radical center**. Expand a group for the individual checked claims. The [library table](STATUS.md#standard-entries-for-maintainer-review) gives the hypotheses and conclusions of the implemented patterns and the rules used to explain routine steps.
+Look under **Configuration** for names such as **Nine-point circle**, **Miquel point**, **Reim’s theorem**, **Radical axis**, **Radical center** and **Centrally symmetric conic**. Expand a group for the individual checked claims. The [library table](STATUS.md#standard-entries-for-maintainer-review) gives the hypotheses and conclusions of the implemented patterns and the rules used to explain routine steps.
 
 ## Other claims you can write
 

@@ -2,6 +2,7 @@
  * longer derivations, identifications and the folded standard entries, in that order.
  * Only facts actually kept for display can become premises or own consequences. */
 import { parallelChords } from './parallel-chords';
+import { centralConic } from './central-conic';
 import { attribute, displayOrder } from './standard-attribution';
 import { commonJoins, knownCarrier, orderOf } from './priority';
 import {
@@ -239,8 +240,9 @@ class Display {
   /** Show a long fact only after exhausting shortcuts through the unexplained ones. */
   *consider(f: FoundFact, long?: FoundFact[]): Ticking<void> {
     if (!this.stopped()) {
-      const chords = parallelChords(this.snaps.last.closure, f, this.shown);
-      if (chords) return yield* this.show(chords);
+      const c = this.snaps.last.closure;
+      const group = parallelChords(c, f, this.shown) ?? centralConic(c, f, this.shown);
+      if (group) return yield* this.show(group);
     }
     const d = yield* this.derive(f);
     if (d === undefined) {

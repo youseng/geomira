@@ -163,6 +163,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0258 | Lead      | Startup allowance for the mutation runner                    |
 | 0259 | Lead      | Distinguish circles from their angle consequences            |
 | 0260 | Lead      | Three pairs on a centrally symmetric conic                   |
+| 0261 | Lead      | Angles subtended by a common chord from its axis of symmetry |
+| 0262 | Lead      | Reflected halves of adjacent bisectors                       |
 
 ### Progress
 
@@ -239,7 +241,13 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 05:15 UTC • The initial PR head `1a62838` passed [branch CI](https://github.com/youseng/geomira/actions/runs/50579623123) and local verification. The maintainer then requested angle converses and improvements to the solution and noise reports. [ADR-0259](adr/0259-angle-converses.md) gives tested circles and lines their own explanations and retains repeated angle premises. The development run found 33/41, 1 folded, 0 hidden and 0/798 failed audits. Next, check the solution changes and group the repeated symmetric conics.
 
+- 2026-12-20 05:21 UTC • Rechecked the converse change with the map guard in place. In the 2006–15 development set, displayed solution steps rose from 41/71 to 45/71. Four were recovered and none lost. Saved goals held at 33/41, none hidden. Ten checked conics in 2009 G5 now share one configuration group. Next check short angle deductions and remeasure.
+
+- 2026-12-20 05:23 UTC • [PR validation](https://github.com/youseng/geomira/actions/runs/50579645687) of the first release build at `1a62838` passed too. The merge candidate had the same tree. Rerun both workflows on the updated branch before merge.
+
 ### Done
+
+- [ADR-0260](adr/0260-central-conic.md) collects the conics through three established opposite pairs. Each six-point statement remains individually inspectable.
 
 - [Finder reference](discovery.md) with syntax tests for 17 automatically searched and 12 manually specified claim kinds. For the maintainer’s question about IMO 2026 P2, [a separate movable worksheet](benchmarks/imo-2026-p2-movable.geo) builds K and L from the three angle conditions. The ordinary finder without goals returned NO = MO second, numerically 200/200. Each of the given angles and OM = ON also passed 50 independent draws. The contest scores still use the original numerical drawing. No product rule or benchmark definition was tailored to this example.
 
@@ -411,6 +419,7 @@ The 45 entries below propose candidates. The finder checks each candidate before
 | Polar chord                      | If tangents from P meet a circle at distinct X and Y, the line XY is the polar of P.                                                                                                                                                                        | [ADR-0247](adr/0247-chords-and-shared-contacts.md) • [checks](../packages/discovery/test/contact-chord.test.ts)                                                                                                                       |
 | Common contact                   | The common tangent at the shared contact of two circles with distinct centers is their radical axis.                                                                                                                                                        | [ADR-0247](adr/0247-chords-and-shared-contacts.md) • [checks](../packages/discovery/test/contact-chord.test.ts)                                                                                                                       |
 | Perpendicular foot               | A projection on the same line gives the same foot. A known crossing on a circle between lines through opposite ends of a diameter gives the foot on either line away from the diameter endpoints.                                                           | [ADR-0248](adr/0248-alternate-names-for-one-foot.md) • [checks](../packages/discovery/test/projection-alias.test.ts)                                                                                                                  |
+| Centrally symmetric conic        | Six distinct points, no three collinear, in three disjoint pairs with a common midpoint lie on a conic.                                                                                                                                                     | [ADR-0260](adr/0260-central-conic.md) • [checks](../packages/discovery/test/central-conic.test.ts)                                                                                                                                    |
 
 ### Independent checks
 
@@ -1101,6 +1110,25 @@ ok   forbidden-words: 2469 files scanned, 0 violation(s)
 $ Playwright • open the separate movable P2 worksheet, find, add NO = MO and undo
 4 passed (24.0s)
 2 passed (14.0s)
+
+$ pnpm discovery:benchmark (ADR-0259, development)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/798 audit failures | median 3162.6 ms, max 14420.7 ms
+$ pnpm discovery:review (ADR-0259, development)
+| Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 45 | 13 | 11 | 2 / 11 | 45 / 58 | 460 | 0 / 1027 |
+$ pnpm exec vitest run packages/discovery/test/{central-conic,parallel-chords}.test.ts --maxWorkers=1
+Test Files  2 passed (2)
+Tests  8 passed (8)
+
+GitHub Actions • verify • https://github.com/youseng/geomira/actions/runs/50579645687/job/156069717349
+ Test Files  819 passed (819)
+      Tests  7162 passed (7162)
+All files          |   95.55 |    90.34 |   99.31 |   98.15 |
+GitHub Actions • web • https://github.com/youseng/geomira/actions/runs/50579645687/job/156069717343
+  1429 passed (35.3m)
+  1246 passed (30.1m)
+GitHub Actions • exports • https://github.com/youseng/geomira/actions/runs/50579645687/job/156069717031
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
 ```
 
 ### Requests
