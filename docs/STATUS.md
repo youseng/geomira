@@ -285,12 +285,13 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-20 15:27 UTC • The main lattice and search jobs timed out after 500 of 749 and 340 of 528. Split each into six parts. Both export jobs on 42863f2 passed. Next check the five remaining main reports and the two browser suites. The 107 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
 - 2026-12-20 15:48 UTC • The radii job stopped at 572 of 586. Each of the three files now runs independently. At 42863f2 the clean local and GitHub verification runs passed along with both public browser suites. Next check the three remaining jobs on main and both internal browser suites. The 109 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
 - 2026-12-20 16:11 UTC • The opt-in builds at `42863f2` passed 7,211 tests locally and on [push](https://github.com/youseng/geomira/actions/runs/50642182891) and [PR](https://github.com/youseng/geomira/actions/runs/50642189053), with another 1,456 public browser cases, 1,274 internal browser cases and 83 export checks in each CI run. Local Chromium passed 64 hosted and 64 network-off cases using the packaged app and 32 drawings. At `f373450` development still had 33/41 with one folded, none hidden and 0/759 audit failures. Next verify the final test divisions. The maintainer requested a merge once checks settle and a stop after that.
+- 2026-12-20 16:25 UTC • The last job on main, precision, timed out at 460 of 565. The aggregate job reported 17 missing discovery reports. Each affected group has now been split. Complete timing and scores require the next full run on main. Next run the final clean checkout and CI suites before merging. The 112 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
 
 ### Done
 
 - [ADR-0272](adr/0272-discovery-beta.md) makes both searches an opt-in beta. [Preference checks](../apps/web/test/public-discovery-beta.test.tsx) cover older workspaces and the tool index. [Run tests](../apps/web/test/discovery-beta.test.ts) cover cancellation, stale callbacks and independent internal branch work. [Browser checks](../apps/web/e2e/discovery-beta.spec.ts) cover unsolicited jobs, commands, panel and palette visibility, current verdicts, reloads, the preview and denied storage. The [worker boundary](adr/0111-public-discovery.md), algorithms, time budgets and measured example corpus stay unchanged.
 
-- [ADR-0271](adr/0271-discovery-mutation-ranges.md) distributes discovery over 109 jobs and retains the aggregate 75% threshold. The tests check ownership of every source line and breaks between declarations or class members.
+- [ADR-0271](adr/0271-discovery-mutation-ranges.md) distributes discovery over 112 jobs and retains the aggregate 75% threshold. The tests check ownership of every source line and breaks between declarations or class members.
 
 - A second test for the [radical axis](../packages/discovery/test/auxiliary-circles.test.ts) keeps a candidate when another line only crosses the axis, then drops the duplicate when the axis itself is drawn. A [projection](../packages/discovery/test/projection-alias.test.ts) must cite the incidence used to change its endpoints. The [right angle check](../packages/discovery/test/stated-conditions.test.ts) rejects a pair of different supplementary angles, including opposite angles on a circle. In a separate worktree, each new test failed on a corresponding incorrect change to the rule. All 23 tests passed on the actual code.
 
@@ -1702,6 +1703,35 @@ $ Same drawings and layouts, single file with the network off
   64 passed (5.1m)
 $ pnpm discovery:benchmark (f373450)
 Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3561.9 ms, max 16429.9 ms
+$ GitHub Actions 50613110828 / mutation-gate / job 156289008174 (7d9ee1f on main before PR 70)
+discovery-d: no report (reports/gate/mutation-report-discovery-d/mutation.json)
+discovery-i: no report (reports/gate/mutation-report-discovery-i/mutation.json)
+discovery-j: no report (reports/gate/mutation-report-discovery-j/mutation.json)
+discovery-l: no report (reports/gate/mutation-report-discovery-l/mutation.json)
+discovery-angle-closure: no report (reports/gate/mutation-report-discovery-angle-closure/mutation.json)
+discovery-angle-lattice: no report (reports/gate/mutation-report-discovery-angle-lattice/mutation.json)
+discovery-angle-sources: no report (reports/gate/mutation-report-discovery-angle-sources/mutation.json)
+discovery-ratios: no report (reports/gate/mutation-report-discovery-ratios/mutation.json)
+discovery-ratio-rows: no report (reports/gate/mutation-report-discovery-ratio-rows/mutation.json)
+discovery-lattice: no report (reports/gate/mutation-report-discovery-lattice/mutation.json)
+discovery-provenance: no report (reports/gate/mutation-report-discovery-provenance/mutation.json)
+discovery-paths: no report (reports/gate/mutation-report-discovery-paths/mutation.json)
+discovery-mapping: no report (reports/gate/mutation-report-discovery-mapping/mutation.json)
+discovery-aux-search: no report (reports/gate/mutation-report-discovery-aux-search/mutation.json)
+discovery-precision: no report (reports/gate/mutation-report-discovery-precision/mutation.json)
+discovery-radii: no report (reports/gate/mutation-report-discovery-radii/mutation.json)
+discovery-search: no report (reports/gate/mutation-report-discovery-search/mutation.json)
+##[error]Process completed with exit code 1.
+$ pnpm exec vitest run scripts/mutation-discovery.test.ts (new ids against previous groups)
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+$ pnpm exec vitest run scripts/mutation*.test.ts scripts/stryker-timeouts.test.ts
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+$ Compare the revised matrix with Stryker 10 and the original scope
+128 total jobs, 112 discovery, 26138 mutants in exactly one job, all original parent assignments intact
+Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned once
+Stryker instrumented 112 discovery groups, identical multiset of 26138 mutations.
 ```
 
 ### Requests

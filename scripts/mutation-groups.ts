@@ -135,7 +135,7 @@ export const DISCOVERY_GROUPS: readonly {
     ...sections('auxiliary-view', 128),
     ['ninepoint-auxiliary'],
   ),
-  discoveryGroup('precision', 'precision', 'nearby', 'local-check'),
+  ...splitDiscovery('precision', ...sections('precision', 88, 163), ['nearby', 'local-check']),
   discoveryGroup('contacts', 'contact-challenges', 'contact-gap', 'crossing-normal'),
   discoveryGroup('contact-power', 'contact-chord', 'contact-transfer', 'contact-witness'),
   discoveryGroup('secants', 'power-contact', 'secant-contact', 'tangent-bisector'),
