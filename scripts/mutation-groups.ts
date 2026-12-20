@@ -6,8 +6,39 @@
 
 export const D = 'packages/discovery/src';
 
-function discoveryGroup(name: string, ...files: string[]) {
-  return { id: `discovery-${name}`, files: files.map((file) => `${D}/${file}.ts`) };
+/** An open-ended range includes any new lines at the end of the file. */
+export const OPEN_END = 100_000;
+
+type Source = string | [file: string, first: number, last: number];
+
+function discoveryGroup(name: string, ...sources: Source[]) {
+  const files = sources.map((src) =>
+    typeof src === 'string'
+      ? `${D}/${src}.ts`
+      : `${D}/${src[0]}.ts:${String(src[1])}-${String(src[2])}`,
+  );
+  return { id: `discovery-${name}`, files };
+}
+
+/** The cuts give the inclusive end lines. The last section stays open. */
+function sections(file: string, ...cuts: number[]): Source[][] {
+  let first = 1;
+  const parts: Source[][] = [];
+  for (const last of [...cuts, OPEN_END]) {
+    parts.push([[file, first, last]]);
+    first = last + 1;
+  }
+  return parts;
+}
+
+/** ADR-0271. Keep the first part under the previous id. A new part can reuse
+ * the earlier whole group's incremental report. Avoid a hyphen before the
+ * number since cache restore keys end with a hyphen. */
+function splitDiscovery(name: string, ...parts: Source[][]) {
+  return parts.map((files, i) => ({
+    ...discoveryGroup(i === 0 ? name : name + String(i + 1), ...files),
+    parent: i === 0 ? '' : `discovery-${name}`,
+  }));
 }
 
 /**
@@ -21,37 +52,55 @@ function discoveryGroup(name: string, ...files: string[]) {
  */
 export const DISCOVERY_GROUPS: readonly {
   readonly id: string;
+  readonly parent?: string;
   readonly files: readonly string[];
 }[] = [
+  // ADR-0271 divides slow groups within the same source and test boundaries.
   discoveryGroup('a', 'closure'),
-  discoveryGroup('b', 'candidates'),
+  ...splitDiscovery('b', ...sections('candidates', 149, 295)),
   discoveryGroup('c', 'lemmas'),
-  discoveryGroup('d', 'closure-merge'),
-  discoveryGroup('e', 'derive'),
+  ...splitDiscovery('d', ...sections('closure-merge', 137, 202, 304)),
+  ...splitDiscovery('e', ...sections('derive', 149)),
   // ADR-0057 split the large groups after the cold runs. Keep their original ids.
   discoveryGroup('f', 'scan-rounds', 'solve'),
   discoveryGroup('g', 'rules', 'angle-rules'),
   discoveryGroup('h', 'closure-maps'),
-  discoveryGroup('i', 'confirm', 'find-units'),
-  discoveryGroup('j', 'closure-view', 'terms', 'uf'),
+  ...splitDiscovery('i', ...sections('confirm', 216), ...sections('find-units', 141)),
+  ...splitDiscovery('j', ...sections('terms', 175, 258), ['closure-view', 'uf']),
   discoveryGroup('k', 'scan', 'ticking', 'job'),
-  discoveryGroup('l', 'closure-conics', 'closure-projective', 'closure-mid'),
+  ...splitDiscovery(
+    'l',
+    ['closure-conics'],
+    ['closure-projective'],
+    ...sections('closure-mid', 95, 176),
+  ),
   discoveryGroup('m', 'group'),
   // ADR-0256. Split c, f, g and h and distribute the new discovery files.
   // The final glob still covers find.ts and every file added after these lists.
   discoveryGroup('positions', 'hunt', 'position', 'text'),
   discoveryGroup('branches', 'branch-sites', 'branch-fix'),
   discoveryGroup('angle-closure', 'angles', 'angle-closure'),
-  discoveryGroup('angle-lattice', 'angle-maps', 'angle-lattice', 'angle-diameter'),
-  discoveryGroup('angle-sources', 'angle-alignment', 'angle-sources', 'supplement'),
-  discoveryGroup('ratios', 'ratio-aa', 'ratio-theorems'),
+  ...splitDiscovery('angle-lattice', ['angle-maps'], ...sections('angle-lattice', 117), [
+    'angle-diameter',
+  ]),
+  ...splitDiscovery('angle-sources', ['angle-alignment'], ...sections('angle-sources', 135), [
+    'supplement',
+  ]),
+  ...splitDiscovery('ratios', ...sections('ratio-aa', 120), ...sections('ratio-theorems', 93)),
   discoveryGroup('ratio-rows', 'ratio-lattice', 'ratio'),
   discoveryGroup('lattice', 'lattice', 'consequences', 'explain'),
-  discoveryGroup('provenance', 'provenance-prefix', 'provenance', 'closure-reasons'),
+  ...splitDiscovery('provenance', ['provenance-prefix'], ...sections('provenance', 131), [
+    'closure-reasons',
+  ]),
   discoveryGroup('definition', 'closure-defined', 'closure-data', 'closure-ranges'),
-  discoveryGroup('paths', 'closure-witness', 'circle-paths', 'direction-paths'),
+  ...splitDiscovery(
+    'paths',
+    ...sections('closure-witness', 161),
+    ['circle-paths'],
+    ['direction-paths'],
+  ),
   discoveryGroup('inline', 'inline-rules', 'inline-midline', 'inline-knowledge'),
-  discoveryGroup('mapping', 'affine'),
+  ...splitDiscovery('mapping', ...sections('affine', 201, 295, 342)),
   discoveryGroup(
     'symmetries',
     'antipode',

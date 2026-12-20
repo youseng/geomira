@@ -175,6 +175,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0268 | Lead      | Wait for the chosen Shortlist file before checking the Claims panel             |
 | 0269 | Lead      | Keep the initial drawing when recovery finds no document                        |
 | 0270 | Lead      | Reproduce both valid sample counts in the internal claim flow                   |
+| 0271 | Lead      | Distribute long discovery mutation jobs without changing the score gate         |
 
 ### Progress
 
@@ -275,7 +276,11 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 11:40 UTC • Added two [IMO 2026 P2 exercises](discovery.md#a-movable-example-from-imo-2026-p2) outside the example sets. The free-K case reproduced the three changed verdicts on desktop and phone. The angle construction put OM = ON second in [41 searches](benchmarks/discovery-results.md#checking-the-angles-only-construction). Development still gave 33/41 eligible goals, 0 hidden and 0/759 independent failures. Timings below include contention with verification.
 
+- 2026-12-20 13:14 UTC • The first discovery mutation runs reached the job limit in 10 groups. [ADR-0271](adr/0271-discovery-mutation-ranges.md) splits those and two other long runs by source file and line range. The new jobs selected the same 26,138 source changes. The next nightly will measure duration and detection. The development repeat found 33/41 goals, 1 folded, 0 hidden, with 0/759 independent failures.
+
 ### Done
+
+- [ADR-0271](adr/0271-discovery-mutation-ranges.md) distributes discovery over 83 jobs and retains the aggregate 75% threshold. The tests check ownership of every source line and breaks between declarations or class members.
 
 - The [polar test](../packages/discovery/test/auxiliary-circles.test.ts) checks that drawing the polar removes the corresponding auxiliary suggestion. The [midpoint test](../packages/discovery/test/midpoint-names.test.ts) checks that two names for the same midpoint give only one midline. The two guards were already in place. A local mutation run showed that removing either one could escape the earlier assertions.
 
@@ -522,6 +527,8 @@ Hold-out retrieval is 49/74 (66.2%), below the 90% target. Fourteen eligible goa
 No proposed theorem with an unresolved hypothesis is used. Full line incidence alone gives no order on a segment. The distinction is visible on the result card. Unsupported numerical branches are withheld.
 
 ### Changed frozen tests
+
+- [ADR-0271](adr/0271-discovery-mutation-ranges.md) • `scripts/mutation-discovery.test.ts` retains the 49 previous ids and pins all subdivisions with their parent caches. Replaced ownership of whole files with ownership of complete line ranges and added a check against cuts through function bodies and class members.
 
 - [ADR-0270](adr/0270-global-sample-counts.md) • Additions only in `apps/web/e2e/flows-claims.spec.ts`. Supply the next global seed in the test page, keep the existing full-count assertion, check the exact split and add the 199-valid case with its reason. The worker and verdict functions run normally.
 
@@ -1498,6 +1505,35 @@ $ All 30 drawings in the study kit, same single-file test on both screen sizes (
   60 passed (4.6m)
 $ pnpm discovery:benchmark --out dev.md
 Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 4658.6 ms, max 19496.0 ms
+$ pnpm verify, e07071b, local with a simultaneous Stryker run
+ Test Files  3 failed | 825 passed (828)
+      Tests  6 failed | 7194 passed (7200)
+All six failures reported a test timeout.
+$ pnpm exec vitest run apps/web/test/laws/scene-laws.test.ts packages/discovery/test/{corpora,miquel-corner}.test.ts
+ Test Files  3 passed (3)
+      Tests  102 passed (102)
+$ GitHub Actions 50620389054 / verify / job 156196481412 (e07071b)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50620389054 / exports / job 156196481438 (e07071b)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50620389054 / web / job 156196481201 (e07071b)
+  1450 passed (24.4m)
+  1268 passed (21.6m)
+$ pnpm exec vitest run scripts/mutation-discovery.test.ts (initial inventory and cut checks, original groups)
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+$ pnpm exec vitest run scripts/mutation*.test.ts scripts/stryker-timeouts.test.ts
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+$ Compare the new matrix with Stryker 10 and the original scope
+99 total jobs, 83 discovery, 26138 mutants in exactly one job, all original parent assignments intact
+Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned once
+Stryker instrumented 83 discovery groups, identical multiset of 26138 mutations.
+$ pnpm discovery:benchmark --out benchmark271.md
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3396.1 ms, max 16036.8 ms
 ```
 
 ### Requests
