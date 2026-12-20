@@ -159,6 +159,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0254 | Lead      | Worker slice scheduling and interrupted candidate totals     |
 | 0255 | Lead      | Names on configuration cards                                 |
 | 0256 | Lead      | Divide the discovery mutation tests by file group            |
+| 0257 | Lead      | Reim’s theorem for parallel chords                           |
 
 ### Progress
 
@@ -219,7 +220,11 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 02:57 UTC • The final [explanation audit](benchmarks/discovery-explanations.md) found no errors in 199,006 entries. The [public preview](benchmarks/discovery-browser.md) completed 162 of 169 finder runs without a time stop. Across seven slower drawings and two rounds, 30 seconds finished more rankings but did not recover additional reference steps. The default remains 20 seconds per request. Public activation and validation follow.
 
+- 2026-12-20 03:02 UTC • [ADR-0257](adr/0257-reim.md) names a checked parallelism previously hidden by the directed angle calculation. The 24 rational configurations passed exact and local checks. Repeat the archive and public checks with this rule.
+
 ### Done
+
+- [Reim’s theorem](adr/0257-reim.md) appears alongside Radical axis and Radical center in the configuration library. The secants must be known from the drawing. Neither parallel chord needs its own line object.
 
 - [Configuration names](adr/0255-configuration-names.md) appear beside the tag. Each card retains its editable statement, evidence, and any limits or derivation. The explanation of the familiar theorem is omitted.
 
@@ -336,7 +341,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 ### Standard entries for maintainer review
 
-The 44 entries below propose candidates. The finder checks each candidate before displaying it. The decisions on [triangle entries](adr/0109-standard-triangle-configurations.md) and [other configurations](adr/0113-general-configurations.md) give the original hypotheses and arguments. Each row links to tests and, where applicable, subsequent decisions. The statements also apply to cyclic permutations of the indicated vertices.
+The 45 entries below propose candidates. The finder checks each candidate before displaying it. The decisions on [triangle entries](adr/0109-standard-triangle-configurations.md) and [other configurations](adr/0113-general-configurations.md) give the original hypotheses and arguments. Each row links to tests and, where applicable, subsequent decisions. The statements also apply to cyclic permutations of the indicated vertices.
 
 | Entry                            | Statement on a nondegenerate configuration                                                                                                                                                                                                                  | Tests                                                                                                                                                                                                                                 |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -357,6 +362,7 @@ The 44 entries below propose candidates. The finder checks each candidate before
 | Symmedians                       | The finite meet of the circumcircle tangents at B and C lies on the A-symmedian, the isogonal image of the A-median.                                                                                                                                        | [Symmedians](../packages/discovery/test/triangle-library-symmedians.test.ts)                                                                                                                                                          |
 | Simson                           | The three distinct feet of a fourth circumcircle point on the side lines are collinear.                                                                                                                                                                     | [Simson](../packages/discovery/test/configuration-library-simson.test.ts)                                                                                                                                                             |
 | Miquel                           | D, E, F on BC, CA, AB and M on (AEF) and (BFD) imply M on (CDE) for seven distinct points and proper corner triangles.                                                                                                                                      | [Miquel](../packages/discovery/test/configuration-library-miquel.test.ts) and [additional side triangles](../packages/discovery/test/miquel-corner.test.ts) under [ADR-0186](adr/0186-miquel-corners.md)                              |
+| Reim’s theorem                   | Circles U,V,A,C and U,V,B,D, with U,A,B and V,C,D collinear and six distinct marks, give AC parallel to BD.                                                                                                                                                 | [Chords and secants](../packages/discovery/test/reim.test.ts) under [ADR-0257](adr/0257-reim.md)                                                                                                                                      |
 | Radical axis                     | Common points of two nonconcentric circles lie on their radical axis. Two such points determine the axis perpendicular to the line of centers.                                                                                                              | [Axis](../packages/discovery/test/configuration-library-radical-axis.test.ts)                                                                                                                                                         |
 | Radical center                   | For three circles with noncollinear centers, the three radical axes concur. The meet of two lies on the third.                                                                                                                                              | [Center](../packages/discovery/test/configuration-library-radical-center.test.ts)                                                                                                                                                     |
 | Desargues                        | In two proper perspective triangles with a finite center off the sides, the three distinct finite intersections of corresponding side lines are collinear.                                                                                                  | [Tests](../packages/discovery/test/desargues.test.ts)                                                                                                                                                                                 |
@@ -875,6 +881,12 @@ $ pnpm exec vitest run <the six affected files> --maxWorkers=1  (2ba6664)
  Test Files  6 passed (6)
       Tests  143 passed (143)
 
+$ pnpm exec vitest run packages/discovery/test/reim.test.ts --maxWorkers=1  (before ADR-0257)
+ Test Files  1 failed (1)
+      Tests  5 failed | 2 passed (7)
+$ pnpm exec vitest run packages/discovery/test/reim.test.ts --maxWorkers=1  (including inline circles and a converse control)
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
 ```
 
 ### Requests

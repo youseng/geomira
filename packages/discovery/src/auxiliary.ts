@@ -11,6 +11,7 @@ import { reflectedDisplacements } from './auxiliary-displacements';
 import { contactTransfer } from './contact-transfer';
 import { configurationRadii } from './configuration-radii';
 import { desargues } from './desargues';
+import { reim } from './reim';
 import { deriveSeed } from '@geomira/num/rng';
 import {
   bisectors,
@@ -72,6 +73,7 @@ function* collect(v: AuxView, library: LibraryEnv): Ticking<Proposal[]> {
       bounded(v, 'second intersections of secants', pairedSecants(v, library.doc)),
     ],
     ['reflections', bounded(v, 'chord reflections', reflectedChords(v))],
+    ['reim', bounded(v, 'Reim patterns', reim(v, library))],
     ['transfer', bounded(v, 'transfers of tangency', contactTransfer(v))],
     ['displacements', bounded(v, 'reflected displacements', reflectedDisplacements(v))],
     ['axis cuts', bounded(v, 'cuts on symmetry axes', reflectedSections(v, library.doc))],
