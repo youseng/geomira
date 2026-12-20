@@ -2,7 +2,7 @@
 
 ## Context
 
-An independent review produced false equalities and parallel lines that survived 200 local draws even after [the scalar guard](0161-resolution-of-converging-expressions.md). The same error persists under arbitrary translations, rotations and changes of unit. For example, a projection onto a varying line followed by another projection can replace a positive gap t by t²/(1+t²). A chain of ordinary circumcenters can replace a signed offset t by −t²/(2k). Neither sequence reaches zero. Eventually even the 320-bit enclosure can contain the limiting value.
+An independent review produced false equalities and parallel lines that survived 200 local draws even after [the scalar guard](0161-convergent-arithmetic.md). The same error persists under arbitrary translations, rotations and changes of unit. For example, a projection onto a varying line followed by another projection can replace a positive gap t by t²/(1+t²). A chain of ordinary circumcenters can replace a signed offset t by −t²/(2k). Neither sequence reaches zero. Eventually even the 320-bit enclosure can contain the limiting value.
 
 ## Decision
 
