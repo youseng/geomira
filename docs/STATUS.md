@@ -277,6 +277,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 ### Done
 
+- [Two more midpoints](benchmarks/imo-2026-p2-midpoints.geo) puts a five-point circle second at [41 positions](benchmarks/discovery-results.md#two-more-midpoints) with no saved claims. The [proof](discovery.md#find-a-step-toward-the-proof) uses two radical axes and includes the cases where P = N or Q = M. [Inspect 17 checks](benchmarks/imo-2026-p2-radical-axes.geo) in the distinct-point case.
+
 - [Four checks](benchmarks/imo-2026-p2-four-checks.geo) keeps the original coordinates and adds the three givens as checks. [Angles only](benchmarks/imo-2026-p2-angles.geo) sets up the points without saved claims or circles. The guide explains how to find the four new circles and inspect the hidden angle step.
 
 - [ADR-0270](adr/0270-global-sample-counts.md) • The [internal claim flow](../apps/web/e2e/flows-claims.spec.ts) exercises a fully valid run and a run with a right triangle in which H coincides with B. Both open a false counterexample.
@@ -1472,6 +1474,13 @@ $ Chromium 156.0.8078.79, internal flows-claims.spec.ts, one worker, five repeat
 $ Separate worksheet runs, printed steps and fresh checks with the discovery benchmark helpers
 41 positions all nine conditions true, all four interiors, positions agree with movable construction
 41 positions 328 cards 328 independently checked
+$ Same 41 positions, with U and V added and no saved claims or circles
+41 positions 369 cards 369 independently checked
+$ Two radical axes, claim evaluation and separate 50-sample checks
+17 true, 17 passed
+$ Midpoints and radical axes on the single-file build, desktop and phone, network disabled
+  4 passed (32.7s)
+
 $ Original and four-check worksheets in Chromium, desktop and phone, single file with network disabled
   4 passed (21.3s)
 $ All 30 drawings in the study kit, same single-file test on both screen sizes (02075b6)

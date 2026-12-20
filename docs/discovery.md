@@ -86,6 +86,38 @@ Here P lies on AC. Q lies on AB with ∠ACQ = ∠PBA. K lies on BP with ∠CKM =
 
 To inspect a step used in [MechMath’s solution](https://github.com/MechMath/IMO2026/blob/47ff510110dd400c98aee2ead3be0f53f7b8ba04/IMO2026/Q2/solution.lean#L676-L841), open **Filter hidden entries** at the initial position. Enter `A B C K M`, select **Angles**, then choose **Filter → Next**. Page 2 lists ∠BKM + ∠ACK = 180°. It follows by a short angle chase in this construction.
 
+#### Find a step toward the proof
+
+Open [Two more midpoints](benchmarks/imo-2026-p2-midpoints.geo) and choose **What is special?**. The only new inputs are U, the midpoint of BQ, and V, the midpoint of CP. Look for the circle through A, K, L, U and V. Its center must be O, so it gives a way to compare OM and ON using powers.
+
+The following proof explains how to use the search result. Open [Two radical axes](benchmarks/imo-2026-p2-radical-axes.geo) for a drawing with 17 checks. Compare **Write-up** with **Objects → Claims** as you go. The worksheet uses distinct points.
+
+Start with the original hypotheses and put P = BK ∩ AC and Q = CL ∩ AB. Both are interior to their sides. The first angle equality gives ∠PBA = ∠ACQ, so B, C, P, Q lie on a circle. Taking powers at A and halving gives
+
+$$
+AB\cdot AQ=AC\cdot AP,\qquad AM\cdot AQ=AN\cdot AP.
+$$
+
+Let g be the circle through C, M, K and h the circle through B, N, L. The interior assumptions allow us to read ∠QCK = ∠BMK and ∠LBP = ∠LNC as directed angles modulo 180°. Indeed, with ABC counterclockwise, each of these four turns is counterclockwise. Hence g also passes through Q and h through P. If Q = M, the first equality makes AB tangent to g at M by the tangent–chord theorem. Likewise if P = N, AC is tangent to h at N. The products below then use the point of tangency twice.
+
+Let H and J bisect AP and AQ. Since AC · AH = AM · AQ, the other intersection of g with AC is H. Similarly h passes through J. Write w for the circle through A, U, V.
+
+| Compare | Equal powers at the first point | Equal powers at the second point | Radical axis |
+| ------- | ------------------------------- | -------------------------------- | ------------ |
+| w and g | B gives BA · BU = BM · BQ       | P gives −PA · PV = −PH · PC      | BP           |
+| w and h | C gives CA · CV = CN · CP       | Q gives −QA · QU = −QJ · QB      | CQ           |
+
+Each equality follows from the midpoints. The signs at P and Q are negative because each lies inside both circles being compared. Now K lies on g and BP, so its power to w is zero. Similarly L lies on h and CQ, so it too belongs to w. Thus w has center O.
+
+Finally MU = AQ/2 and NV = AP/2. With R the radius of w,
+
+$$
+OM^2-R^2=-MA\cdot MU=-\tfrac12 MA\cdot AQ
+=-\tfrac12 NA\cdot AP=-NA\cdot NV=ON^2-R^2.
+$$
+
+This proves OM = ON.
+
 #### Construct by circles
 
 Open [Using circles](benchmarks/imo-2026-p2-movable.geo). This version includes the three angle checks and leaves out the conclusion. Run **What is special?** and look for `NO = MO` or an equivalent spelling.

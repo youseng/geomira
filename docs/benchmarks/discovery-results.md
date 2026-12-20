@@ -115,6 +115,12 @@ In every search, `NO = MO` was second. BNPL, CMQK, BCPQ and MNPQ took positions 
 
 The [four-check worksheet](imo-2026-p2-four-checks.geo) instead keeps the original free K. Adding the three angle checks leaves the conclusion absent from the search. The worksheets do not enter the archive totals.
 
+### Two more midpoints
+
+In [this variation](imo-2026-p2-midpoints.geo) a solver adds U and V, the midpoints of BQ and CP. The file has no saved claims or constructed circles. At all 41 positions the finder put `concyclic(A, K, L, U, V)` second, `NO = MO` third and the four **Circle from angles** results fifth through eighth. All 369 displayed statements passed the same independent checks.
+
+The [radical axis argument](../discovery.md#find-a-step-toward-the-proof) uses that five-point circle to prove the conclusion. The search supplied the circle after the two extra points were drawn. The choice of midpoints and the proof are supplied in the guide. A [worksheet with 17 checks](imo-2026-p2-radical-axes.geo) lets readers inspect the intermediate claims. These additional searches and checks are separate from the contest scores.
+
 ## What comes before a match
 
 Independent **simulated** readers rated each tier 1 and 2 card without the selected steps, scores or derivations. Readers could see the original problem text and saved claims, so they could recognize the requested conclusion. They did not see the solution-step selections. We joined the [ratings](discovery-readings/README.md) to the matches afterward, by drawing and result index. “Earlier trivial” counts hits with at least one earlier **open** card rated trivial. It excludes placements inside folds and individual links inside a stronger class. A hit can itself be routine. For example, a published solution can explicitly use a one-step observation.
