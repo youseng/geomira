@@ -26,6 +26,7 @@ A direct syntactic match is a diagnostic. There can be unavailable terms or dege
 ## Reproduction
 
 From the repository root run
+
 ```
 pnpm discovery:review --all --out report.md --panel panel.json --presentation display.json
 ```
