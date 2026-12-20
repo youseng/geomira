@@ -34,6 +34,12 @@ A fresh geometry review of [symmetric lengths](../../packages/discovery/test/sym
 
 The same reviewer checked [interleaved work](../adr/0237-check-configurations-during-the-long-scan.md) on two generators in 8,192 runs. Of 92 full jobs, 20 finished normally, 36 stopped and 36 were cancelled. The checks included interruptions during ranking and the listing of consequences.
 
+### Chords and perpendicular feet
+
+The review of the [contact rules](../../packages/discovery/test/contact-chord.test.ts) and [projection equivalences](../../packages/discovery/test/projection-alias.test.ts) used only synthetic inputs. A fresh reviewer checked 1,704 cases and 7,894 uses of premises. Of these cases, 240 gave an explanation and 1,464 were declined. Every accepted conclusion passed an independent evaluation. The checks covered all pairs of contact witnesses, the order of the polar and circle arguments, grouped or imported derivations, displaced parallels, near tangency, collapsed inputs and 190 queries through the full explanation path.
+
+On the development drawings, two radical axes through the same contact as a tangent became short consequences in 2007 G8. In 2013 G1 the earlier crossing and a collinearity explain three projections onto the same line. The [second rule](../adr/0248-alternate-names-for-one-foot.md) also checks a diameter endpoint. The right angle used to identify the projection would be undefined there.
+
 ## Special positions and engineering rules
 
 The independent rules review at `569d1e4` included the staged public controls. The cases below use both the original and the proposed drawings.

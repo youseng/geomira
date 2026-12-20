@@ -195,6 +195,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-19 23:02 UTC • At `eab90de` development found 33/41, including 1 folded and 0 hidden, median 0 and p90 7 above, 0/817 failures, median 4,002.6 ms, maximum 19,437.0 ms. At `6c0f549` the 169-drawing review found 73/156 published steps, 12 folded and 37 hidden. All 2,783 displayed statements passed. The five blind readers have 1,219 tier 1 and 2 cards. All 169 hosted searches ran under concurrent load. 49 reached the time limit. The cyclic opposite-angle control passed, but the nine-point case stopped before checking the configuration. Next check the scheduling of standard groups and repeat the real-time review.
 
+- 2026-12-20 00:01 UTC • At `a521fb5`, Development 33/41 eligible found (80.5%), 1 folded, 0 hidden, above median 0, p90 7, 0/834 audit failures. Hold-out 48/74 eligible found (64.9%), 0 folded, 15 hidden, above median 1, p90 6, 0/1429 audit failures. The hosted and offline Chromium checks passed on both screen sizes after the cancellation and shortlist fixes. At `fb748f1`, projection aliases have shorter explanations. The solution review and a clean build with the proposed public capability are running. Next compare the last benchmark and the time-limited browser results.
+
 ### Done
 
 - [Shared bisectors](adr/0229-shared-angle-bisectors.md) use both arms and the turn at the common vertex. On the development drawing 2009 G8 this removes repeated alignments and brings the saved incidence to first place. [Right angles](adr/0230-stated-right-angles-and-chords.md) stated exactly by a construction enable the other chord witnesses. In 2015 G6 the cyclicity has a short explanation and the target moves from fifth to fourth.
@@ -347,6 +349,7 @@ Each entry proposes candidates only. The two decisions give the full hypotheses 
 | Reflected arms                   | Reflection of two supporting lines across OP gives an internal bisector of XOY only with compatible ray orientations. [ADR-0243](adr/0243-reflected-arms.md) • [checks](../packages/discovery/test/bisect-halves.test.ts)                                                                                                                                   |
 | Polar chord                      | If tangents from P meet a circle at distinct X and Y, the line XY is the polar of P. [ADR-0247](adr/0247-chords-and-shared-contacts.md) • [checks](../packages/discovery/test/contact-chord.test.ts)                                                                                                                                                        |
 | Common contact                   | The common tangent at the shared contact of two circles with distinct centers is their radical axis. [ADR-0247](adr/0247-chords-and-shared-contacts.md) • [checks](../packages/discovery/test/contact-chord.test.ts)                                                                                                                                        |
+| Perpendicular foot               | A projection on the same line gives the same foot. A known crossing on a circle between lines through opposite ends of a diameter gives the foot on either line away from the diameter endpoints. [ADR-0248](adr/0248-alternate-names-for-one-foot.md) • [checks](../packages/discovery/test/projection-alias.test.ts)                                      |
 
 ### Independent checks
 
@@ -360,9 +363,11 @@ The third independent mathematical reviewer checked the ratio branch with synthe
 
 The [last synthetic reviewer](benchmarks/discovery-review.md#double-contacts-and-repeated-auxiliary-points) found a double root described as a second contact and three searches proposing a mark already present after numerical cancellation. All nine negative cases and three positive controls passed after ADR-0227. The 36 focused reviewer tests and a separate run of 106 tests across 18 files passed.
 
-Five fresh **simulated** readers rated [every upper-tier card](benchmarks/discovery-readings/README.md) at `6c0f549`. Of 1,219 cards they called 432 trivial, 404 standard, 214 useful and 169 key. They flagged 665 routine links in stronger cards. Of those, 596 appeared only in the details. The first open card was trivial on 12 of 150 drawings with an open card. A [second review](benchmarks/discovery-readings/scope-audit.md) checked three questioned statements over 3,072 positions. The local angle and order choices matter on two. Only the older development drawings and general synthetic cases informed new rules.
+Five fresh **simulated** readers rated [every upper-tier card](benchmarks/discovery-readings/README.md) at `6c0f549`. Of 1,219 cards they called 432 trivial, 404 standard, 214 useful and 169 key. They flagged 665 routine links in stronger cards. Of those, 596 appeared only in the details. The first card in review order was trivial on 12 of 150 drawings with at least one upper-tier card. A [second review](benchmarks/discovery-readings/scope-audit.md) checked three questioned statements over 3,072 positions. The local angle and order choices matter on two. Only the older development drawings and general synthetic cases informed new rules.
 
 A [fresh geometric check](benchmarks/discovery-review.md#repeated-expressions-and-interrupted-work) exercised 3,841 queries and controls, 8,192 generator runs and 92 full searches including 36 stops and 36 cancellations. The shared-expression regression first failed in all three new rules. After ADR-0244 each independent motion defeats the corresponding explanation. A [rules reviewer](benchmarks/discovery-review.md#special-positions-and-engineering-rules) reproduced both worker startup and shortlist-count issues. The corrected cases passed, the long test was split, and the hosted and offline Chromium checks passed in a separate build of the proposed public switch.
+
+A new reviewer exercised [contacts and equivalent projections](benchmarks/discovery-review.md#chords-and-perpendicular-feet) independently, including the missing-premise and singular cases. The last [completed branch run](https://github.com/youseng/geomira/actions/runs/50551269198) at `b039dad` passed verification, both browser suites and export checks. The page's public search capability was still off on that branch run.
 
 ### Not done
 
@@ -631,6 +636,28 @@ $ pnpm exec vitest run … --maxWorkers=1  (circle contacts and control cases)
       Tests  35 passed (35)
 $ pnpm --filter @geomira/web exec playwright test … --project=discovery-chromium --workers=1 -g 'hosted|offline'  (staged public build at c908b9b, system Chromium)
   9 passed (2.6m)
+$ pnpm verify  (a68e4a7, two workers)
+✔ no dependency violations found (1472 modules, 8965 dependencies cruised)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ Test Files  810 passed (810)
+      Tests  7099 passed (7099)
+All files          |   95.53 |    90.31 |   99.27 |   98.12 |
+$ pnpm verify  (GitHub Actions 50551269198, b039dad)
+ Test Files  806 passed (806)
+      Tests  7088 passed (7088)
+All files          |   95.53 |     90.3 |   99.27 |   98.12 |
+$ pnpm e2e  (same run, public)
+  1371 passed (21.0m)
+$ pnpm --filter @geomira/web e2e:claims  (same run, internal)
+  1228 passed (20.3m)
+$ pnpm export:tex tests/fixtures/out-export --fuzz 60  (same run)
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ pnpm exec tsc -p tsconfig.tests.json && pnpm exec eslint … && pnpm exec vitest run … --maxWorkers=1  (fb748f1)
+ Test Files  8 passed (8)
+      Tests  44 passed (44)
+$ pnpm discovery:benchmark --all --out … --panel …  (a521fb5)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/834 audit failures | median 3749.4 ms, max 15597.0 ms
+Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1429 audit failures | median 7008.2 ms, max 32672.6 ms
 ```
 
 ### Requests
