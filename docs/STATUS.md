@@ -174,6 +174,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0267 | Lead      | Avoid repeated parallels and schedule the original relation first               |
 | 0268 | Lead      | Wait for the chosen Shortlist file before checking the Claims panel             |
 | 0269 | Lead      | Keep the initial drawing when recovery finds no document                        |
+| 0270 | Lead      | Reproduce both valid sample counts in the internal claim flow                   |
 
 ### Progress
 
@@ -270,7 +271,11 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 09:16 UTC • At [`0ed32f7`](https://github.com/youseng/geomira/commit/0ed32f71809b350f02761d54a410fbd2559e9f8f), local checks and [branch CI](https://github.com/youseng/geomira/actions/runs/50599529854) passed. The [PR browser job](https://github.com/youseng/geomira/actions/runs/50599534479/job/156131143009) timed out in internal Firefox while sharing a file and editing a Write-up. Holding the first storage read open reproduced both symptoms in Chromium. [ADR-0269](adr/0269-empty-startup.md) keeps the initial drawing when recovery finds nothing. The 48 development drawings gave identical results apart from elapsed time, with 33/41 eligible matches, 0 hidden and 0/759 failed checks. [PR 69](https://github.com/youseng/geomira/pull/69) records final validation of this change.
 
+- 2026-12-20 11:36 UTC • [PR #69](https://github.com/youseng/geomira/pull/69) merged at [`7d9ee1f`](https://github.com/youseng/geomira/commit/7d9ee1f4fad6cbfeb2f0892028cb4fc5af016e8b) with the same tree as `02075b6`. Both [branch](https://github.com/youseng/geomira/actions/runs/50606587676) and [PR](https://github.com/youseng/geomira/actions/runs/50606591369) checks passed. After the merge the [internal browser suite](https://github.com/youseng/geomira/actions/runs/50613110841/job/156173721262) drew a right triangle at B. The worker correctly excluded its undefined angle. Replaying seed `3058024150` reproduced the failed wording assertion. The two global sample counts now have separate checks. The follow-up leaves the application unchanged.
+
 ### Done
+
+- [ADR-0270](adr/0270-global-sample-counts.md) • The [internal claim flow](../apps/web/e2e/flows-claims.spec.ts) exercises a fully valid run and a run with a right triangle in which H coincides with B. Both open a false counterexample.
 
 - [ADR-0269](adr/0269-empty-startup.md) • Keep file confirmation and Source mode on empty startup. Preserve the replacement guard if a real saved drawing arrives ([startup tests](../apps/web/e2e/startup-recovery-layout.spec.ts)).
 
@@ -509,6 +514,8 @@ Hold-out retrieval is 49/74 (66.2%), below the 90% target. Fourteen eligible goa
 No proposed theorem with an unresolved hypothesis is used. Full line incidence alone gives no order on a segment. The distinction is visible on the result card. Unsupported numerical branches are withheld.
 
 ### Changed frozen tests
+
+- [ADR-0270](adr/0270-global-sample-counts.md) • Additions only in `apps/web/e2e/flows-claims.spec.ts`. Supply the next global seed in the test page, keep the existing full-count assertion, check the exact split and add the 199-valid case with its reason. The worker and verdict functions run normally.
 
 - [ADR-0269](adr/0269-empty-startup.md) • Additions only in `apps/web/e2e/startup-recovery-layout.spec.ts`. Keep the initial database read pending until after file confirmation or selection of Source. Check that cancelling after a genuine recovery preserves the saved drawing. All existing checks and time limits remain unchanged.
 
@@ -1406,6 +1413,58 @@ $ Separate local copy of the two Backspace cases with about.html as the previous
   2 passed (11.3s)
 $ pnpm discovery:benchmark --out report.md
 Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 4099.5 ms, max 16687.9 ms
+
+$ pnpm verify  (local 02075b6)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50606587676 / verify / job 156153167921  (02075b6)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50606587676 / exports / job 156153168079  (02075b6)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50606587676 / web / job 156153168174  (02075b6)
+  1450 passed (33.6m)
+  1267 passed (29.6m)
+$ PR merge validation 50606591369 / verify / job 156153263535
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ PR merge validation 50606591369 / exports / job 156153264205
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ PR merge validation 50606591369 / web / job 156153263838
+  1450 passed (29.0m)
+  1267 passed (25.2m)
+$ Local Chromium, hosted, offline and Pages tests
+  15 passed (1.3m)
+$ Single-file exercises in Chromium, network blocked, desktop and phone
+  10 passed (1.4m)
+$ Angles only, IMO 2026 P2, preview, desktop and phone
+  2 passed (50.4s)
+$ Angles only, single-file build, desktop and phone, offline
+  2 passed (33.3s)
+$ Offline recovery checks on the extracted single-file build
+  14 passed (30.0s)
+Local browser policy blocks file URLs. These exercises used the single-file bytes with networking disabled.
+CI opened the actual file URLs in Chromium, Firefox and WebKit.
+
+$ GitHub Actions 50613110841 / web / job 156173721262 (7d9ee1f, attempt 1)
+  1450 passed (31.9m)
+  1 failed
+  4 did not run
+  1262 passed (26.7m)
+$ Chromium 156.0.8078.79, replay global seed 3058024150 with the original assertion
+Configuration-dependent (global test, n = 200, exact over Q: 70 of 199 fail; no orientation-dependent selector; 199 of 200 figures valid)
+  1 failed
+$ Direct rational angle classification on the same samples (ADR-0270)
+3058024150 global true, false, degenerate [ 129, 70, 1 ]
+12035 global true, false, degenerate [ 123, 77, 0 ]
+218010467 local true, false, degenerate [ 200, 0, 0 ]
+$ Chromium 156.0.8078.79, internal flows-claims.spec.ts, one worker, five repeats
+  25 passed (1.3m)
 ```
 
 ### Requests
