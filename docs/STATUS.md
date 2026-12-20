@@ -200,7 +200,13 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 00:01 UTC • At `a521fb5`, Development 33/41 eligible found (80.5%), 1 folded, 0 hidden, above median 0, p90 7, 0/834 audit failures. Hold-out 48/74 eligible found (64.9%), 0 folded, 15 hidden, above median 1, p90 6, 0/1429 audit failures. The hosted and offline Chromium checks passed on both screen sizes after the cancellation and shortlist fixes. At `fb748f1`, projection aliases have shorter explanations. The solution review and a clean build with the proposed public capability are running. Next compare the last benchmark and the time-limited browser results.
 
+- 2026-12-20 01:00 UTC • At `5f43edf`, development found 33/41 and hold-out 48/74. Of these, 30 and 45 respectively were in the first ten. All 2,259 independently audited statements passed. The [contact review](benchmarks/discovery-review.md#very-short-changes-of-branch) then found two synthetic drawings with four incorrect statements. At `5457845` all four are withheld. The new development run gives 33/41 eligible found (80.5%), 1 folded, 0 hidden, above median 0, p90 7, 0/830 audit failures. The all-drawing solution, explanation and browser checks are in progress.
+
 ### Done
+
+- [Search limits](../apps/web/test/discovery-limits.test.tsx) keep actual stops visible when several search kinds share a reason. The [browser check](../apps/web/e2e/discovery-evidence.ts) covers the collapsed and expanded states.
+- [Near contact](../packages/discovery/test/near-contact-motion.test.ts) and [changes of branch](../packages/discovery/test/contact-crossing.test.ts) now test a contact between samples and placements to either side, including contact points expressed as intersections.
+- [Independent checks](../scripts/discovery-review/explanations.test.ts) cover the [explanation audit](adr/0252-audit-hidden-explanations.md), with direct syntactic checks for routine midpoint, radius and circle statements.
 
 - [Shared bisectors](adr/0229-shared-angle-bisectors.md) use both arms and the turn at the common vertex. On the development drawing 2009 G8 this removes repeated alignments and brings the saved incidence to first place. [Right angles](adr/0230-stated-right-angles-and-chords.md) stated exactly by a construction enable the other chord witnesses. In 2015 G6 the cyclicity has a short explanation and the target moves from fifth to fourth.
 - [Distinct contacts](adr/0227-distinct-auxiliary-points.md) distinguish a double root from a new point. [Interrupted comparisons](adr/0234-interrupted-ranking.md) now have their own disclosure. The hosted public preview at 390 × 664 reached a real time stop on two development drawings. Opening and closing both groups by keyboard exposed eight and six pending comparisons respectively, with 0/23 statement failures in the extra check.
@@ -371,6 +377,10 @@ Five fresh **simulated** readers rated [every upper-tier card](benchmarks/discov
 A [fresh geometric check](benchmarks/discovery-review.md#repeated-expressions-and-interrupted-work) exercised 3,841 queries and controls, 8,192 generator runs and 92 full searches including 36 stops and 36 cancellations. The shared-expression regression first failed in all three new rules. After ADR-0244 each independent motion defeats the corresponding explanation. A [rules reviewer](benchmarks/discovery-review.md#special-positions-and-engineering-rules) reproduced both worker startup and shortlist-count issues. The corrected cases passed, the long test was split, and the hosted and offline Chromium checks passed in a separate build of the proposed public switch.
 
 A new reviewer exercised [contacts and equivalent projections](benchmarks/discovery-review.md#chords-and-perpendicular-feet) independently, including the missing-premise and singular cases. The last [completed branch run](https://github.com/youseng/geomira/actions/runs/50551269198) at `b039dad` passed verification, both browser suites and export checks. The page's public search capability was still off on that branch run.
+
+The [center check](benchmarks/discovery-center-review.md) resolved the seven uncertainties from the second **simulated** reader. All 896 fresh samples and 672 controls behaved as expected. Two formula catalogs and a calculation at 100 decimal digits support these identifications. Several indices coincide in the isosceles cases.
+
+The [three baseline disagreements](benchmarks/discovery-review.md#replaying-the-baseline-failures) are absent from the new ranking. An independent reviewer repeated the two exact contact counterexamples at `5457845`. All four false links were withheld. The surviving links involving the affected object were true over the rationals on the adverse placements. All six interrupted motion checks allowed a clean retry.
 
 ### Not done
 
@@ -661,6 +671,33 @@ $ pnpm exec tsc -p tsconfig.tests.json && pnpm exec eslint … && pnpm exec vite
 $ pnpm discovery:benchmark --all --out … --panel …  (a521fb5)
 Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/834 audit failures | median 3749.4 ms, max 15597.0 ms
 Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1429 audit failures | median 7008.2 ms, max 32672.6 ms
+
+$ pnpm verify  (GitHub Actions 50556950465, 5cee99b)
+✔ no dependency violations found (1478 modules, 9003 dependencies cruised)
+ok add-only: frozen tests compared with run-16c, 0 violation(s)
+ Test Files  813 passed (813)
+      Tests  7118 passed (7118)
+All files          |   95.54 |    90.34 |   99.28 |   98.13 |
+$ pnpm e2e  (same run, public)
+  1371 passed (20.9m)
+$ pnpm --filter @geomira/web e2e:claims  (same run, internal)
+  1228 passed (20.7m)
+$ pnpm export:tex tests/fixtures/out-export --fuzz 60  (same run)
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+
+$ pnpm discovery:positions --all --out …  (93c1185)
+| All | 169 | 99 | 4002 | 335 | 944 | 0 |
+$ pnpm discovery:benchmark --all --out … --panel …  (5f43edf)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/830 audit failures | median 3411.4 ms, max 13343.8 ms
+Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1429 audit failures | median 4580.1 ms, max 31937.5 ms
+$ pnpm exec vitest run packages/discovery/test/{contact-crossing,near-contact-motion,search-limits}.test.ts --maxWorkers=1  (5457845)
+ Test Files  3 passed (3)
+      Tests  20 passed (20)
+$ pnpm discovery:benchmark --all --out … --panel …  (5457845, development)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/830 audit failures | median 3902.9 ms, max 16845.0 ms
+$ pnpm exec vitest run scripts/discovery-review/explanations.test.ts --maxWorkers=1  (1e8164d)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
 ```
 
 ### Requests
