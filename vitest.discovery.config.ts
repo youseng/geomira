@@ -9,6 +9,8 @@ export default defineConfig({
   test: {
     include: ['packages/discovery/test/**/*.test.ts'],
     environment: 'node',
+    // Use the packages project's hang guard (ADR-0055, ADR-0258).
+    testTimeout: 15_000,
     env: { GEOMIRA_LAW_SCALE: '0.25' },
   },
 });

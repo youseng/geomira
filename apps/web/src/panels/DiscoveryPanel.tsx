@@ -1,33 +1,46 @@
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { HuntResult, Position } from '@geomira/discovery/hunt';
-import { grouped } from '@geomira/discovery/text';
+import { grouped, notSearchedLine } from '@geomira/discovery/text';
 import type { FindResult } from '@geomira/discovery/types';
-import type { Document } from '@geomira/kernel/document';
 import { print } from '@geomira/lang/print';
 import { assertNever } from '@geomira/num/assert';
-import { sameFigure, type JobRun } from '../discovery-runs';
+import { FIND_MS, HUNT_MS, type DoneRun, type JobRun } from '../discovery-runs';
+import { openPosition, viewPosition } from '../discovery-actions';
 import { MathText } from '../MathText';
-import { FactCard, factText, type DiscoveryProps } from './DiscoveryFacts';
+import { factText, type DiscoveryProps } from './DiscoveryFacts';
+import { DiscoveryResults } from './DiscoveryResults';
 
 /** The progress line of a running job, or its end when cancelled or failed. */
 function RunState<R>({ run, label }: { run: JobRun<R>; label: string }) {
   switch (run.status) {
     case 'running':
       return (
-        <p className="run running">
-          {label}: {run.phase} <progress max={run.total} value={run.done} />
+        <p className="run running" role="status">
+          {label}: {run.phase} <progress aria-label={label} max={run.total} value={run.done} />
         </p>
       );
     case 'cancelled':
-      return <p className="run muted">{label}: canceled</p>;
+      return run.stale ? (
+        <p className="stale-note" role="status">
+          {label} stopped because the figure changed.
+        </p>
+      ) : (
+        <p className="run muted" role="status">
+          {label}: canceled
+        </p>
+      );
     case 'failed':
       return (
-        <p className="run tone-error">
+        <p className="run tone-error" role="alert">
           {label}: could not run ({run.message})
         </p>
       );
     case 'done':
-      return null;
+      return (
+        <p className="sr-only" role="status">
+          {label} complete.
+        </p>
+      );
     default:
       return assertNever(run, 'run');
   }
@@ -44,30 +57,64 @@ function StaleNote({ onRerun, label }: { onRerun: () => void; label: string }) {
   );
 }
 
+/** The palette and search focus the same button throughout a job. Keep Tab next to Cancel. */
+function SearchButtons({
+  job,
+  running,
+  start,
+  cancel,
+}: {
+  job: 'find' | 'hunt';
+  running: boolean;
+  start: () => void;
+  cancel: () => void;
+}) {
+  const button = useRef<HTMLButtonElement>(null);
+  return (
+    <div className="claim-actions">
+      <button
+        type="button"
+        ref={button}
+        data-discovery-start={job}
+        aria-disabled={running}
+        onClick={() => {
+          if (!running) start();
+        }}
+      >
+        {job === 'find' ? 'What is special?' : 'Special positions'}
+      </button>
+      {running && (
+        <button
+          type="button"
+          onClick={() => {
+            button.current?.focus();
+            cancel();
+          }}
+        >
+          Cancel
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** "What is special?" (ADR-0035 decision 16): the facts found, the hidden ones, the caps. */
 function FindBlock(props: DiscoveryProps & { run: JobRun<FindResult> | undefined }) {
-  const { state, discovery, run } = props;
+  const { store, discovery, run } = props;
   const running = run?.status === 'running';
   const start = () => {
-    discovery.find(state.doc);
+    discovery.find(store.current().doc);
   };
   return (
     <div className="discovery-find">
-      <div className="claim-actions">
-        <button type="button" disabled={running} onClick={start}>
-          What is special?
-        </button>
-        {running && (
-          <button
-            type="button"
-            onClick={() => {
-              discovery.cancelFind();
-            }}
-          >
-            Cancel
-          </button>
-        )}
-      </div>
+      <SearchButtons
+        job="find"
+        running={running}
+        start={start}
+        cancel={() => {
+          if (running) discovery.cancelFind(run.request);
+        }}
+      />
       {run !== undefined && <RunState run={run} label="Search" />}
       {run?.status === 'done' && <FindResultView {...props} run={run} onRerun={start} />}
     </div>
@@ -76,74 +123,86 @@ function FindBlock(props: DiscoveryProps & { run: JobRun<FindResult> | undefined
 
 function FindResultView(
   props: DiscoveryProps & {
-    run: Extract<JobRun<FindResult>, { status: 'done' }>;
+    run: DoneRun<FindResult>;
     onRerun: () => void;
   },
 ) {
-  const { state, run, onRerun } = props;
+  const { state, discovery, run, onRerun } = props;
   const r = run.result;
-  const fresh = sameFigure(run.doc, state.doc);
+  const fresh = discovery.fresh(run, state.doc);
+  useEffect(
+    () => () => {
+      discovery.highlight([], run.request);
+    },
+    [discovery, run],
+  );
   return (
     <>
       {!fresh && <StaleNote onRerun={onRerun} label="Search again" />}
-      {r.facts.length === 0 ? (
-        <p className="empty">No fact beyond the construction was confirmed.</p>
-      ) : (
-        <ul className="fact-list" aria-label="Facts">
-          {r.facts.map((f) => (
-            <FactCard key={f.key} {...props} fact={f} fresh={fresh} />
-          ))}
-        </ul>
-      )}
-      <ConstructionFacts doc={run.doc} construction={r.construction} />
+      <DiscoveryResults
+        run={run}
+        store={props.store}
+        discovery={discovery}
+        claims={state.doc.claims}
+        fresh={fresh}
+      />
       {r.unconfirmed.length > 0 && (
         <p className="muted">
           {grouped(r.unconfirmed.length)} screened facts were not confirmed by the local test and
           are not reported.
         </p>
       )}
-      <ul className="caps" aria-label="Caps">
-        {r.caps.map((c) => (
-          <li key={c}>{c}</li>
-        ))}
-      </ul>
+      <SearchCaps result={r} />
+      {r.limits && <SearchLimits limits={r.limits} ms={FIND_MS} />}
       <p className="seed muted">seed {String(r.seed)}</p>
     </>
   );
 }
 
-/**
- * The hidden construction facts: the count, and the list only once opened (up to 200 math
- * lines would otherwise be rendered with every result, in one task of the page).
- */
-function ConstructionFacts({
-  doc,
-  construction,
-}: {
-  doc: Document;
-  construction: FindResult['construction'];
-}) {
-  const [open, setOpen] = useState(false);
+/** Actual stops stay visible, independent of the list of excluded kinds (ADR-0249). */
+function SearchCaps({ result }: { result: FindResult }) {
+  const skipped = new Set(result.notSearched.map(notSearchedLine));
+  const byReason = new Map<string, string[]>();
+  for (const { kind, reason } of result.notSearched) {
+    const kinds = byReason.get(reason) ?? [];
+    kinds.push(kind);
+    byReason.set(reason, kinds);
+  }
   return (
-    <details
-      className="construction-facts"
-      onToggle={(e) => {
-        setOpen(e.currentTarget.open);
-      }}
-    >
-      <summary>{grouped(construction.count)} construction facts hidden</summary>
-      {open && (
-        <ul>
-          {construction.shown.map((f) => (
-            <li key={f.key}>
-              <MathText text={factText(doc, f)} />
-            </li>
-          ))}
-        </ul>
+    <ul className="caps" aria-label="Caps">
+      {result.caps.map((c) => (skipped.has(c) ? null : <li key={c}>{c}</li>))}
+      {byReason.size > 0 && (
+        <li className="excluded-kinds">
+          <details>
+            <summary>
+              Not searched ({grouped(skipped.size)})
+              <span>{result.notSearched.map((n) => n.kind).join(', ')}</span>
+            </summary>
+            <dl>
+              {Array.from(byReason, ([reason, names]) => (
+                <div key={reason}>
+                  <dt>{names.join(', ')}</dt>
+                  <dd>{reason}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        </li>
       )}
-      {open && construction.count > construction.shown.length && (
-        <p className="muted">The first {grouped(construction.shown.length)} are shown.</p>
-      )}
+    </ul>
+  );
+}
+
+function SearchLimits({ limits, ms }: { limits: readonly string[]; ms: number }) {
+  return (
+    <details className="search-limits">
+      <summary>Search limits</summary>
+      <p>The page asks the search to stop after {grouped(ms / 1000)} seconds.</p>
+      <ul>
+        {limits.map((text) => (
+          <li key={text}>{text}</li>
+        ))}
+      </ul>
     </details>
   );
 }
@@ -157,36 +216,42 @@ function movedLine(p: Position): string {
   return line ?? `${name ?? '?'} moves`;
 }
 
-function PositionCard(props: DiscoveryProps & { p: Position; index: number }) {
-  const { discovery, p, index } = props;
+function PositionCard(
+  props: DiscoveryProps & { p: Position; index: number; fresh: boolean; run: DoneRun<HuntResult> },
+) {
+  const { p, index, fresh } = props;
   const text = useMemo(() => movedLine(p), [p]);
-  const label = `special position ${String(index + 1)}`;
   return (
     <li className="card position" data-position={index}>
       <div className="card-head">
         <MathText text={text} />
       </div>
       <ul className="new-facts" aria-label="New facts">
-        {p.facts.map((f) => (
-          <li key={f.key}>
-            <MathText text={factText(p.doc, f)} />
-          </li>
-        ))}
+        {p.facts.map((f) => {
+          const rung = f.rung ?? (f.key === p.target.key ? p.rung : undefined);
+          return (
+            <li key={f.key}>
+              <MathText text={factText(p.doc, f)} />
+              {rung && <span className="muted"> holds there ({rung})</span>}
+            </li>
+          );
+        })}
       </ul>
-      <p className="muted">holds there ({p.rung})</p>
       <div className="claim-actions">
         <button
           type="button"
+          disabled={!fresh}
           onClick={() => {
-            discovery.setView({ doc: p.doc, label, objects: p.target.objects });
+            viewPosition(props, p);
           }}
         >
           View
         </button>
         <button
           type="button"
+          disabled={!fresh}
           onClick={() => {
-            openAsNew(props, p.doc);
+            openPosition(props, p);
           }}
         >
           Open as new figure
@@ -196,72 +261,83 @@ function PositionCard(props: DiscoveryProps & { p: Position; index: number }) {
   );
 }
 
-/**
- * Opens `doc` as a new figure through the usual open path: the figure being left stays in
- * "Restore previous figure" (ADR-0035 decision 16).
- */
-function openAsNew({ store, discovery }: DiscoveryProps, doc: Document): void {
-  discovery.setView(null);
-  store.openText(print(doc), 'new');
-  store.requestFit();
-}
-
 /** "Special positions" (ADR-0035 decision 13): where the free inputs make new facts true. */
 function HuntBlock(props: DiscoveryProps & { run: JobRun<HuntResult> | undefined }) {
   const { state, discovery, run } = props;
   const running = run?.status === 'running';
   const start = () => {
-    discovery.hunt(state.doc);
+    discovery.hunt(props.store.current().doc);
   };
   const done = run?.status === 'done' ? run : null;
-  const fresh = done !== null && sameFigure(done.doc, state.doc);
+  const fresh = done !== null && discovery.fresh(done, state.doc);
   return (
     <div className="discovery-hunt">
-      <div className="claim-actions">
-        <button type="button" disabled={running} onClick={start}>
-          Special positions
-        </button>
-        {running && (
-          <button
-            type="button"
-            onClick={() => {
-              discovery.cancelHunt();
-            }}
-          >
-            Cancel
-          </button>
-        )}
-      </div>
-      {run !== undefined && <RunState run={run} label="Search" />}
+      <SearchButtons
+        job="hunt"
+        running={running}
+        start={start}
+        cancel={() => {
+          if (running) discovery.cancelHunt(run.request);
+        }}
+      />
+      {run !== undefined && <RunState run={run} label="Special positions" />}
       {done !== null && (
         <>
           {!fresh && <StaleNote onRerun={start} label="Search again" />}
+          <HuntSummary result={done.result} />
           {done.result.positions.length === 0 ? (
             <p className="empty">No special position found.</p>
           ) : (
             <ul className="position-list" aria-label="Positions">
               {done.result.positions.map((p, i) => (
-                <PositionCard key={p.target.key} {...props} p={p} index={i} />
+                <PositionCard
+                  key={p.target.key}
+                  {...props}
+                  run={done}
+                  p={p}
+                  index={i}
+                  fresh={fresh}
+                />
               ))}
             </ul>
           )}
-          <p className="muted">{huntSummary(done.result)}</p>
+          <HuntSkipped skipped={done.result.skipped} />
+          <SearchLimits limits={positionLimits(done.result.budget)} ms={HUNT_MS} />
+          <p className="seed muted">seed {String(done.result.seed)}</p>
         </>
       )}
     </div>
   );
 }
 
-function huntSummary(r: HuntResult): string {
-  const s = r.skipped;
-  const parts = [
-    `solved for ${grouped(r.targets)} of ${grouped(r.falseCandidates)} near facts`,
-    `skipped ${grouped(s.hypotheses)} contradicting the hypotheses`,
-    `${grouped(s.degenerate)} degenerate (treated as undefined)`,
-    `${grouped(s.repeated)} repeated`,
+function positionLimits(b: HuntResult['budget']): string[] {
+  return [
+    `Per relation, count up to ${grouped(b.countLimit)} tuples and check up to ${grouped(b.candidatesPerKind)} candidates.`,
+    `Shortlist up to ${grouped(b.targets)} target${b.targets === 1 ? '' : 's'} and return up to ${grouped(b.positions)} position${b.positions === 1 ? '' : 's'}.`,
   ];
-  if (r.stopped) parts.push('stopped at the time budget');
-  return `${parts.join('; ')}; seed ${String(r.seed)}.`;
+}
+
+function HuntSummary({ result: r }: { result: HuntResult }) {
+  const count = r.positions.length;
+  return (
+    <p className="muted">
+      Shortlisted {grouped(r.targets)} of {grouped(r.falseCandidates)}
+      {r.falseCandidates === 1 ? ' candidate' : ' candidates'}. {grouped(count)} confirmed{' '}
+      {count === 1 ? 'position' : 'positions'}.{r.stopped && ' Search stopped at the time budget.'}
+    </p>
+  );
+}
+
+function HuntSkipped({ skipped: s }: { skipped: HuntResult['skipped'] }) {
+  const reasons: readonly [number, string][] = [
+    [s.hypotheses, 'contradicting the hypotheses'],
+    [s.degenerate, 'degenerate (treated as undefined)'],
+    [s.repeated, 'repeated'],
+    [s.notFound, 'without a confirmed position'],
+    [s.unconfirmed ?? 0, 'with inconclusive checks'],
+  ];
+  const parts = reasons.filter(([n]) => n > 0).map(([n, text]) => `${grouped(n)} ${text}`);
+  return parts.length ? <p className="muted">Skipped {parts.join(', ')}.</p> : null;
 }
 
 /** Discovery in the Claims panel (ADR-0035 decision 16). */

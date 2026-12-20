@@ -8,14 +8,16 @@ import { FloatField } from '@geomira/num/float-field';
 import { assertNever } from '@geomira/num/assert';
 import { fromNumber, toNumber } from '@geomira/num/rational';
 import type { Document } from '@geomira/kernel/document';
+import { evalContextFor } from '@geomira/kernel/context';
 import { evaluate } from '@geomira/kernel/evaluate';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
 import { evalClaim } from '@geomira/claims/eval-claim';
 import { hypothesesInFigure } from '@geomira/claims/figure-hypotheses';
 import { readFree, writeFree } from '@geomira/claims/free';
 import type { Screen } from '@geomira/claims/screen';
-import { withFact } from './find';
-import { movedSlots, type FreeInput, type Problem } from './solve';
+import { withFact } from './local-check';
+import { precisionSteps, type Precision } from './precision';
+import { movedSlots, withinMove, type FreeInput, type Problem } from './solve';
 import type { DiscoveryEnv, Fact } from './types';
 
 /** The input's natural units (finite differences, the move limit), or undefined (radius). */
@@ -54,6 +56,12 @@ export function units(
   }
 }
 
+interface Rounded {
+  readonly doc: Document;
+  readonly rung: string;
+  readonly precision: Precision;
+}
+
 /** The position rounded to the coarsest grid at which the target holds (a step per grid). */
 export function* rounded(
   p: Problem,
@@ -61,10 +69,13 @@ export function* rounded(
   target: Fact,
   env: DiscoveryEnv,
   kinds: ClaimKinds,
-): Generator<undefined, { doc: Document; rung: string } | undefined, unknown> {
+): Generator<undefined, Rounded | 'unconfirmed' | undefined, unknown> {
   const now = readFree(p.doc, p.input);
   if (now === undefined) return undefined;
   const slots = movedSlots(p.input);
+  const moved = (list: typeof now) => list.filter((_, i) => slots.includes(i)).map(toNumber);
+  const start = moved(now);
+  let unconfirmed = false;
   for (let digits = 2; digits <= 12; digits++) {
     const texts: (string | undefined)[] = now.map(() => undefined);
     const values = now.map((v, i) => {
@@ -76,13 +87,25 @@ export function* rounded(
       texts[i] = decimalText(r, e);
       return r;
     });
+    if (!withinMove(p, start, moved(values))) {
+      yield undefined;
+      continue;
+    }
     const doc = writeFree(p.doc, [{ input: p.input, values, texts }]);
     const w = withFact(doc, target);
     const v = evalClaim(w.doc, w.id, env.registry, { kinds });
-    if (v.value === 'true') return { doc, rung: v.rung };
+    if (v.value === 'true') {
+      const ctx = evalContextFor(doc);
+      if (ctx.ok) {
+        const precision = yield* precisionSteps(doc, env.registry, ctx.ctx);
+        if (!precision.rejection(p.kind, p.args)) return { doc, rung: v.rung, precision };
+      }
+      // A finer grid may still give a genuine solution.
+      unconfirmed = true;
+    }
     yield undefined;
   }
-  return undefined;
+  return unconfirmed ? 'unconfirmed' : undefined;
 }
 
 /**
@@ -96,7 +119,10 @@ export function keeps(
   env: DiscoveryEnv,
 ): 'ok' | 'hypotheses' | 'degenerate' {
   if (hypothesesInFigure(doc, env.registry).some((h) => h.status !== 'holds')) return 'hypotheses';
-  const values = evaluate(doc, env.registry, FloatField, screen.ctx).values;
+  // ADR-0190. Moving one point can change the scale for every object.
+  const next = evalContextFor(doc);
+  if (!next.ok) return 'degenerate';
+  const values = evaluate(doc, env.registry, FloatField, next.ctx).values;
   // The document's objects only: the screen's map also holds its probes' values (the probed
   // document's extra objects), which the position's evaluation does not have.
   for (const o of doc.objects) {

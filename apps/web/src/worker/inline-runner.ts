@@ -12,7 +12,8 @@ import { runDiscoveryJob, type DiscoveryJob, type DiscoveryOutcome } from '@geom
 import type { Chooser, DiscoveryProgress } from '@geomira/discovery/types';
 import type { Registry } from '@geomira/kernel/registry';
 import type { EntropySource } from '@geomira/num/rng';
-import { PROGRESS_MS } from './protocol';
+import { CLAIMS_UNAVAILABLE } from '../features';
+import { canDiscover, canTest, PROGRESS_MS } from './protocol';
 import { runSliced, type JobCallbacks, type JobGenerator, type SliceClock } from './slicer';
 
 /**
@@ -26,22 +27,6 @@ export interface InlineEnv {
   readonly entropy?: EntropySource;
   /** The branch-fix chooser (the editor's GUI choice; absent: low-level selectors). */
   readonly choose?: Chooser;
-}
-
-/** The page's clock: performance.now, and later tasks through one MessageChannel. */
-export function pageClock(): SliceClock {
-  const queue: (() => void)[] = [];
-  const channel = new MessageChannel();
-  channel.port1.onmessage = () => {
-    queue.shift()?.();
-  };
-  return {
-    now: () => performance.now(),
-    later: (f) => {
-      queue.push(f);
-      channel.port2.postMessage(0);
-    },
-  };
 }
 
 export class InlineRunner {
@@ -63,6 +48,10 @@ export class InlineRunner {
 
   /** Starts a job (its first slice is a later task); returns its id. */
   start(job: TestClaimJob, callbacks: JobCallbacks): number {
+    if (!canTest(job)) {
+      callbacks.error(CLAIMS_UNAVAILABLE);
+      return 0;
+    }
     return this.run(runJob(job, this.jobEnv()), callbacks);
   }
 
@@ -71,6 +60,10 @@ export class InlineRunner {
     job: DiscoveryJob,
     callbacks: JobCallbacks<DiscoveryProgress, DiscoveryOutcome>,
   ): number {
+    if (!canDiscover(job)) {
+      callbacks.error(CLAIMS_UNAVAILABLE);
+      return 0;
+    }
     const env = {
       ...this.jobEnv(),
       ...(this.env.choose === undefined ? {} : { choose: this.env.choose }),

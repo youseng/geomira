@@ -122,6 +122,12 @@ export function ndgStatus<T>(F: Field<T>, item: Ndg<T>, ctx: ToleranceContext): 
   switch (item.kind) {
     case 'distinct': {
       const w = vSub(F, item.b, item.a);
+      if (F.kind === 'interval') {
+        if (item.a === item.b) return 'degenerate';
+        const signs = [F.sign(w.x, 'length', ctx), F.sign(w.y, 'length', ctx)];
+        if (signs.includes(1) || signs.includes(-1)) return 'ok';
+        return signs.includes('ambiguous') ? 'ambiguous' : 'degenerate';
+      }
       if (F.kind !== 'float') {
         const zero = F.isZero(w.x, 'length', ctx) && F.isZero(w.y, 'length', ctx);
         return zero ? 'degenerate' : 'ok';

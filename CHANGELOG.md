@@ -5,6 +5,15 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### Discovery
+
+- Use **Objects → Claims**, the **Discover** palette group or tool search for **What is special?** and **Special positions**, including offline and single-file builds.
+- See unexplained relationships first, then longer derivations, recognized centers and folded standard configurations. Inspect the checks and shorter consequences, highlight objects and add findings as claims with one undo.
+- Look for **Configuration** beside names such as **Nine-point circle**, **Reim’s theorem** and **Radical axis**. Routine angle consequences stay in the hidden list.
+- Look for **Circle from angles**, **Line from angles** and **Parallel from angles** when given angles reveal new structure. The [search guide](docs/discovery.md) includes a movable version of IMO 2026 P2.
+- Preview positions and see when results go stale after an edit. Saved figures keep the same format.
+- On a fresh start, opening a drawing or choosing **Write-up → Source** while recovery loads now works without a second click. If a saved drawing arrives during import, you can still review it before continuing.
+
 ### Upgrading an existing session
 
 - Before reloading an older running copy, back up unfinished Text and Command input. New
@@ -63,16 +72,15 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 - Add inspectable recovery, safe legacy migration and bounded retention without evicting protected figures.
 - Wait for durable saving before PWA updates; public claim testing remains disabled.
 
-### Public release scope (ADR-0065)
+### Initial public release scope (ADR-0065, amended by ADR-0077, ADR-0093, ADR-0098 and ADR-0111)
 
-- The public app focuses on construction, dragging, measurements, scripting, Randomize,
-  layers and export. Claim entry tools, verdict badges, automated testing and discovery
-  are unavailable, including in offline builds and with developer readouts enabled.
-- Existing claim and assumption statements remain in documents, edits, saves, shares and
-  exports. Applicable assumptions still constrain Randomize.
-- The claim/discovery engine remains available to explicitly selected internal development
-  and test builds. Shared sampler defects are repaired; remaining reactivation gates are
-  documented in `docs/claims-reactivation.md`.
+- ADR-0065 originally restricted claim evaluation and discovery to internal builds.
+  Current-figure results and the two discovery searches are now public. Randomize was
+  retired in ADR-0077.
+- Existing claim and assumption statements remain in documents, edits, saves, shares
+  and exports.
+- Local and global Test controls, the Claim tool, counterexample documents and branch
+  diagnosis remain internal. See `docs/claims-reactivation.md` for the remaining checks.
 
 ### GUI milestone 4: select first, then the tool (ADR-0064)
 

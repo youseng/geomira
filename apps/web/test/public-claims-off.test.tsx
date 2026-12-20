@@ -29,8 +29,8 @@ const storeOf = () =>
     throw new Error(m);
   });
 
-describe('the public release contains claims as document data only', () => {
-  it('has no claim actions, tab, shortcut hint or worker status in the default shell', () => {
+describe('the public release permits discovery while keeping claim testing internal', () => {
+  it('has a discovery palette and no retired claim actions, tab, shortcut hint or worker status', () => {
     const html = renderToString(<App />);
     for (const text of [
       'Claim to test',
@@ -39,12 +39,16 @@ describe('the public release contains claims as document data only', () => {
       'Measure / Claim',
       'Test</button>',
       'Live claim badges',
-      'What is special?',
+      'Find branch fixes',
+      'Test globally',
+      'Open counterexample',
       'Tests:',
       'Randomize',
       'Triangle type',
     ])
       expect(html).not.toContain(text);
+    for (const action of ['What is special?', 'Special positions'])
+      expect(html).toContain('title="' + action + '"');
     for (const text of ['Geometry canvas', '>Text<', '>Objects<', '>Layers<', 'Command'])
       expect(html).toContain(text);
   });
@@ -107,14 +111,13 @@ describe('the public release contains claims as document data only', () => {
     const claim = doc.claims[0]?.id ?? 0;
     host.warm();
     host.start({ kind: 'testClaim', doc, claim, regime: 'local', seed: 1, n: 1 }, callbacks);
-    host.startDiscovery({ kind: 'find', doc, seed: 1 }, callbacks);
+    host.startDiscovery({ kind: 'branchFix', doc, claim, regime: 'global', seed: 1 }, callbacks);
     const runs = new TestRuns(host, error);
     runs.warm();
     runs.start(doc, claim, 'local');
     runs.start(doc, claim, 'global');
     const discovery = new DiscoveryRuns(host, timer, error);
-    discovery.find(doc);
-    discovery.hunt(doc);
+    discovery.branchFix(doc, claim, 'local');
     discovery.branchFix(doc, claim, 'global');
     expect(createWorker).not.toHaveBeenCalled();
     expect(inline).not.toHaveBeenCalled();
@@ -125,6 +128,8 @@ describe('the public release contains claims as document data only', () => {
     expect(error).toHaveBeenCalledWith(CLAIMS_UNAVAILABLE);
     expect(runs.getSnapshot().size).toBe(0);
     expect(discovery.getSnapshot().find).toBeUndefined();
+    expect(discovery.getSnapshot().hunt).toBeUndefined();
+    expect(discovery.getSnapshot().fixes.size).toBe(0);
     expect(host.runner()).toEqual({ kind: 'idle' });
   });
 

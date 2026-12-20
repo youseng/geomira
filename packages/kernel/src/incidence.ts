@@ -36,7 +36,16 @@ export function circleGap<T>(F: Field<T>, P: Vec<T>, c: Circle<T>): T {
   return rootGap(F, vDot(F, w, w), c.r2);
 }
 
-function decide(s: FieldSign, zero: () => boolean, what: string): Undefined | undefined {
+// ADR-0124. Conditional evaluation for rejection only. If the incidence
+// hypothesis remains possible, enclose the tangent or other intersection
+// under that hypothesis. All ordinary construction decisions stay independent.
+function decide<T>(
+  F: Field<T>,
+  s: FieldSign,
+  zero: () => boolean,
+  what: string,
+): Undefined | undefined {
+  if (F.kind === 'interval' && s === 'ambiguous') return undefined;
   switch (s) {
     case 0:
       return undefined;
@@ -65,7 +74,7 @@ export function requireOnCircle<T>(
   what: string,
 ): Undefined | undefined {
   const gap = circleGap(F, P, c);
-  return decide(F.sign(gap, 'length', ctx), () => F.isZero(gap, 'length', ctx), what);
+  return decide(F, F.sign(gap, 'length', ctx), () => F.isZero(gap, 'length', ctx), what);
 }
 
 /**
@@ -82,5 +91,5 @@ export function requireOnLine<T>(
   const cross = vCross(F, vSub(F, P, l.p), l.d);
   const dd = vDot(F, l.d, l.d);
   const s = signNormalized(F, cross, dd, 'length', ctx);
-  return decide(s, () => F.isZero(cross, 'length', ctx), what);
+  return decide(F, s, () => F.isZero(cross, 'length', ctx), what);
 }

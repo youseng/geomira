@@ -1,0 +1,104 @@
+import { renderToString } from 'react-dom/server';
+import { expect, it, vi } from 'vitest';
+import { App } from '../src/App';
+import { discoveryCommand } from '../src/discovery-commands';
+import { DiscoveryRuns } from '../src/discovery-runs';
+import { SidePanel } from '../src/SidePanel';
+import { TestRuns } from '../src/test-runs';
+import { EditorStore } from '../src/store';
+import { searchHits } from '../src/tool-search';
+import { AVAILABLE_GROUPS } from '../src/available-tools';
+import { buildScene } from '@geomira/scene/build';
+import { registry } from './helpers';
+
+it('indexes the two searches by label, task and aliases', () => {
+  for (const query of ['What is special?', 'what is special', 'find', 'find facts', 'discover'])
+    expect(searchHits(query)[0]).toMatchObject({ kind: 'discovery', action: { id: 'find' } });
+  for (const query of ['special positions', 'HUNT', 'positions', 'find positions'])
+    expect(searchHits(query)[0]).toMatchObject({ kind: 'discovery', action: { id: 'hunt' } });
+  expect(searchHits('special').slice(0, 2)).toMatchObject([
+    { kind: 'discovery', action: { id: 'find' } },
+    { kind: 'discovery', action: { id: 'hunt' } },
+  ]);
+  for (const query of ['di', 'dis', 'po']) expect(searchHits(query)[0]?.kind).toBe('tool');
+  expect(searchHits('median')[0]?.kind).toBe('recipe');
+  expect(searchHits('X(8)')[0]).toMatchObject({ kind: 'tool', value: '8' });
+});
+
+it.each(AVAILABLE_GROUPS)('keeps named tools in $label first', ({ tools }) => {
+  for (const tool of tools)
+    expect(searchHits(tool.label)[0]).toMatchObject({ kind: 'tool', tool: { id: tool.id } });
+});
+
+it('keeps the measurement tools at the end of the scrollable strip', () => {
+  const html = renderToString(<App />);
+  const groups = Array.from(html.matchAll(/data-fold="([^"]+)"/gu), (match) => match[1]);
+  expect(groups.slice(-2)).toEqual(['discovery', 'measure']);
+});
+
+it('keeps the palette commands in the roving toolbar with their full names', () => {
+  const html = renderToString(<App />);
+  expect(html).toContain('role="group" aria-label="Discover"');
+  for (const label of ['What is special?', 'Special positions']) {
+    expect(html).toContain(`title="${label}"`);
+    expect(html).toContain(`aria-description="${label}`);
+  }
+  expect(html.match(/data-discovery="(find|hunt)" tabindex="-1"/gu)).toHaveLength(2);
+});
+
+it('offers discovery under Objects → Claims before the first claim, without starting a job', () => {
+  const store = new EditorStore({ registry }, vi.fn());
+  const state = store.current();
+  const host = {
+    startDiscovery: vi.fn(),
+    start: vi.fn(),
+    warm: vi.fn(),
+    cancel: vi.fn(),
+    stop: vi.fn(),
+  };
+  const html = renderToString(
+    <SidePanel
+      store={store}
+      state={state}
+      scene={buildScene(state.doc, state.values.values, registry)}
+      undrawable={[]}
+      tab="Objects"
+      open
+      onClose={vi.fn()}
+      onTab={vi.fn()}
+      onStyle={vi.fn()}
+      claimBox={{ test: vi.fn(), complete: vi.fn() }}
+      runs={new TestRuns(host, vi.fn())}
+      discovery={new DiscoveryRuns(host, vi.fn(), vi.fn())}
+    />,
+  );
+  expect(html).toContain('aria-label="Claims"');
+  expect(html).toContain('aria-label="Discovery"');
+  expect(html).toContain('What is special?');
+  expect(html).toContain('Special positions');
+  expect(html).not.toContain('Claim to test');
+  expect(host.startDiscovery).not.toHaveBeenCalled();
+  expect(host.start).not.toHaveBeenCalled();
+});
+
+it('recognises only complete search commands without reserving object names', () => {
+  for (const command of ['find', ' Find ', 'Discover'])
+    expect(discoveryCommand(command)).toBe('find');
+  expect(discoveryCommand('HUNT')).toBe('hunt');
+  for (const command of [
+    'claim A = B',
+    'find; hunt',
+    'tool claim',
+    'test local',
+    'branchFix',
+    'hunt now',
+  ])
+    expect(discoveryCommand(command)).toBeUndefined();
+  for (const name of ['find', 'hunt', 'discover']) {
+    const store = new EditorStore({ registry }, vi.fn());
+    store.command('A=(0,0); B=(2,0)');
+    const line = `${name} = dist(A, B)`;
+    expect(discoveryCommand(line)).toBeUndefined();
+    expect(store.command(line)).toMatchObject({ kind: 'edit' });
+  }
+});

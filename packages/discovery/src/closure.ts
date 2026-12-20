@@ -22,6 +22,15 @@ import { claimKey, type KeyArg } from '@geomira/claims/symmetry';
 import { drain, TICK, type Ticking } from './ticking';
 import { objectKey, termSteps, type Instance, type Terms } from './terms';
 import { UnionFind } from './uf';
+import type { FactData } from './closure-data';
+import { instanceArgs, Reasons, validPremise } from './provenance';
+import { identifyBisectors } from './angle-alignment';
+import { crossingGuard, identifyCrossing, identifySecants } from './common-points';
+import type { Precision } from './precision';
+import { bisectorRadii } from './bisector-radii';
+import { DefinedTerms } from './closure-defined';
+import { Ranges } from './closure-ranges';
+import { aliases, centerKey, initialize } from './closure-reasons';
 import type { ClosureState, TermArg } from './closure-view';
 import { projectiveLines } from './closure-projective';
 import { constructionRule } from './rules';
@@ -35,32 +44,25 @@ import {
   type Sets,
 } from './closure-merge';
 import {
+  MAX_MAP_POINTS,
   fixedIncidences,
   inversionPairs,
   mapInstances,
   mapLengths,
   mapUnions,
 } from './closure-maps';
+import { translatedIncidences } from './translated-incidences';
 import { midpointRules } from './closure-mid';
-import {
-  conicImageCircles,
-  conicParameterUnions,
-  conicSetsOf,
-  invariantIncidences,
-} from './closure-conics';
+import { conicImageCircles, conicSetsOf, invariantIncidences } from './closure-conics';
 
-/** A fact about the figure's objects (a candidate, or a reported finding). */
-export interface FactData {
-  readonly kind: string;
-  readonly args: readonly ScreenArg[];
-}
+export type { FactData } from './closure-data';
 
 export class Closure implements ClosureState {
-  readonly points = new UnionFind();
-  readonly lines = new UnionFind();
-  readonly circles = new UnionFind();
-  readonly parallels = new UnionFind();
-  readonly lengths = new UnionFind();
+  readonly points: UnionFind;
+  readonly lines: UnionFind;
+  readonly circles: UnionFind;
+  readonly parallels: UnionFind;
+  readonly lengths: UnionFind;
   /** Line class → its points (point classes). */
   lineSets: Sets = new Map();
   circleSets: Sets = new Map();
@@ -75,6 +77,7 @@ export class Closure implements ClosureState {
   readonly ratios = new Set<string>();
   /** Canonical keys of every instance (the generic rule). */
   readonly generic = new Set<string>();
+  readonly ranges = new Ranges();
   readonly virtualCenters = new Map<string, string>();
   readonly mids = new Set<string>();
   readonly isosceles = new Set<string>();
@@ -82,7 +85,15 @@ export class Closure implements ClosureState {
   constructor(
     readonly terms: Terms,
     readonly kinds: ClaimKinds,
-  ) {}
+    readonly reasons: Reasons | undefined,
+    readonly premises: readonly FactData[] = [],
+  ) {
+    this.points = new UnionFind(reasons, 'point');
+    this.lines = new UnionFind(reasons, 'line');
+    this.circles = new UnionFind(reasons, 'circle');
+    this.parallels = new UnionFind(reasons, 'direction');
+    this.lengths = new UnionFind(reasons, 'length');
+  }
 
   isLine(k: string): boolean {
     const t = this.terms.terms.get(k)?.kinds;
@@ -115,7 +126,7 @@ export class Closure implements ClosureState {
   }
 
   /** The line classes through a point class, indexed once per `lineSets` (merges replace it). */
-  private linesAt(p: string): readonly string[] {
+  linesAt(p: string): readonly string[] {
     if (this.lineIndex?.sets !== this.lineSets) {
       const at = new Map<string, string[]>();
       for (const [l, s] of this.lineSets)
@@ -159,7 +170,7 @@ export class Closure implements ClosureState {
   readonly place = new Map<string, { readonly x: number; readonly y: number }>();
   /** The band two points must be apart by (the figure's length band). */
   band = Infinity;
-  /** Object keys whose value is a point at infinity (set when the closure is built). */
+  /** Named and anonymous terms whose value is a point at infinity. */
   readonly ideal = new Set<string>();
 
   at(k: string): { readonly x: number; readonly y: number } | undefined {
@@ -175,9 +186,14 @@ export class Closure implements ClosureState {
     );
   }
 
+  /** A public statement must meet the claim kind's non-degeneracy conditions. */
+  admits(fact: FactData): boolean {
+    return this.terms.checked?.admits(this.kinds, fact) === true;
+  }
+
   /** Whether `kind`(args) follows from the construction (ADR-0035 decision 7). */
   isConstruction(fact: FactData): boolean {
-    return this.holds(fact.kind, termArgs(fact.args));
+    return this.holds(fact.kind, termArgs(fact.args)) && this.admits(fact);
   }
 
   /** Whether `kind` over these terms follows from the closure (keys need not be objects). */
@@ -185,6 +201,8 @@ export class Closure implements ClosureState {
     const spec = this.kinds.get(kind);
     if (spec === undefined) return false;
     const keys = args.map((a) => ('key' in a ? a.key : undefined));
+    const ranged = this.ranges.required(kind, args);
+    if (ranged !== undefined) return this.ranges.holds(this, keys[0], ranged);
     const generic: KeyArg[] = args.map((a) =>
       'lit' in a ? { lit: a.lit } : { key: this.classOf(a.key) },
     );
@@ -207,6 +225,9 @@ export interface ClosureOptions {
   readonly values?: ReadonlyMap<number, Value<number>>;
   /** The document's terms when already collected (the ranking re-runs the closure). */
   readonly terms?: Terms;
+  /** Only the finder asks for explanations. Construction reuse needs just the sets. */
+  readonly trace?: boolean;
+  readonly precision?: Precision;
 }
 
 /** Merges lines and circles, ties centres, relates lines, to a fixpoint (see buildClosure). */
@@ -217,35 +238,43 @@ function* fixpoint(
   index: () => void,
   apart: (a: string, b: string) => boolean,
 ): Ticking<void> {
+  const separatedAtMeet = crossingGuard(c, inst);
+  const identify = (a: string, b: string, pts: readonly string[]) => identifyCrossing(c, a, b, pts);
+  // Anonymous finite points can also distinguish a pair of carriers (ADR-0128).
+  const separated = (a: string, b: string) =>
+    apart(a, b) ||
+    ((!c.at(a) || !c.at(b)) &&
+      (c.terms.checked?.apart(a, b, c.band) === true || separatedAtMeet(a, b)));
   for (let outer = true; outer;) {
     for (let changed = true; changed;) {
       index();
-      const l = merge(c.lines, raw.lines, c.points, 2, apart);
+      const l = yield* merge(c.lines, raw.lines, c.points, 2, separated, c.reasons, identify);
       c.lineSets = l.sets;
       yield undefined;
-      const k = merge(c.circles, raw.circles, c.points, 3, apart);
+      const k = yield* merge(c.circles, raw.circles, c.points, 3, apart, c.reasons);
       c.circleSets = k.sets;
-      changed = l.changed || k.changed || centres(c);
+      changed = l.changed || k.changed || centres(c) || (yield* identifySecants(c));
       yield undefined;
     }
     // One rule per step: on a large figure each pass of a rule takes milliseconds.
-    relate(c, inst);
+    yield* relate(c, inst);
+    if (yield* identifyBisectors(c)) continue;
     mapLengths(c);
     radii(c);
     yield undefined;
+    const bisected = yield* bisectorRadii(c, raw.circles);
     const eq = yield* equalDistances(c, raw.circles, apart);
     yield undefined;
     const mapped = mapUnions(c);
     const projected = projectiveLines(c, raw);
+    const shifted = yield* translatedIncidences(c, raw, MAX_MAP_POINTS);
     const fixed = fixedIncidences(c, raw);
-    const conics =
-      conicImageCircles(c, raw, c.conicSets) ||
-      invariantIncidences(c, raw) ||
-      conicParameterUnions(c);
+    const conics = conicImageCircles(c, raw, c.conicSets) || invariantIncidences(c, raw);
     yield undefined;
     const mid = yield* midpointRules(c, raw.circles);
     yield undefined;
-    outer = parallelsThroughOne(c) || eq || mapped || projected || fixed || mid || conics;
+    const carriers = projected || shifted || fixed || conics;
+    outer = parallelsThroughOne(c) || eq || mapped || mid || bisected || carriers;
   }
 }
 
@@ -256,8 +285,25 @@ function centres(c: Closure): boolean {
   for (const [circle, center] of [...c.terms.centers, ...c.virtualCenters]) {
     const cls = c.circles.find(circle);
     const known = c.centerOf.get(cls);
-    if (known === undefined) c.centerOf.set(cls, c.points.find(center));
-    else if (c.points.union(known, center)) centred = true;
+    const o = c.points.find(center);
+    const reason = c.reasons?.put(
+      centerKey(o, cls),
+      'Identify the centre',
+      [c.reasons.get(centerKey(center, circle)), c.circles.why(circle), c.points.why(center)],
+      0,
+    );
+    if (known === undefined) c.centerOf.set(cls, o);
+    else if (
+      c.points.union(
+        known,
+        o,
+        c.reasons?.put(`centres(${known},${o})`, 'A circle has one centre', [
+          c.reasons.get(centerKey(known, cls)),
+          reason,
+        ]),
+      )
+    )
+      centred = true;
   }
   return centred;
 }
@@ -272,12 +318,10 @@ function positions(doc: Document, registry: Registry, given: ClosureOptions['val
       : new Map<number, Value<number>>());
   const band = ctx.ok ? bandThreshold('length', ctx.ctx) : Infinity;
   const at = new Map<string, { x: number; y: number }>();
-  const ideal = new Set<string>();
   for (const [id, v] of values) {
     if (v.kind === 'point') at.set(objectKey(id), v);
-    if (v.kind === 'ideal_point') ideal.add(objectKey(id));
   }
-  return { at, band, ideal };
+  return { at, band, values, ctx: ctx.ok ? ctx.ctx : undefined };
 }
 
 /** The closure of `doc`'s construction facts (see the module comment). */
@@ -300,53 +344,53 @@ export function* closureSteps(
   kinds: ClaimKinds,
   options: ClosureOptions = {},
 ): Ticking<Closure> {
-  const terms = options.terms ?? (yield* termSteps(doc, registry));
-  const c = new Closure(terms, kinds);
-  const given: Instance[] = (options.extra ?? []).map((f) => ({
+  const reused =
+    options.terms?.checked?.matches(doc, registry, options.values, options.trace) === true
+      ? options.terms
+      : undefined;
+  const pos = positions(doc, registry, reused?.checked?.values ?? options.values);
+  const checked =
+    reused?.checked ?? new DefinedTerms(doc, registry, pos.values, pos.ctx, options.values);
+  if (options.trace) yield* checked.prepare(options.precision);
+  const terms = reused ?? (yield* termSteps(doc, registry, checked));
+  if (options.trace) {
+    yield* checked.checkPositions(terms.terms);
+    for (const [k, p] of pos.at) if (!checked.reliable(p)) pos.at.delete(k);
+  }
+  const extra = (options.extra ?? []).filter(validPremise);
+  const c = new Closure(terms, kinds, options.trace === true ? new Reasons() : undefined, extra);
+  const given: Instance[] = extra.map((f) => ({
     claim: f.kind,
     args: f.args.map((a) => ('id' in a ? objectKey(a.id) : `q${formatRational(a.lit)}`)),
   }));
   const inst = [...terms.instances, ...given, ...mapInstances(c)];
-  for (const [a, b] of terms.same) {
-    c.points.union(a, b);
-    c.lines.union(a, b);
-    c.circles.union(a, b);
-  }
-  for (const x of inst)
-    if (x.claim === 'equal' && x.args[0] !== undefined && x.args[1] !== undefined)
-      c.points.union(x.args[0], x.args[1]);
-  const pos = positions(doc, registry, options.values);
-  // Positions by point class, rebuilt whenever point classes may have merged.
-  let byClass = new Map<string, { x: number; y: number }>();
+  yield* initialize(c, kinds, extra, inst);
   const index = () => {
-    byClass = new Map();
-    for (const [k, v] of pos.at) byClass.set(c.points.find(k), v);
     c.place.clear();
-    for (const [k, v] of byClass) c.place.set(k, v);
+    for (const [k, v] of pos.at) c.place.set(c.points.find(k), v);
   };
   c.band = pos.band;
-  for (const k of pos.ideal) c.ideal.add(k);
-  const apart = (a: string, b: string): boolean => {
-    const [pa, pb] = [byClass.get(c.points.find(a)), byClass.get(c.points.find(b))];
-    return (
-      pa !== undefined &&
-      pb !== undefined &&
-      (Math.abs(pa.x - pb.x) > pos.band || Math.abs(pa.y - pb.y) > pos.band)
-    );
-  };
+  for (const k of terms.checked?.ideal ?? []) c.ideal.add(k);
   c.conicSets = conicSetsOf(c, inst);
-  yield* fixpoint(c, incidences(c, inst), inst, index, apart);
+  const raw = yield* incidences(c, inst);
+  yield* fixpoint(c, raw, inst, index, (a, b) => c.apart(a, b));
   index();
+  yield* c.ranges.register(c, pos.values, inst);
   for (const [i, x] of inst.entries()) {
     if (i % TICK === TICK - 1) yield undefined;
     const spec = kinds.get(x.claim);
-    if (spec !== undefined)
-      c.generic.add(
-        claimKey(
-          spec,
-          x.args.map((k) => (k.startsWith('q') ? { key: k } : { key: c.classOf(k) })),
-        ),
-      );
+    if (spec === undefined) continue;
+    const key = claimKey(
+      spec,
+      instanceArgs(x).map((a) => ('key' in a ? { key: c.classOf(a.key) } : a)),
+    );
+    c.generic.add(key);
+    c.reasons?.put(
+      `known(${key})`,
+      'Substitute equal terms',
+      [c.reasons.instance(x), ...aliases(c, x.args)],
+      0,
+    );
   }
   return c;
 }

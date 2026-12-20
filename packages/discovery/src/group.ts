@@ -13,11 +13,16 @@ import { fromInteger } from '@geomira/num/rational';
 import { makeCandidate, type Candidate } from './candidates';
 import { TICK, type Ticking } from './ticking';
 import { UnionFind } from './uf';
+import type { Recognition, StandardSource } from './types';
 
 /** A unit of the search: one candidate, or a group standing for several (its parts). */
 export interface Unit extends Candidate {
+  readonly identification?: Recognition;
+  readonly standard?: StandardSource;
   /** A class's links (first member = each other member): the claims it is tested and added as. */
   readonly chain?: readonly Candidate[];
+  /** Indices of checked links to show in the short title of a mixed equality class. */
+  readonly focusLinks?: readonly number[];
   /** The member facts the group stands for (screen-true, not construction facts). */
   readonly parts: readonly Candidate[];
   /**
@@ -189,6 +194,18 @@ function nodeKey(kind: string, n: readonly number[]): string {
   return [Math.min(a ?? 0, c ?? 0), b, Math.max(a ?? 0, c ?? 0)].join(',');
 }
 
+/** Both senses of a directed equality can join two other equalities. */
+export function equalityPairs(c: Candidate): [string, string][] {
+  const k = c.kind.name;
+  const ns = nodes(k, c);
+  if (!ns) return [];
+  const [a, b] = ns;
+  const forward: [string, string] = [nodeKey(k, a), nodeKey(k, b)];
+  return k === 'dangle'
+    ? [forward, [nodeKey(k, [...a].reverse()), nodeKey(k, [...b].reverse())]]
+    : [forward];
+}
+
 /** The claim "first member = other member" of a class. */
 function link(kind: ClaimKindSpec, a: readonly number[], b: readonly number[]): Candidate {
   const pts = (n: readonly number[]): ScreenArg[] => n.map((id) => ({ id }));
@@ -225,6 +242,7 @@ function* classGroups(
 ): Ticking<Unit[]> {
   const uf = new UnionFind();
   const nodeOf = new Map<string, number[]>();
+  const known = new UnionFind();
   const plain: Unit[] = [];
   const members: { f: TrueFact; a: string; pairs: [string, string][] }[] = [];
   for (const [i, f] of facts.entries()) {
@@ -247,7 +265,10 @@ function* classGroups(
       nodeOf.set(nodeKey(kind.name, rb), rb);
       pairs.push([nodeKey(kind.name, ra), nodeKey(kind.name, rb)]);
     }
-    for (const [x, y] of pairs) uf.union(x, y);
+    for (const [x, y] of pairs) {
+      uf.union(x, y);
+      if (f.construction) known.union(x, y);
+    }
     members.push({ f, a: ka, pairs });
   }
   const rootOf = (k: string): string => {
@@ -265,7 +286,7 @@ function* classGroups(
   for (const [k, n] of nodeOf) pushTo(byRoot, uf.find(k), n);
   yield undefined;
   for (const [i, [root, fs]] of [...comps].entries()) {
-    const u = classUnit(kind, env, byRoot.get(root) ?? [], fs, checks);
+    const u = classUnit(kind, env, byRoot.get(root) ?? [], fs, checks, known);
     if (u !== undefined) out.push(u);
     if (i % CLASSES_PER_STEP === CLASSES_PER_STEP - 1) yield undefined;
   }
@@ -279,13 +300,18 @@ function classUnit(
   nodeList: readonly number[][],
   fs: readonly TrueFact[],
   checks: ReadonlySet<TrueFact>,
+  known: UnionFind,
 ): Unit | undefined {
   const parts = fs.filter((m) => !m.construction).map((m) => m.c);
   const all = fs.every((m) => m.construction);
   const [only] = fs;
   if (fs.length === 1 && only !== undefined) return unit(only.c, parts, all);
   const order = (n: readonly number[]) => Math.max(...n.map((id) => env.order.get(id) ?? 0));
-  const ns = [...nodeList].sort(
+  // A segment may come from a theorem or from the scan in either
+  // direction. Emit the same class links whichever source survived.
+  const nodes =
+    kind.name === 'length' ? nodeList.map((n) => [...n].sort(byOrder(env))) : [...nodeList];
+  const ns = nodes.sort(
     (x, y) => order(x) - order(y) || nodeKey(kind.name, x).localeCompare(nodeKey(kind.name, y)),
   );
   const [first, ...rest] = ns;
@@ -297,11 +323,25 @@ function classUnit(
   const tested = fs.filter((m) => checks.has(m)).map((m) => m.c);
   // No check left: the construction members join the class (its parts follow by transitivity).
   const byConstruction = all || tested.length === 0;
-  return unit({ ...head, key: `class:${head.key}`, objects }, parts, byConstruction, {
+  // The long scan can add a member without changing the first link (ADR-0110).
+  const key = `class:${links.map((x) => x.key).join(';')}`;
+  const u = unit({ ...head, key, objects }, parts, byConstruction, {
     links,
     checks: tested,
     members: fs,
   });
+  if (byConstruction || links.length < 2) return u;
+  // Each component is already joined by construction. Keep one actual checked
+  // link per new component for the title. The entire chain is tested and editable.
+  const seen = new Set([known.find(nodeKey(kind.name, first))]);
+  const focusLinks: number[] = [];
+  for (const [i, n] of rest.entries()) {
+    const key = known.find(nodeKey(kind.name, n));
+    if (seen.has(key)) continue;
+    seen.add(key);
+    focusLinks.push(i);
+  }
+  return focusLinks.length && focusLinks.length < links.length ? { ...u, focusLinks } : u;
 }
 
 /** The units of one grouped kind from its screen-true facts. */

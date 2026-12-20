@@ -5,7 +5,10 @@
  * later is never wrongly hidden. Arguments are the objects' keys (undefined for literals).
  */
 import type { Rational } from '@geomira/num/rational';
+import { centralJoins } from './central-map';
 import { formatRational } from '@geomira/num/rational';
+import { aliases, directionInputs, lineInputs, perpKey } from './closure-reasons';
+import type { Input } from './provenance';
 import type { ClosureView as Closure, TermArg } from './closure-view';
 import { isConic, onConicSet, onOneConic } from './closure-conics';
 
@@ -33,7 +36,10 @@ function concurrent(c: Closure, ls: readonly string[]): boolean {
   const sets = classes.map((l) => (l === undefined ? undefined : c.lineSets.get(l)));
   if (sets.some((s) => s === undefined) || new Set(classes).size < ls.length) return false;
   const [first, ...rest] = sets;
-  return [...(first ?? [])].some((p) => rest.every((s) => s?.has(p) === true));
+  return (
+    [...(first ?? [])].some((p) => rest.every((s) => s?.has(p) === true)) ||
+    centralJoins(c, ls) !== undefined
+  );
 }
 
 function perpendicular(c: Closure, a: string, b: string): boolean {
@@ -51,13 +57,20 @@ function direction(
   c: Closure,
   x: string,
   y: string,
+  inputs?: Input[],
 ): { base: string; turned: boolean } | undefined {
   if (c.points.same(x, y)) return undefined;
   // Two points without a known line through them: that pair is its own direction.
-  const l = c.lineThrough(x, y) ?? `pair:${c.segment(x, y)}`;
+  const known = c.lineThrough(x, y);
+  const l = known ?? `pair:${c.segment(x, y)}`;
   const p = c.parallelClass(l);
   const [q] = [...(c.perps.get(p) ?? [])].map((x2) => c.parallels.find(x2));
   const base = q !== undefined && q < p ? q : p;
+  if (inputs !== undefined) {
+    if (known === undefined) inputs.push(...aliases(c, [x, y]));
+    else inputs.push(...lineInputs(c, x, y, l), ...directionInputs(c, l));
+    if (base !== p) inputs.push(c.reasons?.get(perpKey(p, base)));
+  }
   return { base, turned: base !== p };
 }
 
@@ -65,15 +78,15 @@ function direction(
  * ∡ABC = ∡DEF follows when the arms are, in order, parallel in the closure, or both turned by
  * 90° (line ED ⟂ line BA and line EF ⟂ line BC: the orthocentre's angles).
  */
-function sameDirected(c: Closure, p: readonly string[]): boolean {
+export function sameDirected(c: Closure, p: readonly string[], inputs?: Input[]): boolean {
   const [a, b, cc, d, e, f] = p;
   if (a === undefined || b === undefined || cc === undefined) return false;
   if (d === undefined || e === undefined || f === undefined) return false;
   const [u1, v1, u2, v2] = [
-    direction(c, b, a),
-    direction(c, b, cc),
-    direction(c, e, d),
-    direction(c, e, f),
+    direction(c, b, a, inputs),
+    direction(c, b, cc, inputs),
+    direction(c, e, d, inputs),
+    direction(c, e, f, inputs),
   ];
   if (u1 === undefined || v1 === undefined || u2 === undefined || v2 === undefined) return false;
   return (

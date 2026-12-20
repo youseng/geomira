@@ -36,7 +36,12 @@ export interface Evaluation<T> {
   readonly values: ReadonlyMap<number, Value<T>>;
 }
 
+/** An optional restriction on a completed tool call, including nested calls.
+ * It can withhold a value, never replace it or change the selected branch. */
+type Accept<T> = (output: Value<T>, inputs: readonly Value<T>[]) => boolean;
+
 interface Env<T> {
+  readonly accept?: Accept<T> | undefined;
   readonly F: Field<T>;
   readonly ctx: EvalContext;
   readonly registry: Registry;
@@ -209,9 +214,13 @@ function definition<T>(e: Expr, doc: Document, env: Env<T>): Value<T> {
 }
 
 /** Evaluate an inline expression against values already computed for the current figure. */
-export function expressionValue<T>(expr: Expr, evaluation: Evaluation<T>): Value<T> {
+export function expressionValue<T>(
+  expr: Expr,
+  evaluation: Evaluation<T>,
+  accept?: Accept<T>,
+): Value<T> {
   if (exprDepth(expr) > MAX_EXPR_DEPTH) return undef('expression is nested too deeply');
-  return evalExpr(expr, { ...evaluation, F: evaluation.field, names: new Map() });
+  return evalExpr(expr, { ...evaluation, F: evaluation.field, names: new Map(), accept });
 }
 
 function evalExpr<T>(e: Expr, env: Env<T>): Value<T> {
@@ -288,6 +297,8 @@ function evalCall<T>(e: CallExpr, env: Env<T>): Value<T> {
     return inexact(`${e.tool}: an argument is too large for double-precision geometry`);
   }
   const out = r.tool.compute(env.F, args, env.ctx, selectors);
+  if (!isUnavailable(out) && env.accept?.(out, inputs) === false)
+    return inexact(`${e.tool}: result outside the requested resolution`);
   return inFloatRange(env.F, out, Infinity)
     ? out
     : inexact(`${e.tool}: the result is beyond the double range`);

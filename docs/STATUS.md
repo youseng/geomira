@@ -1,5 +1,1417 @@
 # STATUS
 
+## Run • Olympiad discovery • NOT ACCEPTED, awaiting maintainer review
+
+Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task takes the merged repository as its baseline. It does not change the acceptance status of earlier work. The maintainer subsequently requested a PR and merge, overriding the delivery instructions in §§0 and 7 of the [task](prompts/discovery-for-olympiad-solvers.md).
+
+[Use the finder](discovery.md) • [Contest results](benchmarks/discovery-results.md) • [Results by condition](benchmarks/discovery-by-kind.md) • [Browser timings](benchmarks/discovery-browser.md) • [Review the library](#standard-entries-for-maintainer-review) • [Known bugs](#known-bugs) • [Frozen tests](#changed-frozen-tests) • [Verification](#acceptance-command-output)
+
+### ADR reservations
+
+| ADR  | Owner     | Scope                                                                           |
+| ---- | --------- | ------------------------------------------------------------------------------- |
+| 0106 | W1        | Result identity                                                                 |
+| 0107 | W2        | Derivation costs, closure and provenance                                        |
+| 0108 | W3        | Base triangles and centre recognition                                           |
+| 0109 | W4        | Triangle configurations and their hypotheses                                    |
+| 0110 | Lead      | Confirmation, ranking, groups and search budget                                 |
+| 0111 | W6 and W7 | Public discovery and retained test boundary                                     |
+| 0112 | W5        | Length ratios                                                                   |
+| 0113 | W4        | Simson, Miquel, radical axes and direct spiral similarities                     |
+| 0114 | W6        | Result cards, grouped lists and inspection                                      |
+| 0115 | Lead      | Auxiliary constructions in existing claim kinds                                 |
+| 0116 | W2        | Affine incidence from definitions                                               |
+| 0117 | W2        | Short integer paths in the angle lattice                                        |
+| 0118 | W2        | Isolated solutions, midpoints and projective joins                              |
+| 0119 | Lead      | Additional circle incidences on unnamed objects                                 |
+| 0120 | Lead      | Contacts, radii and order on named ranges                                       |
+| 0121 | Lead      | Affine lengths and midpoint incidences                                          |
+| 0122 | Lead      | Incidence and parallel lines under similarities                                 |
+| 0123 | Lead      | Presenting equality classes and ranges                                          |
+| 0124 | Lead      | Independent interval veto for near coincidences                                 |
+| 0125 | Lead      | Tangencies, bisectors and stated conditions                                     |
+| 0126 | Lead      | Kimberling calculations for the interval screen                                 |
+| 0127 | Lead      | Tangency at a common point and radii on supporting lines                        |
+| 0128 | Lead      | Translated marks and direction of joins                                         |
+| 0129 | Lead      | Inconclusive enclosures and input precision                                     |
+| 0130 | Lead      | Enclosures for selected points and condition members                            |
+| 0131 | Lead      | Motion checks for every link                                                    |
+| 0132 | Lead      | Conic anchors and independent gliders                                           |
+| 0133 | Lead      | Nondegenerate pencil sections                                                   |
+| 0134 | Lead      | Construction evidence at infinity                                               |
+| 0135 | Lead      | Configuration tags and immediate cyclic consequences                            |
+| 0136 | Lead      | Empty claim lists and service worker navigation                                 |
+| 0137 | Lead      | Short routes for every hidden equality                                          |
+| 0138 | Lead      | Search of implicit joins and incidences                                         |
+| 0139 | Lead      | Order on segments and rays from constructions                                   |
+| 0140 | Lead      | Inspection of large lists                                                       |
+| 0141 | Lead      | Supplementary search for standard intersections                                 |
+| 0142 | Lead      | Short routes for every member of a standard group                               |
+| 0143 | Lead      | Search timing and progress                                                      |
+| 0144 | Lead      | Equal powers and tangent lengths                                                |
+| 0145 | Lead      | Radii and the contact of two circles                                            |
+| 0146 | Lead      | Reflection of a line in another line                                            |
+| 0147 | Lead      | Auxiliary chords and lengths                                                    |
+| 0148 | Lead      | Order and presentation of placements                                            |
+| 0149 | Lead      | Additional review of mathematical hypotheses                                    |
+| 0150 | Lead      | Simulated review of discovery results                                           |
+| 0151 | Lead      | Unnamed constructions in triangle configurations                                |
+| 0152 | Lead      | Intersections and transversals                                                  |
+| 0153 | Lead      | Concurrence under central collineations                                         |
+| 0154 | Lead      | Search limits in the results                                                    |
+| 0155 | Lead      | Secant products and verified tangent lines                                      |
+| 0156 | Lead      | Further consequences of given directions and angles                             |
+| 0157 | Lead      | Directly named centers and contacts                                             |
+| 0158 | Lead      | Loss of nonzero arithmetic contributions                                        |
+| 0159 | Lead      | Projective transport of point cross ratios                                      |
+| 0160 | Lead      | Orientation evidence on translated drawings                                     |
+| 0161 | Lead      | Resolution of convergent arithmetic and geometric means                         |
+| 0162 | Lead      | General eligibility and placement audit                                         |
+| 0163 | Lead      | Recognizing implicit triangle and line relations                                |
+| 0164 | Lead      | Review of visible and folded statements                                         |
+| 0165 | Lead      | Midpoint incidences inside compound definitions                                 |
+| 0166 | Lead      | Rotations and equilateral configurations                                        |
+| 0167 | Lead      | Unmarked triangle vertices and projections                                      |
+| 0168 | Lead      | Unmarked intersections of joins                                                 |
+| 0169 | Lead      | Angle relations from tangencies and reflections                                 |
+| 0170 | Lead      | Inspection cost on larger drawings                                              |
+| 0171 | Lead      | Search order for auxiliary constructions                                        |
+| 0172 | Lead      | Placement-dependent claims and review findings                                  |
+| 0173 | Lead      | Geometric evidence in equality classes                                          |
+| 0174 | Lead      | Repeated readings on the completed search                                       |
+| 0175 | Lead      | Replaying supplied premises and restricting incidence groups                    |
+| 0176 | Lead      | Foot and center angle searches                                                  |
+| 0177 | Lead      | Radii and contacts in checked configurations                                    |
+| 0178 | Lead      | Repeated use of unmarked reflected points                                       |
+| 0179 | Lead      | Independent mathematical review                                                 |
+| 0180 | Lead      | Trace and precision safeguards in the release build                             |
+| 0181 | Lead      | Diameter representatives and degenerate projections                             |
+| 0182 | Lead      | Circle membership from a perpendicular bisector                                 |
+| 0183 | Lead      | Translation incidence with a rearranged displacement                            |
+| 0184 | Lead      | Variable rotations of points and sums                                           |
+| 0185 | Lead      | Titles of mixed equality classes                                                |
+| 0186 | Lead      | Incidences behind angle classes                                                 |
+| 0187 | Lead      | Budget and coverage follow-up                                                   |
+| 0188 | Lead      | Results of the independent reviews                                              |
+| 0189 | Lead      | Independent check of construction preconditions                                 |
+| 0190 | Lead      | Re-evaluate validity after moving to a special position                         |
+| 0191 | Lead      | Per-claim evidence on a special position                                        |
+| 0192 | Lead      | Confirm new position facts before and after moving                              |
+| 0193 | Lead      | Restrict glider motion in drawing units                                         |
+| 0194 | Lead      | Independent witnesses for reflected chords                                      |
+| 0195 | Lead      | Recheck extended solution review findings                                       |
+| 0196 | Lead      | Final release and verification                                                  |
+| 0197 | Lead      | Bind free subexpressions in construction guarantees                             |
+| 0198 | Lead      | Independent target evaluation at rounded positions                              |
+| 0199 | Lead      | Review coverage and cap effects                                                 |
+| 0200 | Lead      | Ancestors of nonlinear operations in constrained figures                        |
+| 0201 | Lead      | Classifications and controls after the panel                                    |
+| 0202 | Lead      | Public build checks and release limits                                          |
+| 0203 | Lead      | Follow-up from independent claim audits                                         |
+| 0204 | Lead      | Review of special-position target coverage                                      |
+| 0205 | Lead      | Common chords in a closure of right angles                                      |
+| 0206 | Lead      | Short angle explanations on a circle with a diameter                            |
+| 0207 | Lead      | Review of the placement and legend in the interface                             |
+| 0208 | Lead      | Round-trip checks of the public entry points                                    |
+| 0209 | Lead      | Coverage checks on recognized standard centers                                  |
+| 0210 | Lead      | Shortcuts for chains in the displayed equality classes                          |
+| 0211 | Lead      | Unexplained candidates missed in the development review                         |
+| 0212 | Lead      | Independent blind ratings and their follow-up                                   |
+| 0213 | Lead      | Inverting a circle through the inversion center                                 |
+| 0214 | Lead      | Equal contact radii from a witnessed angle bisector                             |
+| 0215 | Lead      | Configuration labels on displayed identifications                               |
+| 0216 | Lead      | Final panel findings and regression checks                                      |
+| 0217 | Lead      | Interval resolution for nested geometric constructions                          |
+| 0218 | Lead      | Checking solution steps with two auxiliary objects                              |
+| 0219 | Lead      | Cost and coverage of the public builds                                          |
+| 0220 | Lead      | Candidate feedback from the independent review                                  |
+| 0221 | Lead      | Two points on a perpendicular bisector                                          |
+| 0222 | Lead      | Resolving the two possible bisectors                                            |
+| 0223 | Lead      | Auxiliary marks around a reflection axis                                        |
+| 0224 | Lead      | Normal forms for composed maps                                                  |
+| 0225 | Lead      | Visibility of orientation premises in the inspector                             |
+| 0226 | Lead      | Additional structure in intermediate steps                                      |
+| 0227 | Lead      | Stability checks on displayed and hidden premises                               |
+| 0228 | Lead      | Tests after changes to the public discovery builds                              |
+| 0229 | Lead      | Equal directions from coincident angle bisectors                                |
+| 0230 | Lead      | Angle cost and shared ordinary-angle consequences                               |
+| 0231 | Lead      | Range and order explanations after a displayed fact                             |
+| 0232 | Lead      | Repeated links in a result class                                                |
+| 0233 | Lead      | Confirmation and determinism in the complete review                             |
+| 0234 | Lead      | Follow-up checks in the browser                                                 |
+| 0235 | Lead      | Bounded checks and timing on large searches                                     |
+| 0236 | Lead      | Release checks across public and internal products                              |
+| 0237 | Lead      | Point and triangle checks during the long scan                                  |
+| 0238 | Lead      | Configuration label contrast in both themes                                     |
+| 0239 | Lead      | Final measurements across search limits                                         |
+| 0240 | Lead      | Release verification following review                                           |
+| 0241 | Lead      | Perpendicular bisector and midpoint lengths                                     |
+| 0242 | Lead      | Equal angle halves across a common ray                                          |
+| 0243 | Lead      | Ray order for reflected lines                                                   |
+| 0244 | Lead      | Distinct input slots sharing a syntax object                                    |
+| 0245 | Lead      | Cancellation during worker startup                                              |
+| 0246 | Lead      | Shortlisted candidates and confirmed positions                                  |
+| 0247 | Lead      | Polar chords and radical axes through a shared contact                          |
+| 0248 | Lead      | Alternate descriptions of a perpendicular foot                                  |
+| 0249 | Lead      | One explanation for related excluded searches                                   |
+| 0250 | Lead      | Challenge an unresolved contact along a local motion                            |
+| 0251 | Lead      | Crossing a contact and resolving both branches                                  |
+| 0252 | Lead      | Audit hidden explanations and direct restatements                               |
+| 0253 | Lead      | Completed local checks and queued retries                                       |
+| 0254 | Lead      | Worker slice scheduling and interrupted candidate totals                        |
+| 0255 | Lead      | Names on configuration cards                                                    |
+| 0256 | Lead      | Divide the discovery mutation tests by file group                               |
+| 0257 | Lead      | Reim’s theorem for parallel chords                                              |
+| 0258 | Lead      | Startup allowance for the mutation runner                                       |
+| 0259 | Lead      | Distinguish circles from their angle consequences                               |
+| 0260 | Lead      | Three pairs on a centrally symmetric conic                                      |
+| 0261 | Lead      | Angles subtended by a common chord from its axis of symmetry                    |
+| 0262 | Lead      | Reflected halves of adjacent bisectors                                          |
+| 0263 | Lead      | Recognize an equal-power point on a newly discovered common chord               |
+| 0264 | Lead      | Diameter circles and the perpendicular foot                                     |
+| 0265 | Lead      | Keep parallels found by combining angle bisectors with separate angle relations |
+| 0266 | Lead      | Keep projection onto a supporting circle distinct from arc membership           |
+| 0267 | Lead      | Avoid repeated parallels and schedule the original relation first               |
+| 0268 | Lead      | Wait for the chosen Shortlist file before checking the Claims panel             |
+| 0269 | Lead      | Keep the initial drawing when recovery finds no document                        |
+
+### Progress
+
+- 2026-12-19 10:38 UTC • W0. Metrics frozen at `b523ce8` before any change to product behavior. 16/41 eligible found (39.0%), 0 folded, 3 hidden on development, 36/74 eligible found (48.6%), 0 folded, 12 hidden on hold-out. Investigate the independent audit failures using development alone. Next up are identity, provenance, recognition and standard configurations.
+
+- 2026-12-19 11:41 UTC • Confirmation and list retention, measured at `ebede18`. Development found 17/41 (41.5%), 0 folded, 5 hidden, median 1, p90 3 above, 0/860 independent audit failures. The run used a shared CPU alongside branch checks. The finder still uses the original ranking and search. Next integrate the verified identity, provenance, centre recognition, standard groups and browser work.
+
+- 2026-12-19 12:14 UTC • Development checkpoint at `fd48384`. 17/41 eligible found, 0 folded, 5 hidden, median 1, p90 3 above, 0/884 independent audit failures. A separate combined trial exposed an ordinary angle going supplementary as a glider moved. The new chart checks reject it. Integrated result identity, recognition and both libraries through `2898fd9` after green worker verifications. The new searches await the derivation engine. Its first dependency check found type import cycles. A leaf module resolved those in `5c5d807`, with full verification queued. Next connect the search, ranking and inspection. The public gate stays closed.
+
+- 2026-12-19 12:53 UTC • Integrated the verified interface at `c4f1176` and affine incidence at `08147ef`. A combined engine trial found 32/41 eligible, 0 folded, 0 hidden, median 3, p90 7 above and 0/969 independent audit failures after [joint motions](../packages/discovery/test/branch-joint.test.ts) caught an inscribed angle changing arcs. The older finder on `489587a` failed three GitHub tests as expected during integration. The internal engine and card checks continue. A mobile palette scroll fix is being verified separately. The maintainer has also requested [a second review](benchmarks/discovery-solution-protocol.md) covering the steps used in published solutions and any remaining trivial findings.
+
+- 2026-12-19 13:18 UTC • Integrated cards at `5e72149`. In a combined trial the development goal rate reached 33/41 (80.5%), 0 folded, 0 hidden, median 3 and p90 7 above, 0/872 audit failures. All eight misses changed on fresh draws. The separate solution trial on all 76 development figures found 20/71 eligible steps, 2 folded, 14 hidden and 0/1,117 audit failures. Independent simulated reviewers are rating the 579 upper-tier units. A class could reference a later incidence, fixed in the combined trial. The W2 branch caught a delayed first look in the web test of the 156-object figure. Its time slicing is being addressed before integration. The combined candidate passed the same unchanged test with eight facts.
+
+- 2026-12-19 14:09 UTC • Verified and merged the provenance worker at `74ddd1d`. Finder and claim sources at `2fa01d2` match the measured combined preview. Its 78 focused web tests also passed. Next reduce repeated equalities, check transformed figures and finish the phone layout verification. The combined preview found 33/41 development goals (80.5%), 0 folded, 0 hidden, median 1 and p90 7 above, 0/880 audit failures. The separate 76-drawing solution review went from 20 to 25/71 eligible steps, 3 in folds, 14 hidden and 0/1,109 failures. In the first simulated development review 262/579 upper-tier units were trivial, 210 standard, 51 useful and 56 key. Reviewers also flagged 230 links in 65 mixed classes. We now distinguish order within a range from full-line incidence. A full archived solution checkpoint is running.
+
+- 2026-12-19 15:34 UTC • The latest full goal checkpoint (`68d4100`) found 33/41 development and 50/74 hold-out goals, zero folded, 0 and 13 hidden, median 1 and p90 7 above on both sets, with 0/863 and 0/1,443 independent failures. The full solution review at `3a83523` found 25/71 earlier Shortlist, 29/69 recent Shortlist and 7/16 IMO solution steps, 0/2,832 failures. After the [bisector and condition changes](adr/0125-tangencies-and-stated-conditions.md) the development review at `37bd60b` measured 25/71, 3 folded, 15 hidden, with 0/1,039 failures. A separate mathematical review prompted the safeguards below. Integrated the phone palette fix after worker verification (6,322 tests). At `6c952be` the new development run found 33/41, zero folded or hidden, median 1 and p90 7 above, 0/819 failures. Next check the remaining trivial claims, search for missing solution steps, and review the browser and full-suite results. Public activation is pending.
+
+- 2026-12-19 16:05 UTC • Development at `2279ae5` found 33/41 eligible, zero folded or hidden, median 1 and p90 7 above, 0/802 audit failures, median 4,486.0 ms and maximum 21,015.5 ms under load. On the earlier equality fix `04b6e21`, the default-budget replay of 76 development drawings checked all 78,572 retained construction, consequence, tier 2 and tier 4 entries for complete inputs and current-figure truth with no failures. CI on the previous push passed the public browser and export checks. A cost regression in the inline tests has been corrected. Next review the remaining auxiliary search misses, inspection of long lists, and integration checks.
+
+- 2026-12-19 17:02 UTC • Development at `b090127` found 33/41 (80.5%), zero folded or hidden, median 1 and p90 7 above, 0/811 audit failures, median 4,121.9 ms and maximum 24,661.9 ms under load. The 76-drawing development solution check at `bb7aba7` found 27/71 steps, 4 folded and 15 hidden, with 0/1,073 failures. Five slow drawings (2015 G2 and G5, 2013 G2, 2012 G1, 2006 G9) returned identical serialized results and step counts with [reused preparations](adr/0143-rechecking-motions.md). Their combined process CPU time went from 105.34 to 87.69 s under shared load. At `bc93f35` GitHub passed both browser builds and exports. Verification passed 6,767/6,769 tests. The two quadrilateral failures are addressed in `10348cc`. The ratio worker has 36 new checks passing, with full verification queued. Next check reflected lines, placements, implicit auxiliary constructions and the latest benchmark at `5d82327`.
+
+- 2026-12-19 17:25 UTC • At `2a42d52` development found 33/41 (80.5%), zero folded or hidden, median 0 and p90 4 above, 0/791 audit failures, median 3,133.7 ms and maximum 13,134.4 ms. Verification at `e82dbef` found a circular type import in the contact scan, removed in `3378fc2`. W5's first full run found a conic normalization and an AA correspondence regression. Both unchanged conic suites now pass alongside the 38 ratio tests. The full W5 rerun is in progress. Next check extra circle and contact expressions, the presentation of positions and the additional solution review.
+
+- 2026-12-19 18:00 UTC • At `b96994e`, the updated development check found 33/41 (80.5%), zero folded or hidden, median 0 and p90 4 above, 0/813 audit failures, median 3,749.7 ms and maximum 15,814.8 ms. The separate 76-drawing development review found 31/71 solution steps, 4 folded and 14 hidden, with 0/1,027 failures. All 52,377 additional checks returned compatible intervals. The independent reviewer then found a family of converging expressions missed by the finite checks. The new regressions pass on `b99d52b`. Exports passed on GitHub at `f4ef765`. Its single verification failure (6,815/6,816) and the corresponding worker failure (6,843/6,844) were the frozen subpath inventory updated in `82dfc19`. Next verify the ratio integration and additional library matches.
+
+- 2026-12-19 18:38 UTC • The last push at `dd83963` passed GitHub verification (6,856 tests) and exports. W5 passed 6,889 tests at `08c0f07` after one renderer timeout. The combined verification at `403873a` is running. At that integration development found 31/41 (75.6%), 0 folded and 2 hidden, median 0 and p90 2 above, 0/810 audit failures, median 4,243.4 ms and maximum 19,944.4 ms. The separate 76-figure development review found 32/71 eligible steps, 5 folded and 14 hidden, with 0/1,029 failures. The additional 52,479 interval checks were compatible. The 153 rotation and related tests passed after integration. Next check the two goals shortened by new ratio derivations and audit the additional unmarked points.
+
+- 2026-12-19 19:13 UTC • The combined checkpoint at `d5fecdc` found 33/41 development goals and 49/74 held out (66.2%). The latter had 14 hidden and 0/1,404 audit failures. Among both sets, 82/102 eligible goals that held here and on 50 fresh samples were visible. No goal or reference reading was used as search input. On 169 drawings the separate review found 67/156 intermediate steps (67/141 stable), including 28/69 for the recent Shortlists and 7/16 for IMO. The 2,707 displayed links all passed 50 fresh checks and 138,057 interval checks including the current drawing. The [three additional configurations](adr/0177-radii-and-contacts.md) at `9fa8632` are under development review. Next examine auxiliary intersections, remaining noise and the independent reviews before turning on public discovery.
+
+- 2026-12-19 19:29 UTC • The last [GitHub checkpoint](https://github.com/youseng/geomira/actions/runs/50524763435) at `add3ba0` passed verification (6,930 tests), exports, public and internal browsers and candidate assembly. The development review at `9fa8632` found 34/71 intermediate steps (eight in folds) with 0/1,033 audit failures. Three new configurations appeared, but a repeated radius check crowded out a projection. [The auxiliary ordering fix](adr/0171-priority-for-incidences.md) restored it in a focused run. Goal retrieval at `a5f7c8f` stayed at 33/41 with 0/812 audit failures. The latest angle and reflected chord changes are undergoing a new development run. The independent rules review has started.
+
+- 2026-12-19 20:35 UTC • At `76c06a2` the development benchmark found 33/41 (80.5%), 1 folded, 0 hidden, median 0 and p90 7 above. The audit found 0/821 failures. Median time was 3,825.3 ms and maximum 22,285.3 ms under load. The development solution check at `e57c496` found 39/71 steps, including 10 in folds, with 12 hidden. That is 39/58 steps stable under independent draws. The independent check had 0/1,039 failures. The additional interval check had 52,600 compatible results and 389 unavailable. A separate replay on all 76 drawings checked 79,411 derivations with no missing inputs, invalid parent order or incorrect current conclusions.
+- The [preceding CI run](https://github.com/youseng/geomira/actions/runs/50529959439) passed both sets of browser tests and exports. A test type error was corrected in `fb757bd`. The first combined verification at `951c832` had 7 failures in 6,992 tests. All seven passed on focused reruns following the changes below, including the renderer with its original timeout. Verification is running again. Next are the blind simulated panel, the remaining classification checks and the public build.
+
+- 2026-12-19 20:57 UTC • At `0718c4d`, development found 33/41, 1 folded, 0 hidden, median 0, p90 7, 0/821 audit failures, median 5658.4 ms, maximum 25101.6 ms. Hold-out found 46/74, 0 folded, 13 hidden, median 0.5, p90 6, 0/1368 audit failures, median 6647.0 ms, maximum 32870.7 ms under concurrent verification. The aggregate regression against `d5fecdc` is three visible eligible goals and one short goal. All four still passed the separate audit, but the independent resolution test withheld them as inconclusive. The seeded blind panel has 149 units. At `fe26c03`, the two tests failing locally and in CI at `eeb9606` pass in isolation, as do the new reflected-contact controls. Next are the full run, higher-precision controls on development drawings, blind panel findings and the updated solution review.
+
+- 2026-12-19 21:52 UTC • At `0b26803`, development found 33/41 and hold-out found 49/74, up three visible and one short from the previous hold-out checkpoint. All 2,228 audited statements passed. The earlier 20-figure [simulated panel](benchmarks/discovery-panel.md) rated 44 trivial and 25 standard cards in tiers 1 and 2, including judgments of whole classes. The subsequent changes use configuration labels, shorter class headings and additional derivations. At `6669afa` development had 33/41 (80.5%), 1 folded, 0 hidden, median 1 and p90 7 above, 0/799 audit failures, median 4965.3 ms, maximum 27485.5 ms. Full verification at `7717b8c` passed 7,046 tests. Next are the full solution check, independent rereading and public release checks.
+
+- 2026-12-19 22:48 UTC • At `6c0f549`, development found 33/41 (1 fold, 0 hidden) and hold-out 48/74 (0 folded, 15 hidden). All 2,247 audited statements passed. One hold-out long derivation moved to a short consequence. Of the 26 missing from the hold-out display, 15 short and 6 absent goals held on the original and 50 independent drawings. The other 5 failed that check. Replacing the 74-goal denominator with a smaller one would change the [frozen measure](benchmarks/discovery-metrics.md). Concurrent validation substantially affected timings. The earlier solution checkpoint at `aa9760c` located 78/156 intermediate steps with 0/2,752 failures. Next are the all-drawing readings, placement checks and real-time browser comparison.
+
+- 2026-12-19 23:02 UTC • At `eab90de` development found 33/41, including 1 folded and 0 hidden, median 0 and p90 7 above, 0/817 failures, median 4,002.6 ms, maximum 19,437.0 ms. At `6c0f549` the 169-drawing review found 73/156 published steps, 12 folded and 37 hidden. All 2,783 displayed statements passed. The five blind readers have 1,219 tier 1 and 2 cards. All 169 hosted searches ran under concurrent load. 49 reached the time limit. The cyclic opposite-angle control passed, but the nine-point case stopped before checking the configuration. Next check the scheduling of standard groups and repeat the real-time review.
+
+- 2026-12-20 00:01 UTC • At `a521fb5`, Development 33/41 eligible found (80.5%), 1 folded, 0 hidden, above median 0, p90 7, 0/834 audit failures. Hold-out 48/74 eligible found (64.9%), 0 folded, 15 hidden, above median 1, p90 6, 0/1429 audit failures. The hosted and offline Chromium checks passed on both screen sizes after the cancellation and shortlist fixes. At `fb748f1`, projection aliases have shorter explanations. The solution review and a clean build with the proposed public capability are running. Next compare the last benchmark and the time-limited browser results.
+
+- 2026-12-20 01:00 UTC • At `5f43edf`, development found 33/41 and hold-out 48/74. Of these, 30 and 45 respectively were in the first ten. All 2,259 independently audited statements passed. The [contact review](benchmarks/discovery-review.md#very-short-changes-of-branch) then found two synthetic drawings with four incorrect statements. At `5457845` all four are withheld. The new development run gives 33/41 eligible found (80.5%), 1 folded, 0 hidden, above median 0, p90 7, 0/830 audit failures. The all-drawing solution, explanation and browser checks are in progress.
+
+- 2026-12-20 01:25 UTC • At `5457845` all 2,259 displayed statements passed in the goal benchmark. Development found 33/41 and hold-out found 48/74, including 1 and 0 folded, with 0 and 15 hidden. At `1e8164d`, all [199,006 explanations](benchmarks/discovery-explanations.md) passed the trace and current-value checks. All 1,875 direct supplements of already known cyclic quadrilaterals were hidden. CI caught an omitted export in the exact list at `b85805a`. The three focused files now pass. Next finish the independent assessment of solution steps, browser timing and public builds.
+
+- 2026-12-20 01:32 UTC • The [complete solution check](benchmarks/discovery-solutions.md) at `5457845` found 74/156 steps, including 26/69 recent Shortlist and 7/16 IMO. All 2,796 displayed links passed. There were 28 unavailable interval evaluations and no conflicts. The [coverage check](benchmarks/discovery-coverage.md) also counts the 153 distinct problems. A further independent review exposed two misleading progress counts and two omissions in the offline audit. The focused regressions passed. The changed drawings are being read again without labels or solution steps.
+
+- 2026-12-20 01:46 UTC • All [50 hidden matches](benchmarks/discovery-hidden.md) opened with an explanation. They passed 2,550 independent evaluations. The goal run still finds 33/41 on development and 48/74 on hold-out. A hosted check on a busy machine exposed wasted time between worker slices. The new stop, cancel and unfinished count regressions pass. Next repeat the hosted checks with the shared scheduler and compare both versions on the same machine.
+
+- 2026-12-20 02:23 UTC • The paired benchmark at `408dc4d` reproduced every non-timing field on both versions, including the original failure. The finder surfaced 33/41 on development and 48/74 on hold-out. The new public preview completed 162/169 finder searches within the stop budget. All 169 phone-sized position searches finished, and 944 statements passed on reopening 335 previews. The maintainer asked for shorter configuration labels. Next check the new labels in the browser and compare 20 and 30 seconds on the interrupted searches.
+
+- 2026-12-20 02:36 UTC • The [integration checks](https://github.com/youseng/geomira/actions/runs/50567243851) at `408dc4d` passed 7,148 tests, both browser suites and all export checks. The paired benchmark found 33/41 on development and 48/74 on hold-out. At `89985f2`, desktop and phone previews both showed **Configuration** with just the short name. Dragging a point and editing a claim dispatched no search. Each explicit request dispatched one. In two replays of each of the seven stopped searches, 30 seconds completed more rankings than 20 seconds. Both limits returned the same selected solution steps. Local suites sharing the processor exceeded individual time limits. Repeat the affected checks in isolation, finish the independent rechecks and verify the public switch.
+
+- 2026-12-20 02:55 UTC • [ADR-0256](adr/0256-discovery-mutation-groups.md) distributes the new discovery files across the nightly jobs. At `ffee5fa` the earlier layout would have left 17,877 of 25,405 mutants in one job. The revised layout assigns at most 632 on this source. The partition, threshold and timeout tests passed. Under concurrent load, the initial Stryker test run reached one five-second test timeout. Repeat it independently. The development and hold-out results remain 33/41 and 48/74.
+
+- 2026-12-20 02:57 UTC • Before adding Reim’s theorem, the [explanation audit](benchmarks/discovery-explanations.md) found no errors in 199,006 entries. The [public preview](benchmarks/discovery-browser.md) completed 162 of 169 finder runs without a time stop. Across seven slower drawings and two rounds, 30 seconds finished more rankings but did not recover additional reference steps. The default remains 20 seconds per request. Public activation and validation follow.
+
+- 2026-12-20 03:02 UTC • [ADR-0257](adr/0257-reim.md) names a checked parallelism previously hidden by the directed angle calculation. The 24 rational configurations passed exact and local checks. Repeat the archive and public checks with this rule.
+
+- 2026-12-20 03:22 UTC • The [Reim example](adr/0257-reim.md#try-the-drawing) and the two radical configurations passed on desktop and phone, including the existing claim in the bundled drawing. The 48 development drawings still gave 33/41 eligible matches and 0/830 failed checks. [ADR-0258](adr/0258-discovery-mutation-startup.md) allows more time for collecting discovery coverage after a local startup timeout. The largest group passed the dry run. Full mutation scores come from the nightly workflow.
+
+- 2026-12-20 03:23 UTC • The full local repeat and [CI](https://github.com/youseng/geomira/actions/runs/50567243851) passed on `408dc4d`. The [configuration label build](https://github.com/youseng/geomira/actions/runs/50571301992) passed both browser suites, verification and exports. Public activation follows the review and the checks above.
+
+- 2026-12-20 03:23 UTC • On the [Reim build](adr/0257-reim.md) the 125 drawings with saved goals kept all 129 goal rows at the same ranks. The two versions of [2017 G2, Solution 2](https://www.imo-official.org/assets/documents/problems/2017/IMO2017SL.pdf#page=60) each gained a folded step. In the IMO drawing this is RK parallel to AT. The full archive rerun and the hosted trial are in progress.
+
+- 2026-12-20 03:24 UTC • W7. Enabled the two discovery actions in the public builds. Regenerated both registry guides. Verify the shipping configuration on the branch and the merge candidate.
+
+- 2026-12-20 04:05 UTC • The full rerun includes [Reim’s theorem](adr/0257-reim.md). The [comparison with published steps](benchmarks/discovery-step-comparison.md) shows 56 gains and 6 losses since baseline. No displayed statement failed the independent checks. Five of the 169 hosted searches reached the time limit. We [replayed those five drawings twice](benchmarks/discovery-browser.md#twenty-or-thirty-seconds). At 30 seconds, eight of ten searches finished, up from three, with no extra selected steps.
+
+- 2026-12-20 04:13 UTC • The shipping build at `58cd4d9` passed local verification and [branch CI](https://github.com/youseng/geomira/actions/runs/50575434252), including 1,429 public and 1,246 internal browser checks. All 83 export inputs behaved as expected. The hosted worker used on the 169 drawings matches this release byte for byte. The following commit changes only the evaluation reports and this log. The PR records the final verification and the checks of its merge candidate.
+
+- 2026-12-20 05:15 UTC • The initial PR head `1a62838` passed [branch CI](https://github.com/youseng/geomira/actions/runs/50579623123) and local verification. The maintainer then requested angle converses and improvements to the solution and noise reports. [ADR-0259](adr/0259-angle-converses.md) gives tested circles and lines their own explanations and retains repeated angle premises. The development run found 33/41, 1 folded, 0 hidden and 0/798 failed audits. Next, check the solution changes and group the repeated symmetric conics.
+
+- 2026-12-20 05:21 UTC • Rechecked the converse change with the map guard in place. In the 2006–15 development set, displayed solution steps rose from 41/71 to 45/71. Four were recovered and none lost. Saved goals held at 33/41, none hidden. Ten checked conics in 2009 G5 now share one configuration group. Next check short angle deductions and remeasure.
+
+- 2026-12-20 05:23 UTC • [PR validation](https://github.com/youseng/geomira/actions/runs/50579645687) of the first release build at `1a62838` passed too. The merge candidate had the same tree. Rerun both workflows on the updated branch before merge.
+
+- 2026-12-20 05:35 UTC • Tested reflections and the two possible bisectors in the new angle routes. Development goals remain 33/41 with no hidden goals and no audit failures. The timing below overlaps other checks on the same CPU. A separate run will measure speed. In 2013 G1, the independently confirmed radical-axis reading now accompanies the new collinearity in a fold. Next check projections and the remaining solutions.
+
+- 2026-12-20 05:46 UTC • The independent soundness review found a range error in the new diameter shortcut. Both new arc controls failed first. [ADR-0266](adr/0266-diameter-arc-range.md) restricts this route to a full circle. All 16 checks passed, including a full search on both arc choices. The incomplete benchmark was discarded before any hold-out drawings.
+
+- 2026-12-20 05:50 UTC • Before the latest ranking controls, the 76 development drawings showed 45/71 selected steps, including 14 in configurations. Eleven were hidden. First- and second-tier cards outside placement groups fell from 422 to 403. Rechecking after [ADR-0267](adr/0267-alternate-angle-order.md).
+
+- 2026-12-20 05:59 UTC • Checkpoint at `d9b4999` after independent review. Rechecking all 76 development drawings confirmed 45/71 selected steps visible, 14 in configurations, 11 hidden, 403 initial cards outside placement groups and 0/987 failures. The 48-figure development benchmark found 33/41 eligible goals with none hidden. Repeating the paired benchmark, separate solution audit and browser timings before release.
+
+- 2026-12-20 07:00 UTC • Local `pnpm verify` passed 7,200 tests at `d9b4999`. The [merge candidate](https://github.com/youseng/geomira/actions/runs/50588733052) passed all three suites. The corresponding [branch run](https://github.com/youseng/geomira/actions/runs/50588729348) failed a Shortlist test in public and internal Firefox while G1 was still saving. The only intervening change at `385ecb8` was to this file. The [same failure](adr/0268-wait-for-example-switch.md) reproduced under a delayed storage callback. All five repetitions passed after checking the new file name. The development repeat found 33/41 eligible goals without an independent failure. The largest discovery mutation group completed its initial coverage run, with no mutation score yet.
+
+- 2026-12-20 07:07 UTC • The [comparison with published steps](benchmarks/discovery-step-comparison.md) shows 65 gains and 6 losses since baseline. The finder now surfaces 85/156 steps, 71 in the first ten. The [archive reading](benchmarks/discovery-readings/README.md) and the [seeded panel](benchmarks/discovery-panel-final.md) cover all changed drawings. The paired benchmark found 33/41 development and 49/74 hold-out goals, with zero independent failures. The complete tables retain failed reference checks in the denominators.
+
+- 2026-12-20 07:55 UTC • At [`7f707d8`](https://github.com/youseng/geomira/commit/7f707d861746c9b02a48354b973dd629904c1e9a), `pnpm verify` passed all 7,200 tests locally. [Branch CI](https://github.com/youseng/geomira/actions/runs/50594110758) and the [merge candidate](https://github.com/youseng/geomira/actions/runs/50594115004) both passed verification, exports and 1,429 public and 1,246 internal browser tests after [ADR-0268](adr/0268-wait-for-example-switch.md). The next four commits changed only the reports and examples. Each development rerun on `2e20512` confirmed 33/41 eligible hits, 0 hidden and 0/759 failures. The two reruns gave identical results on every development drawing apart from the time taken. With the report browser checks sharing its CPU core, the unrestricted benchmark took 30.96 seconds on 2015 G5. On a separate core it took 13.28 seconds on that drawing and at most 14.02 seconds overall. The earlier [public browser check](benchmarks/discovery-browser.md) finished 2015 G5 in 10.05 seconds. The paired baseline and final measurements are unchanged. [PR 69](https://github.com/youseng/geomira/pull/69) records the separate checks on the report commit.
+
+- 2026-12-20 09:16 UTC • At [`0ed32f7`](https://github.com/youseng/geomira/commit/0ed32f71809b350f02761d54a410fbd2559e9f8f), local checks and [branch CI](https://github.com/youseng/geomira/actions/runs/50599529854) passed. The [PR browser job](https://github.com/youseng/geomira/actions/runs/50599534479/job/156131143009) timed out in internal Firefox while sharing a file and editing a Write-up. Holding the first storage read open reproduced both symptoms in Chromium. [ADR-0269](adr/0269-empty-startup.md) keeps the initial drawing when recovery finds nothing. The 48 development drawings gave identical results apart from elapsed time, with 33/41 eligible matches, 0 hidden and 0/759 failed checks. [PR 69](https://github.com/youseng/geomira/pull/69) records final validation of this change.
+
+### Done
+
+- [ADR-0269](adr/0269-empty-startup.md) • Keep file confirmation and Source mode on empty startup. Preserve the replacement guard if a real saved drawing arrives ([startup tests](../apps/web/e2e/startup-recovery-layout.spec.ts)).
+
+- [ADR-0260](adr/0260-central-conic.md) collects the conics through three established opposite pairs. Each six-point statement remains individually inspectable.
+
+- [Finder reference](discovery.md) with syntax tests for 17 automatically searched and 12 manually specified claim kinds. For the maintainer’s question about IMO 2026 P2, [a separate movable worksheet](benchmarks/imo-2026-p2-movable.geo) builds K and L from the three angle conditions. The ordinary finder without goals returned NO = MO second, numerically 200/200. Each of the given angles and OM = ON also passed 50 independent draws. The contest scores still use the original numerical drawing. No product rule or benchmark definition was tailored to this example.
+
+- [Public discovery](adr/0111-public-discovery.md) starts on request. The [release checks](../apps/web/e2e/public-release.spec.ts) and [job boundary](../apps/web/test/public-discovery.test.ts) keep the other testing jobs internal. The [browser suite](../apps/web/e2e/discovery-interface.spec.ts) exercises desktop, phone, hosted, offline and single-file delivery.
+
+- [Reim’s theorem](adr/0257-reim.md) appears alongside Radical axis and Radical center in the configuration library. The secants must be known from the drawing. Neither parallel chord needs its own line object.
+
+- [Configuration names](adr/0255-configuration-names.md) appear beside the tag. Each card retains its editable statement, evidence, and any limits or derivation. The explanation of the familiar theorem is omitted.
+
+- The [Olympiad results](benchmarks/discovery-results.md) collect the [original benchmark](benchmarks/discovery-baseline.md), [new per-figure table](benchmarks/discovery-final.md), [published steps](benchmarks/discovery-solutions.md), [browser check](benchmarks/discovery-browser.md) and [simulated ratings](benchmarks/discovery-readings/README.md). The first three open cards include a useful or key result on 121 of 169 drawings. The first open card was rated trivial in nine cases.
+
+- [Worker scheduling](adr/0254-worker-slice-scheduling.md) now uses a separate message for each slice. A search interrupted while counting candidates gives the number checked and marks the total unknown.
+
+- [Interrupted checks](adr/0253-interrupted-confirmations.md) count completed local tests, including when a search stops in the middle of a class. Progress includes queued retries up to the test limit. The [independent review](benchmarks/discovery-review.md#interrupted-local-tests-and-offline-diagnostics) includes the original counts and the two offline audit failures.
+
+- [Search limits](../apps/web/test/discovery-limits.test.tsx) keep actual stops visible when several search kinds share a reason. The [browser check](../apps/web/e2e/discovery-evidence.ts) covers the collapsed and expanded states.
+- [Near contact](../packages/discovery/test/near-contact-motion.test.ts) and [changes of branch](../packages/discovery/test/contact-crossing.test.ts) now test a contact between samples and placements to either side, including contact points expressed as intersections.
+- [Independent checks](../scripts/discovery-review/explanations.test.ts) cover the [explanation audit](adr/0252-audit-hidden-explanations.md), with direct syntactic checks for routine midpoint, radius and circle statements.
+
+- [Shared bisectors](adr/0229-shared-angle-bisectors.md) use both arms and the turn at the common vertex. On the development drawing 2009 G8 this removes repeated alignments and brings the saved incidence to first place. [Right angles](adr/0230-stated-right-angles-and-chords.md) stated exactly by a construction enable the other chord witnesses. In 2015 G6 the cyclicity has a short explanation and the target moves from fifth to fourth.
+- [Distinct contacts](adr/0227-distinct-auxiliary-points.md) distinguish a double root from a new point. [Interrupted comparisons](adr/0234-interrupted-ranking.md) now have their own disclosure. The hosted public preview at 390 × 664 reached a real time stop on two development drawings. Opening and closing both groups by keyboard exposed eight and six pending comparisons respectively, with 0/23 statement failures in the extra check.
+- The [placement check](adr/0233-check-special-positions-after-reopening.md) writes and reopens the rounded drawing with each new claim. The two script test files passed all eleven cases. The [independent findings](benchmarks/discovery-review.md) include the geometry, result identity, browser and visibility checks.
+
+- [Configuration badges](../apps/web/test/discovery-cards.test.tsx) identify centers and standard groups. [Short cyclic consequences](../packages/discovery/test/cyclic-trivia.test.ts) stay out of the result list. Separate checks cover [equal distances](../packages/discovery/test/axis-extension.test.ts), [angle order at crossings](../packages/discovery/test/bisector-crossing.test.ts) and the [orientation notation](../apps/web/test/discovery-orientation.test.tsx).
+- Search can find [paired secants](../packages/discovery/test/paired-secants.test.ts), [a reflected mark and an axis intersection](../packages/discovery/test/reflected-section.test.ts) and [equal displacements reflected in a drawn line](../packages/discovery/test/displaced-edges.test.ts) with unnamed points. [Nested cuts](../packages/discovery/test/deep-cuts.test.ts) retain 1,536 fractional bits for independent checks.
+- The [independent calculation](adr/0180-resolution-through-geometry.md) tracks cancellation through nested calls, with [controls](adr/0200-coordinates-and-intersection-selection.md) for coordinate copying and root selection. The [construction check](adr/0189-check-construction-preconditions.md) rejects near contacts as premises. [Term registration](adr/0197-bound-guarantee-arguments.md) reuses the argument slots of repeated guarantees. The chord, secant and convergence suites passed 67 checks.
+- Special positions now recheck the [new scale](adr/0190-special-position-scale.md), [individual evidence](adr/0191-special-position-evidence.md), [original and proposed drawings](adr/0192-check-the-change.md) and [motion including rounding](adr/0193-glider-displacement.md). The focused run passed 31 tests and the additional grid-boundary case passed with both export checks.
+- The [common chord normal](adr/0205-common-chord-normals.md) and [inscribed complements](adr/0206-complementary-angles.md) keep routine relations out of the main list. The five checks expected on the nine-point configuration are unchanged. [Perpendicular bisectors](adr/0182-perpendicular-bisector-radii.md) and [translations](adr/0183-translation-incidences.md) restore two more construction explanations. Both passed 48 exact drawings and controls on incorrect substitutions.
+
+- [One radius per diameter](adr/0181-one-pedal-circle-per-diameter.md) fixes both findings about projection order in independent review. The [two new regressions](../packages/discovery/test/configuration-radii.test.ts) first returned zero results and two results, respectively. All seven checks now pass, as do eight full jobs with reversed and collapsed feet.
+
+- [Inline angles](adr/0176-angles-with-an-unmarked-point.md) passed the [numeric and motion controls](../packages/discovery/test/auxiliary-angles.test.ts), including a true angle that must be withheld after a small motion. The directed angle and the ordinary tangent bisector appeared on their development drawings under separate tiers.
+- [Reflected chords](adr/0178-reflected-chords.md) passed the [independent endpoint checks](../packages/discovery/test/auxiliary-reflection.test.ts). The combined suite at `4ca5668` passed 139 checks in 24 files.
+- [Unmarked sections](adr/0168-unnamed-sections.md) passed the [projection and cut tests](../packages/discovery/test/auxiliary-sections.test.ts). [Ordering](../packages/discovery/test/auxiliary-order.test.ts) keeps unclassified incidences ahead of repeated configurations.
+
+- [Radii and contacts](adr/0177-radii-and-contacts.md) passed [the new controls](../packages/discovery/test/configuration-radii.test.ts) and the combined configurations, auxiliary, rotation, triangle and 150-object checks. All 122 tests passed. The three expressions appeared inside configuration folds on their development drawings.
+
+- [Additional geometric controls](adr/0179-mirrors-and-substitutions.md) at `a7a3ce7` passed all 23 tests in four files, including oblique mirrors, 48 polynomial radii with four modular draws apiece and false substitutions after inserting the equations.
+- [Reflected tangencies](adr/0169-reflected-tangent-angles.md) passed 82 tests in 16 files. Three textbook angle groups in a development drawing now have short explanations. The four original bisector queries give costs 2, 11, 10 and 11.
+- [Sliced ranking](adr/0170-slice-ranking.md) and the [two AA angle witnesses](../packages/discovery/test/aa-angle-evidence.test.ts) passed 178 tests in 29 files, including the unchanged 150-object first-look check. In an instrumented comparison on 2011 G7, 2012 G1, 2014 G3 and 2015 G2 the maximum time inside one ranking step fell from 113.3 to 30.6 ms. This is a diagnostic on shared CPUs.
+- [Replay and group projections](adr/0175-replaying-an-existing-premise.md) passed 114 focused tests. An initial development replay of 75,294 entries found six redundant parent steps and fourteen subsets projected across the long cutoff. A repeat covering 77,945 entries found no missing or repeated steps, invalid premises, over-threshold hidden costs or contradictions on the current drawings. A subsequent run of the similarity tests found two missing angle labels after pruning. Both original checks and both orientations in the new [regression](../packages/discovery/test/aa-angle-evidence.test.ts) pass at `b203b86`.
+
+- [Parallel chords and midpoints](adr/0173-discoveries-in-length-classes.md) passed 97 focused checks in 16 files. The [hosted phone test](../apps/web/e2e/discovery-interface.spec.ts) passed in Chromium, including the search limits, adding an observation and undoing. The parallel chord fold and the additional midpoint identification recover the two hidden goals from the W5 integration.
+
+- [Inverse rotations and equilateral triangles](adr/0166-inverse-rotations.md) passed [56 checks](../packages/discovery/test/rotation-incidence.test.ts) in 9 files. Placing the length equations in construction closure failed the existing AA and conic-anchor guards. The tested configuration keeps both equalities available.
+- [Ratios](adr/0112-ratio-chasing.md) integrated at `403873a`. The [replay](../packages/discovery/test/ratio-replay.test.ts) and [precision](../packages/discovery/test/ratio-precision.test.ts) checks cover exact factors, source validity and uncertain contacts. The worker passed the full suite unchanged after an isolated renderer timeout. See the separate entries for each theorem below.
+
+- [Embedded midpoints](adr/0165-embedded-midpoints.md) and the parallel through a midpoint passed [37 checks](../packages/discovery/test/midpoint-definitions.test.ts) in 7 files. [Search limits](adr/0154-visible-search-limits.md) passed the finder and panel [tests](../apps/web/test/discovery-limits.test.tsx) in a 56-test run.
+- [Symmetry axes](adr/0163-axes-of-isosceles-triangles.md) passed [123 tests](../packages/discovery/test/axis-witness.test.ts) in 17 files. The line of two equidistant points now explains five previously displayed midpoint statements across four development drawings.
+- [Diameter angles](adr/0156-angles-on-diameters.md) passed [164 checks](../packages/discovery/test/thales-directions.test.ts) in 22 files, including both forms of the circle definition, the unmarked center and inspection.
+- [Unnamed nine-point radii](adr/0151-unnamed-nine-point-radii.md) recover the independent step in 2009 G6 inside the nine-point fold. The [focused run](../packages/discovery/test/ninepoint-auxiliary.test.ts) passed 243 tests.
+
+- [Signed power](adr/0155-signed-secant-product.md) explains both tangencies in a geometric mean construction. All 59 focused tests passed, including the [opposite-ray control](../packages/discovery/test/secant-contact.test.ts). A full-budget development replay gave costs 5 and 7 on the two carrier forms, down from 26 on the full line.
+- [Convergent expressions](adr/0161-convergent-arithmetic.md) with an unresolved nonzero displacement cannot supply a tested equality. The [new cases](../packages/discovery/test/precision-convergence.test.ts) include both a cubic recurrence and reciprocal averaging. The focused run passed 121 tests, and all eight cases passed after adding the final extremum check.
+- [Orientation and incidence checks](adr/0160-reliable-orientations.md) passed alongside [270 tests](../packages/discovery/test/angle-orientation.test.ts) in 44 files, including anonymous terms, narrow crossings and cancellation inside an expression.
+- [Projective transport](adr/0159-projective-point-ratios.md) now requires the collinear preimage for a point ratio. The [map controls](../packages/discovery/test/projective-ratios.test.ts) and [resolution checks](../packages/discovery/test/interval-loss.test.ts) of [ADR-0158](adr/0158-resolution-of-intermediate-values.md) passed in the 87-test focused run.
+- [Circle-center and contact probes](adr/0147-chords-and-lengths.md) recovered two more development solution steps. [Grouped placements](adr/0148-placements.md) passed the [390 × 664 keyboard, add and undo flow](../apps/web/e2e/discovery-evidence.ts) in Chromium.
+
+- The [common chord](adr/0147-chords-and-lengths.md) and [shared meetings](adr/0152-shared-intersections.md) changes give a short incidence explanation for alternate forms. The unchanged [closure tests](../packages/discovery/test/closure.test.ts) caught the centroid being consumed by a point merge. Restricting line crossings to intersection terms and recorded pencils preserves the separate identification. 105 focused crossing and ranking checks passed, plus 17 chord and inline tests.
+- A [central normalization](adr/0153-central-map.md) made five joins across a conic layer look like findings. The [new checks](../packages/discovery/test/central-map.test.ts) cover 48 exact cases, a wrong image, a fixed point, a different projectivity and a shear. The original conic tests pass.
+- [Reflection of a line](adr/0146-reflected-lines.md) now explains the unmarked finite crossing and carries known fixed points to reflected lines and circles. All 64 focused checks passed. The [regressions](../packages/discovery/test/reflected-lines.test.ts) include 60 seeded image figures and 64 crossings over Q. In default-budget development replays the repeated turn in 2007 G8 and the three mirror concurrences in 2011 G8 moved to the inspector.
+- [Contact from the center distance](adr/0145-radius-contact.md) explains both selected ends of a common diameter, with the correct nearer or farther branch on each circle. All 34 focused checks and then 22 checks including the [expanded tests](../packages/discovery/test/radius-contact.test.ts) passed. A default-budget replay on 2006 G6 lists both contact incidences under construction. In 2011 G4 the three reported tangencies all have short routes while the nontrivial length equality remains in tier 1.
+- [Repeated motion checks](adr/0143-rechecking-motions.md) reuse the claim structure between placements. The [fresh evaluations](../packages/claims/test/positions.test.ts) include a glider support that disappears, reverse traversal and a branch switch. The [normal-form comparisons](../packages/num/test/rational-geometry.test.ts) check arithmetic on common geometry inputs. All 158 checks across the claims and discovery suites and 275 across numerical and 150-object checks passed. Targeted type checks and lint passed.
+- [Class endpoint order](adr/0142-hidden-members-of-standard-groups.md) handles different sources of a segment. The ratio branch reproduced a reversal on the unchanged [incenter–excenter test](../packages/discovery/test/trivial-facts.test.ts). The new [isolated reproduction](../packages/discovery/test/standard-groups.test.ts) failed on the original grouping and now passes in both insertion orders. All six group checks passed.
+- [Power and contact](adr/0144-power-and-contact.md) explain tangency on an axis of equal power and transfer an actual tangent length to a known point on its circle. All 41 focused tests passed, including [exact examples, required hypotheses and degenerate cases](../packages/discovery/test/power-contact.test.ts).
+- [Standard group construction entries](adr/0142-hidden-members-of-standard-groups.md) require a short route for the entire unit and every stored part. The [group tests](../packages/discovery/test/standard-groups.test.ts) reproduce the earlier shortcut. All 29 focused tests passed.
+- [Desargues correspondence](adr/0138-desargues.md) now requires a second base triangle or three vertices constructed directly from the center and the corresponding first vertices. The [counterexample](../packages/discovery/test/desargues.test.ts) recreates the excess matches reported by GitHub at `bc93f35`. All 12 Desargues and [projective](../packages/discovery/test/projective-facts.test.ts) tests passed without changing the quadrilateral assertions.
+- [Inspection by name or relation](adr/0140-inspect-by-object.md) reaches construction and consequence entries across closed groups and pages. All 13 [filter](../apps/web/test/discovery-filter.test.ts) and [inspection](../apps/web/test/discovery-inspection.test.ts) tests passed. The internal build passed all eight hosted and offline Chromium [interface checks](../apps/web/e2e/discovery-interface.spec.ts) on desktop and phone.
+- [Drawn edges](adr/0141-drawn-edges.md) take precedence over auxiliary points on the same join. The [regressions](../packages/discovery/test/joins.test.ts) cover nonisolated meets, redundant midpoint proposals and substitutions on internal bisectors. The supplementary search found the published 2007 G8 concurrence at the default budget. All 67 focused tests passed, followed by all four edge tests with the ray cases included.
+- [Desargues](adr/0138-desargues.md) now covers all three unnamed side intersections. The [tests](../packages/discovery/test/desargues.test.ts) include 80 seeded cases and an accidental alignment. All 26 focused checks passed. The separate development run now finds the corresponding published step in the alternative solution for 2014 G2 with the ordinary 200-sample setting.
+- [Strict interior witnesses](adr/0139-order-on-segments.md) now explain incircle contacts, internal angle bisectors, crossings of interior cevians and points within chords. The [tests](../packages/discovery/test/interior.test.ts) cover 120 seeded triangles, unavailable hypotheses and required parents. All 51 focused tests passed, including the page-fallback gate.
+- CI at `46ca656` found a longer route after a carrier merge (6,752/6,753 passed). Retaining the original [two-anchor witness](adr/0128-translated-marks.md) restored the two-step midpoint derivation. All 21 focused checks passed, including [48 exact variations](../packages/discovery/test/carrier-cost.test.ts) and the unchanged [inline regression](../packages/discovery/test/inline-rules.test.ts).
+- [Equality routes](adr/0137-equality-routes.md) account for transitivity and preserve the short members of a class when budget runs out. All 72 focused tests passed, including [the new cases](../packages/discovery/test/class-route.test.ts) and the unchanged page-fallback gate. In a development replay before the final partial-class pass, 72,852 listed or derived entries from 76 drawings (seed 12035, 60 tests, 10 draws) had ordered inputs, supplied parents, matching outputs and a true current-figure check. This is a diagnostic separate from the independent perturbation audit.
+- [Translated marks](adr/0128-translated-marks.md) use the same displacement whether the transformation was saved or applied directly. [Tests](../packages/discovery/test/translation-directions.test.ts) cover 96 variations and adverse placements. All 80 focused checks passed.
+- [Conditional positions](adr/0130-selected-points.md) now have an independent enclosure for saved ranges, full turns and finite nearest solutions. The [tests](../packages/discovery/test/condition-precision.test.ts) include both sides of the tie band and true and nearly tangent cases. The 87 focused tests passed, including the 150-object test.
+- A [fresh offline navigation](adr/0136-empty-claims-and-offline.md) and [example switching](../apps/web/e2e/shortlist.spec.ts) passed in Chromium. All eight desktop and phone [discovery flows](../apps/web/e2e/discovery-interface.spec.ts) on hosted and offline builds passed, including the configuration label in both states.
+
+- The [configuration label](adr/0135-configuration-tags.md) appears even on a folded nine-point circle. The [card tests](../apps/web/test/discovery-cards.test.tsx) and [opposite-angle controls](../packages/discovery/test/cyclic-trivia.test.ts) passed with 41 focused tests.
+
+- [Points at infinity](adr/0134-constructed-ideal-points.md) need a direction or midpoint witness. The [projective regressions](../packages/discovery/test/ideal-premise.test.ts) passed in a group of 30 focused checks.
+
+- [Inconclusive outcomes](adr/0129-require-a-resolved-interval-check.md) are withheld. The [boundary tests](../packages/discovery/test/precision-boundaries.test.ts) include 18 adverse cases and four controls, with 60 focused tests green. Both directions of the [pencil rule](adr/0133-pencils-and-section-points.md) now require a proper section. [The tests](../packages/discovery/test/pencil-guards.test.ts) cover two false transfers and 36 configurations with both transfers valid.
+
+- The [anchor tests](../packages/discovery/test/conic-anchors.test.ts) caught a false identification from reordering points on a conic. [ADR-0132](adr/0132-conic-anchors.md) also separates independently movable gliders. All 20 focused tests passed.
+
+- The [implicit branch checks](../packages/discovery/test/branch-inputs.test.ts) for unsigned rotations and clamped gliders failed before [ADR-0131](adr/0131-motion-for-every-checked-link.md). The revision passed 46 focused tests including the unchanged 150-object budget.
+
+- [Stated conditions](../packages/discovery/test/stated-conditions.test.ts) and [tangent bisectors](../packages/discovery/test/tangent-bisector.test.ts) have [derivations](adr/0125-tangencies-and-stated-conditions.md) with mirrored and degenerate cases. [Center evaluation](../packages/kernel/test/kimberling-interval.test.ts) extends the [interval calculation](adr/0126-kimberling-intervals.md) across X(1)–X(200).
+
+- The [interval screen](adr/0124-interval-screen.md) vetoes near coincidences in [ten examples](../scripts/discovery-benchmark/near-coincidences.test.ts), including two displaced Kimberling centers, a base point off a tangent circle, close radii and a rotation just beyond 60°. The [field](../packages/num/test/interval-field.test.ts) and [claim checks](../packages/discovery/test/precision.test.ts) cover rounding, orders, selectors and singularities. The unchanged [large figure gate](../apps/web/test/find-fairness-150.test.ts) caught the need to enclose a fourth conic intersection conditionally. The fix and the other 90 focused cases passed together.
+
+- The [contact](../packages/discovery/test/contact-witness.test.ts), [symmetry](../packages/discovery/test/symmetry-witness.test.ts), [translation and rotation](../packages/discovery/test/similarity-carriers.test.ts) rules and [class summaries](../apps/web/test/discovery-class-focus.test.tsx) address the first development review. [Partition tests](../packages/discovery/test/class-focus.test.ts) cover all three kinds of equality class.
+
+- [Replayable costs](../packages/discovery/test/provenance-replay.test.ts), [class witnesses](../packages/discovery/test/class-explanation.test.ts), [short angle routes](../packages/discovery/test/circle-paths.test.ts), [range evidence](../packages/discovery/test/hosted-conditions.test.ts), [ranked tiers](../packages/discovery/test/tier-order.test.ts), [standard groups](../packages/discovery/test/fold-order.test.ts) and [rechecked hidden statements](../packages/discovery/test/inspection.test.ts) connect the construction to the displayed result.
+
+- [Slider probes](../packages/discovery/test/slider-challenges.test.ts) guard against a change of branch across the allowed interval. [Result cards](../apps/web/test/discovery-carriers.test.tsx) explain supporting lines and circles and the convention for harmonic points.
+
+- [Grouped cards](../apps/web/test/discovery-cards.test.tsx), [derivations](../apps/web/test/discovery-derivation.test.tsx), [inspection](../apps/web/test/discovery-inspection.test.ts) and [actions](../apps/web/test/discovery-actions.test.tsx) passed on the worker branch. Combined browser checks continue.
+- [Implicit selectors](../packages/discovery/test/branch-conditions.test.ts) cover an isolated solution whose nearest root can change despite 200 local successes.
+- The [extended review](benchmarks/discovery-solution-protocol.md) has a [frozen catalogue](benchmarks/solution-steps.json) of 169 readings at `1288670`, selected without access to finder results. Of 162 expressions, 156 are searched, 157 evaluate true here and five have placement discrepancies. Seven drawings have a source step only. The [review tests](../scripts/discovery-review/review.test.ts) check the separate scoring and audit.
+
+- [Coordinated input challenges](../packages/discovery/test/challenges.test.ts) and the [circular order regression](../packages/discovery/test/branch-joint.test.ts) add a veto for motion of several points at once.
+- The [affine identities](../packages/discovery/test/affine.test.ts) and [guards](../packages/discovery/test/affine-guards.test.ts) passed 14 tests, with 6,296 tests green in the worker branch.
+- [Discovery controls](../apps/web/test/discovery-controls.test.tsx), [commands](../apps/web/test/discovery-commands.test.tsx), [job admission](../apps/web/test/discovery-capability.test.ts) and [browser coverage](../apps/web/e2e/discovery-interface.spec.ts) passed worker verification (6,321 tests including repository checks, plus Chromium browser trials).
+
+- [Request identity](../apps/web/test/discovery-runs.test.ts) and [editor actions](../apps/web/test/discovery-actions.test.tsx), with [browser coverage](../apps/web/e2e/flows-discovery.spec.ts). Stale claims and assumptions invalidate results and pending callbacks.
+- [Recognition](../packages/discovery/test/recognition.test.ts), [caps](../packages/discovery/test/recognition-budget.test.ts) and the library entries below are verified in their own branches.
+- [Ordinary angle branch](../packages/discovery/test/branch-glider.test.ts) and [each sampling chart](../packages/discovery/test/challenges.test.ts). A synthetic two-circle example had 200 exact local successes and a false nearby drawing.
+
+- Displayed links checked exactly as written and screened on nearby drawings ([confirmation](../packages/discovery/test/confirmation.test.ts), [nearby](../packages/discovery/test/nearby.test.ts)). The nearest-intersection regression reproduces the initial audit failure on a synthetic document.
+- Complete paged results and checked inspection ([lists](../packages/discovery/test/lists.test.ts), [inspection](../packages/discovery/test/inspection.test.ts)). Inline arguments round-trip through [Add as claim](../packages/editor/test/discovery-inline.test.ts).
+- [Recognition confirmations](../packages/discovery/test/identify.test.ts), [attribution](../packages/discovery/test/standard-groups.test.ts), [class identity](../packages/discovery/test/group-identity.test.ts) and [auxiliary constructions](../packages/discovery/test/auxiliary.test.ts) have focused coverage. They enter the search in the integration step.
+- [Benchmark](benchmarks/discovery-metrics.md) and [harness tests](../scripts/discovery-benchmark/benchmark.test.ts), including ADR-0065's unequal fixed radii in a drawing with a far point.
+
+- The [position audit](benchmarks/discovery-positions.md) ran 4,002 targets. The 335 rounded placements on 99 drawings each reopened with their assumptions intact. All 944 relations, including companion claims, passed on the new placements and were false on the originals. [ADR-0233](adr/0233-check-special-positions-after-reopening.md) keeps this separate from the motion audit.
+- [Interval products](adr/0235-interval-products.md) matched all four corners before and after the change. A combined run of interval and geometric controls passed all 63 tests. The [web job](adr/0236-browser-job-budget.md) at `c8aa4a1` passed the public matrix and ran out of time in the internal suite. The next attempt allows 90 minutes for both matrices together, leaving every individual limit in force.
+
+- [Interleaved searches](adr/0237-check-configurations-during-the-long-scan.md) give configurations a chance to finish during long angle scans. The 169-drawing solution report, upper-tier cards and their display metadata were byte-for-byte identical at `6c0f549` and `fcb742b` for completed jobs. [Configuration labels](adr/0238-configuration-contrast.md) now meet the text contrast requirement in both themes.
+- Kept [independent inputs](adr/0244-ambiguous-free-expressions.md) distinct in the new segment and bisector shortcuts. [Cancellation](adr/0245-worker-startup-cancellation.md) survives worker startup failure. [Special positions](adr/0246-report-shortlisted-candidates.md) reports the shortlist and confirmed counts separately, with the actual run limits.
+
+### Standard entries for maintainer review
+
+The 49 entries below propose candidates, explain relations or group related findings. The finder checks each candidate before displaying it. The decisions on [triangle entries](adr/0109-standard-triangle-configurations.md) and [other configurations](adr/0113-general-configurations.md) give the original hypotheses and arguments. Each row links to tests and, where applicable, subsequent decisions. The statements also apply to cyclic permutations of the indicated vertices.
+
+| Entry                             | Statement on a nondegenerate configuration                                                                                                                                                                                                                  | Tests                                                                                                                                                                                                                                 |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Euler line                        | Distinct O, G, H, N are collinear. GH = 2 OG, OH = 3 OG, ON = NH, OG = 2 GN, GH = 4 GN.                                                                                                                                                                     | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                                                                                                                                                                    |
+| Medians                           | If M is the midpoint of BC, AG = 2 GM.                                                                                                                                                                                                                      | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                                                                                                                                                                    |
+| Orthocenter and circumcenter      | AH = 2 OM for M the midpoint of BC. Away from right triangles, H and O are isogonal conjugates.                                                                                                                                                             | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                                                                                                                                                                    |
+| Antipode via two joins            | In a proper ABC with A, O and H noncollinear, the meet of AO with the line joining H to the midpoint of BC lies on (ABC).                                                                                                                                   | [Antipode](../packages/discovery/test/antipode.test.ts)                                                                                                                                                                               |
+| Reflections of H                  | The reflections in BC and in its midpoint lie on the circumcircle. The midpoint reflection is the antipode of A.                                                                                                                                            | [Euler](../packages/discovery/test/triangle-library-euler.test.ts)                                                                                                                                                                    |
+| Nine-point circle                 | The side midpoints, altitude feet and midpoints of AH, BH, CH lie on the circle with center N and radius R/2. Each pair of opposite midpoints forms a diameter.                                                                                             | [Nine-point](../packages/discovery/test/triangle-library-nine.test.ts)                                                                                                                                                                |
+| Orthic triangle                   | With altitude feet D, E, F forming a proper triangle, ∡EDA = ∡ADF modulo 180°. H lies on AD.                                                                                                                                                                | [Orthic](../packages/discovery/test/triangle-library-orthic.test.ts)                                                                                                                                                                  |
+| Incenter–excenter lemma           | The midpoint M of arc BC excluding A is the midpoint of I and the A-excenter, equidistant from both and from B, C. The complementary midpoint satisfies the analogous statement with the B- and C-excenters.                                                | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)                                                                                                                                                            |
+| Excentral triangle                | The internal and external bisectors are perpendicular. ABC is the orthic triangle of the excenters with orthocenter I. B and C lie on both diameter circles from the preceding row.                                                                         | [Excentral](../packages/discovery/test/triangle-library-excentral.test.ts)                                                                                                                                                            |
+| Power and contact                 | Given a tangent PX to a and X on b, equal powers at P give a second contact. The powers may agree through a common chord of b with a third circle. PY = PX with Y on a also gives a tangent.                                                                | [Power](../packages/discovery/test/power-contact.test.ts)                                                                                                                                                                             |
+| Signed secant product             | A and B lie on a line through O. The circle with radius √(OA · OB) and center O meets a second line through O at P and Q. If (ABP) and (ABQ) have distinct centers, that second line is tangent at P and Q.                                                 | [Tests](../packages/discovery/test/secant-contact.test.ts)                                                                                                                                                                            |
+| Shared radius line                | Two distinct circles through a known point on the line of their centers are tangent there. A perpendicular foot on a known tangent can supply a common point.                                                                                               | [Unnamed centers](../packages/discovery/test/shared-contact.test.ts)                                                                                                                                                                  |
+| Tangent bisectors                 | Two distinct tangents through P to a circle centered at O are exchanged by reflection across OP. One tangent and this reflection also give the other.                                                                                                       | [Bisectors](../packages/discovery/test/tangent-bisector.test.ts)                                                                                                                                                                      |
+| Equal tangents                    | Two distinct contacts from a vertex to the same incircle or excircle give equal lengths, including on extensions.                                                                                                                                           | [Tangents](../packages/discovery/test/triangle-library-tangents.test.ts)                                                                                                                                                              |
+| Symmedians                        | The finite meet of the circumcircle tangents at B and C lies on the A-symmedian, the isogonal image of the A-median.                                                                                                                                        | [Symmedians](../packages/discovery/test/triangle-library-symmedians.test.ts)                                                                                                                                                          |
+| Simson                            | The three distinct feet of a fourth circumcircle point on the side lines are collinear.                                                                                                                                                                     | [Simson](../packages/discovery/test/configuration-library-simson.test.ts)                                                                                                                                                             |
+| Miquel                            | D, E, F on BC, CA, AB and M on (AEF) and (BFD) imply M on (CDE) for seven distinct points and proper corner triangles.                                                                                                                                      | [Miquel](../packages/discovery/test/configuration-library-miquel.test.ts) and [additional side triangles](../packages/discovery/test/miquel-corner.test.ts) under [ADR-0186](adr/0186-miquel-corners.md)                              |
+| Reim’s theorem                    | Circles U,V,A,C and U,V,B,D, with U,A,B and V,C,D collinear and six distinct marks, give AC parallel to BD.                                                                                                                                                 | [Chords and secants](../packages/discovery/test/reim.test.ts) under [ADR-0257](adr/0257-reim.md)                                                                                                                                      |
+| Radical axis                      | Common points of two nonconcentric circles lie on their radical axis. Two such points determine the axis perpendicular to the line of centers.                                                                                                              | [Axis](../packages/discovery/test/configuration-library-radical-axis.test.ts) • [third point](../packages/discovery/test/discovered-axis.test.ts) • [ADR-0263](adr/0263-discovered-axis.md)                                           |
+| Radical center                    | For three circles with noncollinear centers, the three radical axes concur. The meet of two lies on the third.                                                                                                                                              | [Center](../packages/discovery/test/configuration-library-radical-center.test.ts)                                                                                                                                                     |
+| Desargues                         | In two proper perspective triangles with a finite center off the sides, the three distinct finite intersections of corresponding side lines are collinear.                                                                                                  | [Tests](../packages/discovery/test/desargues.test.ts)                                                                                                                                                                                 |
+| Direct spiral similarity          | The similarity centered at S sends A, B to C, D. For X the meet of AC and BD, S lies on (XAB) and (XCD), requiring six distinct finite points and both proper circles. The companion pairing exchanges B and C.                                             | [Spiral](../packages/discovery/test/configuration-library-spiral.test.ts)                                                                                                                                                             |
+| Right angle in a semicircle       | A point on a circle distinct from both ends of a known diameter sees it at a right angle.                                                                                                                                                                   | [Diameter](../packages/discovery/test/thales-directions.test.ts)                                                                                                                                                                      |
+| Isosceles symmetry                | In a proper triangle XOY with equal legs at O, its internal bisector line is the equidistance locus of X and Y. The locus passes through the midpoint of XY.                                                                                                | [Axes](../packages/discovery/test/axis-witness.test.ts)                                                                                                                                                                               |
+| Midline                           | A line through the midpoint of XT parallel to TY contains the midpoint of XY.                                                                                                                                                                               | [Midpoints](../packages/discovery/test/midpoint-definitions.test.ts)                                                                                                                                                                  |
+| Inverse rotations                 | For rotations with a common center and opposite turns, P lies on a rotated line or circle exactly when its inverse image lies on the original carrier.                                                                                                      | [Rotations](../packages/discovery/test/rotation-incidence.test.ts)                                                                                                                                                                    |
+| Equilateral triangle              | A sixth of a turn about O takes X to Y. For a proper triangle OXY, XY = OX = OY, shown as a checked configuration.                                                                                                                                          | [Sixth turn](../packages/discovery/test/rotation-incidence.test.ts)                                                                                                                                                                   |
+| Ratio chasing                     | Positive lengths with a known scale, a similarity, two secants, a cevian on a bisector or corresponding angles of two distinct triangles supply exact multiplicative equations.                                                                             | [Scale](../packages/discovery/test/ratio-scale.test.ts), [powers](../packages/discovery/test/ratio-circle.test.ts), [bisectors](../packages/discovery/test/ratio-bisector.test.ts), [AA](../packages/discovery/test/ratio-aa.test.ts) |
+| Parallel chords                   | For parallel chords XY and UV on a common circle, XU = YV and XV = YU. Either finite meeting of the reflected joins is equidistant from X and Y and from U and V.                                                                                           | [ADR-0173](adr/0173-discoveries-in-length-classes.md) • [checks](../packages/discovery/test/parallel-chords.test.ts)                                                                                                                  |
+| Bisectors at a reflected tangent  | If l and n are tangent to the same circle with center O, reflecting l in OP through a common point P gives a third tangent m. At the finite intersection Q of m and n, OQ bisects their directions.                                                         | [ADR-0169](adr/0169-reflected-tangent-angles.md) • [checks](../packages/discovery/test/reflected-bisectors.test.ts)                                                                                                                   |
+| Pedal circle                      | If U and V are feet from P on lines through A and the four marks are distinct, AP is twice the circumradius of UAV.                                                                                                                                         | [ADR-0177](adr/0177-radii-and-contacts.md) • [checks](../packages/discovery/test/configuration-radii.test.ts)                                                                                                                         |
+| Equilateral radii                 | In a triangle constructed by a sixth turn, the circumradius is twice the inradius.                                                                                                                                                                          | [ADR-0177](adr/0177-radii-and-contacts.md) • [checks](../packages/discovery/test/configuration-radii.test.ts)                                                                                                                         |
+| Incircle and excircle contacts    | On AB, the distance from incircle contact D to the contact of the A-excircle is BC. Report the equality to a known copy of BC at D.                                                                                                                         | [ADR-0177](adr/0177-radii-and-contacts.md) • [checks](../packages/discovery/test/configuration-radii.test.ts)                                                                                                                         |
+| Reflected chord                   | Given B and T on the circle with center O and OM perpendicular to MT, O is the circumcenter of B, T and the reflection of T through M when that triangle is proper.                                                                                         | [ADR-0178](adr/0178-reflected-chords.md) • [checks](../packages/discovery/test/auxiliary-reflection.test.ts)                                                                                                                          |
+| Tangent and diameter              | From a tangent point, the chord to the nearer end of a diameter through the source bisects the angle between the tangent ray and the perpendicular to the diameter.                                                                                         | [ADR-0176](adr/0176-angles-with-an-unmarked-point.md) • [checks](../packages/discovery/test/auxiliary-angles.test.ts)                                                                                                                 |
+| Concentric tangencies             | Two tangent pairs to the same inner circle from distinct points of a concentric outer circle subtend equal ordinary angles when their rays have matching orientations. [ADR-0211](adr/0211-tangent-angles-between-concentric-circles.md)                    | [All ray orientations](../packages/discovery/test/concentric-tangents.test.ts)                                                                                                                                                        |
+| Transfer of tangency              | For five distinct marks, suppose distinct (ADP) and (BCP) are tangent at P and proper (ABP), (CDP) have a second common point Q distinct from the five. Then proper distinct (ADQ) and (BCQ) are tangent at Q. [ADR-0226](adr/0226-transfer-of-tangency.md) | [Two pairings and both kinds of contact](../packages/discovery/test/contact-transfer.test.ts)                                                                                                                                         |
+| Shared bisectors                  | With a common vertex and the same two side lines, the choice of the same bisector depends on arm directions and the internal or external choice.                                                                                                            | [ADR-0229](adr/0229-shared-angle-bisectors.md) • [checks](../packages/discovery/test/shared-bisectors.test.ts)                                                                                                                        |
+| Stated right angle and cyclicity  | An isolated point selected by an exact 90° condition supplies perpendicular directions. Any complementary pair of chords with the required directed angle equality can show that four distinct, noncollinear marks lie on a circle.                         | [ADR-0230](adr/0230-stated-right-angles-and-chords.md) • [checks](../packages/discovery/test/stated-conditions.test.ts)                                                                                                               |
+| Half a symmetric segment          | If XY and AB are equal by symmetry and M bisects XY, then AB is twice XM and twice YM.                                                                                                                                                                      | [ADR-0241](adr/0241-halves-of-symmetric-segments.md) • [checks](../packages/discovery/test/symmetric-halves.test.ts)                                                                                                                  |
+| Nested bisectors                  | When OP bisects AOB, and OX and OY bisect the adjoining angles AOP and POB, OP bisects XOY on the tested ray branch.                                                                                                                                        | [ADR-0242](adr/0242-bisectors-of-halves.md) • [checks](../packages/discovery/test/bisect-halves.test.ts)                                                                                                                              |
+| Reflected arms                    | Reflection of two supporting lines across OP gives an internal bisector of XOY only with compatible ray orientations.                                                                                                                                       | [ADR-0243](adr/0243-reflected-arms.md) • [checks](../packages/discovery/test/bisect-halves.test.ts)                                                                                                                                   |
+| Polar chord                       | If tangents from P meet a circle at distinct X and Y, the line XY is the polar of P.                                                                                                                                                                        | [ADR-0247](adr/0247-chords-and-shared-contacts.md) • [checks](../packages/discovery/test/contact-chord.test.ts)                                                                                                                       |
+| Common contact                    | The common tangent at the shared contact of two circles with distinct centers is their radical axis.                                                                                                                                                        | [ADR-0247](adr/0247-chords-and-shared-contacts.md) • [checks](../packages/discovery/test/contact-chord.test.ts)                                                                                                                       |
+| Perpendicular foot                | A projection on the same line gives the same foot. A known crossing on a circle between lines through opposite ends of a diameter gives the foot on either line away from the diameter endpoints.                                                           | [ADR-0248](adr/0248-alternate-names-for-one-foot.md) • [checks](../packages/discovery/test/projection-alias.test.ts)                                                                                                                  |
+| Centrally symmetric conic         | Six distinct points, no three collinear, in three disjoint pairs with a common midpoint lie on a conic.                                                                                                                                                     | [ADR-0260](adr/0260-central-conic.md) • [checks](../packages/discovery/test/central-conic.test.ts)                                                                                                                                    |
+| Reflection in the line of centers | Both centers and every known point on their line are equidistant from the ends of a nonzero common chord. The base angles agree.                                                                                                                            | [ADR-0261](adr/0261-axis-angles.md) • [checks](../packages/discovery/test/chord-reflection.test.ts)                                                                                                                                   |
+| Doubled angles                    | A doubled difference or sum divisible by 180° gives a multiple of 90°. A nonzero cosine excludes the odd multiples.                                                                                                                                         | [ADR-0262](adr/0262-doubled-angles.md) • [checks](../packages/discovery/test/doubled-angles.test.ts)                                                                                                                                  |
+| Diameter and projection           | Perpendicular lines through the two ends of a diameter meet on the supporting circle. An arc needs separate range evidence.                                                                                                                                 | [ADR-0264](adr/0264-foot-on-a-diameter-circle.md) • [checks](../packages/discovery/test/diameter-foot.test.ts)                                                                                                                        |
+
+### Independent checks
+
+Two more independent readers reviewed the changes from `1a62838`. The soundness reader tried 402,726 synthetic angle queries, 8,400 projection probes, 540 conic classifications and 336 measurement cases. They found a false explanation for arc membership. The ordinary screen rejected the wrong half, but a real range condition could be hidden. They confirmed the [range fix](adr/0266-diameter-arc-range.md) on both orientations. The rules reader found duplicate parallels, a budget priority issue, a test that only rotated one supposed mirror and a stale count. The [parallel changes](adr/0267-alternate-angle-order.md) include both orientations and full searches. The library inventory now covers proposals, explanations and groups.
+
+The [final benchmark](benchmarks/discovery-results.md) and [solution review](benchmarks/discovery-solutions.md) include both Reim’s theorem and angle converses. The finder surfaced **85/156** eligible steps, up from 26. Of these, 71 appeared in the first ten results. The earlier Shortlists contributed 45/71, the recent Shortlists 30/69 and the IMO drawings 10/16. Counting [distinct problems](benchmarks/discovery-coverage.md#counting-each-problem-once) gives 75/141. Two gains come from the same solution in different notation. In [2017 G2, Solution 2](https://www.imo-official.org/assets/documents/problems/2017/IMO2017SL.pdf#page=60) the step is RJ parallel to AR′. The IMO drawing uses RK parallel to AT.
+
+All 2,628 displayed links passed on the current drawing and 50 fresh placements each. The [additional interval check](benchmarks/discovery-solutions.md#second-check-of-displayed-links) found 134,000 compatible cases, 28 unavailable or undefined and no conflicts. The [explanation audit](benchmarks/discovery-explanations.md) checked 201,198 entries and found all 1,861 explicit supplementary-angle pairs on known cyclic quadrilaterals hidden. In the reverse direction, the finder now lists the circles needed in [2008 G2 and 2015 G1](benchmarks/discovery-results.md#trivial-claims-and-configurations).
+
+The [condition table](benchmarks/discovery-by-kind.md) includes one sample for each automatic search. All 17 opened and displayed the indicated statement on desktop and phone. [Two other drawings](discovery.md#other-claims-you-can-write) cover the 12 manual claim types. All six checks in each passed at the supplied position and on 50 fresh placements. Changing one ratio or the order of two vertices changed just the expected result. Undo restored it without starting a discovery job.
+
+The [tool guarantee check](benchmarks/discovery-guarantees.md) compared all 2,105 links in tiers 1 and 2 with 6,089 direct statements from registered tool signatures. There were no exact repeats in the 1,251 open links or 74 placement folds. Two were in the details of larger classes. The [source check](benchmarks/discovery-coverage.md) located all 168 booklet citations in the correct problem sections. IMO 2026 P2 has a separate source.
+
+The [simulated medalist panel](benchmarks/discovery-panel.md) used the frozen seed 41207 at `0718c4d`. Its independent reader saw only the 20 numbered sources and up to ten ordered units in each. The 149 ratings were 63 trivial, 30 standard, 35 useful and 21 key. Among tiers 1 and 2 the reader rated 44 trivial and 25 standard. The report lists all those statements, 50 routine links in mixed classes and the other ratings. These are subjective judgments. The [point identification change](adr/0215-group-identifications-of-one-point.md) labels every recognition as **Configuration** and lists all names for adjacent readings of a point in one heading.
+
+An independent geometry reviewer at `bbc81e3` checked [nine-point radii](adr/0151-unnamed-nine-point-radii.md), [signed power](adr/0155-signed-secant-product.md), [diameter angles](adr/0156-angles-on-diameters.md), [axes](adr/0163-axes-of-isosceles-triangles.md), [parallel midlines](adr/0165-embedded-midpoints.md), [rotations](adr/0166-inverse-rotations.md) and [parallel chords](adr/0173-discoveries-in-length-classes.md). No false implication was found. The reviewer checked 288 oblique positive and 288 negative tangencies, 96 radii over Q and modulo primes, 240 equilateral conclusions and 708 parallel-chord conclusions. No false substitutions were explained among 1,728 radius, 5,200 equilateral and 2,832 chord controls. Two gaps in the committed checks led to [additional tests](adr/0179-mirrors-and-substitutions.md).
+
+Two independent mathematical reviews used synthetic inputs. The first attacked nearby radii, scale, almost-exact rotations, centers and tangencies. The [permanent regressions](../scripts/discovery-benchmark/near-coincidences.test.ts) now pass. A second review at `37bd60b` found a reordered conic parameter hiding a true fact, a pencil transferring across a section through its vertex, loss of precision at large coordinates, missing enclosures, two branch changes after 200 local successes and a nearly parallel pair misidentified as having an ideal intersection. Each became a failing test before the fixes in ADRs 0129 and 0131–0134. The [motion](../packages/discovery/test/branch-inputs.test.ts), [conic](../packages/discovery/test/conic-anchors.test.ts), [pencil](../packages/discovery/test/pencil-guards.test.ts), [interval](../packages/discovery/test/precision-boundaries.test.ts) and [ideal-point](../packages/discovery/test/ideal-premise.test.ts) cases pass.
+
+The third independent mathematical reviewer checked the ratio branch with synthetic controls. At `08c0f07`, all 180 valid ratio queries and 162 negative mutations passed. For 114,842 directed and ordinary angle queries, all 746 positive lattice routes replayed and matched independent integer calculations. The reviewer reproduced the earlier loss of small contributions, invalid projective transport, incorrect signs and merged intersections, then confirmed their corrections. Three further false public equalities came from convergent expressions. The final eight tests of ADR-0161 include those cases.
+
+The [last synthetic reviewer](benchmarks/discovery-review.md#double-contacts-and-repeated-auxiliary-points) found a double root described as a second contact and three searches proposing a mark already present after numerical cancellation. All nine negative cases and three positive controls passed after ADR-0227. The 36 focused reviewer tests and a separate run of 106 tests across 18 files passed.
+
+Five fresh **simulated** readers rated [every upper-tier card](https://github.com/youseng/geomira/tree/2ed8d452fa63a988c4413053a8b29b44745e47e6/docs/benchmarks/discovery-readings) at `6c0f549`. Of 1,219 cards they called 432 trivial, 404 standard, 214 useful and 169 key. They flagged 665 routine links in stronger cards. Of those, 596 appeared only in the details. The first card in review order was trivial on 12 of 150 drawings with at least one upper-tier card. A [second review](benchmarks/discovery-readings/scope-audit.md) checked three questioned statements over 3,072 positions. The local angle and order choices matter on two. Only the older development drawings and general synthetic cases informed new rules.
+
+The [updated archive reading](benchmarks/discovery-readings/README.md) retained the ratings on the 113 drawings that matched the previous input exactly. Fresh **simulated** review covered all 635 upper-tier cards on the remaining 56 drawings. Readers called 305 cards trivial, 423 standard, 274 useful and 191 key. Of 1,119 cards visible without opening a group, 232 were rated trivial. The first open card was trivial in 8 of 145 drawings with open cards. 123 drawings had a useful or key result among the first three.
+
+The [last simulated panel](benchmarks/discovery-panel-final.md) rated 155 cards from the same 20 hold-out drawings, seeing only the figure text and ordered results. It rated 49 trivial, 43 standard, 36 useful and 27 key. The report lists all 32 trivial and 35 standard cards above tier 3. Only three of the twenty lists differed from the [previous panel](benchmarks/discovery-panel-followup.md). Different readers can rate identical items differently.
+
+A [fresh geometric check](benchmarks/discovery-review.md#repeated-expressions-and-interrupted-work) exercised 3,841 queries and controls, 8,192 generator runs and 92 full searches including 36 stops and 36 cancellations. The shared-expression regression first failed in all three new rules. After ADR-0244 each independent motion defeats the corresponding explanation. A [rules reviewer](benchmarks/discovery-review.md#special-positions-and-engineering-rules) reproduced both worker startup and shortlist-count issues. The corrected cases passed, the long test was split, and the hosted and offline Chromium checks passed in a separate build of the proposed public switch.
+
+A new reviewer exercised [contacts and equivalent projections](benchmarks/discovery-review.md#chords-and-perpendicular-feet) independently, including the missing-premise and singular cases. The last [completed branch run](https://github.com/youseng/geomira/actions/runs/50551269198) at `b039dad` passed verification, both browser suites and export checks. The page's public search capability was still off on that branch run.
+
+The [center check](benchmarks/discovery-center-review.md) resolved the seven uncertainties common to the last two **simulated** readers. The latest repetition with seed `912202667` passed 896 fresh checks and 672 controls. Two formula catalogs and a reconstruction at 100 decimal digits support these identifications. Several indices coincide in isosceles cases.
+
+The [three baseline disagreements](benchmarks/discovery-review.md#replaying-the-baseline-failures) are absent from the new ranking. An independent reviewer repeated the two exact contact counterexamples at `5457845`. All four false links were withheld. The surviving links involving the affected object were true over the rationals on the adverse placements. All six interrupted motion checks allowed a clean retry.
+
+On the public preview with the first scheduler, all 169 searches returned through the dedicated worker. A separate check of 2,852 statements found no failures. With the shared scheduler all four focused examples passed on desktop and at 390 × 664. They cover the original nine-point example, the same drawing without the named circle and saved claims, direct cyclic supplements, and the polar incidence from 2009 G4. The two nine-point searches on both viewports displayed the group even though they reached the time limit. The other two searches finished within it.
+
+On the [hosted candidate](benchmarks/discovery-browser.md), 82/115 eligible goals and 85/156 selected steps were visible. All matches were ranked. The browser requested a stop in 1 of 169 runs. The median took 3.41 seconds and the 90th percentile 9.09 seconds. All 2,628 displayed statements passed. The interval check returned 134,000 compatible results, 28 unavailable or undefined and zero conflicts. All 1,853 direct opposite-angle sums from known cyclic quadrilaterals were hidden. Another 2,820 statements passed in the [paired worker replays](benchmarks/discovery-browser.md#twenty-or-thirty-seconds) and 47 passed in the eight other built-in examples. The 34 paired trials on the slowest 17 drawings returned the same goal and step outcomes at both limits. Three more searches finished at 30 seconds. The separate nine-point example showed the nine-point circle in all six additional trials.
+
+In 169 [phone-sized searches](benchmarks/discovery-browser.md#special-positions-on-a-phone-sized-screen) for special positions, none reached the limit. Enter and Escape opened and closed all 335 previews. The original documents were unchanged. After applying and reopening each proposed edit separately, all 944 statements passed the independent checks.
+
+### Not done
+
+Hold-out retrieval is 49/74 (66.2%), below the 90% target. Fourteen eligible goals remain in the short consequences. Six more passed the separate motion check but were absent. The other five failed the motion check. See the [breakdown](benchmarks/discovery-results.md#why-the-finder-missed-a-match) and [individual goals](benchmarks/discovery-solutions.md#saved-goals).
+
+### Known bugs
+
+- Related results can still be repetitive. On the original [IMO 2026 P2](benchmarks/discovery-readings/imo.md#imo-2026-p2), the first angle class repeats the given angle with two points on the same rays. In [drawing 7 of the second panel](benchmarks/discovery-panel-followup.md), compare the seven cyclicities in positions 4 through 10. Similar arguments need separate incidence and order information before one can explain the others.
+- Some short consequences can be useful in a solution. The [inspection report](benchmarks/discovery-hidden.md) gives all 14 such goals and 24 intermediate steps, with the parent or construction section to open. Each passed the current check and 50 fresh checks. These matches get no benchmark credit.
+- The internal numerical claim tester can accept a false coincidence after nested circumcenters and trigonometric evaluation. Use the input and length comparison in [the reproduction](../packages/discovery/test/angular-convergence.test.ts) with the local tester alone. Discovery now vetoes this result. Explicit local and global testing remain internal.
+- At the baseline, `pnpm discovery:benchmark --all --out report.md` produced one independent failure. The same check at `0b26803` produced none. The earlier clipping, empty list, navigation and verification failures were corrected. The [public browser run](https://github.com/youseng/geomira/actions/runs/50538859327) passed those cases.
+
+### Uncertain
+
+No proposed theorem with an unresolved hypothesis is used. Full line incidence alone gives no order on a segment. The distinction is visible on the result card. Unsupported numerical branches are withheld.
+
+### Changed frozen tests
+
+- [ADR-0269](adr/0269-empty-startup.md) • Additions only in `apps/web/e2e/startup-recovery-layout.spec.ts`. Keep the initial database read pending until after file confirmation or selection of Source. Check that cancelling after a genuine recovery preserves the saved drawing. All existing checks and time limits remain unchanged.
+
+- [ADR-0268](adr/0268-wait-for-example-switch.md) • Addition only in `apps/web/e2e/shortlist.spec.ts`. Require the header to identify the new document before inspecting Objects. All stale-result and discovery assertions remain in force.
+
+- [ADR-0111](adr/0111-public-discovery.md) • In the public build `apps/web/test/public-claims-off.test.tsx` now requires the two discovery titles. The negative direct calls still reject local or global testing and branch fixes. The [public dispatch tests](../apps/web/test/public-discovery.test.ts) now use the shipping flags without the development mock.
+- [ADR-0111](adr/0111-public-discovery.md) • `apps/web/e2e/public-release.spec.ts` requires both search actions with zero unsolicited results, no retired controls, no counterexample view and refusals of the retired commands. The recorder still checks the worker traffic.
+- [ADR-0111](adr/0111-public-discovery.md) • `apps/web/e2e/object-claims.spec.ts` drops the absence check when a drawing has no claims. Both builds require the search buttons with no judgment rows.
+- [ADR-0111](adr/0111-public-discovery.md) and [ADR-0136](adr/0136-empty-claims-and-offline.md) • `apps/web/e2e/shortlist.spec.ts` now applies the empty-list and stale-result assertions to both builds when switching drawings.
+- [ADR-0111](adr/0111-public-discovery.md) • Additions only in `apps/web/e2e/pages-smoke.spec.ts`. The Chromium check loads the worker, requires an idle start and opens the Euler configuration with its rational check. `apps/web/playwright.config.ts` includes the discovery browser projects before the timing measurements for both builds.
+
+These changes amend the [original public boundary](adr/0065-retire-public-claim-testing.md). The entries below include the intermediate revisions, helper changes and the other changes to existing tests in this run.
+
+- [ADR-0258](adr/0258-discovery-mutation-startup.md) • Addition only in `scripts/stryker-timeouts.test.ts`. Pin the discovery startup limit and check the package [hang guard](adr/0055-package-test-timeout.md) for the mutation suite. The existing per-mutant and workflow limit tests are unchanged.
+
+- [ADR-0256](adr/0256-discovery-mutation-groups.md) • `scripts/mutation-discovery.test.ts` extends the exact list of job identifiers from 14 to 49 and checks the corresponding 49 cache parents. The partition, ownership and 75% threshold checks remain in force. The new test checks named groups and automatic inclusion of future source files.
+
+The [configuration naming change](adr/0255-configuration-names.md) also updates two files introduced during this run. In `apps/web/test/discovery-cards.test.tsx` the name stands alone, without the old sentence, and the identification heading names its own action. In `apps/web/e2e/discovery-browser.ts` the Euler line check now requires its short name and no explanatory paragraph.
+
+- [ADR-0249](adr/0249-search-exclusions.md) • `packages/discovery/test/exports.test.ts` adds `notSearchedLine` to the exact list for `./text`. The web panel uses the same exclusion formatter as the job. [CI](https://github.com/youseng/geomira/actions/runs/50562475936/job/156015941225) and a focused local run both caught the omitted name at `b85805a`. The check still rejects any unlisted export.
+
+- [ADR-0234](adr/0234-interrupted-ranking.md) • Addition only in `packages/discovery/test/rank-stop.test.ts`. Require a checked relation with no comparison to remain available without another yield. Keep the existing stop and full-snapshot assertions.
+- [ADR-0228](adr/0228-inversion-witnesses.md), [ADR-0229](adr/0229-shared-angle-bisectors.md) and [ADR-0230](adr/0230-stated-right-angles-and-chords.md) • In `packages/discovery/test/trivial-facts.test.ts`, keep the four long results and require the additional 90° sum with three parents. Three comparisons became available within the same 60 tests. Check the two other angle sums, including 180°, in short consequences. Inspect the new construction route, verify the two cyclicity routes and the additional radius ratio. The two original geometric explanations remain mandatory with independently checked circle incidences. The original full verification exposed the change. Both focused inversion cases then passed.
+
+- [ADR-0180](adr/0180-resolution-through-geometry.md) • Additions relative to the base in `packages/num/test/exports.test.ts` for `DISCOVERY_STEP_BITS` in tolerance and `INTERVAL_BITS` in the new interval field subpath. The exact list and object immutability assertions remain.
+
+- [ADR-0160](adr/0160-reliable-orientations.md) • Addition only in `packages/num/test/exports.test.ts` for `DISCOVERY_COORDINATE_DIVISOR`. Independent rules review moved the existing factor of 16 into the shared tolerance module. The calculation and bound are unchanged.
+
+- [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • Additions only in `packages/discovery/test/exports.test.ts` for `./inspect`, checking the two names `hiddenAt` and `inspectHidden` at `a912842`.
+
+- [ADR-0143](adr/0143-rechecking-motions.md) • Addition only in `packages/claims/test/exports.test.ts` for the new `evalAtMoves` runtime name. The check still requires the exact documented export set.
+- [ADR-0136](adr/0136-empty-claims-and-offline.md) • `apps/web/e2e/shortlist.spec.ts` checks for both persistent actions, no old statement, no verdicts, no rows and no current-figure heading on switching examples. This replaces the absent-region check only in builds with discovery.
+
+- [ADR-0129](adr/0129-require-a-resolved-interval-check.md) • Addition only in `packages/num/test/exports.test.ts` for the enclosure resolution setting in the numerical package.
+
+- [ADR-0124](adr/0124-interval-screen.md) • Additions only in `packages/num/test/exports.test.ts` to check the new subpath, exact runtime names and frozen interval object.
+
+- [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • `packages/editor/test/discovery-groups.test.ts` now requires an arc midpoint identification followed by the standard class. The same three links must still add together, round trip and undo in one edit.
+
+- [ADR-0111](adr/0111-public-discovery.md) • `apps/web/e2e/pwa-site.ts` selects the actual public or internal build to serve during the offline tests. `flows-discovery.spec.ts` and `file-url.spec.ts` gain disclosure actions before their original checks.
+
+- [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • `packages/discovery/test/rank.test.ts` changes the description and expected ordering to put the tagged unit after the untagged units. The other tie breaks are still exercised.
+- [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • `packages/discovery/test/trivial-facts.test.ts` requires the tested arc midpoint before the sole incenter–excenter class, all three links and the actual parents of its consequences. It checks the complete five-unit nine-point fold including the three orthic bisectors. The two fixed points, three identifications, eight standard units and both long derivations were checked explicitly at that checkpoint.
+
+- [ADR-0182](adr/0182-perpendicular-bisector-radii.md) and [ADR-0213](adr/0213-invert-a-circle-through-the-center.md) • The same inversion test now requires all three fixed points, including C from the arc midpoint, and the two original long derivations. It checks where the former eight units went. Two remain grouped, an internal bisector and a mixed angle class are long, and the collinearity, concyclicity, length ratio and inscribed angles have short witnesses. The new symmedian test retains its negative check with perpendiculars through midpoints and adds the two conclusions now available from explicit perpendicular bisectors.
+
+- [ADR-0111](adr/0111-public-discovery.md) • `apps/web/e2e/object-claims.spec.ts` changes the two empty-list checks in builds with discovery. Require both search buttons, zero judgment rows and no current-figure heading before adding claims and after replacing the document.
+
+- [ADR-0106](adr/0106-discovery-result-identity.md) • `apps/web/test/discovery-runs.test.ts` changes the helper imports, seed, effective budget and three mock callers to echo each request. The view reset test creates a real completed hunt draft. The title and expectation for a claim-only edit now require invalidation.
+
+- [ADR-0110](adr/0110-confirming-and-ranking-discovery.md) • `packages/discovery/test/consequences.test.ts` removes the truncation import, updates the description, keeps all 105 test entries, checks 105 visible in the first page and checks the final entry’s key, parent and rule.
+
+### Acceptance command output
+
+Node v22.24.0 and pnpm 10.28.0. Base `pnpm install --frozen-lockfile && pnpm verify` on the clean checkout.
+
+```text
+Done in 1s using pnpm v10.28.0
+All matched files use Prettier code style!
+✔ no dependency violations found (1194 modules, 6777 dependencies cruised)
+ok   tolerance: 1963 files scanned, 0 violation(s)
+ok   file-length: 1963 files scanned, 0 violation(s)
+ok   test-count: 6274 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 1963 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 1963 files scanned, 0 violation(s)
+ Test Files  635 passed (635)
+      Tests  6274 passed (6274)
+   Duration  450.10s (transform 32.48s, setup 0ms, import 230.92s, tests 938.70s, environment 70ms)
+Statements   : 95.51% ( 23318/24413 )
+Branches     : 89.52% ( 19376/21642 )
+Lines        : 97.67% ( 19270/19728 )
+```
+
+Initial checkpoint on the unchanged finder. [Both per-figure tables](benchmarks/discovery-baseline.md) include exclusions, caps, counts and failures.
+
+```text
+$ pnpm discovery:benchmark --all --out docs/benchmarks/discovery-baseline.md
+Development | 48 figures, 49 claims | 16/41 eligible found (39.0%), 0 folded, 3 hidden | above median 1, p90 3 | 1/949 audit failures | median 2562.9 ms, max 6440.9 ms
+Hold-out | 77 figures, 80 claims | 36/74 eligible found (48.6%), 0 folded, 12 hidden | above median 1, p90 4 | 0/1648 audit failures | median 1922.2 ms, max 11320.2 ms
+```
+
+Confirmation checkpoint (shared host, before integrating the new searches).
+
+```text
+$ pnpm discovery:benchmark --out "$LOG/dev-ebede18.md"
+Development | 48 figures, 49 claims | 17/41 eligible found (41.5%), 0 folded, 5 hidden | above median 1, p90 3 | 0/860 audit failures | median 3631.1 ms, max 35492.9 ms
+```
+
+Glider checks and latest development checkpoint. Worker verification below refers to separate branches.
+
+```text
+$ pnpm exec vitest run packages/discovery/test/{branch-glider,challenges,confirmation,nearby,inspection}.test.ts --maxWorkers=1
+ Test Files  5 passed (5)
+      Tests  18 passed (18)
+$ pnpm discovery:benchmark --out "$LOG/dev-glider.md"
+Development | 48 figures, 49 claims | 17/41 eligible found (41.5%), 0 folded, 5 hidden | above median 1, p90 3 | 0/884 audit failures | median 3353.8 ms, max 17150.7 ms
+$ pnpm verify   # W1, 825de0a
+ Test Files  638 passed (638)
+      Tests  6301 passed (6301)
+$ pnpm verify   # W3, 7dc3a33
+ Test Files  639 passed (639)
+      Tests  6307 passed (6307)
+$ pnpm verify   # W4 triangle entries, 5a5c435
+ Test Files  643 passed (643)
+      Tests  6329 passed (6329)
+$ pnpm verify   # W4 other configurations, 99770b1
+ Test Files  643 passed (643)
+      Tests  6317 passed (6317)
+$ pnpm verify   # W6 interface, 8a41d48
+ Test Files  642 passed (642)
+      Tests  6321 passed (6321)
+$ pnpm verify   # W2 affine, 9dea73e
+ Test Files  639 passed (639)
+      Tests  6296 passed (6296)
+$ pnpm verify   # W6 cards, eb41b17
+ Test Files  642 passed (642)
+      Tests  6331 passed (6331)
+$ pnpm verify   # W5 ratios, 08c0f07
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ Test Files  754 passed (754)
+      Tests  6889 passed (6889)
+   Duration  689.67s (transform 41.63s, setup 0ms, import 294.65s, tests 1561.51s, environment 74ms)
+Branches     : 90.12% ( 24296/26959 )
+Lines        : 98.04% ( 24079/24559 )
+$ pnpm verify   # W5 integration, 403873a
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ Test Files  762 passed (762)
+      Tests  6924 passed (6924)
+   Duration  794.94s (transform 48.46s, setup 0ms, import 362.03s, tests 1753.08s, environment 93ms)
+Branches     : 90.17% ( 24585/27265 )
+Lines        : 98.06% ( 24314/24795 )
+$ pnpm exec vitest run scripts/discovery-review scripts/discovery-benchmark
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+```
+
+Intermediate measurements on a shared CPU.
+
+```text
+$ pnpm discovery:benchmark --out …  (403873a)
+Development | 48 figures, 49 claims | 31/41 eligible found (75.6%), 0 folded, 2 hidden | above median 0, p90 2 | 0/810 audit failures | median 4243.4 ms, max 19944.4 ms
+$ pnpm discovery:benchmark --all --out …  (68d4100)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 0 folded, 0 hidden | above median 1, p90 7 | 0/863 audit failures | median 5215.8 ms, max 21109.3 ms
+Hold-out | 77 figures, 80 claims | 50/74 eligible found (67.6%), 0 folded, 13 hidden | above median 1, p90 7 | 0/1443 audit failures | median 6500.3 ms, max 47201.8 ms
+$ pnpm discovery:benchmark --out …  (6c952be)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 0 folded, 0 hidden | above median 1, p90 7 | 0/819 audit failures | median 4507.8 ms, max 36235.3 ms
+$ pnpm discovery:benchmark --all --out …  (d5fecdc)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/812 audit failures | median 3168.7 ms, max 12961.9 ms
+Hold-out | 77 figures, 80 claims | 49/74 eligible found (66.2%), 0 folded, 14 hidden | above median 0, p90 6 | 0/1404 audit failures | median 4682.9 ms, max 21211.9 ms
+$ pnpm discovery:review --all --out … --panel …  (d5fecdc)
+| Set | Figures | No expression | Unsearched | Eligible | Hits | In fold | Hidden | Above med / p90 | Hits / stable | T1 + T2 units | Failures / links |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 32 | 5 | 14 | 2 / 6 | 32 / 58 | 455 | 0 / 1030 |
+| Shortlist 2016–2025 | 76 | 5 | 2 | 69 | 28 | 0 | 14 | 2.5 / 8 | 28 / 68 | 611 | 0 / 1426 |
+| IMO | 17 | 0 | 1 | 16 | 7 | 0 | 4 | 1 / 11 | 7 / 15 | 129 | 0 / 251 |
+| All | 169 | 7 | 6 | 156 | 67 | 5 | 32 | 2 / 8 | 67 / 141 | 1195 | 0 / 2707 |
+| Set | Compatible | Conflicts | Unavailable | Undefined |
+| --- | --- | --- | --- | --- |
+| Shortlist 2006–2015 | 52530 | 0 | 0 | 0 |
+| Shortlist 2016–2025 | 72726 | 0 | 0 | 0 |
+| IMO | 12801 | 0 | 0 | 0 |
+| All | 138057 | 0 | 0 | 0 |
+82 / 102 of the goals holding on the current drawing and on all 50 fresh samples were shown. 13 other eligible goals did not pass that check.
+$ pnpm discovery:benchmark --out …  (a7a3ce7)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/812 audit failures | median 3079.3 ms, max 13765.9 ms
+$ pnpm exec vitest run packages/discovery/test/{configuration*,triangle-library*,ninepoint*,rotation*,auxiliary*}.test.ts apps/web/test/find-fairness-150.test.ts
+ Test Files  20 passed (20)
+      Tests  122 passed (122)
+GitHub Actions run 50524763435 on add3ba0
+  Test Files  763 passed (763)
+       Tests  6930 passed (6930)
+  1371 passed (23.2m)
+  1228 passed (22.7m)
+$ pnpm discovery:review --out … --panel …  (9fa8632)
+| Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 34 | 8 | 14 | 2 / 6 | 34 / 58 | 448 | 0 / 1033 |
+$ pnpm discovery:benchmark --out …  (a5f7c8f)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/812 audit failures | median 2850.9 ms, max 19220.3 ms
+$ pnpm exec vitest run packages/discovery/test/{auxiliary*,configuration*,parallel-chords*,rotation*,desargues*,ninepoint*,triangle-library*,reflected*,tangent*,angle-*}.test.ts apps/web/test/find-fairness-150.test.ts
+ Test Files  32 passed (32)
+      Tests  177 passed (177)
+$ pnpm exec vitest run packages/discovery/test/auxiliary-angles.test.ts
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+$ pnpm verify  (fe26c03)
+ Test Files  790 passed (790)
+      Tests  7028 passed (7028)
+$ pnpm discovery:review --out … --panel …  (after ADR-0217)
+| Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 38 | 10 | 14 | 2 / 10 | 38 / 58 | 476 | 0 / 1064 |
+$ pnpm discovery:benchmark --all --out …  (0b26803)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 1, p90 7 | 0/822 audit failures | median 4644.8 ms, max 18192.4 ms
+Hold-out | 77 figures, 80 claims | 49/74 eligible found (66.2%), 0 folded, 14 hidden | above median 0, p90 6 | 0/1406 audit failures | median 4884.8 ms, max 24773.3 ms
+$ pnpm verify  (7717b8c)
+ Test Files  796 passed (796)
+      Tests  7046 passed (7046)
+Statements   : 95.54% ( 30597/32025 )
+Branches     : 90.27% ( 25691/28459 )
+Functions    : 99.27% ( 6014/6058 )
+Lines        : 98.1% ( 25275/25762 )
+$ pnpm discovery:benchmark --out …  (6669afa)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 1, p90 7 | 0/799 audit failures | median 4965.3 ms, max 27485.5 ms
+$ pnpm discovery:benchmark --all --out … --panel …  (aa9760c)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 1, p90 7 | 0/802 audit failures | median 4008.6 ms, max 19909.9 ms
+Hold-out | 77 figures, 80 claims | 49/74 eligible found (66.2%), 0 folded, 14 hidden | above median 1, p90 6 | 0/1455 audit failures | median 5749.8 ms, max 31978.2 ms
+$ pnpm discovery:review --all --out … --panel … --presentation …  (aa9760c)
+| Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 44 | 13 | 13 | 2 / 10 | 44 / 58 | 460 | 0 / 1026 |
+| Shortlist 2016–2025 | 76 | 5 | 2 | 69 | 27 | 0 | 15 | 4 / 11 | 27 / 68 | 634 | 0 / 1457 |
+| IMO | 17 | 0 | 1 | 16 | 7 | 0 | 4 | 1 / 11 | 7 / 15 | 147 | 0 / 269 |
+| All | 169 | 7 | 6 | 156 | 78 | 13 | 32 | 2 / 11 | 78 / 141 | 1241 | 0 / 2752 |
+$ pnpm discovery:benchmark --all --out … --panel …  (6c0f549, concurrent checks)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/817 audit failures | median 6342.9 ms, max 28313.8 ms
+Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1430 audit failures | median 7740.8 ms, max 45913.5 ms
+$ pnpm exec vitest run packages/discovery/test/rank-stop.test.ts apps/web/test/discovery-interrupted.test.tsx apps/web/test/discovery-placements.test.tsx apps/web/test/discovery-cards.test.tsx packages/discovery/test/rank.test.ts
+ Test Files  5 passed (5)
+      Tests  23 passed (23)
+$ pnpm exec vitest run packages/discovery/test/trivial-facts.test.ts -t 'retains the inversion|the incenter–excenter figure under'
+ Test Files  1 passed (1)
+      Tests  2 passed | 13 skipped (15)
+$ pnpm exec vitest run scripts/discovery-review/positions.test.ts scripts/discovery-review/review.test.ts
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+$ pnpm verify  (GitHub Actions 50544459211, c8aa4a1)
+ok   test-count: 7062 tests, floor 4863, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ Test Files  801 passed (801)
+      Tests  7062 passed (7062)
+$ pnpm export:tex tests/fixtures/out-export --fuzz 60  (GitHub Actions 50544459211, c8aa4a1)
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ pnpm verify  (6c0f549, before ADR-0228)
+ Test Files  1 failed | 802 passed (803)
+      Tests  1 failed | 7076 passed (7077)
+$ pnpm discovery:positions --all --out …  (65bb558)
+| Shortlist 2006–2015 | 76 | 46 | 1824 | 161 | 439 | 0 |
+| Shortlist 2016–2025 | 76 | 44 | 1780 | 152 | 436 | 0 |
+| IMO | 17 | 9 | 398 | 22 | 69 | 0 |
+| All | 169 | 99 | 4002 | 335 | 944 | 0 |
+$ pnpm discovery:review --all --out … --panel … --presentation …  (6c0f549)
+| Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 40 | 12 | 17 | 2 / 11 | 40 / 58 | 455 | 0 / 1078 |
+| Shortlist 2016–2025 | 76 | 5 | 2 | 69 | 26 | 0 | 16 | 2 / 11 | 26 / 68 | 616 | 0 / 1430 |
+| IMO | 17 | 0 | 1 | 16 | 7 | 0 | 4 | 1 / 11 | 7 / 15 | 148 | 0 / 275 |
+| All | 169 | 7 | 6 | 156 | 73 | 12 | 37 | 2 / 11 | 73 / 141 | 1219 | 0 / 2783 |
+| Shortlist 2006–2015 | 54978 | 0 | 0 | 0 |
+| Shortlist 2016–2025 | 72902 | 0 | 28 | 0 |
+| IMO | 14025 | 0 | 0 | 0 |
+| All | 141905 | 0 | 28 | 0 |
+$ pnpm discovery:benchmark --all --out … --panel …  (eab90de)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/817 audit failures | median 4002.6 ms, max 19437.0 ms
+$ pnpm exec vitest run …  (interval and geometry controls)
+ Test Files  10 passed (10)
+      Tests  63 passed (63)
+$ pnpm e2e  (GitHub Actions 50544459211, public)
+  1371 passed (30.4m)
+$ pnpm --filter @geomira/web e2e:claims  (same job, 1139 internal tests completed)
+##[error]The operation was canceled.
+$ pnpm --filter @geomira/web exec playwright test …  (hosted Chromium, 169 searches with concurrent validation)
+  169 passed (41.6m)
+$ pnpm discovery:benchmark --all --out … --panel …  (fcb742b)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/817 audit failures | median 4445.2 ms, max 14888.1 ms
+Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1430 audit failures | median 4723.1 ms, max 25394.2 ms
+$ pnpm exec vitest run … --maxWorkers=1  (shared syntax and geometry)
+ Test Files  10 passed (10)
+      Tests  43 passed (43)
+$ pnpm exec vitest run … --maxWorkers=1  (worker fallback)
+ Test Files  5 passed (5)
+      Tests  48 passed (48)
+$ pnpm exec vitest run … --maxWorkers=1  (shortlist, interruption and position evidence)
+ Test Files  5 passed (5)
+      Tests  21 passed (21)
+$ pnpm exec vitest run … --maxWorkers=1  (circle contacts and control cases)
+ Test Files  7 passed (7)
+      Tests  35 passed (35)
+$ pnpm --filter @geomira/web exec playwright test … --project=discovery-chromium --workers=1 -g 'hosted|offline'  (staged public build at c908b9b, system Chromium)
+  9 passed (2.6m)
+$ pnpm verify  (a68e4a7, two workers)
+✔ no dependency violations found (1472 modules, 8965 dependencies cruised)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ Test Files  810 passed (810)
+      Tests  7099 passed (7099)
+All files          |   95.53 |    90.31 |   99.27 |   98.12 |
+$ pnpm verify  (GitHub Actions 50551269198, b039dad)
+ Test Files  806 passed (806)
+      Tests  7088 passed (7088)
+All files          |   95.53 |     90.3 |   99.27 |   98.12 |
+$ pnpm e2e  (same run, public)
+  1371 passed (21.0m)
+$ pnpm --filter @geomira/web e2e:claims  (same run, internal)
+  1228 passed (20.3m)
+$ pnpm export:tex tests/fixtures/out-export --fuzz 60  (same run)
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ pnpm exec tsc -p tsconfig.tests.json && pnpm exec eslint … && pnpm exec vitest run … --maxWorkers=1  (fb748f1)
+ Test Files  8 passed (8)
+      Tests  44 passed (44)
+$ pnpm discovery:benchmark --all --out … --panel …  (a521fb5)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/834 audit failures | median 3749.4 ms, max 15597.0 ms
+Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1429 audit failures | median 7008.2 ms, max 32672.6 ms
+
+$ pnpm verify  (GitHub Actions 50556950465, 5cee99b)
+✔ no dependency violations found (1478 modules, 9003 dependencies cruised)
+ok add-only: frozen tests compared with run-16c, 0 violation(s)
+ Test Files  813 passed (813)
+      Tests  7118 passed (7118)
+All files          |   95.54 |    90.34 |   99.28 |   98.13 |
+$ pnpm e2e  (same run, public)
+  1371 passed (20.9m)
+$ pnpm --filter @geomira/web e2e:claims  (same run, internal)
+  1228 passed (20.7m)
+$ pnpm export:tex tests/fixtures/out-export --fuzz 60  (same run)
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+
+$ pnpm discovery:positions --all --out …  (93c1185)
+| All | 169 | 99 | 4002 | 335 | 944 | 0 |
+$ pnpm discovery:benchmark --all --out … --panel …  (5f43edf)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/830 audit failures | median 3411.4 ms, max 13343.8 ms
+Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1429 audit failures | median 4580.1 ms, max 31937.5 ms
+$ pnpm exec vitest run packages/discovery/test/{contact-crossing,near-contact-motion,search-limits}.test.ts --maxWorkers=1  (5457845)
+ Test Files  3 passed (3)
+      Tests  20 passed (20)
+$ pnpm discovery:benchmark --all --out … --panel …  (5457845, development)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/830 audit failures | median 3902.9 ms, max 16845.0 ms
+$ pnpm exec vitest run scripts/discovery-review/explanations.test.ts --maxWorkers=1  (1e8164d)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+$ pnpm discovery:benchmark --all --out … --panel …  (5457845, hold-out)
+Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1429 audit failures | median 5807.0 ms, max 33775.3 ms
+$ pnpm discovery:audit --all --out …  (1e8164d)
+| All | 169 | 199006 | 0 |
+| All | Tiers 1 and 2 | 2301 | 0 | 0 | 0 | 0 | 0 |
+| All | Identifications | 346 | 0 | 0 | 0 | 0 | 0 |
+| All | Configurations in folds | 149 | 0 | 0 | 0 | 0 | 0 |
+| All | Hidden | 198626 | 56 | 56 | 191 | 518 | 1875 |
+$ pnpm exec vitest run packages/discovery/test/exports.test.ts  (b85805a)
++   "notSearchedLine",
+      Tests  1 failed | 11 passed (12)
+$ pnpm exec vitest run packages/discovery/test/exports.test.ts packages/discovery/test/text.test.ts apps/web/test/discovery-limits.test.tsx  (ADR-0249)
+ Test Files  3 passed (3)
+      Tests  17 passed (17)
+$ pnpm discovery:review --all --out … --panel … --presentation …  (5457845)
+| All | 169 | 7 | 6 | 156 | 74 | 12 | 35 | 2 / 11 | 74 / 141 | 1210 | 0 / 2796 |
+| All | 142568 | 0 | 28 | 0 |
+$ pnpm exec vitest run scripts/discovery-review/explanations.test.ts  (before the audit correction)
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+$ pnpm exec vitest run scripts/discovery-review/explanations.test.ts
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+$ pnpm exec vitest run packages/discovery/test/confirmation-progress.test.ts  (before ADR-0253)
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+$ pnpm exec vitest run packages/discovery/test/{confirmation-progress,confirmation,find-fairness,search-limits,early-configurations,scan-rounds}.test.ts --maxWorkers=1
+ Test Files  6 passed (6)
+      Tests  40 passed (40)
+$ pnpm exec vitest run packages/discovery/test/confirmation-progress.test.ts scripts/discovery-review/explanations.test.ts --maxWorkers=1
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
+$ pnpm exec vitest run apps/web/test/worker-task-clock.test.ts packages/discovery/test/search-limits.test.ts  (before ADR-0254)
+ Test Files  2 failed (2)
+      Tests  2 failed | 2 passed (4)
+$ pnpm exec vitest run apps/web/test/{worker-task-clock,worker-sampling-integrity,public-discovery,slicer,inline-runner}.test.ts packages/discovery/test/{text,search-limits}.test.ts --maxWorkers=2
+ Test Files  6 passed (6)
+      Tests  23 passed (23)
+$ GitHub Actions 50565486175 / verify / pnpm verify  (2ba6664)
+ Test Files  817 passed (817)
+      Tests  7146 passed (7146)
+All files          |   95.54 |    90.32 |   99.31 |   98.15 |
+$ GitHub Actions 50565486175 / exports
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ Public hosted Chromium preview, Playwright, all drawings  (first scheduler)
+  169 passed (32.7m)
+$ Check displayed results, including unfinished comparisons
+| All | 169 | 27 | 11 | 8.06 | 20.25 | 20.53 | 0 / 2852 |
+$ Check hidden goals and steps via inspect
+Targets 50 figures 46
+Unmatched reference counts 0 0
+Counter({'checks': 2550, 'n': 50, 'opened': 50, 'later': 37, 'construction': 13, 'rejected': 0, 'fail': 0, 'conflicts': 0, 'unavailable': 0})
+$ Hosted public preview, focused Chromium examples, desktop and phone  (ADR-0254)
+  4 passed (58.7s)
+  4 passed (58.6s)
+$ pnpm exec tsx check-guarantees.ts panel.json display.json  (review packet at 5457845)
+isl-2014-g1 2 2 details AP = PM
+isl-2021-g6 1 5 details AB = AT
+{
+  drawings: 169,
+  totals: { keys: 6089, open: 1301, fold: 69, details: 931, tag: 0 },
+  matches: { open: 0, fold: 0, details: 2, tag: 0 }
+}
+$ pnpm exec vitest run apps/web/test/discovery-cards.test.tsx --maxWorkers=1  (before ADR-0255)
+ Test Files  1 failed (1)
+      Tests  3 failed | 11 passed (14)
+$ pnpm exec vitest run apps/web/test/discovery-{cards,derivation,carriers,placements}.test.tsx --maxWorkers=1
+ Test Files  4 passed (4)
+      Tests  27 passed (27)
+$ GitHub Actions 50567243851 / verify / job 156030865980  (408dc4d)
+ Test Files  818 passed (818)
+      Tests  7148 passed (7148)
+All files          |   95.54 |    90.32 |   99.31 |   98.15 |
+$ GitHub Actions 50567243851 / exports / job 156030865642  (408dc4d)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50567243851 / web / job 156030865814  (408dc4d)
+  1371 passed (20.7m)
+  1228 passed (20.2m)
+$ Hosted release preview on 89985f2, Chromium, desktop and phone  (ADR-0255)
+  5 passed (1.1m)
+  5 passed (1.1m)
+$ Hosted release preview, all eight built-in examples outside the contest archive
+  8 passed (1.1m)
+{ goals: 18, shown: 12, steps: 0, hits: 0, links: 46, failed: 0 }
+$ Hosted worker comparisons, seven inputs at both limits, two rounds
+  14 passed (5.0m)
+  14 passed (5.1m)
+
+$ pnpm exec vitest run scripts/mutation-discovery.test.ts --maxWorkers=1  (before ADR-0256)
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+$ pnpm exec vitest run scripts/mutation-*.test.ts scripts/stryker-timeouts.test.ts scripts/nightly-scope.test.ts --maxWorkers=1
+ Test Files  8 passed (8)
+      Tests  46 passed (46)
+$ pnpm exec stryker run stryker.discovery.json --mutate "$FILES" --dryRunOnly  (discovery-incidences, shared machine)
+Instrumented 6 source file(s) with 632 mutant(s)
+the degenerate corpus never yields a reported fact collinear(A, midpoint(B, B), B)
+Test timed out in 5000ms.
+
+$ pnpm discovery:benchmark --all --out report.md --panel blind.md  (consecutive runs, 33527f6 and 408dc4d)
+baseline 33527f65a52dabd47f64a0032dd8812c85fb6f31 2026-12-20T01:48:16
+Development | 48 figures, 49 claims | 16/41 eligible found (39.0%), 0 folded, 3 hidden | above median 1, p90 3 | 1/949 audit failures | median 4215.1 ms, max 9626.8 ms
+Hold-out | 77 figures, 80 claims | 36/74 eligible found (48.6%), 0 folded, 12 hidden | above median 1, p90 4 | 0/1648 audit failures | median 2804.1 ms, max 16202.4 ms
+release 408dc4d40703d4e51fa0c13c378783f3f6165a8d 2026-12-20T01:58:37
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/830 audit failures | median 5931.7 ms, max 27740.8 ms
+Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1429 audit failures | median 9009.6 ms, max 47654.0 ms
+baseline column differences Counter()
+release column differences Counter()
+$ pnpm discovery:audit --all --out report.md
+| All | 169 | 199006 | 0 |
+| All | Tiers 1 and 2 | 2301 | 0 | 0 | 0 | 0 | 0 |
+| All | Identifications | 346 | 0 | 0 | 0 | 0 | 0 |
+| All | Configurations in folds | 149 | 0 | 0 | 0 | 0 | 0 |
+| All | Hidden | 198626 | 56 | 56 | 261 | 524 | 1878 |
+$ Public Chromium, all contest drawings, one search through the interface per example
+  169 passed (30.2m)
+$ Independent evaluations of each returned link, including equality classes
+{ goals: 41, shown: 33, steps: 71, hits: 41, links: 1098, failed: 0 }
+{ goals: 74, shown: 49, steps: 85, hits: 33, links: 1700, failed: 0 }
+$ Paired replays, 20 s then 30 s totals. Drawings in both rounds count twice.
+| Combined | 20 s | 6 / 14 | 746 | 106 | 10 / 12 | 6 / 14 | 0 / 594 |
+| Combined | 30 s | 12 / 14 | 838 | 0 | 8 / 12 | 6 / 14 | 0 / 624 |
+$ Public Chromium, 390 x 664, hunt and open every preview
+  169 passed (24.5m)
+drawings 169 positions 335 statements 944 errors 0
+$ pnpm verify  (2ba6664, overlapping local jobs, ten tests reached their time limits)
+ Test Files  6 failed | 811 passed (817)
+      Tests  10 failed | 7136 passed (7146)
+$ pnpm exec vitest run <the six affected files> --maxWorkers=1  (2ba6664)
+ Test Files  6 passed (6)
+      Tests  143 passed (143)
+
+$ pnpm exec vitest run packages/discovery/test/reim.test.ts --maxWorkers=1  (before ADR-0257)
+ Test Files  1 failed (1)
+      Tests  5 failed | 2 passed (7)
+$ pnpm exec vitest run packages/discovery/test/reim.test.ts --maxWorkers=1  (including inline circles and a converse control)
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+
+$ Hosted public preview on fa1e598, Chromium, desktop and phone
+Reim’s theorem with and without chord lines, Radical axis, Radical center
+  4 passed (23.4s)
+  4 passed (42.9s)
+$ playwright test --project=discovery-chromium --grep="(hosted|offline).*Reim" --workers=1
+  4 passed (29.6s)
+
+$ pnpm exec stryker run stryker.discovery.json --mutate "$FILES" --dryRunOnly  (discovery-incidences, default startup limit)
+Instrumented 6 source file(s) with 632 mutant(s)
+Initial test run timed out!
+$ pnpm exec vitest run scripts/stryker-timeouts.test.ts --maxWorkers=1  (before ADR-0258)
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+$ pnpm exec vitest run scripts/mutation-*.test.ts scripts/stryker-timeouts.test.ts scripts/nightly-scope.test.ts --maxWorkers=1
+ Test Files  8 passed (8)
+      Tests  47 passed (47)
+$ pnpm exec vitest run --config vitest.discovery.config.ts --reporter=verbose packages/discovery/test/corpora.test.ts -t "midpoint\(B, B\)"  (before and after the separate Vitest guard)
+ × packages/discovery/test/corpora.test.ts > the degenerate corpus never yields a reported fact > collinear(A, midpoint(B, B), B) 8061ms
+Test timed out in 5000ms.
+ ✓ packages/discovery/test/corpora.test.ts > the degenerate corpus never yields a reported fact > collinear(A, midpoint(B, B), B) 7233ms
+$ pnpm exec vitest run scripts/stryker-timeouts.test.ts --maxWorkers=1  (before aligning the guard)
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+$ pnpm exec vitest run scripts/mutation-*.test.ts scripts/stryker-timeouts.test.ts scripts/nightly-scope.test.ts scripts/vitest-config.test.ts --maxWorkers=1
+ Test Files  9 passed (9)
+      Tests  50 passed (50)
+$ pnpm exec stryker run stryker.discovery.json --mutate "$FILES" --dryRunOnly  (discovery-incidences, ADR-0258)
+Instrumented 6 source file(s) with 632 mutant(s)
+Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+Initial test run succeeded. Ran 488 tests in 7 minutes and 20 seconds (net 361390.61293200025 ms, overhead 79211.38706799975 ms).
+$ pnpm rules
+ok   tolerance: 2463 files scanned, 0 violation(s)
+ok   file-length: 2463 files scanned, 0 violation(s)
+ok   test-count: 7162 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2463 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2463 files scanned, 0 violation(s)
+
+$ pnpm verify  (408dc4d, simultaneous local runs, two 120 s test timeouts)
+ Test Files  2 failed | 816 passed (818)
+      Tests  2 failed | 7146 passed (7148)
+$ pnpm verify  (local 408dc4d)
+ Test Files  818 passed (818)
+      Tests  7148 passed (7148)
+All files          |   95.54 |    90.32 |   99.31 |   98.15 |
+$ GitHub Actions 50567243851 / verify / job 156030865980  (408dc4d)
+ Test Files  818 passed (818)
+      Tests  7148 passed (7148)
+All files          |   95.54 |    90.32 |   99.31 |   98.15 |
+$ GitHub Actions 50567243851 / exports / job 156030865642  (408dc4d)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50567243851 / web / job 156030865814  (408dc4d)
+  1371 passed (20.7m)
+  1228 passed (20.2m)
+$ GitHub Actions 50571301992 / verify / job 156043631418  (ffee5fa)
+ Test Files  818 passed (818)
+      Tests  7149 passed (7149)
+All files          |   95.54 |    90.32 |   99.31 |   98.15 |
+$ GitHub Actions 50571301992 / exports / job 156043631160  (ffee5fa)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50571301992 / web / job 156043631372  (ffee5fa)
+  1371 passed (22.7m)
+  1228 passed (21.8m)
+
+$ pnpm discovery:benchmark --all --out report.md --panel blind.md  (fa1e598)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/830 audit failures | median 4450.1 ms, max 20853.5 ms
+Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1431 audit failures | median 6696.8 ms, max 35351.0 ms
+$ Chromium, open Reim’s theorem on each 2017 drawing
+imo-2017-p4 Tier 4 · StandardConfiguration Reim’s theoremclaim parallel(line(T, A), line(R, K))holds in this configuration (numeric, 200/200)Derivation · 1 stepAdd as claim15 consequences
+isl-2017-g2 Tier 4 · StandardConfiguration Reim’s theoremparallel(line(R′, A), line(R, J))claim parallel(line(R', A), line(R, J))holds in this configuration (numeric, 200/200)Derivation · 1 stepAdd as claim15 consequen
+  2 passed (16.3s)
+
+$ pnpm docs:tools
+wrote /workspace/geomira/docs/tools.md
+$ pnpm docs:lang
+wrote /workspace/geomira/docs/language.md
+
+$ pnpm discovery:benchmark --all --out report.md --panel blind.md  (fa1e598, then 33527f6, same CPU affinity)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/830 audit failures | median 4450.1 ms, max 20853.5 ms
+Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1431 audit failures | median 6696.8 ms, max 35351.0 ms
+Development | 48 figures, 49 claims | 16/41 eligible found (39.0%), 0 folded, 3 hidden | above median 1, p90 3 | 1/949 audit failures | median 3394.2 ms, max 10293.4 ms
+Hold-out | 77 figures, 80 claims | 36/74 eligible found (48.6%), 0 folded, 12 hidden | above median 1, p90 4 | 0/1648 audit failures | median 2371.0 ms, max 22517.7 ms
+$ pnpm discovery:review --all --out solutions.md --panel upper.json --presentation visible.json
+| All | 169 | 7 | 6 | 156 | 76 | 14 | 33 | 2 / 11 | 76 / 141 | 1210 | 0 / 2798 |
+| All | 142670 | 0 | 28 | 0 |
+$ Before and after, including standard groups
+| All | 26 / 156 | 76 / 156 | 20 | 56 | 6 | 2 / 7 | 2 / 11 |
+| All | 3 / 3021 | 0 / 2798 | 52 / 115 |
+| All distinct problems | 153 | 44 / 102 | 70 / 102 | 23 / 141 | 68 / 141 |
+$ pnpm discovery:audit --all --out report.md
+| All | 169 | 199014 | 0 |
+| All | Tiers 1 and 2 | 2301 | 0 | 0 | 0 | 0 | 0 |
+| All | Identifications | 346 | 0 | 0 | 0 | 0 | 0 |
+| All | Configurations in folds | 151 | 0 | 0 | 0 | 0 | 0 |
+| All | Hidden | 198632 | 56 | 56 | 261 | 524 | 1878 |
+$ pnpm exec tsx inspect-matches.ts <previously matched drawings>
+| All | 48 | 11 | 37 | 48 | 0 | 0 |
+$ Public Chromium, 169 drawings with the Reim rule
+  169 passed (24.0m)
+| All | 82 / 115 | 1 | 14 | 1 |
+| All | 76 / 156 | 14 | 33 | 0 |
+| All | 169 | 5 | 11 | 4.6 | 12.79 | 20.59 | 0 / 2825 |
+$ Paired worker replays at 20 and 30 seconds (current and earlier builds)
+| Combined | 20 s | 3 / 10 | 519 | 84 | 5 / 8 | 2 / 10 | 0 / 411 |
+| Combined | 30 s | 8 / 10 | 582 | 0 | 4 / 8 | 2 / 10 | 0 / 412 |
+| Combined | 20 s | 6 / 14 | 746 | 106 | 10 / 12 | 6 / 14 | 0 / 594 |
+| Combined | 30 s | 12 / 14 | 838 | 0 | 8 / 12 | 6 / 14 | 0 / 624 |
+$ Open the two 2017 examples and check Reim’s theorem
+  2 passed (16.3s)
+
+$ pnpm verify  (local 58cd4d9)
+ Test Files  819 passed (819)
+      Tests  7162 passed (7162)
+All files          |   95.55 |    90.34 |   99.31 |   98.15 |
+$ GitHub Actions 50575434252 / verify / job 156056653889  (58cd4d9)
+ Test Files  819 passed (819)
+      Tests  7162 passed (7162)
+All files          |   95.55 |    90.34 |   99.31 |   98.15 |
+$ GitHub Actions 50575434252 / exports / job 156056654077  (58cd4d9)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50575434252 / web / job 156056653981  (58cd4d9)
+  1429 passed (24.4m)
+  1246 passed (21.0m)
+$ pnpm rules  (from pnpm verify)
+ok   tolerance: 2463 files scanned, 0 violation(s)
+ok   file-length: 2463 files scanned, 0 violation(s)
+ok   test-count: 7162 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2463 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2463 files scanned, 0 violation(s)
+$ pnpm build && playwright test --project=discovery-chromium --project=pages --grep="hosted|offline|smoke" --workers=1  (local Chromium)
+  15 passed (1.4m)
+$ Compare the hosted browser trial with the public release worker, SHA-256
+ecc5e7328ef45b7798277703d4f6d7f89360836360c8c5686034449c5a39ce85  test-worker-C_RWqQ8y.js
+$ Four .geo documents without claims, import, search, keyboard expansion, add and undo
+  4 passed (42.1s)
+
+$ pnpm verify  (local 1a62838)
+ Test Files  819 passed (819)
+      Tests  7162 passed (7162)
+All files          |   95.55 |    90.34 |   99.31 |   98.15 |
+$ GitHub Actions 50579623123 / verify / job 156069645187  (1a62838)
+ Test Files  819 passed (819)
+      Tests  7162 passed (7162)
+All files          |   95.55 |    90.34 |   99.31 |   98.15 |
+$ GitHub Actions 50579623123 / exports / job 156069645203  (1a62838)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50579623123 / web / job 156069644898  (1a62838)
+  1429 passed (24.0m)
+  1246 passed (20.7m)
+$ pnpm exec vitest run packages/discovery/test/circle-from-angles.test.ts apps/web/test/discovery-converse.test.ts  (before the fix)
+ Test Files  2 failed (2)
+      Tests  6 failed | 3 passed (9)
+$ pnpm exec vitest run packages/discovery/test/circle-from-angles.test.ts -t "two chord pairs|the alignment" (before the chord change)
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 skipped (10)
+$ pnpm exec vitest run apps/web/test/discovery-converse.test.ts packages/discovery/test/{circle-from-angles,stated-conditions,cyclic-trivia,angle-chord-order,trivial-facts}.test.ts --maxWorkers=1
+ Test Files  6 passed (6)
+      Tests  41 passed (41)
+$ pnpm exec vitest run scripts/discovery-benchmark/guide.test.ts apps/web/test/discovery-converse.test.ts --maxWorkers=1
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+$ pnpm discovery:benchmark --out guard-dev.md
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/798 audit failures | median 3162.6 ms, max 14420.7 ms
+$ pnpm rules
+ok   tolerance: 2469 files scanned, 0 violation(s)
+ok   file-length: 2469 files scanned, 0 violation(s)
+ok   test-count: 7177 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2469 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2469 files scanned, 0 violation(s)
+$ Playwright • open the separate movable P2 worksheet, find, add NO = MO and undo
+4 passed (24.0s)
+2 passed (14.0s)
+
+$ pnpm discovery:benchmark (ADR-0259, development)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/798 audit failures | median 3162.6 ms, max 14420.7 ms
+$ pnpm discovery:review (ADR-0259, development)
+| Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 45 | 13 | 11 | 2 / 11 | 45 / 58 | 460 | 0 / 1027 |
+$ pnpm exec vitest run packages/discovery/test/{central-conic,parallel-chords}.test.ts --maxWorkers=1
+Test Files  2 passed (2)
+Tests  8 passed (8)
+
+GitHub Actions • verify • https://github.com/youseng/geomira/actions/runs/50579645687/job/156069717349
+ Test Files  819 passed (819)
+      Tests  7162 passed (7162)
+All files          |   95.55 |    90.34 |   99.31 |   98.15 |
+GitHub Actions • web • https://github.com/youseng/geomira/actions/runs/50579645687/job/156069717343
+  1429 passed (35.3m)
+  1246 passed (30.1m)
+GitHub Actions • exports • https://github.com/youseng/geomira/actions/runs/50579645687/job/156069717031
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+
+$ pnpm exec vitest run packages/discovery/test/{common-chord,common-chord-normal,chord-reflection,circle-from-angles}.test.ts --maxWorkers=1
+Test Files  4 passed (4)
+Tests  21 passed (21)
+$ pnpm exec vitest run packages/discovery/test/{doubled-angles,angle-orientation,angle-lift,bisector-crossing,bisect-halves,shared-bisectors,circle-from-angles,angle-iterates}.test.ts --maxWorkers=1
+Test Files  8 passed (8)
+Tests  47 passed (47)
+$ pnpm discovery:benchmark (through ADR-0262, development)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/762 audit failures | median 4009.4 ms, max 44138.8 ms
+$ pnpm exec vitest run packages/discovery/test/discovered-axis.test.ts --maxWorkers=1
+Test Files  1 passed (1)
+Tests  3 passed (3)
+
+$ pnpm exec vitest run packages/discovery/test/{diameter-foot,projection-alias,*range*}.test.ts --maxWorkers=1
+Test Files  4 passed (4)
+Tests  16 passed (16)
+
+$ VITEST_MAX_WORKERS=2 pnpm verify (isolated full run at f3efbcd)
+ Test Files  823 passed (823)
+      Tests  7181 passed (7181)
+All files          |   95.55 |    90.35 |   99.28 |   98.16 |
+$ pnpm discovery:review (development through ADR-0265)
+| Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 45 | 14 | 11 | 2 / 11 | 45 / 58 | 434 | 0 / 987 |
+$ pnpm exec vitest run packages/discovery/test/parallel-from-angles.test.ts --maxWorkers=1
+Test Files  1 passed (1)
+Tests  5 passed (5)
+
+$ pnpm discovery:benchmark (development)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3426.8 ms, max 15391.6 ms
+$ pnpm discovery:review (development)
+| Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 45 | 14 | 11 | 2 / 11 | 45 / 58 | 434 | 0 / 987 |
+$ pnpm exec vitest run packages/discovery/test/{parallel-from-angles,circle-from-angles,diameter-foot,projection-alias,range-incidence,endpoint-ranges,parallel-chords,auxiliary-angles,inline-rules}.test.ts apps/web/test/discovery-converse.test.ts --maxWorkers=1
+Test Files  10 passed (10)
+Tests  53 passed (53)
+
+$ pnpm verify  (local d9b4999)
+ok   tolerance: 2484 files scanned, 0 violation(s)
+ok   file-length: 2484 files scanned, 0 violation(s)
+ok   test-count: 7200 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2484 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2484 files scanned, 0 violation(s)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ pnpm exec stryker run stryker.discovery.json --mutate "$FILES" --dryRunOnly  (discovery-lattice, d9b4999)
+Instrumented 3 source file(s) with 749 mutant(s)
+Initial test run succeeded. Ran 892 tests in 9 minutes and 19 seconds (net 457757.704517999 ms, overhead 101424.29548200098 ms).
+The dry-run has been completed successfully. No mutations have been executed.
+$ Public single-file bytes with all other requests blocked, four configurations and the separate P2, desktop and phone
+  10 passed (1.4m)
+$ GitHub Actions 50588733052 / verify / job 156097726288  (merge candidate, head 385ecb8)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50588733052 / exports / job 156097726582  (merge candidate, head 385ecb8)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50588733052 / web / job 156097726596  (merge candidate, head 385ecb8)
+  1429 passed (24.5m)
+  1246 passed (20.6m)
+$ GitHub Actions 50588729348 / web / job 156097717041  (branch, head 385ecb8)
+✘  1233 [file-firefox] › e2e/shortlist.spec.ts:243:1 › 2025 G1 checks APQ live, keeps the question clean and clears the result when changing examples (7.8s)
+          - unexpected value "ClaimsIn this figurecollinear(A, P, Q)TrueDiscoveryWhat is special?Special positions"
+  1 failed
+  1428 passed (29.6m)
+  ✘   642 [desktop-firefox] › e2e/shortlist.spec.ts:243:1 › 2025 G1 checks APQ live, keeps the question clean and clears the result when changing examples (8.0s)
+  1 failed
+  4 did not run
+  1241 passed (23.5m)
+$ Chromium, G1 to G7, completed write callback delayed by one second in a separate test copy
+          - unexpected value "ClaimsIn this figurecollinear(A, P, Q)TrueDiscoveryWhat is special?Special positions"
+  1 failed
+$ Same reproduction after ADR-0268, five repetitions
+  5 passed (39.6s)
+$ All Shortlist browser tests in the reproduction and the repository
+  10 passed (33.4s)
+  10 passed (38.8s)
+$ pnpm discovery:benchmark --out report.md
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3807.2 ms, max 15533.8 ms
+
+$ pnpm discovery:benchmark --all --out report.md --panel blind.md  (d9b4999, then 33527f6, same CPU affinity)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3318.6 ms, max 15954.4 ms
+Hold-out | 77 figures, 80 claims | 49/74 eligible found (66.2%), 0 folded, 14 hidden | above median 1, p90 6 | 0/1414 audit failures | median 4382.2 ms, max 25414.5 ms
+Development | 48 figures, 49 claims | 16/41 eligible found (39.0%), 0 folded, 3 hidden | above median 1, p90 3 | 1/949 audit failures | median 2664.5 ms, max 7100.9 ms
+Hold-out | 77 figures, 80 claims | 36/74 eligible found (48.6%), 0 folded, 12 hidden | above median 1, p90 4 | 0/1648 audit failures | median 1856.3 ms, max 9745.8 ms
+$ pnpm discovery:review --all --out solutions.md --panel upper.json --presentation visible.json
+| All | 169 | 7 | 6 | 156 | 85 | 18 | 24 | 2 / 13 | 85 / 141 | 1193 | 0 / 2628 |
+| All | 134000 | 0 | 28 | 0 |
+$ Before and after, including standard groups
+| All | 26 / 156 | 85 / 156 | 20 | 65 | 6 | 2 / 7 | 2 / 13 |
+| All | 3 / 3021 | 0 / 2628 | 52 / 115 |
+| All distinct problems | 153 | 44 / 102 | 71 / 102 | 23 / 141 | 75 / 141 |
+$ pnpm discovery:audit --all --out report.md
+| All | 169 | 201198 | 0 |
+| All | Tiers 1 and 2 | 2105 | 0 | 0 | 0 | 0 | 0 |
+| All | Identifications | 351 | 0 | 0 | 0 | 0 | 0 |
+| All | Configurations in folds | 172 | 0 | 0 | 0 | 0 | 0 |
+| All | Hidden | 200738 | 56 | 56 | 261 | 524 | 1861 |
+$ pnpm exec tsx inspect-matches.ts <drawings with hidden matches>
+| All | 38 | 8 | 30 | 38 | 0 | 0 |
+$ pnpm exec tsx check-guarantees.ts upper.json visible.json
+isl-2014-g1 2 2 details AP = PM
+isl-2021-g6 1 5 details AB = AT
+{
+  drawings: 169,
+  totals: { keys: 6089, open: 1251, fold: 74, details: 780, tag: 0 },
+  matches: { open: 0, fold: 0, details: 2, tag: 0 }
+}
+$ Fresh simulated ratings
+| Total | 155 | 49 | 43 | 36 | 27 |
+| Final | 169 | 1193 | 2105 | 305 | 423 | 274 | 191 | 529 |
+$ Center comparison with a new seed
+All seven x 129 distinct inputs
+Unavailable objects Counter()
+Largest ETC key difference 4.51938e-14
+$ Public Chromium, 169 drawings with the converse rules
+  169 passed (18.6m)
+| All | 82 / 115 | 1 | 14 | 0 |
+| All | 85 / 156 | 18 | 24 | 0 |
+| All | 169 | 1 | 12 | 3.41 | 9.09 | 20.35 | 0 / 2628 |
+$ Paired worker replays at 20 and 30 seconds
+| Combined | 20 s | 0 / 2 | 120 | 0 | 0 / 0 | 0 / 2 | 0 / 120 |
+| Combined | 30 s | 2 / 2 | 120 | 0 | 0 / 0 | 0 / 2 | 0 / 120 |
+$ Phone-sized Special positions, including preview controls and reopening
+  169 passed (16.9m)
+| All drawings | 169 | 0 | 4002 | 99 | 335 | 944 | 0 | 2.45 | 5.46 | 13.1 |
+$ Eight additional built-in examples
+  8 passed (1.1m)
+$ Nine-point examples, labels, dragging and edits, desktop and phone
+  9 passed (1.3m)
+  9 passed (1.3m)
+$ Four configuration examples, hosted and offline then single file, desktop and phone
+  16 passed (2.4m)
+  8 passed (1.2m)
+$ Separate movable IMO 2026 P2 example, same builds and devices
+  4 passed (34.9s)
+  2 passed (19.8s)
+length { value: 'true', rung: 'numeric' } { kind: 'true' } 50 passed
+1 numeric, 200/200 NO = MO
+
+$ Both seeds on the slowest 17 contest drawings, worker time limits
+<!-- prettier-ignore -->
+| Trials | Limit | Finished | Listed units | Awaiting ranking | Saved goals | Solution steps | Errors / links |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Both rounds | 20 s | 31 / 34 | 882 | 0 | 22 / 24 | 20 / 34 | 0 / 1410 |
+| Both rounds | 30 s | 34 / 34 | 882 | 0 | 22 / 24 | 20 / 34 | 0 / 1410 |
+$ Separate nine-point example, three time limits per seed
+<!-- prettier-ignore -->
+| Seed | Limit s | Elapsed s | Stopped | Checks | Awaiting ranking | Nine-point circle | Errors / links |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 3426052333 | 20 | 20.13 | yes | 34 | 9 | yes | 0 / 22 |
+| 3426052333 | 30 | 30.23 | yes | 34 | 9 | yes | 0 / 22 |
+| 3426052333 | 90 | 34.70 | no | 60 | 0 | yes | 0 / 12 |
+| 12035 | 20 | 20.14 | yes | 34 | 9 | yes | 0 / 22 |
+| 12035 | 30 | 30.84 | yes | 60 | 0 | yes | 0 / 12 |
+| 12035 | 90 | 35.59 | no | 60 | 0 | yes | 0 / 12 |
+$ Check one example of each automatic search in the hosted application, desktop and phone
+  17 passed (1.7m)
+  17 passed (1.8m)
+$ Check all twelve manual kinds, edit and undo, desktop and phone
+  4 passed (17.6s)
+$ Current verdict, 50 fresh placements and interval exclusions per manual claim
+ratio AM/MB = AE/EC { value: 'true', rung: 'exact over Q' } 50/50 0
+ratio_value AB/AE = 3 { value: 'true', rung: 'exact over Q' } 50/50 0
+cross_ratio cross_ratio(A, B, C, M) = 2 { value: 'true', rung: 'exact over Q' } 50/50 0
+cross_ratio_lines cross_ratio_lines(l, m, n, r, 2) { value: 'true', rung: 'exact over Q' } 50/50 0
+length_product AM·EC = MB·AE { value: 'true', rung: 'exact over Q' } 50/50 0
+length_sum AE + EB = AB { value: 'true', rung: 'exact over Q' } 50/50 0
+similar similar(ABC, DEF) { value: 'true', rung: 'exact over Q' } 50/50 0
+similar_direct similar_direct(ABC, DEF) { value: 'true', rung: 'exact over Q' } 50/50 0
+similar_opposite similar_opposite(ABC, GHJ) { value: 'true', rung: 'exact over Q' } 50/50 0
+congruent congruent(ABC, DEF) { value: 'true', rung: 'exact over Q' } 50/50 0
+congruent_direct congruent_direct(ABC, DEF) { value: 'true', rung: 'exact over Q' } 50/50 0
+congruent_opposite congruent_opposite(ABC, GHJ) { value: 'true', rung: 'exact over Q' } 50/50 0
+
+$ pnpm verify  (local 7f707d8)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50594110758 / verify / job 156114206764  (7f707d8)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50594110758 / exports / job 156114207000  (7f707d8)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50594110758 / web / job 156114207031  (7f707d8)
+  1429 passed (26.9m)
+  1246 passed (24.5m)
+$ GitHub Actions 50594115004 / verify / job 156114219030  (PR with 7f707d8)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50594115004 / exports / job 156114218721  (PR with 7f707d8)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50594115004 / web / job 156114218903  (PR with 7f707d8)
+  1429 passed (27.1m)
+  1246 passed (23.5m)
+$ pnpm discovery:benchmark --out report.md  (local 2e20512, shared core)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 4010.3 ms, max 30962.9 ms
+$ pnpm discovery:benchmark --out report.md  (local 2e20512, separate core)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3614.4 ms, max 14024.6 ms
+
+$ pnpm verify  (local 0ed32f7)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50599529854 / verify / job 156131127821  (0ed32f7)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50599529854 / exports / job 156131127476  (0ed32f7)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50599529854 / web / job 156131127863  (0ed32f7)
+  1429 passed (24.9m)
+  1246 passed (21.7m)
+$ Local public Chromium checks on 0ed32f7, hosted, offline and Pages smoke
+  15 passed (1.3m)
+$ Single-file build on 0ed32f7, desktop and phone, Chromium with other network requests blocked
+  10 passed (1.4m)
+$ Chromium, delayed initial connection, desktop and phone, before ADR-0269
+  4 failed
+  2 passed (20.0s)
+$ Same cases after ADR-0269, three public repeats and two internal repeats
+  18 passed (31.4s)
+  12 passed (24.4s)
+$ Internal sharing and pending Write-up browser flows with a delayed storage read, ten repeats each
+  20 passed (1.7m)
+$ Chromium, public desktop and phone, startup, files, Write-up, persistence and modals
+Local browser policy blocked the data URL in the two Backspace cases. CI runs them unchanged.
+  110 passed (2.8m)
+$ Separate local copy of the two Backspace cases with about.html as the previous page
+  2 passed (11.3s)
+$ pnpm discovery:benchmark --out report.md
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 4099.5 ms, max 16687.9 ms
+```
+
+### Requests
+
+Maintainer review and acceptance remain separate from the requested merge.
+
 ## ISL Examples and live contest claims (ADR-0104, ADR-0105)
 
 ### Done

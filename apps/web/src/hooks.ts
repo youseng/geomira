@@ -7,7 +7,6 @@ import { actionAvailable } from './available-tools';
 import { useEffect, useRef, type RefObject } from 'react';
 import { keyAction, type KeyAction, type KeyEventLike } from '@geomira/editor/keymap';
 import { decodeShare, SHARE_PREFIX } from '@geomira/editor/share';
-import { emptyDocument } from '@geomira/kernel/document';
 import { assertNever } from '@geomira/num/assert';
 import type { Scene } from '@geomira/scene/types';
 import type { Size, Viewport } from '@geomira/scene/viewport';
@@ -80,8 +79,9 @@ export function useStartup(store: EditorStore, runs: { clear(): void }, onReady:
       }
       const link = openLink(store, location.hash);
       if (!link.opened) {
-        if (text === null) store.open(emptyDocument(), 'new');
-        else store.openText(text, 'autosave');
+        // The store already has a new drawing. Opening it again invalidates a pending
+        // file confirmation and remounts the Write-up editor (ADR-0269).
+        if (text !== null) store.openText(text, 'autosave');
         if (link.notice !== null) store.setNotice(link.notice);
       }
       onReady();

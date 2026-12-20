@@ -4,7 +4,7 @@
  * dimensionless here.
  */
 import { assertNever } from '@geomira/num/assert';
-import type { Field } from '@geomira/num/field';
+import { isInexact, type Field } from '@geomira/num/field';
 import * as Q from '@geomira/num/rational';
 import type { EvalContext, ToolSpec } from '../tool';
 import { numOf, undef, type Num, type Value } from '../value';
@@ -44,6 +44,12 @@ function binary<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext, op:
   }
   const exact =
     a.exact !== undefined && b.exact !== undefined ? Q[op](a.exact, b.exact) : undefined;
+  // Re-embed a known rational before it loses low bits. The discovery
+  // field can decline inputs beyond its available precision (ADR-0129).
+  if (F.kind === 'interval' && exact) {
+    const x = F.fromRational(exact);
+    return isInexact(x) ? x : numOf(x, exact);
+  }
   const result = F[op](a.v, b.v);
   return numOf(result, exact, measuredError(F, op, a, b, result));
 }

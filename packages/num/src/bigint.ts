@@ -30,9 +30,11 @@ const LEHMER_REFIT = 1n << 40n;
 export function gcd(a: bigint, b: bigint): bigint {
   let [x, y] = [absBig(a), absBig(b)];
   if (x < y) [x, y] = [y, x];
+  if (y === 0n || x === y) return x;
+  if (y === 1n) return 1n;
   // The shift keeps xh within 63 bits; any larger shift is as correct, only slower, so it is
   // measured again (one pass over x) only when xh has fallen below 40 bits.
-  let s = BigInt(Math.max(0, bitLength(x) - 63));
+  let s = y >= LEHMER_FROM ? BigInt(bitLength(x) - 63) : 0n;
   while (y >= LEHMER_FROM) {
     if (x >> s < LEHMER_REFIT) s = BigInt(bitLength(x) - 63);
     let [xh, yh] = [x >> s, y >> s];

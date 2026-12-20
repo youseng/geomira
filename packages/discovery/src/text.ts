@@ -42,15 +42,24 @@ function tested(r: Omit<FindResult, 'caps'>): number {
   return r.testsRun ?? r.unconfirmed.length + r.facts.length + r.beyondResults;
 }
 
+/** The flat report keeps each excluded kind beside its reason (ADR-0249). */
+export function notSearchedLine(n: FindResult['notSearched'][number]): string {
+  return `${n.kind} not searched: ${n.reason}`;
+}
+
 /** One sentence per cap the find job hit. */
 export function capLines(r: Omit<FindResult, 'caps'>): string[] {
   const out: string[] = [];
-  for (const k of r.kinds)
-    if (k.stop !== undefined || k.more)
-      out.push(
-        `checked ${grouped(k.checked)} of ${total(k)} ${k.kind} candidates: ${k.stop === 'time' ? 'time budget' : 'budget'}`,
-      );
-  for (const n of r.notSearched) out.push(`${n.kind} not searched: ${n.reason}`);
+  for (const k of r.kinds) {
+    if (k.stop === undefined && !k.more) continue;
+    const checked = `checked ${grouped(k.checked)}`;
+    const reason = k.stop === 'time' ? 'time budget' : 'budget';
+    // Counting can be interrupted after the first look has already checked candidates.
+    if (k.more && k.total === 0)
+      out.push(`${checked} ${k.kind} candidates (total unknown, ${reason})`);
+    else out.push(`${checked} of ${total(k)} ${k.kind} candidates: ${reason}`);
+  }
+  for (const n of r.notSearched) out.push(notSearchedLine(n));
   if (r.untested > 0)
     out.push(
       `tested ${grouped(tested(r))} of ${grouped(tested(r) + r.untested)} facts: ${r.stopped ? 'time budget' : 'test budget'}`,

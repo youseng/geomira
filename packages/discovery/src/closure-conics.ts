@@ -9,9 +9,9 @@
  * like any other, so the images' concyclic facts are construction facts. Sound: each rule only
  * follows recorded incidences and declared map data; it may miss a fact, never invent one.
  */
-import { formatRational } from '@geomira/num/rational';
 import type { Sets } from './closure-merge';
 import type { ClosureState, ClosureView } from './closure-view';
+import { aliases, mapSource, onInputs, onKey } from './closure-reasons';
 import { imagesOf } from './closure-maps';
 import type { Instance } from './terms';
 
@@ -35,9 +35,21 @@ export function conicSetsOf(c: ClosureView, inst: readonly Instance[]): Sets {
   const sets: Sets = new Map();
   inst.forEach((x, i) => {
     const [p, q] = x.args;
-    if (x.claim === 'on' && p !== undefined && q !== undefined && isConic(c, q))
+    if (x.claim === 'on' && p !== undefined && q !== undefined && isConic(c, q)) {
       addTo(sets, c.points.find(q), p);
-    if (x.claim === 'conconic') for (const a of x.args) addTo(sets, `~cnc${String(i)}`, a);
+      c.reasons?.put(
+        onKey(p, c.points.find(q)),
+        'Point on a conic',
+        [c.reasons.instance(x), c.points.why(q)],
+        0,
+      );
+    }
+    if (x.claim === 'conconic')
+      for (const a of x.args) {
+        const id = `~cnc${String(i)}`;
+        addTo(sets, id, a);
+        c.reasons?.put(onKey(a, id), 'Point on a shared conic', [c.reasons.instance(x)], 0);
+      }
   });
   return sets;
 }
@@ -57,30 +69,6 @@ export function onOneConic(c: ClosureView, sets: ConicSets, pts: readonly string
   for (const s of sets.values())
     if (holds(new Set([...s].map((x) => c.points.find(x))))) return true;
   return false;
-}
-
-/**
- * The points of a conic named by its parameter in declared data (the known point on(k, 1, 0) of
- * conic(A, …)'s guarantee and of conic_to_circle(k)'s fixed point): two terms on(k, u, v) that
- * are not objects (an object is a glider the user moves), on one conic class with the same
- * literals, are one point. Returns whether any class merged.
- */
-export function conicParameterUnions(c: ClosureState): boolean {
-  const first = new Map<string, string>();
-  let changed = false;
-  for (const t of c.terms.terms.values()) {
-    const e = t.expr;
-    if (t.key.startsWith('#') || e.kind !== 'call' || e.tool !== 'on' || e.args.length !== 3)
-      continue;
-    const [k, u, v] = e.args;
-    const kk = k === undefined ? undefined : c.terms.exprKeys.get(k);
-    if (kk === undefined || !isConic(c, kk) || u?.kind !== 'lit' || v?.kind !== 'lit') continue;
-    const id = `${c.points.find(kk)}|${formatRational(u.value)}|${formatRational(v.value)}`;
-    const seen = first.get(id);
-    if (seen === undefined) first.set(id, t.key);
-    else if (c.points.union(seen, t.key)) changed = true;
-  }
-  return changed;
 }
 
 /**
@@ -104,6 +92,12 @@ export function invariantIncidences(
         if (c.isLine(x.pre) || c.isCircle(x.pre) || c.at(x.img) === undefined) continue;
         if (!cls.has(c.points.find(x.pre)) || sets.get(k)?.has(x.img) === true) continue;
         addTo(sets, k, x.img);
+        const curve = c.isLine(k) ? c.lines.find(k) : c.circles.find(k);
+        c.reasons?.put(onKey(x.img, k), 'Image on an invariant curve', [
+          mapSource(c, m.key),
+          ...aliases(c, [k]),
+          ...onInputs(c, x.pre, curve),
+        ]);
         changed = true;
       }
     }
@@ -130,6 +124,14 @@ export function conicImageCircles(
       const set = raw.circles.get(key) ?? new Set<string>();
       if (!set.has(x.img)) {
         addTo(raw.circles, key, x.img);
+        const pre = [...(sets.get(c.points.find(k)) ?? [])].find((p) => c.points.same(p, x.pre));
+        if (pre !== undefined)
+          c.reasons?.put(onKey(x.img, key), 'Image of the conic on a circle', [
+            mapSource(c, m.key),
+            c.reasons.get(onKey(pre, c.points.find(k))),
+            c.points.why(k),
+            c.points.why(pre, x.pre),
+          ]);
         changed = true;
       }
     }

@@ -1,3 +1,4 @@
+import { expandEuler, expectJobs, openDiscovery } from './discovery-browser';
 import { selectExample } from './helpers';
 import { expect, test } from '@playwright/test';
 
@@ -39,4 +40,20 @@ test('the site opens, draws an example, and its landing page leads to the app', 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Geomira');
   await page.getByRole('link', { name: 'Open Geomira' }).first().click();
   await expect(page.getByLabel('Geometry canvas')).toBeVisible();
+});
+
+/** ADR-0111. Exercise the actual worker asset under the published base path. */
+test('the site can search the Euler example and open its configuration', async ({ page }) => {
+  const errors = await openDiscovery(page, 'hosted');
+  await selectExample(page, 'euler-line');
+  await page.getByRole('tab', { name: 'Objects', exact: true }).click();
+  const panel = page.getByRole('region', { name: 'Discovery', exact: true });
+  await expect(panel.getByRole('button', { name: 'Special positions', exact: true })).toBeEnabled();
+  await expectJobs(page, []);
+  await panel.getByRole('button', { name: 'What is special?', exact: true }).click();
+  const line = await expandEuler(page);
+  await expect(line.locator('.verdict-line')).toContainText('exact over Q, 200/200');
+  await expectJobs(page, ['find']);
+  expect(await page.evaluate(() => window.__discoveryJobs.fallback)).toBe(false);
+  expect(errors).toEqual([]);
 });

@@ -1,10 +1,10 @@
 /**
  * ADR-0039 decision 8: where a hidden fact is listed. From the construction alone: the
  * construction facts. Once the i-th shown fact is known: under it, with its rule and its
- * parents (the shown facts up to it). Each fact once; each list counts beyond what it keeps.
+ * parents (the shown facts up to it). Each counted fact appears once (ADR-0110).
  */
 import { describe, expect, it } from 'vitest';
-import { CONSEQUENCES_SHOWN, Listing } from '../src/consequences';
+import { Listing } from '../src/consequences';
 import type { Fact, FoundFact } from '../src/types';
 
 function f(key: string): Fact {
@@ -52,11 +52,12 @@ describe('the listing of hidden facts (ADR-0039)', () => {
     expect(l.facts()[1]?.consequences).toBeUndefined();
   });
 
-  it('a list keeps its first CONSEQUENCES_SHOWN and counts the rest', () => {
+  it('the list keeps all members even past the old display limit', () => {
     const l = new Listing([shown('s0')], []);
-    for (let i = 0; i < CONSEQUENCES_SHOWN + 5; i++) l.add(f(`h${String(i)}`), 1, 'angles');
+    for (let i = 0; i < 105; i++) l.add(f(`h${String(i)}`), 1, 'angles');
     const c = l.facts()[0]?.consequences;
-    expect(c?.count).toBe(CONSEQUENCES_SHOWN + 5);
-    expect(c?.shown).toHaveLength(CONSEQUENCES_SHOWN);
+    expect(c?.count).toBe(105);
+    expect(c?.shown).toHaveLength(105);
+    expect(c?.shown[104]).toMatchObject({ key: 'h104', rule: 'angles', parents: ['s0'] });
   });
 });

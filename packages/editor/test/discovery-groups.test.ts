@@ -42,7 +42,12 @@ describe('Add as claim for a group (ADR-0039)', () => {
       'M = other(l, w, A)',
     ]);
     const r = found(d);
-    const first = r.facts[0];
+    // ADR-0110. The checked arc midpoint precedes the one standard class it explains.
+    expect(r.facts.map((f) => [f.tier, f.kind])).toEqual([
+      [3, 'equal'],
+      [4, 'length'],
+    ]);
+    const first = r.facts[1];
     expect(first?.chain).toHaveLength(3);
     if (first === undefined) return;
     const edit = factEdit(first);

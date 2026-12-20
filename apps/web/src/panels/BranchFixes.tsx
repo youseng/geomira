@@ -1,22 +1,13 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import type { BranchFixResult, Fix } from '@geomira/discovery/branch-fix';
 import { verdictLine } from '@geomira/claims/verdict-line';
-import type { Verdict } from '@geomira/claims/verdict';
-import { branchFixEdit } from '@geomira/editor/discovery';
+import { applyFix, previewFix } from '../discovery-actions';
 import type { EditorState } from '@geomira/editor/state';
 import type { Document } from '@geomira/kernel/document';
 import { print } from '@geomira/lang/print';
-import { sameFigure, type DiscoveryRuns, type JobRun } from '../discovery-runs';
+import type { DiscoveryRuns, DoneRun } from '../discovery-runs';
 import { MathText } from '../MathText';
 import type { EditorStore } from '../store';
-
-/** Which verdict a branch fix answers: MIXED (local) or ORIENTATION-DEPENDENT (global). */
-export function fixRegime(v: Verdict | undefined): 'local' | 'global' | null {
-  if (v === undefined) return null;
-  if (v.kind === 'mixed') return 'local';
-  if (v.kind === 'orientation-dependent') return 'global';
-  return null;
-}
 
 function names(doc: Document, ids: readonly number[]): string[] {
   return ids.map((id) => doc.objects.find((o) => o.id === id)?.name ?? `#${String(id)}`);
@@ -58,10 +49,18 @@ interface FixProps {
   readonly state: EditorState;
   readonly discovery: DiscoveryRuns;
   readonly claim: number;
+  readonly regime: 'local' | 'global';
 }
 
-function FixCard(props: FixProps & { fix: Fix; index: number; doc: Document; fresh: boolean }) {
-  const { store, discovery, fix, index, doc, fresh } = props;
+function FixCard(
+  props: FixProps & { fix: Fix; index: number; run: DoneRun<BranchFixResult>; fresh: boolean },
+) {
+  const {
+    fix,
+    index,
+    run: { doc },
+    fresh,
+  } = props;
   const lines = useMemo(() => rewritten(fix), [fix]);
   const line = verdictLine(fix.verdict, { figureExplains: false });
   return (
@@ -81,12 +80,9 @@ function FixCard(props: FixProps & { fix: Fix; index: number; doc: Document; fre
       <div className="claim-actions">
         <button
           type="button"
+          disabled={!fresh}
           onClick={() => {
-            discovery.setView({
-              doc: fix.doc,
-              label: `branch fix ${String(index + 1)}`,
-              objects: fix.moves.length > 0 ? fix.moves : fix.edits.map((e) => e.id),
-            });
+            previewFix(props, fix);
           }}
         >
           Preview
@@ -95,8 +91,7 @@ function FixCard(props: FixProps & { fix: Fix; index: number; doc: Document; fre
           type="button"
           disabled={!fresh || fix.repeats.length > 0}
           onClick={() => {
-            discovery.setView(null);
-            store.apply(branchFixEdit(fix));
+            applyFix(props, fix);
           }}
         >
           Apply
@@ -106,21 +101,21 @@ function FixCard(props: FixProps & { fix: Fix; index: number; doc: Document; fre
   );
 }
 
-function FixList(props: FixProps & { run: Extract<JobRun<BranchFixResult>, { status: 'done' }> }) {
+function FixList(props: FixProps & { run: DoneRun<BranchFixResult> }) {
   const { run, state } = props;
   const r = run.result;
-  const fresh = sameFigure(run.doc, state.doc);
+  const fresh = props.discovery.fresh(run, state.doc, props.regime);
   return (
     <>
       {!fresh && (
-        <p className="stale-note">These fixes are for an earlier version of the figure.</p>
+        <p className="stale-note">These fixes are for an earlier figure or test regime.</p>
       )}
       {r.fixes.length === 0 ? (
         <p className="empty">{r.note ?? 'No branch assignment makes the claim hold.'}</p>
       ) : (
         <ol className="fix-list" aria-label="Branch fixes">
           {r.fixes.map((f, i) => (
-            <FixCard key={i} {...props} fix={f} index={i} doc={run.doc} fresh={fresh} />
+            <FixCard key={i} {...props} fix={f} index={i} fresh={fresh} />
           ))}
         </ol>
       )}
@@ -137,8 +132,8 @@ function FixList(props: FixProps & { run: Extract<JobRun<BranchFixResult>, { sta
  * branch assignment that makes it hold, each with what moves, a preview (a draft, not an edit)
  * and Apply (one edit, undoable).
  */
-export function BranchFixes(props: FixProps & { regime: 'local' | 'global' }) {
-  const { discovery, claim, regime, state } = props;
+export function BranchFixes(props: FixProps) {
+  const { discovery, claim, regime, store } = props;
   const snap = useSyncExternalStore(
     discovery.subscribe,
     discovery.getSnapshot,
@@ -153,7 +148,7 @@ export function BranchFixes(props: FixProps & { regime: 'local' | 'global' }) {
           type="button"
           disabled={running}
           onClick={() => {
-            discovery.branchFix(state.doc, claim, regime);
+            discovery.branchFix(store.current().doc, claim, regime);
           }}
         >
           Find branch fixes
@@ -162,7 +157,7 @@ export function BranchFixes(props: FixProps & { regime: 'local' | 'global' }) {
           <button
             type="button"
             onClick={() => {
-              discovery.cancelFix(claim);
+              discovery.cancelFix(claim, run.request);
             }}
           >
             Cancel
@@ -174,7 +169,12 @@ export function BranchFixes(props: FixProps & { regime: 'local' | 'global' }) {
           Branch fixes: {run.phase} <progress max={run.total} value={run.done} />
         </p>
       )}
-      {run?.status === 'cancelled' && <p className="run muted">Branch fixes: canceled</p>}
+      {run?.status === 'cancelled' &&
+        (run.stale ? (
+          <p className="stale-note">Search stopped because the figure or test regime changed.</p>
+        ) : (
+          <p className="run muted">Branch fixes: canceled</p>
+        ))}
       {run?.status === 'failed' && (
         <p className="run tone-error">Branch fixes: could not run ({run.message})</p>
       )}

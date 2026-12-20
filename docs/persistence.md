@@ -12,6 +12,10 @@ clocks, storage, downloads and lifecycle events belong to the web host.
   `EditorStore.open` calls `opened(origin, canonicalText)` to adopt the loaded revision's
   document ID, with a new editing-session ID. Examples, links and files have new document
   IDs. IDs are persistence metadata and do not alter the `.geo` language.
+- When startup finds no valid link or saved figure, keep the existing new drawing and
+  finish initialization. This preserves a file confirmation or Write-up mode selected
+  before storage responds. A real document change during confirmation still needs
+  review ([ADR-0269](adr/0269-empty-startup.md)).
 - `edited()` marks a committed change dirty. `save(text | producer): Promise<boolean>`
   queues a revision, retaining its text/producer on failure. Unedited examples/links return
   true without writing; inspect their Browsing phase. A successful operation can still leave

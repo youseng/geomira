@@ -63,7 +63,8 @@ export function isZeroVec<T>(F: Field<T>, a: Vec<T>, ctx: ToleranceContext): boo
 /**
  * |x| for a quantity of dimension `dim`. Degenerate cases: mod p (sign 'none') → Inexact
  * (no order); a zero or in-band sign → √(x²), which is |x| without a decision (and exact
- * in RationalField, where the sign is never in a band).
+ * in RationalField, where the sign is never in a band). An interval crossing zero uses
+ * its absolute hull because interval multiplication treats its factors independently.
  */
 export function abs<T>(F: Field<T>, x: T, dim: Dim, ctx: ToleranceContext): T | Inexact {
   const s = F.sign(x, dim, ctx);
@@ -74,7 +75,7 @@ export function abs<T>(F: Field<T>, x: T, dim: Dim, ctx: ToleranceContext): T | 
       return F.neg(x);
     case 0:
     case 'ambiguous':
-      return F.sqrt(F.mul(x, x));
+      return F.abs?.(x) ?? F.sqrt(F.mul(x, x));
     case 'none':
       return { kind: 'inexact', reason: `absolute values need an order, which ${F.name} lacks` };
     default:

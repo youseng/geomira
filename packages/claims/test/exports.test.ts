@@ -89,6 +89,9 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   },
 };
 
+// ADR-0143 adds one evaluator to the existing current-figure entry point.
+SURFACE['./eval-claim']?.names.push('evalAtMoves');
+
 describe('@geomira/claims subpath surface', () => {
   it('package.json exports exactly the root and these subpaths', () => {
     expect(Object.keys(pkg.exports).sort()).toEqual(['.', ...Object.keys(SURFACE)].sort());

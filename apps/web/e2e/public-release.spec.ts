@@ -30,7 +30,12 @@ async function noClaims(page: Page) {
     await expect(page.getByRole('tab', { name, exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Claim', exact: true })).toHaveCount(0);
   await expect(page.getByLabel('Claim to test', { exact: true })).toHaveCount(0);
-  await expect(page.locator('.claim-chips, .verdict, .discovery, .view-banner')).toHaveCount(0);
+  await expect(page.locator('.claim-chips, .verdict, .view-banner')).toHaveCount(0);
+  await expect(page.locator('.discovery .run, .discovery .fact, .discovery .position')).toHaveCount(
+    0,
+  );
+  for (const name of ['Test', 'Test globally', 'Find branch fixes', 'Open counterexample'])
+    await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
   await expect(page.getByTestId('runner')).toHaveCount(0);
 }
 
@@ -113,10 +118,12 @@ test('release: load, edit, drag, examples and legacy preferences never run retir
   await expect(page.getByLabel('Claim kind')).toHaveCount(0);
   // An explicit retired action gets a neutral refusal; statement entry above succeeded.
   const input = page.getByLabel('Command', { exact: true });
-  await input.fill('tool claim');
-  await input.press('Enter');
-  await expect(page.getByRole('alert')).toContainText('unavailable');
-  await input.fill('');
+  for (const line of ['tool claim', 'test local', 'test global', 'branchFix']) {
+    await input.fill(line);
+    await input.press('Enter');
+    await expect(page.getByRole('alert')).toContainText('unavailable');
+    await input.fill('');
+  }
   for (const example of ['nine-point-circle', 'euler-line']) {
     await selectExample(page, example);
     await expect(await textArea(page)).toHaveValue(/claim /u);
@@ -129,6 +136,11 @@ test('release: load, edit, drag, examples and legacy preferences never run retir
   await idle(page);
   // ADR-0074/0076: a closed responsive panel is absent; reopen it through its control.
   await viewAction(page, 'Show panels');
+  await tab(page, 'Objects');
+  const claims = page.getByRole('region', { name: 'Claims', exact: true });
+  for (const name of ['What is special?', 'Special positions'])
+    await expect(claims.getByRole('button', { name, exact: true })).toBeVisible();
+  await idle(page);
   // Every displayed tab has content; help has no retired shortcut hints.
   for (const name of ['Objects', 'Layers', 'Help', 'Text']) {
     await tab(page, name);

@@ -1,19 +1,26 @@
-/**
- * The finder's ranking (ADR-0035 decision 12, as amended by ADR-0039), stable: in the
- * preliminary order (b) exact rungs before numeric, (c) tagged before untagged, (d) fewer distinct
- * objects (a group counted as one fact of its kind), (d′) a group standing for more facts before
- * one standing for fewer, (e) the
- * latest object involved later in the construction first, (f) the kind's registry order, then
- * the claim key; then (a) each fact in that order is SHOWN unless it follows from the
- * construction and the facts shown before it (any kind: the knowledge of derive.ts), in which
- * case it is hidden and listed under the fact whose showing made it follow.
- */
+/** ADR-0110. Establish the tested library first. Present unexplained findings before
+ * longer derivations, identifications and the folded standard entries, in that order.
+ * Only facts actually kept for display can become premises or own consequences. */
+import { parallelChords } from './parallel-chords';
+import { discoveredAxis } from './inline-rules';
+import { centralConic } from './central-conic';
+import { attribute, displayOrder } from './standard-attribution';
+import { commonJoins, knownCarrier, orderOf } from './priority';
+import {
+  claimsOf,
+  structureFromAngles,
+  explain,
+  explanationSteps,
+  LONG_DERIVATION_COST,
+  type ArgumentsByKey,
+} from './explain';
+import type { Derivation } from './types';
 import type { Document } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
 import type { Value } from '@geomira/kernel/value';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
-import type { FactData } from './closure';
-import type { Ticking } from './candidates';
+import type { FactData, Closure } from './closure';
+import { drain, type Ticking } from './ticking';
 import { knowledgeSteps, type Knowledge } from './derive';
 import type { Terms } from './terms';
 import type { Fact, FoundFact } from './types';
@@ -27,6 +34,9 @@ export interface RankEnv {
   readonly order: ReadonlyMap<number, number>;
   /** The document's terms (collected once, by the find job's closure). */
   readonly terms?: Terms;
+  readonly construction?: Knowledge;
+  readonly arguments?: ArgumentsByKey;
+  readonly limit?: number;
 }
 
 function cmp(a: number, b: number): number {
@@ -38,7 +48,10 @@ export function preliminary(
   facts: readonly FoundFact[],
   kinds: ClaimKinds,
   order: ReadonlyMap<number, number>,
+  closure?: Closure,
 ): FoundFact[] {
+  const shared = commonJoins(facts);
+  const level = (f: FoundFact) => (shared.has(f.key) ? -1 : orderOf(f.kind, f, closure));
   const kindIndex = (k: string) => kinds.kinds.findIndex((x) => x.name === k);
   const latest = (f: FoundFact) => Math.max(-1, ...f.objects.map((id) => order.get(id) ?? -1));
   // A group counts as one fact of its kind: an n-ary group its kind's arity, a class its link.
@@ -48,8 +61,10 @@ export function preliminary(
     ((f.standsFor ?? 1) > 1 ? Math.min(f.objects.length, arity(f.kind)) : f.objects.length);
   return [...facts].sort(
     (a, b) =>
+      cmp(a.tier ?? 1, b.tier ?? 1) ||
+      cmp(a.tag === undefined ? 0 : 1, b.tag === undefined ? 0 : 1) ||
+      cmp(level(a), level(b)) ||
       cmp(a.exact ? 0 : 1, b.exact ? 0 : 1) ||
-      cmp(a.tag === undefined ? 1 : 0, b.tag === undefined ? 1 : 0) ||
       cmp(size(a), size(b)) ||
       cmp(b.standsFor ?? 1, a.standsFor ?? 1) ||
       cmp(latest(b), latest(a)) ||
@@ -60,100 +75,253 @@ export function preliminary(
 
 type Chained = Fact & { readonly chain?: readonly Fact[] };
 
-/** The claims a fact stands for: a class's links, else itself. */
-export function claimsOf(f: Chained): readonly FactData[] {
-  return f.chain ?? [f];
-}
-
-/** Whether every claim of the fact follows from the knowledge. */
-export function follows(k: Knowledge, f: Chained): boolean {
-  return claimsOf(f).every((x) => k.derives(x) !== undefined);
-}
-
-/**
- * The knowledge snapshots of a ranking: [0] the construction, [i] the construction and the
- * first i shown facts. `trigger` is the first snapshot a fact follows from (0: the construction
- * alone), found by bisection (following is monotone in the snapshots).
- */
-export class Snapshots {
-  constructor(readonly list: Knowledge[]) {}
-
-  get last(): Knowledge {
-    const k = this.list[this.list.length - 1];
-    if (k === undefined) throw new Error('no knowledge');
-    return k;
+/** One snapshot per actual displayed input, in the order used for deduction. */
+class Snapshots {
+  readonly list: Knowledge[];
+  private readonly at = new Map<string, number>();
+  constructor(
+    initial: Knowledge,
+    private readonly env: RankEnv,
+  ) {
+    this.list = [initial];
   }
 
-  trigger(f: Chained): number | undefined {
-    if (!follows(this.last, f)) return undefined;
-    let lo = 0;
-    let hi = this.list.length - 1;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      const k = this.list[mid];
-      if (k !== undefined && follows(k, f)) hi = mid;
-      else lo = mid + 1;
-    }
-    return lo;
+  get arguments(): ArgumentsByKey | undefined {
+    return this.env.arguments;
+  }
+
+  get last(): Knowledge {
+    const last = this.list.at(-1);
+    if (last === undefined) throw new Error('Missing construction');
+    return last;
+  }
+
+  derive(f: Chained, currentOnly = false): Derivation | undefined {
+    return currentOnly
+      ? explain(this.last, f, this.env.arguments, true)
+      : drain(this.deriveSteps(f));
+  }
+
+  *deriveSteps(f: Chained): Ticking<Derivation | undefined> {
+    const current = yield* explanationSteps(this.last, f, this.env.arguments);
+    const k = this.env.construction;
+    // Resolving an inline term may change the chosen carrier or the integer basis.
+    if (!k || k === this.list[0] || f.expressions || current?.cost === 0) return current;
+    const base = yield* explanationSteps(k, f);
+    return base && (!current || base.cost <= current.cost) ? base : current;
+  }
+
+  /** Position in final display order, independent of the order of the input snapshots. */
+  order(shown: readonly FoundFact[]): void {
+    shown.forEach((f, i) => this.at.set(f.key, i + 1));
+  }
+
+  owner(d: Derivation): number {
+    return Math.max(0, ...d.parents.map((p) => this.at.get(p) ?? 0));
   }
 }
 
 export interface Ranked {
   readonly shown: FoundFact[];
-  /** Confirmed facts that follow, each with the snapshot it follows from. */
-  readonly hidden: { readonly fact: FoundFact; readonly at: number }[];
+  readonly hidden: {
+    readonly fact: FoundFact;
+    readonly at: number;
+    readonly derivation: Derivation;
+  }[];
   readonly snapshots: Snapshots;
+  readonly beyond: number;
 }
 
-/**
- * The ranked facts (one knowledge per shown fact, in bounded steps). Once `stopped()` (the
- * host's time budget), the facts not yet checked are shown in the preliminary order.
- */
+/** ADR-0173. When a mixed class supplies MX and MY, retain the independently
+ * checked identification as well. A class of radii in a fold stays together. */
+function identifiesMidpoint(f: FoundFact, d: Derivation, shown: readonly FoundFact[]): boolean {
+  if (f.kind !== 'equal' || !f.expressions || f.chain) return false;
+  const m = f.expressions.find((a) => a.kind === 'ref');
+  const mid = f.expressions.find((a) => a.kind === 'call' && a.tool === 'midpoint');
+  if (!m || mid?.kind !== 'call') return false;
+  const [x, y] = mid.args;
+  if (x?.kind !== 'ref' || y?.kind !== 'ref' || x.id === y.id) return false;
+  const parents = d.parents.map((k) => shown.find((v) => v.key === k));
+  if (parents.some((p) => !p || p.tier === 4)) return false;
+  return parents.some((p) => {
+    if (p?.kind !== 'length' || !p.chain || p.chain.length < 2) return false;
+    const ends = new Set<number>();
+    for (const link of p.chain) {
+      const scale = link.args[4];
+      if (link.expressions || !scale || !('lit' in scale) || scale.lit.num !== scale.lit.den)
+        continue;
+      for (const j of [0, 2]) {
+        const a = link.args[j],
+          b = link.args[j + 1];
+        if (!a || !b || !('id' in a) || !('id' in b)) continue;
+        if (a.id === m.id) ends.add(b.id);
+        if (b.id === m.id) ends.add(a.id);
+      }
+    }
+    return ends.has(x.id) && ends.has(y.id);
+  });
+}
+
+class Display {
+  readonly snaps: Snapshots;
+  private readonly shown: FoundFact[] = [];
+  private readonly hidden: { fact: FoundFact; derivation: Derivation }[] = [];
+  private readonly inputs: FactData[] = [];
+  private beyond = 0;
+
+  constructor(
+    private readonly env: RankEnv,
+    initial: Knowledge,
+    private readonly stopped: () => boolean,
+  ) {
+    this.snaps = new Snapshots(initial, env);
+  }
+
+  /** ADR-0185. Test only title candidates, before adding this class to the
+   * closure. Unexplained links and links with costly explanations stay. */
+  private *headline(f: FoundFact): Ticking<FoundFact> {
+    const links = f.chain;
+    if (!links || links.length < 2 || f.standard || f.identification || !this.shown.length)
+      return f;
+    const original = f.focusLinks ?? links.map((_, i) => i);
+    if (original.length < 2) return f;
+    const focusLinks: number[] = [];
+    for (const i of original) {
+      if (this.stopped()) return f;
+      const link = links[i];
+      if (!link) return f;
+      if (i !== original[0]) yield undefined;
+      const d = yield* this.derive(link);
+      if (!d || d.cost >= LONG_DERIVATION_COST) focusLinks.push(i);
+    }
+    if (this.stopped() || !focusLinks.length || focusLinks.length === original.length) return f;
+    return { ...f, focusLinks };
+  }
+
+  /** Never grant a premise when a result limit prevents it from being displayed. */
+  *show(f: FoundFact): Ticking<void> {
+    if (this.shown.length >= (this.env.limit ?? Infinity)) {
+      this.beyond++;
+      return;
+    }
+    this.shown.push(yield* this.headline(f));
+    if (this.stopped()) return;
+    const links = claimsOf(f, this.env.arguments);
+    if (links.length === 0) {
+      this.snaps.list.push(this.snaps.last);
+      return;
+    }
+    this.inputs.push(...links);
+    const e = this.env;
+    const g = knowledgeSteps(e.doc, e.registry, e.kinds, {
+      extra: [...this.inputs],
+      previous: this.snaps.last,
+      values: e.values,
+      ...(e.terms === undefined ? {} : { terms: e.terms }),
+    });
+    // A stop must abandon the pending rebuild immediately (ADR-0052).
+    while (!this.stopped()) {
+      const r = g.next();
+      if (r.done) {
+        this.snaps.list.push(r.value);
+        yield undefined;
+        return;
+      }
+      yield undefined;
+    }
+  }
+
+  /** A partial derivation cannot hide a checked statement. */
+  private *derive(f: Chained): Ticking<Derivation | undefined> {
+    const g = this.snaps.deriveSteps(f);
+    while (!this.stopped()) {
+      const next = g.next();
+      if (next.done) return next.value;
+      yield undefined;
+    }
+    return f.derivation;
+  }
+
+  /** Show a long fact only after exhausting shortcuts through the unexplained ones. */
+  *consider(f: FoundFact, long?: FoundFact[]): Ticking<void> {
+    if (!this.stopped()) {
+      const c = this.snaps.last.closure;
+      const group = parallelChords(c, f, this.shown) ?? centralConic(c, f, this.shown);
+      if (group) return yield* this.show(group);
+    }
+    const d = yield* this.derive(f);
+    const axis = !this.stopped() && discoveredAxis(this.snaps.last.closure, f, d, this.shown);
+    if (axis && d) return yield* this.show({ ...f, tier: 4, standard: axis, derivation: d });
+    if (d === undefined) {
+      if (this.stopped()) return yield* this.show({ ...f, tier: 1, rankingIncomplete: true });
+      const placement = knownCarrier(f.kind, f, this.snaps.list[0]?.closure);
+      yield* this.show({ ...f, tier: 1, ...(placement ? { carrierKnown: true as const } : {}) });
+    } else if (!this.stopped() && identifiesMidpoint(f, d, this.shown))
+      yield* this.show({ ...f, tier: 3, derivation: d });
+    else if (!this.stopped() && structureFromAngles(this.snaps.last, f, d, this.snaps.arguments))
+      yield* this.show({ ...f, tier: 2, derivation: d, fromAngles: true });
+    else if (d.cost < LONG_DERIVATION_COST) this.hidden.push({ fact: f, derivation: d });
+    else if (long) long.push({ ...f, tier: 2, derivation: d });
+    else {
+      const standard = attribute(this.shown, d.parents);
+      yield* this.show(
+        standard ? { ...f, tier: 4, standard, derivation: d } : { ...f, tier: 2, derivation: d },
+      );
+    }
+  }
+
+  finish(): Ranked {
+    const shown = displayOrder(this.shown);
+    this.snaps.order(shown);
+    const hidden = this.hidden.map((h) => ({ ...h, at: this.snaps.owner(h.derivation) }));
+    return { shown, hidden, snapshots: this.snaps, beyond: this.beyond };
+  }
+}
+
+/** Library conclusions inherit only the premises of their actual matches. */
+function theorem(f: FoundFact): FoundFact {
+  const s = f.standard;
+  if (!s) return f;
+  const d: Derivation = {
+    rule: 'library',
+    cost: 1,
+    parents: s.parents,
+    steps: [
+      {
+        rule: s.name,
+        inputs: s.parents,
+        output: f.key,
+      },
+    ],
+  };
+  return { ...f, tier: 4, derivation: d };
+}
+
+/** All inputs are checked facts. Identification and library slots are reserved at confirmation. */
 export function* rankFacts(
   facts: readonly FoundFact[],
   env: RankEnv,
   k0: Knowledge,
   stopped: () => boolean = () => false,
 ): Ticking<Ranked> {
-  const pre = preliminary(facts, env.kinds, env.order);
-  const shown: FoundFact[] = [];
-  const hidden: { fact: FoundFact; at: number }[] = [];
-  const snaps = new Snapshots([k0]);
+  const units = new Map<string, FoundFact>();
+  for (const f of facts) {
+    if (!units.has(f.key) || f.identification || f.standard) units.set(f.key, f);
+  }
+  const pre = preliminary([...units.values()], env.kinds, env.order, k0.closure);
+  const d = new Display(env, k0, stopped);
+  for (const f of pre) if (f.identification) yield* d.show({ ...f, tier: 3 });
+  const standards = pre.filter((f) => f.standard).sort((a, b) => Number(!a.tag) - Number(!b.tag));
+  for (const f of standards) yield* d.show(theorem(f));
+  const long: FoundFact[] = [];
   for (const f of pre) {
-    const at = stopped() ? undefined : snaps.trigger(f);
-    if (at !== undefined) {
-      hidden.push({ fact: f, at });
-      continue;
-    }
-    shown.push(f);
-    if (stopped()) continue;
-    const k = yield* rebuild(env, [...shown, ...hidden.map((h) => h.fact)], stopped);
-    if (k === undefined) continue;
-    snaps.list.push(k);
-    yield undefined;
+    if (f.standard || f.identification) continue;
+    yield* d.consider(f, long);
+    if (!stopped()) yield undefined;
   }
-  return { shown, hidden, snapshots: snaps };
-}
-
-/**
- * The knowledge with these facts known (the facts hidden so far too: each follows from the facts
- * shown before it), in bounded steps; undefined once `stopped()`. After a stop no snapshot is
- * read again, and the find job runs the ranking's remaining work in one step (ADR-0052), so a
- * rebuild must not go on.
- */
-function* rebuild(
-  env: RankEnv,
-  known: readonly FoundFact[],
-  stopped: () => boolean,
-): Ticking<Knowledge | undefined> {
-  const g = knowledgeSteps(env.doc, env.registry, env.kinds, {
-    extra: known.flatMap((x) => claimsOf(x)),
-    values: env.values,
-    ...(env.terms === undefined ? {} : { terms: env.terms }),
-  });
-  for (let r = g.next(); ; r = g.next()) {
-    if (r.done === true) return r.value;
-    if (stopped()) return undefined;
-    yield undefined;
+  for (const f of long) {
+    yield* d.consider(f);
+    if (!stopped()) yield undefined;
   }
+  return d.finish();
 }

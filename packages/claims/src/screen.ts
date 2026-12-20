@@ -25,6 +25,8 @@ import { argMismatch, paramAt, type ClaimKindSpec } from './kind';
 import { judgingFactor, perturbFree, scaledArgs } from './perturb';
 import { freeKey, gliderExprs } from './prepare';
 import { addProbes } from './probes';
+import { drawSample } from './sampler';
+import { samplingProblem } from './sampling-domain';
 
 /** A candidate's argument: an object of the figure, or an exact literal. */
 export type ScreenArg = { readonly id: number } | { readonly lit: Rational };
@@ -39,8 +41,14 @@ export interface Screen {
   readonly values: ReadonlyMap<number, Value<number>>;
   /** The figure's free inputs (findFree), in construction order. */
   readonly free: readonly FreeInput[];
+  /** Evaluated carrier for a free glider's local parameter scale. */
+  glider(input: FreeInput): Value<number> | undefined;
+  /** A nearby drawing for screening. An invalid sampling domain yields no sample. */
+  localSample(seed: Seed): Document | undefined;
   /** Decides kind(args) in the current figure by the numeric rung. */
   decide(kind: ClaimKindSpec, args: readonly ScreenArg[]): ScreenDecision;
+  /** Dimensionless residual on the same normalized scale as the numeric rung. */
+  residual(kind: ClaimKindSpec, args: readonly Value<number>[]): number;
   /** The arguments' values in the current figure, or why they are not all available. */
   argValues(kind: ClaimKindSpec, args: readonly ScreenArg[]): Value<number>[] | Undefined;
 }
@@ -145,6 +153,26 @@ export function* screenSteps(
     values: base,
     free,
     decide,
+    glider,
+    localSample: (draw) => localDraw(doc, free, ctx, gliderValue, draw),
+    residual: (kind, args) => kind.residual(scaledArgs(args, k), ctx),
     argValues: (kind, args) => valuesOf(kind, args, base),
   };
+}
+
+/** Noise alone respects every claim's frame. Invalid sampling domains supply no evidence. */
+function localDraw(
+  doc: Document,
+  free: readonly FreeInput[],
+  baseCtx: EvalContext,
+  gliderObjects: ReadonlyMap<string, Value<number>>,
+  draw: Seed,
+): Document | undefined {
+  if (samplingProblem(doc, free) !== undefined) return undefined;
+  return drawSample(
+    { doc, free, ordered: [], baseCtx, gliderObjects, frame: { similarity: false, mirror: false } },
+    'local',
+    draw,
+    false,
+  );
 }

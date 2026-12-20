@@ -1,6 +1,7 @@
 import { inexact, isInexact, type Field } from '@geomira/num/field';
 import { fromNumber } from '@geomira/num/rational';
 import { EPS } from '@geomira/num/tolerance';
+import { encloseCenter } from '../kimberling/enclose';
 import { triangleWeights } from '../kimberling/evaluate';
 import type { ToolSpec, EvalContext } from '../tool';
 import { type Value, pointOf, undef } from '../value';
@@ -56,11 +57,18 @@ function kimberling<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext)
     n.exact === undefined ? F.toNumber(n.v) : n.exact.den === 1n ? Number(n.exact.num) : NaN;
   if (!Number.isInteger(i) || i < 1 || i > 200)
     return undef('The Kimberling index must be an integer from 1 to 200');
+  // ADR-0189. A rounded double is only a proposed discrete index.
+  // An interval that merely contains that integer cannot select a center.
+  if (F.kind === 'interval' && n.exact === undefined) {
+    const k = F.fromRational(fromNumber(i));
+    if (isInexact(k) || !F.eq(n.v, k)) return inexact('Unresolved Kimberling index');
+  }
   const vertices = args.slice(0, 3);
   const t = triangle(F, vertices, ctx, 'kimberling');
   if ('kind' in t) return t;
   const classical = classicalCenters[i - 1];
   if (classical) return classical(F, vertices, ctx);
+  if (F.kind === 'interval') return encloseCenter(F, t, i, ctx);
   if (F.kind !== 'float')
     return inexact('This Kimberling center uses numerical barycentric coordinates');
   return location(F, t, i);

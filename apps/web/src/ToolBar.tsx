@@ -1,3 +1,5 @@
+import { DISCOVERY_ACTIONS, type Discover } from './discovery-commands';
+import { DiscoveryPalette } from './DiscoveryPalette';
 import { AVAILABLE_GROUPS } from './available-tools';
 import { chooseTool } from '@geomira/editor/selection-tool';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -30,9 +32,16 @@ export interface PaletteProps extends ToolBarProps {
   readonly folded?: readonly string[];
   /** Folds or opens a group; without it the headings are plain text. */
   readonly onFold?: (group: string) => void;
+  readonly onDiscover?: Discover;
 }
 
-type Group = (typeof AVAILABLE_GROUPS)[number];
+const DISCOVERY_GROUP = { id: 'discovery', label: 'Discover', tools: [] } as const;
+type Group = (typeof AVAILABLE_GROUPS)[number] | typeof DISCOVERY_GROUP;
+
+// Keep Measure at the end so scrolling to its last tool reveals the entire phone group.
+const WITH_DISCOVERY = AVAILABLE_GROUPS.flatMap<Group>((group) =>
+  group.id === 'measure' ? [DISCOVERY_GROUP, group] : [group],
+);
 
 /**
  * Quick gains and loses rows as tools enter the recent list. Keep a palette pick at its
@@ -60,11 +69,6 @@ function usePickAnchor(horizontal: boolean) {
   };
 }
 
-/** The keys of the toolbar's focusable buttons in page order: `fold:` a heading, else a tool. */
-function stopsOf(groups: readonly Group[], shown: (g: Group) => readonly ToolUI[], fold: boolean) {
-  return groups.flatMap((g) => [...(fold ? [`fold:${g.id}`] : []), ...shown(g).map((t) => t.id)]);
-}
-
 /**
  * The tool palette (Geomdraw's left column; on a phone a strip along the bottom): the editor's
  * tools in their labelled groups (packages/editor tool-groups), each an icon with its
@@ -81,7 +85,14 @@ export function Palette(p: PaletteProps) {
   const anchor = usePickAnchor(horizontal);
   const shown = (g: Group) =>
     folded.includes(g.id) ? g.tools.filter((t) => t.id === state.tool) : g.tools;
-  const stops = stopsOf(AVAILABLE_GROUPS, shown, onFold !== undefined);
+  const groups = p.onDiscover && DISCOVERY_ACTIONS.length ? WITH_DISCOVERY : AVAILABLE_GROUPS;
+  const stops = groups.flatMap((g) => {
+    const ids =
+      g.id === DISCOVERY_GROUP.id && !folded.includes(g.id)
+        ? DISCOVERY_ACTIONS.map((a) => a.id)
+        : shown(g).map((t) => t.id);
+    return onFold ? [`fold:${g.id}`, ...ids] : ids;
+  });
   const stop = stops.includes(focus) ? focus : stops[0];
   return (
     <nav className="palette" aria-label="Tool palette">
@@ -91,10 +102,10 @@ export function Palette(p: PaletteProps) {
         aria-label="Tools"
         aria-orientation={horizontal ? 'horizontal' : 'vertical'}
         onKeyDown={(e) => {
-          roveFocus(e, horizontal, 'button[data-tool], button[data-fold]');
+          roveFocus(e, horizontal, 'button[data-tool], button[data-fold], button[data-discovery]');
         }}
       >
-        {AVAILABLE_GROUPS.map((g) => (
+        {groups.map((g) => (
           <PaletteGroup
             key={g.id}
             group={g}
@@ -111,7 +122,7 @@ export function Palette(p: PaletteProps) {
   );
 }
 
-function PaletteGroup(p: {
+interface PaletteGroupProps {
   readonly group: Group;
   readonly tools: readonly ToolUI[];
   readonly folded: boolean;
@@ -119,7 +130,9 @@ function PaletteGroup(p: {
   readonly setFocus: (key: string) => void;
   readonly anchor: (button: HTMLButtonElement) => void;
   readonly props: PaletteProps;
-}) {
+}
+
+function PaletteGroup(p: PaletteGroupProps) {
   const { group: g, stop, setFocus } = p;
   const { store, state, onChoose, card, onFold } = p.props;
   return (
@@ -144,6 +157,9 @@ function PaletteGroup(p: {
             {g.label}
           </button>
         </h4>
+      )}
+      {g.id === DISCOVERY_GROUP.id && !p.folded && p.props.onDiscover && (
+        <DiscoveryPalette onDiscover={p.props.onDiscover} stop={stop} setFocus={setFocus} />
       )}
       {p.tools.length > 0 && (
         <div className="pgrid">

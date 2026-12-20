@@ -11,6 +11,45 @@ import { threshold } from './mutation-summary';
 const ROOT = join(import.meta.dirname, '..');
 const D = 'packages/discovery/src';
 
+// ADR-0256. Keep the previous ids and the order of every new group explicit.
+const ADDITIONAL_SHARDS = [
+  'discovery-positions',
+  'discovery-branches',
+  'discovery-angle-closure',
+  'discovery-angle-lattice',
+  'discovery-angle-sources',
+  'discovery-ratios',
+  'discovery-ratio-rows',
+  'discovery-lattice',
+  'discovery-provenance',
+  'discovery-definition',
+  'discovery-paths',
+  'discovery-inline',
+  'discovery-mapping',
+  'discovery-symmetries',
+  'discovery-auxiliary',
+  'discovery-aux-circles',
+  'discovery-aux-search',
+  'discovery-precision',
+  'discovery-contacts',
+  'discovery-contact-power',
+  'discovery-secants',
+  'discovery-radii',
+  'discovery-centers',
+  'discovery-conditions',
+  'discovery-ranking',
+  'discovery-search',
+  'discovery-motion',
+  'discovery-lines',
+  'discovery-harmonic',
+  'discovery-angles',
+  'discovery-configurations',
+  'discovery-incidences',
+  'discovery-euler',
+  'discovery-tangents',
+  'discovery-groups',
+];
+
 /** Files selected by a Stryker `mutate` list (positive globs, then `!` exclusions). */
 function selected(patterns: readonly string[], universe: readonly string[]): string[] {
   const plus = patterns.filter((p) => !p.startsWith('!')).map(fileOf);
@@ -23,7 +62,7 @@ function selected(patterns: readonly string[], universe: readonly string[]): str
 describe('the discovery mutation gate', () => {
   const shards = SHARDS.filter((s) => s.pkg === 'discovery');
 
-  it('fourteen shards (thirteen file groups and every other file), gated at 75 %', () => {
+  it('forty-nine shards (48 file groups and every other file), gated at 75 %', () => {
     expect(shards.map((s) => s.id)).toEqual([
       'discovery-a',
       'discovery-b',
@@ -38,9 +77,10 @@ describe('the discovery mutation gate', () => {
       'discovery-k',
       'discovery-l',
       'discovery-m',
+      ...ADDITIONAL_SHARDS,
       'discovery',
     ]);
-    expect(shards.map((s) => s.parent)).toEqual(Array.from({ length: 14 }, () => ''));
+    expect(shards.map((s) => s.parent)).toEqual(Array.from({ length: 49 }, () => ''));
     expect(shards[0]?.mutate).toContain(`${D}/closure.ts`);
     expect(shards[1]?.mutate).toContain(`${D}/candidates.ts`);
     expect(shards[2]?.mutate).toContain(`${D}/lemmas.ts`);
@@ -49,6 +89,19 @@ describe('the discovery mutation gate', () => {
       `!${D}/index.ts`,
     ]);
     expect(threshold('discovery')).toBe(75);
+  });
+
+  it('the new discovery families have dedicated jobs and new files still enter the last shard', () => {
+    const owners = (name: string) =>
+      shards.filter((s) => inScope(s, `${D}/${name}.ts`, 1, 1)).map((s) => s.id);
+    expect(owners('affine')).toEqual(['discovery-mapping']);
+    expect(owners('triangle-library-nine')).toEqual(['discovery-euler']);
+    expect(owners('ratio-aa')).toEqual(['discovery-ratios']);
+    expect(owners('hunt')).toEqual(['discovery-positions']);
+    expect(owners('precision')).toEqual(['discovery-precision']);
+    expect(owners('find')).toEqual(['discovery']);
+    expect(owners('an-unlisted-file')).toEqual(['discovery']);
+    expect(owners('index')).toEqual([]);
   });
 
   it("the shards partition stryker.discovery.json's files, each file in exactly one", () => {

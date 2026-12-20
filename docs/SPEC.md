@@ -30,14 +30,17 @@ ADR-0035 and ADR-0036), the problem library,
 write-ups, general animation, macros, accounts. Constructed numerical loci and
 single-driver sweep playback moved into the public app by ADR-0100.
 
-### Public release boundary (ADR-0065, ADR-0093, ADR-0098)
+### Public release boundary (ADR-0065, ADR-0093, ADR-0098, ADR-0111)
 
 Hosted and single-file builds evaluate claims on the current drawing. They show the marks,
 timed notices and results in Objects → Claims described in ADR-0093 and ADR-0098.
-The dedicated Claim tool, multi-figure tests, discovery, branch fixes and result previews
-remain internal. Public builds must never run those jobs, warm their workers or subscribe
-to their results. Only explicitly selected internal development and test build modes can
-enable them. URL parameters, persisted settings and document data cannot do so.
+Hosted, installed offline and single-file builds also offer What is special? (`find`) and
+Special positions (`hunt`), with an explicit preview of a position. Both start on demand.
+Keep the dedicated Claim tool, local/global Test interface, counterexample documents, branch
+diagnosis and branch-fix previews internal. Public builds must never dispatch `testClaim` or
+`branchFix`, prewarm the search worker or subscribe to internal test results. Discovery may run local
+checks within a search. Only explicitly selected internal development and test build modes
+enable the other jobs. URL parameters, settings and document data cannot enable them.
 
 `claim` and `assume` remain language/document data, preserved through parsing, printing, edits,
 rename, undo, saving, sharing and reopening. ADR-0077 retires the figure randomizer. The internal claim sampler
@@ -105,6 +108,12 @@ sin/cos/atan2 → T | Inexact, fromRational, toNumber }`.
   squares, otherwise `Inexact`; trig `Inexact` except exact special values (0°, 90°, …).
 - `ModPField` (p = 2^61 − 1): exact; `sign` returns 'none' (no ordering), so any
   sign-based selector or hypothesis is not evaluable mod p; sqrt/trig `Inexact`.
+- Discovery uses a separate interval field with 1,536 fractional bits. It rounds bounds
+  outwards. A nonzero discrepancy vetoes the finding. Inadequate resolution, excessive
+  growth along the construction path and unsupported operations also withhold the finding.
+  No interval can turn an undefined or failed local check into a success. This guard leaves
+  the drawing, numeric claim evaluator and exact rungs unchanged (ADR-0124, ADR-0129,
+  ADR-0158, ADR-0161, ADR-0180, ADR-0200, ADR-0217).
 `Inexact` propagates like Undefined but means "not representable in this field".
 `withDivisorLog(F)` and `withSqrtLog(F)` record every divisor and every square-root
 request (used for NDG conditions and "unsupported" reasons).
@@ -319,7 +328,7 @@ centre), X* is NOT draggable (stated rule, tested). Inversion inherits this unch
 order, pure. `evaluateFrom` (incremental) must equal a full evaluate. The float run draws
 the figure; the Rational run is the oracle; the ModP run serves the tester (§10.5).
 
-## 10. Retained internal claims engine and document hypotheses (packages/claims)
+## 10. Claims engine and document hypotheses (packages/claims)
 ### 10.1 Claim kinds
 collinear · concyclic · concurrent · parallel · perpendicular · on(P, curve) ·
 tangent(curve, curve) · equal points · `AB = k·CD` (k exact) · `AB/CD = EF/GH` or
@@ -408,6 +417,61 @@ INCONCLUSIVE. Global findings are information, never a red badge.
 Never the words "proved", "proof", "proven" (CLAUDE.md). Every result carries its seed
 and its counterexample documents.
 
+### 10.6 Discovery (packages/discovery)
+A search uses the construction and its hypotheses. The stated claims, object names, example
+identity and explanatory text give no ranking hints. The current drawing and nearby samples
+screen candidates. Every reported link passes the local check and independent numerical
+guards, including a check under motion (ADR-0131). A recognized triangle center needs its
+own confirmation. A theorem may use that identification only as a displayed premise.
+Validate the prerequisites of a construction explanation, including whether a reported
+second intersection is distinct (ADR-0189, ADR-0227).
+
+When contacts can merge, look between ordinary single-input samples. Use up to eight
+refinements per motion and up to 16 steps on either side of a contact (ADR-0250,
+ADR-0251). Test the resulting claim under its hypotheses. A false answer withholds the
+link. These extra checks never increase the local tally. Apply the same rule when a
+hidden entry is opened.
+
+Order the results as follows (ADR-0107, ADR-0110, ADR-0117, ADR-0215).
+
+1. Relations with no complete derivation from the construction and earlier findings.
+2. Longer derivations with cost at least `LONG_DERIVATION_COST` (20). Use the cheapest
+   witness found. Definitions are free. Count applications and the costs of their inputs.
+   An angle combination counts the absolute integer row coefficients and the costs of
+   the premises. Retain the actual rows, dependencies and orientation checks.
+   Also show a checked new circle or alignment obtained from an angle condition
+   or a combination of angle relations (ADR-0259), even when its derivation is
+   short. Include parallelism from a stated or displayed angle equality or a bisector
+   combined with another angle rule (ADR-0265). Label the converse with its actual
+   cost. Use the standard group when a
+   named theorem applies. Immediate angle consequences of known circles stay hidden.
+3. Locally checked identifications. Keep the names visible when grouping them.
+4. Standard configurations, folded by triangle where possible. Label identifications
+   and standard groups **Configuration**. Put the short name beside the tag without a
+   theorem description (ADR-0255). Keep the checked statement, evidence and available
+   derivation for each member.
+5. Construction facts and short consequences. Keep the full index, with its counts,
+   filters and reasons. Page six entries at a time. An entry requires individual checking
+   before it can be presented as a finding or added to the document (ADR-0114).
+
+Search up to 20,000 candidates and count up to 2,000,000 tuples per kind, with a first
+look at 1,000. The default limits are 60 local tests at 200 samples and 50 results.
+Use up to 24 base triangles, 5,160 center or point roles and 128 point matches.
+Check up to 4,000 patterns and keep up to 64 facts per library scan. Try up to 120 point
+pairs and 20,000 checks on temporary constructions. Show the applicable limits, actual
+counts and any early stop. Keep the names of skipped kinds visible and group their reasons
+under **Not searched** (ADR-0249).
+
+**Special positions** uses up to 4,000 candidates and counts up to 200,000 tuples per kind.
+Shortlist up to 24 targets and return at most 12 confirmed positions (ADR-0246).
+Recheck the statements on the rounded placement, require the hypotheses and preserve
+defined objects. Evidence at a position concerns that placement alone. Its draft is
+separate from the document.
+Only start either search on an explicit request. Loading, dragging and editing do
+not start searches. The app requests a stop at 20 seconds for either job. A partial result can include
+completed checks only. Group any relations whose comparisons were interrupted under
+**Ranking incomplete** (ADR-0234). Cancellation discards the run.
+
 ## 11. Language (packages/lang)
 ### 11.1 Statements
 `name = expr [attrs]` · `claim <claim> [name=…]` · `assume <condition>` ·
@@ -475,6 +539,9 @@ History is bounded to ten ordinary revisions per document, 128 revisions and 8 M
 sole document copies, unresolved conflicts and restore predecessors are protected. Capacity
 failure refuses a save instead of evicting protected data. Legacy current/previous slots
 migrate together after whole-document validation, retaining originals until commit.
+With no valid link or saved document, startup keeps the editor's existing empty drawing.
+Recovery completion alone must not reset Write-up mode or invalidate file confirmation
+(ADR-0269). A real document change still requires review.
 See `docs/persistence.md` for the integration interface and lifecycle/platform limits. Portable documents (ADR-0069):
 File offers named New/Open/Save/Save As with canonical `.geo` input/download fallback.
 Complete file validation precedes replacement; unapplied drafts and failed recovery require
@@ -550,6 +617,13 @@ reasons; first the Measurements: every number with its definition and value as s
 each row has an eye that hides or shows its object, ADR-0060), Layers (shown, active, locked;
 a new layer, a layer's name and "move the selection here" from the panel, ADR-0060), Help.
 Style is edited in the object card. Objects includes the current claim results (ADR-0098).
+Objects → Claims also exposes discovery, including on a drawing with no claims. The palette,
+tool search and standalone commands `find`, `discover` and `hunt` reach the same actions
+(ADR-0111). Display progress, cancellation, limits and stale status. Present unexplained
+findings, longer derivations and angle converses, tested identifications, folded standard groups and inspectable
+short consequences in order (ADR-0110, ADR-0114). Each checked statement offers evidence,
+a reason, highlighting and one undoable edit. Bind searches, follow-up actions and positions
+to the original construction, claims, assumptions and request (ADR-0106).
 The separate Claims panel with local/global tests and counterexample documents remains internal (ADR-0065). While objects are selected a selection bar floats on the canvas with what can be done to all of
 them in one click (ADR-0060). Command bar with registry autocomplete (several statements separated by `;` are one edit,
 ADR-0061); shortcuts and help
@@ -560,14 +634,15 @@ from the header's claim box, which lists the forms it reads, completes the word 
 and says what it could not read (the word, its column, the form to write); the logic is in
 packages/editor (claim-tool.ts, claim-bar.ts).
 
-## 16. Internal-build worker job protocol (ADR-0065)
-`runJob(job)` is a pure generator in packages/claims yielding progress after each sample
-(cancellable, time-sliceable). Jobs: `{ kind: 'testClaim', regime: 'local'|'global',
-docText, claim, seed, n }`; packages/discovery adds 'find', 'hunt' and 'branchFix' (Run 17,
-ADR-0035, ADR-0036; Phase 2 adds 'prove'). apps/web runs jobs in a Web
-Worker in explicitly opted-in internal builds; public dispatch and warming are disabled.
-In internal builds without workers, the page runs them in ≤ 16 ms slices (tested in v1.1 from
-file://).
+## 16. Worker job protocol (ADR-0065, ADR-0111)
+The public worker accepts the cancellable, time-sliceable `find` and `hunt` generators in
+packages/discovery (ADR-0035). The host, fallback and worker receiver each enforce the
+build boundary. Explicit internal builds also accept `testClaim` in packages/claims
+(`local` or `global`, document, claim, seed and sample count) and `branchFix` in
+packages/discovery (ADR-0036). The claim tester yields progress after each sample.
+Public builds start the search worker only on request. Without workers the page runs
+allowed jobs in slices (ADR-0030, ADR-0037, ADR-0052). The 150-object finder gate
+requires every task to stay at or below 150 ms and fewer than 1% above 16 ms.
 
 ## 17. Testing laws, gates and budgets
 L1 evaluate total; no NaN/±Infinity in Values (fuzzed). L2 determinism; evaluateFrom ≡

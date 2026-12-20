@@ -1,6 +1,6 @@
 /** Normal pending initialization is not a failure alert that may resize a live canvas. */
 import { expect, test } from '@playwright/test';
-import { openApp, tool, text } from './helpers';
+import { command, expectLines, openApp, tab, tool, text } from './helpers';
 import { nativeWorldPoint, pointText } from './native-pointer';
 import { holdConnections } from './recovery-helpers';
 
@@ -92,4 +92,56 @@ test('initial Not saved state still offers explicit Recovery backup before stora
   await recovery.getByRole('button', { name: 'Download .geo backup', exact: true }).click();
   expect((await download).suggestedFilename()).toMatch(/\.geo$/u);
   await expect(page.getByRole('status', { name: 'Local save status' })).toContainText('Not saved');
+});
+
+// ADR-0269. Users can open a file or choose Source before startup reads local storage.
+for (const restored of [false, true]) {
+  const initial = restored ? 'a saved drawing' : 'no saved drawing';
+  test('confirming a file while startup finds ' + initial, async ({ page }) => {
+    const status = page.getByRole('status', { name: 'Local save status' });
+    if (restored) {
+      await openApp(page, './index.html');
+      await expect(status).toContainText('Saved locally');
+      await command(page, 'R = (4, 5)');
+      await expect(status).toContainText('Saved locally');
+    }
+    await holdConnections(page, true);
+    await openApp(page, './index.html');
+    await expect(page.locator('html')).toHaveAttribute('data-held-storage', 'yes');
+    await page.getByLabel('Open .geo file', { exact: true }).setInputFiles({
+      name: 'incoming.geo',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('@version 1\n@title "Incoming"\nP = (1, 2)\n'),
+    });
+    const dialog = page.getByRole('dialog', { name: 'Document files' });
+    await dialog.getByRole('button', { name: 'Continue' }).click();
+    await expect(dialog.getByRole('status')).toContainText('Saving before replacement');
+    await page.evaluate(() => window.dispatchEvent(new Event('release-storage')));
+    if (restored) {
+      await expect(dialog.getByRole('alert')).toContainText('The figure changed');
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+      await expectLines(page, 'R = (4, 5)');
+    } else {
+      await expect(dialog).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'File: Incoming', exact: true })).toBeVisible();
+      await expectLines(page, 'P = (1, 2)');
+    }
+  });
+}
+
+test('choosing Source before empty startup finishes keeps the editor open', async ({ page }) => {
+  await holdConnections(page, true);
+  await openApp(page, './index.html');
+  await expect(page.locator('html')).toHaveAttribute('data-held-storage', 'yes');
+  await tab(page, 'Write-up');
+  await expect(page.locator('.writeup-surface .cm-content')).toBeVisible();
+  const source = page.getByRole('button', { name: 'Source', exact: true });
+  await source.click();
+  await expect(source).toHaveAttribute('aria-pressed', 'true');
+  await page.evaluate(() => window.dispatchEvent(new Event('release-storage')));
+  await expect(page.getByRole('status', { name: 'Local save status' })).toContainText(
+    'Saved locally',
+  );
+  await expect(source).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('textbox', { name: 'Write-up source' })).toBeVisible();
 });

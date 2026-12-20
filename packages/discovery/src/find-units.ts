@@ -7,6 +7,7 @@
  * units to test, in test order, from the screen's true facts (ADR-0039 decision 6; the find job
  * groups them once per round, ADR-0052).
  */
+import type { MiquelBase } from './patterns';
 import type { Document } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
 import type { Value } from '@geomira/kernel/value';
@@ -15,9 +16,11 @@ import type { Closure, FactData } from './closure';
 import type { Candidate, Pools } from './candidates';
 import { asFact, type Known } from './confirm';
 import { knowledgeSteps, type Knowledge } from './derive';
+import { constructionClass } from './class-route';
 import { groupKind, type GroupEnv, type TrueFact, type Unit } from './group';
+import { orderOf } from './priority';
 import { lemmaTagger } from './lemmas';
-import { claimsOf, follows } from './rank';
+import { claimsOf, follows } from './explain';
 import { objectKey } from './terms';
 import { TICK } from './ticking';
 import type { Fact, FoundFact, LemmaTag } from './types';
@@ -126,9 +129,11 @@ export class Learned implements Known {
   *learn(f: FoundFact): Generator<undefined, void, unknown> {
     if (this.rebuilds >= MAX_LEARNED) return;
     this.rebuilds++;
+    if (f.expressions) return;
     this.given.push(...claimsOf(f));
     this.knowledge = yield* knowledgeSteps(this.env.doc, this.env.registry, this.env.kinds, {
-      extra: this.given,
+      extra: [...this.given],
+      previous: this.knowledge,
       values: this.env.values,
       terms: this.knowledge.closure.terms,
     });
@@ -139,25 +144,27 @@ export class Learned implements Known {
 export interface Screened {
   readonly kinds: ClaimKinds;
   readonly pools: Pools;
-  readonly knowledge: { readonly closure: Closure };
+  readonly knowledge: Knowledge;
   /** Screen-true facts of the grouped kinds, by kind (construction facts included). */
   readonly trueFacts: ReadonlyMap<string, readonly TrueFact[]>;
   /** Screen-true facts of the other kinds that do not follow from the construction. */
   readonly singles: readonly Candidate[];
   /** Each kind's registry index (the test order). */
   readonly kindIndex: ReadonlyMap<string, number>;
+  /** Candidate side lines from grouping, rechecked by the configuration library. */
+  readonly miquelBases?: Map<string, MiquelBase>;
   /** Each unit's lemma tag by its key (set while grouping). */
   readonly tags: Map<string, LemmaTag | undefined>;
+  readonly long: Set<string>;
 }
 
-/** Groups that hold by construction, found while grouping: their count, the facts to list. */
+/** Groups that hold by construction, found while grouping. */
 export interface Built {
-  count: number;
   readonly shown: Fact[];
 }
 
 /**
- * The order units are tested in (the test budget cuts the end): tagged first, then fewer
+ * The order units are tested in (the test budget cuts the end): unexplained first, then long and tagged, then fewer
  * distinct objects (a group counts as one fact of its kind: an n-ary group the kind's arity, a
  * class its first link), a group standing for more facts first, the kind's registry order, the
  * newest objects first (ADR-0035 decision 12's criteria that need no verdict), then the key.
@@ -165,7 +172,8 @@ export interface Built {
 function testOrder(s: Screened, units: readonly Unit[]): Unit[] {
   const keyOf = (u: Unit) => ({
     u,
-    untagged: s.tags.get(u.key) === undefined ? 1 : 0,
+    level: orderOf(u.kind.name, u, s.knowledge.closure),
+    priority: s.tags.get(u.key) !== undefined ? 4 : u.parts.every((c) => s.long.has(c.key)) ? 2 : 1,
     size:
       u.chain?.[0]?.objects.length ??
       (u.parts.length > 1 ? Math.min(u.objects.length, u.kind.params.length) : u.objects.length),
@@ -176,7 +184,8 @@ function testOrder(s: Screened, units: readonly Unit[]): Unit[] {
     .map(keyOf)
     .sort(
       (a, b) =>
-        a.untagged - b.untagged ||
+        a.priority - b.priority ||
+        a.level - b.level ||
         a.size - b.size ||
         b.u.parts.length - a.u.parts.length ||
         a.kind - b.kind ||
@@ -201,8 +210,12 @@ export function* unitSteps(s: Screened, built: Built): Generator<undefined, Unit
         out.push(u);
         continue;
       }
-      built.count += u.parts.length;
-      if (u.objects.length > kind.params.length || u.parts.length > 0) built.shown.push(asFact(u));
+      // Prefer the screened orientation to a star link with the same symmetric key.
+      // Preserve the maximal incidences at the head of the construction preview.
+      if (u.objects.length > kind.params.length || u.parts.length > 0) {
+        if (u.chain) yield* constructionClass(s.knowledge, u, built.shown, out, s.long);
+        else for (const c of [u, ...u.parts]) built.shown.push(asFact(c));
+      }
     }
     yield undefined;
   }
@@ -210,7 +223,7 @@ export function* unitSteps(s: Screened, built: Built): Generator<undefined, Unit
     out.push({ ...c, parts: [c], construction: false });
     if (i % TICK === TICK - 1) yield undefined;
   }
-  const tagger = lemmaTagger(s.knowledge.closure);
+  const tagger = lemmaTagger(s.knowledge.closure, s.miquelBases);
   for (const [i, u] of out.entries()) {
     s.tags.set(u.key, tagUnit(tagger, u));
     if (i % UNITS_PER_STEP === UNITS_PER_STEP - 1) yield undefined;

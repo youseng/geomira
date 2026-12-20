@@ -6,6 +6,7 @@ import * as construction from '../src/construction';
 import * as branchFix from '../src/branch-fix';
 import * as find from '../src/find';
 import * as hunt from '../src/hunt';
+import * as inspect from '../src/inspect';
 import * as job from '../src/job';
 import * as lemmas from '../src/lemmas';
 import * as text from '../src/text';
@@ -17,6 +18,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   './types': { module: types, names: ['CONSTRUCTION_SHOWN', 'DEFAULT_FIND_BUDGET', 'claimArgsOf'] },
   './job': { module: job, names: ['runDiscoveryJob'] },
   './find': { module: find, names: ['find', 'runFind', 'withFact'] },
+  './inspect': { module: inspect, names: ['hiddenAt', 'inspectHidden'] },
   './hunt': { module: hunt, names: ['DEFAULT_HUNT_BUDGET', 'hunt', 'runHunt'] },
   './branch-fix': {
     module: branchFix,
@@ -35,7 +37,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
       'lemmaTagger',
     ],
   },
-  './text': { module: text, names: ['capLines', 'grouped', 'rungText'] },
+  './text': { module: text, names: ['capLines', 'grouped', 'notSearchedLine', 'rungText'] },
 };
 
 describe('@geomira/discovery subpath surface', () => {

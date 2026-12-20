@@ -3,14 +3,14 @@
  * closure-maps.ts), as interfaces, so those modules and the closure (closure.ts, which
  * implements them) do not import each other.
  */
-import type { Rational } from '@geomira/num/rational';
 import type { Terms } from './terms';
+import type { Reasons } from './provenance';
 import type { UnionFind } from './uf';
 
-/** An argument of a fact over terms: a term key, or an exact literal. */
-export type TermArg = { readonly key: string } | { readonly lit: Rational };
+export type { TermArg } from './closure-data';
 
 export interface ClosureView {
+  readonly reasons: Reasons | undefined;
   readonly points: UnionFind;
   readonly lines: UnionFind;
   readonly circles: UnionFind;
@@ -38,7 +38,7 @@ export interface ClosureView {
   readonly band: number;
   /** A point's position in the figure (any object of its class), if known. */
   at(k: string): { readonly x: number; readonly y: number } | undefined;
-  /** Object keys whose value in the figure is a point at infinity (ADR-0040). */
+  /** Term keys whose value in the figure is a point at infinity (ADR-0040). */
   readonly ideal: ReadonlySet<string>;
 }
 

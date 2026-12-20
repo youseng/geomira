@@ -6,6 +6,7 @@
  * fact is reported; it adds the hint and ranks the fact (decision 12c). LEMMA_TOOLS lists every
  * registry tool a tag reads (a test checks they exist).
  */
+import type { MiquelBase } from './patterns';
 import type { CallExpr, Expr } from '@geomira/kernel/expr';
 import type { Closure, FactData } from './closure';
 import { objectKey } from './terms';
@@ -258,7 +259,7 @@ function onLine(c: Closure, ...pts: string[]): boolean {
 }
 
 /** Miquel: one of the points is M, on two circles AEF and BFD; the others are C, D, E. */
-function miquel(c: Closure, pts: readonly string[]): boolean {
+function miquel(c: Closure, pts: readonly string[], hints?: Map<string, MiquelBase>): boolean {
   if (pts.length !== 4) return false;
   const circles = [...c.circleSets.values()];
   for (const m of pts) {
@@ -286,8 +287,10 @@ function miquel(c: Closure, pts: readonly string[]): boolean {
                     onLine(c, b, cc, dd) &&
                     onLine(c, cc, a, ee) &&
                     onLine(c, a, b, f)
-                  )
+                  ) {
+                    if (hints) hints.set(JSON.stringify([a, b, cc].sort()), [a, b, cc]);
                     return true;
+                  }
               }
             }
         }
@@ -302,12 +305,20 @@ export function lemmaTag(c: Closure, fact: FactData): LemmaTag | undefined {
 }
 
 /** lemmaTag over one closure, its view built once (the find job tags every confirmed fact). */
-export function lemmaTagger(c: Closure): (fact: FactData) => LemmaTag | undefined {
+export function lemmaTagger(
+  c: Closure,
+  hints?: Map<string, MiquelBase>,
+): (fact: FactData) => LemmaTag | undefined {
   const v = new View(c);
-  return (fact) => tagOf(c, v, fact);
+  return (fact) => tagOf(c, v, fact, hints);
 }
 
-function tagOf(c: Closure, v: View, fact: FactData): LemmaTag | undefined {
+function tagOf(
+  c: Closure,
+  v: View,
+  fact: FactData,
+  hints?: Map<string, MiquelBase>,
+): LemmaTag | undefined {
   const ids = fact.args.flatMap((a) => ('id' in a ? [a.id] : []));
   const pts = ids.map((id) => pointClass(c, id));
   switch (fact.kind) {
@@ -316,7 +327,7 @@ function tagOf(c: Closure, v: View, fact: FactData): LemmaTag | undefined {
       return simson(v, pts) ? SIMSON : undefined;
     case 'concyclic':
       if (onNinePointCircle(v, pts)) return NINE_POINT;
-      return miquel(c, pts) ? MIQUEL : undefined;
+      return miquel(c, pts, hints) ? MIQUEL : undefined;
     case 'on': {
       const [p, k] = ids;
       if (p === undefined || k === undefined) return undefined;
@@ -324,7 +335,9 @@ function tagOf(c: Closure, v: View, fact: FactData): LemmaTag | undefined {
       const on = c.circleSets.get(c.circles.find(objectKey(k)));
       const known = [...(on ?? [])].filter((x) => x !== pointClass(c, p)).slice(0, 3);
       if (onNinePointCircle(v, [pointClass(c, p)], circle)) return NINE_POINT;
-      return known.length === 3 && miquel(c, [pointClass(c, p), ...known]) ? MIQUEL : undefined;
+      return known.length === 3 && miquel(c, [pointClass(c, p), ...known], hints)
+        ? MIQUEL
+        : undefined;
     }
     case 'concurrent':
       return radical(

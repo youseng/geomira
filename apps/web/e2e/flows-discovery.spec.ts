@@ -1,3 +1,4 @@
+import { expandEuler } from './discovery-browser';
 import { expect, test, type Page } from '@playwright/test';
 import { claimItem, command, openApp, RESERVED, tab, text, textArea } from './helpers';
 
@@ -35,6 +36,7 @@ test('What is special? finds the Euler line; Add as claim is one undoable edit',
   await page.getByRole('button', { name: 'What is special?' }).click();
   const facts = page.getByRole('list', { name: 'Facts' });
   await expect(facts).toBeVisible({ timeout: 120_000 });
+  await expandEuler(page);
   const euler = facts.locator('.fact').filter({ hasText: 'Euler line' }).first();
   await expect(euler).toBeVisible();
   await expect(euler.locator('.verdict-line')).toHaveText(
@@ -46,9 +48,26 @@ test('What is special? finds the Euler line; Add as claim is one undoable edit',
   expect(await page.locator('.discovery').innerText()).not.toMatch(RESERVED);
   const before = await text(page);
   await tab(page, 'Claims');
+  // The native disclosure starts closed when Claims remounts after visiting Text.
+  await expandEuler(page);
+  const add = euler.getByRole('button', { name: 'Add as claim', exact: true });
+  const stale = page.locator('.discovery-find .stale-note');
+  await command(page, 'style A [color=red]');
+  await expect(add).toBeEnabled();
+  await expect(stale).toHaveCount(0);
+  await undo(page);
+  for (const edit of ['claim A = B', 'assume acute(A, B, C)']) {
+    await command(page, edit);
+    await expect(stale).toBeVisible();
+    await expect(add).toBeDisabled();
+    await undo(page);
+    await expect(stale).toHaveCount(0);
+    await expect(add).toBeEnabled();
+  }
   await euler.hover();
   await euler.getByRole('button', { name: 'Add as claim' }).click();
   await expect(euler.getByRole('button', { name: 'Added' })).toBeDisabled();
+  await expect(stale).toBeVisible();
   await expect(await textArea(page)).not.toHaveValue(before);
   const added = await text(page);
   await tab(page, 'Claims');
@@ -74,6 +93,22 @@ test('Special positions: View is a draft, Open as new figure opens it', async ({
   const before = await text(page);
   await tab(page, 'Claims');
   const first = positions.locator('.position').first();
+  const view = first.getByRole('button', { name: 'View' });
+  const open = first.getByRole('button', { name: 'Open as new figure' });
+  const stale = page.locator('.discovery-hunt .stale-note');
+  for (const edit of ['assume acute(A, B, C)', 'claim A = B']) {
+    await view.click();
+    await expect(page.locator('.view-banner')).toBeVisible();
+    await command(page, edit);
+    await expect(page.locator('.view-banner')).toHaveCount(0);
+    await expect(stale).toBeVisible();
+    await expect(view).toBeDisabled();
+    await expect(open).toBeDisabled();
+    await undo(page);
+    await expect(stale).toHaveCount(0);
+    await expect(view).toBeEnabled();
+    await expect(open).toBeEnabled();
+  }
   await first.getByRole('button', { name: 'View' }).click();
   await expect(page.locator('.view-banner')).toContainText('special position 1');
   // A draft: the document is unchanged.
@@ -81,6 +116,10 @@ test('Special positions: View is a draft, Open as new figure opens it', async ({
   await tab(page, 'Claims');
   await page.getByRole('button', { name: 'Close view' }).click();
   await expect(page.locator('.view-banner')).toHaveCount(0);
+  await command(page, 'style A [color=red]');
+  await expect(stale).toHaveCount(0);
+  const styled = await text(page);
+  await tab(page, 'Claims');
   await positions
     .locator('.position')
     .first()
@@ -90,6 +129,10 @@ test('Special positions: View is a draft, Open as new figure opens it', async ({
   await expect(await textArea(page)).not.toHaveValue(before);
   const opened = await text(page);
   expect(opened).not.toBe(before);
+  expect(opened).not.toBe(styled);
+  expect(opened).toContain('color=red');
+  await tab(page, 'Claims');
+  await expect(positions).toHaveCount(0);
   for (const name of ['O = circumcenter(ABC)', 'M = midpoint(B, C)'])
     expect(opened).toContain(name);
   expect(errors).toEqual([]);
@@ -124,6 +167,9 @@ test('a MIXED claim: branch fixes preview as a draft and apply as one edit', asy
   await expect(first.locator('.fix-moves')).toHaveText('nothing moves; only the selectors change');
   const before = await text(page);
   await tab(page, 'Claims');
+  await command(page, 'style O [color=red]');
+  await expect(first.getByRole('button', { name: 'Apply' })).toBeEnabled();
+  await undo(page);
   await first.getByRole('button', { name: 'Preview' }).click();
   await expect(page.locator('.view-banner')).toContainText('branch fix 1');
   expect(await text(page)).toBe(before);

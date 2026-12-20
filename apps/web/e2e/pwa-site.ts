@@ -16,7 +16,12 @@ import { tab } from './helpers';
  *   build; Reload saves the figure, lets the new version take over, and reloads into it.
  */
 
-const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
+const DIST = fileURLToPath(
+  new URL(
+    process.env['GEOMIRA_ENGINE_E2E'] === '1' ? '../dist-claims/' : '../dist/',
+    import.meta.url,
+  ),
+);
 const BASE = process.env['GEOMIRA_BASE'] ?? '/';
 
 const TYPES: Record<string, string> = {

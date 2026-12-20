@@ -1,9 +1,12 @@
 import { useLayoutEffect, useRef } from 'react';
 import { toolForm } from '@geomira/editor/tool-form';
-import type { Recipe, SearchHit } from '@geomira/editor/tool-search';
+import { assertNever } from '@geomira/num/assert';
+import { DiscoveryIcon } from './DiscoveryPalette';
+import type { DiscoveryAction } from './discovery-commands';
+import type { Recipe } from '@geomira/editor/tool-search';
 import { toolUI, type ToolUI } from '@geomira/editor/tools';
 import { ToolIcon } from './icons';
-import { toolPlace } from './tool-search';
+import { toolPlace, type SearchHit } from './tool-search';
 
 /** A tool hit (ADR-0089): its icon, label, where it sits and its key, the name matched, its text form. */
 function ToolHit({ tool, value, also }: { tool: ToolUI; value?: string; also?: string }) {
@@ -50,8 +53,33 @@ function RecipeHit({ recipe }: { recipe: Recipe }) {
   );
 }
 
-function hitKey(hit: SearchHit): string {
-  return hit.kind === 'recipe' ? `recipe-${hit.recipe.id}` : `${hit.tool.id}-${hit.value ?? ''}`;
+function DiscoveryHit({ action }: { action: DiscoveryAction }) {
+  return (
+    <>
+      <span className="hit-icon" aria-hidden="true">
+        <DiscoveryIcon job={action.id} />
+      </span>
+      <span className="hit-body">
+        <strong>{action.label}</strong>
+        <span className="hit-place">Objects → Claims</span>
+        <span className="hit-help">{action.help}</span>
+        <code className="hit-form">{action.id}</code>
+      </span>
+    </>
+  );
+}
+
+function hitView(hit: SearchHit) {
+  switch (hit.kind) {
+    case 'discovery':
+      return { key: `discovery-${hit.action.id}`, content: <DiscoveryHit action={hit.action} /> };
+    case 'recipe':
+      return { key: `recipe-${hit.recipe.id}`, content: <RecipeHit recipe={hit.recipe} /> };
+    case 'tool':
+      return { key: `${hit.tool.id}-${hit.value ?? ''}`, content: <ToolHit {...hit} /> };
+    default:
+      return assertNever(hit, 'search result');
+  }
 }
 
 /** The result list under the search field: recent tools, or the hits for the query. */
@@ -84,31 +112,26 @@ export function Results({ search: s }: { search: SearchView }) {
         role="listbox"
         aria-label={s.query.trim() ? 'Matching tools' : 'Recent tools'}
       >
-        {s.hits.map((hit, i) => (
-          <li
-            key={hitKey(hit)}
-            ref={i === s.index ? active : undefined}
-            id={`tool-result-${String(i)}`}
-            role="option"
-            aria-selected={i === s.index}
-            onMouseDown={(e) => {
-              e.preventDefault();
-            }}
-            onClick={() => {
-              s.choose(hit);
-            }}
-          >
-            {hit.kind === 'recipe' ? (
-              <RecipeHit recipe={hit.recipe} />
-            ) : (
-              <ToolHit
-                tool={hit.tool}
-                {...(hit.value === undefined ? {} : { value: hit.value })}
-                {...(hit.also === undefined ? {} : { also: hit.also })}
-              />
-            )}
-          </li>
-        ))}
+        {s.hits.map((hit, i) => {
+          const { key, content } = hitView(hit);
+          return (
+            <li
+              key={key}
+              ref={i === s.index ? active : undefined}
+              id={`tool-result-${String(i)}`}
+              role="option"
+              aria-selected={i === s.index}
+              onMouseDown={(e) => {
+                e.preventDefault();
+              }}
+              onClick={() => {
+                s.choose(hit);
+              }}
+            >
+              {content}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

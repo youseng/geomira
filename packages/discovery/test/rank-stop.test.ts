@@ -48,6 +48,25 @@ describe('a stop while ranking (ADR-0052)', { timeout: 120_000 }, () => {
     expect(end.value.snapshots.list).toHaveLength(1);
   });
 
+  it('distinguishes missing comparisons from completed rankings without another step', () => {
+    const first = r.facts[0];
+    if (!first) throw new Error('missing confirmed fact');
+    const { verdict, exact, rungs } = first;
+    const points = doc.objects.filter((o) => ['O', 'H', 'G_c'].includes(o.name));
+    const objects = points.map((o) => o.id);
+    expect(objects).toHaveLength(3);
+    const args = objects.map((id) => ({ id }));
+    const f = { kind: 'collinear', key: 'euler', objects, args, verdict, exact, rungs };
+    const step = rankFacts([f], env, k0, () => true).next();
+    expect(step.done).toBe(true);
+    if (!step.done) return;
+    expect(step.value.shown).toEqual([{ ...f, tier: 1, rankingIncomplete: true }]);
+    expect(step.value.hidden).toHaveLength(0);
+    const full = drain(rankFacts([f], env, k0));
+    expect(full.shown.every((x) => !x.rankingIncomplete)).toBe(true);
+    expect(full.shown.length + full.hidden.length).toBe(1);
+  });
+
   it('without a stop, one snapshot per shown fact, as before', () => {
     const ranked = drain(rankFacts(r.facts, env, k0));
     expect(ranked.snapshots.list).toHaveLength(ranked.shown.length + 1);

@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import discovery from '../vitest.discovery.config';
 
 const ROOT = join(import.meta.dirname, '..');
 
@@ -34,4 +35,15 @@ describe('the nightly shard limit (ADR-0059)', () => {
       /name: mutation-\$\{\{ matrix\.id \}\}\n(?: {4}.*\n)*? {4}timeout-minutes: 170\n/u,
     );
   });
+});
+
+it('allows ten minutes for discovery’s initial unmutated run only (ADR-0258)', () => {
+  const config = JSON.parse(readFileSync(join(ROOT, 'stryker.discovery.json'), 'utf8')) as {
+    dryRunTimeoutMinutes?: number;
+  };
+  expect(config.dryRunTimeoutMinutes).toBe(10);
+});
+
+it('uses the package hang guard during discovery mutation testing (ADR-0055, ADR-0258)', () => {
+  expect(discovery.test?.testTimeout).toBe(15_000);
 });

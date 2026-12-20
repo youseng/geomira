@@ -1,9 +1,17 @@
 /** The same public tool metadata drives search, the palette and recent tools. */
 import { AVAILABLE_GROUPS } from './available-tools';
 import { keyCap } from '@geomira/editor/tool-groups';
-import { searchTools, type SearchHit } from '@geomira/editor/tool-search';
+import { discoveryMatches, type DiscoveryAction } from './discovery-commands';
+import {
+  SEARCH_LIMIT,
+  searchTools,
+  type SearchHit as EditorHit,
+} from '@geomira/editor/tool-search';
 import type { ToolId } from '@geomira/editor/tool-state';
 import type { ToolUI } from '@geomira/editor/tools';
+
+export type SearchHit =
+  EditorHit | { readonly kind: 'discovery'; readonly action: DiscoveryAction };
 
 export const SEARCH_TOOLS: readonly ToolUI[] = AVAILABLE_GROUPS.flatMap((group) => group.tools);
 
@@ -12,7 +20,11 @@ export const SEARCH_TOOLS: readonly ToolUI[] = AVAILABLE_GROUPS.flatMap((group) 
  * over labels, other names, Kimberling centers and recipes).
  */
 export function searchHits(query: string): readonly SearchHit[] {
-  return searchTools(SEARCH_TOOLS, query);
+  const commands = discoveryMatches(query).map((action): SearchHit => ({
+    kind: 'discovery',
+    action,
+  }));
+  return [...commands, ...searchTools(SEARCH_TOOLS, query)].slice(0, SEARCH_LIMIT);
 }
 
 /** The tools among the hits, in their order (recipes and Kimberling indices left out). */

@@ -2,7 +2,7 @@
  * The `hunt` job (ADR-0035 decision 13): special positions of the free inputs, where a fact
  * that is false now becomes true (a right angle, an isosceles triangle, a concurrence). The
  * nearest false candidates (smallest residual) are solved one free input at a time (solve.ts),
- * rounded to the coarsest decimal grid at which the claim tester says the fact holds there, and
+ * rounded to a decimal grid on which independent checks confirm the change (ADR-0192), and
  * kept only when every `assume` line holds there and nothing that is defined now becomes
  * undefined (a degenerate position is undefined, never a finding). Each position is a complete
  * Document; the job never changes the current one.
@@ -16,7 +16,8 @@ import { screenSteps, type Screen } from '@geomira/claims/screen';
 import { poolsOf, type Candidate, type Pools } from './candidates';
 import { closureSteps, type Closure } from './closure';
 import { asSteps } from './ticking';
-import { withFact } from './find';
+import { withFact } from './local-check';
+import { precisionSteps } from './precision';
 import { scanKinds, type Scanned } from './scan';
 import { keeps, rounded, units } from './position';
 import { closureIds, solve, type FreeInput, type Problem } from './solve';
@@ -32,7 +33,7 @@ import type {
 export interface HuntBudget {
   readonly candidatesPerKind: number;
   readonly countLimit: number;
-  /** False candidates solved for (the nearest). */
+  /** Maximum number of candidates shortlisted for solving. */
   readonly targets: number;
   /** Positions reported. */
   readonly positions: number;
@@ -52,6 +53,10 @@ export interface HuntJob {
   readonly budget?: Partial<HuntBudget>;
 }
 
+/** Legacy single-target snapshots carry evidence only on the position.
+ * New jobs attach the decision to every individual statement. */
+type PositionFact = Fact & { readonly rung?: string };
+
 /** A special position: a complete document and what is new there. */
 export interface Position {
   readonly doc: Document;
@@ -61,7 +66,7 @@ export interface Position {
   /** The fact solved for (true here, false in the current figure). */
   readonly target: Fact;
   /** Every target true here, the solved one first. */
-  readonly facts: readonly Fact[];
+  readonly facts: readonly PositionFact[];
   /** The rung the claim tester decided the target with here. */
   readonly rung: string;
 }
@@ -71,6 +76,8 @@ export interface Skipped {
   readonly degenerate: number;
   readonly notFound: number;
   readonly repeated: number;
+  /** Candidate decisions withheld after independent checks. */
+  readonly unconfirmed?: number;
 }
 
 export interface HuntResult {
@@ -78,7 +85,7 @@ export interface HuntResult {
   readonly seed: Seed;
   readonly budget: HuntBudget;
   readonly positions: readonly Position[];
-  /** Targets solved for, of the false candidates screened. */
+  /** Shortlisted candidates. A stop or the position cap can leave some untried. */
   readonly targets: number;
   readonly falseCandidates: number;
   readonly skipped: Skipped;
@@ -123,7 +130,13 @@ interface Hunt {
   readonly targets: Target[];
   readonly positions: Position[];
   readonly seen: Set<string>;
-  readonly skipped: { hypotheses: number; degenerate: number; notFound: number; repeated: number };
+  readonly skipped: {
+    hypotheses: number;
+    degenerate: number;
+    notFound: number;
+    repeated: number;
+    unconfirmed: number;
+  };
 }
 
 /** Solves one target for one input; records a position or the reason it was skipped. */
@@ -143,8 +156,8 @@ function* tryInput(h: Hunt, t: Target, input: FreeInput): Generator<undefined, v
   const x = solve(p);
   yield undefined;
   const r = x === undefined ? undefined : yield* rounded(p, x, asFact(t.c), h.env, h.kinds);
-  if (r === undefined) {
-    h.skipped.notFound++;
+  if (r === undefined || r === 'unconfirmed') {
+    h.skipped[r ?? 'notFound']++;
     return;
   }
   const k = keeps(r.doc, h.screen, h.env);
@@ -152,13 +165,18 @@ function* tryInput(h: Hunt, t: Target, input: FreeInput): Generator<undefined, v
     h.skipped[k]++;
     return;
   }
-  const others = h.targets
-    .filter((o) => o !== t)
-    .filter((o) => {
-      const w = withFact(r.doc, asFact(o.c));
-      return evalClaim(w.doc, w.id, h.env.registry, { kinds: h.kinds }).value === 'true';
-    });
-  const facts = [asFact(t.c), ...others.map((o) => asFact(o.c))];
+  const target = { ...asFact(t.c), rung: r.rung };
+  const facts: PositionFact[] = [target];
+  for (const o of h.targets) {
+    if (o === t) continue;
+    yield undefined;
+    const f = asFact(o.c);
+    const w = withFact(r.doc, f);
+    const v = evalClaim(w.doc, w.id, h.env.registry, { kinds: h.kinds });
+    if (v.value !== 'true') continue;
+    if (r.precision.rejection(o.c.kind, o.c.args)) h.skipped.unconfirmed++;
+    else facts.push({ ...f, rung: v.rung });
+  }
   // The same input making the same facts true is the same special position.
   const key = `${String(input.id)}:${input.path.join('.')}:${facts
     .map((f) => f.key)
@@ -173,7 +191,7 @@ function* tryInput(h: Hunt, t: Target, input: FreeInput): Generator<undefined, v
     doc: r.doc,
     object: input.id,
     path: input.path,
-    target: asFact(t.c),
+    target,
     facts,
     rung: r.rung,
   });
@@ -197,8 +215,34 @@ function* collectTargets(
   return { ...scanned, falseCandidates };
 }
 
+/**
+ * Revisit only the bounded shortlist. The float screen can miss an
+ * identity when subtracting two large coordinates. Neither an identity
+ * nor an undefined relation can be new after a move (ADR-0192).
+ */
+function* originalTargets(h: Hunt) {
+  const { job, env, kinds, screen } = h;
+  const p = yield* precisionSteps(job.doc, env.registry, screen.ctx);
+  const verified: Target[] = [];
+  for (const t of h.targets) {
+    yield undefined;
+    const w = withFact(job.doc, asFact(t.c));
+    const v = evalClaim(w.doc, w.id, env.registry, { kinds });
+    if (v.value === 'false' && p.separated(t.c.kind, t.c.args)) verified.push(t);
+    else h.skipped.unconfirmed++;
+  }
+  return verified;
+}
+
 /** Solves the targets, nearest first, one input at a time; the host's command, if any. */
 function* solveTargets(h: Hunt): Generator<DiscoveryProgress, DiscoveryCommand, DiscoveryCommand> {
+  if (!h.targets.length) return undefined;
+  const checked = yield* asSteps<Target[], DiscoveryProgress, DiscoveryCommand>(
+    originalTargets(h),
+    () => progress('checking the original positions', 0, h.targets.length),
+  );
+  if ('cmd' in checked) return checked.cmd;
+  h.targets.splice(0, h.targets.length, ...checked.value);
   for (const [i, t] of h.targets.entries()) {
     const keep = closureIds(h.job.doc, t.c.objects);
     const inputs = h.screen.free.filter((f) => keep.has(f.id)).reverse();
@@ -223,7 +267,10 @@ function* solveTargets(h: Hunt): Generator<DiscoveryProgress, DiscoveryCommand, 
 function stoppedEarly(job: HuntJob, budget: HuntBudget): HuntResult {
   return {
     ...{ kind: 'positions', seed: job.seed, budget, positions: [], targets: 0 },
-    ...{ falseCandidates: 0, skipped: { hypotheses: 0, degenerate: 0, notFound: 0, repeated: 0 } },
+    ...{
+      falseCandidates: 0,
+      skipped: { hypotheses: 0, degenerate: 0, notFound: 0, repeated: 0, unconfirmed: 0 },
+    },
     stopped: true,
   };
 }
@@ -268,7 +315,7 @@ export function* runHunt(
     targets: [],
     positions: [],
     seen: new Set(),
-    skipped: { hypotheses: 0, degenerate: 0, notFound: 0, repeated: 0 },
+    skipped: { hypotheses: 0, degenerate: 0, notFound: 0, repeated: 0, unconfirmed: 0 },
   };
   const scanned = yield* collectTargets(h, pools, closure);
   if (scanned.cmd === 'cancel') return { kind: 'cancelled' };
