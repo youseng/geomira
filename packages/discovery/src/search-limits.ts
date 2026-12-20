@@ -1,7 +1,7 @@
 /** ADR-0154. The parameters are independent of how much of the search ran.
  * Keep these out of the report of caps actually reached. */
 import { MAX_CIRCLE_POINTS } from './angles';
-import { CONTACT_REFINEMENTS } from './contact-challenges';
+import { CONTACT_REFINEMENTS, SIDE_STEPS } from './contact-challenges';
 import { ratioLimitText } from './ratio';
 import { nearbyLimit } from './recognition';
 import { triangleChecks } from './recognition-triangles';
@@ -18,7 +18,7 @@ export function searchLimits(b: Required<FindBudget>): string[] {
     `Check up to ${grouped(b.patternLimit)} patterns and keep up to ${grouped(b.factLimit)} facts per library scan. Use up to ${grouped(MAX_CIRCLE_POINTS)} marks per circle for angles and additional parallel chords.`,
     `Use up to ${grouped(b.probeLimit)} point pairs for new lines and midpoints. Check up to ${grouped(b.inlineLimit)} auxiliary candidates and keep up to ${grouped(b.factLimit)} matches.`,
     `Use up to ${grouped(MAX_CIRCLE_POINTS)} tangents per circle and check up to ${grouped(REFLECTION_PAIRS)} line pairs per round for reflected tangents.`,
-    `When testing a tangent near contact, try up to ${grouped(CONTACT_REFINEMENTS)} refinements per motion of a single input.`,
+    `For tangents and merging intersections, try up to ${grouped(CONTACT_REFINEMENTS)} refinements per motion of a single input and up to ${grouped(SIDE_STEPS)} steps on each side of a contact.`,
     ratioLimitText(),
     `Run up to ${grouped(b.tests)} local tests with ${grouped(b.n)} samples each and show up to ${grouped(b.results)} results.`,
   ];

@@ -153,7 +153,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0248 | Lead      | Alternate descriptions of a perpendicular foot               |
 | 0249 | Lead      | One explanation for related excluded searches                |
 | 0250 | Lead      | Challenge an unresolved contact along a local motion         |
-| 0251 | Lead      | Release checks and delivery                                  |
+| 0251 | Lead      | Crossing a contact and resolving both branches               |
+| 0252 | Lead      | Release checks and delivery                                  |
 
 ### Progress
 
