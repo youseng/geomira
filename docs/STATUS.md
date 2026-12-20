@@ -168,6 +168,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0263 | Lead      | Recognize an equal-power point on a newly discovered common chord               |
 | 0264 | Lead      | Diameter circles and the perpendicular foot                                     |
 | 0265 | Lead      | Keep parallels found by combining angle bisectors with separate angle relations |
+| 0266 | Lead      | Keep projection onto a supporting circle distinct from arc membership           |
 
 ### Progress
 
@@ -249,6 +250,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-20 05:23 UTC • [PR validation](https://github.com/youseng/geomira/actions/runs/50579645687) of the first release build at `1a62838` passed too. The merge candidate had the same tree. Rerun both workflows on the updated branch before merge.
 
 - 2026-12-20 05:35 UTC • Tested reflections and the two possible bisectors in the new angle routes. Development goals remain 33/41 with no hidden goals and no audit failures. The timing below overlaps other checks on the same CPU. A separate run will measure speed. In 2013 G1, the independently confirmed radical-axis reading now accompanies the new collinearity in a fold. Next check projections and the remaining solutions.
+
+- 2026-12-20 05:46 UTC • The independent soundness review found a range error in the new diameter shortcut. Both new arc controls failed first. [ADR-0266](adr/0266-diameter-arc-range.md) restricts this route to a full circle. All 16 checks passed, including a full search on both arc choices. The incomplete benchmark was discarded before any hold-out drawings.
 
 ### Done
 
@@ -375,7 +378,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 ### Standard entries for maintainer review
 
-The 45 entries below propose candidates. The finder checks each candidate before displaying it. The decisions on [triangle entries](adr/0109-standard-triangle-configurations.md) and [other configurations](adr/0113-general-configurations.md) give the original hypotheses and arguments. Each row links to tests and, where applicable, subsequent decisions. The statements also apply to cyclic permutations of the indicated vertices.
+The 49 entries below propose candidates, explain relations or group related findings. The finder checks each candidate before displaying it. The decisions on [triangle entries](adr/0109-standard-triangle-configurations.md) and [other configurations](adr/0113-general-configurations.md) give the original hypotheses and arguments. Each row links to tests and, where applicable, subsequent decisions. The statements also apply to cyclic permutations of the indicated vertices.
 
 | Entry                             | Statement on a nondegenerate configuration                                                                                                                                                                                                                  | Tests                                                                                                                                                                                                                                 |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -427,7 +430,7 @@ The 45 entries below propose candidates. The finder checks each candidate before
 | Centrally symmetric conic         | Six distinct points, no three collinear, in three disjoint pairs with a common midpoint lie on a conic.                                                                                                                                                     | [ADR-0260](adr/0260-central-conic.md) • [checks](../packages/discovery/test/central-conic.test.ts)                                                                                                                                    |
 | Reflection in the line of centers | Both centers and every known point on their line are equidistant from the ends of a nonzero common chord. The base angles agree.                                                                                                                            | [ADR-0261](adr/0261-axis-angles.md) • [checks](../packages/discovery/test/chord-reflection.test.ts)                                                                                                                                   |
 | Doubled angles                    | A doubled difference or sum divisible by 180° gives a multiple of 90°. A nonzero cosine excludes the odd multiples.                                                                                                                                         | [ADR-0262](adr/0262-doubled-angles.md) • [checks](../packages/discovery/test/doubled-angles.test.ts)                                                                                                                                  |
-| Diameter and projection           | The perpendicular through one end of a diameter intersects a line through the other end on the circle.                                                                                                                                                      | [ADR-0264](adr/0264-foot-on-a-diameter-circle.md) • [checks](../packages/discovery/test/diameter-foot.test.ts)                                                                                                                        |
+| Diameter and projection           | Perpendicular lines through the two ends of a diameter meet on the supporting circle. An arc needs separate range evidence.                                                                                                                                 | [ADR-0264](adr/0264-foot-on-a-diameter-circle.md) • [checks](../packages/discovery/test/diameter-foot.test.ts)                                                                                                                        |
 
 ### Independent checks
 
@@ -1149,6 +1152,10 @@ Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 
 $ pnpm exec vitest run packages/discovery/test/discovered-axis.test.ts --maxWorkers=1
 Test Files  1 passed (1)
 Tests  3 passed (3)
+
+$ pnpm exec vitest run packages/discovery/test/{diameter-foot,projection-alias,*range*}.test.ts --maxWorkers=1
+Test Files  4 passed (4)
+Tests  16 passed (16)
 ```
 
 ### Requests

@@ -161,6 +161,9 @@ function projectedDiameter(k: Knowledge, t: Projection, x: string, y: string) {
 
 function fromDiameter(k: Knowledge, t: Projection) {
   const c = k.closure;
+  // A right angle locates the foot on the carrier only. In particular
+  // the opposite endpoint of a semicircle does not select its half.
+  if (c.ranges.required('on', [{ key: t.p }, { key: t.w }]) !== undefined) return undefined;
   const w = call(c, t.w);
   const axis = (x: string, y: string) =>
     best(projectedDiameter(k, t, x, y), projectedDiameter(k, t, y, x));
