@@ -29,22 +29,6 @@ export interface InlineEnv {
   readonly choose?: Chooser;
 }
 
-/** The page's clock: performance.now, and later tasks through one MessageChannel. */
-export function pageClock(): SliceClock {
-  const queue: (() => void)[] = [];
-  const channel = new MessageChannel();
-  channel.port1.onmessage = () => {
-    queue.shift()?.();
-  };
-  return {
-    now: () => performance.now(),
-    later: (f) => {
-      queue.push(f);
-      channel.port2.postMessage(0);
-    },
-  };
-}
-
 export class InlineRunner {
   private next = 1;
   private readonly cancelled = new Set<number>();

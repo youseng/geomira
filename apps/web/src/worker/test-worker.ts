@@ -23,18 +23,13 @@ import {
   SLICE_MS,
   type FromWorker,
 } from './protocol';
-import { runSliced, type SliceClock } from './slicer';
+import { runSliced, taskClock } from './slicer';
 
 const registry = createRegistry();
 const entropy = cryptoSource((buffer) => crypto.getRandomValues(buffer));
 const cancelled = new Set<number>();
 const stopped = new Set<number>();
-const clock: SliceClock = {
-  now: () => performance.now(),
-  later: (f) => {
-    setTimeout(f, 0);
-  },
-};
+const clock = taskClock();
 
 function post(m: FromWorker): void {
   postMessage(m);

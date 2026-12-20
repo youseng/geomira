@@ -2,6 +2,7 @@
 import { expect, it } from 'vitest';
 import { Figure, REGISTRY as registry } from '../../claims/test/helpers/build';
 import { find, runFind } from '../src/find';
+import { capLines } from '../src/text';
 import { type FindOutcome } from '../src/types';
 
 const { doc } = new Figure().point('A', 0, 0).point('B', 1, 0).point('C', 3, 4);
@@ -74,4 +75,21 @@ it('states the same defaults when interrupted, with no implied number of complet
   ])
     expect(text).toContain(phrase);
   expect(caps).toEqual(['stopped at the time budget']);
+});
+
+it('reports the screened count without a spurious total if counting was interrupted', () => {
+  const r = find({ kind: 'find', doc, seed: 254 }, { registry });
+  if (r.kind !== 'found') throw Error(r.kind);
+  const kinds = [0, 1000].map((checked) => ({
+    kind: 'dangle',
+    checked,
+    total: 0,
+    more: true,
+    exact: false,
+    stop: 'time' as const,
+  }));
+  const caps = capLines({ ...r, kinds, stopped: true });
+  expect(caps).toContain('checked 0 dangle candidates (total unknown, time budget)');
+  expect(caps).toContain('checked 1,000 dangle candidates (total unknown, time budget)');
+  expect(caps.join(' ')).not.toContain('more than 0');
 });

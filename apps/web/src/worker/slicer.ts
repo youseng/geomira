@@ -32,6 +32,24 @@ export interface SliceClock {
   readonly later: (f: () => void) => void;
 }
 
+/** ADR-0254. Schedule each continuation in its own task. Nested timers
+ * impose a delay on every slice, even on a dedicated worker. Use one
+ * channel per clock and preserve FIFO order across simultaneous jobs. */
+export function taskClock(): SliceClock {
+  const queue: (() => void)[] = [];
+  const channel = new MessageChannel();
+  channel.port1.onmessage = () => {
+    queue.shift()?.();
+  };
+  return {
+    now: () => performance.now(),
+    later: (f) => {
+      queue.push(f);
+      channel.port2.postMessage(0);
+    },
+  };
+}
+
 export interface SliceOptions {
   readonly sliceMs: number;
   readonly progressMs: number;

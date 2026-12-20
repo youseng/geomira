@@ -19,9 +19,9 @@ import { branchChooser } from '@geomira/editor/discovery';
 import { createRegistry } from '@geomira/kernel/registry';
 import { assertNever } from '@geomira/num/assert';
 import { cryptoSource } from '@geomira/num/rng';
-import { InlineRunner, pageClock } from './inline-runner';
+import { InlineRunner } from './inline-runner';
 import { canDiscover, canTest, isFromWorker, READY_MS, type ToWorker } from './protocol';
-import type { JobCallbacks } from './slicer';
+import { taskClock, type JobCallbacks } from './slicer';
 import { spawnTestWorker } from './spawn';
 
 export type { JobCallbacks } from './slicer';
@@ -75,7 +75,7 @@ export function browserDeps(): HostDeps {
           entropy: cryptoSource((b) => crypto.getRandomValues(b)),
           choose: branchChooser,
         },
-        pageClock(),
+        taskClock(),
       ),
     setTimer: (f, ms) => {
       const id = setTimeout(f, ms);
