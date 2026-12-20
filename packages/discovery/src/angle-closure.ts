@@ -6,7 +6,7 @@ import { tangentBisectors } from './tangent-bisector';
 import { antipodalArc, diameterRows } from './angle-diameter';
 import { constructionRows, pointDir } from './angle-rules';
 import type { Relation } from './angle-sources';
-import { centerKey, directionInputs, onKey, perpKey } from './closure-reasons';
+import { centerKey, directionInputs, onInputs, onKey, perpKey } from './closure-reasons';
 import type { ClosureState } from './closure-view';
 import { instanceArgs, type Input } from './provenance';
 
@@ -36,8 +36,7 @@ export function* closureRows(c: ClosureState, vars: AngleVars): Generator<Relati
           arc: { circle, direction: vars.col(d) },
           inputs,
         };
-        const row = normals.add(c, vars, circle, c.segment(p, q), d, inputs);
-        if (row) yield row;
+        yield* normals.add(c, vars, circle, p, q, d, inputs);
         const arc = antipodalArc(c, vars, circle, pts, p, q, t);
         if (arc) yield arc;
       }
@@ -133,28 +132,51 @@ function* tangentRows(
  * Index only the already bounded pairs emitted as chord directions. */
 class ChordNormals {
   private readonly seen = new Map<string, { o: string; inputs: Input[] }>();
-  add(
+  *add(
     c: ClosureState,
     vars: AngleVars,
     circle: string,
-    chord: string,
+    p: string,
+    q: string,
     d: string,
     marks: Input[],
-  ): Relation | undefined {
+  ): Generator<Relation, void, unknown> {
+    const chord = c.segment(p, q);
     const o = c.centerOf.get(circle);
-    if (!o || !c.at(o)) return undefined;
+    if (!o || !c.at(o)) return;
     const inputs = [...marks, c.reasons?.get(centerKey(o, circle))];
     const first = this.seen.get(chord);
     if (!first) {
       this.seen.set(chord, { o, inputs });
-      return undefined;
+      return;
     }
     const n = pointDir(c, first.o, o, inputs);
-    if (!n || n === d) return undefined;
-    return {
+    if (!n || n === d) return;
+    yield {
       v: new Row(vars).add(n, 1).add(d, -1).equals(90),
       rule: 'Line of centers normal to a common chord',
       inputs: [...first.inputs, ...inputs],
     };
+
+    const line = c.lineThrough(first.o, o);
+    if (!line) return;
+    const marksOnAxis = c.lineSets.get(line);
+    if (!marksOnAxis || marksOnAxis.size < 3) return;
+    let seen = 0;
+    for (const x of marksOnAxis) {
+      if (++seen > MAX_CIRCLE_POINTS) break;
+      if (x === first.o || x === o) continue;
+      // ADR-0261. Reflection in the line of the distinct centers
+      // interchanges p and q and fixes every established axis point.
+      const parts = [...first.inputs, ...inputs, ...onInputs(c, x, line)];
+      const a = pointDir(c, x, p, parts),
+        b = pointDir(c, x, q, parts);
+      if (!a || !b || a === b) continue;
+      yield {
+        v: new Row(vars).add(a, 1).add(b, 1).add(d, -2).equals(0),
+        rule: 'Reflection in the line of centers',
+        inputs: parts,
+      };
+    }
   }
 }
