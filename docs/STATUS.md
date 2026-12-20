@@ -4,6 +4,8 @@
 
 Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task takes the merged repository as its baseline. It does not change the acceptance status of earlier work. The maintainer subsequently requested a PR and merge, overriding the delivery instructions in §§0 and 7 of the [task](prompts/discovery-for-olympiad-solvers.md).
 
+[Use the finder](discovery.md) • [Contest results](benchmarks/discovery-results.md) • [Results by condition](benchmarks/discovery-by-kind.md) • [Browser timings](benchmarks/discovery-browser.md) • [Review the library](#standard-entries-for-maintainer-review) • [Known bugs](#known-bugs) • [Frozen tests](#changed-frozen-tests) • [Verification](#acceptance-command-output)
+
 ### ADR reservations
 
 | ADR  | Owner     | Scope                                                                           |
@@ -261,6 +263,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 07:00 UTC • Local `pnpm verify` passed 7,200 tests at `d9b4999`. The [merge candidate](https://github.com/youseng/geomira/actions/runs/50588733052) passed all three suites. The corresponding [branch run](https://github.com/youseng/geomira/actions/runs/50588729348) failed a Shortlist test in public and internal Firefox while G1 was still saving. The only intervening change at `385ecb8` was to this file. The [same failure](adr/0268-wait-for-example-switch.md) reproduced under a delayed storage callback. All five repetitions passed after checking the new file name. The development repeat found 33/41 eligible goals without an independent failure. The largest discovery mutation group completed its initial coverage run, with no mutation score yet.
 
+- 2026-12-20 07:07 UTC • The [comparison with published steps](benchmarks/discovery-step-comparison.md) shows 65 gains and 6 losses since baseline. The finder now surfaces 85/156 steps, 71 in the first ten. The [archive reading](benchmarks/discovery-readings/README.md) and the [seeded panel](benchmarks/discovery-panel-final.md) cover all changed drawings. The paired benchmark found 33/41 development and 49/74 hold-out goals, with zero independent failures. The complete tables retain failed reference checks in the denominators.
+
 ### Done
 
 - [ADR-0260](adr/0260-central-conic.md) collects the conics through three established opposite pairs. Each six-point statement remains individually inspectable.
@@ -444,11 +448,13 @@ The 49 entries below propose candidates, explain relations or group related find
 
 Two more independent readers reviewed the changes from `1a62838`. The soundness reader tried 402,726 synthetic angle queries, 8,400 projection probes, 540 conic classifications and 336 measurement cases. They found a false explanation for arc membership. The ordinary screen rejected the wrong half, but a real range condition could be hidden. They confirmed the [range fix](adr/0266-diameter-arc-range.md) on both orientations. The rules reader found duplicate parallels, a budget priority issue, a test that only rotated one supposed mirror and a stale count. The [parallel changes](adr/0267-alternate-angle-order.md) include both orientations and full searches. The library inventory now covers proposals, explanations and groups.
 
-The [final benchmark](benchmarks/discovery-results.md) and [solution review](benchmarks/discovery-solutions.md) include the Reim rule. The finder surfaced **76/156** eligible steps, up from 26. Of those, 65 came in the first ten results. The earlier Shortlists contributed 41/71, the recent Shortlists 27/69 and the IMO drawings 8/16. Counting [distinct problems](benchmarks/discovery-coverage.md#counting-each-problem-once) gives 68/141. Two gains come from the same solution in different notation. In [2017 G2, Solution 2](https://www.imo-official.org/assets/documents/problems/2017/IMO2017SL.pdf#page=60) the step is RJ parallel to AR′. The IMO drawing uses RK parallel to AT.
+The [final benchmark](benchmarks/discovery-results.md) and [solution review](benchmarks/discovery-solutions.md) include both Reim’s theorem and angle converses. The finder surfaced **85/156** eligible steps, up from 26. Of these, 71 appeared in the first ten results. The earlier Shortlists contributed 45/71, the recent Shortlists 30/69 and the IMO drawings 10/16. Counting [distinct problems](benchmarks/discovery-coverage.md#counting-each-problem-once) gives 75/141. Two gains come from the same solution in different notation. In [2017 G2, Solution 2](https://www.imo-official.org/assets/documents/problems/2017/IMO2017SL.pdf#page=60) the step is RJ parallel to AR′. The IMO drawing uses RK parallel to AT.
 
-All 2,798 displayed links passed on the current figure and 50 fresh placements each. The [additional interval check](benchmarks/discovery-solutions.md#second-check-of-displayed-links) found 142,670 compatible cases, 28 unavailable and no conflicts. The [explanation audit](benchmarks/discovery-explanations.md) checked 199,014 entries and found all 1,878 known supplementary-angle pairs hidden. The tier 1 and 2 statements and the data used to rate the first open cards matched the previous review byte for byte.
+All 2,628 displayed links passed on the current drawing and 50 fresh placements each. The [additional interval check](benchmarks/discovery-solutions.md#second-check-of-displayed-links) found 134,000 compatible cases, 28 unavailable or undefined and no conflicts. The [explanation audit](benchmarks/discovery-explanations.md) checked 201,198 entries and found all 1,861 explicit supplementary-angle pairs on known cyclic quadrilaterals hidden. In the reverse direction, the finder now lists the circles needed in [2008 G2 and 2015 G1](benchmarks/discovery-results.md#trivial-claims-and-configurations).
 
-The [tool guarantee check](benchmarks/discovery-guarantees.md) compared all 2,301 links in tiers 1 and 2 with 6,089 direct statements from registered tool signatures. There were no exact repeats in the 1,301 open links or 69 placement folds. Two were available in the details of larger classes. The [source check](benchmarks/discovery-coverage.md) located all 168 booklet citations in the correct problem sections. IMO 2026 P2 has a separate source.
+The [condition table](benchmarks/discovery-by-kind.md) includes one sample for each automatic search. All 17 opened and displayed the indicated statement on desktop and phone. [Two other drawings](discovery.md#other-claims-you-can-write) cover the 12 manual claim types. All six checks in each passed at the supplied position and on 50 fresh placements. Changing one ratio or the order of two vertices changed just the expected result. Undo restored it without starting a discovery job.
+
+The [tool guarantee check](benchmarks/discovery-guarantees.md) compared all 2,105 links in tiers 1 and 2 with 6,089 direct statements from registered tool signatures. There were no exact repeats in the 1,251 open links or 74 placement folds. Two were in the details of larger classes. The [source check](benchmarks/discovery-coverage.md) located all 168 booklet citations in the correct problem sections. IMO 2026 P2 has a separate source.
 
 The [simulated medalist panel](benchmarks/discovery-panel.md) used the frozen seed 41207 at `0718c4d`. Its independent reader saw only the 20 numbered sources and up to ten ordered units in each. The 149 ratings were 63 trivial, 30 standard, 35 useful and 21 key. Among tiers 1 and 2 the reader rated 44 trivial and 25 standard. The report lists all those statements, 50 routine links in mixed classes and the other ratings. These are subjective judgments. The [point identification change](adr/0215-group-identifications-of-one-point.md) labels every recognition as **Configuration** and lists all names for adjacent readings of a point in one heading.
 
@@ -462,31 +468,32 @@ The [last synthetic reviewer](benchmarks/discovery-review.md#double-contacts-and
 
 Five fresh **simulated** readers rated [every upper-tier card](https://github.com/youseng/geomira/tree/2ed8d452fa63a988c4413053a8b29b44745e47e6/docs/benchmarks/discovery-readings) at `6c0f549`. Of 1,219 cards they called 432 trivial, 404 standard, 214 useful and 169 key. They flagged 665 routine links in stronger cards. Of those, 596 appeared only in the details. The first card in review order was trivial on 12 of 150 drawings with at least one upper-tier card. A [second review](benchmarks/discovery-readings/scope-audit.md) checked three questioned statements over 3,072 positions. The local angle and order choices matter on two. Only the older development drawings and general synthetic cases informed new rules.
 
-The [updated archive reading](benchmarks/discovery-readings/README.md) retained the 155 unchanged drawings. Another **simulated** reader rated all 139 upper-tier cards on the remaining 14 drawings. Together they rated 412 cards trivial, 410 standard, 215 useful and 173 key. Of 683 trivial links in stronger cards, 608 were in details. Of 1,141 cards visible without opening a group, 344 were rated trivial. The [second simulated panel](benchmarks/discovery-panel-followup.md) lists 39 trivial and 37 standard cards above tier 3 and gives the independent comparison on all 130 shared cards.
+The [updated archive reading](benchmarks/discovery-readings/README.md) retained the ratings on the 113 drawings that matched the previous input exactly. Fresh **simulated** review covered all 635 upper-tier cards on the remaining 56 drawings. Readers called 305 cards trivial, 423 standard, 274 useful and 191 key. Of 1,119 cards visible without opening a group, 232 were rated trivial. The first open card was trivial in 8 of 145 drawings with open cards. 123 drawings had a useful or key result among the first three.
+
+The [last simulated panel](benchmarks/discovery-panel-final.md) rated 155 cards from the same 20 hold-out drawings, seeing only the figure text and ordered results. It rated 49 trivial, 43 standard, 36 useful and 27 key. The report lists all 32 trivial and 35 standard cards above tier 3. Only three of the twenty lists differed from the [previous panel](benchmarks/discovery-panel-followup.md). Different readers can rate identical items differently.
 
 A [fresh geometric check](benchmarks/discovery-review.md#repeated-expressions-and-interrupted-work) exercised 3,841 queries and controls, 8,192 generator runs and 92 full searches including 36 stops and 36 cancellations. The shared-expression regression first failed in all three new rules. After ADR-0244 each independent motion defeats the corresponding explanation. A [rules reviewer](benchmarks/discovery-review.md#special-positions-and-engineering-rules) reproduced both worker startup and shortlist-count issues. The corrected cases passed, the long test was split, and the hosted and offline Chromium checks passed in a separate build of the proposed public switch.
 
 A new reviewer exercised [contacts and equivalent projections](benchmarks/discovery-review.md#chords-and-perpendicular-feet) independently, including the missing-premise and singular cases. The last [completed branch run](https://github.com/youseng/geomira/actions/runs/50551269198) at `b039dad` passed verification, both browser suites and export checks. The page's public search capability was still off on that branch run.
 
-The [center check](benchmarks/discovery-center-review.md) resolved the seven uncertainties from the second **simulated** reader. All 896 fresh samples and 672 controls behaved as expected. Two formula catalogs and a calculation at 100 decimal digits support these identifications. Several indices coincide in the isosceles cases.
+The [center check](benchmarks/discovery-center-review.md) resolved the seven uncertainties common to the last two **simulated** readers. The latest repetition with seed `912202667` passed 896 fresh checks and 672 controls. Two formula catalogs and a reconstruction at 100 decimal digits support these identifications. Several indices coincide in isosceles cases.
 
 The [three baseline disagreements](benchmarks/discovery-review.md#replaying-the-baseline-failures) are absent from the new ranking. An independent reviewer repeated the two exact contact counterexamples at `5457845`. All four false links were withheld. The surviving links involving the affected object were true over the rationals on the adverse placements. All six interrupted motion checks allowed a clean retry.
 
 On the public preview with the first scheduler, all 169 searches returned through the dedicated worker. A separate check of 2,852 statements found no failures. With the shared scheduler all four focused examples passed on desktop and at 390 × 664. They cover the original nine-point example, the same drawing without the named circle and saved claims, direct cyclic supplements, and the polar incidence from 2009 G4. The two nine-point searches on both viewports displayed the group even though they reached the time limit. The other two searches finished within it.
 
-On the [hosted candidate](benchmarks/discovery-browser.md), 82/115 eligible goals and 76/156 selected steps were visible, including one goal in **Ranking incomplete**. All 156 solution-step outcomes agreed with the complete run. The 2,825 links passed on the current drawing and 50 independent placements. The interval check returned 144,047 compatible results, 28 unavailable or undefined and zero conflicts. All 1,844 direct opposite-angle sums from known cyclic quadrilaterals were hidden. Another 2,041 links passed in the paired worker replays over the two versions and 46 passed in the eight other built-in examples.
+On the [hosted candidate](benchmarks/discovery-browser.md), 82/115 eligible goals and 85/156 selected steps were visible. All matches were ranked. The browser requested a stop in 1 of 169 runs. The median took 3.41 seconds and the 90th percentile 9.09 seconds. All 2,628 displayed statements passed. The interval check returned 134,000 compatible results, 28 unavailable or undefined and zero conflicts. All 1,853 direct opposite-angle sums from known cyclic quadrilaterals were hidden. Another 2,820 statements passed in the [paired worker replays](benchmarks/discovery-browser.md#twenty-or-thirty-seconds) and 47 passed in the eight other built-in examples. The 34 paired trials on the slowest 17 drawings returned the same goal and step outcomes at both limits. Three more searches finished at 30 seconds. The separate nine-point example showed the nine-point circle in all six additional trials.
 
-All 169 [phone-sized searches](benchmarks/discovery-browser.md#special-positions-on-a-phone-sized-screen) for special positions returned without a stop. Enter and Escape opened and closed all 335 previews. The original documents were unchanged. After applying and reopening each proposed edit separately, all 944 statements passed the independent checks.
+In 169 [phone-sized searches](benchmarks/discovery-browser.md#special-positions-on-a-phone-sized-screen) for special positions, none reached the limit. Enter and Escape opened and closed all 335 previews. The original documents were unchanged. After applying and reopening each proposed edit separately, all 944 statements passed the independent checks.
 
 ### Not done
 
-Hold-out retrieval is 48/74 (64.9%), below the 90% target. Fifteen eligible goals remain in the short consequences. Six more passed the separate motion check but were absent. The other five failed the motion check. These gaps are [listed by drawing](benchmarks/discovery-solutions.md#saved-goals).
+Hold-out retrieval is 49/74 (66.2%), below the 90% target. Fourteen eligible goals remain in the short consequences. Six more passed the separate motion check but were absent. The other five failed the motion check. See the [breakdown](benchmarks/discovery-results.md#why-the-finder-missed-a-match) and [individual goals](benchmarks/discovery-solutions.md#saved-goals).
 
 ### Known bugs
 
-- Related results can still be repetitive. In [drawing 7 of the second panel](benchmarks/discovery-panel-followup.md), compare the seven cyclicities in positions 4 through 10. Similar arguments need separate incidence and order information before one can explain the others.
-- Some short consequences can be useful in a solution. The [inspection report](benchmarks/discovery-hidden.md) gives all 15 such goals and 33 intermediate steps, with the parent or construction section to open. Each passed the current check and 50 fresh checks. These matches get no benchmark credit.
-
+- Related results can still be repetitive. On the original [IMO 2026 P2](benchmarks/discovery-readings/imo.md#imo-2026-p2), the first angle class repeats the given angle with two points on the same rays. In [drawing 7 of the second panel](benchmarks/discovery-panel-followup.md), compare the seven cyclicities in positions 4 through 10. Similar arguments need separate incidence and order information before one can explain the others.
+- Some short consequences can be useful in a solution. The [inspection report](benchmarks/discovery-hidden.md) gives all 14 such goals and 24 intermediate steps, with the parent or construction section to open. Each passed the current check and 50 fresh checks. These matches get no benchmark credit.
 - The internal numerical claim tester can accept a false coincidence after nested circumcenters and trigonometric evaluation. Use the input and length comparison in [the reproduction](../packages/discovery/test/angular-convergence.test.ts) with the local tester alone. Discovery now vetoes this result. Explicit local and global testing remain internal.
 - At the baseline, `pnpm discovery:benchmark --all --out report.md` produced one independent failure. The same check at `0b26803` produced none. The earlier clipping, empty list, navigation and verification failures were corrected. The [public browser run](https://github.com/youseng/geomira/actions/runs/50538859327) passed those cases.
 
@@ -1232,6 +1239,101 @@ $ All Shortlist browser tests in the reproduction and the repository
   10 passed (38.8s)
 $ pnpm discovery:benchmark --out report.md
 Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3807.2 ms, max 15533.8 ms
+
+$ pnpm discovery:benchmark --all --out report.md --panel blind.md  (d9b4999, then 33527f6, same CPU affinity)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3318.6 ms, max 15954.4 ms
+Hold-out | 77 figures, 80 claims | 49/74 eligible found (66.2%), 0 folded, 14 hidden | above median 1, p90 6 | 0/1414 audit failures | median 4382.2 ms, max 25414.5 ms
+Development | 48 figures, 49 claims | 16/41 eligible found (39.0%), 0 folded, 3 hidden | above median 1, p90 3 | 1/949 audit failures | median 2664.5 ms, max 7100.9 ms
+Hold-out | 77 figures, 80 claims | 36/74 eligible found (48.6%), 0 folded, 12 hidden | above median 1, p90 4 | 0/1648 audit failures | median 1856.3 ms, max 9745.8 ms
+$ pnpm discovery:review --all --out solutions.md --panel upper.json --presentation visible.json
+| All | 169 | 7 | 6 | 156 | 85 | 18 | 24 | 2 / 13 | 85 / 141 | 1193 | 0 / 2628 |
+| All | 134000 | 0 | 28 | 0 |
+$ Before and after, including standard groups
+| All | 26 / 156 | 85 / 156 | 20 | 65 | 6 | 2 / 7 | 2 / 13 |
+| All | 3 / 3021 | 0 / 2628 | 52 / 115 |
+| All distinct problems | 153 | 44 / 102 | 71 / 102 | 23 / 141 | 75 / 141 |
+$ pnpm discovery:audit --all --out report.md
+| All | 169 | 201198 | 0 |
+| All | Tiers 1 and 2 | 2105 | 0 | 0 | 0 | 0 | 0 |
+| All | Identifications | 351 | 0 | 0 | 0 | 0 | 0 |
+| All | Configurations in folds | 172 | 0 | 0 | 0 | 0 | 0 |
+| All | Hidden | 200738 | 56 | 56 | 261 | 524 | 1861 |
+$ pnpm exec tsx inspect-matches.ts <drawings with hidden matches>
+| All | 38 | 8 | 30 | 38 | 0 | 0 |
+$ pnpm exec tsx check-guarantees.ts upper.json visible.json
+isl-2014-g1 2 2 details AP = PM
+isl-2021-g6 1 5 details AB = AT
+{
+  drawings: 169,
+  totals: { keys: 6089, open: 1251, fold: 74, details: 780, tag: 0 },
+  matches: { open: 0, fold: 0, details: 2, tag: 0 }
+}
+$ Fresh simulated ratings
+| Total | 155 | 49 | 43 | 36 | 27 |
+| Final | 169 | 1193 | 2105 | 305 | 423 | 274 | 191 | 529 |
+$ Center comparison with a new seed
+All seven x 129 distinct inputs
+Unavailable objects Counter()
+Largest ETC key difference 4.51938e-14
+$ Public Chromium, 169 drawings with the converse rules
+  169 passed (18.6m)
+| All | 82 / 115 | 1 | 14 | 0 |
+| All | 85 / 156 | 18 | 24 | 0 |
+| All | 169 | 1 | 12 | 3.41 | 9.09 | 20.35 | 0 / 2628 |
+$ Paired worker replays at 20 and 30 seconds
+| Combined | 20 s | 0 / 2 | 120 | 0 | 0 / 0 | 0 / 2 | 0 / 120 |
+| Combined | 30 s | 2 / 2 | 120 | 0 | 0 / 0 | 0 / 2 | 0 / 120 |
+$ Phone-sized Special positions, including preview controls and reopening
+  169 passed (16.9m)
+| All drawings | 169 | 0 | 4002 | 99 | 335 | 944 | 0 | 2.45 | 5.46 | 13.1 |
+$ Eight additional built-in examples
+  8 passed (1.1m)
+$ Nine-point examples, labels, dragging and edits, desktop and phone
+  9 passed (1.3m)
+  9 passed (1.3m)
+$ Four configuration examples, hosted and offline then single file, desktop and phone
+  16 passed (2.4m)
+  8 passed (1.2m)
+$ Separate movable IMO 2026 P2 example, same builds and devices
+  4 passed (34.9s)
+  2 passed (19.8s)
+length { value: 'true', rung: 'numeric' } { kind: 'true' } 50 passed
+1 numeric, 200/200 NO = MO
+
+$ Both seeds on the slowest 17 contest drawings, worker time limits
+<!-- prettier-ignore -->
+| Trials | Limit | Finished | Listed units | Awaiting ranking | Saved goals | Solution steps | Errors / links |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Both rounds | 20 s | 31 / 34 | 882 | 0 | 22 / 24 | 20 / 34 | 0 / 1410 |
+| Both rounds | 30 s | 34 / 34 | 882 | 0 | 22 / 24 | 20 / 34 | 0 / 1410 |
+$ Separate nine-point example, three time limits per seed
+<!-- prettier-ignore -->
+| Seed | Limit s | Elapsed s | Stopped | Checks | Awaiting ranking | Nine-point circle | Errors / links |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 3426052333 | 20 | 20.13 | yes | 34 | 9 | yes | 0 / 22 |
+| 3426052333 | 30 | 30.23 | yes | 34 | 9 | yes | 0 / 22 |
+| 3426052333 | 90 | 34.70 | no | 60 | 0 | yes | 0 / 12 |
+| 12035 | 20 | 20.14 | yes | 34 | 9 | yes | 0 / 22 |
+| 12035 | 30 | 30.84 | yes | 60 | 0 | yes | 0 / 12 |
+| 12035 | 90 | 35.59 | no | 60 | 0 | yes | 0 / 12 |
+$ Check one example of each automatic search in the hosted application, desktop and phone
+  17 passed (1.7m)
+  17 passed (1.8m)
+$ Check all twelve manual kinds, edit and undo, desktop and phone
+  4 passed (17.6s)
+$ Current verdict, 50 fresh placements and interval exclusions per manual claim
+ratio AM/MB = AE/EC { value: 'true', rung: 'exact over Q' } 50/50 0
+ratio_value AB/AE = 3 { value: 'true', rung: 'exact over Q' } 50/50 0
+cross_ratio cross_ratio(A, B, C, M) = 2 { value: 'true', rung: 'exact over Q' } 50/50 0
+cross_ratio_lines cross_ratio_lines(l, m, n, r, 2) { value: 'true', rung: 'exact over Q' } 50/50 0
+length_product AM·EC = MB·AE { value: 'true', rung: 'exact over Q' } 50/50 0
+length_sum AE + EB = AB { value: 'true', rung: 'exact over Q' } 50/50 0
+similar similar(ABC, DEF) { value: 'true', rung: 'exact over Q' } 50/50 0
+similar_direct similar_direct(ABC, DEF) { value: 'true', rung: 'exact over Q' } 50/50 0
+similar_opposite similar_opposite(ABC, GHJ) { value: 'true', rung: 'exact over Q' } 50/50 0
+congruent congruent(ABC, DEF) { value: 'true', rung: 'exact over Q' } 50/50 0
+congruent_direct congruent_direct(ABC, DEF) { value: 'true', rung: 'exact over Q' } 50/50 0
+congruent_opposite congruent_opposite(ABC, GHJ) { value: 'true', rung: 'exact over Q' } 50/50 0
 ```
 
 ### Requests

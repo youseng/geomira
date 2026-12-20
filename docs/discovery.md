@@ -4,7 +4,7 @@ Open **Objects → Claims → What is special?** or type `find`. The search runs
 
 ## Automatic search
 
-These are the 17 kinds tried by the general search. The last column gives the language for each relation. Prefix it with `claim` to check an example on your current drawing. Use the names of your own objects.
+These are the 17 kinds tried by the general search. [Try a drawing for each kind](benchmarks/discovery-by-kind.md#try-each-condition) or [compare the contest results by condition](benchmarks/discovery-by-kind.md). To check one example on your own drawing, use the names of your objects and prefix the last column with `claim`. A claim checks the drawing. It does not constrain how the points move.
 
 | Kind             | Relation                                                 | Example                      |
 | ---------------- | -------------------------------------------------------- | ---------------------------- |
@@ -54,6 +54,8 @@ The general search skips these 12 kinds. Geomira can check a statement you suppl
 | `congruent_opposite` | `congruent_opposite(ABC, DEF)`     |
 | `length_product`     | `AB·CD = EF·GH`                    |
 | `length_sum`         | `AB + CD = EF`                     |
+
+Try [lengths and cross ratios](benchmarks/manual-ratios.geo) or [similarity and congruence](benchmarks/manual-triangles.geo). Open either file and check **Objects → Claims**. Each has six editable examples. In the first, change `AB/AE = 3` to `AB/AE = 4`. In the second, swap H and J in `similar_opposite(ABC, GHJ)`. Apply the text to see which check changes, then undo.
 
 You can also write other constants and multiples, such as `claim 2∡ABC = ∡DEF`. See the [full claim syntax](language.md#claims).
 
