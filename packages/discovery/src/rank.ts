@@ -86,6 +86,10 @@ class Snapshots {
     this.list = [initial];
   }
 
+  get arguments(): ArgumentsByKey | undefined {
+    return this.env.arguments;
+  }
+
   get last(): Knowledge {
     const last = this.list.at(-1);
     if (last === undefined) throw new Error('Missing construction');
@@ -254,7 +258,7 @@ class Display {
       yield* this.show({ ...f, tier: 1, ...(placement ? { carrierKnown: true as const } : {}) });
     } else if (!this.stopped() && identifiesMidpoint(f, d, this.shown))
       yield* this.show({ ...f, tier: 3, derivation: d });
-    else if (!this.stopped() && structureFromAngles(this.snaps.last, f, d))
+    else if (!this.stopped() && structureFromAngles(this.snaps.last, f, d, this.snaps.arguments))
       yield* this.show({ ...f, tier: 2, derivation: d, fromAngles: true });
     else if (d.cost < LONG_DERIVATION_COST) this.hidden.push({ fact: f, derivation: d });
     else if (long) long.push({ ...f, tier: 2, derivation: d });

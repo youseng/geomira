@@ -169,6 +169,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0264 | Lead      | Diameter circles and the perpendicular foot                                     |
 | 0265 | Lead      | Keep parallels found by combining angle bisectors with separate angle relations |
 | 0266 | Lead      | Keep projection onto a supporting circle distinct from arc membership           |
+| 0267 | Lead      | Avoid repeated parallels and schedule the original relation first               |
 
 ### Progress
 
@@ -252,6 +253,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-20 05:35 UTC • Tested reflections and the two possible bisectors in the new angle routes. Development goals remain 33/41 with no hidden goals and no audit failures. The timing below overlaps other checks on the same CPU. A separate run will measure speed. In 2013 G1, the independently confirmed radical-axis reading now accompanies the new collinearity in a fold. Next check projections and the remaining solutions.
 
 - 2026-12-20 05:46 UTC • The independent soundness review found a range error in the new diameter shortcut. Both new arc controls failed first. [ADR-0266](adr/0266-diameter-arc-range.md) restricts this route to a full circle. All 16 checks passed, including a full search on both arc choices. The incomplete benchmark was discarded before any hold-out drawings.
+
+- 2026-12-20 05:50 UTC • Before the latest ranking controls, the 76 development drawings showed 45/71 selected steps, including 14 in configurations. Eleven were hidden. First- and second-tier cards outside placement groups fell from 422 to 403. Rechecking after [ADR-0267](adr/0267-alternate-angle-order.md).
 
 ### Done
 
@@ -433,6 +436,8 @@ The 49 entries below propose candidates, explain relations or group related find
 | Diameter and projection           | Perpendicular lines through the two ends of a diameter meet on the supporting circle. An arc needs separate range evidence.                                                                                                                                 | [ADR-0264](adr/0264-foot-on-a-diameter-circle.md) • [checks](../packages/discovery/test/diameter-foot.test.ts)                                                                                                                        |
 
 ### Independent checks
+
+Two more independent readers reviewed the changes from `1a62838`. The soundness reader tried 402,726 synthetic angle queries, 8,400 projection probes, 540 conic classifications and 336 measurement cases. They found a false explanation for arc membership. The ordinary screen rejected the wrong half, but a real range condition could be hidden. They confirmed the [range fix](adr/0266-diameter-arc-range.md) on both orientations. The rules reader found duplicate parallels, a budget priority issue, a test that only rotated one supposed mirror and a stale count. The [parallel changes](adr/0267-alternate-angle-order.md) include both orientations and full searches. The library inventory now covers proposals, explanations and groups.
 
 The [final benchmark](benchmarks/discovery-results.md) and [solution review](benchmarks/discovery-solutions.md) include the Reim rule. The finder surfaced **76/156** eligible steps, up from 26. Of those, 65 came in the first ten results. The earlier Shortlists contributed 41/71, the recent Shortlists 27/69 and the IMO drawings 8/16. Counting [distinct problems](benchmarks/discovery-coverage.md#counting-each-problem-once) gives 68/141. Two gains come from the same solution in different notation. In [2017 G2, Solution 2](https://www.imo-official.org/assets/documents/problems/2017/IMO2017SL.pdf#page=60) the step is RJ parallel to AR′. The IMO drawing uses RK parallel to AT.
 
@@ -1156,6 +1161,16 @@ Tests  3 passed (3)
 $ pnpm exec vitest run packages/discovery/test/{diameter-foot,projection-alias,*range*}.test.ts --maxWorkers=1
 Test Files  4 passed (4)
 Tests  16 passed (16)
+
+$ VITEST_MAX_WORKERS=2 pnpm verify (isolated full run at f3efbcd)
+ Test Files  823 passed (823)
+      Tests  7181 passed (7181)
+All files          |   95.55 |    90.35 |   99.28 |   98.16 |
+$ pnpm discovery:review (development through ADR-0265)
+| Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 45 | 14 | 11 | 2 / 11 | 45 / 58 | 434 | 0 / 987 |
+$ pnpm exec vitest run packages/discovery/test/parallel-from-angles.test.ts --maxWorkers=1
+Test Files  1 passed (1)
+Tests  5 passed (5)
 ```
 
 ### Requests

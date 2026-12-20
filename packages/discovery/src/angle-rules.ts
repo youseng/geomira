@@ -44,6 +44,9 @@ export function lineDir(c: ClosureState, l: string, inputs?: Input[]): string | 
   return c.isLine(l) ? `P:${c.parallelClass(c.lines.find(l))}` : undefined;
 }
 
+export const MIDLINE_RULE = 'Triangle midline';
+export const BISECTOR_RULE = 'Angle bisector';
+
 /** d(MN) ≡ d(YZ) for each midline. */
 function* midlineRows(c: ClosureState): Generator<Linear, void, unknown> {
   for (const [m, n, y, z, x] of midlines(c)) {
@@ -51,7 +54,7 @@ function* midlineRows(c: ClosureState): Generator<Linear, void, unknown> {
     const [a, b] = [pointDir(c, m, n, inputs), pointDir(c, y, z, inputs)];
     if (a !== undefined && b !== undefined && a !== b)
       yield {
-        rule: 'Triangle midline',
+        rule: MIDLINE_RULE,
         inputs,
         terms: [
           [a, 1],
@@ -76,7 +79,7 @@ function* bisectorRows(c: ClosureState): Generator<Linear, void, unknown> {
     ];
     if (l === undefined || a === undefined || b === undefined) continue;
     yield {
-      rule: 'Angle bisector',
+      rule: BISECTOR_RULE,
       inputs,
       terms: [
         [l, 2],

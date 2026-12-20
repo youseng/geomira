@@ -184,7 +184,11 @@ function* listPending(
     assessed.add(u.key);
     const uf = { ...asFact(u), ...(u.chain === undefined ? {} : { chain: u.chain.map(asFact) }) };
     const d = halt.stopped ? undefined : snaps.derive(uf, true);
-    if (!d || d.cost >= LONG_DERIVATION_COST || structureFromAngles(snaps.last, uf, d)) {
+    if (
+      !d ||
+      d.cost >= LONG_DERIVATION_COST ||
+      structureFromAngles(snaps.last, uf, d, snaps.arguments)
+    ) {
       untested++;
       if (!halt.stopped && u.chain) {
         const cmd = yield* shortMembers(listing, u, snaps);

@@ -1,6 +1,7 @@
 /** Discovery costs (ADR-0107). A group is short only if every link has a short derivation. */
 import type { ScreenArg } from '@geomira/claims/screen';
 import type { FactData } from './closure';
+import { MIDLINE_RULE, BISECTOR_RULE } from './angle-rules';
 import { STATED_ANGLE, STATED_RIGHT } from './right-condition';
 import { objectKey } from './terms';
 import { traceTo, validPremise } from './provenance';
@@ -124,6 +125,8 @@ function usesAngles(k: Knowledge, d: Derivation): boolean {
 // Also keep the result of combining a bisector with a different
 // angle relation. A shared normal or a translated line is routine.
 function parallelFromAngles(k: Knowledge, d: Derivation): boolean {
+  // A midline substitution adds a second name for the same direction.
+  if (d.steps.some((s) => s.coefficient !== undefined && s.rule === MIDLINE_RULE)) return false;
   if (d.steps.some((s) => s.rule === STATED_ANGLE)) return true;
   if (
     k.closure.premises.some(
@@ -132,14 +135,24 @@ function parallelFromAngles(k: Knowledge, d: Derivation): boolean {
   )
     return true;
   const rules = new Set(d.steps.filter((s) => s.coefficient !== undefined).map((s) => s.rule));
-  return rules.has('Angle bisector') && rules.size > 1 && usesAngles(k, d);
+  return rules.has(BISECTOR_RULE) && rules.size > 1 && usesAngles(k, d);
 }
 
 /** Consider the converse before its chord and angle consequences. Only
  * the normal local checks can turn one of these candidates into a result. */
-export function structureFromAngles(k: Knowledge, f: Fact, d: Derivation): boolean {
+export function structureFromAngles(
+  k: Knowledge,
+  f: Fact,
+  d: Derivation,
+  args?: ArgumentsByKey,
+): boolean {
   if (d.rule !== 'angles' || !d.cost) return false;
-  if (f.kind === 'parallel') return parallelFromAngles(k, d);
+  if (f.kind === 'parallel') {
+    // A checked parallel pair already covers segments, rays and joins
+    // on the same supports. Keep each alternate form in the index.
+    const target = resolve(f, args);
+    return !(target && k.closure.isConstruction(target)) && parallelFromAngles(k, d);
+  }
   if ((f.kind !== 'concyclic' && f.kind !== 'collinear') || f.expressions || !usesAngles(k, d))
     return false;
   const c = k.closure;
@@ -156,5 +169,5 @@ export function structureFromAngles(k: Knowledge, f: Fact, d: Derivation): boole
 
 export function follows(k: Knowledge, f: Chained, args?: ArgumentsByKey): boolean {
   const d = explain(k, f, args, true);
-  return d !== undefined && d.cost < LONG_DERIVATION_COST && !structureFromAngles(k, f, d);
+  return d !== undefined && d.cost < LONG_DERIVATION_COST && !structureFromAngles(k, f, d, args);
 }

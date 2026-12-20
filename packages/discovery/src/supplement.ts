@@ -100,8 +100,13 @@ function* schedule(
     later: Unit[] = [];
   for (const u of preview) {
     yield undefined;
-    const d = yield* explanationSteps(resolved.knowledge, asFact(u), resolved.arguments);
-    (d && d.cost < LONG_DERIVATION_COST ? later : early).push(u);
+    const f = asFact(u);
+    const d = yield* explanationSteps(resolved.knowledge, f, resolved.arguments);
+    const short =
+      d &&
+      d.cost < LONG_DERIVATION_COST &&
+      !structureFromAngles(resolved.knowledge, f, d, resolved.arguments);
+    (short ? later : early).push(u);
   }
   return [...early, ...list.slice(preview.length), ...later];
 }
