@@ -44,7 +44,7 @@
   min-width: 0;
 }
 
-.discovery-find .fact-reason,
+.discovery-find p.fact-reason,
 .discovery-find .fact-current,
 .discovery-find .verdict-line {
   margin: 3px 0 0;
@@ -117,6 +117,12 @@
 
 .discovery-find .fact-tier .configuration-tag {
   margin-inline-start: 6px;
+}
+
+.discovery-find .fact-tier .fact-reason {
+  font-size: 12px;
+  color: var(--text);
+  letter-spacing: normal;
 }
 
 .discovery-find .consequences {

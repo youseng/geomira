@@ -74,7 +74,7 @@ function Statement({ doc, fact, label }: { doc: Document; fact: Finding; label: 
   return (
     <>
       {separate && (
-        <div id={label} className="card-head">
+        <div id={label} className={id ? 'card-head fact-reason' : 'card-head'}>
           <MathText text={text} />
         </div>
       )}
@@ -90,16 +90,32 @@ function Statement({ doc, fact, label }: { doc: Document; fact: Finding; label: 
   );
 }
 
+/** ADR-0255. The configuration name itself explains the label. */
+function Tier({ fact }: { fact: Finding }) {
+  const tier = tierOf(fact);
+  const name = fact.standard?.name ?? fact.tag?.name;
+  const configuration = tier === 3 || tier === 4 || (tier !== 5 && name !== undefined);
+  return (
+    <div className="fact-tier">
+      Tier {tier} · {tierLabel(fact)}
+      {configuration && <ConfigurationTag />}
+      {configuration && name && (
+        <>
+          {' '}
+          <strong className="fact-reason">{name}</strong>
+        </>
+      )}
+    </div>
+  );
+}
+
 function Evidence({ fact, run, fresh }: CardProps) {
   const note = claimNote(run.doc, fact);
-  const theorem = fact.standard?.name ?? fact.tag?.name;
+  const reason = reasonText(fact, run.result.stopped);
   const current = fact.verdict.current;
   return (
     <>
-      <p className="fact-reason">
-        {theorem && <strong>{theorem} · </strong>}
-        {reasonText(fact, run.result.stopped)}
-      </p>
+      {reason && <p className="fact-reason">{reason}</p>}
       {note && <p className="fact-current">{note}</p>}
       <p className={fresh ? 'verdict-line tone-ok' : 'verdict-line muted'}>
         {fresh ? 'holds in this configuration' : 'held in the earlier figure'} ({fact.rungs})
@@ -139,12 +155,7 @@ export const FactCard = memo(function FactCard(props: CardProps) {
         onFocus={ring}
         onBlur={clear}
       >
-        <div className="fact-tier">
-          Tier {tierOf(fact)} · {tierLabel(fact)}
-          {(tierOf(fact) === 3 || tierOf(fact) === 4 || (tierOf(fact) !== 5 && fact.tag)) && (
-            <ConfigurationTag />
-          )}
-        </div>
+        <Tier fact={fact} />
         <Statement doc={run.doc} fact={fact} label={label} />
         <Evidence {...props} />
         <DerivationView fact={fact} run={run} />

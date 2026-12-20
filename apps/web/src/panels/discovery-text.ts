@@ -120,7 +120,7 @@ export function tierLabel(f: Finding): string {
   }
 }
 
-export function reasonText(f: Finding, stopped: boolean): string {
+export function reasonText(f: Finding, stopped: boolean): string | undefined {
   const d = f.derivation;
   const cost = d ? ` (cost ${grouped(d.cost)})` : '';
   if ('inspection' in f) {
@@ -131,10 +131,9 @@ export function reasonText(f: Finding, stopped: boolean): string {
   if (f.rankingIncomplete) return 'The time limit interrupted the search for a derivation.';
   if (f.carrierKnown)
     return 'The construction puts the point on the supporting curve. Its position within the drawn range was checked locally.';
-  if (f.standard) return f.standard.reason;
-  if (f.identification) return 'Matched by position.';
-  if (d) return `Follows by ${ruleText(d.rule)}${cost}`;
-  if (f.tag) return f.tag.hint;
+  const named = f.standard ?? f.identification ?? f.tag;
+  if (d && (f.tier === 2 || !named)) return `Follows by ${ruleText(d.rule)}${cost}`;
+  if (named) return undefined;
   return stopped ? 'No derivation found before the time limit.' : 'No derivation found.';
 }
 

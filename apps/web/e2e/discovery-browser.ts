@@ -253,6 +253,10 @@ export async function expandEuler(
   await expect(group).toHaveJSProperty('open', true);
   await expect(line).toBeVisible();
   await expect(line.locator('.fact-tier .configuration-tag')).toHaveText('Configuration');
+  await expect(line.locator(':scope > .fact-body > .fact-tier .fact-reason')).toHaveText(
+    'Euler line',
+  );
+  await expect(line.locator(':scope > .fact-body > p.fact-reason')).toHaveCount(0);
   if (press === 'keyboard') {
     for (const colorScheme of ['dark', 'light'] as const) {
       await page.emulateMedia({ colorScheme });

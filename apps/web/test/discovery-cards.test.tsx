@@ -130,7 +130,8 @@ describe('ranked results', () => {
     expect(html).toContain('3 facts');
     expect(html.match(/Medians/gu)).toHaveLength(1);
     expect(html).toContain('Radical axis');
-    expect(card(EULER)).toContain(standard.reason);
+    expect(card(EULER)).toContain('>Euler line</strong>');
+    expect(card(EULER)).not.toContain(standard.reason);
     expect(card(EULER)).toContain('claim collinear(O, H, G)');
     expect(card(EULER)).toContain('data-tier="4"');
   });
@@ -212,7 +213,7 @@ describe('statements and local evidence', () => {
       `id="${statement}" class="card-head fact-claim"><code>claim collinear(B, C, M)`,
     );
     expect(html).toContain(
-      `id="${role}" class="card-head"><span class="math">H is the orthocenter`,
+      `id="${role}" class="card-head fact-reason"><span class="math">H is the orthocenter`,
     );
     for (const id of labels) expect(html).toContain(`aria-describedby="${id}">Add as claim`);
   });
@@ -298,6 +299,12 @@ it('tags the configuration in the closed summary and each expanded result', () =
   expect(folded.match(/class="configuration-tag"/gu)).toHaveLength(1);
   expect(folded).toContain('Nine-point circle, Euler line');
   expect(card(nine)).toContain(badge);
+  expect(card(nine)).toContain('>Nine-point circle</strong>');
+  expect(card(nine)).not.toContain('The marked midpoints and feet share a circle.');
+  expect(card(nine)).not.toContain('Nine-point circle ·');
+  expect(card(nine)).toContain('holds in this configuration (exact over Q, 200/200)');
+  expect(card(nine)).toContain('Add as claim');
+  expect(card(identified(CENTER))).not.toContain('Matched by position.');
   expect(card(EULER)).toContain(badge);
   expect(card(identified(CENTER))).toContain(badge);
   expect(card({ ...checked(MID), tier: 2 })).not.toContain(badge);
@@ -323,4 +330,23 @@ it('lists every adjacent role of one point under a single configuration heading'
   expect(html).toContain('claim X = kimberling(A, B, C, 113)');
   expect(html).not.toContain('claim X = kimberling(A, B, C, 110)');
   expect(html.match(/class="configuration-tag"/gu)).toHaveLength(3);
+});
+
+it('names a configuration once without its hint, preserving time and cost information', () => {
+  const tag = { name: 'Euler line', hint: 'Three distinguished points are collinear.' };
+  const labeled: FoundFact = { ...checked(MID), tier: 4, tag };
+  const html = card(labeled);
+  expect(html.match(/Euler line/gu)).toHaveLength(1);
+  expect(html).toContain('>Euler line</strong>');
+  expect(html).not.toContain(tag.hint);
+  const incomplete = card({ ...labeled, tier: 1, rankingIncomplete: true });
+  expect(incomplete).toContain('The time limit interrupted');
+  expect(incomplete).not.toContain(tag.hint);
+  const long = card({
+    ...labeled,
+    tier: 2,
+    derivation: { rule: 'angles', cost: 25, parents: [], steps: [] },
+  });
+  expect(long).toContain('Follows by angle chasing (cost 25)');
+  expect(long).not.toContain(tag.hint);
 });

@@ -157,6 +157,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0252 | Lead      | Audit hidden explanations and direct restatements            |
 | 0253 | Lead      | Completed local checks and queued retries                    |
 | 0254 | Lead      | Worker slice scheduling and interrupted candidate totals     |
+| 0255 | Lead      | Names on configuration cards                                 |
 
 ### Progress
 
@@ -209,7 +210,11 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 01:46 UTC • All [50 hidden matches](benchmarks/discovery-hidden.md) opened with an explanation. They passed 2,550 independent evaluations. The goal run still finds 33/41 on development and 48/74 on hold-out. A hosted check on a busy machine exposed wasted time between worker slices. The new stop, cancel and unfinished count regressions pass. Next repeat the hosted checks with the shared scheduler and compare both versions on the same machine.
 
+- 2026-12-20 02:23 UTC • The paired benchmark at `408dc4d` reproduced every non-timing field on both versions, including the original failure. The finder surfaced 33/41 on development and 48/74 on hold-out. The new public preview completed 162/169 finder searches within the stop budget. All 169 phone-sized position searches finished, and 944 statements passed on reopening 335 previews. The maintainer asked for shorter configuration labels. Next check the new labels in the browser and compare 20 and 30 seconds on the interrupted searches.
+
 ### Done
+
+- [Configuration names](adr/0255-configuration-names.md) appear beside the tag. Each card retains its editable statement, evidence, and any limits or derivation. The explanation of the familiar theorem is omitted.
 
 - The [Olympiad results](benchmarks/discovery-results.md) collect the [original benchmark](benchmarks/discovery-baseline.md), [new per-figure table](benchmarks/discovery-final.md), [published steps](benchmarks/discovery-solutions.md), [browser check](benchmarks/discovery-browser.md) and [simulated ratings](benchmarks/discovery-readings/README.md). The first three open cards include a useful or key result on 121 of 169 drawings. The first open card was rated trivial in nine cases.
 
@@ -418,6 +423,8 @@ The 90% hold-out target and absence of hidden targets remain unmet. The timings 
 No proposed theorem with an unresolved hypothesis is used. Full line incidence alone gives no order on a segment. The distinction is visible on the result card. Unsupported numerical branches are withheld.
 
 ### Changed frozen tests
+
+The [configuration naming change](adr/0255-configuration-names.md) also updates two files introduced during this run. In `apps/web/test/discovery-cards.test.tsx` the name stands alone, without the old sentence, and the identification heading names its own action. In `apps/web/e2e/discovery-browser.ts` the Euler line check now requires its short name and no explanatory paragraph.
 
 - [ADR-0249](adr/0249-search-exclusions.md) • `packages/discovery/test/exports.test.ts` adds `notSearchedLine` to the exact list for `./text`. The web panel uses the same exclusion formatter as the job. [CI](https://github.com/youseng/geomira/actions/runs/50562475936/job/156015941225) and a focused local run both caught the omitted name at `b85805a`. The check still rejects any unlisted export.
 
@@ -785,6 +792,12 @@ isl-2021-g6 1 5 details AB = AT
   totals: { keys: 6089, open: 1301, fold: 69, details: 931, tag: 0 },
   matches: { open: 0, fold: 0, details: 2, tag: 0 }
 }
+$ pnpm exec vitest run apps/web/test/discovery-cards.test.tsx --maxWorkers=1  (before ADR-0255)
+ Test Files  1 failed (1)
+      Tests  3 failed | 11 passed (14)
+$ pnpm exec vitest run apps/web/test/discovery-{cards,derivation,carriers,placements}.test.tsx --maxWorkers=1
+ Test Files  4 passed (4)
+      Tests  27 passed (27)
 ```
 
 ### Requests
