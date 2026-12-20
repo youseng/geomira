@@ -74,7 +74,7 @@ export const DISCOVERY_GROUPS: readonly {
     ['closure-projective'],
     ...sections('closure-mid', 95, 176),
   ),
-  discoveryGroup('m', 'group'),
+  ...splitDiscovery('m', ...sections('group', 145, 235, 294)),
   // ADR-0256. Split c, f, g and h and distribute the new discovery files.
   // The final glob still covers find.ts and every file added after these lists.
   discoveryGroup('positions', 'hunt', 'position', 'text'),
@@ -124,7 +124,12 @@ export const DISCOVERY_GROUPS: readonly {
     'auxiliary-secants',
     'auxiliary-sections',
   ),
-  discoveryGroup('aux-search', 'auxiliary-search', 'auxiliary-view', 'ninepoint-auxiliary'),
+  ...splitDiscovery(
+    'aux-search',
+    ...sections('auxiliary-search', 83, 119),
+    ...sections('auxiliary-view', 128),
+    ['ninepoint-auxiliary'],
+  ),
   discoveryGroup('precision', 'precision', 'nearby', 'local-check'),
   discoveryGroup('contacts', 'contact-challenges', 'contact-gap', 'crossing-normal'),
   discoveryGroup('contact-power', 'contact-chord', 'contact-transfer', 'contact-witness'),
