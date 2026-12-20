@@ -20,7 +20,8 @@ Euler line, antipode, midline, medial and orthic triangles, Simson line, Miquel 
 a construction that is not a tool. Choosing it chooses its first tool and shows its numbered
 steps in a message until you close it. Arrow keys choose a result; Enter selects it;
 Escape closes the list. Selection-first inputs work just as they do in the palette. Recent
-tools reuse the same catalog. **Find facts** and **Find positions** are in the **Discover** group. Search for either action by its full name.
+tools reuse the same catalog. Turn on **View → Settings → Discovery (beta)** to add
+**Find facts** and **Find positions** to the **Discover** group. Search for either action by its full name.
 
 ## Trace a point or a line
 
@@ -53,6 +54,14 @@ trace s,M by P
 Segments and arcs include both endpoints. A line spans parameters −2 to 3 in its defining direction and a ray spans four direction vectors. Use a segment to specify a different interval. For a moving segment or ray the envelope uses its full supporting line. A trace is sampled and can miss small components. Undefined positions, abrupt changes and poles may leave gaps. The `.geo` file saves the construction. Figure exports keep the visible strokes.
 
 ## Explore a drawing
+
+First open **View** (the eye icon) and check **Discovery (beta)** under **Settings**. It starts off.
+This switch enables both searches. They can miss useful relations or suggest routine ones.
+The browser remembers your choice if it can save workspace settings. Sharing a drawing leaves
+the recipient’s choice alone.
+
+Turn the switch off to cancel both searches and clear their results and any position preview.
+Your drawing, undo history, added claims and their current results stay the same.
 
 Open **Objects → Claims**, even in a drawing without claims. Choose **What is special?** or enter `find` in the command bar. `discover` is another spelling. You can also use the palette or tool search. Searches start only when you ask. Moving a point or editing a claim will not start another search. You can cancel while the search runs. Look below the results for any limit the search reached. Expand **Not searched** to see why it skipped certain kinds of relations. **Search limits** gives the scope of the run.
 

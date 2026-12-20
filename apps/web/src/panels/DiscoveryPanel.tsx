@@ -350,7 +350,9 @@ export function DiscoverySection(props: DiscoveryProps) {
   );
   return (
     <section className="discovery" aria-label="Discovery">
-      <h3 className="sec">Discovery</h3>
+      <h3 className="sec">
+        Discovery <span className="beta-badge">Beta</span>
+      </h3>
       <FindBlock {...props} run={snap.find} />
       <HuntBlock {...props} run={snap.hunt} />
     </section>

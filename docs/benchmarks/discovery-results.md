@@ -4,6 +4,8 @@ This review covers [every bundled diagram](../examples-source.md) in the 2006–
 
 Two independent questions matter to a solver. Does the finder surface a relation used by a published solution? When it does, how much routine material comes first? The [frozen protocol](discovery-metrics.md) removes all stored goals before discovery. A separate [reference selection](discovery-solution-protocol.md) supplies one step from one solution per drawing where possible. The finder sees neither the reference nor the ratings.
 
+Turn on **View → Settings → Discovery (beta)** to try these drawings. The measurements below used the same searches before the switch was added.
+
 ## How often it helps
 
 On the 93 hold-out drawings, the new finder surfaced **49 of 74** eligible saved goals, up from 36. It met the ranking targets with one result ahead of the goal at the median and six at the 90th percentile. It missed the 90% retrieval target and left 14 goals among the short consequences. Of the other 11, six passed the independent motion check and five failed it. See the [goal-by-goal results](discovery-solutions.md#saved-goals). The finder never uses saved goals when ranking relations.
@@ -106,6 +108,20 @@ A **hidden** match was filed under the construction or an earlier result. **Pass
 | Step | All | 71 | 24 | 32 | 4 | 11 |
 
 In [IMO 2026 P2](../discovery.md#a-movable-example-from-imo-2026-p2) the original drawing places K numerically. On moving K right by 0.01, two of the required angles fail and OM and ON differ by about 0.009655. In a [separate movable construction](imo-2026-p2-movable.geo) both points depend on intersections. The finder returned `NO = MO` as its second result and checked 200 local placements. The file has the three angle checks and no saved conclusion. Only the original is scored.
+
+### Checking the angles-only construction
+
+The [angles-only worksheet](imo-2026-p2-angles.geo) has no claims or constructed circles. For each integer k from −20 to 20, set AP/AC to 0.202682230358654 + 0.005k and run a separate search. All three original angle equalities and the four interior conditions held in these 41 positions.
+
+In every search, `NO = MO` was second. BNPL, CMQK, BCPQ and MNPQ took positions 4–7 under **Circle from angles**. All 328 displayed statements passed the separate check at the current position and on 50 fresh samples each. The [selected step](discovery-solutions.md) ∠BKM + ∠ACK = 180° was hidden in each search. [How to inspect it](../discovery.md#construct-by-angles).
+
+The [four-check worksheet](imo-2026-p2-four-checks.geo) instead keeps the original free K. Adding the three angle checks leaves the conclusion absent from the search. The worksheets do not enter the archive totals.
+
+### Two more midpoints
+
+In [this variation](imo-2026-p2-midpoints.geo) a solver adds U and V, the midpoints of BQ and CP. The file has no saved claims or constructed circles. At all 41 positions the finder put `concyclic(A, K, L, U, V)` second, `NO = MO` third and the four **Circle from angles** results fifth through eighth. All 369 displayed statements passed the same independent checks.
+
+The [radical axis argument](../discovery.md#find-a-step-toward-the-proof) uses that five-point circle to prove the conclusion. The search supplied the circle after the two extra points were drawn. The choice of midpoints and the proof are supplied in the guide. A [worksheet with 17 checks](imo-2026-p2-radical-axes.geo) lets readers inspect the intermediate claims. These additional searches and checks are separate from the contest scores.
 
 ## What comes before a match
 

@@ -106,7 +106,13 @@ function useApp() {
   const workspace = useWorkspace();
   const [pen, setPen] = useState(DEFAULT_PEN);
   const panels = usePanels(workspace);
-  const discover = useDiscover(store, page.discovery, panels.showTab, workspace.dismissGuide);
+  const discover = useDiscover(
+    store,
+    page.discovery,
+    panels.showTab,
+    workspace.dismissGuide,
+    workspace.prefs.discoveryBeta,
+  );
   const searchRef = useRef<HTMLInputElement>(null);
   const tools = useToolUi(store, workspace, useSettled(snap.state));
   const { choose } = tools;

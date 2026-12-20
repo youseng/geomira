@@ -1,3 +1,4 @@
+import { toggleDiscovery } from './discovery-setting';
 import { expect, test } from '@playwright/test';
 import { command, openApp, screenOf, tab, textArea } from './helpers';
 
@@ -5,6 +6,7 @@ test('Objects keeps every current verdict after the notices fade, across edits a
   page,
 }) => {
   const errors = await openApp(page, './index.html');
+  await toggleDiscovery(page, true);
   const claims = page.getByRole('region', { name: 'Claims', exact: true });
   const rows = claims.getByRole('listitem');
   const notices = page.getByRole('status', { name: 'Claim results' });

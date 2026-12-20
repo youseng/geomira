@@ -1,3 +1,4 @@
+import { toggleDiscovery } from './discovery-setting';
 import { expect, test } from '@playwright/test';
 import { command, openApp, tab, text } from './helpers';
 
@@ -244,6 +245,7 @@ test('2025 G1 checks APQ live, keeps the question clean and clears the result wh
   page,
 }) => {
   const errors = await openApp(page, './index.html');
+  await toggleDiscovery(page, true);
   const browse = page.getByRole('button', { name: 'ISL Examples', exact: true });
   await browse.click();
   const dialog = page.getByRole('dialog', { name: 'Examples' });

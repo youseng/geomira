@@ -126,3 +126,17 @@ it('requires the correct diameter, including actual membership of the reflected 
   expect(result.value).toBe('false');
   expect(d).toBeUndefined();
 });
+
+it('cites the incidence with a named line when it changes the endpoints of a projection', () => {
+  const incident = ['on', 'H', 'a'];
+  for (const s of [-2, 1, 5]) {
+    const f = projection(0, s).def('a', 'line', 'A', 'B');
+    const { d, result } = check(f, 'P', 'H', 'A', [on, incident]);
+    expect(result).toEqual({ value: 'true', rung: 'exact over Q' });
+    expect(d?.parents.slice().sort()).toEqual(['on-H-a', 'on-Z-w']);
+    expect(d?.steps.map((step) => step.rule)).toContain('Three points on one line');
+    // H remains at the same position. The other incidence alone is not a reason.
+    expect(check(f, 'P', 'H', 'A', [on]).d).toBeUndefined();
+    expect(check(f, 'P', 'H', 'A', [incident]).d).toBeUndefined();
+  }
+});

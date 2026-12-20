@@ -20,7 +20,7 @@ export function ToolsView(p: {
   state: EditorState;
   tools: ToolUiState;
   workspace: Workspace;
-  onDiscover: Discover;
+  onDiscover: Discover | undefined;
 }) {
   const { store, state, tools } = p;
   const { prefs, toggleFold } = p.workspace;

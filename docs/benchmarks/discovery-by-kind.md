@@ -34,7 +34,7 @@ For each kind, group the rows of the [original](discovery-baseline.md) and [curr
 
 ## Try each condition
 
-Open a drawing in Geomira and choose **Objects → Claims → What is special?**. Expand the group or the complete list of claims if the title shows a different member. The order of equalities and point names can vary. Each sample below was checked in a separate desktop and phone-sized Chromium run.
+Turn on **View → Settings → Discovery (beta)**, open a drawing in Geomira and choose **Objects → Claims → What is special?**. Expand the group or the complete list of claims if the title shows a different member. The order of equalities and point names can vary. Each sample below was checked in a separate desktop and phone-sized Chromium run.
 
 The two count columns refer to the [169-drawing hosted run](discovery-browser.md). They count drawings with a listed result of that kind and individual checked statements, including the links in equality classes. The Identification row counts all tier 3 statements, including point equalities. Those statements appear only in that row. A statement can belong to a standard fold. The [two-equilateral-triangle example](two-equilateral-triangles.geo) is separate from those totals.
 

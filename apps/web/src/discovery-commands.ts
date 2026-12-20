@@ -67,7 +67,11 @@ export function useDiscover(
   searches: DiscoveryRuns,
   showTab: (tab: 'Objects') => void,
   dismissGuide: () => void,
-): Discover {
+  enabled: boolean,
+): Discover | undefined {
+  useLayoutEffect(() => {
+    searches.setSearchEnabled(enabled);
+  }, [enabled, searches]);
   const [focus, setFocus] = useState<{ job: SearchJob }>();
   useLayoutEffect(() => {
     if (focus === undefined || modalOwnsInteraction()) return;
@@ -77,7 +81,7 @@ export function useDiscover(
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [focus]);
-  return useCallback(
+  const start = useCallback<Discover>(
     (job) => {
       if (!DISCOVERY || modalOwnsInteraction()) return;
       showTab('Objects');
@@ -87,4 +91,5 @@ export function useDiscover(
     },
     [dismissGuide, searches, showTab, store],
   );
+  return enabled && DISCOVERY ? start : undefined;
 }

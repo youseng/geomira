@@ -1,3 +1,4 @@
+import { toggleDiscovery } from './discovery-setting';
 import { downloadSharedGeo, hostedRecipient, openSharedGeo } from './share-recipient';
 import { readFileSync } from 'node:fs';
 import { pngFigureText } from '@geomira/export/png';
@@ -104,6 +105,9 @@ test('release: load, edit, drag, examples and legacy preferences never run retir
   page,
 }) => {
   const errors = await prepare(page);
+  await expect(page.locator('[data-discovery]')).toHaveCount(0);
+  await idle(page);
+  await toggleDiscovery(page, true);
   await noClaims(page);
   const area = await textArea(page);
   await area.fill(REPRO);

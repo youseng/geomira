@@ -12,6 +12,19 @@ async function verdict(page: Page, regime: 'local' | 'global') {
   return v;
 }
 
+/** Fix just the page's next claim seed. The worker draws and checks every sample (ADR-0270). */
+async function seedNextClaimRun(page: Page, seed: number) {
+  await page.evaluate((fixed) => {
+    const native = crypto.getRandomValues.bind(crypto);
+    crypto.getRandomValues = <T extends ArrayBufferView>(values: T): T => {
+      if (!(values instanceof Uint32Array && values.length === 1)) return native(values);
+      Reflect.deleteProperty(crypto, 'getRandomValues');
+      values[0] = fixed;
+      return values;
+    };
+  }, seed);
+}
+
 test('local test, then global test, then open the counterexample', async ({ page }) => {
   const errors = await openApp(page);
   for (const line of [...ORTHO, CLAIM]) await command(page, line);
@@ -27,10 +40,15 @@ test('local test, then global test, then open the counterexample', async ({ page
   await expect(local.locator('.verdict-detail')).toContainText('seed ');
   // No assume line: the global test runs only when asked for.
   await expect(page.locator('.verdict[data-regime="global"]')).toHaveCount(0);
+  await seedNextClaimRun(page, 12035);
   await item.getByRole('button', { name: 'Test globally', exact: true }).click();
   const global = await verdict(page, 'global');
   await expect(global.locator('.verdict-line')).toHaveText(
     /^Configuration-dependent \(global test, n = 200, exact over Q: \d+ of \d+ fail; no orientation-dependent selector\)$/u,
+  );
+  await expect(global.locator('.verdict-line')).toContainText('77 of 200 fail');
+  await expect(global.locator('.verdict-detail')).toHaveText(
+    'seed 12035 · 200 figures tested in 200 attempts · 123 true, 77 false · 100 mirrored',
   );
   // Global findings are information, never red.
   await expect(global).toHaveClass(/tone-info/u);
@@ -47,6 +65,29 @@ test('local test, then global test, then open the counterexample', async ({ page
   await expect(
     page.getByText('These results are for an earlier version of the figure.'),
   ).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('a global sample with H = B is counted separately from false claims', async ({ page }) => {
+  const errors = await openApp(page);
+  for (const line of [...ORTHO, CLAIM]) await command(page, line);
+  await tab(page, 'Claims');
+  // Sample 169 is right at B. The angle BHC is undefined there.
+  await seedNextClaimRun(page, 3058024150);
+  await claimItem(page, 'claim')
+    .getByRole('button', { name: 'Test globally', exact: true })
+    .click();
+  const global = await verdict(page, 'global');
+  await expect(global.locator('.verdict-line')).toHaveText(
+    'Configuration-dependent (global test, n = 200, exact over Q: 70 of 199 fail; no orientation-dependent selector; 199 of 200 figures valid)',
+  );
+  await expect(global.locator('.verdict-detail')).toHaveText(
+    'seed 3058024150 · 200 figures tested in 200 attempts · 129 true, 70 false · 1 not valid · 100 mirrored · degenerate: B and H coincide ×1',
+  );
+  await expect(global).toHaveClass(/tone-info/u);
+  await global.getByRole('button', { name: 'Open counterexample' }).click();
+  await tab(page, 'Claims');
+  await expect(claimItem(page, 'claim').locator('.badge')).toHaveText('false in this figure');
   expect(errors).toEqual([]);
 });
 

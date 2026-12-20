@@ -1,3 +1,4 @@
+import { toggleDiscovery } from './discovery-setting';
 import { expandEuler } from './discovery-browser';
 import { downloadSharedGeo, hostedRecipient, openSharedGeo } from './share-recipient';
 import { readFileSync } from 'node:fs';
@@ -189,6 +190,7 @@ test('What is special? from the file: the Euler line, and Add as claim', async (
   // Run 17 (ADR-0035): the find job runs in the single file's inlined worker, or on the page.
   test.setTimeout(240_000);
   const { errors } = await openSingle(page);
+  await toggleDiscovery(page, true);
   for (const line of [
     'A = (1, 5)',
     'B = (-3, 0)',

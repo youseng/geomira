@@ -174,6 +174,9 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0267 | Lead      | Avoid repeated parallels and schedule the original relation first               |
 | 0268 | Lead      | Wait for the chosen Shortlist file before checking the Claims panel             |
 | 0269 | Lead      | Keep the initial drawing when recovery finds no document                        |
+| 0270 | Lead      | Reproduce both valid sample counts in the internal claim flow                   |
+| 0271 | Lead      | Distribute long discovery mutation jobs without changing the score gate         |
+| 0272 | Lead      | Discovery beta switch and search cancellation                                   |
 
 ### Progress
 
@@ -270,7 +273,35 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 09:16 UTC • At [`0ed32f7`](https://github.com/youseng/geomira/commit/0ed32f71809b350f02761d54a410fbd2559e9f8f), local checks and [branch CI](https://github.com/youseng/geomira/actions/runs/50599529854) passed. The [PR browser job](https://github.com/youseng/geomira/actions/runs/50599534479/job/156131143009) timed out in internal Firefox while sharing a file and editing a Write-up. Holding the first storage read open reproduced both symptoms in Chromium. [ADR-0269](adr/0269-empty-startup.md) keeps the initial drawing when recovery finds nothing. The 48 development drawings gave identical results apart from elapsed time, with 33/41 eligible matches, 0 hidden and 0/759 failed checks. [PR 69](https://github.com/youseng/geomira/pull/69) records final validation of this change.
 
+- 2026-12-20 11:36 UTC • [PR #69](https://github.com/youseng/geomira/pull/69) merged at [`7d9ee1f`](https://github.com/youseng/geomira/commit/7d9ee1f4fad6cbfeb2f0892028cb4fc5af016e8b) with the same tree as `02075b6`. Both [branch](https://github.com/youseng/geomira/actions/runs/50606587676) and [PR](https://github.com/youseng/geomira/actions/runs/50606591369) checks passed. After the merge the [internal browser suite](https://github.com/youseng/geomira/actions/runs/50613110841/job/156173721262) drew a right triangle at B. The worker correctly excluded its undefined angle. Replaying seed `3058024150` reproduced the failed wording assertion. The two global sample counts now have separate checks. The follow-up leaves the application unchanged.
+
+- 2026-12-20 11:40 UTC • Added two [IMO 2026 P2 exercises](discovery.md#a-movable-example-from-imo-2026-p2) outside the example sets. The free-K case reproduced the three changed verdicts on desktop and phone. The angle construction put OM = ON second in [41 searches](benchmarks/discovery-results.md#checking-the-angles-only-construction). Development still gave 33/41 eligible goals, 0 hidden and 0/759 independent failures. Timings below include contention with verification.
+
+- 2026-12-20 13:14 UTC • The first discovery mutation runs reached the job limit in 10 groups. [ADR-0271](adr/0271-discovery-mutation-ranges.md) splits those and two other long runs by source file and line range. The new jobs selected the same 26,138 source changes. The next nightly will measure duration and detection. The development repeat found 33/41 goals, 1 folded, 0 hidden, with 0/759 independent failures.
+- 2026-12-20 14:02 UTC • The public site opened and the Euler search passed on Pages. The auxiliary search mutation job timed out with 387 of 539 changes tested. Group m completed in 141 minutes with 104 cached results. We split both jobs under [ADR-0271](adr/0271-discovery-mutation-ranges.md) and will check the remaining reports. The 91 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
+- 2026-12-20 14:49 UTC • The angle closure job reached its time limit after reporting 538/574 planned changes. Split angles at declaration boundaries and run the closure file separately. Next verify the requested beta switch in all three deliveries. The 94 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
+- 2026-12-20 14:59 UTC • The maintainer requested an opt-in beta. Added **View → Settings → Discovery (beta)** for both searches. Local Chromium exercised the initial off state, saved settings, denied storage and closing a preview on both layouts. Both CI runs passed on the earlier `1b77539`. At `d62ba68` development remained at 33/41 with one folded, none hidden and no failures in 759 fresh checks. Next run the release and internal suites on the opt-in change and check the remaining long mutation jobs.
+- 2026-12-20 15:12 UTC • The ratio-rows job hit its limit at 444 of 489. Split the two files over four jobs. With the opt-in beta at 034f33a development found 33/41 with one folded and none hidden. All 759 checks passed. Next check the remaining main jobs and verify the release builds. The 97 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
+- 2026-12-20 15:27 UTC • The main lattice and search jobs timed out after 500 of 749 and 340 of 528. Split each into six parts. Both export jobs on 42863f2 passed. Next check the five remaining main reports and the two browser suites. The 107 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
+- 2026-12-20 15:48 UTC • The radii job stopped at 572 of 586. Each of the three files now runs independently. At 42863f2 the clean local and GitHub verification runs passed along with both public browser suites. Next check the three remaining jobs on main and both internal browser suites. The 109 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
+- 2026-12-20 16:11 UTC • The opt-in builds at `42863f2` passed 7,211 tests locally and on [push](https://github.com/youseng/geomira/actions/runs/50642182891) and [PR](https://github.com/youseng/geomira/actions/runs/50642189053), with another 1,456 public browser cases, 1,274 internal browser cases and 83 export checks in each CI run. Local Chromium passed 64 hosted and 64 network-off cases using the packaged app and 32 drawings. At `f373450` development still had 33/41 with one folded, none hidden and 0/759 audit failures. Next verify the final test divisions. The maintainer requested a merge once checks settle and a stop after that.
+- 2026-12-20 16:25 UTC • The last job on main, precision, timed out at 460 of 565. The aggregate job reported 17 missing discovery reports. Each affected group has now been split. Complete timing and scores require the next full run on main. Next run the final clean checkout and CI suites before merging. The 112 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
+
 ### Done
+
+- [ADR-0272](adr/0272-discovery-beta.md) makes both searches an opt-in beta. [Preference checks](../apps/web/test/public-discovery-beta.test.tsx) cover older workspaces and the tool index. [Run tests](../apps/web/test/discovery-beta.test.ts) cover cancellation, stale callbacks and independent internal branch work. [Browser checks](../apps/web/e2e/discovery-beta.spec.ts) cover unsolicited jobs, commands, panel and palette visibility, current verdicts, reloads, the preview and denied storage. The [worker boundary](adr/0111-public-discovery.md), algorithms, time budgets and measured example corpus stay unchanged.
+
+- [ADR-0271](adr/0271-discovery-mutation-ranges.md) distributes discovery over 112 jobs and retains the aggregate 75% threshold. The tests check ownership of every source line and breaks between declarations or class members.
+
+- A second test for the [radical axis](../packages/discovery/test/auxiliary-circles.test.ts) keeps a candidate when another line only crosses the axis, then drops the duplicate when the axis itself is drawn. A [projection](../packages/discovery/test/projection-alias.test.ts) must cite the incidence used to change its endpoints. The [right angle check](../packages/discovery/test/stated-conditions.test.ts) rejects a pair of different supplementary angles, including opposite angles on a circle. In a separate worktree, each new test failed on a corresponding incorrect change to the rule. All 23 tests passed on the actual code.
+
+- The [polar test](../packages/discovery/test/auxiliary-circles.test.ts) checks that drawing the polar removes the corresponding auxiliary suggestion. The [midpoint test](../packages/discovery/test/midpoint-names.test.ts) checks that two names for the same midpoint give only one midline. The two guards were already in place. A local mutation run showed that removing either one could escape the earlier assertions.
+
+- [Two more midpoints](benchmarks/imo-2026-p2-midpoints.geo) puts a five-point circle second at [41 positions](benchmarks/discovery-results.md#two-more-midpoints) with no saved claims. The [proof](discovery.md#find-a-step-toward-the-proof) uses two radical axes and includes the cases where P = N or Q = M. [Inspect 17 checks](benchmarks/imo-2026-p2-radical-axes.geo) in the distinct-point case.
+
+- [Four checks](benchmarks/imo-2026-p2-four-checks.geo) keeps the original coordinates and adds the three givens as checks. [Angles only](benchmarks/imo-2026-p2-angles.geo) sets up the points without saved claims or circles. The guide explains how to find the four new circles and inspect the hidden angle step.
+
+- [ADR-0270](adr/0270-global-sample-counts.md) • The [internal claim flow](../apps/web/e2e/flows-claims.spec.ts) exercises a fully valid run and a run with a right triangle in which H coincides with B. Both open a false counterexample.
 
 - [ADR-0269](adr/0269-empty-startup.md) • Keep file confirmation and Source mode on empty startup. Preserve the replacement guard if a real saved drawing arrives ([startup tests](../apps/web/e2e/startup-recovery-layout.spec.ts)).
 
@@ -509,6 +540,13 @@ Hold-out retrieval is 49/74 (66.2%), below the 90% target. Fourteen eligible goa
 No proposed theorem with an unresolved hypothesis is used. Full line incidence alone gives no order on a segment. The distinction is visible on the result card. Unsupported numerical branches are withheld.
 
 ### Changed frozen tests
+
+- [ADR-0272](adr/0272-discovery-beta.md) • `apps/web/test/public-claims-off.test.tsx` and `apps/web/test/discovery-commands.test.tsx` supply an enabled workspace for the existing positive assertions. `apps/web/e2e/discovery-browser.ts` checks for the initial absence of the palette and uses the real setting for discovery and Pages smoke tests.
+- [ADR-0272](adr/0272-discovery-beta.md) • Additions only in `apps/web/e2e/fallback-discovery.spec.ts`, `file-url.spec.ts`, `flows-discovery.spec.ts`, `object-claims.spec.ts`, `public-release.spec.ts` and `shortlist.spec.ts`. Opt in before exercising the two actions, keep all original assertions and check idle public startup before opt-in. The workerless timing interval and size stay unchanged.
+
+- [ADR-0271](adr/0271-discovery-mutation-ranges.md) • `scripts/mutation-discovery.test.ts` retains the 49 previous ids and pins all subdivisions with their parent caches. Replaced ownership of whole files with ownership of complete line ranges and added a check against cuts through function bodies and class members.
+
+- [ADR-0270](adr/0270-global-sample-counts.md) • Additions only in `apps/web/e2e/flows-claims.spec.ts`. Supply the next global seed in the test page, keep the existing full-count assertion, check the exact split and add the 199-valid case with its reason. The worker and verdict functions run normally.
 
 - [ADR-0269](adr/0269-empty-startup.md) • Additions only in `apps/web/e2e/startup-recovery-layout.spec.ts`. Keep the initial database read pending until after file confirmation or selection of Source. Check that cancelling after a genuine recovery preserves the saved drawing. All existing checks and time limits remain unchanged.
 
@@ -1406,6 +1444,294 @@ $ Separate local copy of the two Backspace cases with about.html as the previous
   2 passed (11.3s)
 $ pnpm discovery:benchmark --out report.md
 Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 4099.5 ms, max 16687.9 ms
+
+$ pnpm verify  (local 02075b6)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50606587676 / verify / job 156153167921  (02075b6)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50606587676 / exports / job 156153168079  (02075b6)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50606587676 / web / job 156153168174  (02075b6)
+  1450 passed (33.6m)
+  1267 passed (29.6m)
+$ PR merge validation 50606591369 / verify / job 156153263535
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ PR merge validation 50606591369 / exports / job 156153264205
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ PR merge validation 50606591369 / web / job 156153263838
+  1450 passed (29.0m)
+  1267 passed (25.2m)
+$ Local Chromium, hosted, offline and Pages tests
+  15 passed (1.3m)
+$ Single-file exercises in Chromium, network blocked, desktop and phone
+  10 passed (1.4m)
+$ Angles only, IMO 2026 P2, preview, desktop and phone
+  2 passed (50.4s)
+$ Angles only, single-file build, desktop and phone, offline
+  2 passed (33.3s)
+$ Offline recovery checks on the extracted single-file build
+  14 passed (30.0s)
+Local browser policy blocks file URLs. These exercises used the single-file bytes with networking disabled.
+CI opened the actual file URLs in Chromium, Firefox and WebKit.
+
+$ GitHub Actions 50613110841 / web / job 156173721262 (7d9ee1f, attempt 1)
+  1450 passed (31.9m)
+  1 failed
+  4 did not run
+  1262 passed (26.7m)
+$ Chromium 156.0.8078.79, replay global seed 3058024150 with the original assertion
+Configuration-dependent (global test, n = 200, exact over Q: 70 of 199 fail; no orientation-dependent selector; 199 of 200 figures valid)
+  1 failed
+$ Direct rational angle classification on the same samples (ADR-0270)
+3058024150 global true, false, degenerate [ 129, 70, 1 ]
+12035 global true, false, degenerate [ 123, 77, 0 ]
+218010467 local true, false, degenerate [ 200, 0, 0 ]
+$ Chromium 156.0.8078.79, internal flows-claims.spec.ts, one worker, five repeats
+  25 passed (1.3m)
+$ Separate worksheet runs, printed steps and fresh checks with the discovery benchmark helpers
+41 positions all nine conditions true, all four interiors, positions agree with movable construction
+41 positions 328 cards 328 independently checked
+$ Same 41 positions, with U and V added and no saved claims or circles
+41 positions 369 cards 369 independently checked
+$ Two radical axes, claim evaluation and separate 50-sample checks
+17 true, 17 passed
+$ Midpoints and radical axes on the single-file build, desktop and phone, network disabled
+  4 passed (32.7s)
+$ Discovery mutation probe, 23 changes on eight lines before adding the duplicate checks
+File                  |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+All files             |  83.33 |   83.33 |        6 |         4 |          2 |        0 |       11 |
+$ Two surviving changes reproduced in a temporary copy, with the new tests
+ Test Files  2 failed (2)
+      Tests  2 failed | 6 passed (8)
+$ Same tests, original implementation
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+
+$ Original and four-check worksheets in Chromium, desktop and phone, single file with network disabled
+  4 passed (21.3s)
+$ All 30 drawings in the study kit, same single-file test on both screen sizes (02075b6)
+  60 passed (4.6m)
+$ pnpm discovery:benchmark --out dev.md
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 4658.6 ms, max 19496.0 ms
+$ pnpm verify, e07071b, local with a simultaneous Stryker run
+ Test Files  3 failed | 825 passed (828)
+      Tests  6 failed | 7194 passed (7200)
+All six failures reported a test timeout.
+$ pnpm exec vitest run apps/web/test/laws/scene-laws.test.ts packages/discovery/test/{corpora,miquel-corner}.test.ts
+ Test Files  3 passed (3)
+      Tests  102 passed (102)
+$ GitHub Actions 50620389054 / verify / job 156196481412 (e07071b)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50620389054 / exports / job 156196481438 (e07071b)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50620389054 / web / job 156196481201 (e07071b)
+  1450 passed (24.4m)
+  1268 passed (21.6m)
+$ pnpm exec vitest run scripts/mutation-discovery.test.ts (initial inventory and cut checks, original groups)
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+$ pnpm exec vitest run scripts/mutation*.test.ts scripts/stryker-timeouts.test.ts
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+$ Compare the new matrix with Stryker 10 and the original scope
+99 total jobs, 83 discovery, 26138 mutants in exactly one job, all original parent assignments intact
+Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned once
+Stryker instrumented 83 discovery groups, identical multiset of 26138 mutations.
+$ pnpm discovery:benchmark --out benchmark271.md
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3396.1 ms, max 16036.8 ms
+$ pnpm verify (1b77539, detached worktree)
+ Test Files  829 passed (829)
+      Tests  7203 passed (7203)
+All files          |   95.56 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50613110841 / verify / job 156192523685 (7d9ee1f, attempt 2)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50613110841 / exports / job 156192524073 (7d9ee1f, attempt 2)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50613110841 / web / job 156192522190 (7d9ee1f, attempt 2)
+  1450 passed (34.4m)
+  1267 passed (30.2m)
+$ pnpm exec vitest run packages/discovery/test/{auxiliary-circles,projection-alias,stated-conditions}.test.ts
+  Separate worktree with three incorrect substitutions
+ Test Files  3 failed (3)
+      Tests  3 failed | 20 passed (23)
+  Unmodified discovery code, same three test suites
+ Test Files  3 passed (3)
+      Tests  23 passed (23)
+$ pnpm exec vitest run scripts/mutation-discovery.test.ts (new ids against previous groups)
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+$ pnpm exec vitest run scripts/mutation*.test.ts scripts/stryker-timeouts.test.ts
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+$ Compare the revised matrix with Stryker 10 and the original scope
+107 total jobs, 91 discovery, 26138 mutants in exactly one job, all original parent assignments intact
+Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned once
+Stryker instrumented 91 discovery groups, identical multiset of 26138 mutations.
+$ GitHub Actions 50613110841 / smoke / job 156230462462 (7d9ee1f, attempt 2)
+  ✓  1 [pages] › e2e/pages-smoke.spec.ts:11:1 › the site opens, draws an example, and its landing page leads to the app (2.0s)
+  ✓  2 [pages] › e2e/pages-smoke.spec.ts:46:1 › the site can search the Euler example and open its configuration (2.4s)
+  2 passed (5.5s)
+$ pnpm exec vitest run scripts/mutation-discovery.test.ts (new ids against previous groups)
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+$ pnpm exec vitest run scripts/mutation*.test.ts scripts/stryker-timeouts.test.ts
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+$ Compare the revised matrix with Stryker 10 and the original scope
+110 total jobs, 94 discovery, 26138 mutants in exactly one job, all original parent assignments intact
+Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned once
+Stryker instrumented 94 discovery groups, identical multiset of 26138 mutations.
+$ pnpm discovery:benchmark (d62ba68)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 4009.5 ms, max 16654.4 ms
+$ GitHub Actions 50630758779 / verify / job 156228780209 (1b77539 before the beta switch)
+ Test Files  829 passed (829)
+      Tests  7203 passed (7203)
+All files          |   95.56 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50630758779 / exports / job 156228780213 (1b77539 before the beta switch)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50630758779 / web / job 156228780004 (1b77539 before the beta switch)
+  1450 passed (24.4m)
+  1268 passed (21.1m)
+$ GitHub Actions 50630762492 / verify / job 156228790819 (1b77539 before the beta switch)
+ Test Files  829 passed (829)
+      Tests  7203 passed (7203)
+All files          |   95.56 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50630762492 / exports / job 156228790809 (1b77539 before the beta switch)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50630762492 / web / job 156228790608 (1b77539 before the beta switch)
+  1450 passed (34.4m)
+  1268 passed (30.2m)
+$ pnpm exec vitest run apps/web/test/{public-discovery-beta.test.tsx,discovery-beta.test.ts} (first run, then after implementation)
+Test Files  2 failed (2)
+Tests  5 failed (5)
+Test Files  2 passed (2)
+Tests  5 passed (5)
+$ Targeted discovery, palette, settings and public boundary tests
+Test Files  24 passed (24)
+Tests  134 passed (134)
+$ Chromium, initial discovery switch, previous claims and contest examples on desktop and phone
+6 passed (49.1s)
+$ Chromium, discovery-beta.spec.ts (public, then internal)
+6 passed (1.0m)
+6 passed (55.9s)
+$ Chromium, local public build, IMO 2026 P2 angles, phone and desktop (offline HTML with network off, then hosted)
+2 passed (25.4s)
+2 passed (29.2s)
+  The local browser blocks file:// navigation with ERR_BLOCKED_BY_ADMINISTRATOR. The offline run served the HTML bytes directly to the browser. The GitHub jobs check file://.
+$ pnpm discovery:benchmark (034f33a)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3895.6 ms, max 16269.1 ms
+$ pnpm rules (034f33a)
+ok   tolerance: 2503 files scanned, 0 violation(s)
+ok   file-length: 2503 files scanned, 0 violation(s)
+ok   test-count: 7211 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2503 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2503 files scanned, 0 violation(s)
+$ pnpm exec vitest run scripts/mutation-discovery.test.ts (new ids against previous groups)
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+$ pnpm exec vitest run scripts/mutation*.test.ts scripts/stryker-timeouts.test.ts
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+$ Compare the revised matrix with Stryker 10 and the original scope
+113 total jobs, 97 discovery, 26138 mutants in exactly one job, all original parent assignments intact
+Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned once
+Stryker instrumented 97 discovery groups, identical multiset of 26138 mutations.
+$ pnpm exec vitest run scripts/mutation-discovery.test.ts (new ids against previous groups)
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+$ pnpm exec vitest run scripts/mutation*.test.ts scripts/stryker-timeouts.test.ts
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+$ Compare the revised matrix with Stryker 10 and the original scope
+123 total jobs, 107 discovery, 26138 mutants in exactly one job, all original parent assignments intact
+Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned once
+Stryker instrumented 107 discovery groups, identical multiset of 26138 mutations.
+$ pnpm exec vitest run scripts/mutation-discovery.test.ts (new ids against previous groups)
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+$ pnpm exec vitest run scripts/mutation*.test.ts scripts/stryker-timeouts.test.ts
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+$ Compare the revised matrix with Stryker 10 and the original scope
+125 total jobs, 109 discovery, 26138 mutants in exactly one job, all original parent assignments intact
+Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned once
+Stryker instrumented 109 discovery groups, identical multiset of 26138 mutations.
+$ pnpm verify (42863f2, clean worktree)
+ Test Files  831 passed (831)
+      Tests  7211 passed (7211)
+All files          |   95.57 |    90.39 |   99.29 |   98.16 |
+$ GitHub Actions 50642182891 / verify / job 156264630046 (42863f2)
+ Test Files  831 passed (831)
+      Tests  7211 passed (7211)
+All files          |   95.57 |     90.4 |   99.29 |   98.16 |
+$ GitHub Actions 50642182891 / exports / job 156264630256 (42863f2)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50642182891 / web / job 156264630340 (42863f2)
+  1456 passed (22.5m)
+  1274 passed (19.5m)
+$ GitHub Actions 50642189053 / verify / job 156264649489 (42863f2)
+ Test Files  831 passed (831)
+      Tests  7211 passed (7211)
+All files          |   95.57 |    90.39 |   99.29 |   98.16 |
+$ GitHub Actions 50642189053 / exports / job 156264649766 (42863f2)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50642189053 / web / job 156264649719 (42863f2)
+  1456 passed (25.2m)
+  1274 passed (22.7m)
+$ Local Chromium, 32 drawings on desktop and phone, packaged 42863f2
+  64 passed (4.7m)
+$ Same drawings and layouts, single file with the network off
+  64 passed (5.1m)
+$ pnpm discovery:benchmark (f373450)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3561.9 ms, max 16429.9 ms
+$ GitHub Actions 50613110828 / mutation-gate / job 156289008174 (7d9ee1f on main before PR 70)
+discovery-d: no report (reports/gate/mutation-report-discovery-d/mutation.json)
+discovery-i: no report (reports/gate/mutation-report-discovery-i/mutation.json)
+discovery-j: no report (reports/gate/mutation-report-discovery-j/mutation.json)
+discovery-l: no report (reports/gate/mutation-report-discovery-l/mutation.json)
+discovery-angle-closure: no report (reports/gate/mutation-report-discovery-angle-closure/mutation.json)
+discovery-angle-lattice: no report (reports/gate/mutation-report-discovery-angle-lattice/mutation.json)
+discovery-angle-sources: no report (reports/gate/mutation-report-discovery-angle-sources/mutation.json)
+discovery-ratios: no report (reports/gate/mutation-report-discovery-ratios/mutation.json)
+discovery-ratio-rows: no report (reports/gate/mutation-report-discovery-ratio-rows/mutation.json)
+discovery-lattice: no report (reports/gate/mutation-report-discovery-lattice/mutation.json)
+discovery-provenance: no report (reports/gate/mutation-report-discovery-provenance/mutation.json)
+discovery-paths: no report (reports/gate/mutation-report-discovery-paths/mutation.json)
+discovery-mapping: no report (reports/gate/mutation-report-discovery-mapping/mutation.json)
+discovery-aux-search: no report (reports/gate/mutation-report-discovery-aux-search/mutation.json)
+discovery-precision: no report (reports/gate/mutation-report-discovery-precision/mutation.json)
+discovery-radii: no report (reports/gate/mutation-report-discovery-radii/mutation.json)
+discovery-search: no report (reports/gate/mutation-report-discovery-search/mutation.json)
+##[error]Process completed with exit code 1.
+$ pnpm exec vitest run scripts/mutation-discovery.test.ts (new ids against previous groups)
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+$ pnpm exec vitest run scripts/mutation*.test.ts scripts/stryker-timeouts.test.ts
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+$ Compare the revised matrix with Stryker 10 and the original scope
+128 total jobs, 112 discovery, 26138 mutants in exactly one job, all original parent assignments intact
+Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned once
+Stryker instrumented 112 discovery groups, identical multiset of 26138 mutations.
 ```
 
 ### Requests

@@ -13,7 +13,7 @@ export interface CommandBarProps {
   readonly store: EditorStore;
   readonly size?: Size | null;
   readonly onApplied?: () => void;
-  readonly onDiscover: Discover;
+  readonly onDiscover: Discover | undefined;
   readonly inputRef: RefObject<HTMLInputElement | null>;
 }
 
@@ -22,10 +22,17 @@ interface Feedback {
   readonly diagnostics: readonly Diagnostic[];
 }
 
+const BETA_OFF: Feedback = {
+  reason: 'Turn on Discovery (beta) in View → Settings to use this command.',
+  diagnostics: [],
+};
+
 function runCommand(text: string, { store, size, onApplied, onDiscover }: CommandBarProps) {
   const search = discoveryCommand(text);
-  if (search !== undefined) onDiscover(search);
-  else {
+  if (search !== undefined) {
+    if (!onDiscover) return BETA_OFF;
+    onDiscover(search);
+  } else {
     const r = store.command(text, size ?? undefined);
     if (r === undefined) return;
     if (r.kind !== 'edit') return { reason: r.reason, diagnostics: r.diagnostics };
@@ -145,7 +152,7 @@ export function CommandBar(props: CommandBarProps) {
           ))}
         </ul>
       )}
-      {c.feedback !== null && (
+      {c.feedback !== null && !(c.feedback === BETA_OFF && props.onDiscover) && (
         <div className="command-error" role="alert">
           {c.feedback.diagnostics.length === 0 ? (
             <p>{c.feedback.reason}</p>

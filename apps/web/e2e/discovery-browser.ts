@@ -1,3 +1,4 @@
+import { toggleDiscovery } from './discovery-setting';
 /** Real release artifacts, with an independent record of every task posted from the page. */
 import { rmSync } from 'node:fs';
 import { expect, type Locator, type Page } from '@playwright/test';
@@ -26,7 +27,7 @@ declare global {
 }
 
 /** The current-figure worker receives the document directly. No other payload is implicit. */
-async function observeWorkers(page: Page) {
+export async function observeWorkers(page: Page) {
   await page.addInitScript(() => {
     const log: Recordings = {
       workers: 0,
@@ -112,8 +113,14 @@ async function openOffline(page: Page) {
 
 export async function openDiscovery(page: Page, delivery: Delivery) {
   await observeWorkers(page);
-  if (delivery === 'offline') return openOffline(page);
-  return openApp(page, delivery === 'single' ? SINGLE : './index.html');
+  const errors =
+    delivery === 'offline'
+      ? await openOffline(page)
+      : await openApp(page, delivery === 'single' ? SINGLE : './index.html');
+  await expect(page.locator('[data-discovery]')).toHaveCount(0);
+  await toggleDiscovery(page, true);
+  await expectJobs(page, []);
+  return errors;
 }
 
 /** Reach a real control by keyboard alone with no DOM focus overrides. */

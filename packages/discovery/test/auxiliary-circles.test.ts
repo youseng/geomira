@@ -156,3 +156,33 @@ it('leaves an inverse pair and a radical axis already marked by two common point
   expect(all).not.toContainEqual([f.expr('Q'), f.expr(c('polar', 'P', 'w'))]);
   expect(all).not.toContainEqual([f.expr('P'), f.expr(axis('w', 'z'))]);
 });
+
+it('stops offering an auxiliary polar once that exact line is in the drawing', () => {
+  const f = new Figure()
+    .point('O', 0, 0)
+    .point('P', 2, 0)
+    .def('w', 'circle', 'O', n(4))
+    .def('Q', 'on', c('perp', c('apply', c('inversion', 'w'), 'P'), line('O', 'P')), n(1));
+  const polar = c('polar', 'P', 'w');
+  scan(f).has('on', 'Q', polar);
+  f.def('p', 'polar', 'P', 'w');
+  const auxiliary = scan(f).units.map((u) => u.expressions);
+  expect(auxiliary).not.toContainEqual([f.expr('Q'), f.expr(polar)]);
+});
+
+it('suppresses a drawn radical axis, but keeps it when a named line only crosses it', () => {
+  for (const x of [-6, 2, 7]) {
+    const f = base()
+      .point('C', x, 9)
+      .def('u', 'circle', 'A', 'C')
+      .def('v', 'circle', 'B', 'C')
+      .def('T', 'foot', 'C', 'A', 'B');
+    const r = axis('u', 'v');
+    // T has equal powers. One line starts on the axis and the other ends on it.
+    f.def('a', 'line', 'T', 'B').def('b', 'line', 'A', 'C');
+    scan(f).has('on', 'T', r);
+    f.def('l', 'line', 'C', 'T');
+    const proposed = scan(f).units.map((u) => u.expressions);
+    expect(proposed).not.toContainEqual([f.expr('T'), f.expr(r)]);
+  }
+});

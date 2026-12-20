@@ -3,7 +3,7 @@
  * incremental file and cache key, so a shard that finishes saves its progress even when
  * another times out. The kernel is split into eleven shards by file group (its full run takes
  * about four hours on a GitHub runner); num runs whole; claims is split into four shards
- * (CLAIMS_GROUPS, ADR-0057) and discovery by file group (DISCOVERY_GROUPS, ADR-0256).
+ * (CLAIMS_GROUPS, ADR-0057) and discovery by file group (DISCOVERY_GROUPS, ADR-0256 and ADR-0271).
  * The last kernel shard is "every other tool file" (negated globs), so a new file under
  * tools/ is always mutated by some shard. scripts/mutation-shards.test.ts checks that the
  * kernel shards partition the files of stryker.kernel.json's `mutate`.
@@ -13,9 +13,9 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { C, CLAIMS_GROUPS, D, DISCOVERY_GROUPS } from './mutation-groups';
+import { C, CLAIMS_GROUPS, D, DISCOVERY_GROUPS, OPEN_END } from './mutation-groups';
 
-export { CLAIMS_GROUPS, DISCOVERY_GROUPS } from './mutation-groups';
+export { CLAIMS_GROUPS, DISCOVERY_GROUPS, OPEN_END } from './mutation-groups';
 
 export interface Shard {
   /** Job and cache name: the incremental file is cached under `stryker-<id>-…`. */
@@ -32,9 +32,6 @@ export interface Shard {
 }
 
 const K = 'packages/kernel/src';
-
-/** The end line of an open-ended range (far beyond any file's length; files ≤ 400 lines). */
-export const OPEN_END = 100_000;
 
 /** A mutate entry without its `:start-end` line range. */
 export function fileOf(entry: string): string {
@@ -283,6 +280,9 @@ const toolsInGroups = [
   ),
 ];
 
+// Exclude a split file once, by path, from the discovery catch-all.
+const discoveryFiles = new Set(DISCOVERY_GROUPS.flatMap((g) => present(g.files)).map(fileOf));
+
 const LETTERS = 'abcdefghijk';
 
 export const SHARDS: readonly Shard[] = [
@@ -316,21 +316,17 @@ export const SHARDS: readonly Shard[] = [
     ],
     parent: '',
   },
-  // Run 17 (ADR-0035): the finder's package, gated at 75 % like claims, in six shards (ADR-0039).
+  // Discovery keeps a single 75 % package gate across all parts (ADR-0271).
   ...DISCOVERY_GROUPS.map((g) => ({
     id: g.id,
     pkg: 'discovery' as const,
     mutate: present(g.files),
-    parent: '',
+    parent: g.parent ?? '',
   })),
   {
     id: 'discovery',
     pkg: 'discovery',
-    mutate: [
-      `${D}/**/*.ts`,
-      `!${D}/index.ts`,
-      ...DISCOVERY_GROUPS.flatMap((g) => present(g.files)).map((f) => `!${f}`),
-    ],
+    mutate: [`${D}/**/*.ts`, `!${D}/index.ts`, ...[...discoveryFiles].map((f) => `!${f}`)],
     parent: '',
   },
 ];
