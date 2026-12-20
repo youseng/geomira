@@ -284,6 +284,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-20 15:12 UTC • The ratio-rows job hit its limit at 444 of 489. Split the two files over four jobs. With the opt-in beta at 034f33a development found 33/41 with one folded and none hidden. All 759 checks passed. Next check the remaining main jobs and verify the release builds. The 97 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
 - 2026-12-20 15:27 UTC • The main lattice and search jobs timed out after 500 of 749 and 340 of 528. Split each into six parts. Both export jobs on 42863f2 passed. Next check the five remaining main reports and the two browser suites. The 107 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
 - 2026-12-20 15:48 UTC • The radii job stopped at 572 of 586. Each of the three files now runs independently. At 42863f2 the clean local and GitHub verification runs passed along with both public browser suites. Next check the three remaining jobs on main and both internal browser suites. The 109 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
+- 2026-12-20 16:11 UTC • The opt-in builds at `42863f2` passed 7,211 tests locally and on [push](https://github.com/youseng/geomira/actions/runs/50642182891) and [PR](https://github.com/youseng/geomira/actions/runs/50642189053), with another 1,456 public browser cases, 1,274 internal browser cases and 83 export checks in each CI run. Local Chromium passed 64 hosted and 64 network-off cases using the packaged app and 32 drawings. At `f373450` development still had 33/41 with one folded, none hidden and 0/759 audit failures. Next verify the final test divisions. The maintainer requested a merge once checks settle and a stop after that.
 
 ### Done
 
@@ -1671,6 +1672,36 @@ $ Compare the revised matrix with Stryker 10 and the original scope
 125 total jobs, 109 discovery, 26138 mutants in exactly one job, all original parent assignments intact
 Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned once
 Stryker instrumented 109 discovery groups, identical multiset of 26138 mutations.
+$ pnpm verify (42863f2, clean worktree)
+ Test Files  831 passed (831)
+      Tests  7211 passed (7211)
+All files          |   95.57 |    90.39 |   99.29 |   98.16 |
+$ GitHub Actions 50642182891 / verify / job 156264630046 (42863f2)
+ Test Files  831 passed (831)
+      Tests  7211 passed (7211)
+All files          |   95.57 |     90.4 |   99.29 |   98.16 |
+$ GitHub Actions 50642182891 / exports / job 156264630256 (42863f2)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50642182891 / web / job 156264630340 (42863f2)
+  1456 passed (22.5m)
+  1274 passed (19.5m)
+$ GitHub Actions 50642189053 / verify / job 156264649489 (42863f2)
+ Test Files  831 passed (831)
+      Tests  7211 passed (7211)
+All files          |   95.57 |    90.39 |   99.29 |   98.16 |
+$ GitHub Actions 50642189053 / exports / job 156264649766 (42863f2)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50642189053 / web / job 156264649719 (42863f2)
+  1456 passed (25.2m)
+  1274 passed (22.7m)
+$ Local Chromium, 32 drawings on desktop and phone, packaged 42863f2
+  64 passed (4.7m)
+$ Same drawings and layouts, single file with the network off
+  64 passed (5.1m)
+$ pnpm discovery:benchmark (f373450)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3561.9 ms, max 16429.9 ms
 ```
 
 ### Requests
