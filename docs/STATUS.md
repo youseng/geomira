@@ -170,6 +170,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0265 | Lead      | Keep parallels found by combining angle bisectors with separate angle relations |
 | 0266 | Lead      | Keep projection onto a supporting circle distinct from arc membership           |
 | 0267 | Lead      | Avoid repeated parallels and schedule the original relation first               |
+| 0268 | Lead      | Wait for the chosen Shortlist file before checking the Claims panel             |
 
 ### Progress
 
@@ -257,6 +258,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-20 05:50 UTC • Before the latest ranking controls, the 76 development drawings showed 45/71 selected steps, including 14 in configurations. Eleven were hidden. First- and second-tier cards outside placement groups fell from 422 to 403. Rechecking after [ADR-0267](adr/0267-alternate-angle-order.md).
 
 - 2026-12-20 05:59 UTC • Checkpoint at `d9b4999` after independent review. Rechecking all 76 development drawings confirmed 45/71 selected steps visible, 14 in configurations, 11 hidden, 403 initial cards outside placement groups and 0/987 failures. The 48-figure development benchmark found 33/41 eligible goals with none hidden. Repeating the paired benchmark, separate solution audit and browser timings before release.
+
+- 2026-12-20 07:00 UTC • Local `pnpm verify` passed 7,200 tests at `d9b4999`. The [merge candidate](https://github.com/youseng/geomira/actions/runs/50588733052) passed all three suites. The corresponding [branch run](https://github.com/youseng/geomira/actions/runs/50588729348) failed a Shortlist test in public and internal Firefox while G1 was still saving. The only intervening change at `385ecb8` was to this file. The [same failure](adr/0268-wait-for-example-switch.md) reproduced under a delayed storage callback. All five repetitions passed after checking the new file name. The development repeat found 33/41 eligible goals without an independent failure. The largest discovery mutation group completed its initial coverage run, with no mutation score yet.
 
 ### Done
 
@@ -492,6 +495,8 @@ Hold-out retrieval is 48/74 (64.9%), below the 90% target. Fifteen eligible goal
 No proposed theorem with an unresolved hypothesis is used. Full line incidence alone gives no order on a segment. The distinction is visible on the result card. Unsupported numerical branches are withheld.
 
 ### Changed frozen tests
+
+- [ADR-0268](adr/0268-wait-for-example-switch.md) • Addition only in `apps/web/e2e/shortlist.spec.ts`. Require the header to identify the new document before inspecting Objects. All stale-result and discovery assertions remain in force.
 
 - [ADR-0111](adr/0111-public-discovery.md) • In the public build `apps/web/test/public-claims-off.test.tsx` now requires the two discovery titles. The negative direct calls still reject local or global testing and branch fixes. The [public dispatch tests](../apps/web/test/public-discovery.test.ts) now use the shipping flags without the development mock.
 - [ADR-0111](adr/0111-public-discovery.md) • `apps/web/e2e/public-release.spec.ts` requires both search actions with zero unsolicited results, no retired controls, no counterexample view and refusals of the retired commands. The recorder still checks the worker traffic.
@@ -1181,6 +1186,52 @@ $ pnpm discovery:review (development)
 $ pnpm exec vitest run packages/discovery/test/{parallel-from-angles,circle-from-angles,diameter-foot,projection-alias,range-incidence,endpoint-ranges,parallel-chords,auxiliary-angles,inline-rules}.test.ts apps/web/test/discovery-converse.test.ts --maxWorkers=1
 Test Files  10 passed (10)
 Tests  53 passed (53)
+
+$ pnpm verify  (local d9b4999)
+ok   tolerance: 2484 files scanned, 0 violation(s)
+ok   file-length: 2484 files scanned, 0 violation(s)
+ok   test-count: 7200 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2484 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2484 files scanned, 0 violation(s)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ pnpm exec stryker run stryker.discovery.json --mutate "$FILES" --dryRunOnly  (discovery-lattice, d9b4999)
+Instrumented 3 source file(s) with 749 mutant(s)
+Initial test run succeeded. Ran 892 tests in 9 minutes and 19 seconds (net 457757.704517999 ms, overhead 101424.29548200098 ms).
+The dry-run has been completed successfully. No mutations have been executed.
+$ Public single-file bytes with all other requests blocked, four configurations and the separate P2, desktop and phone
+  10 passed (1.4m)
+$ GitHub Actions 50588733052 / verify / job 156097726288  (merge candidate, head 385ecb8)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50588733052 / exports / job 156097726582  (merge candidate, head 385ecb8)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50588733052 / web / job 156097726596  (merge candidate, head 385ecb8)
+  1429 passed (24.5m)
+  1246 passed (20.6m)
+$ GitHub Actions 50588729348 / web / job 156097717041  (branch, head 385ecb8)
+✘  1233 [file-firefox] › e2e/shortlist.spec.ts:243:1 › 2025 G1 checks APQ live, keeps the question clean and clears the result when changing examples (7.8s)
+          - unexpected value "ClaimsIn this figurecollinear(A, P, Q)TrueDiscoveryWhat is special?Special positions"
+  1 failed
+  1428 passed (29.6m)
+  ✘   642 [desktop-firefox] › e2e/shortlist.spec.ts:243:1 › 2025 G1 checks APQ live, keeps the question clean and clears the result when changing examples (8.0s)
+  1 failed
+  4 did not run
+  1241 passed (23.5m)
+$ Chromium, G1 to G7, completed write callback delayed by one second in a separate test copy
+          - unexpected value "ClaimsIn this figurecollinear(A, P, Q)TrueDiscoveryWhat is special?Special positions"
+  1 failed
+$ Same reproduction after ADR-0268, five repetitions
+  5 passed (39.6s)
+$ All Shortlist browser tests in the reproduction and the repository
+  10 passed (33.4s)
+  10 passed (38.8s)
+$ pnpm discovery:benchmark --out report.md
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3807.2 ms, max 15533.8 ms
 ```
 
 ### Requests
