@@ -160,6 +160,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0255 | Lead      | Names on configuration cards                                 |
 | 0256 | Lead      | Divide the discovery mutation tests by file group            |
 | 0257 | Lead      | Reim’s theorem for parallel chords                           |
+| 0258 | Lead      | Startup allowance for the mutation runner                    |
 
 ### Progress
 
@@ -221,6 +222,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-20 02:57 UTC • The final [explanation audit](benchmarks/discovery-explanations.md) found no errors in 199,006 entries. The [public preview](benchmarks/discovery-browser.md) completed 162 of 169 finder runs without a time stop. Across seven slower drawings and two rounds, 30 seconds finished more rankings but did not recover additional reference steps. The default remains 20 seconds per request. Public activation and validation follow.
 
 - 2026-12-20 03:02 UTC • [ADR-0257](adr/0257-reim.md) names a checked parallelism previously hidden by the directed angle calculation. The 24 rational configurations passed exact and local checks. Repeat the archive and public checks with this rule.
+
+- 2026-12-20 03:22 UTC • The [Reim example](adr/0257-reim.md#try-the-drawing) and the two radical configurations passed on desktop and phone, including the existing claim in the bundled drawing. The 48 development drawings still gave 33/41 eligible matches and 0/830 failed checks. [ADR-0258](adr/0258-discovery-mutation-startup.md) allows more time for collecting discovery coverage after a local startup timeout. The largest group passed the dry run. Full mutation scores come from the nightly workflow.
 
 ### Done
 
@@ -440,6 +443,8 @@ Hold-out retrieval is 48/74 (64.9%), below the 90% target. Fifteen eligible goal
 No proposed theorem with an unresolved hypothesis is used. Full line incidence alone gives no order on a segment. The distinction is visible on the result card. Unsupported numerical branches are withheld.
 
 ### Changed frozen tests
+
+- [ADR-0258](adr/0258-discovery-mutation-startup.md) • Addition only in `scripts/stryker-timeouts.test.ts`. Pin the discovery startup limit and check the package [hang guard](adr/0055-package-test-timeout.md) for the mutation suite. The existing per-mutant and workflow limit tests are unchanged.
 
 - [ADR-0256](adr/0256-discovery-mutation-groups.md) • `scripts/mutation-discovery.test.ts` extends the exact list of job identifiers from 14 to 49 and checks the corresponding 49 cache parents. The partition, ownership and 75% threshold checks remain in force. The new test checks named groups and automatic inclusion of future source files.
 
@@ -887,6 +892,44 @@ $ pnpm exec vitest run packages/discovery/test/reim.test.ts --maxWorkers=1  (bef
 $ pnpm exec vitest run packages/discovery/test/reim.test.ts --maxWorkers=1  (including inline circles and a converse control)
  Test Files  1 passed (1)
       Tests  10 passed (10)
+
+$ Hosted public preview on fa1e598, Chromium, desktop and phone
+Reim’s theorem with and without chord lines, Radical axis, Radical center
+  4 passed (23.4s)
+  4 passed (42.9s)
+$ playwright test --project=discovery-chromium --grep="(hosted|offline).*Reim" --workers=1
+  4 passed (29.6s)
+
+$ pnpm exec stryker run stryker.discovery.json --mutate "$FILES" --dryRunOnly  (discovery-incidences, default startup limit)
+Instrumented 6 source file(s) with 632 mutant(s)
+Initial test run timed out!
+$ pnpm exec vitest run scripts/stryker-timeouts.test.ts --maxWorkers=1  (before ADR-0258)
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+$ pnpm exec vitest run scripts/mutation-*.test.ts scripts/stryker-timeouts.test.ts scripts/nightly-scope.test.ts --maxWorkers=1
+ Test Files  8 passed (8)
+      Tests  47 passed (47)
+$ pnpm exec vitest run --config vitest.discovery.config.ts --reporter=verbose packages/discovery/test/corpora.test.ts -t "midpoint\(B, B\)"  (before and after the separate Vitest guard)
+ × packages/discovery/test/corpora.test.ts > the degenerate corpus never yields a reported fact > collinear(A, midpoint(B, B), B) 8061ms
+Test timed out in 5000ms.
+ ✓ packages/discovery/test/corpora.test.ts > the degenerate corpus never yields a reported fact > collinear(A, midpoint(B, B), B) 7233ms
+$ pnpm exec vitest run scripts/stryker-timeouts.test.ts --maxWorkers=1  (before aligning the guard)
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+$ pnpm exec vitest run scripts/mutation-*.test.ts scripts/stryker-timeouts.test.ts scripts/nightly-scope.test.ts scripts/vitest-config.test.ts --maxWorkers=1
+ Test Files  9 passed (9)
+      Tests  50 passed (50)
+$ pnpm exec stryker run stryker.discovery.json --mutate "$FILES" --dryRunOnly  (discovery-incidences, ADR-0258)
+Instrumented 6 source file(s) with 632 mutant(s)
+Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+Initial test run succeeded. Ran 488 tests in 7 minutes and 20 seconds (net 361390.61293200025 ms, overhead 79211.38706799975 ms).
+$ pnpm rules
+ok   tolerance: 2463 files scanned, 0 violation(s)
+ok   file-length: 2463 files scanned, 0 violation(s)
+ok   test-count: 7162 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2463 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2463 files scanned, 0 violation(s)
 ```
 
 ### Requests

@@ -10,6 +10,7 @@
   "tsconfigFile": "packages/discovery/tsconfig.json",
   "mutate": ["packages/discovery/src/**/*.ts", "!packages/discovery/src/index.ts"],
   "coverageAnalysis": "perTest",
+  "dryRunTimeoutMinutes": 10,
   "timeoutMS": 2500,
   "timeoutFactor": 1.2,
   "incremental": true,

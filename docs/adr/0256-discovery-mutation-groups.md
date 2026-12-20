@@ -21,6 +21,7 @@ Runtime also depends on which tests exercise a mutation.
 | `247868d`             | Previous | 14                 | 38    | 7,167   | 1,326       | 1,326    |
 | `ffee5fa`             | Previous | 14                 | 144   | 25,405  | 17,877      | 17,877   |
 | Same discovery source | Revised  | 49                 | 144   | 25,405  | 632         | 395      |
+| `fa1e598` with Reim   | Revised  | 49                 | 145   | 25,529  | 632         | 516      |
 
 ## Decision
 
