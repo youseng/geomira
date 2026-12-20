@@ -169,3 +169,20 @@ it('stops offering an auxiliary polar once that exact line is in the drawing', (
   const auxiliary = scan(f).units.map((u) => u.expressions);
   expect(auxiliary).not.toContainEqual([f.expr('Q'), f.expr(polar)]);
 });
+
+it('suppresses a drawn radical axis, but keeps it when a named line only crosses it', () => {
+  for (const x of [-6, 2, 7]) {
+    const f = base()
+      .point('C', x, 9)
+      .def('u', 'circle', 'A', 'C')
+      .def('v', 'circle', 'B', 'C')
+      .def('T', 'foot', 'C', 'A', 'B');
+    const r = axis('u', 'v');
+    // T has equal powers. One line starts on the axis and the other ends on it.
+    f.def('a', 'line', 'T', 'B').def('b', 'line', 'A', 'C');
+    scan(f).has('on', 'T', r);
+    f.def('l', 'line', 'C', 'T');
+    const proposed = scan(f).units.map((u) => u.expressions);
+    expect(proposed).not.toContainEqual([f.expr('T'), f.expr(r)]);
+  }
+});

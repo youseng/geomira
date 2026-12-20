@@ -282,6 +282,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - [ADR-0271](adr/0271-discovery-mutation-ranges.md) distributes discovery over 83 jobs and retains the aggregate 75% threshold. The tests check ownership of every source line and breaks between declarations or class members.
 
+- A second test for the [radical axis](../packages/discovery/test/auxiliary-circles.test.ts) keeps a candidate when another line only crosses the axis, then drops the duplicate when the axis itself is drawn. A [projection](../packages/discovery/test/projection-alias.test.ts) must cite the incidence used to change its endpoints. The [right angle check](../packages/discovery/test/stated-conditions.test.ts) rejects a pair of different supplementary angles, including opposite angles on a circle. In a separate worktree, each new test failed on a corresponding incorrect change to the rule. All 23 tests passed on the actual code.
+
 - The [polar test](../packages/discovery/test/auxiliary-circles.test.ts) checks that drawing the polar removes the corresponding auxiliary suggestion. The [midpoint test](../packages/discovery/test/midpoint-names.test.ts) checks that two names for the same midpoint give only one midline. The two guards were already in place. A local mutation run showed that removing either one could escape the earlier assertions.
 
 - [Two more midpoints](benchmarks/imo-2026-p2-midpoints.geo) puts a five-point circle second at [41 positions](benchmarks/discovery-results.md#two-more-midpoints) with no saved claims. The [proof](discovery.md#find-a-step-toward-the-proof) uses two radical axes and includes the cases where P = N or Q = M. [Inspect 17 checks](benchmarks/imo-2026-p2-radical-axes.geo) in the distinct-point case.
@@ -1534,6 +1536,27 @@ Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned onc
 Stryker instrumented 83 discovery groups, identical multiset of 26138 mutations.
 $ pnpm discovery:benchmark --out benchmark271.md
 Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3396.1 ms, max 16036.8 ms
+$ pnpm verify (1b77539, detached worktree)
+ Test Files  829 passed (829)
+      Tests  7203 passed (7203)
+All files          |   95.56 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50613110841 / verify / job 156192523685 (7d9ee1f, attempt 2)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50613110841 / exports / job 156192524073 (7d9ee1f, attempt 2)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50613110841 / web / job 156192522190 (7d9ee1f, attempt 2)
+  1450 passed (34.4m)
+  1267 passed (30.2m)
+$ pnpm exec vitest run packages/discovery/test/{auxiliary-circles,projection-alias,stated-conditions}.test.ts
+  Separate worktree with three incorrect substitutions
+ Test Files  3 failed (3)
+      Tests  3 failed | 20 passed (23)
+  Unmodified discovery code, same three test suites
+ Test Files  3 passed (3)
+      Tests  23 passed (23)
 ```
 
 ### Requests

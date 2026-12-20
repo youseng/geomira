@@ -7,6 +7,7 @@ import { Figure, c, n, type Arg } from '../../claims/test/helpers/build';
 import { withFact } from '../src/confirm';
 import type { FactData } from '../src/closure-data';
 import { knowledgeSteps } from '../src/derive';
+import { statedRight } from '../src/right-condition';
 import { drain } from '../src/ticking';
 import { REGISTRY as registry } from './helpers';
 
@@ -189,4 +190,23 @@ it('reuses the same diameter to explain a different inscribed angle', () => {
       check({ kind: 'dangle', args: [{ lit: ONE }, ...ids('A', 'X', 'F', 'F', 'B', 'A')] }).d,
     ).toBeUndefined();
   }
+});
+
+it('accepts a doubled right angle without treating other supplementary angles as right', () => {
+  const base = { claim: 'angle_sum', origin: 'condition_path' };
+  const first = ['a', 'p', 'b'];
+  const total = (other: string[], k = 'q180') => ({ ...base, args: [...first, ...other, k] });
+  const twice = total(first);
+  expect(statedRight(twice)).toEqual({ a: 'a', p: 'p', b: 'b' });
+  // Opposite angles on a circle need not be right. Neither do adjacent angles on a line.
+  for (const second of [
+    ['a', 'q', 'b'],
+    ['c', 'p', 'b'],
+    ['a', 'p', 'c'],
+  ]) {
+    expect(statedRight(total(second))).toBeUndefined();
+  }
+  expect(statedRight(total(first, 'q90'))).toBeUndefined();
+  expect(statedRight({ ...twice, origin: 'circumcircle' })).toBeUndefined();
+  expect(statedRight({ ...twice, claim: 'angle_diff' })).toBeUndefined();
 });
