@@ -16,6 +16,7 @@
     "docs:exactness": "tsx scripts/exactness-report.ts",
     "docs:lang": "tsx scripts/gen-language-docs.ts",
     "discovery:benchmark": "tsx scripts/discovery-benchmark.ts",
+    "discovery:audit": "tsx scripts/discovery-audit.ts",
     "discovery:review": "tsx scripts/discovery-review.ts",
     "discovery:positions": "tsx scripts/discovery-positions.ts",
     "export:tex": "tsx scripts/export-tex.ts",
