@@ -2,10 +2,12 @@
 
 Run `pnpm discovery:positions --all --out report.md` at a checkpoint. Omit `--all` to check development drawings only. Use the default search limits, seed 12035 and no time interruption. Strip the saved claims and descriptive text before searching.
 
+A shortlisted target is a candidate for solving. The search can reach its limit of 12 positions before trying every target. One confirmed position can have several statements.
+
 For each suggested position, require every reported relation to be false on the original drawing. Add all the new statements to the rounded placement, print the document, reopen it and check every statement and its evidence label. Check the assumptions, the number of objects, their availability and whether a finite point went to infinity. The checks concern the suggested placement alone. The [solution review](discovery-solutions.md) measures relations under motion.
 
 <!-- prettier-ignore -->
-| Set | Drawings | With positions | Targets | Positions | Statements | Errors |
+| Set | Drawings | With positions | Shortlisted | Positions | Statements | Errors |
 | --- | --- | --- | --- | --- | --- | --- |
 | Shortlist 2006–2015 | 76 | 46 | 1824 | 161 | 439 | 0 |
 | Shortlist 2016–2025 | 76 | 44 | 1780 | 152 | 436 | 0 |
@@ -15,7 +17,7 @@ For each suggested position, require every reported relation to be false on the 
 ## Per drawing
 
 <!-- prettier-ignore -->
-| Drawing | Targets | Positions | Statements | Errors |
+| Drawing | Shortlisted | Positions | Statements | Errors |
 | --- | --- | --- | --- | --- |
 | isl-2006-g1 | 24 | 0 | 0 | 0 |
 | isl-2006-g10 | 24 | 12 | 12 | 0 |
