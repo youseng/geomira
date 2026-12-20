@@ -56,7 +56,7 @@ Segments and arcs include both endpoints. A line spans parameters −2 to 3 in i
 
 Open **Objects → Claims**, even in a drawing without claims. Choose **What is special?** or enter `find` in the command bar. `discover` is another spelling. You can also use the palette or tool search. Searches start only when you ask. Moving a point or editing a claim will not start another search. You can cancel while the search runs. Look below the results for any limit the search reached. Expand **Not searched** to see why it skipped certain kinds of relations. **Search limits** gives the scope of the run.
 
-Start at the top for relations the search could not explain. Longer derivations come next. An equality card can lead with just the new links. Expand its claim count to read the entire class.
+Start at the top for relations the search could not explain. Longer derivations and new circles or alignments obtained from angles come next. See [what the finder searches for](discovery.md), including all the angle and length values it tries. An equality card can lead with just the new links. Expand its claim count to read the entire class.
 
 Look for **Configuration** beside a recognized point or a name such as **Nine-point circle**, **Reim’s theorem** or **Radical axis**. Expand a group to see the checked statements and their derivations. Routine consequences, such as opposite angles of a cyclic quadrilateral adding to 180°, stay out of the main list. To inspect shorter steps and their reasons, expand the hidden entries or use **Filter hidden entries** when it appears.
 

@@ -1,6 +1,6 @@
 /** Congruences of known perpendiculars, circle chords, radii, tangents and constructions. */
 import { AngleVars, MAX_CIRCLE_POINTS, Row, factRows } from './angles';
-import { statedRight } from './right-condition';
+import { statedRight, STATED_RIGHT, STATED_ANGLE } from './right-condition';
 import type { Instance } from './closure-data';
 import { tangentBisectors } from './tangent-bisector';
 import { antipodalArc, diameterRows } from './angle-diameter';
@@ -76,7 +76,7 @@ function* conditionRows(c: ClosureState, vars: AngleVars): Generator<Relation, v
     if (x.claim !== 'angle_eq') continue;
     const inputs: Input[] = [c.reasons?.instance(x)];
     for (const v of factRows(c, vars, x.claim, instanceArgs(x), inputs) ?? [])
-      yield { v, rule: 'Stated angle condition', inputs };
+      yield { v, rule: STATED_ANGLE, inputs };
   }
 }
 
@@ -90,7 +90,7 @@ function statedRightAngle(c: ClosureState, vars: AngleVars, x: Instance): Relati
   if (!l || !r || l === r) return undefined;
   return {
     v: new Row(vars).add(l, 1).add(r, -1).equals(90),
-    rule: 'Right angle specified by the construction',
+    rule: STATED_RIGHT,
     inputs,
   };
 }

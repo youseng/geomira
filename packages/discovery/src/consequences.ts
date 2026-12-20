@@ -7,7 +7,7 @@
  */
 import { asFact, type Confirmed } from './confirm';
 import type { Unit } from './group';
-import { LONG_DERIVATION_COST, traceTo } from './explain';
+import { structureFromAngles, LONG_DERIVATION_COST, traceTo } from './explain';
 import type { Ranked } from './rank';
 import {
   CONSTRUCTION_SHOWN,
@@ -184,7 +184,7 @@ function* listPending(
     assessed.add(u.key);
     const uf = { ...asFact(u), ...(u.chain === undefined ? {} : { chain: u.chain.map(asFact) }) };
     const d = halt.stopped ? undefined : snaps.derive(uf, true);
-    if (!d || d.cost >= LONG_DERIVATION_COST) {
+    if (!d || d.cost >= LONG_DERIVATION_COST || structureFromAngles(snaps.last, uf, d)) {
       untested++;
       if (!halt.stopped && u.chain) {
         const cmd = yield* shortMembers(listing, u, snaps);

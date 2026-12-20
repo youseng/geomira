@@ -6,6 +6,7 @@ import { attribute, displayOrder } from './standard-attribution';
 import { commonJoins, knownCarrier, orderOf } from './priority';
 import {
   claimsOf,
+  structureFromAngles,
   explain,
   explanationSteps,
   LONG_DERIVATION_COST,
@@ -248,6 +249,8 @@ class Display {
       yield* this.show({ ...f, tier: 1, ...(placement ? { carrierKnown: true as const } : {}) });
     } else if (!this.stopped() && identifiesMidpoint(f, d, this.shown))
       yield* this.show({ ...f, tier: 3, derivation: d });
+    else if (!this.stopped() && structureFromAngles(this.snaps.last, f, d))
+      yield* this.show({ ...f, tier: 2, derivation: d, fromAngles: true });
     else if (d.cost < LONG_DERIVATION_COST) this.hidden.push({ fact: f, derivation: d });
     else if (long) long.push({ ...f, tier: 2, derivation: d });
     else {

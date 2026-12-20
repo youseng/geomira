@@ -7,7 +7,7 @@ import { solutionPoints } from './solution-points';
 import { makeCandidate, poolsOf, type Candidate, type Pools } from './candidates';
 import { asFact, type ConfirmEnv, type Known } from './confirm';
 import type { Knowledge } from './derive';
-import { explain, LONG_DERIVATION_COST } from './explain';
+import { structureFromAngles, explain, LONG_DERIVATION_COST } from './explain';
 import { grouped, groupKind, type TrueFact } from './group';
 import { groupEnv, Learned } from './find-units';
 import { drain } from './ticking';
@@ -76,10 +76,12 @@ export function begin(
 /** Decides one screened candidate: kept for grouping, a construction fact, a single, or nothing. */
 export function judge(s: State, c: Candidate): void {
   if (s.screen.decide(c.kind, c.args).kind !== 'true') return;
-  const derivation = explain(s.knowledge, asFact(c));
-  const construction = derivation !== undefined && derivation.cost < LONG_DERIVATION_COST;
-  if (!construction && derivation) s.long.add(c.key);
-  if (construction) s.construction.push(asFact(c));
+  const fact = asFact(c);
+  const d = explain(s.knowledge, fact);
+  const construction =
+    d !== undefined && d.cost < LONG_DERIVATION_COST && !structureFromAngles(s.knowledge, fact, d);
+  if (d && d.cost >= LONG_DERIVATION_COST) s.long.add(c.key);
+  if (construction) s.construction.push(fact);
   if (grouped(c.kind.name)) {
     const list = s.trueFacts.get(c.kind.name) ?? [];
     list.push({ c, construction });

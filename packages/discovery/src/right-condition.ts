@@ -2,6 +2,9 @@ import { directionInputs, lineInputs, perpKey } from './closure-reasons';
 import type { ClosureState } from './closure-view';
 import type { Instance } from './closure-data';
 
+export const STATED_RIGHT = 'Right angle specified by the construction';
+export const STATED_ANGLE = 'Stated angle condition';
+
 // ADR-0230. This is an ordinary angle, so two identical summands
 // totaling 180° leave only 90° in either orientation.
 export function statedRight(x: Instance) {
@@ -24,7 +27,7 @@ export function rightCarriers(c: ClosureState, x: Instance) {
   const u = c.parallelClass(l),
     v = c.parallelClass(r);
   if (u === v) return undefined;
-  const known = c.reasons.put(perpKey(u, v), 'Right angle specified by the construction', [
+  const known = c.reasons.put(perpKey(u, v), STATED_RIGHT, [
     c.reasons.instance(x),
     ...lineInputs(c, p, a, l),
     ...lineInputs(c, p, b, r),

@@ -5,7 +5,7 @@ import { auxiliaryUnits } from './auxiliary';
 import { orderAuxiliary } from './priority';
 import { configurationLibrary } from './configuration-library';
 import { resolveInline } from './inline-knowledge';
-import { explanationSteps, LONG_DERIVATION_COST } from './explain';
+import { explanationSteps, LONG_DERIVATION_COST, structureFromAngles } from './explain';
 import { asFact, confirmUnits, joined, type Confirmed, type ConfirmEnv } from './confirm';
 import { groupEnv, tagUnit } from './find-units';
 import type { State } from './find-state';
@@ -66,7 +66,10 @@ function* library(
   const selected: Unit[] = [];
   for (const u of units) {
     yield undefined;
-    const members = yield* constructionMembers(u, (f) => s.knowledge.geometric(f)?.cost);
+    const members = yield* constructionMembers(u, (f) => {
+      const d = s.knowledge.geometric(f);
+      return d && !structureFromAngles(s.knowledge, f, d) ? d.cost : undefined;
+    });
     if (members) {
       construction.push(...members);
       continue;

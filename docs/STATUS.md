@@ -161,6 +161,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0256 | Lead      | Divide the discovery mutation tests by file group            |
 | 0257 | Lead      | Reim’s theorem for parallel chords                           |
 | 0258 | Lead      | Startup allowance for the mutation runner                    |
+| 0259 | Lead      | Distinguish circles from their angle consequences            |
+| 0260 | Lead      | Three pairs on a centrally symmetric conic                   |
 
 ### Progress
 
@@ -235,7 +237,11 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 04:13 UTC • The shipping build at `58cd4d9` passed local verification and [branch CI](https://github.com/youseng/geomira/actions/runs/50575434252), including 1,429 public and 1,246 internal browser checks. All 83 export inputs behaved as expected. The hosted worker used on the 169 drawings matches this release byte for byte. The following commit changes only the evaluation reports and this log. The PR records the final verification and the checks of its merge candidate.
 
+- 2026-12-20 05:15 UTC • The initial PR head `1a62838` passed [branch CI](https://github.com/youseng/geomira/actions/runs/50579623123) and local verification. The maintainer then requested angle converses and improvements to the solution and noise reports. [ADR-0259](adr/0259-angle-converses.md) gives tested circles and lines their own explanations and retains repeated angle premises. The development run found 33/41, 1 folded, 0 hidden and 0/798 failed audits. Next, check the solution changes and group the repeated symmetric conics.
+
 ### Done
+
+- [Finder reference](discovery.md) with syntax tests for 17 automatically searched and 12 manually specified claim kinds. For the maintainer’s question about IMO 2026 P2, [a separate movable worksheet](benchmarks/imo-2026-p2-movable.geo) builds K and L from the three angle conditions. The ordinary finder without goals returned NO = MO second, numerically 200/200. Each of the given angles and OM = ON also passed 50 independent draws. The contest scores still use the original numerical drawing. No product rule or benchmark definition was tailored to this example.
 
 - [Public discovery](adr/0111-public-discovery.md) starts on request. The [release checks](../apps/web/e2e/public-release.spec.ts) and [job boundary](../apps/web/test/public-discovery.test.ts) keep the other testing jobs internal. The [browser suite](../apps/web/e2e/discovery-interface.spec.ts) exercises desktop, phone, hosted, offline and single-file delivery.
 
@@ -1056,6 +1062,45 @@ $ Compare the hosted browser trial with the public release worker, SHA-256
 ecc5e7328ef45b7798277703d4f6d7f89360836360c8c5686034449c5a39ce85  test-worker-C_RWqQ8y.js
 $ Four .geo documents without claims, import, search, keyboard expansion, add and undo
   4 passed (42.1s)
+
+$ pnpm verify  (local 1a62838)
+ Test Files  819 passed (819)
+      Tests  7162 passed (7162)
+All files          |   95.55 |    90.34 |   99.31 |   98.15 |
+$ GitHub Actions 50579623123 / verify / job 156069645187  (1a62838)
+ Test Files  819 passed (819)
+      Tests  7162 passed (7162)
+All files          |   95.55 |    90.34 |   99.31 |   98.15 |
+$ GitHub Actions 50579623123 / exports / job 156069645203  (1a62838)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50579623123 / web / job 156069644898  (1a62838)
+  1429 passed (24.0m)
+  1246 passed (20.7m)
+$ pnpm exec vitest run packages/discovery/test/circle-from-angles.test.ts apps/web/test/discovery-converse.test.ts  (before the fix)
+ Test Files  2 failed (2)
+      Tests  6 failed | 3 passed (9)
+$ pnpm exec vitest run packages/discovery/test/circle-from-angles.test.ts -t "two chord pairs|the alignment" (before the chord change)
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 skipped (10)
+$ pnpm exec vitest run apps/web/test/discovery-converse.test.ts packages/discovery/test/{circle-from-angles,stated-conditions,cyclic-trivia,angle-chord-order,trivial-facts}.test.ts --maxWorkers=1
+ Test Files  6 passed (6)
+      Tests  41 passed (41)
+$ pnpm exec vitest run scripts/discovery-benchmark/guide.test.ts apps/web/test/discovery-converse.test.ts --maxWorkers=1
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+$ pnpm discovery:benchmark --out guard-dev.md
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/798 audit failures | median 3162.6 ms, max 14420.7 ms
+$ pnpm rules
+ok   tolerance: 2469 files scanned, 0 violation(s)
+ok   file-length: 2469 files scanned, 0 violation(s)
+ok   test-count: 7177 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2469 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2469 files scanned, 0 violation(s)
+$ Playwright • open the separate movable P2 worksheet, find, add NO = MO and undo
+4 passed (24.0s)
+2 passed (14.0s)
 ```
 
 ### Requests

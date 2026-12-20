@@ -166,6 +166,8 @@ export interface FoundFact extends Fact {
   readonly rankingIncomplete?: true;
   /** Only the position within the range is new. The full carrier is known by construction. */
   readonly carrierKnown?: true;
+  /** A checked line or circle discovered from angle data, including a short converse. */
+  readonly fromAngles?: true;
   readonly identification?: Recognition;
   readonly standard?: StandardSource;
   /** The local test's verdict (HOLDS IN THIS CONFIGURATION). */

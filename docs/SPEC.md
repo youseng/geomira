@@ -439,6 +439,10 @@ Order the results as follows (ADR-0107, ADR-0110, ADR-0117, ADR-0215).
    witness found. Definitions are free. Count applications and the costs of their inputs.
    An angle combination counts the absolute integer row coefficients and the costs of
    the premises. Retain the actual rows, dependencies and orientation checks.
+   Also show a checked new circle or alignment obtained from an angle condition
+   or a combination of angle relations (ADR-0259), even when its derivation is
+   short. Label the converse with the actual cost. Use the standard group when a
+   named theorem applies. Immediate angle consequences of known circles stay hidden.
 3. Locally checked identifications. Keep the names visible when grouping them.
 4. Standard configurations, folded by triangle where possible. Label identifications
    and standard groups **Configuration**. Put the short name beside the tag without a
@@ -611,7 +615,7 @@ Style is edited in the object card. Objects includes the current claim results (
 Objects → Claims also exposes discovery, including on a drawing with no claims. The palette,
 tool search and standalone commands `find`, `discover` and `hunt` reach the same actions
 (ADR-0111). Display progress, cancellation, limits and stale status. Present unexplained
-findings, long derivations, tested identifications, folded standard groups and inspectable
+findings, longer derivations and angle converses, tested identifications, folded standard groups and inspectable
 short consequences in order (ADR-0110, ADR-0114). Each checked statement offers evidence,
 a reason, highlighting and one undoable edit. Bind searches, follow-up actions and positions
 to the original construction, claims, assumptions and request (ADR-0106).

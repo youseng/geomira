@@ -37,16 +37,18 @@ function carrier(path: Expr | undefined): Expr | undefined {
 function stated(
   path: Expr | undefined,
   point: string,
-  keys: ReadonlyMap<Expr, string>,
+  keyOf: (e: Expr) => string | undefined,
+  measurements: ReadonlyMap<number, Expr>,
   checked: DefinedTerms,
   terms: Definitions,
 ): Fact | undefined {
   if (path?.kind !== 'call' || !carrier(path)) return undefined;
-  const [desc, left, right, measurement] = path.args;
+  const [desc, left, right, value] = path.args;
+  const measurement = value?.kind === 'ref' ? (measurements.get(value.id) ?? value) : value;
   if (desc?.kind !== 'str' || !left || !right || !measurement) return undefined;
   const type = desc.value.split('/', 1)[0];
-  const a = keys.get(left),
-    b = keys.get(right);
+  const a = keyOf(left),
+    b = keyOf(right);
   if (!a || !b) return undefined;
   const make = (
     claim: Fact['claim'],
@@ -71,7 +73,7 @@ function stated(
     if (x) return make('angle_sum', [...x, ...x], fromInteger(180));
   }
   if (measurement.kind !== 'call') return undefined;
-  const reference = measurement.args.map((x) => keys.get(x));
+  const reference = measurement.args.map(keyOf);
   if (type === 'radius' && measurement.tool === 'dist' && reference.length === 2)
     return make('length', [a, point, ...reference], ONE);
   if (measurement.tool !== 'angle' || reference.length !== 3) return undefined;
@@ -89,21 +91,28 @@ export function* conditionFacts(
   checked: DefinedTerms,
 ): Ticking<Fact[]> {
   const paths = new Map<number, Expr>();
+  const measurements = new Map<number, Expr>();
+  // Reuse of a deterministic measurement can leave the second call's children
+  // unvisited. Named references always have the same meaning. Calls with
+  // occurrence-specific inputs still require their own key (ADR-0244).
+  const keyOf = (e: Expr) => (e.kind === 'ref' ? key(e.id) : keys.get(e));
   const result: Fact[] = [];
   for (const [i, o] of doc.objects.entries()) {
     if (i % TICK === TICK - 1) yield undefined;
     if (!terms.has(key(o.id))) continue;
     if (o.def.kind === 'call' && o.def.tool === 'condition_path') paths.set(o.id, o.def);
+    if (o.def.kind === 'call' && (o.def.tool === 'angle' || o.def.tool === 'dist'))
+      measurements.set(o.id, o.def);
     const id = chosenPath(o.def);
     if (id === undefined || !terms.has(key(id))) continue;
     const origin = 'condition_member';
     result.push({ origin, claim: 'equal', args: [key(o.id), key(id)] });
     const path = paths.get(id);
     yield undefined;
-    const relation = stated(path, key(o.id), keys, checked, terms);
+    const relation = stated(path, key(o.id), keyOf, measurements, checked, terms);
     if (relation) result.push(relation);
     const host = carrier(path);
-    const h = host && keys.get(host);
+    const h = host && keyOf(host);
     if (h && terms.has(h))
       result.push({ origin: 'condition_path', claim: 'on', args: [key(o.id), h] });
   }

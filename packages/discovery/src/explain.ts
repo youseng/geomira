@@ -1,6 +1,8 @@
 /** Discovery costs (ADR-0107). A group is short only if every link has a short derivation. */
 import type { ScreenArg } from '@geomira/claims/screen';
 import type { FactData } from './closure';
+import { STATED_ANGLE, STATED_RIGHT } from './right-condition';
+import { objectKey } from './terms';
 import { traceTo, validPremise } from './provenance';
 export { traceTo } from './provenance';
 import { drain, type Ticking } from './ticking';
@@ -91,7 +93,51 @@ export function* explanationSteps(
   return goal && validPremise({ ...goal, derivation }) ? derivation : undefined;
 }
 
+/** ADR-0259. Recognize an actual angle premise, not a rotation of a
+ * displayed line or circle. A single angle condition suffices. Otherwise
+ * require a chase involving several rows beyond a pair of right angles. */
+function usesAngles(k: Knowledge, d: Derivation): boolean {
+  if (d.steps.some((s) => s.rule === STATED_ANGLE || s.rule === STATED_RIGHT)) return true;
+  if (
+    k.closure.premises.some(
+      (p) =>
+        p.key &&
+        d.parents.includes(p.key) &&
+        ['angle_eq', 'angle_sum', 'angle_diff', 'dangle', 'dangle_lines'].includes(p.kind),
+    )
+  )
+    return true;
+  // A reflection or inversion can generate whole families of cyclic
+  // image pairs. Retain their usual short map explanations (ADR-0039).
+  for (const m of k.closure.terms.maps.values()) {
+    if (m.type !== 'anti-similarity' && m.type !== 'inversion') continue;
+    if (d.steps.some((s) => s.output === `map(${m.key})`)) return false;
+  }
+  const rows = d.steps.filter((s) => s.coefficient !== undefined);
+  return (
+    rows.length >= 2 &&
+    rows.some((s) => s.rule !== 'Perpendicular directions' && s.rule !== 'Given angle relation')
+  );
+}
+
+/** Consider the converse before its chord and angle consequences. Only
+ * the normal local checks can turn one of these candidates into a result. */
+export function structureFromAngles(k: Knowledge, f: Fact, d: Derivation): boolean {
+  if ((f.kind !== 'concyclic' && f.kind !== 'collinear') || f.expressions) return false;
+  if (d.rule !== 'angles' || !d.cost || !usesAngles(k, d)) return false;
+  const c = k.closure;
+  const points = f.objects.map((id) => c.points.find(objectKey(id)));
+  const sets = f.kind === 'collinear' ? c.lineSets : c.circleSets;
+  for (const [curve, set] of sets) {
+    if (!points.every((p) => set.has(p))) continue;
+    // A diameter inferred from the requested right angle is itself the converse.
+    if (curve.startsWith('~dia:') && d.steps.some((s) => s.rule === STATED_RIGHT)) continue;
+    return false;
+  }
+  return true;
+}
+
 export function follows(k: Knowledge, f: Chained, args?: ArgumentsByKey): boolean {
   const d = explain(k, f, args, true);
-  return d !== undefined && d.cost < LONG_DERIVATION_COST;
+  return d !== undefined && d.cost < LONG_DERIVATION_COST && !structureFromAngles(k, f, d);
 }
