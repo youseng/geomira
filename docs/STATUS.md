@@ -202,6 +202,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 01:00 UTC • At `5f43edf`, development found 33/41 and hold-out 48/74. Of these, 30 and 45 respectively were in the first ten. All 2,259 independently audited statements passed. The [contact review](benchmarks/discovery-review.md#very-short-changes-of-branch) then found two synthetic drawings with four incorrect statements. At `5457845` all four are withheld. The new development run gives 33/41 eligible found (80.5%), 1 folded, 0 hidden, above median 0, p90 7, 0/830 audit failures. The all-drawing solution, explanation and browser checks are in progress.
 
+- 2026-12-20 01:25 UTC • At `5457845` all 2,259 displayed statements passed in the goal benchmark. Development found 33/41 and hold-out found 48/74, including 1 and 0 folded, with 0 and 15 hidden. At `1e8164d`, all [199,006 explanations](benchmarks/discovery-explanations.md) passed the trace and current-value checks. All 1,875 direct supplements of already known cyclic quadrilaterals were hidden. CI caught an omitted export in the exact list at `b85805a`. The three focused files now pass. Next finish the independent assessment of solution steps, browser timing and public builds.
+
 ### Done
 
 - [Search limits](../apps/web/test/discovery-limits.test.tsx) keep actual stops visible when several search kinds share a reason. The [browser check](../apps/web/e2e/discovery-evidence.ts) covers the collapsed and expanded states.
@@ -396,6 +398,8 @@ The 90% hold-out target and absence of hidden targets remain unmet. The last rer
 No proposed theorem with an unresolved hypothesis is used. Full line incidence alone gives no order on a segment. The distinction is visible on the result card. Unsupported numerical branches are withheld.
 
 ### Changed frozen tests
+
+- [ADR-0249](adr/0249-search-exclusions.md) • `packages/discovery/test/exports.test.ts` adds `notSearchedLine` to the exact list for `./text`. The web panel uses the same exclusion formatter as the job. [CI](https://github.com/youseng/geomira/actions/runs/50562475936/job/156015941225) and a focused local run both caught the omitted name at `b85805a`. The check still rejects any unlisted export.
 
 - [ADR-0234](adr/0234-interrupted-ranking.md) • Addition only in `packages/discovery/test/rank-stop.test.ts`. Require a checked relation with no comparison to remain available without another yield. Keep the existing stop and full-snapshot assertions.
 - [ADR-0228](adr/0228-inversion-witnesses.md), [ADR-0229](adr/0229-shared-angle-bisectors.md) and [ADR-0230](adr/0230-stated-right-angles-and-chords.md) • In `packages/discovery/test/trivial-facts.test.ts`, keep the four long results and require the additional 90° sum with three parents. Three comparisons became available within the same 60 tests. Check the two other angle sums, including 180°, in short consequences. Inspect the new construction route, verify the two cyclicity routes and the additional radius ratio. The two original geometric explanations remain mandatory with independently checked circle incidences. The original full verification exposed the change. Both focused inversion cases then passed.
@@ -698,6 +702,20 @@ Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 
 $ pnpm exec vitest run scripts/discovery-review/explanations.test.ts --maxWorkers=1  (1e8164d)
  Test Files  1 passed (1)
       Tests  4 passed (4)
+$ pnpm discovery:benchmark --all --out … --panel …  (5457845, hold-out)
+Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1429 audit failures | median 5807.0 ms, max 33775.3 ms
+$ pnpm discovery:audit --all --out …  (1e8164d)
+| All | 169 | 199006 | 0 |
+| All | Tiers 1 and 2 | 2301 | 0 | 0 | 0 | 0 | 0 |
+| All | Identifications | 346 | 0 | 0 | 0 | 0 | 0 |
+| All | Configurations in folds | 149 | 0 | 0 | 0 | 0 | 0 |
+| All | Hidden | 198626 | 56 | 56 | 191 | 518 | 1875 |
+$ pnpm exec vitest run packages/discovery/test/exports.test.ts  (b85805a)
++   "notSearchedLine",
+      Tests  1 failed | 11 passed (12)
+$ pnpm exec vitest run packages/discovery/test/exports.test.ts packages/discovery/test/text.test.ts apps/web/test/discovery-limits.test.tsx  (ADR-0249)
+ Test Files  3 passed (3)
+      Tests  17 passed (17)
 ```
 
 ### Requests

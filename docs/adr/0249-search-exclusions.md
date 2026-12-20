@@ -17,6 +17,11 @@ Use the same formatter as the job to identify the exclusion lines. Preserve
 every other cap, including any text the panel does not recognize. The scope of
 the run remains under [Search limits](0154-visible-search-limits.md).
 
+Export `notSearchedLine` from `@geomira/discovery/text` so that the job and web
+panel share the spelling of an exclusion. The [package surface test](../../packages/discovery/test/exports.test.ts)
+adds this one name to the exact list. Keeping a second formatter inside the web
+panel could leave duplicate lines after a wording change.
+
 ## Consequences
 
 The search, its flat report and the benchmark stay the same. The reader can

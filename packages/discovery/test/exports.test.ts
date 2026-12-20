@@ -37,7 +37,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
       'lemmaTagger',
     ],
   },
-  './text': { module: text, names: ['capLines', 'grouped', 'rungText'] },
+  './text': { module: text, names: ['capLines', 'grouped', 'notSearchedLine', 'rungText'] },
 };
 
 describe('@geomira/discovery subpath surface', () => {
