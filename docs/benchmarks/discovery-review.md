@@ -75,6 +75,25 @@ The review also covered purity, source size, dependencies, terminology, seeded r
 
 A separate review of the public switch reproduced two misleading outcomes. The [startup tests](../../apps/web/test/public-discovery.test.ts) keep a worker silent, cancel a search and let the page take over. They also send two successive startup errors. [ADR-0245](../adr/0245-worker-startup-cancellation.md) preserves the request and ignores errors from the discarded worker. A triangle stopped at the first original-position check used to say four candidates were solved. The [reproduction](../../apps/web/test/discovery-position-evidence.test.tsx) now reports four shortlisted candidates and zero confirmed positions. [ADR-0246](../adr/0246-report-shortlisted-candidates.md) also displays the budget. The oversized circle-path test was split without removing checks.
 
+### Interrupted local tests and offline diagnostics
+
+A further review of the candidate at `b85805a` reproduced two progress errors.
+Stopping on the first local test of a triangle with its orthocenter, centroid
+and circumcenter reported one completed test. Retrying four parts of a
+failed collinearity could report five tests out of one. The
+[confirmation tests](../../packages/discovery/test/confirmation-progress.test.ts)
+now require the count of finished checks and the revised retry total within
+the configured limit. [ADR-0253](../adr/0253-interrupted-confirmations.md)
+preserves the sampling order.
+
+The same review found two gaps in the separate [audit](discovery-explanations.md).
+A three-point circle could be read as a center and radius. A hidden
+derivation could cite a premise from a later result without raising an
+error. The [negative controls](../../scripts/discovery-review/explanations.test.ts)
+now also check an anonymous center, a named diameter, the three-point
+spelling with an inline argument, a construction entry citing a displayed
+fact and a reference filed under the wrong result.
+
 ## What reaches a solver
 
 The [seven center identifications](discovery-center-review.md) questioned by a second simulated reader passed an independent check of the formulas, 896 fresh placements and 672 additional controls. Some different catalog numbers refer to the same point in isosceles triangles. Even correct labels can be repetitive.

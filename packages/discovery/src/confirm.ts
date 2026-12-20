@@ -79,7 +79,7 @@ export interface Confirmed {
   readonly unconfirmed: Unconfirmed[];
   /** Keys of the units tested (confirmed or not). */
   readonly tested: ReadonlySet<string>;
-  /** runJob runs made. */
+  /** Completed checks, excluding a check interrupted by a stop (ADR-0253). */
   readonly runs: number;
   /** Parts of a class rebuilt from its confirmed members that hold by construction. */
   readonly construction: Unit[];
@@ -102,7 +102,8 @@ interface Progress {
   /** Units still to test (a failed n-ary group's parts join the end). */
   readonly queue: Unit[];
   runs: number;
-  readonly total: number;
+  /** Includes retries queued after a failed group, up to the budget. */
+  total: number;
 }
 
 /** The local tests of one unit's claims (a class: every check; else up to the first failure). */
@@ -113,12 +114,13 @@ function* testUnit(
 ): Generator<DiscoveryProgress, Outcomes | { cmd: 'cancel' | 'stop' }, DiscoveryCommand> {
   const out: Outcomes = new Map();
   for (const c of claimsOf(u)) {
-    const run = p.runs++;
+    const run = p.runs;
     const t = yield* asSteps<Verdict | string, DiscoveryProgress, DiscoveryCommand>(
       checkFact(e, asFact(c), run),
       () => progress(`testing ${String(run + 1)} of ${String(p.total)}`, run, p.total),
     );
     if ('cmd' in t) return { cmd: t.cmd };
+    p.runs++;
     const o = typeof t.value === 'string' ? { not: t.value } : { holds: t.value };
     out.set(c.key, o);
     if ('not' in o && u.chain === undefined) break;
@@ -154,8 +156,10 @@ function settleFailed(e: ConfirmEnv, u: Unit, out: Outcomes, p: Progress): void 
       fact: asFact(u),
       verdict: bad !== undefined && 'not' in bad ? bad.not : 'none',
     });
-    if (u.parts.length > 1)
+    if (u.parts.length > 1) {
       p.queue.push(...u.parts.map((c) => ({ ...c, parts: [c], construction: false })));
+      p.total = Math.min(e.tests, p.total + u.parts.length);
+    }
     return;
   }
   const ok = new Set<string>();

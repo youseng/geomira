@@ -155,7 +155,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0250 | Lead      | Challenge an unresolved contact along a local motion         |
 | 0251 | Lead      | Crossing a contact and resolving both branches               |
 | 0252 | Lead      | Audit hidden explanations and direct restatements            |
-| 0253 | Lead      | Release checks and delivery                                  |
+| 0253 | Lead      | Completed local checks and queued retries                    |
 
 ### Progress
 
@@ -204,7 +204,11 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 01:25 UTC • At `5457845` all 2,259 displayed statements passed in the goal benchmark. Development found 33/41 and hold-out found 48/74, including 1 and 0 folded, with 0 and 15 hidden. At `1e8164d`, all [199,006 explanations](benchmarks/discovery-explanations.md) passed the trace and current-value checks. All 1,875 direct supplements of already known cyclic quadrilaterals were hidden. CI caught an omitted export in the exact list at `b85805a`. The three focused files now pass. Next finish the independent assessment of solution steps, browser timing and public builds.
 
+- 2026-12-20 01:32 UTC • The [complete solution check](benchmarks/discovery-solutions.md) at `5457845` found 74/156 steps, including 26/69 recent Shortlist and 7/16 IMO. All 2,796 displayed links passed. There were 28 unavailable interval evaluations and no conflicts. The [coverage check](benchmarks/discovery-coverage.md) also counts the 153 distinct problems. A further independent review exposed two misleading progress counts and two omissions in the offline audit. The focused regressions passed. The changed drawings are being read again without labels or solution steps.
+
 ### Done
+
+- [Interrupted checks](adr/0253-interrupted-confirmations.md) count completed local tests, including when a search stops in the middle of a class. Progress includes queued retries up to the test limit. The [independent review](benchmarks/discovery-review.md#interrupted-local-tests-and-offline-diagnostics) includes the original counts and the two offline audit failures.
 
 - [Search limits](../apps/web/test/discovery-limits.test.tsx) keep actual stops visible when several search kinds share a reason. The [browser check](../apps/web/e2e/discovery-evidence.ts) covers the collapsed and expanded states.
 - [Near contact](../packages/discovery/test/near-contact-motion.test.ts) and [changes of branch](../packages/discovery/test/contact-crossing.test.ts) now test a contact between samples and placements to either side, including contact points expressed as intersections.
@@ -716,6 +720,24 @@ $ pnpm exec vitest run packages/discovery/test/exports.test.ts  (b85805a)
 $ pnpm exec vitest run packages/discovery/test/exports.test.ts packages/discovery/test/text.test.ts apps/web/test/discovery-limits.test.tsx  (ADR-0249)
  Test Files  3 passed (3)
       Tests  17 passed (17)
+$ pnpm discovery:review --all --out … --panel … --presentation …  (5457845)
+| All | 169 | 7 | 6 | 156 | 74 | 12 | 35 | 2 / 11 | 74 / 141 | 1210 | 0 / 2796 |
+| All | 142568 | 0 | 28 | 0 |
+$ pnpm exec vitest run scripts/discovery-review/explanations.test.ts  (before the audit correction)
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+$ pnpm exec vitest run scripts/discovery-review/explanations.test.ts
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+$ pnpm exec vitest run packages/discovery/test/confirmation-progress.test.ts  (before ADR-0253)
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+$ pnpm exec vitest run packages/discovery/test/{confirmation-progress,confirmation,find-fairness,search-limits,early-configurations,scan-rounds}.test.ts --maxWorkers=1
+ Test Files  6 passed (6)
+      Tests  40 passed (40)
+$ pnpm exec vitest run packages/discovery/test/confirmation-progress.test.ts scripts/discovery-review/explanations.test.ts --maxWorkers=1
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
 ```
 
 ### Requests

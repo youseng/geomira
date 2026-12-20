@@ -277,7 +277,7 @@ export interface FindResult {
   readonly unconfirmed: readonly Unconfirmed[];
   /** Surviving facts not tested (the test budget or the time). */
   readonly untested: number;
-  /** Local tests run (ADR-0039: each claim a group is tested as counts; absent: one per fact). */
+  /** Completed local checks, counting group members individually (ADR-0039 and ADR-0253). */
   readonly testsRun?: number;
   /** Every hidden consequence of the facts shown (listed under them; absent: none). */
   readonly consequenceCount?: number;
