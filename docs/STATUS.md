@@ -211,6 +211,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 ### Done
 
+- The [Olympiad results](benchmarks/discovery-results.md) collect the [original benchmark](benchmarks/discovery-baseline.md), [new per-figure table](benchmarks/discovery-final.md), [published steps](benchmarks/discovery-solutions.md), [browser check](benchmarks/discovery-browser.md) and [simulated ratings](benchmarks/discovery-readings/README.md). The first three open cards include a useful or key result on 121 of 169 drawings. The first open card was rated trivial in nine cases.
+
 - [Worker scheduling](adr/0254-worker-slice-scheduling.md) now uses a separate message for each slice. A search interrupted while counting candidates gives the number checked and marks the total unknown.
 
 - [Interrupted checks](adr/0253-interrupted-confirmations.md) count completed local tests, including when a search stops in the middle of a class. Progress includes queued retries up to the test limit. The [independent review](benchmarks/discovery-review.md#interrupted-local-tests-and-offline-diagnostics) includes the original counts and the two offline audit failures.
@@ -395,9 +397,11 @@ The [center check](benchmarks/discovery-center-review.md) resolved the seven unc
 
 The [three baseline disagreements](benchmarks/discovery-review.md#replaying-the-baseline-failures) are absent from the new ranking. An independent reviewer repeated the two exact contact counterexamples at `5457845`. All four false links were withheld. The surviving links involving the affected object were true over the rationals on the adverse placements. All six interrupted motion checks allowed a clean retry.
 
+On the public preview with the first scheduler, all 169 searches returned through the dedicated worker. A separate check of 2,852 statements found no failures. With the shared scheduler all four focused examples passed on desktop and at 390 × 664. They cover the original nine-point example, the same drawing without the named circle and saved claims, direct cyclic supplements, and the polar incidence from 2009 G4. The two nine-point searches on both viewports displayed the group even though they reached the time limit. The other two searches finished within it.
+
 ### Not done
 
-The 90% hold-out target and absence of hidden targets remain unmet. The last rerun after the blind reading and the public release checks are pending.
+The 90% hold-out target and absence of hidden targets remain unmet. The timings on the shared scheduler and the public release checks are pending.
 
 ### Known bugs
 
@@ -754,6 +758,23 @@ $ pnpm exec vitest run apps/web/test/worker-task-clock.test.ts packages/discover
 $ pnpm exec vitest run apps/web/test/{worker-task-clock,worker-sampling-integrity,public-discovery,slicer,inline-runner}.test.ts packages/discovery/test/{text,search-limits}.test.ts --maxWorkers=2
  Test Files  6 passed (6)
       Tests  23 passed (23)
+$ GitHub Actions 50565486175 / verify / pnpm verify  (2ba6664)
+ Test Files  817 passed (817)
+      Tests  7146 passed (7146)
+All files          |   95.54 |    90.32 |   99.31 |   98.15 |
+$ GitHub Actions 50565486175 / exports
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ Public hosted Chromium preview, Playwright, all drawings  (first scheduler)
+  169 passed (32.7m)
+$ Check displayed results, including unfinished comparisons
+| All | 169 | 27 | 11 | 8.06 | 20.25 | 20.53 | 0 / 2852 |
+$ Check hidden goals and steps via inspect
+Targets 50 figures 46
+Unmatched reference counts 0 0
+Counter({'checks': 2550, 'n': 50, 'opened': 50, 'later': 37, 'construction': 13, 'rejected': 0, 'fail': 0, 'conflicts': 0, 'unavailable': 0})
+$ Hosted public preview, focused Chromium examples, desktop and phone  (ADR-0254)
+  4 passed (58.7s)
+  4 passed (58.6s)
 ```
 
 ### Requests
