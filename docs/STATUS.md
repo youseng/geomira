@@ -265,6 +265,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 07:07 UTC • The [comparison with published steps](benchmarks/discovery-step-comparison.md) shows 65 gains and 6 losses since baseline. The finder now surfaces 85/156 steps, 71 in the first ten. The [archive reading](benchmarks/discovery-readings/README.md) and the [seeded panel](benchmarks/discovery-panel-final.md) cover all changed drawings. The paired benchmark found 33/41 development and 49/74 hold-out goals, with zero independent failures. The complete tables retain failed reference checks in the denominators.
 
+- 2026-12-20 07:55 UTC • At [`7f707d8`](https://github.com/youseng/geomira/commit/7f707d861746c9b02a48354b973dd629904c1e9a), `pnpm verify` passed all 7,200 tests locally. [Branch CI](https://github.com/youseng/geomira/actions/runs/50594110758) and the [merge candidate](https://github.com/youseng/geomira/actions/runs/50594115004) both passed verification, exports and 1,429 public and 1,246 internal browser tests after [ADR-0268](adr/0268-wait-for-example-switch.md). The following commits change only the reports and examples. Each development rerun on `2e20512` confirmed 33/41 eligible hits, 0 hidden and 0/759 failures. The two reruns gave identical results on every development drawing apart from the time taken. With the report browser checks sharing its CPU core, the unrestricted benchmark took 30.96 seconds on 2015 G5. On a separate core it took 13.28 seconds on that drawing and at most 14.02 seconds overall. The earlier [public browser check](benchmarks/discovery-browser.md) finished 2015 G5 in 10.05 seconds. The paired baseline and final measurements are unchanged. [PR 69](https://github.com/youseng/geomira/pull/69) records the separate checks on the report commit.
+
 ### Done
 
 - [ADR-0260](adr/0260-central-conic.md) collects the conics through three established opposite pairs. Each six-point statement remains individually inspectable.
@@ -1334,6 +1336,35 @@ similar_opposite similar_opposite(ABC, GHJ) { value: 'true', rung: 'exact over Q
 congruent congruent(ABC, DEF) { value: 'true', rung: 'exact over Q' } 50/50 0
 congruent_direct congruent_direct(ABC, DEF) { value: 'true', rung: 'exact over Q' } 50/50 0
 congruent_opposite congruent_opposite(ABC, GHJ) { value: 'true', rung: 'exact over Q' } 50/50 0
+
+$ pnpm verify  (local 7f707d8)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50594110758 / verify / job 156114206764  (7f707d8)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50594110758 / exports / job 156114207000  (7f707d8)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50594110758 / web / job 156114207031  (7f707d8)
+  1429 passed (26.9m)
+  1246 passed (24.5m)
+$ GitHub Actions 50594115004 / verify / job 156114219030  (PR with 7f707d8)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50594115004 / exports / job 156114218721  (PR with 7f707d8)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50594115004 / web / job 156114218903  (PR with 7f707d8)
+  1429 passed (27.1m)
+  1246 passed (23.5m)
+$ pnpm discovery:benchmark --out report.md  (local 2e20512, shared core)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 4010.3 ms, max 30962.9 ms
+$ pnpm discovery:benchmark --out report.md  (local 2e20512, separate core)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3614.4 ms, max 14024.6 ms
 ```
 
 ### Requests
