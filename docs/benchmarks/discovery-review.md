@@ -40,6 +40,26 @@ The review of the [contact rules](../../packages/discovery/test/contact-chord.te
 
 On the development drawings, two radical axes through the same contact as a tangent became short consequences in 2007 G8. In 2013 G1 the earlier crossing and a collinearity explain three projections onto the same line. The [second rule](../adr/0248-alternate-names-for-one-foot.md) also checks a diameter endpoint. The right angle used to identify the projection would be undefined there.
 
+### Replaying the baseline failures
+
+The original goal benchmark produced one failure. Checking **all 169 drawings**, including those with no saved claim, exposed two more. The table gives the 1-based statement position in the original audit stream and the first failed fresh draw for that statement. All three were numerical disagreements on development drawings. At `5457845` none appeared in the results. I also submitted the exact original expressions to the new checker.
+
+| Drawing                                       | Statement         | Position | Draw | New check                                            |
+| --------------------------------------------- | ----------------- | -------: | ---: | ---------------------------------------------------- |
+| [2012 G7](../../examples/isl/isl-2012-g7.geo) | ∡ABI = ∡IBE       |       16 |   42 | Unresolved near contact, also withheld on inspection |
+| 2012 G7                                       | ∠DJC − ∠JUD = 90° |       27 |    9 | Mixed                                                |
+| [2013 G2](../../examples/isl/isl-2013-g2.geo) | ∡ATN = ∡YAT       |       17 |   50 | Mixed                                                |
+
+The first angle equality can follow from the two ideal tangents. Near contact the construction can return the midpoint of two contacts. The original numerical disagreement remained possible when opening a hidden consequence even after the main ranking was clean. The [first correction](../adr/0250-nearby-contacts.md) adds a challenge between ordinary samples. Only the first expression was still stored after this change. It could no longer be promoted on inspection.
+
+### Very short changes of branch
+
+Another independent reviewer found two synthetic drawings with four incorrect leading statements. A slider changed the selected contact twice, and unrelated sliders in a selector consumed the search budget in another drawing. All four statements passed 200 exact checks and failed at valid positions over the rationals. The [new tests](../../packages/discovery/test/contact-crossing.test.ts) reproduce the failures, including the equality and parallelism in the complete search. They also cover scaled circular coordinates, a pole inside a motion, distance assumptions, an inline tangent with a sibling expression, polar and diameter constructions and both families of common tangents.
+
+The [revised search](../adr/0251-crossing-a-contact.md) follows the arguments of the contact and checks the branches on either side. Replaying both drawings withheld all four incorrect statements. Every remaining statement involving the affected point was true at the adverse position.
+
+I also varied the slider displacement to $g(u-a)^2 - 0.001$ in the test drawing, with $u$ initially 0.072. For $a$ in `0, 0.01, 0.022, 0.034, 0.048, 0.06, 0.0705, −0.006` and $g$ in `1, 5, 10, 20, 30, 40, 50, 60, 100, 500, 1000, 10000, 100000, 1000000`, 100 of 112 trials were true at the start and false at $u=a$. The original local job returned mixed on 52, ordinary motion checks rejected 16, and the contact challenge caught the remaining 32. The [stable controls](../../packages/discovery/test/near-contact-motion.test.ts) still pass.
+
 ## Special positions and engineering rules
 
 The independent rules review at `569d1e4` included the staged public controls. The cases below use both the original and the proposed drawings.
@@ -56,6 +76,8 @@ The review also covered purity, source size, dependencies, terminology, seeded r
 A separate review of the public switch reproduced two misleading outcomes. The [startup tests](../../apps/web/test/public-discovery.test.ts) keep a worker silent, cancel a search and let the page take over. They also send two successive startup errors. [ADR-0245](../adr/0245-worker-startup-cancellation.md) preserves the request and ignores errors from the discarded worker. A triangle stopped at the first original-position check used to say four candidates were solved. The [reproduction](../../apps/web/test/discovery-position-evidence.test.tsx) now reports four shortlisted candidates and zero confirmed positions. [ADR-0246](../adr/0246-report-shortlisted-candidates.md) also displays the budget. The oversized circle-path test was split without removing checks.
 
 ## What reaches a solver
+
+The [seven center identifications](discovery-center-review.md) questioned by a second simulated reader passed an independent check of the formulas, 896 fresh placements and 672 additional controls. Some different catalog numbers refer to the same point in isosceles triangles. Even correct labels can be repetitive.
 
 The [seeded 20-drawing panel](discovery-panel.md) preserves every rating, including 44 trivial and 25 standard cards in the first two tiers. A reviewer can count a repeated link against a whole class. [Focused titles](../adr/0185-mixed-equalities-after-display.md) distinguish a new link from earlier ones while preserving the full list. [Recognitions](../adr/0215-group-identifications-of-one-point.md) show **Configuration** and group the names of one point. Routine consequences of a [known circle](../../packages/discovery/test/cyclic-trivia.test.ts), [two equidistant marks](../../packages/discovery/test/axis-extension.test.ts) or a [confirmed right angle](../../packages/discovery/test/bisector-crossing.test.ts) have short derivations. A local order condition can still carry information beyond incidence on the full line.
 
