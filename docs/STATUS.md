@@ -217,6 +217,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 02:55 UTC • [ADR-0256](adr/0256-discovery-mutation-groups.md) distributes the new discovery files across the nightly jobs. At `ffee5fa` the earlier layout would have left 17,877 of 25,405 mutants in one job. The revised layout assigns at most 632 on this source. The partition, threshold and timeout tests passed. Under concurrent load, the initial Stryker test run reached one five-second test timeout. Repeat it independently. The development and hold-out results remain 33/41 and 48/74.
 
+- 2026-12-20 02:57 UTC • The final [explanation audit](benchmarks/discovery-explanations.md) found no errors in 199,006 entries. The [public preview](benchmarks/discovery-browser.md) completed 162 of 169 finder runs without a time stop. Across seven slower drawings and two rounds, 30 seconds finished more rankings but did not recover additional reference steps. The default remains 20 seconds per request. Public activation and validation follow.
+
 ### Done
 
 - [Configuration names](adr/0255-configuration-names.md) appear beside the tag. Each card retains its editable statement, evidence, and any limits or derivation. The explanation of the familiar theorem is omitted.
@@ -411,9 +413,13 @@ The [three baseline disagreements](benchmarks/discovery-review.md#replaying-the-
 
 On the public preview with the first scheduler, all 169 searches returned through the dedicated worker. A separate check of 2,852 statements found no failures. With the shared scheduler all four focused examples passed on desktop and at 390 × 664. They cover the original nine-point example, the same drawing without the named circle and saved claims, direct cyclic supplements, and the polar incidence from 2009 G4. The two nine-point searches on both viewports displayed the group even though they reached the time limit. The other two searches finished within it.
 
+On the [hosted candidate](benchmarks/discovery-browser.md), 82/115 eligible goals and 74/156 selected solution steps were visible, including five goals and three steps in **Ranking incomplete**. The 2,798 links passed on the current drawing and 50 independent placements. The additional interval check gave 142,670 compatible results and 28 unavailable calculations with no conflicts. All 1,648 direct opposite-angle sums from known cyclic quadrilaterals were hidden. Another 1,218 links passed in the paired worker replays and 46 passed in the eight other built-in examples.
+
+All 169 [phone-sized searches](benchmarks/discovery-browser.md#special-positions-on-a-phone-sized-screen) for special positions returned without a stop. Enter and Escape opened and closed all 335 previews. The original documents were unchanged. After applying and reopening each proposed edit separately, all 944 statements passed the independent checks.
+
 ### Not done
 
-The 90% hold-out target and absence of hidden targets remain unmet. The timings on the shared scheduler and the public release checks are pending.
+Hold-out retrieval is 48/74 (64.9%), below the 90% target. Fifteen eligible goals remain in the short consequences. Six more passed the separate motion check but were absent. The other five failed the motion check. These gaps are [listed by drawing](benchmarks/discovery-solutions.md#saved-goals).
 
 ### Known bugs
 
@@ -835,6 +841,39 @@ $ pnpm exec stryker run stryker.discovery.json --mutate "$FILES" --dryRunOnly  (
 Instrumented 6 source file(s) with 632 mutant(s)
 the degenerate corpus never yields a reported fact collinear(A, midpoint(B, B), B)
 Test timed out in 5000ms.
+
+$ pnpm discovery:benchmark --all --out report.md --panel blind.md  (consecutive runs, 33527f6 and 408dc4d)
+baseline 33527f65a52dabd47f64a0032dd8812c85fb6f31 2026-12-20T01:48:16
+Development | 48 figures, 49 claims | 16/41 eligible found (39.0%), 0 folded, 3 hidden | above median 1, p90 3 | 1/949 audit failures | median 4215.1 ms, max 9626.8 ms
+Hold-out | 77 figures, 80 claims | 36/74 eligible found (48.6%), 0 folded, 12 hidden | above median 1, p90 4 | 0/1648 audit failures | median 2804.1 ms, max 16202.4 ms
+release 408dc4d40703d4e51fa0c13c378783f3f6165a8d 2026-12-20T01:58:37
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/830 audit failures | median 5931.7 ms, max 27740.8 ms
+Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1429 audit failures | median 9009.6 ms, max 47654.0 ms
+baseline column differences Counter()
+release column differences Counter()
+$ pnpm discovery:audit --all --out report.md
+| All | 169 | 199006 | 0 |
+| All | Tiers 1 and 2 | 2301 | 0 | 0 | 0 | 0 | 0 |
+| All | Identifications | 346 | 0 | 0 | 0 | 0 | 0 |
+| All | Configurations in folds | 149 | 0 | 0 | 0 | 0 | 0 |
+| All | Hidden | 198626 | 56 | 56 | 261 | 524 | 1878 |
+$ Public Chromium, all contest drawings, one search through the interface per example
+  169 passed (30.2m)
+$ Independent evaluations of each returned link, including equality classes
+{ goals: 41, shown: 33, steps: 71, hits: 41, links: 1098, failed: 0 }
+{ goals: 74, shown: 49, steps: 85, hits: 33, links: 1700, failed: 0 }
+$ Paired replays, 20 s then 30 s totals. Drawings in both rounds count twice.
+| Combined | 20 s | 6 / 14 | 746 | 106 | 10 / 12 | 6 / 14 | 0 / 594 |
+| Combined | 30 s | 12 / 14 | 838 | 0 | 8 / 12 | 6 / 14 | 0 / 624 |
+$ Public Chromium, 390 x 664, hunt and open every preview
+  169 passed (24.5m)
+drawings 169 positions 335 statements 944 errors 0
+$ pnpm verify  (2ba6664, overlapping local jobs, ten tests reached their time limits)
+ Test Files  6 failed | 811 passed (817)
+      Tests  10 failed | 7136 passed (7146)
+$ pnpm exec vitest run <the six affected files> --maxWorkers=1  (2ba6664)
+ Test Files  6 passed (6)
+      Tests  143 passed (143)
 
 ```
 

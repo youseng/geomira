@@ -6,9 +6,9 @@ Two independent questions matter to a solver. Does the finder surface a relation
 
 ## How often it helps
 
-On the 93 hold-out drawings, the new finder surfaced **48 of 74** eligible saved goals, up from 36. It met the ranking targets with one result ahead of the goal at the median and six at the 90th percentile. It missed the 90% retrieval target and left 15 goals among the short consequences. The finder cannot use the saved goal to decide what a solver wants to see.
+On the 93 hold-out drawings, the new finder surfaced **48 of 74** eligible saved goals, up from 36. It met the ranking targets with one result ahead of the goal at the median and six at the 90th percentile. It missed the 90% retrieval target and left 15 goals among the short consequences. Of the other 11, six passed the independent motion check and five failed it. See the [goal-by-goal results](discovery-solutions.md#saved-goals). The finder never uses saved goals when ranking relations.
 
-Across all drawings it surfaced **74 of 156** eligible intermediate steps from published solutions, up from 26. Of these, 63 appeared in the first ten results. In the [browser trial](discovery-browser.md), 27 of 169 searches reached the time limit. The browser returned 83 / 115 eligible goals and 74 / 156 intermediate steps.
+Across all drawings it surfaced **74 of 156** eligible intermediate steps from published solutions, up from 26. Of these, 63 appeared in the first ten results. In the [browser trial](discovery-browser.md), 7 of 169 searches reached the time limit. The browser returned 82 / 115 eligible goals and 74 / 156 intermediate steps. The browser counts include 5 goals and 3 steps inside **Ranking incomplete**. When we [replayed the seven slow drawings](discovery-browser.md#twenty-or-thirty-seconds) at 20 and 30 seconds, both limits found the same three selected steps in each round. More rankings finished at 30 seconds.
 
 The [coverage report](discovery-coverage.md) accounts for every numbered Shortlist geometry problem from 2006 through 2025, including the four without drawings. Sixteen IMO problems have Shortlist versions. Two overlap with development. Counting each problem once and removing development leaves 77 newer problems. On those, the finder returned 37 / 61 eligible goals and 26 / 70 selected steps.
 
@@ -19,10 +19,12 @@ The number ahead is conditional on a hit. Errors count failures of the independe
 <!-- prettier-ignore -->
 | Set | Finder | Found | Of these, folded | Hidden | Ahead, median / p90 | Errors / links | ms, median / max |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Development | Original | 16/41 (39.0%) | 0 | 3 | 1 / 3 | 1/949 | 2562.9 / 6440.9 |
-| Development | Current | 33/41 (80.5%) | 1 | 0 | 0 / 7 | 0/830 | 3902.9 / 16845.0 |
-| Hold-out | Original | 36/74 (48.6%) | 0 | 12 | 1 / 4 | 0/1648 | 1922.2 / 11320.2 |
-| Hold-out | Current | 48/74 (64.9%) | 0 | 15 | 1 / 6 | 0/1429 | 5807.0 / 33775.3 |
+| Development | Original | 16/41 (39.0%) | 0 | 3 | 1 / 3 | 1/949 | 4215.1 / 9626.8 |
+| Development | Current | 33/41 (80.5%) | 1 | 0 | 0 / 7 | 0/830 | 5931.7 / 27740.8 |
+| Hold-out | Original | 36/74 (48.6%) | 0 | 12 | 1 / 4 | 0/1648 | 2804.1 / 16202.4 |
+| Hold-out | Current | 48/74 (64.9%) | 0 | 15 | 1 / 6 | 0/1429 | 9009.6 / 47654.0 |
+
+To compare time, we ran the two versions in sequence on the same machine with the same processor affinity, with Node 22.24.0 and pnpm 10.28.0. The [original run](discovery-baseline.md) retains its own times. Every non-timing cell in the paired reruns matched its earlier counterpart, including the original failure. One run per version cannot measure timing variance.
 
 The original failure came from a near coincidence. The [reproductions](discovery-review.md#replaying-the-baseline-failures) cover it and two more on drawings without saved goals. In the wider check, all 2796 displayed statements passed on the current drawing and 50 fresh valid placements per statement. These are finite local checks. A change of branch or a distant placement can change the relation.
 
@@ -93,7 +95,7 @@ Across all positions, readers marked 344 of 1141 (30.1%) open cards trivial. Amo
 
 The [inspection check](discovery-hidden.md) opened all 15 hidden goals and 35 hidden solution steps and checked their explanations. Every hidden goal was filed under a displayed result. The construction list accounted for 13 hidden solution steps and the other 22 were under results. Each match passed the current check and 50 fresh evaluations. None receives credit as a visible match.
 
-The [explanation check](discovery-explanations.md) found 1,875 explicit opposite-angle supplements on already known cyclic quadrilaterals. All were hidden. No displayed link matched the direct checks for these sums, equal halves or collinearity at a midpoint, two radii or points on one named circle. The scanner recognizes named terms and explicit equalities. Longer arguments and equivalent rephrasings can still feel trivial. The archive readers called 344 of 1,141 open cards trivial.
+The [explanation check](discovery-explanations.md) found 1,878 explicit opposite-angle supplements on already known cyclic quadrilaterals. All were hidden. No displayed link matched the direct checks for these sums, equal halves or collinearity at a midpoint, two radii or points on one named circle. The scanner recognizes named terms and explicit equalities. Longer arguments and equivalent rephrasings can still feel trivial. The archive readers called 344 of 1,141 open cards trivial.
 
 For instance, in [2011 G6](../../examples/isl/isl-2011-g6.geo), the construction makes AB and AC equal, and D halves AC. The short explanation for `BA = 2·AD` now stays under construction facts. Standard structures such as the nine-point circle can still appear under **Configuration**.
 

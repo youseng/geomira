@@ -54,7 +54,7 @@ The last two columns below count individual links flagged in mixed cards. A whol
 
 ## What appears first
 
-These counts include only the available tier 1 and tier 2 cards. A drawing with neither contributes zero.
+This table uses the order the readers saw, including the 69 cards that the app puts in placement folds. Twelve of the 150 first cards were rated trivial. For the [first card visible without expanding a group](../discovery-results.md#the-first-open-card), the count is nine of 147. A drawing with no tier 1 or 2 cards contributes zero.
 
 <!-- prettier-ignore -->
 | Sample | Position | Cards | Trivial | Standard | Useful | Key |
