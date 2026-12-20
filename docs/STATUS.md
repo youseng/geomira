@@ -156,6 +156,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0251 | Lead      | Crossing a contact and resolving both branches               |
 | 0252 | Lead      | Audit hidden explanations and direct restatements            |
 | 0253 | Lead      | Completed local checks and queued retries                    |
+| 0254 | Lead      | Worker slice scheduling and interrupted candidate totals     |
 
 ### Progress
 
@@ -206,7 +207,11 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 01:32 UTC • The [complete solution check](benchmarks/discovery-solutions.md) at `5457845` found 74/156 steps, including 26/69 recent Shortlist and 7/16 IMO. All 2,796 displayed links passed. There were 28 unavailable interval evaluations and no conflicts. The [coverage check](benchmarks/discovery-coverage.md) also counts the 153 distinct problems. A further independent review exposed two misleading progress counts and two omissions in the offline audit. The focused regressions passed. The changed drawings are being read again without labels or solution steps.
 
+- 2026-12-20 01:46 UTC • All [50 hidden matches](benchmarks/discovery-hidden.md) opened with an explanation. They passed 2,550 independent evaluations. The goal run still finds 33/41 on development and 48/74 on hold-out. A hosted check on a busy machine exposed wasted time between worker slices. The new stop, cancel and unfinished count regressions pass. Next repeat the hosted checks with the shared scheduler and compare both versions on the same machine.
+
 ### Done
+
+- [Worker scheduling](adr/0254-worker-slice-scheduling.md) now uses a separate message for each slice. A search interrupted while counting candidates gives the number checked and marks the total unknown.
 
 - [Interrupted checks](adr/0253-interrupted-confirmations.md) count completed local tests, including when a search stops in the middle of a class. Progress includes queued retries up to the test limit. The [independent review](benchmarks/discovery-review.md#interrupted-local-tests-and-offline-diagnostics) includes the original counts and the two offline audit failures.
 
@@ -378,7 +383,9 @@ The third independent mathematical reviewer checked the ratio branch with synthe
 
 The [last synthetic reviewer](benchmarks/discovery-review.md#double-contacts-and-repeated-auxiliary-points) found a double root described as a second contact and three searches proposing a mark already present after numerical cancellation. All nine negative cases and three positive controls passed after ADR-0227. The 36 focused reviewer tests and a separate run of 106 tests across 18 files passed.
 
-Five fresh **simulated** readers rated [every upper-tier card](benchmarks/discovery-readings/README.md) at `6c0f549`. Of 1,219 cards they called 432 trivial, 404 standard, 214 useful and 169 key. They flagged 665 routine links in stronger cards. Of those, 596 appeared only in the details. The first card in review order was trivial on 12 of 150 drawings with at least one upper-tier card. A [second review](benchmarks/discovery-readings/scope-audit.md) checked three questioned statements over 3,072 positions. The local angle and order choices matter on two. Only the older development drawings and general synthetic cases informed new rules.
+Five fresh **simulated** readers rated [every upper-tier card](https://github.com/youseng/geomira/tree/2ed8d452fa63a988c4413053a8b29b44745e47e6/docs/benchmarks/discovery-readings) at `6c0f549`. Of 1,219 cards they called 432 trivial, 404 standard, 214 useful and 169 key. They flagged 665 routine links in stronger cards. Of those, 596 appeared only in the details. The first card in review order was trivial on 12 of 150 drawings with at least one upper-tier card. A [second review](benchmarks/discovery-readings/scope-audit.md) checked three questioned statements over 3,072 positions. The local angle and order choices matter on two. Only the older development drawings and general synthetic cases informed new rules.
+
+The [updated archive reading](benchmarks/discovery-readings/README.md) retained the 155 unchanged drawings. Another **simulated** reader rated all 139 upper-tier cards on the remaining 14 drawings. Together they rated 412 cards trivial, 410 standard, 215 useful and 173 key. Of 683 trivial links in stronger cards, 608 were in details. Of 1,141 cards visible without opening a group, 344 were rated trivial. The [second simulated panel](benchmarks/discovery-panel-followup.md) lists 39 trivial and 37 standard cards above tier 3 and gives the independent comparison on all 130 shared cards.
 
 A [fresh geometric check](benchmarks/discovery-review.md#repeated-expressions-and-interrupted-work) exercised 3,841 queries and controls, 8,192 generator runs and 92 full searches including 36 stops and 36 cancellations. The shared-expression regression first failed in all three new rules. After ADR-0244 each independent motion defeats the corresponding explanation. A [rules reviewer](benchmarks/discovery-review.md#special-positions-and-engineering-rules) reproduced both worker startup and shortlist-count issues. The corrected cases passed, the long test was split, and the hosted and offline Chromium checks passed in a separate build of the proposed public switch.
 
@@ -393,6 +400,9 @@ The [three baseline disagreements](benchmarks/discovery-review.md#replaying-the-
 The 90% hold-out target and absence of hidden targets remain unmet. The last rerun after the blind reading and the public release checks are pending.
 
 ### Known bugs
+
+- Related results can still be repetitive. In [drawing 7 of the second panel](benchmarks/discovery-panel-followup.md), compare the seven cyclicities in positions 4 through 10. Similar arguments need separate incidence and order information before one can explain the others.
+- Some short consequences can be useful in a solution. The [inspection report](benchmarks/discovery-hidden.md) gives all 15 such goals and 35 intermediate steps, with the parent or construction section to open. Each passed the current check and 50 fresh checks. These matches get no benchmark credit.
 
 - The internal numerical claim tester can accept a false coincidence after nested circumcenters and trigonometric evaluation. Use the input and length comparison in [the reproduction](../packages/discovery/test/angular-convergence.test.ts) with the local tester alone. Discovery now vetoes this result. Explicit local and global testing remain internal.
 - At the baseline, `pnpm discovery:benchmark --all --out report.md` produced one independent failure. The same check at `0b26803` produced none. The earlier clipping, empty list, navigation and verification failures were corrected. The [public browser run](https://github.com/youseng/geomira/actions/runs/50538859327) passed those cases.
@@ -738,6 +748,12 @@ $ pnpm exec vitest run packages/discovery/test/{confirmation-progress,confirmati
 $ pnpm exec vitest run packages/discovery/test/confirmation-progress.test.ts scripts/discovery-review/explanations.test.ts --maxWorkers=1
  Test Files  2 passed (2)
       Tests  9 passed (9)
+$ pnpm exec vitest run apps/web/test/worker-task-clock.test.ts packages/discovery/test/search-limits.test.ts  (before ADR-0254)
+ Test Files  2 failed (2)
+      Tests  2 failed | 2 passed (4)
+$ pnpm exec vitest run apps/web/test/{worker-task-clock,worker-sampling-integrity,public-discovery,slicer,inline-runner}.test.ts packages/discovery/test/{text,search-limits}.test.ts --maxWorkers=2
+ Test Files  6 passed (6)
+      Tests  23 passed (23)
 ```
 
 ### Requests

@@ -100,6 +100,10 @@ The [seven center identifications](discovery-center-review.md) questioned by a s
 
 The [seeded 20-drawing panel](discovery-panel.md) preserves every rating, including 44 trivial and 25 standard cards in the first two tiers. A reviewer can count a repeated link against a whole class. [Focused titles](../adr/0185-mixed-equalities-after-display.md) distinguish a new link from earlier ones while preserving the full list. [Recognitions](../adr/0215-group-identifications-of-one-point.md) show **Configuration** and group the names of one point. Routine consequences of a [known circle](../../packages/discovery/test/cyclic-trivia.test.ts), [two equidistant marks](../../packages/discovery/test/axis-extension.test.ts) or a [confirmed right angle](../../packages/discovery/test/bisector-crossing.test.ts) have short derivations. A local order condition can still carry information beyond incidence on the full line.
 
+The [second simulated panel](discovery-panel-followup.md) lists all 39 trivial and 37 standard cards it rated above tier 3. On the same 130 cards, this panel and the [archive readers](discovery-readings/README.md) agreed on 98 individual ratings and on 113 judgments of whether a result was useful or key. Repetitions persist. In drawing 7 the reader recognized the same argument behind seven different cyclicities. A reflection of an argument alone does not establish every incidence and order condition in the reflected diagram.
+
+All [50 hidden matches](discovery-hidden.md) remained accessible, with their reasons, without any change to their scores. This test used the normal inspection path, then independently evaluated each matching statement at the drawing and at 50 fresh valid placements.
+
 A browser run on a phone-sized viewport hit its time limit with 17 checked relations and no completed comparisons. The [interrupted ranking](../adr/0234-interrupted-ranking.md) now keeps the checked items in a separate disclosure. A later stop while listing consequences leaves completed rankings in place.
 
 ## Limits
