@@ -4,6 +4,7 @@ import { screenSteps } from '@geomira/claims/screen';
 import { writeFree } from '@geomira/claims/free';
 import { evalAtMoves } from '@geomira/claims/eval-claim';
 import { hypothesesInFigure } from '@geomira/claims/figure-hypotheses';
+import { contactChallenges } from './contact-challenges';
 import { singleMoves, jointMoves, sliderMoves } from './challenges';
 import { runJob } from '@geomira/claims/job';
 import type { ClaimKinds } from '@geomira/claims/kind-registry';
@@ -55,21 +56,27 @@ function* branchChallenge(
   // independently of the vocabulary of its result and its definitions.
   const { screen } = e;
   const at = evalAtMoves(w.doc, w.id, e.env.registry, { kinds: e.kinds });
+  const rejects = (moves: Parameters<typeof at>[0]) => {
+    if (
+      w.doc.assumptions.length &&
+      hypothesesInFigure(writeFree(w.doc, moves), e.env.registry).some((h) => h.status !== 'holds')
+    )
+      return false;
+    return at(moves).value === 'false';
+  };
   for (const probe of [singleMoves, jointMoves, sliderMoves])
     for (const moves of probe(w.doc, screen, dependencies)) {
       yield undefined;
-      if (
-        w.doc.assumptions.length &&
-        hypothesesInFigure(writeFree(w.doc, moves), e.env.registry).some(
-          (h) => h.status !== 'holds',
-        )
-      )
-        continue;
-      if (at(moves).value === 'false')
+      if (rejects(moves))
         return probe === sliderMoves
           ? 'changes across the slider range'
           : 'changes on a nearby branch';
     }
+  const contacts = screen.contacts ?? contactChallenges(e.job.doc, e.env.registry, screen);
+  for (const moves of contacts(dependencies, args)) {
+    yield undefined;
+    if (moves && rejects(moves)) return 'unresolved near a tangent contact';
+  }
   return undefined;
 }
 

@@ -66,6 +66,7 @@ it('states the same defaults when interrupted, with no implied number of complet
     '200 samples',
     '30 tangents per circle',
     '900 line pairs per round for reflected tangents',
+    '8 refinements per motion',
     '128 scales',
     '16 pairs',
     '64 bits',

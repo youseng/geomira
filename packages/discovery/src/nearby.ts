@@ -1,5 +1,6 @@
 /** Shared local screens are a rejection filter. The ordinary local job still confirms each result. */
 import { hypothesesInFigure } from '@geomira/claims/figure-hypotheses';
+import { contactChallenges } from './contact-challenges';
 import { precisionSteps, type GuardedScreen } from './precision';
 import { screenSteps, type Screen } from '@geomira/claims/screen';
 import type { Document } from '@geomira/kernel/document';
@@ -36,6 +37,7 @@ export function* nearbySteps(
   }
   return {
     ...base,
+    contacts: contactChallenges(doc, registry, base),
     precision,
     decide(kind, args) {
       const original = base.decide(kind, args);

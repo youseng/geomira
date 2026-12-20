@@ -18,6 +18,7 @@ import { IntervalField, UNIT, type Interval } from '@geomira/num/interval-field'
 import { fromNumber } from '@geomira/num/rational';
 import { resolvedSteps } from './resolved-step';
 import { ScalarBudget } from './scalar-budget';
+import type { contactChallenges } from './contact-challenges';
 import type { Ticking } from './ticking';
 
 // Reserve most of the significand for propagation.
@@ -106,7 +107,10 @@ function unresolved(x: Interval): boolean {
   return x.hi - x.lo > RESOLUTION;
 }
 
-export type GuardedScreen = Screen & { readonly precision?: Precision };
+export type GuardedScreen = Screen & {
+  readonly precision?: Precision;
+  readonly contacts?: ReturnType<typeof contactChallenges>;
+};
 type Outcome = 'excluded' | 'consistent' | 'unavailable' | 'undefined';
 
 type Drawing = Evaluation<Interval> & {
