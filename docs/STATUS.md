@@ -256,6 +256,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 05:50 UTC • Before the latest ranking controls, the 76 development drawings showed 45/71 selected steps, including 14 in configurations. Eleven were hidden. First- and second-tier cards outside placement groups fell from 422 to 403. Rechecking after [ADR-0267](adr/0267-alternate-angle-order.md).
 
+- 2026-12-20 05:59 UTC • Checkpoint at `d9b4999` after independent review. Rechecking all 76 development drawings confirmed 45/71 selected steps visible, 14 in configurations, 11 hidden, 403 initial cards outside placement groups and 0/987 failures. The 48-figure development benchmark found 33/41 eligible goals with none hidden. Repeating the paired benchmark, separate solution audit and browser timings before release.
+
 ### Done
 
 - [ADR-0260](adr/0260-central-conic.md) collects the conics through three established opposite pairs. Each six-point statement remains individually inspectable.
@@ -1171,6 +1173,14 @@ $ pnpm discovery:review (development through ADR-0265)
 $ pnpm exec vitest run packages/discovery/test/parallel-from-angles.test.ts --maxWorkers=1
 Test Files  1 passed (1)
 Tests  5 passed (5)
+
+$ pnpm discovery:benchmark (development)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3426.8 ms, max 15391.6 ms
+$ pnpm discovery:review (development)
+| Shortlist 2006–2015 | 76 | 2 | 3 | 71 | 45 | 14 | 11 | 2 / 11 | 45 / 58 | 434 | 0 / 987 |
+$ pnpm exec vitest run packages/discovery/test/{parallel-from-angles,circle-from-angles,diameter-foot,projection-alias,range-incidence,endpoint-ranges,parallel-chords,auxiliary-angles,inline-rules}.test.ts apps/web/test/discovery-converse.test.ts --maxWorkers=1
+Test Files  10 passed (10)
+Tests  53 passed (53)
 ```
 
 ### Requests
