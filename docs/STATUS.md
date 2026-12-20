@@ -225,6 +225,10 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 03:22 UTC • The [Reim example](adr/0257-reim.md#try-the-drawing) and the two radical configurations passed on desktop and phone, including the existing claim in the bundled drawing. The 48 development drawings still gave 33/41 eligible matches and 0/830 failed checks. [ADR-0258](adr/0258-discovery-mutation-startup.md) allows more time for collecting discovery coverage after a local startup timeout. The largest group passed the dry run. Full mutation scores come from the nightly workflow.
 
+- 2026-12-20 03:23 UTC • The full local repeat and [CI](https://github.com/youseng/geomira/actions/runs/50567243851) passed on `408dc4d`. The [configuration label build](https://github.com/youseng/geomira/actions/runs/50571301992) passed both browser suites, verification and exports. Public activation follows the review and the checks above.
+
+- 2026-12-20 03:23 UTC • On the [Reim build](adr/0257-reim.md) the 125 drawings with saved goals kept all 129 goal rows at the same ranks. The two versions of [2017 G2, Solution 2](https://www.imo-official.org/assets/documents/problems/2017/IMO2017SL.pdf#page=60) each gained a folded step. In the IMO drawing this is RK parallel to AT. The full archive rerun and the hosted trial are in progress.
+
 ### Done
 
 - [Reim’s theorem](adr/0257-reim.md) appears alongside Radical axis and Radical center in the configuration library. The secants must be known from the drawing. Neither parallel chord needs its own line object.
@@ -930,6 +934,42 @@ ok   test-count: 7162 tests, floor 4863, 0 violation(s)
 ok   disabled-tests: 2463 files scanned, 0 violation(s)
 ok   add-only: frozen tests compared with run-16c, 0 violation(s)
 ok   forbidden-words: 2463 files scanned, 0 violation(s)
+
+$ pnpm verify  (408dc4d, simultaneous local runs, two 120 s test timeouts)
+ Test Files  2 failed | 816 passed (818)
+      Tests  2 failed | 7146 passed (7148)
+$ pnpm verify  (local 408dc4d)
+ Test Files  818 passed (818)
+      Tests  7148 passed (7148)
+All files          |   95.54 |    90.32 |   99.31 |   98.15 |
+$ GitHub Actions 50567243851 / verify / job 156030865980  (408dc4d)
+ Test Files  818 passed (818)
+      Tests  7148 passed (7148)
+All files          |   95.54 |    90.32 |   99.31 |   98.15 |
+$ GitHub Actions 50567243851 / exports / job 156030865642  (408dc4d)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50567243851 / web / job 156030865814  (408dc4d)
+  1371 passed (20.7m)
+  1228 passed (20.2m)
+$ GitHub Actions 50571301992 / verify / job 156043631418  (ffee5fa)
+ Test Files  818 passed (818)
+      Tests  7149 passed (7149)
+All files          |   95.54 |    90.32 |   99.31 |   98.15 |
+$ GitHub Actions 50571301992 / exports / job 156043631160  (ffee5fa)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50571301992 / web / job 156043631372  (ffee5fa)
+  1371 passed (22.7m)
+  1228 passed (21.8m)
+
+$ pnpm discovery:benchmark --all --out report.md --panel blind.md  (fa1e598)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/830 audit failures | median 4450.1 ms, max 20853.5 ms
+Hold-out | 77 figures, 80 claims | 48/74 eligible found (64.9%), 0 folded, 15 hidden | above median 1, p90 6 | 0/1431 audit failures | median 6696.8 ms, max 35351.0 ms
+$ Chromium, open Reim’s theorem on each 2017 drawing
+imo-2017-p4 Tier 4 · StandardConfiguration Reim’s theoremclaim parallel(line(T, A), line(R, K))holds in this configuration (numeric, 200/200)Derivation · 1 stepAdd as claim15 consequences
+isl-2017-g2 Tier 4 · StandardConfiguration Reim’s theoremparallel(line(R′, A), line(R, J))claim parallel(line(R', A), line(R, J))holds in this configuration (numeric, 200/200)Derivation · 1 stepAdd as claim15 consequen
+  2 passed (16.3s)
 ```
 
 ### Requests
