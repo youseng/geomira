@@ -97,6 +97,8 @@ The [explanation check](discovery-explanations.md) found 1,875 explicit opposite
 
 For instance, in [2011 G6](../../examples/isl/isl-2011-g6.geo), the construction makes AB and AC equal, and D halves AC. The short explanation for `BA = 2·AD` now stays under construction facts. Standard structures such as the nine-point circle can still appear under **Configuration**.
 
+In a [separate comparison](discovery-guarantees.md), no initially visible link in tiers 1 and 2 directly repeated a registered tool guarantee. Two such links were in the details of larger equality classes.
+
 The [first panel](discovery-panel.md), [second panel](discovery-panel-followup.md) and [archive readings](discovery-readings/README.md) give the individual ratings, including disagreements. A separate [center check](discovery-center-review.md) tested all seven identifications questioned by the second reader.
 
 ## Checking the results

@@ -375,6 +375,8 @@ Each entry proposes candidates only. The two decisions give the full hypotheses 
 
 ### Independent checks
 
+The [tool guarantee check](benchmarks/discovery-guarantees.md) compared all 2,301 links in tiers 1 and 2 with 6,089 direct statements from registered tool signatures. There were no exact repeats in the 1,301 open links or 69 placement folds. Two were available in the details of larger classes. The [source check](benchmarks/discovery-coverage.md) located all 168 booklet citations in the correct problem sections. IMO 2026 P2 has a separate source.
+
 The [simulated medalist panel](benchmarks/discovery-panel.md) used the frozen seed 41207 at `0718c4d`. Its independent reader saw only the 20 numbered sources and up to ten ordered units in each. The 149 ratings were 63 trivial, 30 standard, 35 useful and 21 key. Among tiers 1 and 2 the reader rated 44 trivial and 25 standard. The report lists all those statements, 50 routine links in mixed classes and the other ratings. These are subjective judgments. The [point identification change](adr/0215-group-identifications-of-one-point.md) labels every recognition as **Configuration** and lists all names for adjacent readings of a point in one heading.
 
 An independent geometry reviewer at `bbc81e3` checked [nine-point radii](adr/0151-unnamed-nine-point-radii.md), [signed power](adr/0155-signed-secant-product.md), [diameter angles](adr/0156-angles-on-diameters.md), [axes](adr/0163-axes-of-isosceles-triangles.md), [parallel midlines](adr/0165-embedded-midpoints.md), [rotations](adr/0166-inverse-rotations.md) and [parallel chords](adr/0173-discoveries-in-length-classes.md). No false implication was found. The reviewer checked 288 oblique positive and 288 negative tangencies, 96 radii over Q and modulo primes, 240 equilateral conclusions and 708 parallel-chord conclusions. No false substitutions were explained among 1,728 radius, 5,200 equilateral and 2,832 chord controls. Two gaps in the committed checks led to [additional tests](adr/0179-mirrors-and-substitutions.md).
@@ -775,6 +777,14 @@ Counter({'checks': 2550, 'n': 50, 'opened': 50, 'later': 37, 'construction': 13,
 $ Hosted public preview, focused Chromium examples, desktop and phone  (ADR-0254)
   4 passed (58.7s)
   4 passed (58.6s)
+$ pnpm exec tsx check-guarantees.ts panel.json display.json  (review packet at 5457845)
+isl-2014-g1 2 2 details AP = PM
+isl-2021-g6 1 5 details AB = AT
+{
+  drawings: 169,
+  totals: { keys: 6089, open: 1301, fold: 69, details: 931, tag: 0 },
+  matches: { open: 0, fold: 0, details: 2, tag: 0 }
+}
 ```
 
 ### Requests
