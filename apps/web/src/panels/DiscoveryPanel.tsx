@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { HuntResult, Position } from '@geomira/discovery/hunt';
-import { grouped } from '@geomira/discovery/text';
+import { grouped, notSearchedLine } from '@geomira/discovery/text';
 import type { FindResult } from '@geomira/discovery/types';
 import { print } from '@geomira/lang/print';
 import { assertNever } from '@geomira/num/assert';
@@ -152,14 +152,44 @@ function FindResultView(
           are not reported.
         </p>
       )}
-      <ul className="caps" aria-label="Caps">
-        {r.caps.map((c) => (
-          <li key={c}>{c}</li>
-        ))}
-      </ul>
+      <SearchCaps result={r} />
       {r.limits && <SearchLimits limits={r.limits} ms={FIND_MS} />}
       <p className="seed muted">seed {String(r.seed)}</p>
     </>
+  );
+}
+
+/** Actual stops stay visible, independent of the list of excluded kinds (ADR-0249). */
+function SearchCaps({ result }: { result: FindResult }) {
+  const skipped = new Set(result.notSearched.map(notSearchedLine));
+  const byReason = new Map<string, string[]>();
+  for (const { kind, reason } of result.notSearched) {
+    const kinds = byReason.get(reason) ?? [];
+    kinds.push(kind);
+    byReason.set(reason, kinds);
+  }
+  return (
+    <ul className="caps" aria-label="Caps">
+      {result.caps.map((c) => (skipped.has(c) ? null : <li key={c}>{c}</li>))}
+      {byReason.size > 0 && (
+        <li className="excluded-kinds">
+          <details>
+            <summary>
+              Not searched ({grouped(skipped.size)})
+              <span>{result.notSearched.map((n) => n.kind).join(', ')}</span>
+            </summary>
+            <dl>
+              {Array.from(byReason, ([reason, names]) => (
+                <div key={reason}>
+                  <dt>{names.join(', ')}</dt>
+                  <dd>{reason}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        </li>
+      )}
+    </ul>
   );
 }
 

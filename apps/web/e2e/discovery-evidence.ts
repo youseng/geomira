@@ -28,6 +28,23 @@ export async function checkedFacts(cards: Locator, allowed: readonly string[]) {
   }
 }
 
+/** ADR-0249. Inspect the reason without losing the next keyboard stop. */
+async function checkExclusions(page: Page, search: Locator) {
+  const exclusions = search.locator('.excluded-kinds');
+  const names = exclusions.locator('summary');
+  await expect(names).toContainText('similar_direct');
+  await expect(exclusions.locator('dl')).toBeHidden();
+  await reach(page, names);
+  await page.keyboard.press('Enter');
+  await expect(exclusions.locator('dl')).toBeVisible();
+  await expect(exclusions.locator('dt').filter({ hasText: 'similar_direct' })).toContainText(
+    'congruent',
+  );
+  expect(await exclusions.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(exclusions.locator('dl')).toBeHidden();
+}
+
 export async function checkRanges(page: Page) {
   const search = page.getByRole('region', { name: 'Discovery', exact: true });
   const button = (scope: Locator, name: string) => scope.getByRole('button', { name, exact: true });
@@ -55,6 +72,7 @@ export async function checkRanges(page: Page) {
   await page.keyboard.press('Control+z');
   await expect(search.locator('.discovery-find .stale-note')).toHaveCount(0);
   await expect(add).toBeEnabled();
+  await checkExclusions(page, search);
   const limits = search.locator('.search-limits');
   const control = limits.locator('summary');
   await reach(page, control);

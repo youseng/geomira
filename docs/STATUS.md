@@ -151,7 +151,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0246 | Lead      | Shortlisted candidates and confirmed positions               |
 | 0247 | Lead      | Polar chords and radical axes through a shared contact       |
 | 0248 | Lead      | Alternate descriptions of a perpendicular foot               |
-| 0249 | Lead      | Feedback from the extended reading                           |
+| 0249 | Lead      | One explanation for related excluded searches                |
 | 0250 | Lead      | Release checks and delivery                                  |
 
 ### Progress

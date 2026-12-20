@@ -126,6 +126,12 @@
   }
 }
 
+.caps .excluded-kinds {
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.excluded-kinds details,
 .search-limits {
   margin-block: 6px;
   font-size: 13px;
@@ -133,6 +139,7 @@
   font-variant-numeric: tabular-nums;
 }
 
+.excluded-kinds summary,
 .search-limits summary {
   cursor: pointer;
   font-weight: 600;
@@ -146,4 +153,20 @@
 .search-limits p,
 .search-limits li {
   margin-block: 5px;
+}
+
+.excluded-kinds span,
+.excluded-kinds dt {
+  display: block;
+  margin-block-start: 5px;
+  font: 12px/1.4 var(--mono);
+}
+
+.excluded-kinds details[open] span {
+  display: none;
+}
+
+.excluded-kinds dl,
+.excluded-kinds dd {
+  margin: 0;
 }
