@@ -87,7 +87,7 @@ export const DISCOVERY_GROUPS: readonly {
     'supplement',
   ]),
   ...splitDiscovery('ratios', ...sections('ratio-aa', 120), ...sections('ratio-theorems', 93)),
-  discoveryGroup('ratio-rows', 'ratio-lattice', 'ratio'),
+  ...splitDiscovery('ratio-rows', ...sections('ratio-lattice', 111, 175), ['ratio']),
   discoveryGroup('lattice', 'lattice', 'consequences', 'explain'),
   ...splitDiscovery('provenance', ['provenance-prefix'], ...sections('provenance', 131), [
     'closure-reasons',

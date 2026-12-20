@@ -77,6 +77,7 @@ const PARTS: Readonly<Record<string, number>> = {
   'discovery-aux-search': 6,
   'discovery-m': 4,
   'discovery-angle-closure': 4,
+  'discovery-ratio-rows': 4,
 };
 
 function filesWithRanges(shards: readonly Shard[]) {

@@ -281,12 +281,13 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-20 14:02 UTC • The public site opened and the Euler search passed on Pages. The auxiliary search mutation job timed out with 387 of 539 changes tested. Group m completed in 141 minutes with 104 cached results. We split both jobs under [ADR-0271](adr/0271-discovery-mutation-ranges.md) and will check the remaining reports. The 91 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
 - 2026-12-20 14:49 UTC • The angle closure job reached its time limit after reporting 538/574 planned changes. Split angles at declaration boundaries and run the closure file separately. Next verify the requested beta switch in all three deliveries. The 94 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
 - 2026-12-20 14:59 UTC • The maintainer requested an opt-in beta. Added **View → Settings → Discovery (beta)** for both searches. Local Chromium exercised the initial off state, saved settings, denied storage and closing a preview on both layouts. Both CI runs passed on the earlier `1b77539`. At `d62ba68` development remained at 33/41 with one folded, none hidden and no failures in 759 fresh checks. Next run the release and internal suites on the opt-in change and check the remaining long mutation jobs.
+- 2026-12-20 15:12 UTC • The ratio-rows job hit its limit at 444 of 489. Split the two files over four jobs. With the opt-in beta at 034f33a development found 33/41 with one folded and none hidden. All 759 checks passed. Next check the remaining main jobs and verify the release builds. The 97 discovery jobs still cover the same 26,138 mutations. The 75% threshold and time budgets stay unchanged.
 
 ### Done
 
 - [ADR-0272](adr/0272-discovery-beta.md) makes both searches an opt-in beta. [Preference checks](../apps/web/test/public-discovery-beta.test.tsx) cover older workspaces and the tool index. [Run tests](../apps/web/test/discovery-beta.test.ts) cover cancellation, stale callbacks and independent internal branch work. [Browser checks](../apps/web/e2e/discovery-beta.spec.ts) cover unsolicited jobs, commands, panel and palette visibility, current verdicts, reloads, the preview and denied storage. The [worker boundary](adr/0111-public-discovery.md), algorithms, time budgets and measured example corpus stay unchanged.
 
-- [ADR-0271](adr/0271-discovery-mutation-ranges.md) distributes discovery over 94 jobs and retains the aggregate 75% threshold. The tests check ownership of every source line and breaks between declarations or class members.
+- [ADR-0271](adr/0271-discovery-mutation-ranges.md) distributes discovery over 97 jobs and retains the aggregate 75% threshold. The tests check ownership of every source line and breaks between declarations or class members.
 
 - A second test for the [radical axis](../packages/discovery/test/auxiliary-circles.test.ts) keeps a candidate when another line only crosses the axis, then drops the duplicate when the axis itself is drawn. A [projection](../packages/discovery/test/projection-alias.test.ts) must cite the incidence used to change its endpoints. The [right angle check](../packages/discovery/test/stated-conditions.test.ts) rejects a pair of different supplementary angles, including opposite angles on a circle. In a separate worktree, each new test failed on a corresponding incorrect change to the rule. All 23 tests passed on the actual code.
 
@@ -1629,6 +1630,25 @@ $ Chromium, local public build, IMO 2026 P2 angles, phone and desktop (offline H
 2 passed (25.4s)
 2 passed (29.2s)
   The local browser blocks file:// navigation with ERR_BLOCKED_BY_ADMINISTRATOR. The offline run served the HTML bytes directly to the browser. The GitHub jobs check file://.
+$ pnpm discovery:benchmark (034f33a)
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3895.6 ms, max 16269.1 ms
+$ pnpm rules (034f33a)
+ok   tolerance: 2503 files scanned, 0 violation(s)
+ok   file-length: 2503 files scanned, 0 violation(s)
+ok   test-count: 7211 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2503 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2503 files scanned, 0 violation(s)
+$ pnpm exec vitest run scripts/mutation-discovery.test.ts (new ids against previous groups)
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+$ pnpm exec vitest run scripts/mutation*.test.ts scripts/stryker-timeouts.test.ts
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+$ Compare the revised matrix with Stryker 10 and the original scope
+113 total jobs, 97 discovery, 26138 mutants in exactly one job, all original parent assignments intact
+Original 65 jobs, 146 discovery sources plus index.ts, all split lines owned once
+Stryker instrumented 97 discovery groups, identical multiset of 26138 mutations.
 ```
 
 ### Requests
