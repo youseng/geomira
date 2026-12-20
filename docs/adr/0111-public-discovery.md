@@ -15,11 +15,11 @@ from the evidence collected by a search.
 ## Decision
 
 1. Separate the build capability for **What is special?** (`find`) and
-   **Special positions** (`hunt`) from `CLAIM_TESTING`. During development
-   only the internal builds enable discovery. The change to the public
-   release boundary in SPEC §§1, 15 and 16 takes effect at the release gate.
-   There is no user preference, URL parameter, environment option or document
-   field for either capability.
+   **Special positions** (`hunt`) from `CLAIM_TESTING`. Both actions are
+   available in hosted, PWA and single-file builds. This partially supersedes
+   [ADR-0065](0065-retire-public-claim-testing.md) and the former public
+   release boundary in SPEC §§1, 15 and 16 for these two jobs alone. No user
+   preference, URL parameter or document field selects either capability.
 2. Keep the Claim tool and shortcut, claim test box, separate Claims tab,
    local and global tests, automatic follow-up, counterexample documents and
    branch diagnosis internal. Public discovery never subscribes to the
@@ -72,11 +72,23 @@ pointer runs cover cancellation, visible stale controls and modal isolation.
 The worker message recorder rejects retired jobs even when the same session
 also completes valid searches.
 
-In the internal build, the empty-claims case in
-`apps/web/e2e/object-claims.spec.ts` checks for zero judgment rows and
-requires both search actions. The default build still checks for the
-absence of the whole section until release. The PWA fixture selects the
-matching site build for each run.
+The empty-claims case in `apps/web/e2e/object-claims.spec.ts` checks for
+zero judgment rows and requires both search actions. The PWA fixture selects
+the matching site build for each run. In `apps/web/test/public-claims-off.test.tsx`
+and `apps/web/e2e/public-release.spec.ts`, the former discovery absence
+assertions now require the two actions, an idle worker and no unsolicited
+search results. Explicit tests and branch diagnosis remain unavailable.
+`apps/web/test/public-discovery.test.ts` checks the actual release build
+capabilities without a mock. In `apps/web/e2e/shortlist.spec.ts` both builds
+now require the persistent actions and an empty list of verdicts when
+switching to an example with no claims (ADR-0136). The generated language
+guide reads the new release boundary from `packages/lang/src/docs.ts`.
+
+The Pages smoke test in `apps/web/e2e/pages-smoke.spec.ts` opens the
+Euler-line example, checks both actions and requests a search. On this
+supported Chromium path the worker must load from the site, run only
+`find` and return the checked collinearity inside the configuration.
+Run the same test on the local release candidate and deployed page.
 
 ## Consequences
 

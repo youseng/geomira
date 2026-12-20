@@ -1,6 +1,6 @@
 # Retained engine: reactivation gates
 
-ADR-0093 enables marks and current-figure verdicts. Multi-figure testing and discovery remain internal under ADR-0065 and ADR-0073.
+ADR-0093 enables marks and current-figure verdicts. [ADR-0111](adr/0111-public-discovery.md) enables the two searches and special-position previews. Local/global Test, counterexamples, the dedicated Claim tool and branch diagnosis remain internal. The finder uses local checks on its own candidates.
 
 ## Discovery result identity
 

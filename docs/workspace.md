@@ -20,8 +20,7 @@ Euler line, antipode, midline, medial and orthic triangles, Simson line, Miquel 
 a construction that is not a tool. Choosing it chooses its first tool and shows its numbered
 steps in a message until you close it. Arrow keys choose a result; Enter selects it;
 Escape closes the list. Selection-first inputs work just as they do in the palette. Recent
-tools reuse the same catalog. Public builds do not expose claim testing or discovery
-through either list.
+tools reuse the same catalog. **Find facts** and **Find positions** are in the **Discover** group. Search for either action by its full name.
 
 ## Trace a point or a line
 
@@ -52,6 +51,20 @@ trace s,M by P
 - A free point can follow an independent path while staying free. Try `trace X by P along segment(A,B)` or the definition `k=trace(X,P,segment(A,B))`.
 
 Segments and arcs include both endpoints. A line spans parameters −2 to 3 in its defining direction and a ray spans four direction vectors. Use a segment to specify a different interval. For a moving segment or ray the envelope uses its full supporting line. A trace is sampled and can miss small components. Undefined positions, abrupt changes and poles may leave gaps. The `.geo` file saves the construction. Figure exports keep the visible strokes.
+
+## Explore a drawing
+
+Open **Objects → Claims**, even in a drawing without claims. Choose **What is special?** or enter `find` in the command bar. `discover` is another spelling. You can also use the palette or tool search. Searches start only when you ask. Moving a point or editing a claim will not start another search. You can cancel while the search runs. Look below the results for any limit the search reached. Expand **Not searched** to see why it skipped certain kinds of relations. **Search limits** gives the scope of the run.
+
+Start at the top for relations the search could not explain. Longer derivations come next. An equality card can lead with just the new links. Expand its claim count to read the entire class.
+
+Look for **Configuration** beside a recognized point or a name such as **Nine-point circle**, **Reim’s theorem** or **Radical axis**. Expand a group to see the checked statements and their derivations. Routine consequences, such as opposite angles of a cyclic quadrilateral adding to 180°, stay out of the main list. To inspect shorter steps and their reasons, expand the hidden entries or use **Filter hidden entries** when it appears.
+
+Use Tab to reach a result or disclosure. Enter opens a group or activates the focused button. After 20 seconds the app asks the search to stop. Check the limits for a partial search, even if the list is empty. Expand **Ranking incomplete** to see checked facts that still need comparison with the construction and earlier findings. Some can be routine.
+
+Hover over a finding or focus it to highlight the objects. The checks concern this drawing and nearby samples. A change of branch or a different placement can change the result. Use **Add as claim** to keep a finding. A class adds all its claims together. Undo reverses that edit.
+
+Choose **Special positions** or enter `hunt` to look for placements with additional relations. The shortlist counts candidates. Only confirmed positions appear as results. **View** previews a position without changing the original. Close the view to return. Editing the construction, claims or assumptions makes existing results stale. Style edits keep them available.
 
 ## Claims and Move
 

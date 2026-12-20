@@ -271,15 +271,13 @@ test('2025 G1 checks APQ live, keeps the question clean and clears the result wh
   await dialog.getByRole('searchbox').fill('2025 G7');
   await open.click();
   await tab(page, 'Objects');
-  if (process.env['GEOMIRA_ENGINE_E2E'] === '1') {
-    // ADR-0111. Both actions persist. No statement, heading or judgment carries over.
-    await expect(claims.getByRole('button', { name: 'What is special?' })).toBeVisible();
-    await expect(claims.getByRole('button', { name: 'Special positions' })).toBeVisible();
-    await expect(claims).not.toContainText('collinear(A, P, Q)');
-    await expect(claims.getByText('In this figure')).toHaveCount(0);
-    await expect(claims.getByRole('listitem')).toHaveCount(0);
-    await expect(results).toHaveCount(0);
-  } else await expect(claims).toHaveCount(0);
+  // ADR-0111. Both actions persist. No statement, heading or judgment carries over.
+  await expect(claims.getByRole('button', { name: 'What is special?' })).toBeVisible();
+  await expect(claims.getByRole('button', { name: 'Special positions' })).toBeVisible();
+  await expect(claims).not.toContainText('collinear(A, P, Q)');
+  await expect(claims.getByText('In this figure')).toHaveCount(0);
+  await expect(claims.getByRole('listitem')).toHaveCount(0);
+  await expect(results).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

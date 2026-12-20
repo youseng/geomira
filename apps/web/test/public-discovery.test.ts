@@ -1,4 +1,4 @@
-/** ADR-0111. Exercise the discovery-only boundary before the release capability is enabled. */
+/** ADR-0111. Exercise the public discovery-only boundary with the release capabilities. */
 import { afterEach, expect, it, vi } from 'vitest';
 import { parse } from '@geomira/lang/parse';
 import { DiscoveryRuns } from '../src/discovery-runs';
@@ -7,13 +7,8 @@ import { EditorStore } from '../src/store';
 import { TestHost } from '../src/worker/host';
 import { InlineRunner } from '../src/worker/inline-runner';
 import type { FromWorker, ToWorker } from '../src/worker/protocol';
-import { CLAIM_TESTING, CLAIMS_UNAVAILABLE } from '../src/features';
+import { CLAIM_TESTING, CLAIMS_UNAVAILABLE, DISCOVERY } from '../src/features';
 import { registry } from './helpers';
-
-vi.mock('../src/features', async (original) => ({
-  ...(await original<typeof import('../src/features')>()),
-  DISCOVERY: true,
-}));
 
 const TEXT = 'A=(0,0)\nB=(3,0)\nM=midpoint(A,B)\nclaim AM = MB\nassume greater(dist(A,B),1)\n';
 const doc = parse(TEXT, registry).doc;
@@ -44,6 +39,7 @@ function setup() {
 
 it('observes figure edits only, without warming, subscribing to tests or starting fixes', () => {
   expect(CLAIM_TESTING).toBe(false);
+  expect(DISCOVERY).toBe(true);
   const { host, createWorker, setTimer, postMessage, callbacks } = setup();
   const store = new EditorStore({ registry }, callbacks.error);
   store.openText(TEXT, 'link');

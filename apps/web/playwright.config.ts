@@ -24,7 +24,7 @@ const fileSpecs = engine
   : /(move-conditions|trace|object-claims|imo-examples|shortlist|public-release|visible-claims|lecture-ink|handout|writeup|persistence|modal-safety|release-download|document-files|script-editor|workspace-composed|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u;
 
 // Each engine exercises the same discovery flows on both viewports and all delivery formats.
-// These projects join the public validation graph with the release capability (ADR-0111).
+// Both build variants run these projects before timing measurements (ADR-0111).
 const discoveryProjects = (['chromium', 'firefox', 'webkit'] as const).map((browserName) => ({
   name: `discovery-${browserName}`,
   use: { browserName },
@@ -96,7 +96,7 @@ export default defineConfig({
         use: { ...devices['Desktop Chrome'], serviceWorkers: 'allow' },
         testMatch: /pwa\.spec/u,
       },
-      ...(engine ? discoveryProjects : []),
+      ...discoveryProjects,
       // The main-thread measurements (Run 8b's long tasks, Run 9a's drag frame, Run 12's tests on
       // the page without workers) run after every other test, alone: no other browser or test
       // worker competes for the CPU while they measure.
@@ -121,7 +121,7 @@ export default defineConfig({
         testMatch: /drag-frame\.spec/u,
         dependencies: engine
           ? ['measure']
-          : ['desktop', 'mobile', 'desktop-firefox', 'desktop-webkit'],
+          : ['desktop', 'mobile', 'desktop-firefox', 'desktop-webkit', ...discoveryDependencies],
       },
       {
         name: 'measure-fallback',

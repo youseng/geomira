@@ -229,7 +229,11 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 03:23 UTC • On the [Reim build](adr/0257-reim.md) the 125 drawings with saved goals kept all 129 goal rows at the same ranks. The two versions of [2017 G2, Solution 2](https://www.imo-official.org/assets/documents/problems/2017/IMO2017SL.pdf#page=60) each gained a folded step. In the IMO drawing this is RK parallel to AT. The full archive rerun and the hosted trial are in progress.
 
+- 2026-12-20 03:24 UTC • W7. Enabled the two discovery actions in the public builds. Regenerated both registry guides. Verify the shipping configuration on the branch and the merge candidate.
+
 ### Done
+
+- [Public discovery](adr/0111-public-discovery.md) starts on request. The [release checks](../apps/web/e2e/public-release.spec.ts) and [job boundary](../apps/web/test/public-discovery.test.ts) keep the other testing jobs internal. The [browser suite](../apps/web/e2e/discovery-interface.spec.ts) exercises desktop, phone, hosted, offline and single-file delivery.
 
 - [Reim’s theorem](adr/0257-reim.md) appears alongside Radical axis and Radical center in the configuration library. The secants must be known from the drawing. Neither parallel chord needs its own line object.
 
@@ -447,6 +451,14 @@ Hold-out retrieval is 48/74 (64.9%), below the 90% target. Fifteen eligible goal
 No proposed theorem with an unresolved hypothesis is used. Full line incidence alone gives no order on a segment. The distinction is visible on the result card. Unsupported numerical branches are withheld.
 
 ### Changed frozen tests
+
+- [ADR-0111](adr/0111-public-discovery.md) • In the public build `apps/web/test/public-claims-off.test.tsx` now requires the two discovery titles. The negative direct calls still reject local or global testing and branch fixes. The [public dispatch tests](../apps/web/test/public-discovery.test.ts) now use the shipping flags without the development mock.
+- [ADR-0111](adr/0111-public-discovery.md) • `apps/web/e2e/public-release.spec.ts` requires both search actions with zero unsolicited results, no retired controls, no counterexample view and refusals of the retired commands. The recorder still checks the worker traffic.
+- [ADR-0111](adr/0111-public-discovery.md) • `apps/web/e2e/object-claims.spec.ts` drops the absence check when a drawing has no claims. Both builds require the search buttons with no judgment rows.
+- [ADR-0111](adr/0111-public-discovery.md) and [ADR-0136](adr/0136-empty-claims-and-offline.md) • `apps/web/e2e/shortlist.spec.ts` now applies the empty-list and stale-result assertions to both builds when switching drawings.
+- [ADR-0111](adr/0111-public-discovery.md) • Additions only in `apps/web/e2e/pages-smoke.spec.ts`. The Chromium check loads the worker, requires an idle start and opens the Euler configuration with its rational check. `apps/web/playwright.config.ts` includes the discovery browser projects before the timing measurements for both builds.
+
+These changes amend the [original public boundary](adr/0065-retire-public-claim-testing.md). The entries below include the intermediate revisions, helper changes and the other changes to existing tests in this run.
 
 - [ADR-0258](adr/0258-discovery-mutation-startup.md) • Addition only in `scripts/stryker-timeouts.test.ts`. Pin the discovery startup limit and check the package [hang guard](adr/0055-package-test-timeout.md) for the mutation suite. The existing per-mutant and workflow limit tests are unchanged.
 
@@ -970,6 +982,11 @@ $ Chromium, open Reim’s theorem on each 2017 drawing
 imo-2017-p4 Tier 4 · StandardConfiguration Reim’s theoremclaim parallel(line(T, A), line(R, K))holds in this configuration (numeric, 200/200)Derivation · 1 stepAdd as claim15 consequences
 isl-2017-g2 Tier 4 · StandardConfiguration Reim’s theoremparallel(line(R′, A), line(R, J))claim parallel(line(R', A), line(R, J))holds in this configuration (numeric, 200/200)Derivation · 1 stepAdd as claim15 consequen
   2 passed (16.3s)
+
+$ pnpm docs:tools
+wrote /workspace/geomira/docs/tools.md
+$ pnpm docs:lang
+wrote /workspace/geomira/docs/language.md
 ```
 
 ### Requests

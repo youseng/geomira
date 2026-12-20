@@ -107,8 +107,12 @@ Type `claim angle ABC = angle DEF`, `claim AB = CD`, or `claim ABCD cyclic` to m
 figure. Entering a claim shows **True**, **False**, or **Undefined** for three seconds.
 The marks stay on the figure. A change in that claim’s result shows it again for three seconds.
 Open **Objects → Claims** at any time to see each statement and its current result, including
-the reason for an undefined value. Claims survive saves, shares and reopening. Automated testing across
-other figures and discovery are available in the internal development build.
+the reason for an undefined value. Claims survive saves, shares and reopening.
+Use **What is special?** to look for unexpected relations or **Special positions** to explore
+placements. [The workspace guide](docs/workspace.md#explore-a-drawing) explains the checks,
+limits and claim edits. Local and global Test controls remain internal.
+See [the Olympiad evaluation](docs/benchmarks/discovery-results.md) for the results on
+the bundled diagrams, including comparisons with published solution steps.
 
 Internal engine development only (never release these output directories):
 

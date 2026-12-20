@@ -9,10 +9,6 @@ test('Objects keeps every current verdict after the notices fade, across edits a
   const rows = claims.getByRole('listitem');
   const notices = page.getByRole('status', { name: 'Claim results' });
   const empty = async () => {
-    if (process.env['GEOMIRA_ENGINE_E2E'] !== '1') {
-      await expect(claims).toHaveCount(0);
-      return;
-    }
     await expect(claims.getByRole('button', { name: 'What is special?' })).toBeVisible();
     await expect(claims.getByRole('button', { name: 'Special positions' })).toBeVisible();
     await expect(rows).toHaveCount(0);

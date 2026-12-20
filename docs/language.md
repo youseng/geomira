@@ -177,7 +177,7 @@ Selectors are the trailing arguments of a branchable call (`intersect`, `tangent
 
 ## Claims
 
-Open **Objects → Claims** to see True, False or Undefined for the current figure. For example, `claim A, P, Q collinear` in [ISL 2025 G1](../examples/isl/isl-2025-g1.geo) checks whether A, P and Q lie on one line. Geomira saves the statement and recalculates the result when you reopen the file. Multi-figure testing and discovery remain internal (ADR-0065, ADR-0093, ADR-0098).
+Open **Objects → Claims** to see True, False or Undefined for the current figure. For example, `claim A, P, Q collinear` in [ISL 2025 G1](../examples/isl/isl-2025-g1.geo) checks whether A, P and Q lie on one line. Geomira saves the statement and recalculates the result when you reopen the file. Use **What is special?** for checked relations and **Special positions** for new placements. In the command bar, enter `find` or `hunt` on its own. The searches do not add lines to the document. [Explore a drawing](workspace.md#explore-a-drawing) explains the checks and how to add a finding. The separate local and global Test controls remain internal (ADR-0065, ADR-0093, ADR-0098, ADR-0111).
 
 Every claim kind by name (`length(A, B, C, D, 2)`) or in its notation. Examples (notation only) refer to this figure:
 
