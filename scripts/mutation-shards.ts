@@ -3,7 +3,7 @@
  * incremental file and cache key, so a shard that finishes saves its progress even when
  * another times out. The kernel is split into eleven shards by file group (its full run takes
  * about four hours on a GitHub runner); num runs whole; claims is split into four shards
- * (CLAIMS_GROUPS, ADR-0057) and discovery into fourteen (DISCOVERY_GROUPS; ADR-0038, ADR-0039, ADR-0057).
+ * (CLAIMS_GROUPS, ADR-0057) and discovery by file group (DISCOVERY_GROUPS, ADR-0256).
  * The last kernel shard is "every other tool file" (negated globs), so a new file under
  * tools/ is always mutated by some shard. scripts/mutation-shards.test.ts checks that the
  * kernel shards partition the files of stryker.kernel.json's `mutate`.

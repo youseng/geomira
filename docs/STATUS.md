@@ -158,6 +158,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0253 | Lead      | Completed local checks and queued retries                    |
 | 0254 | Lead      | Worker slice scheduling and interrupted candidate totals     |
 | 0255 | Lead      | Names on configuration cards                                 |
+| 0256 | Lead      | Divide the discovery mutation tests by file group            |
 
 ### Progress
 
@@ -213,6 +214,8 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 - 2026-12-20 02:23 UTC • The paired benchmark at `408dc4d` reproduced every non-timing field on both versions, including the original failure. The finder surfaced 33/41 on development and 48/74 on hold-out. The new public preview completed 162/169 finder searches within the stop budget. All 169 phone-sized position searches finished, and 944 statements passed on reopening 335 previews. The maintainer asked for shorter configuration labels. Next check the new labels in the browser and compare 20 and 30 seconds on the interrupted searches.
 
 - 2026-12-20 02:36 UTC • The [integration checks](https://github.com/youseng/geomira/actions/runs/50567243851) at `408dc4d` passed 7,148 tests, both browser suites and all export checks. The paired benchmark found 33/41 on development and 48/74 on hold-out. At `89985f2`, desktop and phone previews both showed **Configuration** with just the short name. Dragging a point and editing a claim dispatched no search. Each explicit request dispatched one. In two replays of each of the seven stopped searches, 30 seconds completed more rankings than 20 seconds. Both limits returned the same selected solution steps. Local suites sharing the processor exceeded individual time limits. Repeat the affected checks in isolation, finish the independent rechecks and verify the public switch.
+
+- 2026-12-20 02:55 UTC • [ADR-0256](adr/0256-discovery-mutation-groups.md) distributes the new discovery files across the nightly jobs. At `ffee5fa` the earlier layout would have left 17,877 of 25,405 mutants in one job. The revised layout assigns at most 632 on this source. The partition, threshold and timeout tests passed. Under concurrent load, the initial Stryker test run reached one five-second test timeout. Repeat it independently. The development and hold-out results remain 33/41 and 48/74.
 
 ### Done
 
@@ -425,6 +428,8 @@ The 90% hold-out target and absence of hidden targets remain unmet. The timings 
 No proposed theorem with an unresolved hypothesis is used. Full line incidence alone gives no order on a segment. The distinction is visible on the result card. Unsupported numerical branches are withheld.
 
 ### Changed frozen tests
+
+- [ADR-0256](adr/0256-discovery-mutation-groups.md) • `scripts/mutation-discovery.test.ts` extends the exact list of job identifiers from 14 to 49 and checks the corresponding 49 cache parents. The partition, ownership and 75% threshold checks remain in force. The new test checks named groups and automatic inclusion of future source files.
 
 The [configuration naming change](adr/0255-configuration-names.md) also updates two files introduced during this run. In `apps/web/test/discovery-cards.test.tsx` the name stands alone, without the old sentence, and the identification heading names its own action. In `apps/web/e2e/discovery-browser.ts` the Euler line check now requires its short name and no explanatory paragraph.
 
@@ -819,6 +824,17 @@ $ Hosted release preview, all eight built-in examples outside the contest archiv
 $ Hosted worker comparisons, seven inputs at both limits, two rounds
   14 passed (5.0m)
   14 passed (5.1m)
+
+$ pnpm exec vitest run scripts/mutation-discovery.test.ts --maxWorkers=1  (before ADR-0256)
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+$ pnpm exec vitest run scripts/mutation-*.test.ts scripts/stryker-timeouts.test.ts scripts/nightly-scope.test.ts --maxWorkers=1
+ Test Files  8 passed (8)
+      Tests  46 passed (46)
+$ pnpm exec stryker run stryker.discovery.json --mutate "$FILES" --dryRunOnly  (discovery-incidences, shared machine)
+Instrumented 6 source file(s) with 632 mutant(s)
+the degenerate corpus never yields a reported fact collinear(A, midpoint(B, B), B)
+Test timed out in 5000ms.
 
 ```
 
