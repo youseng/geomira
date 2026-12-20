@@ -12,6 +12,7 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 - Look for **Configuration** beside names such as **Nine-point circle**, **Reim’s theorem** and **Radical axis**. Routine angle consequences stay in the hidden list.
 - Look for **Circle from angles**, **Line from angles** and **Parallel from angles** when given angles reveal new structure. The [search guide](docs/discovery.md) includes a movable version of IMO 2026 P2.
 - Preview positions and see when results go stale after an edit. Saved figures keep the same format.
+- On a fresh start, opening a drawing or choosing **Write-up → Source** while recovery loads now works without a second click. If a saved drawing arrives during import, you can still review it before continuing.
 
 ### Upgrading an existing session
 

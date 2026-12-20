@@ -173,6 +173,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0266 | Lead      | Keep projection onto a supporting circle distinct from arc membership           |
 | 0267 | Lead      | Avoid repeated parallels and schedule the original relation first               |
 | 0268 | Lead      | Wait for the chosen Shortlist file before checking the Claims panel             |
+| 0269 | Lead      | Keep the initial drawing when recovery finds no document                        |
 
 ### Progress
 
@@ -265,9 +266,13 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 07:07 UTC • The [comparison with published steps](benchmarks/discovery-step-comparison.md) shows 65 gains and 6 losses since baseline. The finder now surfaces 85/156 steps, 71 in the first ten. The [archive reading](benchmarks/discovery-readings/README.md) and the [seeded panel](benchmarks/discovery-panel-final.md) cover all changed drawings. The paired benchmark found 33/41 development and 49/74 hold-out goals, with zero independent failures. The complete tables retain failed reference checks in the denominators.
 
-- 2026-12-20 07:55 UTC • At [`7f707d8`](https://github.com/youseng/geomira/commit/7f707d861746c9b02a48354b973dd629904c1e9a), `pnpm verify` passed all 7,200 tests locally. [Branch CI](https://github.com/youseng/geomira/actions/runs/50594110758) and the [merge candidate](https://github.com/youseng/geomira/actions/runs/50594115004) both passed verification, exports and 1,429 public and 1,246 internal browser tests after [ADR-0268](adr/0268-wait-for-example-switch.md). The following commits change only the reports and examples. Each development rerun on `2e20512` confirmed 33/41 eligible hits, 0 hidden and 0/759 failures. The two reruns gave identical results on every development drawing apart from the time taken. With the report browser checks sharing its CPU core, the unrestricted benchmark took 30.96 seconds on 2015 G5. On a separate core it took 13.28 seconds on that drawing and at most 14.02 seconds overall. The earlier [public browser check](benchmarks/discovery-browser.md) finished 2015 G5 in 10.05 seconds. The paired baseline and final measurements are unchanged. [PR 69](https://github.com/youseng/geomira/pull/69) records the separate checks on the report commit.
+- 2026-12-20 07:55 UTC • At [`7f707d8`](https://github.com/youseng/geomira/commit/7f707d861746c9b02a48354b973dd629904c1e9a), `pnpm verify` passed all 7,200 tests locally. [Branch CI](https://github.com/youseng/geomira/actions/runs/50594110758) and the [merge candidate](https://github.com/youseng/geomira/actions/runs/50594115004) both passed verification, exports and 1,429 public and 1,246 internal browser tests after [ADR-0268](adr/0268-wait-for-example-switch.md). The next four commits changed only the reports and examples. Each development rerun on `2e20512` confirmed 33/41 eligible hits, 0 hidden and 0/759 failures. The two reruns gave identical results on every development drawing apart from the time taken. With the report browser checks sharing its CPU core, the unrestricted benchmark took 30.96 seconds on 2015 G5. On a separate core it took 13.28 seconds on that drawing and at most 14.02 seconds overall. The earlier [public browser check](benchmarks/discovery-browser.md) finished 2015 G5 in 10.05 seconds. The paired baseline and final measurements are unchanged. [PR 69](https://github.com/youseng/geomira/pull/69) records the separate checks on the report commit.
+
+- 2026-12-20 09:16 UTC • At [`0ed32f7`](https://github.com/youseng/geomira/commit/0ed32f71809b350f02761d54a410fbd2559e9f8f), local checks and [branch CI](https://github.com/youseng/geomira/actions/runs/50599529854) passed. The [PR browser job](https://github.com/youseng/geomira/actions/runs/50599534479/job/156131143009) timed out in internal Firefox while sharing a file and editing a Write-up. Holding the first storage read open reproduced both symptoms in Chromium. [ADR-0269](adr/0269-empty-startup.md) keeps the initial drawing when recovery finds nothing. The 48 development drawings gave identical results apart from elapsed time, with 33/41 eligible matches, 0 hidden and 0/759 failed checks. [PR 69](https://github.com/youseng/geomira/pull/69) records final validation of this change.
 
 ### Done
+
+- [ADR-0269](adr/0269-empty-startup.md) • Keep file confirmation and Source mode on empty startup. Preserve the replacement guard if a real saved drawing arrives ([startup tests](../apps/web/e2e/startup-recovery-layout.spec.ts)).
 
 - [ADR-0260](adr/0260-central-conic.md) collects the conics through three established opposite pairs. Each six-point statement remains individually inspectable.
 
@@ -504,6 +509,8 @@ Hold-out retrieval is 49/74 (66.2%), below the 90% target. Fourteen eligible goa
 No proposed theorem with an unresolved hypothesis is used. Full line incidence alone gives no order on a segment. The distinction is visible on the result card. Unsupported numerical branches are withheld.
 
 ### Changed frozen tests
+
+- [ADR-0269](adr/0269-empty-startup.md) • Additions only in `apps/web/e2e/startup-recovery-layout.spec.ts`. Keep the initial database read pending until after file confirmation or selection of Source. Check that cancelling after a genuine recovery preserves the saved drawing. All existing checks and time limits remain unchanged.
 
 - [ADR-0268](adr/0268-wait-for-example-switch.md) • Addition only in `apps/web/e2e/shortlist.spec.ts`. Require the header to identify the new document before inspecting Objects. All stale-result and discovery assertions remain in force.
 
@@ -1365,6 +1372,40 @@ $ pnpm discovery:benchmark --out report.md  (local 2e20512, shared core)
 Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 4010.3 ms, max 30962.9 ms
 $ pnpm discovery:benchmark --out report.md  (local 2e20512, separate core)
 Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 3614.4 ms, max 14024.6 ms
+
+$ pnpm verify  (local 0ed32f7)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50599529854 / verify / job 156131127821  (0ed32f7)
+ Test Files  828 passed (828)
+      Tests  7200 passed (7200)
+All files          |   95.55 |    90.38 |   99.29 |   98.16 |
+$ GitHub Actions 50599529854 / exports / job 156131127476  (0ed32f7)
+TeX and Asymptote fixtures compiled.
+83 inputs: 77 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+$ GitHub Actions 50599529854 / web / job 156131127863  (0ed32f7)
+  1429 passed (24.9m)
+  1246 passed (21.7m)
+$ Local public Chromium checks on 0ed32f7, hosted, offline and Pages smoke
+  15 passed (1.3m)
+$ Single-file build on 0ed32f7, desktop and phone, Chromium with other network requests blocked
+  10 passed (1.4m)
+$ Chromium, delayed initial connection, desktop and phone, before ADR-0269
+  4 failed
+  2 passed (20.0s)
+$ Same cases after ADR-0269, three public repeats and two internal repeats
+  18 passed (31.4s)
+  12 passed (24.4s)
+$ Internal sharing and pending Write-up browser flows with a delayed storage read, ten repeats each
+  20 passed (1.7m)
+$ Chromium, public desktop and phone, startup, files, Write-up, persistence and modals
+Local browser policy blocked the data URL in the two Backspace cases. CI runs them unchanged.
+  110 passed (2.8m)
+$ Separate local copy of the two Backspace cases with about.html as the previous page
+  2 passed (11.3s)
+$ pnpm discovery:benchmark --out report.md
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 4099.5 ms, max 16687.9 ms
 ```
 
 ### Requests

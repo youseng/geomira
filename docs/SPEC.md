@@ -539,6 +539,9 @@ History is bounded to ten ordinary revisions per document, 128 revisions and 8 M
 sole document copies, unresolved conflicts and restore predecessors are protected. Capacity
 failure refuses a save instead of evicting protected data. Legacy current/previous slots
 migrate together after whole-document validation, retaining originals until commit.
+With no valid link or saved document, startup keeps the editor's existing empty drawing.
+Recovery completion alone must not reset Write-up mode or invalidate file confirmation
+(ADR-0269). A real document change still requires review.
 See `docs/persistence.md` for the integration interface and lifecycle/platform limits. Portable documents (ADR-0069):
 File offers named New/Open/Save/Save As with canonical `.geo` input/download fallback.
 Complete file validation precedes replacement; unapplied drafts and failed recovery require
