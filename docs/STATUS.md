@@ -6,167 +6,168 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 ### ADR reservations
 
-| ADR  | Owner     | Scope                                                             |
-| ---- | --------- | ----------------------------------------------------------------- |
-| 0106 | W1        | Result identity                                                   |
-| 0107 | W2        | Derivation costs, closure and provenance                          |
-| 0108 | W3        | Base triangles and centre recognition                             |
-| 0109 | W4        | Triangle configurations and their hypotheses                      |
-| 0110 | Lead      | Confirmation, ranking, groups and search budget                   |
-| 0111 | W6 and W7 | Public discovery and retained test boundary                       |
-| 0112 | W5        | Length ratios                                                     |
-| 0113 | W4        | Simson, Miquel, radical axes and direct spiral similarities       |
-| 0114 | W6        | Result cards, grouped lists and inspection                        |
-| 0115 | Lead      | Auxiliary constructions in existing claim kinds                   |
-| 0116 | W2        | Affine incidence from definitions                                 |
-| 0117 | W2        | Short integer paths in the angle lattice                          |
-| 0118 | W2        | Isolated solutions, midpoints and projective joins                |
-| 0119 | Lead      | Additional circle incidences on unnamed objects                   |
-| 0120 | Lead      | Contacts, radii and order on named ranges                         |
-| 0121 | Lead      | Affine lengths and midpoint incidences                            |
-| 0122 | Lead      | Incidence and parallel lines under similarities                   |
-| 0123 | Lead      | Presenting equality classes and ranges                            |
-| 0124 | Lead      | Independent interval veto for near coincidences                   |
-| 0125 | Lead      | Tangencies, bisectors and stated conditions                       |
-| 0126 | Lead      | Kimberling calculations for the interval screen                   |
-| 0127 | Lead      | Tangency at a common point and radii on supporting lines          |
-| 0128 | Lead      | Translated marks and direction of joins                           |
-| 0129 | Lead      | Inconclusive enclosures and input precision                       |
-| 0130 | Lead      | Enclosures for selected points and condition members              |
-| 0131 | Lead      | Motion checks for every link                                      |
-| 0132 | Lead      | Conic anchors and independent gliders                             |
-| 0133 | Lead      | Nondegenerate pencil sections                                     |
-| 0134 | Lead      | Construction evidence at infinity                                 |
-| 0135 | Lead      | Configuration tags and immediate cyclic consequences              |
-| 0136 | Lead      | Empty claim lists and service worker navigation                   |
-| 0137 | Lead      | Short routes for every hidden equality                            |
-| 0138 | Lead      | Search of implicit joins and incidences                           |
-| 0139 | Lead      | Order on segments and rays from constructions                     |
-| 0140 | Lead      | Inspection of large lists                                         |
-| 0141 | Lead      | Supplementary search for standard intersections                   |
-| 0142 | Lead      | Short routes for every member of a standard group                 |
-| 0143 | Lead      | Search timing and progress                                        |
-| 0144 | Lead      | Equal powers and tangent lengths                                  |
-| 0145 | Lead      | Radii and the contact of two circles                              |
-| 0146 | Lead      | Reflection of a line in another line                              |
-| 0147 | Lead      | Auxiliary chords and lengths                                      |
-| 0148 | Lead      | Order and presentation of placements                              |
-| 0149 | Lead      | Additional review of mathematical hypotheses                      |
-| 0150 | Lead      | Simulated review of discovery results                             |
-| 0151 | Lead      | Unnamed constructions in triangle configurations                  |
-| 0152 | Lead      | Intersections and transversals                                    |
-| 0153 | Lead      | Concurrence under central collineations                           |
-| 0154 | Lead      | Search limits in the results                                      |
-| 0155 | Lead      | Secant products and verified tangent lines                        |
-| 0156 | Lead      | Further consequences of given directions and angles               |
-| 0157 | Lead      | Directly named centers and contacts                               |
-| 0158 | Lead      | Loss of nonzero arithmetic contributions                          |
-| 0159 | Lead      | Projective transport of point cross ratios                        |
-| 0160 | Lead      | Orientation evidence on translated drawings                       |
-| 0161 | Lead      | Resolution of convergent arithmetic and geometric means           |
-| 0162 | Lead      | General eligibility and placement audit                           |
-| 0163 | Lead      | Recognizing implicit triangle and line relations                  |
-| 0164 | Lead      | Review of visible and folded statements                           |
-| 0165 | Lead      | Midpoint incidences inside compound definitions                   |
-| 0166 | Lead      | Rotations and equilateral configurations                          |
-| 0167 | Lead      | Unmarked triangle vertices and projections                        |
-| 0168 | Lead      | Unmarked intersections of joins                                   |
-| 0169 | Lead      | Angle relations from tangencies and reflections                   |
-| 0170 | Lead      | Inspection cost on larger drawings                                |
-| 0171 | Lead      | Search order for auxiliary constructions                          |
-| 0172 | Lead      | Placement-dependent claims and review findings                    |
-| 0173 | Lead      | Geometric evidence in equality classes                            |
-| 0174 | Lead      | Repeated readings on the completed search                         |
-| 0175 | Lead      | Replaying supplied premises and restricting incidence groups      |
-| 0176 | Lead      | Foot and center angle searches                                    |
-| 0177 | Lead      | Radii and contacts in checked configurations                      |
-| 0178 | Lead      | Repeated use of unmarked reflected points                         |
-| 0179 | Lead      | Independent mathematical review                                   |
-| 0180 | Lead      | Trace and precision safeguards in the release build               |
-| 0181 | Lead      | Diameter representatives and degenerate projections               |
-| 0182 | Lead      | Circle membership from a perpendicular bisector                   |
-| 0183 | Lead      | Translation incidence with a rearranged displacement              |
-| 0184 | Lead      | Variable rotations of points and sums                             |
-| 0185 | Lead      | Titles of mixed equality classes                                  |
-| 0186 | Lead      | Incidences behind angle classes                                   |
-| 0187 | Lead      | Budget and coverage follow-up                                     |
-| 0188 | Lead      | Results of the independent reviews                                |
-| 0189 | Lead      | Independent check of construction preconditions                   |
-| 0190 | Lead      | Re-evaluate validity after moving to a special position           |
-| 0191 | Lead      | Per-claim evidence on a special position                          |
-| 0192 | Lead      | Confirm new position facts before and after moving                |
-| 0193 | Lead      | Restrict glider motion in drawing units                           |
-| 0194 | Lead      | Independent witnesses for reflected chords                        |
-| 0195 | Lead      | Recheck extended solution review findings                         |
-| 0196 | Lead      | Final release and verification                                    |
-| 0197 | Lead      | Bind free subexpressions in construction guarantees               |
-| 0198 | Lead      | Independent target evaluation at rounded positions                |
-| 0199 | Lead      | Review coverage and cap effects                                   |
-| 0200 | Lead      | Ancestors of nonlinear operations in constrained figures          |
-| 0201 | Lead      | Classifications and controls after the panel                      |
-| 0202 | Lead      | Public build checks and release limits                            |
-| 0203 | Lead      | Follow-up from independent claim audits                           |
-| 0204 | Lead      | Review of special-position target coverage                        |
-| 0205 | Lead      | Common chords in a closure of right angles                        |
-| 0206 | Lead      | Short angle explanations on a circle with a diameter              |
-| 0207 | Lead      | Review of the placement and legend in the interface               |
-| 0208 | Lead      | Round-trip checks of the public entry points                      |
-| 0209 | Lead      | Coverage checks on recognized standard centers                    |
-| 0210 | Lead      | Shortcuts for chains in the displayed equality classes            |
-| 0211 | Lead      | Unexplained candidates missed in the development review           |
-| 0212 | Lead      | Independent blind ratings and their follow-up                     |
-| 0213 | Lead      | Inverting a circle through the inversion center                   |
-| 0214 | Lead      | Equal contact radii from a witnessed angle bisector               |
-| 0215 | Lead      | Configuration labels on displayed identifications                 |
-| 0216 | Lead      | Final panel findings and regression checks                        |
-| 0217 | Lead      | Interval resolution for nested geometric constructions            |
-| 0218 | Lead      | Checking solution steps with two auxiliary objects                |
-| 0219 | Lead      | Cost and coverage of the public builds                            |
-| 0220 | Lead      | Candidate feedback from the independent review                    |
-| 0221 | Lead      | Two points on a perpendicular bisector                            |
-| 0222 | Lead      | Resolving the two possible bisectors                              |
-| 0223 | Lead      | Auxiliary marks around a reflection axis                          |
-| 0224 | Lead      | Normal forms for composed maps                                    |
-| 0225 | Lead      | Visibility of orientation premises in the inspector               |
-| 0226 | Lead      | Additional structure in intermediate steps                        |
-| 0227 | Lead      | Stability checks on displayed and hidden premises                 |
-| 0228 | Lead      | Tests after changes to the public discovery builds                |
-| 0229 | Lead      | Equal directions from coincident angle bisectors                  |
-| 0230 | Lead      | Angle cost and shared ordinary-angle consequences                 |
-| 0231 | Lead      | Range and order explanations after a displayed fact               |
-| 0232 | Lead      | Repeated links in a result class                                  |
-| 0233 | Lead      | Confirmation and determinism in the complete review               |
-| 0234 | Lead      | Follow-up checks in the browser                                   |
-| 0235 | Lead      | Bounded checks and timing on large searches                       |
-| 0236 | Lead      | Release checks across public and internal products                |
-| 0237 | Lead      | Point and triangle checks during the long scan                    |
-| 0238 | Lead      | Configuration label contrast in both themes                       |
-| 0239 | Lead      | Final measurements across search limits                           |
-| 0240 | Lead      | Release verification following review                             |
-| 0241 | Lead      | Perpendicular bisector and midpoint lengths                       |
-| 0242 | Lead      | Equal angle halves across a common ray                            |
-| 0243 | Lead      | Ray order for reflected lines                                     |
-| 0244 | Lead      | Distinct input slots sharing a syntax object                      |
-| 0245 | Lead      | Cancellation during worker startup                                |
-| 0246 | Lead      | Shortlisted candidates and confirmed positions                    |
-| 0247 | Lead      | Polar chords and radical axes through a shared contact            |
-| 0248 | Lead      | Alternate descriptions of a perpendicular foot                    |
-| 0249 | Lead      | One explanation for related excluded searches                     |
-| 0250 | Lead      | Challenge an unresolved contact along a local motion              |
-| 0251 | Lead      | Crossing a contact and resolving both branches                    |
-| 0252 | Lead      | Audit hidden explanations and direct restatements                 |
-| 0253 | Lead      | Completed local checks and queued retries                         |
-| 0254 | Lead      | Worker slice scheduling and interrupted candidate totals          |
-| 0255 | Lead      | Names on configuration cards                                      |
-| 0256 | Lead      | Divide the discovery mutation tests by file group                 |
-| 0257 | Lead      | Reim’s theorem for parallel chords                                |
-| 0258 | Lead      | Startup allowance for the mutation runner                         |
-| 0259 | Lead      | Distinguish circles from their angle consequences                 |
-| 0260 | Lead      | Three pairs on a centrally symmetric conic                        |
-| 0261 | Lead      | Angles subtended by a common chord from its axis of symmetry      |
-| 0262 | Lead      | Reflected halves of adjacent bisectors                            |
-| 0263 | Lead      | Recognize an equal-power point on a newly discovered common chord |
-| 0264 | Lead      | Diameter circles and the perpendicular foot                       |
+| ADR  | Owner     | Scope                                                                           |
+| ---- | --------- | ------------------------------------------------------------------------------- |
+| 0106 | W1        | Result identity                                                                 |
+| 0107 | W2        | Derivation costs, closure and provenance                                        |
+| 0108 | W3        | Base triangles and centre recognition                                           |
+| 0109 | W4        | Triangle configurations and their hypotheses                                    |
+| 0110 | Lead      | Confirmation, ranking, groups and search budget                                 |
+| 0111 | W6 and W7 | Public discovery and retained test boundary                                     |
+| 0112 | W5        | Length ratios                                                                   |
+| 0113 | W4        | Simson, Miquel, radical axes and direct spiral similarities                     |
+| 0114 | W6        | Result cards, grouped lists and inspection                                      |
+| 0115 | Lead      | Auxiliary constructions in existing claim kinds                                 |
+| 0116 | W2        | Affine incidence from definitions                                               |
+| 0117 | W2        | Short integer paths in the angle lattice                                        |
+| 0118 | W2        | Isolated solutions, midpoints and projective joins                              |
+| 0119 | Lead      | Additional circle incidences on unnamed objects                                 |
+| 0120 | Lead      | Contacts, radii and order on named ranges                                       |
+| 0121 | Lead      | Affine lengths and midpoint incidences                                          |
+| 0122 | Lead      | Incidence and parallel lines under similarities                                 |
+| 0123 | Lead      | Presenting equality classes and ranges                                          |
+| 0124 | Lead      | Independent interval veto for near coincidences                                 |
+| 0125 | Lead      | Tangencies, bisectors and stated conditions                                     |
+| 0126 | Lead      | Kimberling calculations for the interval screen                                 |
+| 0127 | Lead      | Tangency at a common point and radii on supporting lines                        |
+| 0128 | Lead      | Translated marks and direction of joins                                         |
+| 0129 | Lead      | Inconclusive enclosures and input precision                                     |
+| 0130 | Lead      | Enclosures for selected points and condition members                            |
+| 0131 | Lead      | Motion checks for every link                                                    |
+| 0132 | Lead      | Conic anchors and independent gliders                                           |
+| 0133 | Lead      | Nondegenerate pencil sections                                                   |
+| 0134 | Lead      | Construction evidence at infinity                                               |
+| 0135 | Lead      | Configuration tags and immediate cyclic consequences                            |
+| 0136 | Lead      | Empty claim lists and service worker navigation                                 |
+| 0137 | Lead      | Short routes for every hidden equality                                          |
+| 0138 | Lead      | Search of implicit joins and incidences                                         |
+| 0139 | Lead      | Order on segments and rays from constructions                                   |
+| 0140 | Lead      | Inspection of large lists                                                       |
+| 0141 | Lead      | Supplementary search for standard intersections                                 |
+| 0142 | Lead      | Short routes for every member of a standard group                               |
+| 0143 | Lead      | Search timing and progress                                                      |
+| 0144 | Lead      | Equal powers and tangent lengths                                                |
+| 0145 | Lead      | Radii and the contact of two circles                                            |
+| 0146 | Lead      | Reflection of a line in another line                                            |
+| 0147 | Lead      | Auxiliary chords and lengths                                                    |
+| 0148 | Lead      | Order and presentation of placements                                            |
+| 0149 | Lead      | Additional review of mathematical hypotheses                                    |
+| 0150 | Lead      | Simulated review of discovery results                                           |
+| 0151 | Lead      | Unnamed constructions in triangle configurations                                |
+| 0152 | Lead      | Intersections and transversals                                                  |
+| 0153 | Lead      | Concurrence under central collineations                                         |
+| 0154 | Lead      | Search limits in the results                                                    |
+| 0155 | Lead      | Secant products and verified tangent lines                                      |
+| 0156 | Lead      | Further consequences of given directions and angles                             |
+| 0157 | Lead      | Directly named centers and contacts                                             |
+| 0158 | Lead      | Loss of nonzero arithmetic contributions                                        |
+| 0159 | Lead      | Projective transport of point cross ratios                                      |
+| 0160 | Lead      | Orientation evidence on translated drawings                                     |
+| 0161 | Lead      | Resolution of convergent arithmetic and geometric means                         |
+| 0162 | Lead      | General eligibility and placement audit                                         |
+| 0163 | Lead      | Recognizing implicit triangle and line relations                                |
+| 0164 | Lead      | Review of visible and folded statements                                         |
+| 0165 | Lead      | Midpoint incidences inside compound definitions                                 |
+| 0166 | Lead      | Rotations and equilateral configurations                                        |
+| 0167 | Lead      | Unmarked triangle vertices and projections                                      |
+| 0168 | Lead      | Unmarked intersections of joins                                                 |
+| 0169 | Lead      | Angle relations from tangencies and reflections                                 |
+| 0170 | Lead      | Inspection cost on larger drawings                                              |
+| 0171 | Lead      | Search order for auxiliary constructions                                        |
+| 0172 | Lead      | Placement-dependent claims and review findings                                  |
+| 0173 | Lead      | Geometric evidence in equality classes                                          |
+| 0174 | Lead      | Repeated readings on the completed search                                       |
+| 0175 | Lead      | Replaying supplied premises and restricting incidence groups                    |
+| 0176 | Lead      | Foot and center angle searches                                                  |
+| 0177 | Lead      | Radii and contacts in checked configurations                                    |
+| 0178 | Lead      | Repeated use of unmarked reflected points                                       |
+| 0179 | Lead      | Independent mathematical review                                                 |
+| 0180 | Lead      | Trace and precision safeguards in the release build                             |
+| 0181 | Lead      | Diameter representatives and degenerate projections                             |
+| 0182 | Lead      | Circle membership from a perpendicular bisector                                 |
+| 0183 | Lead      | Translation incidence with a rearranged displacement                            |
+| 0184 | Lead      | Variable rotations of points and sums                                           |
+| 0185 | Lead      | Titles of mixed equality classes                                                |
+| 0186 | Lead      | Incidences behind angle classes                                                 |
+| 0187 | Lead      | Budget and coverage follow-up                                                   |
+| 0188 | Lead      | Results of the independent reviews                                              |
+| 0189 | Lead      | Independent check of construction preconditions                                 |
+| 0190 | Lead      | Re-evaluate validity after moving to a special position                         |
+| 0191 | Lead      | Per-claim evidence on a special position                                        |
+| 0192 | Lead      | Confirm new position facts before and after moving                              |
+| 0193 | Lead      | Restrict glider motion in drawing units                                         |
+| 0194 | Lead      | Independent witnesses for reflected chords                                      |
+| 0195 | Lead      | Recheck extended solution review findings                                       |
+| 0196 | Lead      | Final release and verification                                                  |
+| 0197 | Lead      | Bind free subexpressions in construction guarantees                             |
+| 0198 | Lead      | Independent target evaluation at rounded positions                              |
+| 0199 | Lead      | Review coverage and cap effects                                                 |
+| 0200 | Lead      | Ancestors of nonlinear operations in constrained figures                        |
+| 0201 | Lead      | Classifications and controls after the panel                                    |
+| 0202 | Lead      | Public build checks and release limits                                          |
+| 0203 | Lead      | Follow-up from independent claim audits                                         |
+| 0204 | Lead      | Review of special-position target coverage                                      |
+| 0205 | Lead      | Common chords in a closure of right angles                                      |
+| 0206 | Lead      | Short angle explanations on a circle with a diameter                            |
+| 0207 | Lead      | Review of the placement and legend in the interface                             |
+| 0208 | Lead      | Round-trip checks of the public entry points                                    |
+| 0209 | Lead      | Coverage checks on recognized standard centers                                  |
+| 0210 | Lead      | Shortcuts for chains in the displayed equality classes                          |
+| 0211 | Lead      | Unexplained candidates missed in the development review                         |
+| 0212 | Lead      | Independent blind ratings and their follow-up                                   |
+| 0213 | Lead      | Inverting a circle through the inversion center                                 |
+| 0214 | Lead      | Equal contact radii from a witnessed angle bisector                             |
+| 0215 | Lead      | Configuration labels on displayed identifications                               |
+| 0216 | Lead      | Final panel findings and regression checks                                      |
+| 0217 | Lead      | Interval resolution for nested geometric constructions                          |
+| 0218 | Lead      | Checking solution steps with two auxiliary objects                              |
+| 0219 | Lead      | Cost and coverage of the public builds                                          |
+| 0220 | Lead      | Candidate feedback from the independent review                                  |
+| 0221 | Lead      | Two points on a perpendicular bisector                                          |
+| 0222 | Lead      | Resolving the two possible bisectors                                            |
+| 0223 | Lead      | Auxiliary marks around a reflection axis                                        |
+| 0224 | Lead      | Normal forms for composed maps                                                  |
+| 0225 | Lead      | Visibility of orientation premises in the inspector                             |
+| 0226 | Lead      | Additional structure in intermediate steps                                      |
+| 0227 | Lead      | Stability checks on displayed and hidden premises                               |
+| 0228 | Lead      | Tests after changes to the public discovery builds                              |
+| 0229 | Lead      | Equal directions from coincident angle bisectors                                |
+| 0230 | Lead      | Angle cost and shared ordinary-angle consequences                               |
+| 0231 | Lead      | Range and order explanations after a displayed fact                             |
+| 0232 | Lead      | Repeated links in a result class                                                |
+| 0233 | Lead      | Confirmation and determinism in the complete review                             |
+| 0234 | Lead      | Follow-up checks in the browser                                                 |
+| 0235 | Lead      | Bounded checks and timing on large searches                                     |
+| 0236 | Lead      | Release checks across public and internal products                              |
+| 0237 | Lead      | Point and triangle checks during the long scan                                  |
+| 0238 | Lead      | Configuration label contrast in both themes                                     |
+| 0239 | Lead      | Final measurements across search limits                                         |
+| 0240 | Lead      | Release verification following review                                           |
+| 0241 | Lead      | Perpendicular bisector and midpoint lengths                                     |
+| 0242 | Lead      | Equal angle halves across a common ray                                          |
+| 0243 | Lead      | Ray order for reflected lines                                                   |
+| 0244 | Lead      | Distinct input slots sharing a syntax object                                    |
+| 0245 | Lead      | Cancellation during worker startup                                              |
+| 0246 | Lead      | Shortlisted candidates and confirmed positions                                  |
+| 0247 | Lead      | Polar chords and radical axes through a shared contact                          |
+| 0248 | Lead      | Alternate descriptions of a perpendicular foot                                  |
+| 0249 | Lead      | One explanation for related excluded searches                                   |
+| 0250 | Lead      | Challenge an unresolved contact along a local motion                            |
+| 0251 | Lead      | Crossing a contact and resolving both branches                                  |
+| 0252 | Lead      | Audit hidden explanations and direct restatements                               |
+| 0253 | Lead      | Completed local checks and queued retries                                       |
+| 0254 | Lead      | Worker slice scheduling and interrupted candidate totals                        |
+| 0255 | Lead      | Names on configuration cards                                                    |
+| 0256 | Lead      | Divide the discovery mutation tests by file group                               |
+| 0257 | Lead      | Reim’s theorem for parallel chords                                              |
+| 0258 | Lead      | Startup allowance for the mutation runner                                       |
+| 0259 | Lead      | Distinguish circles from their angle consequences                               |
+| 0260 | Lead      | Three pairs on a centrally symmetric conic                                      |
+| 0261 | Lead      | Angles subtended by a common chord from its axis of symmetry                    |
+| 0262 | Lead      | Reflected halves of adjacent bisectors                                          |
+| 0263 | Lead      | Recognize an equal-power point on a newly discovered common chord               |
+| 0264 | Lead      | Diameter circles and the perpendicular foot                                     |
+| 0265 | Lead      | Keep parallels found by combining angle bisectors with separate angle relations |
 
 ### Progress
 
@@ -426,6 +427,7 @@ The 45 entries below propose candidates. The finder checks each candidate before
 | Centrally symmetric conic         | Six distinct points, no three collinear, in three disjoint pairs with a common midpoint lie on a conic.                                                                                                                                                     | [ADR-0260](adr/0260-central-conic.md) • [checks](../packages/discovery/test/central-conic.test.ts)                                                                                                                                    |
 | Reflection in the line of centers | Both centers and every known point on their line are equidistant from the ends of a nonzero common chord. The base angles agree.                                                                                                                            | [ADR-0261](adr/0261-axis-angles.md) • [checks](../packages/discovery/test/chord-reflection.test.ts)                                                                                                                                   |
 | Doubled angles                    | A doubled difference or sum divisible by 180° gives a multiple of 90°. A nonzero cosine excludes the odd multiples.                                                                                                                                         | [ADR-0262](adr/0262-doubled-angles.md) • [checks](../packages/discovery/test/doubled-angles.test.ts)                                                                                                                                  |
+| Diameter and projection           | The perpendicular through one end of a diameter intersects a line through the other end on the circle.                                                                                                                                                      | [ADR-0264](adr/0264-foot-on-a-diameter-circle.md) • [checks](../packages/discovery/test/diameter-foot.test.ts)                                                                                                                        |
 
 ### Independent checks
 

@@ -256,7 +256,7 @@ function incidence(k: Knowledge, f: Fact, data: FactData) {
     ends && best(axisMidpoint(k, f.key, data, ends), parallelMidline(c, f.key, data, ends));
   route = best(route, chord(c, f));
   route = best(route, contactChord(c, f));
-  route = best(route, projectionAlias(c, f));
+  route = best(route, projectionAlias(k, f));
   route = best(route, onFullLine(k, f, data));
   return best(route, bisector(k, f));
 }

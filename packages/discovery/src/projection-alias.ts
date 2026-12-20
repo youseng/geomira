@@ -1,6 +1,9 @@
 /** ADR-0248. Reuse an earlier point on the same circle when a perpendicular
  * projection is that exact point. Every incidence used needs its own witness. */
 import type { Expr } from '@geomira/kernel/expr';
+import { pointDir } from './angle-rules';
+import { Row } from './angles';
+import type { Knowledge } from './derive';
 import type { Closure } from './closure';
 import { lineInputs, onInputs } from './closure-reasons';
 import { best, goalKey, step, type Input, type Witness } from './provenance';
@@ -135,7 +138,51 @@ function from(c: Closure, t: Projection, z: string) {
   return best(route(l, m), route(m, l));
 }
 
-export function projectionAlias(c: Closure, f: Fact) {
+// ADR-0264. If the support contains Y and its normal from P
+// contains X, the foot lies on the circle with diameter XY. This
+// includes a crossing at an endpoint and needs no named crossing.
+function projectedDiameter(k: Knowledge, t: Projection, x: string, y: string) {
+  const c = k.closure;
+  const [a, b] = t.base;
+  const carrier = on(c, t.base, y);
+  if (carrier === undefined) return undefined;
+  const d = diameter(c, t.w, x, y);
+  if (!d) return undefined;
+  const inputs: Input[] = [carrier, d];
+  if (x !== t.p) {
+    const normal = pointDir(c, t.p, x, inputs);
+    const support = pointDir(c, a, b, inputs);
+    if (!normal || !support || normal === support) return undefined;
+    const row = new Row(k.vars).add(normal, 1).add(support, -1).equals(90);
+    inputs.push(k.vars.sources.combination(row, k.lattice));
+  }
+  return step(t.goal, 'Perpendiculars through diameter endpoints', inputs);
+}
+
+function fromDiameter(k: Knowledge, t: Projection) {
+  const c = k.closure;
+  const w = call(c, t.w);
+  const axis = (x: string, y: string) =>
+    best(projectedDiameter(k, t, x, y), projectedDiameter(k, t, y, x));
+  if (w?.expr.tool === 'diameter_circle') {
+    const pair = line(w.expr.args, c);
+    return pair && axis(...pair);
+  }
+  let found: Witness | undefined;
+  for (const [id, key] of c.terms.same) {
+    const e = c.terms.terms.get(key)?.expr;
+    if (e?.kind !== 'call' || e.tool !== 'reflect') continue;
+    const [x, o] = e.args;
+    if (x?.kind !== 'ref' || o?.kind !== 'call' || o.tool !== 'center') continue;
+    const circle = o.args[0];
+    if (circle?.kind === 'ref' && objectKey(circle.id) === t.w)
+      found = best(found, axis(id, objectKey(x.id)));
+  }
+  return found;
+}
+
+export function projectionAlias(k: Knowledge, f: Fact) {
+  const c = k.closure;
   const [x, w] = f.expressions ?? [];
   if (f.kind !== 'on' || x?.kind !== 'call' || x.tool !== 'foot' || w?.kind !== 'ref')
     return undefined;
@@ -144,7 +191,7 @@ export function projectionAlias(c: Closure, f: Fact) {
   if (!base || p?.kind !== 'ref' || !c.at(objectKey(p.id)) || !c.isCircle(objectKey(w.id)))
     return undefined;
   const goal = { p: objectKey(p.id), base, w: objectKey(w.id), goal: f.key };
-  let found: Witness | undefined;
+  let found = fromDiameter(k, goal);
   for (const item of c.premises) {
     const [z, circle] = item.args;
     if (
