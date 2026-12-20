@@ -122,3 +122,42 @@ export async function checkPositionLimits(
   await press(control);
   await expect(limits.getByRole('list')).toBeHidden();
 }
+
+/** ADR-0257. The checked parallelism is usable even when neither line is drawn. */
+export async function checkReim(page: Page) {
+  const input = [
+    'U=(0,0)',
+    'V=(0,5)',
+    'A=(3,1)',
+    'D=(-4,3)',
+    'p=circumcircle(U,V,A)',
+    'q=circumcircle(U,V,D)',
+    'B=other(line(U,A),q,U)',
+    'C=other(line(V,D),p,V)',
+  ];
+  await command(page, input.join('; '));
+  await tab(page, 'Objects');
+  await expectJobs(page, []);
+  await command(page, 'discover');
+  const root = page.locator('.discovery-find');
+  const group = root.locator('.standard-facts').filter({ hasText: 'Reim’s theorem' });
+  const summary = group.locator(':scope > summary');
+  await expect(summary).toBeVisible({ timeout: 60_000 });
+  await expect(summary.locator('.configuration-tag')).toHaveText('Configuration');
+  await expect(group).toHaveJSProperty('open', false);
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  const card = group.locator('.standard-members > .fact');
+  await expect(card).toHaveCount(1);
+  await expect(card.locator('.fact-tier .fact-reason')).toHaveText('Reim’s theorem');
+  await expect(card.locator('p.fact-reason')).toHaveCount(0);
+  await checkedFacts(card, ['4']);
+  await expect(card.locator('.fact-claim code')).toHaveText(
+    'claim parallel(line(D, B), line(A, C))',
+  );
+  await card.getByRole('button', { name: 'Add as claim', exact: true }).click();
+  await expect(root.locator('.stale-note')).toBeVisible();
+  await page.keyboard.press('Control+z');
+  await expect(root.locator('.stale-note')).toHaveCount(0);
+  await expectJobs(page, ['find']);
+}

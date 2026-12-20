@@ -1,5 +1,5 @@
 /** ADR-0111. Every delivery format, on the desktop and 390 × 664 with touch enabled. */
-import { checkedFacts, checkPositionLimits, checkRanges } from './discovery-evidence';
+import { checkedFacts, checkPositionLimits, checkRanges, checkReim } from './discovery-evidence';
 import { createHash } from 'node:crypto';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { command, RESERVED, tab, text, textArea } from './helpers';
@@ -336,6 +336,13 @@ for (const delivery of ['hosted', 'offline', 'single'] as const) {
         await keyboardFind(page);
         await keyboardPositions(page);
         await expectJobs(page, ['find', 'hunt']);
+        expect(errors).toEqual([]);
+      });
+
+      test('Reim’s theorem with two unnamed lines and one explicit search', async ({ page }) => {
+        test.setTimeout(120_000);
+        const errors = await openDiscovery(page, delivery);
+        await checkReim(page);
         expect(errors).toEqual([]);
       });
 
