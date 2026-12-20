@@ -107,6 +107,14 @@ A **hidden** match was filed under the construction or an earlier result. **Pass
 
 In [IMO 2026 P2](../discovery.md#a-movable-example-from-imo-2026-p2) the original drawing places K numerically. On moving K right by 0.01, two of the required angles fail and OM and ON differ by about 0.009655. In a [separate movable construction](imo-2026-p2-movable.geo) both points depend on intersections. The finder returned `NO = MO` as its second result and checked 200 local placements. The file has the three angle checks and no saved conclusion. Only the original is scored.
 
+### Checking the angles-only construction
+
+The [angles-only worksheet](imo-2026-p2-angles.geo) has no claims or constructed circles. For each integer k from −20 to 20, set AP/AC to 0.202682230358654 + 0.005k and run a separate search. All three original angle equalities and the four interior conditions held in these 41 positions.
+
+In every search, `NO = MO` was second. BNPL, CMQK, BCPQ and MNPQ took positions 4–7 under **Circle from angles**. All 328 displayed statements passed the separate check at the current position and on 50 fresh samples each. The [selected step](discovery-solutions.md) ∠BKM + ∠ACK = 180° was hidden in each search. [How to inspect it](../discovery.md#construct-by-angles).
+
+The [four-check worksheet](imo-2026-p2-four-checks.geo) instead keeps the original free K. Adding the three angle checks leaves the conclusion absent from the search. The worksheets do not enter the archive totals.
+
 ## What comes before a match
 
 Independent **simulated** readers rated each tier 1 and 2 card without the selected steps, scores or derivations. Readers could see the original problem text and saved claims, so they could recognize the requested conclusion. They did not see the solution-step selections. We joined the [ratings](discovery-readings/README.md) to the matches afterward, by drawing and result index. “Earlier trivial” counts hits with at least one earlier **open** card rated trivial. It excludes placements inside folds and individual links inside a stronger class. A hit can itself be routine. For example, a published solution can explicitly use a one-step observation.

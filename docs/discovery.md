@@ -72,7 +72,23 @@ The [bundled drawing](../examples/imo/imo-2026-p2.geo) stores K at a numerical p
 | Original              | 2.032115 | 2.032115 |      Below 0.000001 |
 | K moved right by 0.01 | 2.037482 | 2.027827 |            0.009655 |
 
-[Download the movable version](benchmarks/imo-2026-p2-movable.geo) and open it with **File → Open .geo file**. Run **What is special?** and look for `NO = MO` or an equivalent spelling. The file contains the three angle checks. It leaves out the conclusion.
+#### Try the same drawing with four checks
+
+Open [Free K with four checks](benchmarks/imo-2026-p2-four-checks.geo) using **File → Open .geo file**. All four entries in **Objects → Claims** start true. In **Text**, change K’s first coordinate from `-2.593994582655318` to `-2.583994582655318`. Choose **Apply text** and return to **Objects**. Only ∠KBA = ∠ACL still holds. Undo restores all four.
+
+The check beside a saved claim describes the current drawing. **What is special?** also moves free inputs. Recording the two other angle equalities as claims leaves K free to move.
+
+#### Construct by angles
+
+Open [Angles only](benchmarks/imo-2026-p2-angles.geo). This drawing has no saved claims or constructed circles. Choose **Objects → Claims → What is special?**. Look for `NO = MO` and four **Circle from angles** results for BNPL, CMQK, BCPQ and MNPQ. Try a small drag of P and run the search again.
+
+Here P lies on AC. Q lies on AB with ∠ACQ = ∠PBA. K lies on BP with ∠CKM = ∠AQC, and L lies on CQ with ∠BLN = ∠BPA. O comes last. For instance, PA and PN are opposite rays, so ∠BLN + ∠BPN = 180°. This gives the circle through B, N, P and L on the displayed branch.
+
+To inspect a step used in [MechMath’s solution](https://github.com/MechMath/IMO2026/blob/47ff510110dd400c98aee2ead3be0f53f7b8ba04/IMO2026/Q2/solution.lean#L676-L841), open **Filter hidden entries** at the initial position. Enter `A B C K M`, select **Angles**, then choose **Filter → Next**. Page 2 lists ∠BKM + ∠ACK = 180°. It follows by a short angle chase in this construction.
+
+#### Construct by circles
+
+Open [Using circles](benchmarks/imo-2026-p2-movable.geo). This version includes the three angle checks and leaves out the conclusion. Run **What is special?** and look for `NO = MO` or an equivalent spelling.
 
 1. Choose P on AC. Take Q as the second intersection of AB with the circle through B, C, P. This gives the first angle condition between BP, BA and AC, CQ.
 2. On BP choose the intersection with the circle through C, M, Q nearer B. This is K.
@@ -81,4 +97,4 @@ The [bundled drawing](../examples/imo/imo-2026-p2.geo) stores K at a numerical p
 
 On the intended branch, the second and third angle conditions are inscribed-angle relations on the last two circles. Try a small drag of P or A. Larger movements can change the interior choices. Check all three given angles and the interior conditions in the [original problem](examples-source.md).
 
-This is a separate exercise. The [contest benchmark](benchmarks/discovery-metrics.md) always uses the original drawing.
+The [contest benchmark](benchmarks/discovery-metrics.md) always uses the original drawing. The [worksheet results](benchmarks/discovery-results.md#checking-the-angles-only-construction) are separate.

@@ -273,7 +273,11 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 
 - 2026-12-20 11:36 UTC • [PR #69](https://github.com/youseng/geomira/pull/69) merged at [`7d9ee1f`](https://github.com/youseng/geomira/commit/7d9ee1f4fad6cbfeb2f0892028cb4fc5af016e8b) with the same tree as `02075b6`. Both [branch](https://github.com/youseng/geomira/actions/runs/50606587676) and [PR](https://github.com/youseng/geomira/actions/runs/50606591369) checks passed. After the merge the [internal browser suite](https://github.com/youseng/geomira/actions/runs/50613110841/job/156173721262) drew a right triangle at B. The worker correctly excluded its undefined angle. Replaying seed `3058024150` reproduced the failed wording assertion. The two global sample counts now have separate checks. The follow-up leaves the application unchanged.
 
+- 2026-12-20 11:40 UTC • Added two [IMO 2026 P2 exercises](discovery.md#a-movable-example-from-imo-2026-p2) outside the example sets. The free-K case reproduced the three changed verdicts on desktop and phone. The angle construction put OM = ON second in [41 searches](benchmarks/discovery-results.md#checking-the-angles-only-construction). Development still gave 33/41 eligible goals, 0 hidden and 0/759 independent failures. Timings below include contention with verification.
+
 ### Done
+
+- [Four checks](benchmarks/imo-2026-p2-four-checks.geo) keeps the original coordinates and adds the three givens as checks. [Angles only](benchmarks/imo-2026-p2-angles.geo) sets up the points without saved claims or circles. The guide explains how to find the four new circles and inspect the hidden angle step.
 
 - [ADR-0270](adr/0270-global-sample-counts.md) • The [internal claim flow](../apps/web/e2e/flows-claims.spec.ts) exercises a fully valid run and a run with a right triangle in which H coincides with B. Both open a false counterexample.
 
@@ -1465,6 +1469,15 @@ $ Direct rational angle classification on the same samples (ADR-0270)
 218010467 local true, false, degenerate [ 200, 0, 0 ]
 $ Chromium 156.0.8078.79, internal flows-claims.spec.ts, one worker, five repeats
   25 passed (1.3m)
+$ Separate worksheet runs, printed steps and fresh checks with the discovery benchmark helpers
+41 positions all nine conditions true, all four interiors, positions agree with movable construction
+41 positions 328 cards 328 independently checked
+$ Original and four-check worksheets in Chromium, desktop and phone, single file with network disabled
+  4 passed (21.3s)
+$ All 30 drawings in the study kit, same single-file test on both screen sizes (02075b6)
+  60 passed (4.6m)
+$ pnpm discovery:benchmark --out dev.md
+Development | 48 figures, 49 claims | 33/41 eligible found (80.5%), 1 folded, 0 hidden | above median 0, p90 7 | 0/759 audit failures | median 4658.6 ms, max 19496.0 ms
 ```
 
 ### Requests
