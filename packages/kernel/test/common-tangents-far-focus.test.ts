@@ -108,7 +108,7 @@ const FIGURES: readonly {
 
 describe('common tangents of a conic with a far focus (ADR-0273)', () => {
   FIGURES.forEach(({ k, w, count }, i) => {
-    it(`figure ${i + 1}: every line touches both curves, in both orders`, () => {
+    it(`figure ${String(i + 1)}: every line touches both curves, in both orders`, () => {
       const a = curve('conic', k);
       const b = curve(w.length === 2 ? 'circle' : 'conic', w);
       for (const ls of [lines(a, b), lines(b, a)]) {
@@ -160,7 +160,7 @@ describe('common tangents of a conic with a far focus (ADR-0273)', () => {
         const all = ba.every((l) => ab.some((m) => same(l, m)));
         const tangent = ab.every((l) => gap(l, w) < 1e-6);
         if (!all || !tangent || ab.length !== ba.length)
-          wrong.push(`${i}: ${ab.length} and ${ba.length} lines`);
+          wrong.push(`${String(i)}: ${String(ab.length)} and ${String(ba.length)} lines`);
       }
       expect(seen).toBeGreaterThan(lawCount(400) / 4);
       expect(wrong).toEqual([]);
