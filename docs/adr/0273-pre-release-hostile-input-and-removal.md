@@ -22,6 +22,13 @@ before it was changed.
 - A formula such as `x^\ldots` was written to TeX as typed and did not
   compile. A dashed polygon named `i` met the loop variable of the
   Asymptote export.
+- `tangent(k, w, …)` and `tangent_point(k, w, …)` with a conic close to a
+  parabola as `k` could give a line that touches neither curve, or no line.
+  [ADR-0045](0045-common-tangents-and-similitude-centres.md) decision 5 centres the dual figure at
+  a focus of `k`, and the first focus was always taken. Near a parabola that
+  one can be very far from the figure, where the computation loses its
+  digits. About one random conic in a thousand was affected, and 107 of 400
+  conics made from points near a parabola.
 
 ## Decision
 
@@ -40,6 +47,10 @@ before it was changed.
   accepted as TeX. Each accepted symbol was compiled with pdflatex.
 - The Asymptote loop over the edges of a polygon named `i` counts with
   `gm_i`. Every other export is unchanged.
+- The dual figure of the common tangents is centred at the focus nearest to
+  the curve: its known point, or the vertex that conic ∩ conic uses when it
+  has none. This amends ADR-0045 decision 5. Every line was compared with an
+  independent scan over all directions, in both orders of the curves.
 - The canvas has its own error boundary. It draws again at the next
   document, so correcting the text or opening another figure recovers.
 
@@ -55,5 +66,7 @@ is built from the document still stops the page.
 
 Reading names and typed labels with two grammars would keep `A_12` typed as
 a label unchanged, but the same text would then be drawn in two ways.
+Checking each common tangent afterwards would turn a wrong line into an
+Undefined one but would not find the missing line.
 Choosing free helper names would let the point be entered again but would
 leave unlisted objects in the file.
