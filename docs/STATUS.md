@@ -1,5 +1,62 @@
 # STATUS
 
+## Check before the public release (ADR-0273) • NOT ACCEPTED, awaiting maintainer review
+
+Base `63869c1` on `main`. A search for faults that the suites do not cover, on the public build and the source packages.
+
+### Done
+
+- A label such as `\constructor` in a shared link no longer blanks the page, and the style word `@constructor` gets a diagnostic → `packages/scene/test/inherited-words.test.ts`, `packages/lang/test/inherited-words.test.ts`
+- Nested roots in a text box are read once per level, and nesting is bounded → `packages/scene/test/inherited-words.test.ts`, `packages/export/test/script-commands.test.ts`
+- Removing a point satisfying a condition takes its private helpers, also with Select all, in one undo. Renaming it changes its label → `packages/editor/test/conditional-removal.test.ts`
+- `X_200` and `A_12` have the whole index as the subscript → `packages/scene/test/label-digits.test.ts`
+- TeX scripts such as `x^\ldots` and a dashed polygon named `i` in Asymptote compile → `packages/export/test/script-commands.test.ts`
+- The common tangents of a conic close to a parabola are found in both orders of the curves (ADR-0045 decision 5 amended) → `packages/kernel/test/common-tangents-far-focus.test.ts`
+- The canvas has an error boundary that recovers at the next document → `apps/web/test/boundary.test.tsx`
+
+### Not done
+
+- An error while the scene is built from the document still stops the page. No input that causes one is known.
+
+### Known bugs
+
+- After `P lies on … such that …` with one solution, rename that point to Q and enter a new P: the name `branch_P` is refused. Use another name.
+- A script line `points A0 A1 …` with 2,000 names takes about 3 s, and one with 8,000 names about 14 s.
+- `pnpm audit` reports advisories in development dependencies only. The critical ones are Vite before 7.3.8 (a development server open to the network) and cross-spawn before 7.1.0 (Windows, through Stryker). Runtime dependencies have none.
+
+### Uncertain
+
+None.
+
+### Changed frozen tests
+
+None.
+
+### Acceptance command output
+
+On `c86fba03`. The full coverage run and CI had not finished when this was written.
+
+```text
+pnpm typecheck   exit 0
+pnpm lint        All matched files use Prettier code style!
+pnpm depcruise   no dependency violations found (1502 modules, 9194 dependencies cruised)
+pnpm rules
+ok   tolerance: 2513 files scanned, 0 violation(s)
+ok   file-length: 2513 files scanned, 0 violation(s)
+ok   test-count: 7235 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2513 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2513 files scanned, 0 violation(s)
+vitest run packages/kernel
+ Test Files  136 passed (136)
+      Tests  1959 passed (1959)
+pnpm test:coverage   still running
+```
+
+### Requests
+
+Update Vite to 7.3.8 or later, and Stryker once it uses a corrected cross-spawn.
+
 ## Run • Olympiad discovery • NOT ACCEPTED, awaiting maintainer review
 
 Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task takes the merged repository as its baseline. It does not change the acceptance status of earlier work. The maintainer subsequently requested a PR and merge, overriding the delivery instructions in §§0 and 7 of the [task](prompts/discovery-for-olympiad-solvers.md).
@@ -177,6 +234,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0270 | Lead      | Reproduce both valid sample counts in the internal claim flow                   |
 | 0271 | Lead      | Distribute long discovery mutation jobs without changing the score gate         |
 | 0272 | Lead      | Discovery beta switch and search cancellation                                   |
+| 0273 | Lead      | Hostile labels and formulas, removal of condition points, several-digit indices |
 
 ### Progress
 
