@@ -34,7 +34,7 @@ None.
 
 ### Acceptance command output
 
-On `c86fba03`. The full coverage run and CI had not finished when this was written.
+On `c86fba03`. [CI passed](https://github.com/youseng/geomira/actions/runs/50991399033) on `033d8ceb`, which adds only this file: verify, the browser tests (1,456 and 1,274 passed), the exports and the release candidate. The deployment and its smoke test run only on `main`.
 
 ```text
 pnpm typecheck   exit 0
@@ -50,7 +50,13 @@ ok   forbidden-words: 2513 files scanned, 0 violation(s)
 vitest run packages/kernel
  Test Files  136 passed (136)
       Tests  1959 passed (1959)
-pnpm test:coverage   still running
+pnpm test:coverage
+ Test Files  838 passed (838)
+      Tests  7235 passed (7235)
+Statements   : 95.57% ( 31887/33365 )
+Branches     : 90.4% ( 26818/29665 )
+Functions    : 99.29% ( 6172/6216 )
+Lines        : 98.17% ( 26298/26788 )
 ```
 
 ### Requests
