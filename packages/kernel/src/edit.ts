@@ -17,6 +17,7 @@ import { refsOf, type Expr } from './expr';
 import { dependentClosure, stableTopologicalOrder } from './graph';
 import { nameProblem } from './names';
 import { exprDepth, MAX_EXPR_DEPTH } from './limits';
+import { releasedHelpers, renamedStyle } from './condition/release';
 
 export type EditResult<X extends object = object> =
   | ({ readonly ok: true; readonly doc: Document } & X)
@@ -85,9 +86,15 @@ export function addObject(doc: Document, spec: NewObject): EditResult<{ readonly
   return { ok: true, doc: { ...doc, nextId: id + 1, objects: [...doc.objects, obj] }, id };
 }
 
-/** The objects, claims, assumptions and rules a removal of `ids` would take with it. */
+/**
+ * The objects, claims, assumptions and rules a removal of `ids` would take with it. A point
+ * satisfying a condition takes its private helpers too (condition/release.ts, ADR-0273).
+ */
 export function dependents(doc: Document, ids: readonly number[]): Removal {
-  const objects = dependentClosure(doc.objects, ids);
+  const reached = dependentClosure(doc.objects, ids);
+  const helpers = releasedHelpers(doc, new Set(reached));
+  const objects =
+    helpers.length === 0 ? reached : dependentClosure(doc.objects, [...ids, ...helpers]);
   const gone = new Set(objects);
   const hits = (args: readonly Expr[]): boolean =>
     args.some((a) => refsOf(a).some((id) => gone.has(id)));
@@ -177,7 +184,8 @@ export function renameObject(doc: Document, id: number, name: string): EditResul
   }
   const objects = doc.objects.map((x) => {
     const n = renames.get(x.id);
-    return n === undefined ? x : { ...x, name: n };
+    if (n === undefined) return x;
+    return x.id === id ? { ...x, name: n, style: renamedStyle(doc, x) } : { ...x, name: n };
   });
   return { ok: true, doc: { ...doc, objects } };
 }

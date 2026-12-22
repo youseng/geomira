@@ -11,6 +11,7 @@
  * object hidden already, …) → { ok: false } with the reason, never an empty history entry.
  */
 import { findLayer, type DocObject, type Document, type Style } from '@geomira/kernel/document';
+import { dependents } from '@geomira/kernel/edit';
 import { refsOf } from '@geomira/kernel/expr';
 import { documentStyles } from '@geomira/scene/style';
 import { nameProblem } from '@geomira/kernel/names';
@@ -106,20 +107,22 @@ function layerEdits(objects: readonly DocObject[], layer: string): DocumentEdit[
 
 /**
  * The removals of a selection: an object that another selected object's removal takes with it
- * is left out (its `remove` would name an object that is gone), as are managed images, which
+ * (a dependent, or a helper of a point satisfying a condition, ADR-0273) is left out (its `remove` would name an object that is gone), as are managed images, which
  * follow their sources.
  */
 function removeEdits(state: EditorState, objects: readonly DocObject[]): DocumentEdit[] {
   const gone = new Set<number>();
   const edits: DocumentEdit[] = [];
   for (const o of state.doc.objects) {
-    if (refsOf(o.def).some((id) => gone.has(id))) {
+    if (gone.has(o.id) || refsOf(o.def).some((id) => gone.has(id))) {
       gone.add(o.id);
       continue;
     }
     if (!objects.includes(o) || o.managedBy !== undefined) continue;
     gone.add(o.id);
     edits.push({ kind: 'remove', id: o.id });
+    if (o.def.kind === 'call' && o.def.tool === 'condition_member')
+      for (const id of dependents(state.doc, [...gone]).objects) gone.add(id);
   }
   return edits;
 }

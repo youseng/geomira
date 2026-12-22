@@ -131,10 +131,12 @@ function itemCode(d: AsyDrawer, item: DisplayItem): string[] {
     if (item.fill !== null)
       out.push(`fill(${v.ident}, ${d.pen(paint.hex)}${opac(paint.alpha * d.f.theme.fillAlpha)});`);
     // Dashes restart at every vertex, as the canvas strokes each edge on its own (ADR-0028).
+    // The loop variable must not hide a polygon named i (ADR-0273; gm… is never an object).
+    const k = v.ident === 'i' ? 'gm_i' : 'i';
     out.push(
       dashPattern(item.style.dash, item.style.width).length === 0
         ? `draw(${v.ident}, ${strokePen(d, item, paint)});`
-        : `for (int i = 0; i < length(${v.ident}); ++i) draw(subpath(${v.ident}, i, i + 1), ${strokePen(d, item, paint)});`,
+        : `for (int ${k} = 0; ${k} < length(${v.ident}); ++${k}) draw(subpath(${v.ident}, ${k}, ${k} + 1), ${strokePen(d, item, paint)});`,
     );
   } else {
     if (item.fill !== null)

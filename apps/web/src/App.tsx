@@ -1,18 +1,10 @@
-import {
-  Component,
-  memo,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Undrawable } from '@geomira/scene/types';
 import type { Size } from '@geomira/scene/viewport';
 import { AboutContext } from './about';
 import { DEFAULT_PEN, PenControls } from './DrawTool';
 import { Board } from './Board';
+import { Boundary } from './Boundary';
 import { useDiscover } from './discovery-commands';
 import { useDiscoveryCanvas } from './discovery-view';
 import { CommandBar } from './CommandBar';
@@ -41,27 +33,6 @@ import { ToolSearch } from './ToolSearch';
 import { WorkspaceActions } from './WorkspaceActions';
 import { GettingStarted } from './GettingStarted';
 import { WorkspaceNotices } from './WorkspaceNotices';
-
-/** Catches render errors: the page shows them as internal errors with the debug report. */
-class Boundary extends Component<
-  { readonly children: ReactNode; readonly onError: (m: string) => void },
-  { failed: boolean }
-> {
-  override state = { failed: false };
-  static getDerivedStateFromError(): { failed: boolean } {
-    return { failed: true };
-  }
-  override componentDidCatch(error: Error): void {
-    this.props.onError(error.message);
-  }
-  override render(): ReactNode {
-    return this.state.failed ? (
-      <p className="muted">This panel failed to draw (see the error above).</p>
-    ) : (
-      this.props.children
-    );
-  }
-}
 
 /** The bars do not change during a drag: they render the settled state (note F of Run 9a). */
 const Hint = memo(ToolHint);
@@ -278,7 +249,7 @@ function PanelView({ app }: { app: ReturnType<typeof useApp> }) {
         onApplied={app.workspace.dismissGuide}
         onDiscover={app.discover}
       />
-      <Boundary onError={app.page.onInternal}>
+      <Boundary part="panel" onError={app.page.onInternal}>
         <SidePanel
           store={store}
           workspace={app.workspace}
@@ -356,7 +327,9 @@ export function App() {
         />
         <ToolsView {...{ store, tools, workspace }} state={settled} onDiscover={app.discover} />
         <Stage>
-          <Canvas app={app} />
+          <Boundary part="canvas" onError={page.onInternal} retry={snap.state.doc}>
+            <Canvas app={app} />
+          </Boundary>
           <FloatingNotice
             notice={snap.notice}
             onClose={() => {

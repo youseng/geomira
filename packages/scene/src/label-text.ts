@@ -3,7 +3,7 @@
  * default) or its `label` style text, both read with one grammar:
  *
  *   label  = { piece } ;
- *   piece  = "_" , group          (* subscript: M_a, M_{ab}, A_1 *)
+ *   piece  = "_" , ( digit , { digit } | group )   (* subscript: M_a, M_{ab}, A_1, X_200 *)
  *          | "^" , group          (* superscript *)
  *          | "'" , { "'" }        (* primes: ′ ″ ‴ ⁗, then repeated ′ *)
  *          | "*" , { "*" }        (* a managed image's stars, raised: A* *)
@@ -74,7 +74,7 @@ function escape(c: Cursor): string {
   while (j < c.s.length && /^[A-Za-z]$/u.test(c.s[j] ?? '')) j++;
   if (j > start) {
     const word = c.s.slice(start, j).join('');
-    const greek = GREEK[word];
+    const greek = Object.hasOwn(GREEK, word) ? GREEK[word] : undefined;
     c.i = j;
     return greek ?? `\\${word}`;
   }
@@ -109,13 +109,21 @@ function count(c: Cursor, ch: string): number {
   return n;
 }
 
+/** The digits at the cursor: a name's whole index is its subscript (X_200, ADR-0273). */
+function digits(c: Cursor): string {
+  const start = c.i;
+  while (/^[0-9]$/u.test(c.s[c.i] ?? '')) c.i++;
+  return c.s.slice(start, c.i).join('');
+}
+
 /** One piece at the cursor. */
 function piece(c: Cursor): LabelRun {
   const ch = c.s[c.i] ?? '';
   const last = c.i === c.s.length - 1;
   if ((ch === '_' || ch === '^') && !last) {
     c.i++;
-    return { text: group(c), pos: ch === '_' ? 'sub' : 'sup' };
+    if (ch === '^') return { text: group(c), pos: 'sup' };
+    return { text: digits(c) || group(c), pos: 'sub' };
   }
   if (ch === "'") {
     const n = count(c, "'");

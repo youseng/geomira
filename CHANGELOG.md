@@ -5,6 +5,13 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### Fixes before the public release (ADR-0273)
+
+- Open a shared drawing without the page going blank or freezing on unusual labels and formulas. If the canvas ever fails to draw, the panels stay available and it draws again once the text is corrected or another drawing is opened.
+- Remove a point satisfying a condition and enter it again under the same name. Renaming it changes its label on the canvas too.
+- Read `X_200` and `A_12` with the whole number as the subscript, on the canvas and in exports.
+- Compile TikZ exports of text boxes with formulas such as `x^\ldots`, and Asymptote exports of a dashed polygon named `i`.
+
 ### Discovery
 
 - Turn on **Discovery (beta)** in **View → Settings** to try both searches. It starts off. Turning it off cancels searches and closes previews. Saved claims and current verdicts stay available.

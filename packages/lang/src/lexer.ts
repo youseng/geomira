@@ -203,11 +203,11 @@ function spellingHint(c: Cursor, ch: string): string {
 function lexEscape(c: Cursor): void {
   const start = c.i;
   const word = escapeWord(c);
-  if (GREEK[word] !== undefined) {
+  if (Object.hasOwn(GREEK, word)) {
     lexName(c);
     return;
   }
-  const sym = SYMBOL_ESCAPES[word];
+  const sym = Object.hasOwn(SYMBOL_ESCAPES, word) ? SYMBOL_ESCAPES[word] : undefined;
   c.i += 1 + word.length;
   if (sym !== undefined) {
     push(c, 'punct', start, c.src.slice(start, c.i), sym);
@@ -326,10 +326,11 @@ function lexName(c: Cursor): void {
   for (;;) {
     const ch = at(c);
     if (ch === '\\') {
-      const g = GREEK[escapeWord(c)];
+      const word = escapeWord(c);
+      const g = Object.hasOwn(GREEK, word) ? GREEK[word] : undefined;
       if (g === undefined) break;
       value += g;
-      c.i += 1 + escapeWord(c).length;
+      c.i += 1 + word.length;
     } else if (value === '' ? LOWER_OR_GREEK.test(ch) : NAME_CONT.test(ch)) {
       value += ch;
       c.i += ch.length;
