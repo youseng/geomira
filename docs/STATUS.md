@@ -9,7 +9,7 @@ Built on the check below, on the same branch. The maintainer asked for these nin
 - Claim marks show whether the claim holds, fails or is undefined → `packages/scene/test/claim-colour.test.ts`, `apps/web/test/claim-standings.test.ts`
 - Automatic point labels keep off strokes → `packages/scene/test/label-strokes.test.ts`
 - One-row phone header, panels in a sheet, panels closed on a tablet, Share button, zoom buttons under the drawing, Restore in the file menu → `apps/web/e2e/workspace-layout.spec.ts`
-- A new point off screen refits the view until the user chooses one → `apps/web/test/fit-new.test.ts`, `apps/web/e2e/workspace-layout.spec.ts`
+- A new point off screen refits the view until the user chooses one, and Undo gives the earlier view back → `apps/web/test/fit-new.test.ts`, `apps/web/e2e/workspace-layout.spec.ts`
 - The selection bar is beside the selection and never over a drawn point. It sets colour and line style and starts tools → `apps/web/test/selbar-place.test.ts`, `packages/editor/test/selection-style.test.ts`, `apps/web/e2e/workspace-layout.spec.ts`
 - One-line object rows with colour, drag mark, parents and search → `packages/editor/test/selection-style.test.ts`, `apps/web/e2e/workspace-layout.spec.ts`
 - Palette names, Pinned and Recent, and a picture of the picks in each tool card → `packages/editor/test/tool-demo.test.ts`, `apps/web/e2e/workspace-layout.spec.ts`
@@ -54,14 +54,14 @@ ok   forbidden-words: 2542 files scanned, 0 violation(s)
 ✔ no dependency violations found (1523 modules, 9310 dependencies cruised)
 ```
 
-`pnpm lint` and `pnpm test:coverage`: still running when this was written, no result yet.
+`pnpm lint`: no error, every file formatted. `pnpm test:coverage` on `3c866ee1`: 846 files, 7281 tests passed; 95.58 % statements, 90.42 % branches, 99.29 % functions, 98.17 % lines.
 
 Browser tests in the build container (Chromium, desktop and phone):
 
 - Public build: 552 passed and 11 failed in the full run. The causes were fixed or the baselines redrawn, and the affected files then passed. The full run was not repeated.
 - Internal build: 576 passed and 7 failed. Six were screenshot baselines, now redrawn. The seventh, `flows-review.spec.ts:85` (the canvas takes a new pixel ratio), fails here in the same way on `b1a5375d`, before this work.
 
-CI (Chromium, Firefox, WebKit): no result yet.
+CI run 51247797922 on `3c866ee1`: verify and exports passed, the browser job failed. It found two faults, now fixed: a ring on the canvas stayed after the Objects panel closed under the pointer (WebKit), and a problem code was cut in the phone header at 430 px. Its trace also showed a third: Undo of far points left the figure small. Three baselines differed only in the fonts and are now CI's own renderings.
 
 ## Check before the public release (ADR-0273) • NOT ACCEPTED, awaiting maintainer review
 
