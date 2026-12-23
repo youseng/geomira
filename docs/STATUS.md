@@ -63,6 +63,8 @@ Browser tests in the build container (Chromium, desktop and phone):
 
 CI run 51247797922 on `3c866ee1`: verify and exports passed, the browser job failed. It found two faults, now fixed: a ring on the canvas stayed after the Objects panel closed under the pointer (WebKit), and a problem code was cut in the phone header at 430 px. Its trace also showed a third: Undo of far points left the figure small. Three baselines differed only in the fonts and are now CI's own renderings.
 
+CI run 51257112314 on `6ea741b1`: verify and exports passed, one browser test failed in WebKit (`shortlist.spec.ts:288`). Crossing 350 px reported a `ResizeObserver` loop, which the page shows as an internal error. Reproduced on every try in WebKitGTK 2.52.6 in the build container. With the page's root observed too, 104 window sizes across every breakpoint gave no error there.
+
 ## Check before the public release (ADR-0273) • NOT ACCEPTED, awaiting maintainer review
 
 Base `63869c1` on `main`. A search for faults that the suites do not cover, on the public build and the source packages.
