@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { EditorState } from '@geomira/editor/state';
 import type { Scene } from '@geomira/scene/types';
 import type { Size, Vec2 } from '@geomira/scene/viewport';
@@ -50,19 +50,25 @@ export function useSelectionBarSpot(p: {
   const at =
     !floats || corner === null || size === null ? null : { x: corner.x, y: corner.y - size.height };
   const shown = at !== null;
+  const measure = useCallback(() => {
+    const el = ref.current;
+    if (el === null) return;
+    const { offsetWidth: width, offsetHeight: height } = el;
+    setBar((old) => (old.width === width && old.height === height ? old : { width, height }));
+  }, []);
+  // The buttons of a new selection arrive in two updates. Each is measured before it is painted:
+  // the observer runs later, and until then the larger bar would cover a point.
+  useLayoutEffect(() => {
+    if (shown && !dragging) measure();
+  });
   useLayoutEffect(() => {
     const el = ref.current;
     if (!shown || el === null) return undefined;
-    const measure = () => {
-      const { offsetWidth: width, offsetHeight: height } = el;
-      setBar((old) => (old.width === width && old.height === height ? old : { width, height }));
-    };
     const observer = new ResizeObserver(measure);
     observer.observe(el, { box: 'border-box' });
-    measure();
     return () => {
       observer.disconnect();
     };
-  }, [shown]);
+  }, [shown, measure]);
   return { ref, at, hidden: floats && dragging };
 }
