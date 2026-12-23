@@ -112,20 +112,20 @@ gm_dot(X, 0.05625, gmc3, 1);
 // V
 gm_dot(V, 0.05625, gmc3, 1);
 label("$\Gamma$", (-1.931815, 0.068185), (1, 1), gmc0); // label of e
-label("$A$", (2.102278, 0.102278), (1, 1), gmc3); // label of A
-label("$B$", (0.102278, 1.102278), (1, 1), gmc3); // label of B
+label("$A$", (2.144643, 0), (1, 0), gmc3); // label of A
+label("$B$", (-0.102278, 1.102278), (-1, 1), gmc3); // label of B
 label("$C$", (-2.102278, 0.102278), (-1, 1), gmc3); // label of C
 label("$D$", (0.102278, -1.102278), (1, -1), gmc3); // label of D
 label("$E$", (1.302278, 0.902278), (1, 1), gmc3); // label of E
 label("$O$", (0.102278, 0.102278), (1, 1), gmc3); // label of O
 label("$H1$", (0.897722, 0.897722), (-1, -1), gmc3); // label of H1
-label("$H2$", (2.102278, 0.602278), (1, 1), gmc3); // label of H2
+label("$H2$", (1.897722, 0.602278), (-1, 1), gmc3); // label of H2
 label("$H3$", (-0.897722, -0.897722), (1, 1), gmc3); // label of H3
 label("$H4$", (4.102278, 0.352278), (1, 1), gmc3); // label of H4
 label("$H5$", (0.602278, 2.102278), (1, 1), gmc3); // label of H5
 label("$G$", (5.102278, 0.302278), (1, 1), gmc3); // label of G
 label("$P$", (2.897722, 2.102278), (-1, 1), gmc3); // label of P
-label("$T$", (1.231055, 0.768945), (-1, 1), gmc3); // label of T
+label("$T$", (1.435611, 0.564389), (1, -1), gmc3); // label of T
 label("$X$", (0.732051, 1.221383), (0, -1), gmc3); // label of X
 label("$V$", (0.102278, -3.102278), (1, -1), gmc3); // label of V
 draw(box((-4.642857, -3.857143), (5.642857, 3.857143)), invisible); // the picture is the view: all of it, nothing outside

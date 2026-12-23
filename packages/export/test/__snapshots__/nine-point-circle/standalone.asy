@@ -9,7 +9,7 @@ pen gm_paper = rgb("FBFBF8");
 pair gm_lo = (-3.35, -1.8588834764831845), gm_hi = (6.35, 5.841116523516815);
 pen gmc0 = rgb("1B1F24");
 pen gmc1 = rgb("1F6FD1");
-pen gmc2 = rgb("C43D44");
+pen gmc2 = rgb("326A8F");
 
 // ---- helpers ----
 // A line p + t*d, t in [lo, hi] where haslo / hashi (a segment: [0, 1]; a ray: [0, oo)).

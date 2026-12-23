@@ -15,6 +15,7 @@ import { ConditionStatus } from './ConditionStatus';
 import { ClaimFeedback } from './claim-results';
 import { DialogView } from './DialogView';
 import { Header, type HeaderProps } from './Header';
+import { useClaimStandings } from './claim-standings';
 import { DocumentFiles } from './DocumentFiles';
 import { PersistencePanel } from './PersistencePanel';
 import { useAutosave, useFitOnOpen, useInternalErrors, useStartup } from './hooks';
@@ -119,11 +120,12 @@ function useApp() {
   );
   // A viewed special position or branch fix replaces it, a draft too (ADR-0035, ADR-0036).
   const found = useDiscoveryCanvas(page.discovery, store, styled, state.doc);
+  const claims = useClaimStandings(found.scene, state.doc, snap.openCount);
   return {
     ...{ page, canvasRef, commandRef, setSize, panels, dialog, setDialog, header, size },
     ...{ workspace, searchRef, choose, discover, tools, pen, setPen },
     ...useUndrawable(),
-    ...{ claimBox, style, shown: found.scene, highlight: found.highlight },
+    ...{ claimBox, style, ...claims, highlight: found.highlight },
   };
 }
 
@@ -241,7 +243,12 @@ function PageHeader({
 function PanelView({ app }: { app: ReturnType<typeof useApp> }) {
   const { store, snap } = app.page;
   return (
-    <ClaimFeedback openCount={snap.openCount} doc={snap.state.doc} registry={store.env.registry}>
+    <ClaimFeedback
+      openCount={snap.openCount}
+      doc={snap.state.doc}
+      registry={store.env.registry}
+      onJudged={app.onJudged}
+    >
       <Commands
         store={store}
         size={app.size}

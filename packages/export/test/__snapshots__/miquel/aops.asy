@@ -8,7 +8,7 @@ pen gm_paper = rgb("FBFBF8");
 // The region the screen draws (the view and a margin): lines are cut to it.
 pair gm_lo = (-5.409645292680986, -5.117632119799227), gm_hi = (8.518409456484985, 5.938658763559328);
 pen gmc0 = rgb("1B1F24");
-pen gmc1 = rgb("C43D44");
+pen gmc1 = rgb("326A8F");
 
 // ---- helpers ----
 // A circle: center c, radius r.

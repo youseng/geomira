@@ -21,6 +21,7 @@ import type { Registry } from '@geomira/kernel/registry';
 import { assertNever } from '@geomira/num/assert';
 import { print } from '@geomira/lang/print';
 import type { Size } from '@geomira/scene/viewport';
+import { currentStandings } from './claim-current';
 import { CopyButton } from './Dialogs';
 import { Modal } from './Modal';
 import { drawDisplay, LIGHT_THEME, NO_UI } from './render';
@@ -175,15 +176,17 @@ export function ExportDialog(p: ExportDialogProps) {
   const [variant, setVariant] = useState<Variant>({ standalone: false, aops: false, ratio: 2 });
   const { state, registry, size } = p;
   const text = useMemo(() => print(state.doc), [state.doc]);
+  const standings = useMemo(() => currentStandings(state.doc, registry), [state.doc, registry]);
   const result = useMemo(() => {
     if (size === null) return { ok: false as const, problem: 'the canvas has no size yet' };
     const frame = exportFrame(state.doc, state.values.values, {
       view: { viewport: state.viewport, size },
+      standings,
     });
     return frame.ok
       ? { ok: true as const, out: exportAs(frame.frame, choiceOf(format, variant), registry) }
       : frame;
-  }, [state, size, format, variant, registry]);
+  }, [state, size, format, variant, registry, standings]);
   return (
     <Modal title="Export" onClose={p.onClose} className="export-dialog">
       <h2>Export</h2>

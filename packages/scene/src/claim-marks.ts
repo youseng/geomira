@@ -7,6 +7,7 @@ import { numOf, pointOf, undef, type Value } from '@geomira/kernel/value';
 import { FloatField } from '@geomira/num/float-field';
 import { fromInteger } from '@geomira/num/rational';
 import type { ToleranceContext } from '@geomira/num/tolerance';
+import { claimAccent } from './claim-colour';
 import { shapeOf } from './shapes';
 import type { Dash, Primitive } from './types';
 
@@ -15,7 +16,6 @@ function markCount(count: number) {
   return numOf(count, fromInteger(count));
 }
 type Arrow = NonNullable<Primitive['arrow']>;
-const COLORS = ['#c43d44', '#995519', '#854a96', '#326a8f'];
 
 class ClaimDrawing {
   readonly marks: Primitive[] = [];
@@ -47,7 +47,7 @@ class ClaimDrawing {
       label: null,
       shape: r.shape,
       style: {
-        color: COLORS[Math.floor(this.group / 3) % COLORS.length] ?? '#c43d44',
+        color: claimAccent(this.group),
         width,
         dash,
         opacity: 1,
@@ -237,7 +237,10 @@ function drawRelation(m: ClaimDrawing) {
   if (!m.marks.length) for (const a of m.args) m.draw(a, 'dashed');
 }
 
-/** Draw the assertion independently of its truth, using only current values. */
+/**
+ * Draw the assertion independently of its truth, using only current values; claim-colour.ts
+ * then shows how it stands (ADR-0274).
+ */
 export function claimMarks(
   doc: Document,
   values: ReadonlyMap<number, GeometryValue>,

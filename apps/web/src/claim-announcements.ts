@@ -5,7 +5,7 @@ import type { ClaimValue } from '@geomira/claims/eval-claim';
 type Verdict = ClaimValue['value'];
 type Results = ReadonlyMap<number, ClaimValue>;
 
-function sameStatement(a: Claim, b: Claim): boolean {
+export function sameStatement(a: Claim, b: Claim): boolean {
   return (
     a === b ||
     (a.kind === b.kind &&

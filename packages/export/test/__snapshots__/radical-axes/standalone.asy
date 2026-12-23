@@ -8,7 +8,7 @@ pen gm_paper = rgb("FBFBF8");
 // The region the screen draws (the view and a margin): lines are cut to it.
 pair gm_lo = (-8.185, -5.835), gm_hi = (12.185, 10.335);
 pen gmc0 = rgb("1B1F24");
-pen gmc1 = rgb("C43D44");
+pen gmc1 = rgb("326A8F");
 
 // ---- helpers ----
 // A line p + t*d, t in [lo, hi] where haslo / hashi (a segment: [0, 1]; a ray: [0, oo)).

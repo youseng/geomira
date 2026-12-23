@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import pkg from '../package.json' with { type: 'json' };
 import * as bounds from '../src/bounds';
 import * as build from '../src/build';
+import * as claimColour from '../src/claim-colour';
 import * as clip from '../src/clip';
 import * as coincide from '../src/coincide';
 import * as display from '../src/display';
@@ -63,6 +64,10 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   './clip': {
     module: clip,
     names: ['clipCircle', 'clipLine', 'clipPolygon', 'inside', 'intersectSpans', 'wrap'],
+  },
+  './claim-colour': {
+    module: claimColour,
+    names: ['CLAIM_ACCENTS', 'CLAIM_FALSE', 'CLAIM_UNDEFINED', 'claimAccent', 'withClaimStandings'],
   },
   './label-text': { module: labelText, names: ['parseLabel'] },
   './labels': { module: labels, names: ['NEAR_PX', 'placeLabels'] },

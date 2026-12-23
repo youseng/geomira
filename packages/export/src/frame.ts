@@ -10,6 +10,7 @@ import type { Document } from '@geomira/kernel/document';
 import type { Value } from '@geomira/kernel/value';
 import { sceneBounds } from '@geomira/scene/bounds';
 import { buildScene } from '@geomira/scene/build';
+import { withClaimStandings, type ClaimStanding } from '@geomira/scene/claim-colour';
 import { layout, type DisplayList } from '@geomira/scene/display';
 import type { Scene } from '@geomira/scene/types';
 import { fitViewport, viewProblem, type Size, type View } from '@geomira/scene/viewport';
@@ -31,6 +32,8 @@ export interface ExportOptions {
   /** The view to export (the canvas's); default: the @viewport, else a fit. */
   readonly view?: View;
   readonly theme?: ExportTheme;
+  /** How the claims stand in this figure, for the colour of their marks (ADR-0274). */
+  readonly standings?: ReadonlyMap<number, ClaimStanding>;
   /** How a star of an image name is written in TeX labels (default `*`). */
   readonly star?: string;
 }
@@ -64,7 +67,7 @@ export function exportFrame(
   values: ReadonlyMap<number, Value<number>>,
   options: ExportOptions = {},
 ): FrameResult {
-  const scene = buildScene(doc, values);
+  const scene = withClaimStandings(buildScene(doc, values), options.standings ?? new Map());
   const view = options.view ?? defaultView(doc, scene);
   const problem = viewProblem(view);
   if (problem !== undefined) return { ok: false, problem };

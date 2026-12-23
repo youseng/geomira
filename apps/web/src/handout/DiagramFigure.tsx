@@ -1,14 +1,23 @@
 import { useMemo } from 'react';
 import type { EditorState } from '@geomira/editor/state';
+import type { ClaimStanding } from '@geomira/scene/claim-colour';
 import type { PlacedLabel } from '@geomira/scene/types';
 import type { Size } from '@geomira/scene/viewport';
 import { exportFrame } from '@geomira/export/frame';
 import { EXPORT_THEME, warningText } from '@geomira/export/paint';
 import { toSvg } from '@geomira/export/svg';
+import { currentStandings } from '../claim-current';
 import { BoxContent, boxCss } from '../TextBoxes';
 import type { Diagram } from './model';
 
-export function diagramFrame(state: EditorState, size: Size, block: Diagram) {
+type Standings = ReadonlyMap<number, ClaimStanding>;
+
+export function diagramFrame(
+  state: EditorState,
+  size: Size,
+  block: Diagram,
+  standings: Standings = new Map(),
+) {
   const doc = {
     ...state.doc,
     meta: {},
@@ -17,13 +26,14 @@ export function diagramFrame(state: EditorState, size: Size, block: Diagram) {
     claims: block.marks ? state.doc.claims : [],
   };
   return exportFrame(doc, state.values.values, {
+    standings,
     view: { size, viewport: block.viewport },
     theme: { ...EXPORT_THEME, paper: '#ffffff' },
   });
 }
 
-function figureContent(state: EditorState, size: Size, block: Diagram) {
-  const f = diagramFrame(state, size, block);
+function figureContent(state: EditorState, size: Size, block: Diagram, standings: Standings) {
+  const f = diagramFrame(state, size, block, standings);
   if (!f.ok) return f;
   const frame = f.frame;
   const svg = toSvg({
@@ -92,17 +102,25 @@ export function DiagramFigure({
     const width = (widthMm * 96) / 25.4;
     return { width, height: (width * size.height) / size.width };
   }, [widthMm, size]);
+  const { doc, values } = state;
+  // Resizing a diagram lays it out again and again; its claims are judged once.
+  const standings = useMemo(() => currentStandings(doc, values.registry), [doc, values.registry]);
   // Keep the world's visible rectangle, but lay out labels and strokes in paper pixels.
   const result = useMemo(
     () =>
-      figureContent(state, printSize, {
-        ...block,
-        viewport: {
-          ...block.viewport,
-          zoom: (block.viewport.zoom * printSize.width) / size.width,
+      figureContent(
+        state,
+        printSize,
+        {
+          ...block,
+          viewport: {
+            ...block.viewport,
+            zoom: (block.viewport.zoom * printSize.width) / size.width,
+          },
         },
-      }),
-    [state, printSize, block, size],
+        standings,
+      ),
+    [state, printSize, block, size, standings],
   );
   if (!result.ok)
     return (
