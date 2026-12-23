@@ -27,6 +27,7 @@ import {
 } from './gestures';
 import { selectBox } from './box-select';
 import { timeout } from './long-press';
+import { useTheme } from './theme';
 import { drawDisplay, drawPreview, LIGHT_THEME, measuredWidth, type UiState } from './render';
 import type { EditorStore } from './store';
 import { useSurface, useWheelZoom } from './surface';
@@ -132,6 +133,7 @@ function useFrame(props: BoardProps, display: DisplayList | null) {
   const selected = useMemo(() => new Set(selection), [selection]);
   const ringed = useMemo(() => new Set(highlight), [highlight]);
   const fonts = useLabelFace();
+  const theme = useTheme();
   const [cursor, setCursor] = useState<Vec2 | null>(null);
   const tool = usePreview(store, display, cursor, toolState);
   const built = useMemo(
@@ -158,9 +160,9 @@ function useFrame(props: BoardProps, display: DisplayList | null) {
       y: canvas.height / display.view.size.height,
     };
     // Text boxes are the overlay's (TextBoxes.tsx, ADR-0085).
-    drawDisplay(ctx, display, ui, LIGHT_THEME, scale, 'dom');
-    if (preview !== null) drawPreview(ctx, preview, LIGHT_THEME, scale);
-  }, [canvasRef, display, hover, selected, ringed, targets, fonts, preview]);
+    drawDisplay(ctx, display, ui, theme, scale, 'dom');
+    if (preview !== null) drawPreview(ctx, preview, theme, scale);
+  }, [canvasRef, display, hover, selected, ringed, targets, fonts, preview, theme]);
   return { cursor, setCursor };
 }
 

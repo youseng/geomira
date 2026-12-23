@@ -10,6 +10,7 @@ import { numericCoeffs } from '../conic-form';
  * is read as the coefficients |X − O|² − r² only here.
  */
 import { inexact, isInexact, type Field, type Inexact } from '@geomira/num/field';
+import { FloatField } from '@geomira/num/float-field';
 import { fromNumber } from '@geomira/num/rational';
 import {
   circleCoeffs,
@@ -76,7 +77,7 @@ function knownRef<T>(F: Field<T>, k: Round<T>): Vec<number> | undefined {
   return k.anchor === undefined ? undefined : num(k.anchor);
 }
 
-const dist2 = (p: Vec<number>, q: Vec<number>) => (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
+export const dist2 = (p: Vec<number>, q: Vec<number>) => (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
 
 /**
  * The vertex of a central conic nearest to `toward` (floats), or undefined (no finite centre).
@@ -112,6 +113,14 @@ function vertexNear(q: Coeffs<number>, toward: Vec<number>): Vec<number> | undef
     }
   }
   return best;
+}
+
+/**
+ * A point of the figure at a curve (floats): its known point (anchor, circle centre), or the
+ * vertex nearest to `toward`. Degenerate case: an anchorless conic without a vertex → undefined.
+ */
+export function pointAt(k: Round<number>, toward: Vec<number>): Vec<number> | undefined {
+  return knownRef(FloatField, k) ?? vertexNear(coeffs(FloatField, k), toward);
 }
 
 /**

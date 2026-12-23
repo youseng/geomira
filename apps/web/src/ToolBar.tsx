@@ -11,7 +11,7 @@ import { toolPrompt } from '@geomira/editor/prompt';
 import type { EditorState } from '@geomira/editor/state';
 import { keyCap } from '@geomira/editor/tool-groups';
 import { toolUI, type ToolUI } from '@geomira/editor/tools';
-import { SrOnly, ToolIcon } from './icons';
+import { ToolIcon } from './icons';
 import { roveFocus } from './roving';
 import type { EditorStore } from './store';
 import type { CardHandlers, ToolCardControl } from './tool-card';
@@ -33,6 +33,9 @@ export interface PaletteProps extends ToolBarProps {
   /** Folds or opens a group; without it the headings are plain text. */
   readonly onFold?: (group: string) => void;
   readonly onDiscover?: Discover | undefined;
+  /** Whether each tool shows its name beside its icon (ADR-0275), and changing it. */
+  readonly names?: boolean;
+  readonly onNames?: () => void;
 }
 
 const DISCOVERY_GROUP = { id: 'discovery', label: 'Discover', tools: [] } as const;
@@ -95,7 +98,12 @@ export function Palette(p: PaletteProps) {
   });
   const stop = stops.includes(focus) ? focus : stops[0];
   return (
-    <nav className="palette" aria-label="Tool palette">
+    <nav className={`palette${p.names === true ? ' with-names' : ''}`} aria-label="Tool palette">
+      {p.onNames && (
+        <button type="button" className="names-toggle" onClick={p.onNames}>
+          {p.names === true ? 'Icons only' : 'Show names'}
+        </button>
+      )}
       {p.quick}
       <div
         role="toolbar"
@@ -223,7 +231,7 @@ function PaletteTool({
       <span className="k" aria-hidden="true">
         {keyCap(t.key)}
       </span>
-      <SrOnly>{t.label}</SrOnly>
+      <span className="sr-only">{t.label}</span>
     </button>
   );
 }

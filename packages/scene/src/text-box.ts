@@ -244,47 +244,57 @@ function script(text: string, table: Readonly<Record<string, string>>, mark: str
 }
 
 /** A command at `i` (after the backslash): its reading and the index after it. */
-function command(tex: string, i: number): [string, number] {
+function command(tex: string, i: number, depth: number): [string, number] {
   const m = /^[A-Za-z]+/u.exec(tex.slice(i));
   const name = m === null ? (tex[i] ?? '') : m[0];
   const at = i + Math.max(1, name.length);
   if (name === 'frac' || name === 'dfrac' || name === 'tfrac') {
     const [a, j] = group(tex, at);
     const [b, k] = group(tex, j);
-    const [x, y] = [plainMath(a), plainMath(b)];
+    const [x, y] = [read(a, depth + 1), read(b, depth + 1)];
     const wrap = (s: string) => (Array.from(s).length > 1 ? `(${s})` : s);
     return [`${wrap(x)}/${wrap(y)}`, k];
   }
   if (name === 'sqrt') {
     const [a, j] = group(tex, at);
-    return [`√${Array.from(plainMath(a)).length > 1 ? `(${plainMath(a)})` : plainMath(a)}`, j];
+    // Read once: reading the group again at every level doubles the time per nested root.
+    const x = read(a, depth + 1);
+    return [`√${Array.from(x).length > 1 ? `(${x})` : x}`, j];
   }
   if (['text', 'mathrm', 'mathit', 'mathbf', 'operatorname', 'overline', 'mathbb'].includes(name)) {
     const [a, j] = group(tex, at);
-    return [name === 'text' ? a : plainMath(a), j];
+    return [name === 'text' ? a : read(a, depth + 1), j];
   }
   if (name === 'left' || name === 'right') return ['', at];
-  return [SYMBOLS[name] ?? name, at];
+  return [Object.hasOwn(SYMBOLS, name) ? (SYMBOLS[name] ?? name) : name, at];
 }
+
+/** The deepest group read (ADR-0273): recursion without a bound overflows the stack. */
+const MAX_NESTING = 100;
 
 /**
  * The plain-text reading of a formula for surfaces without TeX: commands as their symbols
  * (\pi → π, \le → ≤), \frac{a}{b} → a/b, \sqrt{x} → √x, scripts in Unicode where they exist
  * (^2 → ², _1 → ₁, ^\circ → °), braces dropped, spaces kept as typed. Unknown commands keep
- * their name.
+ * their name. A group nested deeper than MAX_NESTING is kept as written.
  */
 export function plainMath(tex: string): string {
+  return read(tex, 0);
+}
+
+function read(tex: string, depth: number): string {
+  if (depth > MAX_NESTING) return tex;
   let out = '';
   let i = 0;
   while (i < tex.length) {
     const c = tex[i] ?? '';
     if (c === '\\') {
-      const [s, j] = command(tex, i + 1);
+      const [s, j] = command(tex, i + 1, depth);
       out += s;
       i = j;
     } else if (c === '^' || c === '_') {
       const [g, j] = group(tex, i + 1);
-      out += script(plainMath(g), c === '^' ? SUP : SUB, c);
+      out += script(read(g, depth + 1), c === '^' ? SUP : SUB, c);
       i = j;
     } else if (c === '{' || c === '}') {
       i += 1;

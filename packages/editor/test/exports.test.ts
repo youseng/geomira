@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import pkg from '../package.json' with { type: 'json' };
+import * as toolDemoMod from '../src/tool-demo';
 import * as stateMod from '../src/state';
 import * as editMod from '../src/edit';
 import * as resultMod from '../src/result';
@@ -51,6 +52,7 @@ import * as selectionBuildMod from '../src/selection-build';
 import * as pickTargetsMod from '../src/pick-targets';
 
 const SURFACE: Record<string, { module: object; names: string[] }> = {
+  './tool-demo': { module: toolDemoMod, names: ['toolDemo'] },
   './trace': {
     module: traceMod,
     names: [
@@ -156,7 +158,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   './keymap': { module: keymapMod, names: ['KEYMAP', 'helpSections', 'keyAction', 'keyText'] },
   './panels': {
     module: panelsMod,
-    names: ['claimRows', 'hypothesisRows', 'objectsByLayer', 'statementLines'],
+    names: ['claimRows', 'hypothesisRows', 'objectsByLayer', 'searchObjects', 'statementLines'],
   },
   './restore': { module: restoreMod, names: ['openAtStartup', 'restoreOffer', 'restoredSession'] },
   './tool-groups': { module: toolGroupsMod, names: ['TOOL_GROUPS', 'keyCap', 'toolGroup'] },
@@ -242,7 +244,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   './tool-form': { module: toolFormMod, names: ['toolForm'] },
   './selection-build': {
     module: selectionBuildMod,
-    names: ['buildFromSelection', 'selectionPreview', 'selectionSuggestions'],
+    names: ['buildFromSelection', 'selectionPreview', 'selectionStarts', 'selectionSuggestions'],
   },
   './pick-targets': { module: pickTargetsMod, names: ['pickTargets'] },
   './script-ink': {

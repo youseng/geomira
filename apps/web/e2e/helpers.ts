@@ -41,6 +41,10 @@ export async function command(page: Page, line: string): Promise<void> {
 }
 
 export async function tab(page: Page, name: string): Promise<void> {
+  // ADR-0275: a tablet starts with its panels closed; they open from the header.
+  const width = page.viewportSize()?.width ?? 1280;
+  if (width > 760 && width <= 1023 && !(await page.getByRole('tablist').isVisible()))
+    await page.getByRole('button', { name: 'Figure panels', exact: true }).click();
   await page.getByRole('tab', { name, exact: true }).click();
 }
 

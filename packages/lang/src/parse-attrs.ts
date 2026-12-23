@@ -32,7 +32,8 @@ export const STYLE_WORD_LIST: readonly string[] = Object.freeze(Object.keys(STYL
 
 function styleWord(c: Cursor): Attr | undefined {
   const t = next(c);
-  const w = t === undefined ? undefined : STYLE_WORDS[t.value];
+  const w =
+    t !== undefined && Object.hasOwn(STYLE_WORDS, t.value) ? STYLE_WORDS[t.value] : undefined;
   if (t === undefined || w === undefined) {
     fail(
       c,

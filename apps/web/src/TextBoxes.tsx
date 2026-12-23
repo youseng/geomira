@@ -31,8 +31,9 @@ import type { TextBoxStyle } from '@geomira/scene/text-box';
 import type { PlacedLabel } from '@geomira/scene/types';
 import { toScreen, toWorld, type Vec2 } from '@geomira/scene/viewport';
 import { around, type Box } from './card-place';
-import { boxFamily } from './render-box';
-import { LIGHT_THEME } from './render';
+import { boxFamily, boxInk } from './render-box';
+import { LIGHT_THEME, type Theme } from './render';
+import { useTheme } from './theme';
 import type { EditorStore } from './store';
 import { logicalPoint } from './surface-coordinates';
 
@@ -100,7 +101,13 @@ export function BoxContent({ text }: { readonly text: string }) {
 }
 
 /** The CSS of a box: corner, font, colours, width (CSS px of the overlay). */
-export function boxCss(at: Vec2, s: TextBoxStyle, color: string | null, k: number): CSSProperties {
+export function boxCss(
+  at: Vec2,
+  s: TextBoxStyle,
+  color: string | null,
+  k: number,
+  theme: Theme = LIGHT_THEME,
+): CSSProperties {
   const fill = paletteColour(s.fill);
   return {
     left: at.x * k,
@@ -109,7 +116,7 @@ export function boxCss(at: Vec2, s: TextBoxStyle, color: string | null, k: numbe
     fontSize: s.size * k,
     lineHeight: `${String(lineHeight(s) * k)}px`,
     padding: boxPadding(s) * k,
-    color: color ?? LIGHT_THEME.foreground,
+    color: boxInk(color, fill !== null, theme),
     ...(fill === null ? {} : { background: fill }),
     ...(s.width === null ? {} : { width: (s.width + 2 * boxPadding(s)) * k }),
   };
@@ -164,6 +171,7 @@ function useHandleDrag(p: TextBoxesProps, l: PlacedLabel) {
 }
 
 function ShownBox(p: TextBoxesProps & { readonly l: PlacedLabel; readonly k: number }) {
+  const theme = useTheme();
   const { l, k, store } = p;
   const drag = useHandleDrag(p, l);
   if (l.box === undefined) return null;
@@ -172,7 +180,7 @@ function ShownBox(p: TextBoxesProps & { readonly l: PlacedLabel; readonly k: num
   return (
     <div
       className={selected ? 'text-box tb-selected' : 'text-box'}
-      style={{ ...boxCss(l.at, l.box.style, l.color, k), opacity: l.opacity }}
+      style={{ ...boxCss(l.at, l.box.style, l.color, k, theme), opacity: l.opacity }}
       data-name={name}
       onDoubleClick={() => {
         p.onTyping({ kind: 'object', id: l.id, created: false });
@@ -219,6 +227,7 @@ function typingPlace(
 }
 
 function TypingBox(p: TextBoxesProps & { readonly t: Typing; readonly k: number }) {
+  const theme = useTheme();
   const { store, t, k, onTyping } = p;
   const ref = useRef<HTMLTextAreaElement>(null);
   const last = useRef<Vec2 | null>(null);
@@ -256,7 +265,7 @@ function TypingBox(p: TextBoxesProps & { readonly t: Typing; readonly k: number 
   };
   const colour = paletteColour(place.style.color ?? null);
   return (
-    <div className="text-box tb-typing" style={boxCss(place.at, style, colour, k)}>
+    <div className="text-box tb-typing" style={boxCss(place.at, style, colour, k, theme)}>
       <TextArea
         ref={ref}
         text={text}

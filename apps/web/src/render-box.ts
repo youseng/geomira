@@ -41,12 +41,29 @@ export function boxFont(style: TextBoxStyle): string {
   return `${String(style.size)}px ${boxFamily(style.font)}`;
 }
 
+/** The ink of a box with a background: the light theme's, in every theme. */
+const PAPER_INK = '#1b1f24';
+
+/**
+ * A box's text colour. A box with its own background is a sheet of paper on the canvas: it
+ * keeps its colours in the dark theme (ADR-0276). Other text follows the theme.
+ */
+export function boxInk(
+  color: string | null,
+  filled: boolean,
+  theme: { readonly foreground: string; readonly drawn?: (css: string) => string },
+): string {
+  if (filled) return color ?? PAPER_INK;
+  if (color === null) return theme.foreground;
+  return theme.drawn === undefined ? color : theme.drawn(color);
+}
+
 /** Draws a text box's background and lines at its label's corner. */
 export function drawBox(
   ctx: BoxCanvas,
   l: PlacedLabel,
   box: PlacedBox,
-  theme: { readonly foreground: string },
+  theme: { readonly foreground: string; readonly drawn?: (css: string) => string },
   fonts: { set(font: string): void },
 ): void {
   const s = box.style;
@@ -62,7 +79,7 @@ export function drawBox(
     ctx.fillStyle = fill;
     ctx.fillRect(l.at.x, l.at.y, width, height);
   }
-  ctx.fillStyle = l.color ?? theme.foreground;
+  ctx.fillStyle = boxInk(l.color, fill !== null, theme);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   for (const [i, line] of box.lines.entries())

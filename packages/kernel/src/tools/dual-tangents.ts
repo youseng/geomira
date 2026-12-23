@@ -5,8 +5,10 @@ import { numericCoeffs } from '../conic-form';
  * conic adj(M) (a line ℓ is tangent iff ℓᵀ·adj(M)·ℓ = 0), so the common tangents are the common
  * points of the two duals, found by the pencil (conic-pencil.ts, unchanged), then mapped back.
  *   - Frame: x′ = (x − o)/L with L = ctx.scale and o a point no tangent of the first curve passes
- *     through: a circle's centre, else a focus of the conic (its only real tangents are none: the
- *     tangents from a focus are the isotropic lines), else an ellipse's centre. A line
+ *     through: a circle's centre, else the focus of the conic nearest to the figure (its only
+ *     real tangents are none: the tangents from a focus are the isotropic lines; the other focus
+ *     of a conic near a parabola is far away, and a dual centred there has lost its digits:
+ *     ADR-0273), else an ellipse's centre. A line
  *     u·x′ + v·y′ + 1 = 0 is the dual point (u, v), so no common tangent is at infinity in the
  *     dual chart; the dual of the first curve is bounded (about a focus it is a circle).
  *   - The duals' common points are decided by the pencil in the dual chart with scale 1 (a dual
@@ -39,6 +41,7 @@ import {
   type Curve2,
   type TangentOut,
 } from './common-tangents';
+import { dist2, pointAt } from './conic-conic';
 import { FOCI_TOOLS } from './foci';
 import type { Cand, Pair } from './pairs';
 
@@ -56,12 +59,18 @@ function frameMatrix(q: Coeffs<N>, o: Vec<N>, L: N): Mat3<N> {
   return [a, b, d, b, c, e, d, e, f];
 }
 
-/** A point no tangent of k passes through (module comment), or why there is none. */
-function innerPoint(k: Curve2<N>, ctx: EvalContext): Vec<N> | string {
+/**
+ * A point no tangent of k passes through (module comment), or why there is none. Of two foci,
+ * the one nearest to a point of the figure at k (equally near: the first).
+ */
+function innerPoint(k: Curve2<N>, other: Curve2<N>, ctx: EvalContext): Vec<N> | string {
   if (k.kind === 'circle') return k.c;
-  const spec = FOCI_TOOLS[0];
-  const f = spec?.candidates?.(FloatField, [k], ctx)[0];
-  if (f?.kind === 'point') return f;
+  const origin = { x: 0, y: 0 };
+  const at = pointAt(k, pointAt(other, origin) ?? origin) ?? origin;
+  let best: Vec<N> | undefined;
+  for (const f of FOCI_TOOLS[0]?.candidates?.(FloatField, [k], ctx) ?? [])
+    if (f.kind === 'point' && (best === undefined || dist2(f, at) < dist2(best, at))) best = f;
+  if (best !== undefined) return best;
   const h = homCentre(FloatField, coeffsOf(k));
   if (h[2] > 0 && Number.isFinite(h[0] / h[2])) return { x: h[0] / h[2], y: h[1] / h[2] };
   return 'ambiguous: the conic is within the band of a parabola';
@@ -74,7 +83,9 @@ function asNumbers<T>(F: Field<T>, k: Curve2<T>): Curve2<N> {
     return { kind: 'circle', c: { x: n(k.c.x), y: n(k.c.y) }, r2: n(k.r2), arc: null };
   const q = numericCoeffs(F, coeffsOf(k));
   const [a, b, c, d, e, f] = q;
-  const out: Conic<N> = { kind: 'conic', a, b, c, d, e, f };
+  const base: Conic<N> = { kind: 'conic', a, b, c, d, e, f };
+  const A = k.anchor;
+  const out = A === undefined ? base : { ...base, anchor: { x: n(A.x), y: n(A.y) } };
   return q.chart === undefined ? out : { ...out, chart: q.chart };
 }
 
@@ -94,7 +105,7 @@ function dualReason(why: string): string {
 
 /** The world touch points on the first curve of the common tangents (floats), or why none. */
 function touchPoints(a: Curve2<N>, b: Curve2<N>, ctx: EvalContext): Vec<N>[] | string {
-  const o = innerPoint(a, ctx);
+  const o = innerPoint(a, b, ctx);
   if (typeof o === 'string') return o;
   const L = ctx.scale;
   const frame = (k: Curve2<N>) => frameMatrix(coeffsOfCurve(FloatField, k), o, L);

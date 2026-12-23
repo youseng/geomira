@@ -18,11 +18,6 @@
 .document-group {
   gap: clamp(10px, 1.1vw, 18px);
 }
-.zoomctl {
-  display: flex;
-  align-items: center;
-  flex: none;
-}
 .history-group,
 .header-actions {
   flex: none;
@@ -210,6 +205,9 @@
   color: var(--muted);
   font-size: 12px;
   padding: 4px 8px;
+}
+.topbar .share-trigger .header-icon {
+  width: 16px;
 }
 .header-actions .menu-view > .tb > .icon-view,
 .header-actions .menu-export > .tb > .icon-export {

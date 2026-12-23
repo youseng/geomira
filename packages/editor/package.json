@@ -48,7 +48,8 @@
     "./tool-search": "./src/tool-search.ts",
     "./tool-form": "./src/tool-form.ts",
     "./selection-build": "./src/selection-build.ts",
-    "./pick-targets": "./src/pick-targets.ts"
+    "./pick-targets": "./src/pick-targets.ts",
+    "./tool-demo": "./src/tool-demo.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

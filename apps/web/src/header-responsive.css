@@ -29,7 +29,8 @@
   .document-group {
     gap: 4px;
   }
-  .header-actions .icon-down {
+  .header-actions .icon-down,
+  .share-trigger .header-icon {
     display: none;
   }
   .topbar .menu-export > .tb {
@@ -76,101 +77,8 @@
     grid-row: 1;
   }
 }
-@media (max-width: 760px) {
-  .topbar {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    gap: 0 4px;
-    padding: 2px 6px 5px;
-  }
-  .zoomctl {
-    grid-column: 4;
-    grid-row: 1;
-    justify-self: end;
-  }
-  .panel-toggle {
-    grid-column: 3;
-    grid-row: 2;
-  }
-  .history-group,
-  .toolbar-search,
-  .header-actions {
-    grid-row: 2;
-  }
-  .document-group {
-    grid-column: 1 / 4;
-    grid-row: 1;
-    gap: 8px;
-  }
-  .topbar .brand {
-    padding-right: 12px;
-  }
-  .topbar .brand h1::before,
-  .topbar .brand h1::after {
-    font-size: 21px;
-  }
-  .topbar .document-trigger {
-    max-width: min(100%, 38vw, 200px);
-  }
-  .topbar .document-name {
-    max-width: 100%;
-  }
-  .persistence {
-    margin-left: auto;
-    min-height: 44px;
-  }
-  .topbar .tb,
-  .topbar .tb.icon {
-    min-width: 44px;
-    height: 44px;
-    padding: 0 6px;
-  }
-  .topbar .examples-trigger {
-    background-clip: padding-box;
-    border-block-width: 3px;
-    border-radius: 9px;
-  }
-  .header-actions,
-  .history-group {
-    gap: 0;
-  }
-  .header-actions .menu-view > .tb > .icon-view,
-  .header-actions .menu-export > .tb > .icon-export {
-    display: block;
-  }
-  .header-actions .icon-down,
-  .search-shortcut {
-    display: none;
-  }
-  .tool-search {
-    width: 100%;
-  }
-  .tool-search input {
-    height: 44px;
-    padding: 0 6px 0 28px;
-    font-size: 16px;
-  }
-  .tool-search > .header-icon {
-    left: 7px;
-    width: 15px;
-  }
-  .topbar .menu,
-  .tool-results {
-    position: fixed;
-    top: var(--panel-ceiling, 98px);
-    left: 6px;
-    right: 6px;
-    width: auto;
-    max-width: none;
-  }
-  .topbar .menu button,
-  .topbar .menu label {
-    min-height: 44px;
-  }
-}
-
 /* Keep the save indicator and its accessible live status when the header is tight. */
-@media (max-width: 540px), (min-width: 761px) and (max-width: 1000px) {
+@media (max-width: 1000px) {
   .persistence > [role='status'] {
     position: absolute;
     width: 1px;
@@ -183,18 +91,6 @@
     justify-content: center;
   }
 }
-@media (max-width: 540px) {
-  .document-group {
-    gap: 3px;
-  }
-  .topbar .brand {
-    padding-inline-end: 5px;
-  }
-  .persistence {
-    min-width: 44px;
-  }
-}
-
 /* Fit the problem code to the space left by the other controls.
    The File button always names the full title. */
 .topbar .document-trigger:has(.contest-prefix) {
@@ -210,61 +106,5 @@
     font-size: 12px;
     line-height: 15px;
     white-space: normal;
-  }
-}
-
-/* Show the site's circle and triangle mark when the wordmark would crowd the filename. */
-@media (max-width: 480px) {
-  .topbar .brand h1 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .topbar .icon-mark {
-    display: block;
-    width: 24px;
-    height: 24px;
-    color: var(--accent);
-  }
-  .topbar .document-trigger {
-    padding-inline: 2px;
-  }
-}
-@media (max-width: 409px) {
-  .document-trigger .icon-down {
-    display: none;
-  }
-  .topbar .examples-trigger {
-    padding-inline: 4px;
-  }
-}
-@media (max-width: 374px) {
-  .topbar {
-    padding-inline: 2px;
-    column-gap: 1px;
-  }
-  .topbar .brand {
-    padding-inline-end: 0;
-    border: 0;
-  }
-  .topbar .icon-mark {
-    width: 20px;
-    height: 20px;
-  }
-  .document-group {
-    gap: 1px;
-  }
-  .topbar .examples-trigger {
-    font-size: 12px;
-    padding-inline: 2px;
-  }
-}
-@media (max-width: 346px) {
-  .topbar .examples-trigger {
-    white-space: normal;
-    max-width: 68px;
-    line-height: 1.2;
   }
 }

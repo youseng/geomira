@@ -36,14 +36,29 @@
   stroke: #8b3cb0;
   stroke-dasharray: 12 5 2 5;
 }
+/* The same hues on the dark canvas (ADR-0276). */
+@media (prefers-color-scheme: dark) {
+  .locus-0 {
+    stroke: #5aa9f0;
+  }
+  .locus-1 {
+    stroke: #f08a55;
+  }
+  .locus-2 {
+    stroke: #3cc2a0;
+  }
+  .locus-3 {
+    stroke: #c98ae6;
+  }
+}
 .move-root {
-  fill: #fff;
-  stroke: #25394a;
+  fill: var(--canvas);
+  stroke: var(--text);
   stroke-width: 2;
 }
 .move-chosen {
   fill: none;
-  stroke: #142c46;
+  stroke: var(--text);
   stroke-width: 2.5;
   filter: drop-shadow(0 0 1px white);
 }
@@ -215,13 +230,14 @@
   container: move-stage / inline-size;
 }
 @container move-stage (max-width: 760px) {
-  .stage-footer {
+  .footer-row {
     visibility: hidden;
   }
+  /* The zoom buttons share the strip and stay in reach (ADR-0275). */
   .move-preview {
-    inset: auto 0 0;
+    inset: auto 0 var(--status-h);
     max-width: none;
-    max-height: max(130px, calc(100% - 120px));
+    max-height: max(130px, calc(100% - 120px - var(--status-h)));
     padding: 6px 10px 8px;
     gap: 3px;
     border-radius: 8px 8px 0 0;

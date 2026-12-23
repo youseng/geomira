@@ -1,0 +1,180 @@
+/*
+ * The phone's top bar is one row (ADR-0275): the file, its save state, the examples, undo,
+ * redo and the menus. The zoom buttons are under the drawing, the panels open from their tabs,
+ * and the tool search shares the last row with the command bar. Every hidden label stays the
+ * accessible name of its button.
+ */
+@media (max-width: 760px) {
+  .topbar {
+    min-height: 48px;
+    gap: 0;
+    padding: 2px 4px;
+  }
+  .topbar .brand h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .topbar .brand {
+    padding: 0;
+    border: 0;
+  }
+  .panel-toggle,
+  .topbar .share-trigger,
+  .header-actions .icon-down,
+  .search-shortcut {
+    display: none;
+  }
+  .document-group {
+    flex: 1 1 0;
+    gap: 0;
+  }
+  .document-files {
+    flex: 0 1 auto;
+    order: 1;
+  }
+  .persistence {
+    order: 2;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 44px;
+    margin-right: auto;
+    padding: 0;
+  }
+  .topbar .examples-trigger {
+    order: 3;
+  }
+  .examples-trigger .icon-book {
+    display: block;
+    flex: none;
+  }
+  .topbar .document-trigger {
+    max-width: min(100%, 46vw);
+    padding: 0 4px;
+  }
+  .topbar .document-name {
+    max-width: 100%;
+  }
+  .document-draft,
+  .document-download {
+    max-width: calc(100% - 5px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-actions,
+  .history-group {
+    gap: 0;
+  }
+  .topbar .tb,
+  .topbar .tb.icon,
+  .zoomctl .tb.icon {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 4px;
+  }
+  .topbar .examples-trigger,
+  .topbar .menu-export > .tb {
+    background-clip: padding-box;
+    border-width: 4px 2px;
+    border-radius: 10px;
+  }
+  .header-actions .menu-view > .tb > .icon-view,
+  .header-actions .menu-export > .tb > .icon-export {
+    display: block;
+  }
+  .zoomctl {
+    gap: 0;
+    padding-inline: 2px;
+  }
+  .topbar .menu {
+    position: fixed;
+    top: var(--panel-ceiling, 52px);
+    left: 6px;
+    right: 6px;
+    width: auto;
+    max-width: none;
+  }
+
+  /* The tool search: a lens beside the command bar that opens over it. */
+  .app > .toolbar-search {
+    grid-area: find;
+    position: relative;
+    z-index: 72;
+    border-top: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .tool-search {
+    width: 100%;
+  }
+  .tool-search input {
+    height: 43px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .tool-search input::placeholder {
+    opacity: 0;
+  }
+  .tool-search > .header-icon {
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+  }
+  .tool-search:focus-within {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+  }
+  .tool-search:focus-within input {
+    padding: 0 10px 0 38px;
+    cursor: text;
+  }
+  .tool-search:focus-within input::placeholder {
+    opacity: 1;
+  }
+  .tool-search:focus-within > .header-icon {
+    left: 20px;
+  }
+  .tool-results {
+    top: auto;
+    bottom: calc(100% + 4px);
+    left: 6px;
+    right: 6px;
+    width: auto;
+  }
+}
+/* The icon alone; the words are past the button's edge and stay its name. */
+@media (max-width: 540px) {
+  .topbar .examples-trigger {
+    flex: none;
+    justify-content: flex-start;
+    gap: 16px;
+    width: 44px;
+    padding: 0 0 0 11px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+
+/* The title gets the arrow's room, so a problem code such as 2006 G10 is never cut. */
+@media (max-width: 480px) {
+  .document-trigger .icon-down {
+    display: none;
+  }
+}
+
+/* Below the narrowest common phone the buttons take a second row and keep their size. */
+@media (max-width: 350px) {
+  .topbar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .document-group {
+    flex-basis: 100%;
+  }
+}

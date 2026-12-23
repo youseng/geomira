@@ -36,12 +36,25 @@ const ONE_ARG: readonly string[] = Object.freeze([
 ]);
 const TWO_ARGS: readonly string[] = Object.freeze(['frac']);
 
+/**
+ * Commands TeX expands to several tokens: as a bare script (x^\ldots) they do not compile, in
+ * braces they do (each symbol tried with pdflatex, ADR-0273).
+ */
+const SEVERAL: readonly string[] = Object.freeze([
+  ...['ldots', 'cdots', 'dots', 'cong', 'notin', 'int', 'iff', 'quad', 'qquad'],
+  ...[',', ';', ':', '!'],
+]);
+
+/** The deepest group read as TeX (ADR-0273): a deeper formula is written as text. */
+const MAX_NESTING = 100;
+
 const PLAIN = /^[A-Za-z0-9 +\-=<>()[\],./|!?:;*]$/u;
 
 /** A reader of a formula: `at` advances; `ok` falls when it is not surely valid. */
 interface Reader {
   readonly s: string;
   at: number;
+  depth: number;
 }
 
 function word(r: Reader): string {
@@ -53,9 +66,11 @@ function word(r: Reader): string {
 
 /** A braced group `{…}` read as a sequence; false when it is not one. */
 function braced(r: Reader): boolean {
-  if (r.s[r.at] !== '{') return false;
+  if (r.s[r.at] !== '{' || r.depth >= MAX_NESTING) return false;
   r.at += 1;
+  r.depth += 1;
   if (!sequence(r)) return false;
+  r.depth -= 1;
   if (r.s[r.at] !== '}') return false;
   r.at += 1;
   return true;
@@ -78,7 +93,16 @@ function atom(r: Reader): boolean {
   return true;
 }
 
-/** An atom's scripts: primes right after it, then at most one ^ and one _, each an atom. */
+/** A script: a group, a character, or a command that is a single symbol. */
+function script(r: Reader): boolean {
+  if (r.s[r.at] === '\\') {
+    const name = word({ ...r, at: r.at + 1 });
+    if (!SYMBOLS.includes(name) || SEVERAL.includes(name)) return false;
+  }
+  return atom(r);
+}
+
+/** An atom's scripts: primes right after it, then at most one ^ and one _. */
 function scripts(r: Reader): boolean {
   const seen = new Set<string>();
   for (;;) {
@@ -93,7 +117,7 @@ function scripts(r: Reader): boolean {
     seen.add(c);
     r.at += 1;
     while (r.s[r.at] === ' ') r.at += 1;
-    if (!atom(r)) return false;
+    if (!script(r)) return false;
   }
 }
 
@@ -112,7 +136,7 @@ function sequence(r: Reader): boolean {
 
 /** Whether a formula is surely valid TeX math with amssymb (see the module comment). */
 export function safeFormula(tex: string): boolean {
-  const r: Reader = { s: tex, at: 0 };
+  const r: Reader = { s: tex, at: 0, depth: 0 };
   return tex.trim() !== '' && sequence(r) && r.at === tex.length;
 }
 

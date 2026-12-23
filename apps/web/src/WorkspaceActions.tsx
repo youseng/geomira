@@ -17,6 +17,11 @@ export function usePanelCeiling() {
     // The menus follow the outside edge. Padding can change at phone breakpoints
     // without moving that edge, even during WebKit's resize delivery.
     observer.observe(header, { box: 'border-box' });
+    // At a breakpoint WebKit reports sizes with the old media rules first, then with the new
+    // ones. A second report reaches only elements deeper than the first one's, so the page's
+    // root, which resizes with every window, keeps the header and the canvas within reach
+    // (else: "ResizeObserver loop completed with undelivered notifications").
+    observer.observe(app, { box: 'border-box' });
     measure();
     app.addEventListener('scroll', measure, { passive: true });
     window.addEventListener('scroll', measure, { passive: true });

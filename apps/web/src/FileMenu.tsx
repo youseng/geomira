@@ -1,6 +1,12 @@
 import { useEffect } from 'react';
 import type { FileSession, FileState } from './file-session';
 
+/** The autosaved figure from before this one, if there is one. */
+export interface RestorePrevious {
+  readonly ready: boolean;
+  readonly run: () => void;
+}
+
 function useFileMenuDismiss(session: FileSession, open: boolean): void {
   useEffect(() => {
     if (!open) return;
@@ -25,14 +31,35 @@ function useFileMenuDismiss(session: FileSession, open: boolean): void {
     };
   }, [session, open]);
 }
+function RestoreItem({ session, restore }: { session: FileSession; restore: RestorePrevious }) {
+  return (
+    <>
+      <hr />
+      <button
+        type="button"
+        disabled={!restore.ready}
+        title="The autosaved figure from before (after opening a link or an example: your own figure)"
+        onClick={() => {
+          session.finish();
+          restore.run();
+        }}
+      >
+        Restore previous figure
+      </button>
+    </>
+  );
+}
+
 export function FileMenu({
   session,
   state,
   openFile,
+  restore,
 }: {
   session: FileSession;
   state: FileState;
   openFile: () => void;
+  restore?: RestorePrevious | undefined;
 }) {
   useFileMenuDismiss(session, state.menu);
   if (!state.menu) return null;
@@ -71,6 +98,7 @@ export function FileMenu({
       >
         Save As / Duplicate
       </button>
+      {restore !== undefined && <RestoreItem session={session} restore={restore} />}
     </div>
   );
 }

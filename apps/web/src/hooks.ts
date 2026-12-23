@@ -4,12 +4,14 @@ import { actionAvailable } from './available-tools';
  * after edits, keyboard shortcuts (from the editor's keymap), fitting the view when a
  * document opens, and internal errors (note D).
  */
-import { useEffect, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import { keyAction, type KeyAction, type KeyEventLike } from '@geomira/editor/keymap';
 import { decodeShare, SHARE_PREFIX } from '@geomira/editor/share';
 import { assertNever } from '@geomira/num/assert';
 import type { Scene } from '@geomira/scene/types';
+import type { Document } from '@geomira/kernel/document';
 import type { Size, Viewport } from '@geomira/scene/viewport';
+import { sameObjects, type FittedViews } from './fit-new';
 import { FIT_MARGIN, viewportFor, WIDE_FIT_MARGIN } from './figure';
 import { openingScene, problemForWriteUp } from './examples';
 import { watchRecovery } from './watch-recovery';
@@ -182,16 +184,39 @@ export function useShortcuts(perform: (a: KeyAction) => void): void {
 }
 
 /**
+ * The view for a phone canvas that a panel made smaller or larger (ADR-0275): a new fit, or
+ * the view the canvas already had at that size when no object changed since, so opening and
+ * closing a panel gives the same view back, even if a layer was hidden in between.
+ */
+function usePhoneRefit(views: RefObject<FittedViews>) {
+  const seen = useRef<{ objects: Document['objects']; at: Map<string, Viewport> } | null>(null);
+  return useCallback(
+    (doc: Document, viewport: Viewport, size: Size, fresh: () => Viewport): Viewport => {
+      const key = (s: Size) => `${String(s.width)}x${String(s.height)}`;
+      if (seen.current === null || !sameObjects(seen.current.objects, doc.objects))
+        seen.current = { objects: doc.objects, at: new Map() };
+      const { at } = seen.current;
+      const from = views.current.sizeOf(viewport);
+      if (from !== null) at.set(key(from), viewport);
+      return at.get(key(size)) ?? fresh();
+    },
+    [views],
+  );
+}
+
+/**
  * Fits the view whenever a document opens or a fit is asked for (store.fits), once the canvas
- * has a size.
+ * has a size. On a phone a fitted figure is fitted again when a panel changes that size.
  */
 export function useFitOnOpen(
   store: EditorStore,
   fits: number,
   size: Size | null,
   sceneOf: () => Scene,
+  views: RefObject<FittedViews>,
 ): void {
   const fitted = useRef<{ id: number; view?: Viewport }>({ id: 0 });
+  const phoneView = usePhoneRefit(views);
   useEffect(() => {
     if (size === null) return;
     const { doc, viewport } = store.current();
@@ -199,13 +224,18 @@ export function useFitOnOpen(
     const example = problem !== undefined && problem.title === doc.meta.title;
     // Phone panels substantially reduce canvas height. A point edit should not
     // disable the automatic fit. A pan or zoom replaces the viewport and wins.
-    const autoFit = example && (!store.autosave.wasEdited() || matchMedia(PHONE).matches);
-    if (fits === fitted.current.id && (!autoFit || viewport !== fitted.current.view)) return;
+    // ADR-0275 extends this to every figure whose view still comes from a fit.
+    const phone = matchMedia(PHONE).matches;
+    const autoFit = example && (!store.autosave.wasEdited() || phone);
+    const keep = autoFit && viewport === fitted.current.view;
+    const resized = fits === fitted.current.id && !keep;
+    if (resized && !(phone && views.current.placed(viewport))) return;
     const scene = autoFit ? openingScene(doc.meta.title, sceneOf()) : sceneOf();
-    const view = viewportFor({ doc, scene }, size, fitMargin());
+    const fresh = () => viewportFor({ doc, scene }, size, fitMargin());
+    const view = resized ? phoneView(doc, viewport, size, fresh) : fresh();
     fitted.current = { id: fits, view };
-    store.apply({ kind: 'viewport', viewport: view });
-  }, [store, fits, size, sceneOf]);
+    store.apply({ kind: 'viewport', viewport: views.current.add(view, size) });
+  }, [store, fits, size, sceneOf, views, phoneView]);
 }
 
 /** Uncaught errors of the page become internal-error messages with the debug report. */

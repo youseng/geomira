@@ -5,12 +5,14 @@ import { parsePortable } from '@geomira/lang/portable';
 import { layout } from '@geomira/scene/display';
 import { figureOf, viewportFor } from './figure';
 import { openingScene } from './examples';
-import { drawDisplay, NO_UI, LIGHT_THEME } from './render';
+import { drawDisplay, NO_UI } from './render';
+import { useTheme } from './theme';
 import { renderWriteUp } from './writeup-layout';
 
 export function Preview({ entry }: { entry: Entry }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const registry = useMemo(() => createRegistry(), []);
+  const theme = useTheme();
   useLayoutEffect(() => {
     const element = canvas.current;
     const ctx = element?.getContext('2d');
@@ -27,7 +29,7 @@ export function Preview({ entry }: { entry: Entry }) {
       element.width = size.width * 2;
       element.height = size.height * 2;
       const viewport = viewportFor({ doc, scene: frame }, size, 27);
-      drawDisplay(ctx, layout(scene, { size, viewport }), NO_UI, LIGHT_THEME, 2);
+      drawDisplay(ctx, layout(scene, { size, viewport }), NO_UI, theme, 2);
     };
     draw();
     const observer = new ResizeObserver(draw);
@@ -35,7 +37,7 @@ export function Preview({ entry }: { entry: Entry }) {
     return () => {
       observer.disconnect();
     };
-  }, [entry, registry]);
+  }, [entry, registry, theme]);
   return (
     <figure>
       <canvas ref={canvas} role="img" aria-label={'Preview of ' + entry.title} />

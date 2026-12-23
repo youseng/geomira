@@ -12,14 +12,23 @@ import {
   type WorkspacePrefs,
 } from './workspace-prefs';
 
+/** The phone layout's widest screen, and the tablet's (ADR-0275). */
+export const PHONE_MAX = 760;
+export const TABLET_MAX = 1023;
+
+function windowSize() {
+  if (typeof window === 'undefined') return { width: 1440, height: 800 };
+  return {
+    width: window.innerWidth,
+    height: window.visualViewport?.height ?? window.innerHeight,
+  };
+}
+
 export function useViewport() {
-  const [view, setView] = useState({ width: 1440, height: 800 });
+  const [view, setView] = useState(windowSize);
   useEffect(() => {
     const update = () => {
-      setView({
-        width: window.innerWidth,
-        height: window.visualViewport?.height ?? window.innerHeight,
-      });
+      setView(windowSize());
     };
     update();
     window.addEventListener('resize', update);
@@ -58,7 +67,14 @@ function useToggles(setPrefs: Dispatch<SetStateAction<WorkspacePrefs>>) {
     },
     [toggle],
   );
-  return { togglePin, toggleFold };
+  const toggleNames = useCallback(() => {
+    setPrefs((old) => {
+      const next = { ...old, toolNames: !old.toolNames };
+      writeWorkspace(next);
+      return next;
+    });
+  }, [setPrefs]);
+  return { togglePin, toggleFold, toggleNames };
 }
 export function useWorkspace() {
   const [prefs, setPrefs] = useState(readWorkspace);
@@ -85,9 +101,10 @@ export function useWorkspace() {
       return next;
     });
   }, []);
-  const { togglePin, toggleFold } = useToggles(setPrefs);
+  const { togglePin, toggleFold, toggleNames } = useToggles(setPrefs);
   const style: CSSProperties & Record<string, string> = {
     '--sidebar-width': `${String(panelWidth(prefs.width, view.width))}px`,
+    '--palette-width': prefs.toolNames ? '196px' : '124px',
     '--workspace-height': `${String(view.height)}px`,
   };
   return {
@@ -103,13 +120,18 @@ export function useWorkspace() {
     remember,
     togglePin,
     toggleFold,
+    toggleNames,
     toolsExpanded,
     setToolsExpanded,
   };
 }
 export type Workspace = ReturnType<typeof useWorkspace>;
 
-/** Keep the text component mounted when panels collapse or the phone sheet closes. */
+/**
+ * Keep the text component mounted when panels collapse or the phone sheet closes. On a phone
+ * or a tablet every visit starts with the panels closed, so the drawing has the screen
+ * (ADR-0275); on a wider screen the last choice is kept.
+ */
 export function usePanels(workspace: Workspace) {
   const [tab, setTab] = useState<Tab>('Text');
   const [open, setOpen] = useState(false);
@@ -117,24 +139,24 @@ export function usePanels(workspace: Workspace) {
     (t: Tab) => {
       setTab(t);
       setOpen(true);
-      workspace.update({ collapsed: false });
+      if (window.innerWidth > TABLET_MAX) workspace.update({ collapsed: false });
     },
     [workspace.update],
   );
   const toggleHelp = useCallback(() => {
     setTab((t) => (t === 'Help' ? 'Text' : 'Help'));
     setOpen(true);
-    workspace.update({ collapsed: false });
+    if (window.innerWidth > TABLET_MAX) workspace.update({ collapsed: false });
   }, [workspace.update]);
   const close = useCallback(() => {
     setOpen(false);
-    if (window.innerWidth > 760) workspace.update({ collapsed: true });
+    if (window.innerWidth > TABLET_MAX) workspace.update({ collapsed: true });
   }, [workspace.update]);
-  const expanded = workspace.view.width <= 760 ? open : !workspace.prefs.collapsed;
+  const expanded = workspace.view.width <= TABLET_MAX ? open : !workspace.prefs.collapsed;
   function showProblem() {
-    // Keep the full drawing area on phones. The selected tab is one tap away.
+    // Keep the full drawing area on phones and tablets. The panels are one tap away.
     setTab('Write-up');
-    if (window.innerWidth <= 760) setOpen(false);
+    if (window.innerWidth <= TABLET_MAX) setOpen(false);
     else workspace.update({ collapsed: false });
   }
   return { tab, open, expanded, showTab, showProblem, toggleHelp, close };

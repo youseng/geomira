@@ -5,11 +5,12 @@ import { FORMATS, type ExportFormat } from '@geomira/export/formats';
 import { SINGLE_FILE, SITE_URL } from './build-info';
 import { HeaderIcon } from './HeaderIcon';
 import { usePanelCeiling } from './WorkspaceActions';
-import { SrOnly, ZoomIcon } from './icons';
+import { SrOnly } from './icons';
 import { ClaimBox, type ClaimBoxHost } from './ClaimBox';
 import { Menu, MenuItem } from './Menu';
 
 export interface HeaderProps {
+  /** The tool search. A phone has it beside the command bar instead (ADR-0275). */
   readonly search?: ReactNode;
   readonly panels?: { readonly expanded: boolean; readonly toggle: () => void };
   readonly workspaceActions?: (close: () => void) => ReactNode;
@@ -17,16 +18,13 @@ export interface HeaderProps {
   readonly documents?: ReactNode;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly canRestore: boolean;
   readonly stats: boolean;
   readonly onExample: (id: string) => void;
   readonly onFit: () => void;
-  readonly onZoom: (factor: number) => void;
   readonly onUndo: () => void;
   readonly onRedo: () => void;
   readonly onHandout: () => void;
   readonly onShare: () => void;
-  readonly onRestore: () => void;
   readonly onReport: () => void;
   readonly onExport: (format: ExportFormat) => void;
   readonly onMeasure: () => void;
@@ -73,40 +71,6 @@ function History(p: HeaderProps) {
   );
 }
 
-/** Direct viewport controls in the workspace header. */
-function ZoomControls(p: { readonly onZoom: (f: number) => void; readonly onFit: () => void }) {
-  return (
-    <div className="zoomctl" role="group" aria-label="Canvas view">
-      <button
-        className="tb icon"
-        type="button"
-        title="Zoom in"
-        onClick={() => {
-          p.onZoom(1.25);
-        }}
-      >
-        <ZoomIcon kind="in" />
-        <SrOnly>Zoom in</SrOnly>
-      </button>
-      <button
-        className="tb icon"
-        type="button"
-        title="Zoom out"
-        onClick={() => {
-          p.onZoom(0.8);
-        }}
-      >
-        <ZoomIcon kind="out" />
-        <SrOnly>Zoom out</SrOnly>
-      </button>
-      <button type="button" className="tb icon" title="Fit the figure (0)" onClick={p.onFit}>
-        <ZoomIcon kind="fit" />
-        <SrOnly>Fit</SrOnly>
-      </button>
-    </div>
-  );
-}
-
 function ViewMenu(p: HeaderProps) {
   return (
     <Menu label="View" glyph="view" title="View and workspace">
@@ -114,22 +78,6 @@ function ViewMenu(p: HeaderProps) {
         <>
           <MenuItem onClick={p.onFit} close={close} kbd="0">
             Fit the figure
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              p.onZoom(1.25);
-            }}
-            close={close}
-          >
-            Zoom in by a quarter
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              p.onZoom(0.8);
-            }}
-            close={close}
-          >
-            Zoom out by a fifth
           </MenuItem>
           <hr />
           {p.workspaceActions?.(close)}
@@ -160,7 +108,7 @@ function ExamplesButton({ browse }: { browse: () => void }) {
 
 function ExportMenu(p: HeaderProps) {
   return (
-    <Menu label="Export" glyph="export" title="Export, share, restore">
+    <Menu label="Export" glyph="export" title="Export and share">
       {(close) => (
         <>
           {FORMATS.map((f) => (
@@ -181,17 +129,19 @@ function ExportMenu(p: HeaderProps) {
           <MenuItem onClick={p.onShare} close={close}>
             Share .geo file
           </MenuItem>
-          <MenuItem
-            onClick={p.onRestore}
-            close={close}
-            disabled={!p.canRestore}
-            title="The autosaved figure from before (after opening a link or an example: your own figure)"
-          >
-            Restore previous figure
-          </MenuItem>
         </>
       )}
     </Menu>
+  );
+}
+
+/** Sharing has its own button (ADR-0275). On a phone it is only in the Export menu. */
+function ShareButton({ onShare }: { onShare: () => void }) {
+  return (
+    <button type="button" className="tb share-trigger" title="Share the figure" onClick={onShare}>
+      <HeaderIcon name="share" />
+      Share
+    </button>
   );
 }
 
@@ -252,13 +202,10 @@ export function Header(p: HeaderProps) {
         <div className="history-group">
           <History {...p} />
         </div>
-        <section className="toolbar-search" aria-label="Workspace">
-          {p.search}
-        </section>
+        {p.search}
         {CLAIM_TESTING && (
           <ClaimBox label="Claim to test" className="claim-form" host={p.claimBox} />
         )}
-        <ZoomControls onFit={p.onFit} onZoom={p.onZoom} />
         {p.panels && (
           <button
             type="button"
@@ -274,6 +221,7 @@ export function Header(p: HeaderProps) {
         )}
         <div className="header-actions">
           <ViewMenu {...p} />
+          <ShareButton onShare={p.onShare} />
           <ExportMenu {...p} />
           <MoreMenu {...p} />
         </div>

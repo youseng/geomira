@@ -1,5 +1,133 @@
 # STATUS
 
+## Workspace refresh and dark canvas (ADR-0274, ADR-0275, ADR-0276) • NOT ACCEPTED, awaiting maintainer review
+
+Built on the check below, on the same branch. The maintainer asked for these nine changes to the interface.
+
+### Done
+
+- Claim marks show whether the claim holds, fails or is undefined → `packages/scene/test/claim-colour.test.ts`, `apps/web/test/claim-standings.test.ts`
+- Automatic point labels keep off strokes → `packages/scene/test/label-strokes.test.ts`
+- One-row phone header, panels in a sheet, panels closed on a tablet, Share button, zoom buttons under the drawing, Restore in the file menu → `apps/web/e2e/workspace-layout.spec.ts`
+- A new point off screen refits the view until the user chooses one, and Undo gives the earlier view back → `apps/web/test/fit-new.test.ts`, `apps/web/e2e/workspace-layout.spec.ts`
+- The selection bar is beside the selection and never over a drawn point. It sets colour and line style and starts tools → `apps/web/test/selbar-place.test.ts`, `packages/editor/test/selection-style.test.ts`, `apps/web/e2e/workspace-layout.spec.ts`
+- One-line object rows with colour, drag mark, parents and search → `packages/editor/test/selection-style.test.ts`, `apps/web/e2e/workspace-layout.spec.ts`
+- Palette names, Pinned and Recent, and a picture of the picks in each tool card → `packages/editor/test/tool-demo.test.ts`, `apps/web/e2e/workspace-layout.spec.ts`
+- Dark canvas with readable colours, light exports → `apps/web/test/dark-canvas.test.ts`, `apps/web/e2e/workspace-layout.spec.ts`
+
+### Not done
+
+- 28 tools have no picture in their card. Their result is not drawn, or they need a special position such as a right angle. The card has words.
+
+### Known bugs
+
+None new. Those of the section below remain.
+
+### Uncertain
+
+None.
+
+### Changed frozen tests
+
+Justified by ADR-0274 (claim colours and labels) and ADR-0275 (new places of the controls). No case was removed.
+
+- `apps/web/e2e/helpers.ts`: opens the panels first on a tablet
+- `apps/web/e2e/flows-persist.spec.ts`: Restore is in the file menu
+- `apps/web/e2e/design-mobile.spec.ts`: the phone layout, where a fitted view follows the panel
+- `packages/editor/test/exports.test.ts`, `packages/scene/test/exports.test.ts`: new names of the public surface
+- `packages/export/test/__snapshots__`: 55 files with the new claim colours and label places
+- Screenshot baselines: `design-mobile` (1), `flows-design` (2), `scene` (3 of the internal build)
+
+Later tests that follow the new places: `workspace.spec.ts`, `interaction-layout.spec.ts`, `modal-safety.spec.ts`, `recovery-layout.spec.ts`, and the public baselines of `public-layout` (2) and `scene` (3).
+
+### Acceptance command output
+
+`pnpm typecheck`: every package Done. `pnpm rules` and `pnpm depcruise`:
+
+```
+ok   tolerance: 2542 files scanned, 0 violation(s)
+ok   file-length: 2542 files scanned, 0 violation(s)
+ok   test-count: 7281 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2542 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2542 files scanned, 0 violation(s)
+✔ no dependency violations found (1523 modules, 9310 dependencies cruised)
+```
+
+`pnpm lint`: no error, every file formatted. `pnpm test:coverage` on `3c866ee1`: 846 files, 7281 tests passed; 95.58 % statements, 90.42 % branches, 99.29 % functions, 98.17 % lines.
+
+Browser tests in the build container (Chromium, desktop and phone):
+
+- Public build: 552 passed and 11 failed in the full run. The causes were fixed or the baselines redrawn, and the affected files then passed. The full run was not repeated.
+- Internal build: 576 passed and 7 failed. Six were screenshot baselines, now redrawn. The seventh, `flows-review.spec.ts:85` (the canvas takes a new pixel ratio), fails here in the same way on `b1a5375d`, before this work.
+
+CI run 51247797922 on `3c866ee1`: verify and exports passed, the browser job failed. It found two faults, now fixed: a ring on the canvas stayed after the Objects panel closed under the pointer (WebKit), and a problem code was cut in the phone header at 430 px. Its trace also showed a third: Undo of far points left the figure small. Three baselines differed only in the fonts and are now CI's own renderings.
+
+CI run 51257112314 on `6ea741b1`: verify and exports passed, one browser test failed in WebKit (`shortlist.spec.ts:288`). Crossing 350 px reported a `ResizeObserver` loop, which the page shows as an internal error. Reproduced on every try in WebKitGTK 2.52.6 in the build container. With the page's root observed too, 104 window sizes across every breakpoint gave no error there.
+
+## Check before the public release (ADR-0273) • NOT ACCEPTED, awaiting maintainer review
+
+Base `63869c1` on `main`. A search for faults that the suites do not cover, on the public build and the source packages.
+
+### Done
+
+- A label such as `\constructor` in a shared link no longer blanks the page, and the style word `@constructor` gets a diagnostic → `packages/scene/test/inherited-words.test.ts`, `packages/lang/test/inherited-words.test.ts`
+- Nested roots in a text box are read once per level, and nesting is bounded → `packages/scene/test/inherited-words.test.ts`, `packages/export/test/script-commands.test.ts`
+- Removing a point satisfying a condition takes its private helpers, also with Select all, in one undo. Renaming it changes its label → `packages/editor/test/conditional-removal.test.ts`
+- `X_200` and `A_12` have the whole index as the subscript → `packages/scene/test/label-digits.test.ts`
+- TeX scripts such as `x^\ldots` and a dashed polygon named `i` in Asymptote compile → `packages/export/test/script-commands.test.ts`
+- The common tangents of a conic close to a parabola are found in both orders of the curves (ADR-0045 decision 5 amended) → `packages/kernel/test/common-tangents-far-focus.test.ts`
+- The canvas has an error boundary that recovers at the next document → `apps/web/test/boundary.test.tsx`
+
+### Not done
+
+- An error while the scene is built from the document still stops the page. No input that causes one is known.
+
+### Known bugs
+
+- After `P lies on … such that …` with one solution, rename that point to Q and enter a new P: the name `branch_P` is refused. Use another name.
+- A script line `points A0 A1 …` with 2,000 names takes about 3 s, and one with 8,000 names about 14 s.
+- `pnpm audit` reports advisories in development dependencies only. The critical ones are Vite before 7.3.8 (a development server open to the network) and cross-spawn before 7.1.0 (Windows, through Stryker). Runtime dependencies have none.
+
+### Uncertain
+
+None.
+
+### Changed frozen tests
+
+None.
+
+### Acceptance command output
+
+On `c86fba03`. [CI passed](https://github.com/youseng/geomira/actions/runs/50991399033) on `033d8ceb`, which adds only this file: verify, the browser tests (1,456 and 1,274 passed), the exports and the release candidate. The deployment and its smoke test run only on `main`.
+
+```text
+pnpm typecheck   exit 0
+pnpm lint        All matched files use Prettier code style!
+pnpm depcruise   no dependency violations found (1502 modules, 9194 dependencies cruised)
+pnpm rules
+ok   tolerance: 2513 files scanned, 0 violation(s)
+ok   file-length: 2513 files scanned, 0 violation(s)
+ok   test-count: 7235 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2513 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2513 files scanned, 0 violation(s)
+vitest run packages/kernel
+ Test Files  136 passed (136)
+      Tests  1959 passed (1959)
+pnpm test:coverage
+ Test Files  838 passed (838)
+      Tests  7235 passed (7235)
+Statements   : 95.57% ( 31887/33365 )
+Branches     : 90.4% ( 26818/29665 )
+Functions    : 99.29% ( 6172/6216 )
+Lines        : 98.17% ( 26298/26788 )
+```
+
+### Requests
+
+Update Vite to 7.3.8 or later, and Stryker once it uses a corrected cross-spawn.
+
 ## Run • Olympiad discovery • NOT ACCEPTED, awaiting maintainer review
 
 Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task takes the merged repository as its baseline. It does not change the acceptance status of earlier work. The maintainer subsequently requested a PR and merge, overriding the delivery instructions in §§0 and 7 of the [task](prompts/discovery-for-olympiad-solvers.md).
@@ -177,6 +305,7 @@ Base `247868d9269f4bb4fabd3e09b0dbb125c009e420` on `main` (PR #68). This task ta
 | 0270 | Lead      | Reproduce both valid sample counts in the internal claim flow                   |
 | 0271 | Lead      | Distribute long discovery mutation jobs without changing the score gate         |
 | 0272 | Lead      | Discovery beta switch and search cancellation                                   |
+| 0273 | Lead      | Hostile labels and formulas, removal of condition points, several-digit indices |
 
 ### Progress
 

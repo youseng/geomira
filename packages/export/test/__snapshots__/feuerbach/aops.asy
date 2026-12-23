@@ -9,7 +9,7 @@ pen gm_paper = rgb("FBFBF8");
 pair gm_lo = (-20.710764773832476, -21.83208511739212), gm_hi = (26.124978336205576, 15.34680374315355);
 pen gmc0 = rgb("1B1F24");
 pen gmc1 = rgb("1F6FD1");
-pen gmc2 = rgb("C43D44");
+pen gmc2 = rgb("326A8F");
 
 // ---- helpers ----
 // A circle: center c, radius r.

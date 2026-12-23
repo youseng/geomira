@@ -30,8 +30,11 @@ for (const width of [320, 390, 760, 761, 768, 820, 1024, 1131, 1440]) {
     ])
       await usable(page, page.getByRole('button', { name, exact: true }));
     const header = page.getByRole('banner');
+    // ADR-0275: zoom is under the drawing at every width, and a phone's panels have their tabs.
     for (const name of ['ISL Examples', 'Zoom in', 'Zoom out', 'Fit', 'Figure panels']) {
-      const control = header.getByRole('button', { name, exact: true });
+      if (name === 'Figure panels' && width <= 760) continue;
+      const place = /^(Zoom|Fit)/u.test(name) ? page.getByRole('main') : header;
+      const control = place.getByRole('button', { name, exact: true });
       await usable(page, control);
       await control.click({ trial: true });
     }
@@ -44,7 +47,7 @@ for (const width of [320, 390, 760, 761, 768, 820, 1024, 1131, 1440]) {
       const positions = await page.getByRole('banner').evaluate((header) =>
         [
           ...header.querySelectorAll(
-            '.document-trigger,.examples-trigger,.history-group button,.tool-search input,.zoomctl button,.panel-toggle,.header-actions > .menu-wrap > button',
+            '.document-trigger,.examples-trigger,.history-group button,.tool-search input,.panel-toggle,.header-actions > .menu-wrap > button',
           ),
         ].map((control) => {
           const box = control.getBoundingClientRect();
@@ -230,7 +233,7 @@ test('short phone sheet exposes the canvas and active field with a small viewpor
   expect(canvas?.height ?? 0).toBeGreaterThanOrEqual(60);
 });
 
-for (const width of [320, 1280]) {
+for (const width of [820, 1280]) {
   test(`toolbar panel shortcut retains tab and exact draft at ${String(width)} pixels`, async ({
     page,
   }) => {
@@ -239,8 +242,8 @@ for (const width of [320, 1280]) {
     const toggle = page.getByRole('banner').getByRole('button', { name: 'Figure panels' });
     const body = page.locator('#figure-panel-body');
     await expect(toggle).toHaveAttribute('aria-controls', 'figure-panel-body');
-    await expect(toggle).toHaveAttribute('aria-expanded', String(width > 760));
-    if (width <= 760) await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', String(width > 1023));
+    if (width <= 1023) await toggle.click();
     const area = page.getByLabel('Text', { exact: true });
     const draft = 'A = (0, 0)\nB = (\n';
     await area.fill(draft);

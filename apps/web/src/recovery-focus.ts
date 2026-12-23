@@ -2,19 +2,19 @@ import { useLayoutEffect, useRef } from 'react';
 
 /** Explicit Recovery activation owns visibility of its invoker and newly inserted panel.
  * Native focus may retain a source-panel scroll; insertion anchoring can then hide both.
+ * The tool search is part of the header, or on a phone out of the way beside the command bar.
  * This measures page flow after insertion and only scrolls while that invoker owns focus.
  */
 function revealRecovery(button: HTMLButtonElement): void {
   if (!button.isConnected || document.activeElement !== button) return;
   const app = button.closest('.app');
   const header = button.closest('header');
-  const workspace = app?.querySelector('[aria-label="Workspace"]');
   const panel = app?.querySelector('#recovery-versions');
-  if (!(app instanceof HTMLElement) || !header || !workspace || !panel) return;
+  if (!(app instanceof HTMLElement) || !header || !panel) return;
   const view = window.visualViewport;
   const top = view?.offsetTop ?? 0;
   const bottom = top + (view?.height ?? innerHeight);
-  const boxes = [header, workspace, panel].map((element) => element.getBoundingClientRect());
+  const boxes = [header, panel].map((element) => element.getBoundingClientRect());
   const first = Math.min(...boxes.map((box) => box.top));
   const last = Math.max(...boxes.map((box) => box.bottom));
   const minimum = Math.ceil(last - bottom);

@@ -20,6 +20,7 @@
     "./hit": "./src/hit.ts",
     "./box": "./src/box.ts",
     "./bounds": "./src/bounds.ts",
+    "./claim-colour": "./src/claim-colour.ts",
     "./palette": "./src/palette.ts",
     "./measure": "./src/measure.ts",
     "./text-box": "./src/text-box.ts"

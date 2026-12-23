@@ -187,7 +187,7 @@ label("$B$", (6.225, 0), (1, 0), gmc0); // label of B
 label("$C$", (0.840901, 4.159099), (-1, 1), gmc0); // label of C
 label("$H$", (0.840901, 1.409099), (-1, 1), gmc0); // label of H
 label("$F$", (1.159099, 0.159099), (1, 1), gmc0); // label of F
-label("$M_{a}$", (3.725, 2), (1, 0), gmc0); // label of M_a
+label("$M_{a}$", (3.5, 1.775), (0, -1), gmc0); // label of M_a
 label("$M_{ab}$", (3, -0.35), (0, -1), gmc0); // label of M_{ab}
 label("$H'$", (1.159099, -1.090901), (1, 1), gmc0); // label of H'
 label("$A_{1}''$", (0.659099, 0.784099), (1, 1), gmc0); // label of A_1''

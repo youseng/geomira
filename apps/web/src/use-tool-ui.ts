@@ -3,6 +3,7 @@ import { pickTargets } from '@geomira/editor/pick-targets';
 import {
   buildFromSelection,
   selectionPreview,
+  selectionStarts,
   selectionSuggestions,
   type Suggestion,
 } from '@geomira/editor/selection-build';
@@ -27,20 +28,29 @@ export function useLatest<A extends unknown[]>(f: (...a: A) => void): (...a: A) 
   }, []);
 }
 
-const NONE: readonly Suggestion[] = [];
+interface Offered {
+  /** The tools that build from the selection at once. */
+  readonly builds: readonly Suggestion[];
+  /** The tools that take it as their first picks (ADR-0275). */
+  readonly starts: readonly ToolId[];
+}
+const NONE: Offered = { builds: [], starts: [] };
 
 /**
  * The tools that build from the selection (ADR-0089), computed after the page has drawn the
  * new selection: running every tool on it takes tens of milliseconds on a large figure.
  */
-function useSuggestions(store: EditorStore, settled: EditorState): readonly Suggestion[] {
+function useSuggestions(store: EditorStore, settled: EditorState): Offered {
   const [list, setList] = useState(NONE);
   const { doc, selection, tool } = settled;
   useEffect(() => {
     setList(NONE);
     if (tool !== 'move' || selection.length === 0) return;
     return timeout(() => {
-      setList(selectionSuggestions(settled, SEARCH_TOOLS, store.env));
+      setList({
+        builds: selectionSuggestions(settled, SEARCH_TOOLS, store.env),
+        starts: selectionStarts(settled, SEARCH_TOOLS, store.env),
+      });
     }, 0);
     // The suggestions depend on the figure, the selection and the tool, not on hover.
   }, [store, doc, selection, tool]);
@@ -65,7 +75,7 @@ export function useToolUi(store: EditorStore, workspace: Workspace, settled: Edi
   const quick = useMemo(() => quickItems(pinned, recent, SEARCH_TOOLS), [pinned, recent]);
   const { doc, values, tool, toolState } = settled;
   const targets = useMemo(() => pickTargets(settled), [doc, values, tool, toolState]);
-  const suggestions = useSuggestions(store, settled);
+  const { builds: suggestions, starts } = useSuggestions(store, settled);
   const [ghost, setGhost] = useState<Scene | null>(null);
   useEffect(() => {
     setGhost(null);
@@ -85,6 +95,7 @@ export function useToolUi(store: EditorStore, workspace: Workspace, settled: Edi
     quick,
     targets,
     suggestions,
+    starts,
     ghost,
     preview,
     build,

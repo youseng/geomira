@@ -13,11 +13,13 @@ import type { Document } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
 import { solutionFamilies } from '@geomira/kernel/condition';
 import { atInfinityText } from '@geomira/kernel/ideal';
+import { refsOf } from '@geomira/kernel/expr';
 import { formatExpr } from '@geomira/kernel/selector';
 import { documentStyles } from '@geomira/scene/style';
 import { print } from '@geomira/lang/print';
 import { printShort } from '@geomira/lang/print-short';
 import { scriptDocument } from './script-ink';
+import { dragBase } from './drag';
 import type { EditorEnv, EditorState } from './state';
 
 export interface ObjectRow {
@@ -37,6 +39,12 @@ export interface ObjectRow {
   readonly hidden: boolean;
   /** Other drawing restrictions; the object eye changes style, never a layer. */
   readonly visibilityNote?: string;
+  /** The colour it is drawn in; null: the ink. */
+  readonly colour: string | null;
+  /** Whether the Move tool can drag it (drag.ts), for the row's mark. */
+  readonly movable: boolean;
+  /** The objects its definition names, ringed on the canvas while the row is hovered. */
+  readonly parents: readonly number[];
 }
 
 export interface LayerGroup {
@@ -61,6 +69,9 @@ function rowOf(
     definition: formatExpr(o.def, names),
     managed: o.managedBy !== undefined,
     hidden: style.hidden === true,
+    colour: style.color ?? null,
+    movable: typeof dragBase(state.doc, o.id, state.values) === 'number',
+    parents: [...new Set(refsOf(o.def))],
     ...(note === undefined ? {} : { visibilityNote: note }),
   };
   if (v === undefined)
@@ -198,4 +209,20 @@ export function hypothesisRows(state: EditorState, env: EditorEnv): HypothesisRo
     status: h.status,
     message: h.message,
   }));
+}
+
+/** The groups with the rows whose name, definition or kind holds every word of `query`. */
+export function searchObjects(groups: readonly LayerGroup[], query: string): LayerGroup[] {
+  const words = query
+    .toLowerCase()
+    .split(/\s+/u)
+    .filter((w) => w !== '');
+  if (words.length === 0) return [...groups];
+  return groups.flatMap((g) => {
+    const rows = g.rows.filter((r) => {
+      const text = `${r.name} ${r.definition} ${r.kind} ${r.reason ?? ''}`.toLowerCase();
+      return words.every((w) => text.includes(w));
+    });
+    return rows.length === 0 ? [] : [{ ...g, rows }];
+  });
 }

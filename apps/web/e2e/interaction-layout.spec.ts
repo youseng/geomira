@@ -117,6 +117,9 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await openApp(page, './index.html');
     await command(page, 'A=(0,0)');
+    // ADR-0275: a tablet starts with its panels closed.
+    if (viewport.width > 760)
+      await page.getByRole('button', { name: 'Figure panels', exact: true }).click();
     await page.getByRole('tab', { name: 'Text', exact: true }).click();
     const field = page.getByLabel('Text', { exact: true });
     await field.focus();
@@ -206,8 +209,8 @@ test('Zoom controls never cover B and Properties remains visible at 320px', asyn
     const control = page.getByRole('button', { name, exact: true });
     const c = await control.boundingBox();
     if (c === null) throw new Error('no control');
-    if (name === 'Properties') expect(c.y).toBeGreaterThanOrEqual(box.y + box.height);
-    else expect(c.y + c.height).toBeLessThanOrEqual(box.y);
+    // ADR-0275: the zoom buttons are in the strip under the drawing, as Properties is.
+    expect(c.y).toBeGreaterThanOrEqual(box.y + box.height);
     expect(
       await control.evaluate((button) => {
         const r = button.getBoundingClientRect();

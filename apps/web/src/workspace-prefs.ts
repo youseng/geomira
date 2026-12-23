@@ -11,6 +11,8 @@ export interface WorkspacePrefs {
   readonly pinned: readonly string[];
   /** The palette groups folded to their heading (ADR-0091). */
   readonly folded: readonly string[];
+  /** The palette shows each tool's name beside its icon (ADR-0275). */
+  readonly toolNames: boolean;
 }
 /** The most tools the quick bar keeps pinned, and recent tools remembered. */
 export const MAX_PINNED = 8;
@@ -27,6 +29,7 @@ export const DEFAULT_WORKSPACE: WorkspacePrefs = {
   recent: [],
   pinned: [],
   folded: [],
+  toolNames: false,
 };
 function strings(
   value: object,
@@ -59,6 +62,7 @@ export function readWorkspace(): WorkspacePrefs {
       recent: strings(value, 'recent', MAX_RECENT),
       pinned: strings(value, 'pinned', MAX_PINNED),
       folded: strings(value, 'folded', MAX_FOLDED),
+      toolNames: 'toolNames' in value && value.toolNames === true,
     };
   } catch {
     return DEFAULT_WORKSPACE;

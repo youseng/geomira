@@ -17,7 +17,7 @@ import { currentClaims } from './claim-current';
 import CurrentWorker from './worker/current-figure.ts?worker&inline';
 
 type Results = Map<number, ClaimValue>;
-interface Judged {
+export interface Judged {
   doc: Document;
   values: Results;
 }
@@ -84,7 +84,14 @@ interface ClaimProps {
   registry: Registry;
 }
 
-function Notices({ doc, registry, publish }: ClaimProps & { publish: (r?: Judged) => void }) {
+interface NoticeProps extends ClaimProps {
+  /** The verdicts of the figure on screen, or none. */
+  readonly publish: (r?: Judged) => void;
+  /** Every finished judgement, also one a drag has passed already (the marks' colours). */
+  readonly onJudged: (r: Judged) => void;
+}
+
+function Notices({ doc, registry, publish, onJudged }: NoticeProps) {
   const [visible, setVisible] = useState<ReadonlyMap<number, ClaimValue>>(new Map());
   const [history] = useState(() => new ClaimAnnouncements(doc.claims, setVisible));
   const latest = useRef(doc);
@@ -96,6 +103,7 @@ function Notices({ doc, registry, publish }: ClaimProps & { publish: (r?: Judged
       return;
     }
     const job = judge(registry, (r) => {
+      onJudged(r);
       if (r.doc === latest.current) {
         publish(r);
         history.accept(r.doc.claims, r.values);
@@ -106,7 +114,7 @@ function Notices({ doc, registry, publish }: ClaimProps & { publish: (r?: Judged
       job.close();
       runner.current = null;
     };
-  }, [enabled, registry, history, publish]);
+  }, [enabled, registry, history, publish, onJudged]);
   useEffect(() => {
     latest.current = doc;
     history.follow(doc.claims);
@@ -140,14 +148,15 @@ export function ClaimFeedback({
   doc,
   registry,
   openCount,
+  onJudged,
   children,
-}: ClaimProps & { openCount: number; children: ReactNode }) {
+}: ClaimProps & Pick<NoticeProps, 'onJudged'> & { openCount: number; children: ReactNode }) {
   const [result, publish] = useState<Judged>();
   const values = result?.doc === doc ? result.values : undefined;
   const current = useMemo(() => (doc.claims.length ? { doc, values } : null), [doc, values]);
   return (
     <>
-      <Notices key={openCount} doc={doc} registry={registry} publish={publish} />
+      <Notices key={openCount} {...{ doc, registry, publish, onJudged }} />
       <Current.Provider value={current}>{children}</Current.Provider>
     </>
   );

@@ -4,11 +4,13 @@ import type { Document } from '@geomira/kernel/document';
 import { toWorld, type Vec2, type View } from '@geomira/scene/viewport';
 import { logicalPoint } from './surface-coordinates';
 import type { EditorStore } from './store';
+import { useScreenColour } from './theme';
 
 export type Pen = Pick<InkStroke, 'color' | 'width'>;
 export const DEFAULT_PEN: Pen = { color: '#222222', width: 3 };
 
 export function PenControls({ pen, change }: { pen: Pen; change: (next: Pen) => void }) {
+  const screen = useScreenColour();
   return (
     <div className="tool-hint" role="group" aria-label="Draw settings">
       {Object.entries({ Black: '#222222', Red: '#c72537', Blue: '#215dcc', Green: '#178045' }).map(
@@ -20,7 +22,7 @@ export function PenControls({ pen, change }: { pen: Pen; change: (next: Pen) => 
             aria-label={name + ' pen'}
             title={name + ' pen'}
             aria-pressed={pen.color === color}
-            style={{ backgroundColor: color }}
+            style={{ backgroundColor: screen(color) }}
             onClick={() => {
               change({ ...pen, color });
             }}
@@ -143,27 +145,30 @@ function sampleStroke(
   g.last = at;
 }
 
-function preview(active: boolean, view: View | null, pen: Pen, line: Capture['line']) {
+/** The stroke while it is drawn, in the colour the canvas will give it. */
+function InkPreview({ view, pen, line }: { view: View; pen: Pen; line: Capture['line'] }) {
+  const screen = useScreenColour();
   return (
-    active &&
-    view && (
-      <svg
-        className="ink-preview"
-        aria-hidden="true"
-        viewBox={`0 0 ${String(view.size.width)} ${String(view.size.height)}`}
-        preserveAspectRatio="none"
-      >
-        <polyline
-          ref={line}
-          fill="none"
-          stroke={pen.color}
-          strokeWidth={pen.width}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    )
+    <svg
+      className="ink-preview"
+      aria-hidden="true"
+      viewBox={`0 0 ${String(view.size.width)} ${String(view.size.height)}`}
+      preserveAspectRatio="none"
+    >
+      <polyline
+        ref={line}
+        fill="none"
+        stroke={screen(pen.color)}
+        strokeWidth={pen.width}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
+}
+
+function preview(active: boolean, view: View | null, pen: Pen, line: Capture['line']) {
+  return active && view && <InkPreview view={view} pen={pen} line={line} />;
 }
 
 /** Pointer moves update the overlay. Only releasing the pointer commits to history. */

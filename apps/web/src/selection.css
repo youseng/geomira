@@ -69,15 +69,51 @@
   font: inherit;
 }
 
-/* ---- the eye of an object row: on the right, over both lines ---- */
+/* ---- an object row (ADR-0275): mark, name, drag mark, definition, eye; then any remark ---- */
 .object-row {
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 16px auto 14px minmax(0, 1fr) auto;
+  gap: 0 5px;
+  padding: 1px 4px;
+  align-items: center;
+}
+.object-row > * {
+  grid-row: 1;
+}
+.object-row .object-name {
+  min-width: 34px;
+  text-align: left;
+}
+.object-mark {
+  display: flex;
+  align-items: center;
+}
+.object-movable {
+  grid-column: 3;
+  display: flex;
+  color: var(--muted);
+}
+.object-row .object-def {
+  grid-column: 4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.object-row .object-status {
+  grid-column: 4 / -1;
+  grid-row: 2;
+}
+.object-search {
+  width: 100%;
+  height: 32px;
+  margin: 4px 0;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel2);
 }
 
 .object-row .object-eye {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-  align-self: center;
+  grid-column: 5;
   border: 0;
   background: none;
   padding: 2px 4px;
@@ -118,6 +154,84 @@
   border-radius: 6px;
   background: var(--panel);
   padding: 2px 4px;
+}
+
+.selbar .sel-icon {
+  display: none;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sel-colour {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--text) 40%, transparent);
+}
+.sel-colour.mixed {
+  background: conic-gradient(#c43d44, #b8860b, #2b7530, #326a8f, #854a96, #c43d44);
+}
+.selbar .swatches {
+  display: flex;
+  gap: 3px;
+}
+.selbar .swatch {
+  width: 20px;
+  height: 20px;
+}
+
+/* ADR-0275: beside the selection, over the drawing. use-selbar.ts gives its place from the
+   strip's corner. */
+.selbar.floating {
+  position: absolute;
+  z-index: 4;
+  flex-wrap: wrap;
+  max-width: min(430px, calc(100% - 16px));
+  width: max-content;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.16);
+}
+.selbar.floating .tb {
+  border-color: transparent;
+  background: transparent;
+  padding: 0 6px;
+}
+.selbar.floating .tb:hover,
+.selbar.floating .tb[aria-expanded='true'] {
+  background: var(--accent-soft);
+}
+.selbar.floating .sel-icon {
+  display: block;
+}
+.selbar.floating .sel-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* The colours take the place of the other actions, so the bar does not grow over the figure. */
+.selbar.floating:has(> .swatches)
+  > :not(.swatches, .selbar-what, .selbar-build, [aria-expanded='true']) {
+  display: none;
+}
+.selbar.floating .sel-use {
+  max-width: 84px;
+}
+.selbar.floating .selbar-build {
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  margin: 2px 0 0;
+  padding: 4px 0 0;
+  border-left: 0;
+  border-top: 1px solid var(--border);
 }
 
 /* ---- the selection box while it is drawn (ADR-0062) ---- */
