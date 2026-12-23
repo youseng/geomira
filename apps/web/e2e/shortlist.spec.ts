@@ -305,3 +305,37 @@ test('a phone shows the problem code while the File control keeps the full title
   }
   expect(errors).toEqual([]);
 });
+
+// The title's own width depends on the reader's font, so the check covers every width that the
+// header can give the File button, in this font and in one about 8 % wider (ADR-0275).
+test('the File button never cuts a problem code, whatever room and font it gets', async ({
+  page,
+}) => {
+  const errors = await openApp(page, './index.html#shortlist');
+  const dialog = page.getByRole('dialog', { name: 'Examples' });
+  await dialog.getByRole('searchbox').fill('2006 G10');
+  await dialog.getByRole('button', { name: 'Open example' }).click();
+  const file = page.getByRole('button', { name: 'File: ISL 2006 G10', exact: true });
+  for (const width of [430, 812, 1280]) {
+    await page.setViewportSize({ width, height: 680 });
+    await expect(file).toBeVisible();
+    const cut = await file.evaluate((button) => {
+      const name = button.querySelector<HTMLElement>('.document-name');
+      if (name === null) return ['no title'];
+      const found: string[] = [];
+      for (const spacing of [0, 0.6]) {
+        name.style.letterSpacing = `${String(spacing)}px`;
+        for (let room = 68; room <= 170; room += 1) {
+          button.style.cssText = `flex: none; max-width: ${String(room)}px`;
+          if (name.scrollWidth > name.clientWidth + 1)
+            found.push(`${String(room)}px +${String(spacing)}: ${name.innerText}`);
+        }
+      }
+      button.style.cssText = '';
+      name.style.letterSpacing = '';
+      return found;
+    });
+    expect(cut, String(width)).toEqual([]);
+  }
+  expect(errors).toEqual([]);
+});
