@@ -1,5 +1,68 @@
 # STATUS
 
+## Workspace refresh and dark canvas (ADR-0274, ADR-0275, ADR-0276) • NOT ACCEPTED, awaiting maintainer review
+
+Built on the check below, on the same branch. The maintainer asked for these nine changes to the interface.
+
+### Done
+
+- Claim marks show whether the claim holds, fails or is undefined → `packages/scene/test/claim-colour.test.ts`, `apps/web/test/claim-standings.test.ts`
+- Automatic point labels keep off strokes → `packages/scene/test/label-strokes.test.ts`
+- One-row phone header, panels in a sheet, panels closed on a tablet, Share button, zoom buttons under the drawing, Restore in the file menu → `apps/web/e2e/workspace-layout.spec.ts`
+- A new point off screen refits the view until the user chooses one → `apps/web/test/fit-new.test.ts`, `apps/web/e2e/workspace-layout.spec.ts`
+- The selection bar is beside the selection and never over a drawn point. It sets colour and line style and starts tools → `apps/web/test/selbar-place.test.ts`, `packages/editor/test/selection-style.test.ts`, `apps/web/e2e/workspace-layout.spec.ts`
+- One-line object rows with colour, drag mark, parents and search → `packages/editor/test/selection-style.test.ts`, `apps/web/e2e/workspace-layout.spec.ts`
+- Palette names, Pinned and Recent, and a picture of the picks in each tool card → `packages/editor/test/tool-demo.test.ts`, `apps/web/e2e/workspace-layout.spec.ts`
+- Dark canvas with readable colours, light exports → `apps/web/test/dark-canvas.test.ts`, `apps/web/e2e/workspace-layout.spec.ts`
+
+### Not done
+
+- 28 tools have no picture in their card. Their result is not drawn, or they need a special position such as a right angle. The card has words.
+
+### Known bugs
+
+None new. Those of the section below remain.
+
+### Uncertain
+
+None.
+
+### Changed frozen tests
+
+Justified by ADR-0274 (claim colours and labels) and ADR-0275 (new places of the controls). No case was removed.
+
+- `apps/web/e2e/helpers.ts`: opens the panels first on a tablet
+- `apps/web/e2e/flows-persist.spec.ts`: Restore is in the file menu
+- `apps/web/e2e/design-mobile.spec.ts`: the phone layout, where a fitted view follows the panel
+- `packages/editor/test/exports.test.ts`, `packages/scene/test/exports.test.ts`: new names of the public surface
+- `packages/export/test/__snapshots__`: 55 files with the new claim colours and label places
+- Screenshot baselines: `design-mobile` (1), `flows-design` (2), `scene` (3 of the internal build)
+
+Later tests that follow the new places: `workspace.spec.ts`, `interaction-layout.spec.ts`, `modal-safety.spec.ts`, `recovery-layout.spec.ts`, and the public baselines of `public-layout` (2) and `scene` (3).
+
+### Acceptance command output
+
+`pnpm typecheck`: every package Done. `pnpm rules` and `pnpm depcruise`:
+
+```
+ok   tolerance: 2542 files scanned, 0 violation(s)
+ok   file-length: 2542 files scanned, 0 violation(s)
+ok   test-count: 7281 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2542 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2542 files scanned, 0 violation(s)
+✔ no dependency violations found (1523 modules, 9310 dependencies cruised)
+```
+
+`pnpm lint` and `pnpm test:coverage`: still running when this was written, no result yet.
+
+Browser tests in the build container (Chromium, desktop and phone):
+
+- Public build: 552 passed and 11 failed in the full run. The causes were fixed or the baselines redrawn, and the affected files then passed. The full run was not repeated.
+- Internal build: 576 passed and 7 failed. Six were screenshot baselines, now redrawn. The seventh, `flows-review.spec.ts:85` (the canvas takes a new pixel ratio), fails here in the same way on `b1a5375d`, before this work.
+
+CI (Chromium, Firefox, WebKit): no result yet.
+
 ## Check before the public release (ADR-0273) • NOT ACCEPTED, awaiting maintainer review
 
 Base `63869c1` on `main`. A search for faults that the suites do not cover, on the public build and the source packages.
