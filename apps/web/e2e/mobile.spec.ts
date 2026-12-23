@@ -96,6 +96,12 @@ test('the panels work on a phone: tabs, objects, claims, command bar', async ({ 
   await page.getByRole('button', { name: 'Hide panels', exact: true }).click();
   const board = page.getByLabel('Geometry canvas');
   const closed = await board.boundingBox();
+  // The view follows the panel (ADR-0275) once the canvas has been told its new size.
+  const resized = () =>
+    page.evaluate(async () => {
+      for (let i = 0; i < 3; i += 1) await new Promise((done) => requestAnimationFrame(done));
+    });
+  await resized();
   const camera = await board.evaluate((e) => [e.dataset['cx'], e.dataset['cy'], e.dataset['zoom']]);
   await tab(page, 'Objects');
   await expect(page.getByRole('button', { name: 'poly', exact: true })).toBeVisible();
@@ -130,6 +136,7 @@ test('the panels work on a phone: tabs, objects, claims, command bar', async ({ 
   await page.getByRole('button', { name: 'Hide panels', exact: true }).click();
   const restored = await board.boundingBox();
   expect(restored).toEqual(closed);
+  await resized();
   expect(
     await board.evaluate((e) => [e.dataset['cx'], e.dataset['cy'], e.dataset['zoom']]),
   ).toEqual(camera);
