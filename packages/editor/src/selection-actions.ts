@@ -17,7 +17,10 @@ import { documentStyles } from '@geomira/scene/style';
 import { nameProblem } from '@geomira/kernel/names';
 import { assertNever } from '@geomira/num/assert';
 import type { DocumentEdit, Edit } from './edit';
+
 import type { EditorState } from './state';
+
+type Dash = NonNullable<Style['dash']>;
 
 export type SelectionAction =
   | { readonly kind: 'hide' }
@@ -25,6 +28,9 @@ export type SelectionAction =
   | { readonly kind: 'hideLabels' }
   | { readonly kind: 'showLabels' }
   | { readonly kind: 'remove' }
+  /** One colour or line style for every selected object that takes it (ADR-0275). */
+  | { readonly kind: 'colour'; readonly colour: string }
+  | { readonly kind: 'dash'; readonly dash: Dash }
   /** The selected objects go to this layer alone (managed images follow their sources). */
   | { readonly kind: 'toLayer'; readonly layer: string };
 
@@ -127,12 +133,69 @@ function removeEdits(state: EditorState, objects: readonly DocObject[]): Documen
   return edits;
 }
 
+/** The kinds of value drawn with a stroke: a line style is offered for these. */
+const STROKED: readonly string[] = Object.freeze([
+  ...['line', 'circle', 'conic', 'polygon', 'trace', 'angle_mark', 'segment_mark'],
+]);
+
+function colourOf(s: Style): string | null {
+  return s.color?.trim().toLowerCase() ?? null;
+}
+
+/** The style without one field. */
+function without(style: Style, field: keyof Style): Style {
+  return Object.fromEntries(Object.entries(style).filter(([k]) => k !== field));
+}
+
+/** `colour` for each object not drawn in it yet; an inherited colour is not written again. */
+function colourEdits(state: EditorState, objects: readonly DocObject[], colour: string) {
+  const styles = documentStyles(state.doc);
+  return objects
+    .filter((o) => colourOf(styles.effective(o)) !== colour)
+    .map((o): DocumentEdit => {
+      const inherited = colourOf(styles.inherited(o)) === colour;
+      const style = inherited ? without(o.style, 'color') : { ...o.style, color: colour };
+      return { kind: 'style', id: o.id, style };
+    });
+}
+
+/** The selected objects drawn with a stroke. */
+function strokes(state: EditorState, objects: readonly DocObject[]): DocObject[] {
+  return objects.filter((o) => STROKED.includes(state.values.values.get(o.id)?.kind ?? ''));
+}
+
+/** `dash` for each stroke not drawn so yet (points and texts keep their style). */
+function dashEdits(state: EditorState, objects: readonly DocObject[], dash: Dash) {
+  const styles = documentStyles(state.doc);
+  return strokes(state, objects)
+    .filter((o) => (styles.effective(o).dash ?? 'solid') !== dash)
+    .map((o): DocumentEdit => {
+      const inherited = (styles.inherited(o).dash ?? 'solid') === dash;
+      const style = inherited ? without(o.style, 'dash') : { ...o.style, dash };
+      return { kind: 'style', id: o.id, style };
+    });
+}
+
+function sharedStyle(state: EditorState, objects: readonly DocObject[]) {
+  const styles = documentStyles(state.doc);
+  const colours = new Set(objects.map((o) => colourOf(styles.effective(o))));
+  const dashes = new Set(strokes(state, objects).map((o) => styles.effective(o).dash ?? 'solid'));
+  const [colour] = colours;
+  const [dash] = dashes;
+  return {
+    colour: colours.size === 1 ? colour : undefined,
+    dash: dashes.size > 1 ? ('mixed' as const) : (dash ?? ('none' as const)),
+  };
+}
+
 const LABELS: Record<SelectionAction['kind'], string> = {
   hide: 'hide',
   show: 'show',
   hideLabels: 'hide labels',
   showLabels: 'show labels',
   remove: 'remove',
+  colour: 'colour',
+  dash: 'line style',
   toLayer: 'move to layer',
 };
 
@@ -142,6 +205,8 @@ const NOTHING: Record<SelectionAction['kind'], string> = {
   hideLabels: 'no selected object shows a label',
   showLabels: 'every selected object shows its label already',
   remove: 'the selected objects are images: they follow their sources',
+  colour: 'every selected object has that colour already',
+  dash: 'no selected line or curve changes',
   toLayer: 'the selected objects are in that layer already',
 };
 
@@ -181,6 +246,10 @@ function editsOf(
     }
     case 'remove':
       return removeEdits(state, objects);
+    case 'colour':
+      return colourEdits(state, objects, action.colour);
+    case 'dash':
+      return dashEdits(state, objects, action.dash);
     case 'toLayer':
       return findLayer(state.doc, action.layer) === undefined
         ? `there is no layer "${action.layer}"`
@@ -199,6 +268,10 @@ export interface SelectionSummary {
   readonly canShow: boolean;
   readonly canHideLabels: boolean;
   readonly canShowLabels: boolean;
+  /** The drawn colour all of them share (null: the ink); undefined when they differ. */
+  readonly colour: string | null | undefined;
+  /** The line style its lines and curves share; `mixed`, or `none` without any of them. */
+  readonly dash: Dash | 'mixed' | 'none';
 }
 
 /** At most this many names are listed before the bar says "n objects". */
@@ -219,6 +292,7 @@ export function selectionSummary(state: EditorState): SelectionSummary {
     canShow: can('show'),
     canHideLabels: can('hideLabels'),
     canShowLabels: can('showLabels'),
+    ...sharedStyle(state, objects),
   };
 }
 

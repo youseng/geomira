@@ -94,6 +94,28 @@ export function selectionSuggestions(
 }
 
 /**
+ * The tools among `tools` that take the selection as their first picks and then wait for more
+ * (ADR-0275: "Use in…" in the selection bar): a point starts a line, a line starts an
+ * intersection. A tool that would finish at once is selectionSuggestions' instead.
+ */
+export function selectionStarts(
+  state: EditorState,
+  tools: readonly ToolUI[],
+  env: EditorEnv,
+): ToolId[] {
+  const n = state.selection.length;
+  if (state.tool !== 'move' || n === 0) return [];
+  return tools
+    .filter((t) => !NEVER.includes(t.id) && t.steps.length > n)
+    .filter((t) => {
+      const r = tryTool(state, t.id, 'partial', env);
+      if (typeof r !== 'object' || !r.ok) return false;
+      return r.state.tool === t.id && r.state.toolState.picks.length === n;
+    })
+    .map((t) => t.id);
+}
+
+/**
  * Builds `tool` from the selection and returns to the Move tool with the same selection (see
  * the module comment); refused, with the reason, when the selection is not all it takes.
  */
