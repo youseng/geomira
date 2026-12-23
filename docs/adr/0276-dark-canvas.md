@@ -32,4 +32,5 @@ room, and the maintainer asked for a dark one.
 ## Alternatives
 
 - Inverting the whole canvas with a CSS filter: it changes hues, so red marks would turn cyan.
-- A switch in the app: the rest of the page already follows the system.
+- A switch in the app: the rest of the page already follows the system. Added later by
+  [ADR-0277](0277-theme-choice.md).

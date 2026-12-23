@@ -1,5 +1,48 @@
 # STATUS
 
+## Choice of light or dark (ADR-0277) • NOT ACCEPTED, awaiting maintainer review
+
+Base `675681dd` on `main`. The maintainer asked for a switch in the app.
+
+### Done
+
+- **View → Settings → Theme**: System, Light or Dark, for the page and the canvas. Stored in this browser, followed by other open tabs and by the About page, set before the first paint. Print stays light → `apps/web/e2e/theme.spec.ts` (Chromium desktop and phone, Firefox, WebKit), `apps/web/test/scheme.test.ts`
+
+### Not done
+
+None.
+
+### Known bugs
+
+None new. Those of the sections below remain.
+
+### Uncertain
+
+None.
+
+### Changed frozen tests
+
+None.
+
+### Acceptance command output
+
+`pnpm typecheck`, `eslint` on the changed files and `pnpm depcruise` (1524 modules, 9314 dependencies): no violation. `pnpm rules`:
+
+```
+ok   tolerance: 2547 files scanned, 0 violation(s)
+ok   file-length: 2547 files scanned, 0 violation(s)
+ok   test-count: 7289 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2547 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2547 files scanned, 0 violation(s)
+```
+
+`theme`, `workspace-layout` and `about-page` specs in Chromium, desktop and phone: 36 passed. Firefox and WebKit are not in the build container and run in CI, with the full suites.
+
+### Requests
+
+None.
+
 ## Workspace refresh and dark canvas (ADR-0274, ADR-0275, ADR-0276) • NOT ACCEPTED, awaiting maintainer review
 
 Built on the check below, on the same branch. The maintainer asked for these nine changes to the interface.

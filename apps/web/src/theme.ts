@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { paletteColour } from '@geomira/scene/palette';
 import { LIGHT_THEME, type Theme } from './render';
+import { useSchemeChoice } from './scheme';
 
 /**
  * The canvas in the dark scheme (ADR-0276): near-black paper, light ink, and every colour of
@@ -104,14 +105,15 @@ function subscribe(change: () => void): () => void {
   };
 }
 
-/** The canvas theme of the system's scheme; it follows a change at once. */
+/** The canvas theme of the chosen scheme, or of the device's; it follows a change at once. */
 export function useTheme(): Theme {
-  const dark = useSyncExternalStore(
+  const { scheme } = useSchemeChoice();
+  const device = useSyncExternalStore(
     subscribe,
     () => matchMedia(QUERY).matches,
     () => false,
   );
-  return dark ? DARK_THEME : LIGHT_THEME;
+  return scheme === 'dark' || (scheme === 'system' && device) ? DARK_THEME : LIGHT_THEME;
 }
 
 /** A CSS colour as the canvas writes it (#rrggbb or rgba()); as written if it is unreadable. */

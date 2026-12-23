@@ -180,6 +180,16 @@
   color: var(--muted);
 }
 
+.workspace-settings select {
+  margin-inline-start: auto;
+  min-height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel2);
+  color: var(--text);
+  padding: 2px 6px;
+}
+
 .workspace-settings .muted {
   margin: 0 8px 4px 36px;
   font-size: 12px;

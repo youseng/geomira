@@ -22,34 +22,19 @@
   pointer-events: none;
 }
 .locus-0 {
-  stroke: #006bc2;
+  stroke: var(--locus-0);
 }
 .locus-1 {
-  stroke: #c34b14;
+  stroke: var(--locus-1);
   stroke-dasharray: 9 6;
 }
 .locus-2 {
-  stroke: #008464;
+  stroke: var(--locus-2);
   stroke-dasharray: 1 5;
 }
 .locus-3 {
-  stroke: #8b3cb0;
+  stroke: var(--locus-3);
   stroke-dasharray: 12 5 2 5;
-}
-/* The same hues on the dark canvas (ADR-0276). */
-@media (prefers-color-scheme: dark) {
-  .locus-0 {
-    stroke: #5aa9f0;
-  }
-  .locus-1 {
-    stroke: #f08a55;
-  }
-  .locus-2 {
-    stroke: #3cc2a0;
-  }
-  .locus-3 {
-    stroke: #c98ae6;
-  }
 }
 .move-root {
   fill: var(--canvas);

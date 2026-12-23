@@ -1,0 +1,95 @@
+/*
+ * The page's colours and faces. The dark values stand twice, since CSS cannot join a media query
+ * and an attribute: for a device in dark mode, and for a reader who chose Dark (ADR-0277). A
+ * test keeps the two equal. The second is for the screen only, so print stays light.
+ */
+:root {
+  --bg: #f4f4f2;
+  --panel: #ffffff;
+  --panel2: #f7f7f5;
+  --border: #dcdcd6;
+  --text: #1d1d1b;
+  --muted: #62625d;
+  --accent: #2f5fb3;
+  --accent-soft: #e6edf9;
+  --accent-ink: #ffffff;
+  --canvas: #fbfbf8;
+  --ok: #2b7530;
+  --ok-soft: #e7f3e8;
+  --amber: #8a5800;
+  --amber-soft: #fbf1dc;
+  --bad: #b3261e;
+  --bad-soft: #fbe9e7;
+  --info: #2f5fb3;
+  --info-soft: #e6edf9;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, 'DejaVu Sans Mono', monospace;
+  --serif: 'Latin Modern Roman', 'CMU Serif', 'Liberation Serif', 'Times New Roman', Times, serif;
+  --math:
+    'Geomira Math', 'Latin Modern Roman', 'CMU Serif', 'Liberation Serif', 'Times New Roman', serif;
+  /* The hidden traces of Move such that, told apart by hue and dash. */
+  --locus-0: #006bc2;
+  --locus-1: #c34b14;
+  --locus-2: #008464;
+  --locus-3: #8b3cb0;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme='light']) {
+    --bg: #111315;
+    --panel: #1a1d20;
+    --panel2: #202428;
+    --border: #30353a;
+    --text: #e6e6e3;
+    --muted: #9a9e9f;
+    --accent: #7aa7ff;
+    --accent-soft: #1f2a3d;
+    --accent-ink: #0d1117;
+    --ok: #81c784;
+    --ok-soft: #1b2b1d;
+    --amber: #f2c46d;
+    --amber-soft: #2d2615;
+    --bad: #ff8a80;
+    --bad-soft: #2f1c1a;
+    --info: #7aa7ff;
+    --info-soft: #1f2a3d;
+    /* The canvas follows (theme.ts DARK_THEME, ADR-0276); exports stay light. */
+    --canvas: #15181b;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    --locus-0: #5aa9f0;
+    --locus-1: #f08a55;
+    --locus-2: #3cc2a0;
+    --locus-3: #c98ae6;
+    color-scheme: dark;
+  }
+}
+@media screen {
+  :root[data-scheme='dark'] {
+    --bg: #111315;
+    --panel: #1a1d20;
+    --panel2: #202428;
+    --border: #30353a;
+    --text: #e6e6e3;
+    --muted: #9a9e9f;
+    --accent: #7aa7ff;
+    --accent-soft: #1f2a3d;
+    --accent-ink: #0d1117;
+    --ok: #81c784;
+    --ok-soft: #1b2b1d;
+    --amber: #f2c46d;
+    --amber-soft: #2d2615;
+    --bad: #ff8a80;
+    --bad-soft: #2f1c1a;
+    --info: #7aa7ff;
+    --info-soft: #1f2a3d;
+    /* The canvas follows (theme.ts DARK_THEME, ADR-0276); exports stay light. */
+    --canvas: #15181b;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    --locus-0: #5aa9f0;
+    --locus-1: #f08a55;
+    --locus-2: #3cc2a0;
+    --locus-3: #c98ae6;
+    color-scheme: dark;
+  }
+}

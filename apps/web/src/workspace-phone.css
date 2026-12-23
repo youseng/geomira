@@ -245,6 +245,7 @@
   .diagnostics button,
   .menu button,
   .menu label,
+  .workspace-settings select,
   .menu .menu-link {
     min-height: 44px;
   }
