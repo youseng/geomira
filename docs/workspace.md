@@ -140,8 +140,10 @@ card shows where to click on a small example and what appears.
 When a new point lands outside the canvas, the drawing is fitted. After you zoom or pan, the view
 stays where you put it until you choose **Fit**. If you undo the point, the earlier view comes back.
 
-If your system uses dark mode, the canvas is dark too. Colours are lightened so they stay
-readable. Files, links and exports keep the original colours.
+If your system uses dark mode, the page and the canvas are dark too. To choose yourself, open
+**View → Settings → Theme** and pick **Light** or **Dark**. **System** follows your device again.
+Geomira remembers the choice in this browser. On the dark canvas colours are lightened so they
+stay readable. Files, links and exports keep the original colours.
 
 Use the sidebar icon beside **View** to open or close **Figure panels** on a desktop or tablet. A tablet starts with the panels closed. The button reopens the last-used tab. **Hide panels** and **View → Show panels** also control the sidebar.
 Drag its left edge or focus the **Resize panels** separator and use arrow keys, Home or End.

@@ -14,6 +14,7 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 - Choose **Show names** to see the names of the tools beside their icons. Each tool card shows where to click.
 - Draw on a phone with a one-row header and panels that slide up. The drawing is fitted when a new point lands off screen, until you zoom or pan. A tablet starts with the panels closed.
 - Work on a dark canvas when your system uses dark mode. Files and exports keep their colours.
+- Choose light or dark yourself in **View → Settings → Theme** (ADR-0277). Geomira remembers it in this browser. **System** follows your device.
 - Find **Restore previous figure** in the file menu, **Share** beside **Export**, and the zoom buttons under the drawing.
 
 ### Fixes before the public release (ADR-0273)

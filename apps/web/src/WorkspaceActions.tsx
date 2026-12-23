@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { MenuItem } from './Menu';
+import { schemeOf, useSchemeChoice } from './scheme';
 import type { Workspace } from './workspace';
 
 export function usePanelCeiling() {
@@ -34,10 +35,31 @@ export function usePanelCeiling() {
   return ref;
 }
 
+/** Light, dark or as the device (ADR-0277). The menu stays open, so the choices can be compared. */
+function ThemeChoice() {
+  const { scheme, choose } = useSchemeChoice();
+  return (
+    <label>
+      Theme
+      <select
+        value={scheme}
+        onChange={(e) => {
+          choose(schemeOf(e.target.value));
+        }}
+      >
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
+  );
+}
+
 function WorkspaceSettings({ workspace }: { workspace: Workspace }) {
   return (
     <fieldset className="workspace-settings">
       <legend>Settings</legend>
+      <ThemeChoice />
       <label>
         <input
           type="checkbox"

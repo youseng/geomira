@@ -9,8 +9,20 @@
   --serif: 'Times New Roman', 'Liberation Serif', Times, serif;
   --mono: ui-monospace, Consolas, monospace;
 }
+/* Twice, as in ../tokens.css: the device's scheme, and the reader's choice (ADR-0277). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-scheme='light']) {
+    color-scheme: dark;
+    --paper: #121928;
+    --ink: #f5f2e9;
+    --text: #bbc5d6;
+    --rule: #39445b;
+    --blue: #93baff;
+    --red: #ff8867;
+  }
+}
+@media screen {
+  :root[data-scheme='dark'] {
     color-scheme: dark;
     --paper: #121928;
     --ink: #f5f2e9;

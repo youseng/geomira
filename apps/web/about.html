@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>About Geomira · Dynamic geometry for olympiad problems</title>
+    <script>
+      // The chosen colours before the first paint (src/scheme.ts, ADR-0277).
+      try {
+        const scheme = localStorage.getItem('geomira.scheme');
+        if (scheme === 'light' || scheme === 'dark')
+          document.documentElement.dataset.scheme = scheme;
+      } catch {}
+    </script>
     <meta
       name="description"
       content="Drag a point around the circumcircle and follow its Simson line. Explore olympiad constructions in Geomira, a free geometry editor with TikZ, Asymptote and PDF export."

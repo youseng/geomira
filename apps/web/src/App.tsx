@@ -10,6 +10,7 @@ import { ClaimFeedback } from './claim-results';
 import { DialogView } from './DialogView';
 import { PageHeader, ToolFinder } from './PageHeader';
 import { StageFooter } from './StageFooter';
+import { SchemeContext, useSchemeState } from './scheme';
 import { SidePanel } from './SidePanel';
 import { useSettled } from './settled';
 import { DevBox, Stage } from './Stage';
@@ -129,7 +130,7 @@ function PanelView({ app }: { app: AppState }) {
  * packages/scene (drawing, hit-testing) and packages/claims (badges here, tests in a Web
  * Worker).
  */
-export function App() {
+function Workspace() {
   const app = useApp();
   const { page, commandRef, dialog, setDialog, header, size, tools, workspace } = app;
   const { store, snap, scene } = page;
@@ -186,5 +187,14 @@ export function App() {
         />
       </div>
     </AboutContext.Provider>
+  );
+}
+
+/** The page under the reader's choice of light or dark (ADR-0277). */
+export function App() {
+  return (
+    <SchemeContext.Provider value={useSchemeState()}>
+      <Workspace />
+    </SchemeContext.Provider>
   );
 }

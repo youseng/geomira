@@ -572,7 +572,8 @@ the inversion circle) WHILE THE SOURCE IS DRAWN. If the source is hidden (for ex
 "image only" view), the image is drawn, so fixed points never disappear. Stateless, no
 document change; tested.
 
-The canvas follows the system's dark scheme (ADR-0276): dark paper, light ink, and every colour
+The canvas follows the system's dark scheme, or the reader's choice of light or dark (ADR-0276,
+ADR-0277): dark paper, light ink, and every colour
 of the figure mapped to a contrast of at least 4.5 : 1 with its hue kept. The document's colours
 do not change, and exports, handouts and print stay light. Claim marks show how the claim
 stands, and automatic labels keep off strokes (ADR-0274).
