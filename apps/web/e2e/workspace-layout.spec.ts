@@ -56,6 +56,51 @@ test.describe('phone', () => {
     expect(await zoomOf(page)).toBe(chosen);
     expect(errors).toEqual([]);
   });
+
+  test('Undo of a far point gives the earlier view back', async ({ page }) => {
+    const errors = await openApp(page);
+    await command(page, 'A = (1, 4)');
+    await command(page, 'B = (-2, 0)');
+    const before = await zoomOf(page);
+    await command(page, 'C = (12, 0)');
+    await expect.poll(() => zoomOf(page)).not.toBe(before);
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect.poll(() => zoomOf(page)).toBe(before);
+    await page.getByRole('button', { name: 'Redo', exact: true }).click();
+    await expect.poll(() => onCanvas(page, 12, 0)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('closing the panel under the pointer leaves no ring on the canvas', async ({ page }) => {
+    const errors = await openApp(page);
+    for (const l of ['A = (0, 1)', 'B = (2, 1)']) await command(page, l);
+    const hide = page.getByRole('button', { name: 'Hide panels', exact: true });
+    // Two frames: what the last event changed is drawn by then.
+    const picture = () =>
+      canvas(page).evaluate(async (c) => {
+        for (let i = 0; i < 2; i++)
+          await new Promise((done) => {
+            requestAnimationFrame(done);
+          });
+        return c instanceof HTMLCanvasElement ? c.toDataURL() : '';
+      });
+    await expect(page.getByRole('tabpanel')).toHaveCount(0);
+    const plain = await picture();
+    await page.getByRole('tab', { name: 'Objects', exact: true }).click();
+    const row = page.locator('.object-row').first();
+    await page.mouse.move(0, 0);
+    const open = await picture();
+    expect(await onCanvas(page, 0, 1)).toBe(true);
+    await row.hover();
+    await expect.poll(async () => (await picture()) === open).toBe(false);
+    // Without a pointer event, as after a tap elsewhere on a touch screen.
+    await hide.evaluate((b) => {
+      if (b instanceof HTMLElement) b.click();
+    });
+    await expect(page.getByRole('tabpanel')).toHaveCount(0);
+    await expect.poll(async () => (await picture()) === plain).toBe(true);
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe('tablet', () => {

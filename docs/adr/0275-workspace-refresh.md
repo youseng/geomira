@@ -30,7 +30,8 @@ bar and object rows), ADR-0089 and ADR-0091 (tool card, quick bar, palette).
 
 6. When a new point lands outside the canvas, the figure is fitted, as long as the view is the
    one a new drawing starts with or the one a fit gave. A pan or a zoom makes the view the
-   user's until the next Fit. A document with a stored view is never refitted.
+   user's until the next Fit. A document with a stored view is never refitted. When Undo or a
+   deletion gives the figure from before such a refit, the view from before it comes back.
 7. A point is left off screen if showing it would shrink the figure below 1/6 of its size or
    move the view by more than six canvases. A nearly parallel pair of lines should not reduce
    the drawing to a dot.

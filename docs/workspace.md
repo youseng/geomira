@@ -138,7 +138,7 @@ Choose **Show names** at the top of the palette to see each tool's name beside i
 card shows where to click on a small example and what appears.
 
 When a new point lands outside the canvas, the drawing is fitted. After you zoom or pan, the view
-stays where you put it until you choose **Fit**.
+stays where you put it until you choose **Fit**. If you undo the point, the earlier view comes back.
 
 If your system uses dark mode, the canvas is dark too. Colours are lightened so they stay
 readable. Files, links and exports keep the original colours.

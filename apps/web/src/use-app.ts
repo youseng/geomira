@@ -77,6 +77,10 @@ export function useApp() {
   const [related, setRelated] = useState<readonly number[]>([]);
   const [pen, setPen] = useState(DEFAULT_PEN);
   const panels = usePanels(workspace);
+  // The rows are only hidden with the panel, and WebKit sends no pointerleave then.
+  useEffect(() => {
+    if (!panels.expanded) setRelated([]);
+  }, [panels.expanded]);
   const discover = useDiscover(
     store,
     page.discovery,
@@ -117,7 +121,8 @@ export function useApp() {
       claimBox,
       style,
       ...claims,
-      highlight: related.length > 0 ? related : highlight,
+      // A discovery result under the pointer goes before the row the pointer was on.
+      highlight: highlight.length > 0 ? highlight : related,
       setRelated,
     },
   };

@@ -11,7 +11,7 @@ import { assertNever } from '@geomira/num/assert';
 import type { Scene } from '@geomira/scene/types';
 import type { Document } from '@geomira/kernel/document';
 import type { Size, Viewport } from '@geomira/scene/viewport';
-import type { FittedViews } from './fit-new';
+import { sameObjects, type FittedViews } from './fit-new';
 import { FIT_MARGIN, viewportFor, WIDE_FIT_MARGIN } from './figure';
 import { openingScene, problemForWriteUp } from './examples';
 import { watchRecovery } from './watch-recovery';
@@ -181,17 +181,6 @@ export function useShortcuts(perform: (a: KeyAction) => void): void {
       removeEventListener('keydown', onKey);
     };
   }, [perform]);
-}
-
-/**
- * Whether no object was added, removed or edited. A layer's edit rebuilds the list and its
- * images (managed objects), so those count by number only: they follow from the others.
- */
-function sameObjects(a: Document['objects'], b: Document['objects']): boolean {
-  return (
-    a.length === b.length &&
-    a.every((o, i) => o === b[i] || (o.managedBy !== undefined && o.id === b[i]?.id))
-  );
 }
 
 /**

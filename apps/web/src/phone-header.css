@@ -161,7 +161,8 @@
   }
 }
 
-@media (max-width: 409px) {
+/* The title gets the arrow's room, so a problem code such as 2006 G10 is never cut. */
+@media (max-width: 480px) {
   .document-trigger .icon-down {
     display: none;
   }

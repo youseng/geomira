@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import type { EditorState } from '@geomira/editor/state';
+import type { Document } from '@geomira/kernel/document';
 import type { Scene } from '@geomira/scene/types';
 import { DEFAULT_VIEWPORT, toScreen, type Size, type Viewport } from '@geomira/scene/viewport';
 import { viewportFor } from './figure';
@@ -9,7 +10,8 @@ import type { EditorStore } from './store';
  * Keeps a growing figure on screen (ADR-0275). When a new point lands outside the canvas, the
  * figure is fitted, as long as nobody has chosen the view: the viewport is still the one a
  * document opened with, or the one the last fit gave. A pan or a zoom makes another viewport
- * object, and from then on the view is the user's until the next Fit.
+ * object, and from then on the view is the user's until the next Fit. When the figure is again
+ * the one from before such a refit (Undo, or the new objects deleted), so is the view.
  *
  * Degenerate cases: a document with a stored view → never refitted; a point so far away that
  * showing it would shrink the figure past SMALLEST of its size, or move the view by more than
@@ -39,6 +41,46 @@ export class FittedViews {
   /** Whether a fit placed the figure there; a new drawing's first view shows no figure yet. */
   placed(view: Viewport): boolean {
     return view !== DEFAULT_VIEWPORT && this.has(view);
+  }
+}
+
+/**
+ * Whether no object was added, removed or edited. A layer's edit rebuilds the list and its
+ * images (managed objects), so those count by number only: they follow from the others.
+ */
+export function sameObjects(a: Document['objects'], b: Document['objects']): boolean {
+  return (
+    a.length === b.length &&
+    a.every((o, i) => o === b[i] || (o.managedBy !== undefined && o.id === b[i]?.id))
+  );
+}
+
+type Objects = Document['objects'];
+
+/** How many refits a document remembers; an older one is not taken back. */
+const REMEMBERED = 50;
+
+/** The refits for new points, with the figure and the view from before each. */
+export class Refits {
+  private list: readonly { objects: Objects; view: Viewport; size: Size }[] = [];
+  clear(): void {
+    this.list = [];
+  }
+  /** Records the figure and the view that a refit replaces. */
+  add(objects: Objects, view: Viewport, size: Size): void {
+    const others = this.list.filter((r) => !sameObjects(r.objects, objects));
+    this.list = [...others, { objects, view, size }].slice(-REMEMBERED);
+  }
+  /**
+   * The view from before the refit that followed this figure, once: as it was in a canvas of
+   * the same size, `refit` in another one, null when no refit followed it.
+   */
+  back(objects: Objects, size: Size, refit: () => Viewport): Viewport | null {
+    const found = this.list.find((r) => sameObjects(r.objects, objects));
+    if (found === undefined) return null;
+    this.list = this.list.filter((r) => r !== found);
+    const same = found.size.width === size.width && found.size.height === size.height;
+    return same || found.view === DEFAULT_VIEWPORT ? found.view : refit();
   }
 }
 
@@ -83,14 +125,29 @@ export function useFitNew(env: {
   readonly margin: () => number;
 }): void {
   const { store, openCount, state, size, fitted, sceneOf, margin } = env;
-  const seen = useRef<{ open: number; ids: ReadonlySet<number> }>({ open: -1, ids: new Set() });
+  const seen = useRef<{ open: number; objects: Objects }>({ open: -1, objects: [] });
+  const refits = useRef(new Refits());
   const fit = useCallback(
-    (known: ReadonlySet<number>) => {
+    (known: Objects) => {
       const now = store.current();
-      if (size === null || !fitted.current.has(now.viewport)) return;
-      const view = viewForNew(now, sceneOf(), known, size, margin());
-      if (view !== null)
-        store.apply({ kind: 'viewport', viewport: fitted.current.add(view, size) });
+      const { doc, viewport } = now;
+      if (size === null || !fitted.current.has(viewport) || sameObjects(known, doc.objects)) return;
+      const show = (view: Viewport) => {
+        // A new drawing's first view shows no figure: it is not recorded as a fit.
+        const next = view === DEFAULT_VIEWPORT ? view : fitted.current.add(view, size);
+        store.apply({ kind: 'viewport', viewport: next });
+      };
+      const back = refits.current.back(doc.objects, size, () =>
+        viewportFor({ doc, scene: sceneOf() }, size, margin()),
+      );
+      if (back !== null) {
+        show(back);
+        return;
+      }
+      const view = viewForNew(now, sceneOf(), new Set(known.map((o) => o.id)), size, margin());
+      if (view === null) return;
+      refits.current.add(known, viewport, size);
+      show(view);
     },
     [store, size, fitted, sceneOf, margin],
   );
@@ -98,8 +155,9 @@ export function useFitNew(env: {
   useEffect(() => {
     if (dragging) return;
     const before = seen.current;
-    seen.current = { open: openCount, ids: new Set(state.doc.objects.map((o) => o.id)) };
+    seen.current = { open: openCount, objects: state.doc.objects };
     // Opening a document has its own fit (useFitOnOpen).
-    if (before.open === openCount) fit(before.ids);
+    if (before.open === openCount) fit(before.objects);
+    else refits.current.clear();
   }, [openCount, dragging, state.doc]);
 }
