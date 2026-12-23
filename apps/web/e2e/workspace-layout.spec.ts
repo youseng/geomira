@@ -147,6 +147,33 @@ test.describe('desktop', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the selection bar covers no point while its buttons arrive', async ({ page }) => {
+    const errors = await openApp(page);
+    await command(page, 'A = (0, 0)');
+    await command(page, 'B = (4, 0)');
+    await command(page, 'l = segment(A, B)');
+    const ends = [await screenOf(page, 0, 0), await screenOf(page, 4, 0)];
+    // A wide font wraps the buttons, so the bar grows by more than its gap to the points.
+    await page.addStyleTag({ content: '.selbar { letter-spacing: 1.5px; }' });
+    await page.evaluate((points) => {
+      const covered: string[] = [];
+      new MutationObserver(() => {
+        const r = document.querySelector('.selbar.floating')?.getBoundingClientRect();
+        if (r === undefined) return;
+        for (const p of points)
+          if (p.x > r.left && p.x < r.right && p.y > r.top && p.y < r.bottom)
+            covered.push(`${String(r.width)} × ${String(r.height)} over ${String(p.x)}`);
+        document.body.dataset['covered'] = covered.join('; ');
+      }).observe(document.querySelector('.stage-footer') ?? document.body, {
+        ...{ subtree: true, childList: true, attributes: true },
+      });
+    }, ends);
+    await clickWorld(page, 2, 0);
+    await expect(bar(page).getByRole('group', { name: 'Build from the selection' })).toBeVisible();
+    await expect(page.locator('body')).toHaveAttribute('data-covered', '');
+    expect(errors).toEqual([]);
+  });
+
   test('"Use in" starts a tool with the selection as its first pick', async ({ page }) => {
     const errors = await openApp(page);
     await command(page, 'A = (0, 0)');

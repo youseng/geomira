@@ -65,6 +65,12 @@ CI run 51247797922 on `3c866ee1`: verify and exports passed, the browser job fai
 
 CI run 51257112314 on `6ea741b1`: verify and exports passed, one browser test failed in WebKit (`shortlist.spec.ts:288`). Crossing 350 px reported a `ResizeObserver` loop, which the page shows as an internal error. Reproduced on every try in WebKitGTK 2.52.6 in the build container. With the page's root observed too, 104 window sizes across every breakpoint gave no error there.
 
+Merged into `main` after the runs on `3fa81640` were green (deploy 51266232627, ci 51266243165). The deploy run on `main`, 51278144075, then failed in the browser job and nothing was published. Again `shortlist.spec.ts:288`, in Chromium on the internal build, at 812 px: the problem code was cut. The header's steps assumed the width of the title. In DejaVu Sans, CI's font, a File button about 124 px wide cut "ISL 2006 G10" by 2 px. On a slow machine the test measured before the tool search had moved into the header, when the button has that width. The same cut stayed at window widths such as 1098, 1324 and 1441 px. Now the arrow goes first and the steps leave room for wide fonts → `apps/web/e2e/shortlist.spec.ts` (every width from 68 to 170 px, in the page's font and a wider one; it failed before the fix at 124 px). A sweep of windows from 300 to 1500 px in 12 fonts cut no letter.
+
+The full runs that followed found two more faults of timing. The selection bar covered a point for a frame while its buttons arrived: it is now measured in the same update → `apps/web/e2e/workspace-layout.spec.ts` (failed on every run before the fix). `mobile.spec.ts:92` read the zoom before the canvas knew its new size; it now waits, with the same comparison.
+
+Chromium in the build container with CI's font, desktop and phone, after these fixes: public build 571 passed, internal build 589 passed. Two failed on each: three screenshot baselines, which depend on the fonts installed, and `flows-review.spec.ts:85`, which fails here before this work too. `pnpm typecheck`, `pnpm rules` (7284 tests) and `pnpm depcruise`: no violation.
+
 ## Check before the public release (ADR-0273) • NOT ACCEPTED, awaiting maintainer review
 
 Base `63869c1` on `main`. A search for faults that the suites do not cover, on the public build and the source packages.

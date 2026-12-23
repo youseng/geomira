@@ -91,15 +91,23 @@
     justify-content: center;
   }
 }
-/* Fit the problem code to the space left by the other controls.
+/* Fit the problem code to the space left by the other controls: first the arrow goes, then the
+   contest's name. The steps leave room for wide system fonts, so no letter is cut.
    The File button always names the full title. */
 .topbar .document-trigger:has(.contest-prefix) {
-  width: 9em;
+  width: 10em;
   container: example-title / inline-size;
 }
-@container example-title (width < 8em) {
-  .contest-prefix,
+.topbar .document-name:has(.contest-prefix) {
+  max-width: 100%;
+}
+@container example-title (width < 9em) {
   .icon-down {
+    display: none;
+  }
+}
+@container example-title (width < 8em) {
+  .contest-prefix {
     display: none;
   }
   .topbar .document-name {
