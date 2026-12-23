@@ -3,6 +3,7 @@ import type { Workspace } from './workspace';
 import { CLAIM_TESTING } from './features';
 import type { ClaimBoxHost } from './ClaimBox';
 import { memo } from 'react';
+import { HeaderIcon } from './HeaderIcon';
 import type { EditorState } from '@geomira/editor/state';
 import { assertNever } from '@geomira/num/assert';
 import type { Scene } from '@geomira/scene/types';
@@ -33,12 +34,13 @@ function PanelCompact({ workspace }: { workspace: Workspace | undefined }) {
     <button
       type="button"
       className="sheet-compact"
+      title={workspace.prefs.compact ? 'Expand panel' : 'Compact panel'}
       aria-label={workspace.prefs.compact ? 'Expand panel' : 'Compact panel'}
       onClick={() => {
         workspace.update({ compact: !workspace.prefs.compact });
       }}
     >
-      {workspace.prefs.compact ? 'Expand panel' : 'Compact panel'}
+      <HeaderIcon name={workspace.prefs.compact ? 'up' : 'down'} />
     </button>
   );
 }
@@ -62,11 +64,21 @@ export interface SidePanelProps {
   readonly claimBox: ClaimBoxHost;
   /** Opens an object's style card (a right-click on its row; ADR-0029). Stable. */
   readonly onStyle: (id: number, anchor: Box) => void;
+  /** Rings objects on the canvas while an object's row is hovered (ADR-0275). Stable. */
+  readonly onRelated?: (ids: readonly number[]) => void;
 }
 
 type BodyProps = Pick<
   SidePanelProps,
-  'tab' | 'store' | 'state' | 'runs' | 'discovery' | 'claimBox' | 'undrawable' | 'onStyle'
+  | 'tab'
+  | 'store'
+  | 'state'
+  | 'runs'
+  | 'discovery'
+  | 'claimBox'
+  | 'undrawable'
+  | 'onStyle'
+  | 'onRelated'
 > & {
   readonly coincident: number;
   readonly applier: TextApplier;
@@ -95,6 +107,7 @@ const Body = memo(function Body({
   showDiscovery,
   undrawable,
   onStyle,
+  onRelated,
 }: BodyProps) {
   switch (tab) {
     case 'Write-up':
@@ -109,6 +122,7 @@ const Body = memo(function Body({
           {...(showDiscovery ? { discovery } : {})}
           undrawable={undrawable}
           onStyle={onStyle}
+          {...(onRelated === undefined ? {} : { onRelated })}
         />
       );
     case 'Layers':
@@ -193,6 +207,7 @@ export function SidePanel(props: SidePanelProps) {
           showDiscovery={props.workspace?.prefs.discoveryBeta ?? false}
           undrawable={undrawable}
           onStyle={onStyle}
+          {...(props.onRelated === undefined ? {} : { onRelated: props.onRelated })}
         />
       </div>
     </aside>

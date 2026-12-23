@@ -62,11 +62,11 @@ test('opening a share link keeps the autosave; Restore previous figure brings it
   // Opening the link did not overwrite the autosave.
   await other.waitForTimeout(500);
   expect(await currentText(other)).toBe(own);
-  await other.getByRole('button', { name: 'Export', exact: true }).click();
+  await other.getByRole('button', { name: /^File: /u }).click();
   await other.getByRole('button', { name: 'Restore previous figure' }).click();
   await expect(await textArea(other)).toHaveValue(own);
   // And back: the link's figure is now the previous one.
-  await other.getByRole('button', { name: 'Export', exact: true }).click();
+  await other.getByRole('button', { name: /^File: /u }).click();
   await other.getByRole('button', { name: 'Restore previous figure' }).click();
   await expect(await textArea(other)).toHaveValue(linked);
 });

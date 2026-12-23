@@ -16,6 +16,8 @@ import './workspace-phone.css';
 import './header.css';
 import './header-responsive.css';
 import './toolbar-find.css';
+import './palette-names.css';
+import './phone-header.css';
 import './discovery.css';
 
 const container = document.getElementById('root');

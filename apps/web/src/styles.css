@@ -50,6 +50,8 @@
     --bad-soft: #2f1c1a;
     --info: #7aa7ff;
     --info-soft: #1f2a3d;
+    /* The canvas follows (theme.ts DARK_THEME, ADR-0276); exports stay light. */
+    --canvas: #15181b;
     --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
     color-scheme: dark;
   }

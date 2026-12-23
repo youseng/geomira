@@ -84,6 +84,19 @@ function FigureBoxes({ boxes, size }: { boxes: readonly PlacedLabel[]; size: Siz
   ) : null;
 }
 
+function Problem({ id, text }: { id: number; text: string }) {
+  return (
+    <p data-section={id} data-problem={text}>
+      {text}
+    </p>
+  );
+}
+
+/** Resizing a diagram lays it out again and again; its claims are judged once. */
+function useStandings({ doc, values: { registry } }: EditorState) {
+  return useMemo(() => currentStandings(doc, registry), [doc, registry]);
+}
+
 export function DiagramFigure({
   state,
   size,
@@ -102,9 +115,7 @@ export function DiagramFigure({
     const width = (widthMm * 96) / 25.4;
     return { width, height: (width * size.height) / size.width };
   }, [widthMm, size]);
-  const { doc, values } = state;
-  // Resizing a diagram lays it out again and again; its claims are judged once.
-  const standings = useMemo(() => currentStandings(doc, values.registry), [doc, values.registry]);
+  const standings = useStandings(state);
   // Keep the world's visible rectangle, but lay out labels and strokes in paper pixels.
   const result = useMemo(
     () =>
@@ -122,12 +133,8 @@ export function DiagramFigure({
       ),
     [state, printSize, block, size, standings],
   );
-  if (!result.ok)
-    return (
-      <p data-section={block.id} data-problem={result.problem}>
-        {result.problem}
-      </p>
-    );
+  const { id } = block;
+  if (!result.ok) return <Problem id={id} text={result.problem} />;
   return (
     <figure data-section={block.id} style={{ width: `${String(widthMm)}mm` }}>
       <div

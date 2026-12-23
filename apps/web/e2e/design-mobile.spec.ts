@@ -66,9 +66,14 @@ test('nothing is clipped: top bar, tabs, tool strip, command line, drawer', asyn
   await expect(page.getByRole('tabpanel')).toBeVisible();
   await page.locator('.side.open').scrollIntoViewIfNeeded();
   await inside(page, '.side.open');
+  // ADR-0275: the sheet shares the screen with the drawing, so nothing needs scrolling.
   await expect(
     page.getByText('Scroll up for the figure; down for tools and the command bar.'),
-  ).toBeVisible();
+  ).toBeHidden();
+  await inside(page, '.palette');
+  await inside(page, '.cmdbar');
+  // The drawing is fitted to the space left. The right-click below must not change that view.
+  const opened = await board.evaluate((e) => [e.dataset['cx'], e.dataset['cy'], e.dataset['zoom']]);
   const exposed = await board.boundingBox();
   expect(exposed?.height ?? 0).toBeGreaterThanOrEqual(120);
   await board.scrollIntoViewIfNeeded();
@@ -89,11 +94,14 @@ test('nothing is clipped: top bar, tabs, tool strip, command line, drawer', asyn
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(
     await board.evaluate((e) => [e.dataset['cx'], e.dataset['cy'], e.dataset['zoom']]),
-  ).toEqual(viewport);
+  ).toEqual(opened);
   await page.getByRole('button', { name: 'Hide panels' }).click();
   await expect(page.getByRole('tabpanel')).toBeHidden();
   const restored = await board.boundingBox();
   expect(restored).toEqual(canvas);
+  expect(
+    await board.evaluate((e) => [e.dataset['cx'], e.dataset['cy'], e.dataset['zoom']]),
+  ).toEqual(viewport);
   await tab(page, 'Text');
   await expect(page.getByLabel('Text', { exact: true })).toHaveValue(source);
   await page.getByRole('button', { name: 'Hide panels' }).click();

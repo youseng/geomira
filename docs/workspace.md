@@ -125,14 +125,31 @@ bar offers the tools that build from exactly the selected objects (**Build**). H
 preview its result, and click it to build it in one undoable step; Move and the selection
 stay.
 
-Use the sidebar icon beside **View** to open or close **Figure panels** on desktop or phone. It reopens the last-used tab. **Hide panels** and **View → Show panels** also control the sidebar.
+With **Move**, the selection bar appears beside what you select. It sets the colour and line
+style of every selected object, hides or deletes them, and opens **Properties** for a single one.
+**Use in…** starts a tool with the selection as its first picks. On a phone the bar is under the
+drawing.
+
+**Objects** lists each object on one line, with its shape and colour. A cross of arrows marks an
+object that you can drag. Rest the pointer on a row to ring the object and the ones it is built
+from. With eight or more objects, use **Find an object** to search by name, kind or definition.
+
+Choose **Show names** at the top of the palette to see each tool's name beside its icon. The tool
+card shows where to click on a small example and what appears.
+
+When a new point lands outside the canvas, the drawing is fitted. After you zoom or pan, the view
+stays where you put it until you choose **Fit**.
+
+If your system uses dark mode, the canvas is dark too. Colours are lightened so they stay
+readable. Files, links and exports keep the original colours.
+
+Use the sidebar icon beside **View** to open or close **Figure panels** on a desktop or tablet. A tablet starts with the panels closed. The button reopens the last-used tab. **Hide panels** and **View → Show panels** also control the sidebar.
 Drag its left edge or focus the **Resize panels** separator and use arrow keys, Home or End.
 The width is constrained to preserve drawing space. Collapse and resize preserve text drafts
 and do not add geometry undo entries.
 
-On phones, a tab opens a panel in the scrollable page. **Expand panel** and **Compact
-panel** change its editing space. The figure stays above it; scroll down to tools and the
-command bar, or use **Hide panels** to return to drawing. At short heights, **View → Show all tools** reveals
+On phones, a tab opens a panel that slides up under the drawing. **Expand panel** and **Compact
+panel** change its editing space. The figure stays above it. Use **Hide panels** to return to drawing. At short heights, **View → Show all tools** reveals
 the complete palette. Source and exposed drawing space each retain at least 120 pixels;
 **Editor help** expands shortcut/formatting details. Native keyboard behavior depends on
 the actual browser/device.
@@ -154,7 +171,7 @@ They are separate from saved constructions, downloads and geometry history. If p
 storage is unavailable, the controls still work during the session. Use File actions and
 the persistent local save/recovery state for document protection.
 
-Zoom in, Zoom out and Fit are in the header. Tool and selection actions share the status strip
-below the drawing so selecting a point keeps it under the pointer. Long warnings and update/recovery actions appear in a
+Zoom out, Zoom in and Fit are at the right end of the status strip below the drawing. Tool actions
+are in the same strip, and so is the selection bar when there is no free place beside the selection. Long warnings and update/recovery actions appear in a
 separate page section with their full messages. Header menus open below their trigger or the compact header; use the same menu button to close them. Explicit tool choices and
 successful command-bar actions dismiss the first-use guide.

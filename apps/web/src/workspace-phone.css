@@ -2,11 +2,11 @@
   .app,
   .app.panel-collapsed {
     --phone-stage-height: 240px;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 52px;
     grid-template-rows:
       max-content max-content minmax(var(--phone-stage-height), 1fr)
       44px 76px 44px;
-    grid-template-areas: 'top' 'alerts' 'stage' 'side' 'pal' 'cmd';
+    grid-template-areas: 'top top' 'alerts alerts' 'stage stage' 'side side' 'pal pal' 'cmd find';
   }
   .panel-collapsed .side {
     visibility: visible;
@@ -53,11 +53,13 @@
   }
   .side.open .sheet-compact {
     display: block;
+    flex: none;
+    width: 44px;
     height: 44px;
+    padding: 0;
     border: 0;
     background: var(--panel);
     color: var(--text);
-    font-size: 11px;
   }
   .side.open .panel-scroll-hint {
     display: block;
@@ -192,6 +194,48 @@
 
 .short-workspace {
   overflow: auto;
+}
+
+/*
+ * ADR-0275: on a phone of ordinary height the open panel is a sheet that shares the screen
+ * with the drawing. The page does not scroll: the panel does, and the tools and the command
+ * bar stay where they are.
+ */
+@media (max-width: 760px) and (min-height: 648px) {
+  .app:not(.short-workspace):has(> .side.open),
+  .app:not(.short-workspace):has(> .side.open.compact) {
+    --phone-stage-height: clamp(200px, calc(var(--workspace-height, 100dvh) - 420px), 240px);
+    grid-template-rows:
+      max-content max-content var(--phone-stage-height) minmax(248px, 1fr)
+      76px 44px;
+  }
+  .app:not(.short-workspace):has(> .side.open:not(.compact)) {
+    --phone-stage-height: 150px;
+  }
+  .app:not(.short-workspace) > .side.open {
+    overflow: hidden;
+    border-top: 0;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14);
+    z-index: 5;
+  }
+  .app:not(.short-workspace) .side.open .panel-scroll-hint {
+    display: none;
+  }
+  .app:not(.short-workspace) .side.open .tab-body {
+    animation: sheet-up 0.18s ease-out;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(28px);
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app:not(.short-workspace) .side.open .tab-body {
+    animation: none;
+  }
 }
 
 @media (max-width: 760px) {

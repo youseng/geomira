@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import {
   selectionEdit,
   selectionSummary,
@@ -7,6 +8,10 @@ import type { Box } from './card-place';
 import type { EditorState } from '@geomira/editor/state';
 import type { EditorStore } from './store';
 import { traceSelection } from '@geomira/editor/trace';
+import type { ToolId } from '@geomira/editor/tool-state';
+import { SelectionStyle } from './SelectionStyle';
+import { SelectionUse } from './SelectionUse';
+import type { BarSpot } from './use-selbar';
 import { SelectionBuild, type SelectionBuildProps } from './SelectionBuild';
 
 /** An eye, open or struck through: shown or hidden. */
@@ -31,11 +36,37 @@ export interface SelectionBarProps {
   readonly onProperties?: (id: number, anchor: Box) => void;
   /** The tools that build from the selection (ADR-0089), shown after its actions. */
   readonly build?: SelectionBuildProps;
+  /** The tools that start with the selection, and choosing one (ADR-0275). */
+  readonly use?: { readonly starts: readonly ToolId[]; readonly onUse: (id: ToolId) => void };
+  /** Where the bar floats on the canvas; without it, it is in the strip under the drawing. */
+  readonly spot?: BarSpot;
 }
 
 type Run = (action: SelectionAction) => void;
 
-function ActionButton(p: { label: string; title: string; action: SelectionAction; run: Run }) {
+const ICONS = {
+  Properties: 'M4 7h9m5 0h2 M4 17h2m5 0h9 M13 4.5v5 M11 14.5v5',
+  Hide: 'M2.5 12C5.5 7 8.5 5 12 5s6.5 2 9.5 7c-3 5-6 7-9.5 7s-6.5-2-9.5-7Z M4 20 20 4',
+  Show: 'M2.5 12C5.5 7 8.5 5 12 5s6.5 2 9.5 7c-3 5-6 7-9.5 7s-6.5-2-9.5-7Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  'Label off': 'M7 19 12 5l5 14 M9 14h6 M4 20 20 4',
+  'Label on': 'M7 19 12 5l5 14 M9 14h6',
+  Delete: 'M4 7h16 M9 7V4h6v3 M6.5 7l1 13h9l1-13 M10 11v5m4-5v5',
+} as const;
+type ActionLabel = keyof typeof ICONS;
+
+/** The floating bar shows icons, the strip words; the words are the names in both. */
+function BarLabel({ label }: { label: ActionLabel }) {
+  return (
+    <>
+      <svg className="sel-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d={ICONS[label]} />
+      </svg>
+      <span className="sel-text">{label}</span>
+    </>
+  );
+}
+
+function ActionButton(p: { label: ActionLabel; title: string; action: SelectionAction; run: Run }) {
   return (
     <button
       type="button"
@@ -45,7 +76,7 @@ function ActionButton(p: { label: string; title: string; action: SelectionAction
         p.run(p.action);
       }}
     >
-      {p.label}
+      <BarLabel label={p.label} />
     </button>
   );
 }
@@ -94,40 +125,69 @@ function ExploreTrace({ store, state }: Pick<SelectionBarProps, 'store' | 'state
   );
 }
 
+/** The toolbar: beside the selection when there is a spot for it, else in the strip. */
+function Shell({ spot, children }: { spot: BarSpot | undefined; children: ReactNode }) {
+  const at = spot?.at ?? null;
+  const visibility = spot?.hidden === true ? 'hidden' : 'visible';
+  return (
+    <div
+      ref={spot?.ref}
+      className={`selbar${at === null ? '' : ' floating'}`}
+      role="toolbar"
+      aria-label="Selection"
+      {...(at === null ? {} : { style: { left: at.x, top: at.y, visibility } })}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** The style card of a single selected object. */
+function Properties(p: {
+  state: EditorState;
+  open: NonNullable<SelectionBarProps['onProperties']>;
+}) {
+  const [id, ...more] = p.state.selection;
+  if (id === undefined || more.length > 0) return null;
+  return (
+    <button
+      type="button"
+      className="tb small-tb"
+      title="Every setting of this object"
+      onClick={(e) => {
+        p.open(id, e.currentTarget.getBoundingClientRect());
+      }}
+    >
+      <BarLabel label="Properties" />
+    </button>
+  );
+}
+
 /**
- * The selection bar in the stage footer shows what is selected and which actions apply to
- * the whole selection (ADR-0060). Each action produces one history
- * entry: hide or show, labels off or on, move to a layer, remove; ✕ clears the selection. The
+ * The selection bar, beside the selection or in the stage footer (use-selbar.ts, ADR-0275),
+ * shows what is selected and which actions apply to the whole selection (ADR-0060). Each action
+ * produces one history entry: colour, line style, hide or show, labels off or on, move to a layer, remove; ✕ clears the selection. The
  * decisions are packages/editor's (selection-actions.ts); a refusal (a locked layer) is the
  * store's notice, as for any edit.
  */
-export function SelectionBar({ store, state, onProperties, build }: SelectionBarProps) {
+export function SelectionBar(props: SelectionBarProps) {
+  const { store, state, onProperties, build, use, spot } = props;
   const sum = selectionSummary(state);
   if (sum.count === 0) return null;
   const run: Run = (action) => {
     const r = selectionEdit(store.current(), action);
     if (r.ok) store.apply(r.edit);
   };
-  const action = (label: string, title: string, a: SelectionAction) => (
+  const action = (label: ActionLabel, title: string, a: SelectionAction) => (
     <ActionButton label={label} title={title} action={a} run={run} />
   );
   return (
-    <div className="selbar" role="toolbar" aria-label="Selection">
+    <Shell spot={spot}>
       <span className="selbar-what" title="Shift+click or Ctrl+click adds or removes an object">
         {sum.text}
       </span>
-      {state.selection.length === 1 && onProperties !== undefined && (
-        <button
-          type="button"
-          className="tb small-tb"
-          onClick={(e) => {
-            const id = state.selection[0];
-            if (id !== undefined) onProperties(id, e.currentTarget.getBoundingClientRect());
-          }}
-        >
-          Properties
-        </button>
-      )}
+      {onProperties !== undefined && <Properties state={state} open={onProperties} />}
+      <SelectionStyle sum={sum} run={run} />
       {sum.canHide && action('Hide', 'Hide the selected objects', { kind: 'hide' })}
       <ExploreTrace state={state} store={store} />
       {sum.canShow && action('Show', 'Show the selected objects', { kind: 'show' })}
@@ -139,6 +199,7 @@ export function SelectionBar({ store, state, onProperties, build }: SelectionBar
       {action('Delete', 'Remove the selected objects and what is built from them (Delete)', {
         kind: 'remove',
       })}
+      {use !== undefined && <SelectionUse {...use} />}
       <button
         type="button"
         className="tb small-tb"
@@ -151,6 +212,6 @@ export function SelectionBar({ store, state, onProperties, build }: SelectionBar
         ✕
       </button>
       {build !== undefined && <SelectionBuild key={state.selection.join(' ')} {...build} />}
-    </div>
+    </Shell>
   );
 }

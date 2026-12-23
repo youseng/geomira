@@ -3,7 +3,7 @@
 
 /* Keep the search label available to assistive technology at every width. If the
    placeholder would be clipped, centre the lens and give typing the full field. */
-@media (max-width: 389px), (min-width: 761px) and (max-width: 811px) {
+@media (min-width: 761px) and (max-width: 811px) {
   .tool-search input {
     padding-inline: 6px;
   }
@@ -17,11 +17,6 @@
   }
   .tool-search:has(input:focus, input:not(:placeholder-shown)) > .header-icon {
     display: none;
-  }
-}
-@media (min-width: 390px) and (max-width: 409px) {
-  .tool-search input::placeholder {
-    font-size: 12.5px;
   }
 }
 

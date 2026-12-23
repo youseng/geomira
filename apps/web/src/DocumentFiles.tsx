@@ -4,11 +4,17 @@ import { useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from
 import { FileSession } from './file-session';
 import { FileDialog } from './FileDialog';
 import { HeaderIcon } from './HeaderIcon';
-import { FileMenu } from './FileMenu';
+import { FileMenu, type RestorePrevious } from './FileMenu';
 import type { EditorStore } from './store';
 
 /** Portable file input/download baseline, also available in file:// and storage-denied sessions. */
-export function DocumentFiles({ store }: { store: EditorStore }) {
+export function DocumentFiles({
+  store,
+  restore,
+}: {
+  store: EditorStore;
+  restore?: RestorePrevious;
+}) {
   const unapplied = useUnappliedDraft(store);
   const session = useMemo(() => new FileSession(store), [store]);
   const state = useSyncExternalStore(session.subscribe, session.snapshot, session.snapshot);
@@ -46,6 +52,7 @@ export function DocumentFiles({ store }: { store: EditorStore }) {
       <FileMenu
         session={session}
         state={state}
+        restore={restore}
         openFile={() => {
           input.current?.click();
         }}

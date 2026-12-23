@@ -118,7 +118,7 @@
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   border: 1px solid var(--border);
-  background: #fbfbf8;
+  background: var(--canvas);
   overflow: hidden;
   border-radius: 9px;
 }

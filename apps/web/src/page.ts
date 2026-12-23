@@ -32,9 +32,11 @@ import { measureFrames, type FrameTimes } from './bench';
 import { BUILD } from './build-info';
 import { browserPwa, startPwa } from './pwa-browser';
 import { EXAMPLES, CONTEST_EXAMPLES } from './examples';
+import type { FittedViews } from './fit-new';
 import { figureOf, viewportFor } from './figure';
 import { fitMargin, useShortcuts } from './hooks';
 import type { HeaderProps } from './Header';
+import type { RestorePrevious } from './FileMenu';
 import { LIGHT_THEME } from './render';
 import { useSettled } from './settled';
 import { EditorStore, useSnapshot, type Snapshot } from './store';
@@ -124,12 +126,17 @@ function browserTimer(f: () => void, ms: number): () => void {
 }
 
 /** Fits the current figure into the canvas. */
-export function useFit(store: EditorStore, size: Size | null, sceneOf: () => Scene) {
+export function useFit(
+  store: EditorStore,
+  size: Size | null,
+  sceneOf: () => Scene,
+  views: RefObject<FittedViews>,
+) {
   return useCallback(() => {
     if (size === null) return;
     const viewport = viewportFor({ doc: store.current().doc, scene: sceneOf() }, size, fitMargin());
-    store.apply({ kind: 'viewport', viewport });
-  }, [size, store, sceneOf]);
+    store.apply({ kind: 'viewport', viewport: views.current.add(viewport, size) });
+  }, [size, store, sceneOf, views]);
 }
 
 /** What a keyboard shortcut does (the keymap is packages/editor's data). */
@@ -271,9 +278,6 @@ function actions(env: HeaderEnv) {
       env.showTab('Help');
     },
     onFit: env.fit,
-    onZoom: (factor: number) => {
-      zoomBy(env, factor);
-    },
     onUndo: () => store.apply({ kind: 'undo' }),
     onRedo: () => store.apply({ kind: 'redo' }),
     onShare: () => {
@@ -344,7 +348,6 @@ export function useHeader(env: HeaderEnv) {
   const props: HeaderProps = {
     canUndo: state.history.past.length > 0,
     canRedo: state.history.future.length > 0,
-    canRestore: ready && store.autosave.canRestore(printed),
     stats,
     onExample: (id) => {
       if (!openExample(store, runs, id, env.showProblem)) return;
@@ -354,17 +357,23 @@ export function useHeader(env: HeaderEnv) {
     },
     onStats: setStats,
     ...actions(env),
-    onRestore: () => {
+    onMeasure: () => {
+      const t = measure(env);
+      if (t !== null) setTimes(t);
+    },
+  };
+  const zoom = (factor: number) => {
+    zoomBy(env, factor);
+  };
+  const restore: RestorePrevious = {
+    ready: ready && store.autosave.canRestore(printed),
+    run: () => {
       void store.restoreRevision().then((restored) => {
         if (!restored) return;
         setTimes(null);
         runs.clear();
       });
     },
-    onMeasure: () => {
-      const t = measure(env);
-      if (t !== null) setTimes(t);
-    },
   };
-  return { props, times, stats, settled };
+  return { props, zoom, restore, times, stats, settled };
 }

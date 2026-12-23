@@ -12,6 +12,7 @@ import type { ToolId } from '@geomira/editor/tool-state';
 import { toolUI, type ToolUI } from '@geomira/editor/tools';
 import { placeCard } from './card-place';
 import { ToolIcon } from './icons';
+import { ToolDemo } from './ToolDemo';
 import { toolSteps, type CardState } from './tool-card';
 import { groupLabel } from './tool-search';
 
@@ -59,6 +60,7 @@ function CardBody({ tool }: { tool: ToolUI }) {
       </div>
       <div className="tc-group">{groupLabel(tool.id)}</div>
       <p className="tc-help">{tool.help}</p>
+      <ToolDemo tool={tool.id} />
       {tool.steps.length + (tool.rest === undefined ? 0 : 1) > 0 && (
         <ol className="tc-steps" aria-label="Picks">
           {toolSteps(tool).map((s, i) => (

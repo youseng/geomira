@@ -1,28 +1,5 @@
 /* The canvas and what floats on it, the command line, dialogs (Run 9b, Geomdraw's stage). */
 
-/* The canvas is drawn in its light theme in both schemes, so what floats on it stays light. */
-@media (prefers-color-scheme: dark) {
-  .stage {
-    --panel: #ffffff;
-    --panel2: #f7f7f5;
-    --border: #dcdcd6;
-    --text: #1d1d1b;
-    --muted: #62625d;
-    --accent: #2f5fb3;
-    --accent-ink: #fff;
-    --accent-soft: #e6edf9;
-    --ok: #2b7530;
-    --ok-soft: #e7f3e8;
-    --amber: #8a5800;
-    --amber-soft: #fbf1dc;
-    --bad: #b3261e;
-    --bad-soft: #fbe9e7;
-    --shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
-    color: var(--text);
-    color-scheme: light;
-  }
-}
-
 .stage {
   /* The status line is a strip under the canvas, in the canvas's colour (Geomdraw's look). */
   --status-h: 22px;
@@ -212,13 +189,33 @@
   height: var(--status-h);
   display: flex;
   align-items: center;
+  background: var(--canvas);
+}
+/* What the tool and the selection need scrolls sideways; the zoom buttons stay in place. */
+.footer-row {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  display: flex;
+  align-items: center;
   gap: 8px;
   padding-inline: 8px;
-  background: var(--canvas);
   overflow-x: auto;
 }
-.stage-footer > * {
+.footer-row > *,
+.zoomctl {
   flex: none;
+}
+.zoomctl {
+  display: flex;
+  gap: 2px;
+  padding-inline: 4px 6px;
+}
+.zoomctl .tb.icon {
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  justify-content: center;
 }
 .stage-footer .tool-hint {
   white-space: nowrap;

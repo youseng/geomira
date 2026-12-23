@@ -50,6 +50,8 @@ export interface Theme {
   readonly fontFamily: string;
   /** Label font size, CSS px. */
   readonly fontSize: number;
+  /** The colour drawn for a figure's colour (ADR-0276: the dark canvas); absent: itself. */
+  readonly drawn?: (css: string) => string;
 }
 
 /**
@@ -113,7 +115,11 @@ export function tracePath(ctx: Canvas2D, p: Path): void {
 /** Sets a colour: the default first, since the canvas ignores an invalid CSS colour. */
 function colour(ctx: Canvas2D, key: 'strokeStyle' | 'fillStyle', c: string | null, theme: Theme) {
   ctx[key] = theme.foreground;
-  if (c !== null) ctx[key] = c;
+  if (c === null) return;
+  ctx[key] = c;
+  const read = ctx[key];
+  if (theme.drawn !== undefined && typeof read === 'string' && read !== theme.foreground)
+    ctx[key] = theme.drawn(read);
 }
 
 /** Halo opacities: hovered or selected, and a pick target's fainter ring (ADR-0089). */

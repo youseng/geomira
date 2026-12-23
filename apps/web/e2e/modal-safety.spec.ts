@@ -288,7 +288,7 @@ test('Escape and close restore the menu invoker; repeated opening and a removed 
   const dialog = await openModal(page, 'Export');
   await page
     .locator('.menu-wrap')
-    .filter({ has: page.locator('button[title="Export, share, restore"]') })
+    .filter({ has: page.locator('button[title="Export and share"]') })
     .evaluate((e) => {
       e.remove();
     });

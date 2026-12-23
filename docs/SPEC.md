@@ -572,6 +572,11 @@ the inversion circle) WHILE THE SOURCE IS DRAWN. If the source is hidden (for ex
 "image only" view), the image is drawn, so fixed points never disappear. Stateless, no
 document change; tested.
 
+The canvas follows the system's dark scheme (ADR-0276): dark paper, light ink, and every colour
+of the figure mapped to a contrast of at least 4.5 : 1 with its hue kept. The document's colours
+do not change, and exports, handouts and print stay light. Claim marks show how the claim
+stands, and automatic labels keep off strokes (ADR-0274).
+
 ## 14. Export (packages/export)
 SVG · PNG · TikZ (snippet + standalone; six-digit colours) · Asymptote `standalone`
 (self-contained helper functions, named pairs, constructive where mapped, numeric
@@ -590,8 +595,10 @@ recent list choose through the same selection-input machine as the palette. The 
 palette uses one roving tab stop and orientation-aware arrows/Home/End. Current-tool status
 names picked objects and the expected next input. Explicit Pan preserves existing gestures
 and wheel zoom; Properties opens the selected object's existing card.
-Desktop panels collapse and resize with a reserved canvas width. Tool, selection and Zoom
-controls occupy a constant strip outside the drawable canvas. Critical notices and recovery
+Desktop panels collapse and resize with a reserved canvas width; up to 1023 px the page starts
+with them closed. Tool and Zoom controls occupy a constant strip outside the drawable canvas.
+With Move the selection bar is beside the selection, never over a drawn point, else in the
+strip. A new point off screen refits a view that the user has not chosen (ADR-0275). Critical notices and recovery
 actions stay in normal page flow; compact/expanded phone panels preserve at least 120 pixels
 each of exposed drawing and visible source. Native focus and page navigation preserve access
 to the figure, panel controls, palette and command bar at short heights. Workspace preferences are separate
@@ -615,7 +622,7 @@ Future file dialogs must use the same policy.
 Panels: Text (two-way, in the short notation, ADR-0061; per-line diagnostics; applies as you type after a 500 ms pause, never
 over a figure changed meanwhile, ADR-0047), Objects (by layer, Undefined/Inexact
 reasons; first the Measurements: every number with its definition and value as shown, ADR-0048;
-each row has an eye that hides or shows its object, ADR-0060), Layers (shown, active, locked;
+each row is one line with an eye that hides or shows its object, ADR-0060, ADR-0275), Layers (shown, active, locked;
 a new layer, a layer's name and "move the selection here" from the panel, ADR-0060), Help.
 Style is edited in the object card. Objects includes the current claim results (ADR-0098).
 View → Settings → Discovery (beta) controls both searches (ADR-0272). The local
@@ -633,8 +640,8 @@ findings, longer derivations and angle converses, tested identifications, folded
 short consequences in order (ADR-0110, ADR-0114). Each checked statement offers evidence,
 a reason, highlighting and one undoable edit. Bind searches, follow-up actions and positions
 to the original construction, claims, assumptions and request (ADR-0106).
-The separate Claims panel with local/global tests and counterexample documents remains internal (ADR-0065). While objects are selected a selection bar floats on the canvas with what can be done to all of
-them in one click (ADR-0060). Command bar with registry autocomplete (several statements separated by `;` are one edit,
+The separate Claims panel with local/global tests and counterexample documents remains internal (ADR-0065). While objects are selected a selection bar offers what can be done to all of
+them in one click (ADR-0060), with colour, line style and the tools they start (ADR-0275). Command bar with registry autocomplete (several statements separated by `;` are one edit,
 ADR-0061); shortcuts and help
 generated from data; mobile (390×664) pan, pinch, drag and panels work. Views UI: v1.1.
 (ADR-0051, internal builds only per ADR-0065) Every claim kind is reachable from the Claim tool (a line parameter takes a line,

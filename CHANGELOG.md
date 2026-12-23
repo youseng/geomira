@@ -5,6 +5,17 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### Workspace (ADR-0274, ADR-0275, ADR-0276)
+
+- See at a glance whether a claim holds. Its marks are blue when it holds, red and dotted when it fails, and grey and dotted when it is undefined.
+- Read labels more easily. Automatic point labels avoid the lines and circles around them.
+- Style a selection from the bar beside it: colour, line style, and **Use in…** to start a tool with it.
+- Find objects by name, kind or definition in a shorter **Objects** list, and see on the canvas what each one is built from.
+- Choose **Show names** to see the names of the tools beside their icons. Each tool card shows where to click.
+- Draw on a phone with a one-row header and panels that slide up. The drawing is fitted when a new point lands off screen, until you zoom or pan. A tablet starts with the panels closed.
+- Work on a dark canvas when your system uses dark mode. Files and exports keep their colours.
+- Find **Restore previous figure** in the file menu, **Share** beside **Export**, and the zoom buttons under the drawing.
+
 ### Fixes before the public release (ADR-0273)
 
 - Open a shared drawing without the page going blank or freezing on unusual labels and formulas. If the canvas ever fails to draw, the panels stay available and it draws again once the text is corrected or another drawing is opened.

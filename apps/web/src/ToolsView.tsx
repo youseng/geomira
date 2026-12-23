@@ -23,7 +23,7 @@ export function ToolsView(p: {
   onDiscover: Discover | undefined;
 }) {
   const { store, state, tools } = p;
-  const { prefs, toggleFold } = p.workspace;
+  const { prefs, toggleFold, toggleNames } = p.workspace;
   const horizontal = useViewport().width <= 760;
   const { quick: items, control, choose } = tools;
   const quick = useMemo(
@@ -48,6 +48,8 @@ export function ToolsView(p: {
       onDiscover={p.onDiscover}
       folded={prefs.folded}
       onFold={toggleFold}
+      names={prefs.toolNames && !horizontal}
+      {...(horizontal ? {} : { onNames: toggleNames })}
     />
   );
 }

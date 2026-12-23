@@ -17,7 +17,12 @@ async function placedBelowControls(page: Page) {
     throw new Error('missing recovery bounds');
   await expectHeaderClear(page);
   expect(popup.y).toBeGreaterThanOrEqual(
-    Math.max(0, header.y + header.height, workspace.y + workspace.height),
+    // ADR-0275: a phone has the tool search beside its command bar, not in the header.
+    Math.max(
+      0,
+      header.y + header.height,
+      ...(view.width > 760 ? [workspace.y + workspace.height] : []),
+    ),
   );
   expect(popup.x).toBeGreaterThanOrEqual(0);
   expect(popup.x + popup.width).toBeLessThanOrEqual(view.width);

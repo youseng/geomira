@@ -9,6 +9,7 @@ import { useState } from 'react';
 import type { Style } from '@geomira/kernel/document';
 import { NAMED_COLOURS } from '@geomira/scene/palette';
 import { LIGHT_THEME } from './render';
+import { useScreenColour } from './theme';
 import { patchStyle, setField, type CardKind } from './style-draft';
 import {
   defaultLabel,
@@ -73,6 +74,7 @@ function pickerHex(c: string | undefined): string {
 }
 
 export function ColourRow(p: RowProps) {
+  const screen = useScreenColour();
   const c = shownOf(p).color;
   const current = c?.trim().toLowerCase() === 'grey' ? 'gray' : c?.trim().toLowerCase();
   const choose = (v: string) => {
@@ -90,7 +92,7 @@ export function ColourRow(p: RowProps) {
             title={s}
             aria-label={s}
             aria-pressed={current === s}
-            style={{ background: NAMED_COLOURS[s] }}
+            style={{ background: screen(s) }}
             onClick={() => {
               choose(s);
             }}
