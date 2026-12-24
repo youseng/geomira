@@ -35,6 +35,11 @@ Justified by ADR-0281. All only gain lines for `otherwise` and the new public na
 - `packages/kernel/test/helpers/l3-plans.ts`
 - `packages/editor/test/exports.test.ts`
 
+Two reference pictures are redrawn from CI's renderer (GUI review images, run 51562995207), justified by ADR-0278 and ADR-0280. They still passed, at the limit of 1 % of the pixels, while showing the phone before the refresh and the palette without My tools:
+
+- `apps/web/e2e/public-layout.spec.ts-snapshots/public-workspace-desktop-linux.png`
+- `apps/web/e2e/public-layout.spec.ts-snapshots/public-workspace-mobile-linux.png`
+
 ### Acceptance command output
 
 `pnpm typecheck` and `pnpm lint`: no finding. `pnpm depcruise`: no violation (1579 modules, 9757 dependencies). `pnpm rules`:
