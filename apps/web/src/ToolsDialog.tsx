@@ -28,6 +28,7 @@ import { ToolExamples } from './ToolExamples';
 import { ToolFiles } from './ToolFiles';
 import { ToolMaker } from './ToolMaker';
 import './my-tools.css';
+import './tool-maker.css';
 
 /** What the dialog opens on. */
 export interface ToolsStart {

@@ -1,0 +1,235 @@
+/* The form that makes a tool (ADR-0280, ADR-0281). */
+
+.maker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  gap: 20px;
+  margin-bottom: 16px;
+}
+.maker-form {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.maker-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.maker-form legend {
+  padding: 0 0 6px;
+  font-weight: 600;
+}
+.maker-head {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 12px;
+}
+.maker-head label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.maker-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.maker-row > .maker-name {
+  flex: none;
+  width: 64px;
+}
+.maker-row > .maker-def {
+  flex: 1;
+  font-family: var(--mono);
+}
+.maker-row > .btn-icon {
+  margin-left: auto;
+}
+.maker-default {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.maker-add,
+.maker-numbers {
+  gap: 2px;
+}
+.maker-add button,
+.maker-numbers button {
+  padding-inline: 8px;
+  color: var(--accent);
+}
+.maker-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--muted);
+}
+.maker-steps ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.maker-steps li {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+.maker-steps li.maker-looped,
+.maker-steps li.maker-times {
+  margin-left: 14px;
+  border-left: 3px solid var(--accent);
+}
+.maker-steps li.maker-times {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  border-width: 0 0 0 3px;
+  border-radius: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.maker-times label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text);
+}
+.maker-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: var(--h-sm);
+}
+.maker-more label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.maker-more :is(select, button) {
+  min-height: var(--h-sm);
+  padding-block: 1px;
+}
+.maker-add-step {
+  width: 100%;
+}
+.maker-problem {
+  margin: 4px 0 0;
+  color: var(--bad);
+  overflow-wrap: anywhere;
+}
+.maker-text textarea {
+  min-height: 300px;
+}
+.maker-preview {
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.maker-preview .stale {
+  opacity: 0.45;
+}
+.maker-empty {
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--edge);
+  border-radius: var(--r-lg);
+  color: var(--muted);
+  text-align: center;
+}
+.tool-picture {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--canvas);
+}
+.tool-picture .pic-line {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.4;
+}
+.tool-picture .pic-dot {
+  fill: var(--text);
+}
+.tool-picture text {
+  fill: var(--text);
+  font: italic 14px var(--math);
+}
+.pic-helper {
+  opacity: 0.55;
+}
+.pic-helper .pic-line {
+  stroke-dasharray: 4 4;
+}
+.pic-made .pic-line {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+.tool-picture .pic-made :is(.pic-dot, text) {
+  fill: var(--accent);
+}
+.maker-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+  list-style: none;
+}
+.maker-key li::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  margin-right: 6px;
+  border-top: 2px solid var(--text);
+  vertical-align: 3px;
+}
+.maker-key .key-made::before {
+  border-color: var(--accent);
+}
+.maker-key .key-helper::before {
+  border-top-style: dashed;
+  opacity: 0.55;
+}
+
+@media (max-width: 760px) {
+  .maker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .maker-preview {
+    position: static;
+    order: -1;
+  }
+  .maker-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .maker-preview .tool-picture {
+    height: 190px;
+  }
+  .maker-row > select {
+    flex: 1 1 96px;
+    min-width: 0;
+  }
+  .maker-default input {
+    width: 72px;
+  }
+}
