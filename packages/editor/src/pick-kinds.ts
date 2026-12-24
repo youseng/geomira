@@ -30,6 +30,8 @@ export const HIT_KINDS: Readonly<Record<PickKind, readonly string[]>> = Object.f
   ],
   mirror: ['point', 'line'],
   transform: [],
+  conic: ['conic'],
+  polygon: ['polygon'],
 });
 
 /** Whether an object's value fits a pick kind (panel choices). */

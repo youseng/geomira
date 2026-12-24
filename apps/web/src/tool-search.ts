@@ -5,13 +5,28 @@ import { discoveryMatches, type DiscoveryAction } from './discovery-commands';
 import {
   SEARCH_LIMIT,
   searchTools,
+  searchWords,
   type SearchHit as EditorHit,
 } from '@geomira/editor/tool-search';
+import type { OwnedTool } from '@geomira/editor/tool-library';
 import type { ToolId } from '@geomira/editor/tool-state';
 import type { ToolUI } from '@geomira/editor/tools';
 
 export type SearchHit =
-  EditorHit | { readonly kind: 'discovery'; readonly action: DiscoveryAction };
+  | EditorHit
+  | { readonly kind: 'discovery'; readonly action: DiscoveryAction }
+  | { readonly kind: 'own'; readonly tool: OwnedTool };
+
+/** The user's own tools whose name or description has every word of the query (ADR-0280). */
+function ownHits(query: string, own: readonly OwnedTool[]): readonly SearchHit[] {
+  const words = searchWords(query).split(' ');
+  return own.flatMap((tool) => {
+    const text = searchWords(
+      `${tool.def.name.replace(/_/gu, ' ')} ${tool.def.name} ${tool.def.about ?? ''}`,
+    );
+    return words.every((w) => text.includes(w)) ? [{ kind: 'own' as const, tool }] : [];
+  });
+}
 
 export const SEARCH_TOOLS: readonly ToolUI[] = AVAILABLE_GROUPS.flatMap((group) => group.tools);
 
@@ -19,12 +34,19 @@ export const SEARCH_TOOLS: readonly ToolUI[] = AVAILABLE_GROUPS.flatMap((group) 
  * The hits for a query among the public tools in palette order (ADR-0089: the editor's ranking
  * over labels, other names, Kimberling centers and recipes).
  */
-export function searchHits(query: string, discovery = true): readonly SearchHit[] {
+export function searchHits(
+  query: string,
+  discovery = true,
+  own: readonly OwnedTool[] = [],
+): readonly SearchHit[] {
   const commands = (discovery ? discoveryMatches(query) : []).map((action): SearchHit => ({
     kind: 'discovery',
     action,
   }));
-  return [...commands, ...searchTools(SEARCH_TOOLS, query)].slice(0, SEARCH_LIMIT);
+  return [...ownHits(query, own), ...commands, ...searchTools(SEARCH_TOOLS, query)].slice(
+    0,
+    SEARCH_LIMIT,
+  );
 }
 
 /** The tools among the hits, in their order (recipes and Kimberling indices left out). */

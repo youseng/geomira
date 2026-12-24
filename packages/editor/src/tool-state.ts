@@ -4,6 +4,8 @@
  * data in tools.ts; machine.ts advances them.
  */
 
+import type { CommandDef } from '@geomira/kernel/document';
+
 /** Every GUI tool (tools.ts holds one ToolUI per id; `move` selects and drags). */
 export type ToolId =
   | 'condition_point'
@@ -83,7 +85,12 @@ export type ToolId =
   | 'send_to_infinity'
   | 'cross_ratio'
   | 'cross_ratio_lines'
-  | 'line_at_infinity';
+  | 'line_at_infinity'
+  /** A command (own-tool.ts, ADR-0280): the definition is in ToolState.own. */
+  | 'own';
+
+/** The tools of the table (tools.ts). */
+export type TableTool = Exclude<ToolId, 'own'>;
 
 /**
  * What `ToolState.typed` is keyed by: a tool, or (ADR-0051) the claim tool's kind, whose
@@ -101,6 +108,14 @@ export interface TraceView {
   readonly id: number;
   readonly solutions?: readonly number[];
   readonly fraction?: number;
+}
+/** The command the `own` tool runs. */
+export interface OwnTool {
+  readonly name: string;
+  /** Its definition and those it is built from, in order. */
+  readonly commands: readonly CommandDef[];
+  /** The numbers typed for its number inputs, by name. */
+  readonly numbers: Readonly<Partial<Record<string, string>>>;
 }
 export interface ToolState {
   readonly trace?: TraceSetup | TraceView;
@@ -133,6 +148,8 @@ export interface ToolState {
    * the object step is left out. Kept across builds and across switches between map tools.
    */
   readonly mapOnly?: true;
+  /** The command of the `own` tool; kept across builds. */
+  readonly own?: OwnTool;
 }
 
 export const DEFAULT_CLAIM_KIND = 'collinear';
@@ -142,7 +159,9 @@ export function idleTool(
   value = '',
   typed: ToolState['typed'] = {},
   mapOnly = false,
+  own?: OwnTool,
 ): ToolState {
   const ts: ToolState = { picks: [], slots: [], claimKind, value, typed };
-  return mapOnly ? { ...ts, mapOnly: true } : ts;
+  const base = own === undefined ? ts : { ...ts, own };
+  return mapOnly ? { ...base, mapOnly: true } : base;
 }

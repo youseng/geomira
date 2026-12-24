@@ -5,12 +5,17 @@ import { ExportDialog } from './ExportDialog';
 import type { Dialog } from './page';
 import { ShareDialog } from './ShareDialog';
 import type { EditorStore } from './store';
+import type { OwnedTool } from '@geomira/editor/tool-library';
+import type { ToolShelf } from './my-tools';
+import { ToolsDialog } from './ToolsDialog';
 
 /** The page's open dialog: export, share or the debug report. */
 export function DialogView(p: {
   dialog: Dialog;
   onClose: () => void;
   store: EditorStore;
+  shelf: ToolShelf;
+  onUseTool: (tool: OwnedTool) => void;
   size: Size | null;
   onError: (m: string) => void;
 }) {
@@ -29,6 +34,16 @@ export function DialogView(p: {
         initialFormat={dialog.format}
         onClose={onClose}
         onError={p.onError}
+      />
+    );
+  if (dialog.kind === 'tools')
+    return (
+      <ToolsDialog
+        store={p.store}
+        shelf={p.shelf}
+        start={dialog.start}
+        onUse={p.onUseTool}
+        onClose={onClose}
       />
     );
   if (dialog.kind === 'share')

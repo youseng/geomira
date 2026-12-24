@@ -5,9 +5,13 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
-### Commands (ADR-0279)
+### Your own tools (ADR-0279, ADR-0280)
 
-- Define your own tool in the **Text** panel, for example the circle of Apollonius, and use it like any other: `c = apollonius(A, B, 3)`. It can ask for points, lines, circles, conics, polygons and numbers, and use every tool and your other commands. Files and links carry it. [How to write a command](docs/workspace.md#make-a-command)
+- Make a tool from what you have drawn. Select the result, choose **Make a tool**, and give it a name. Geomira works out what to ask for.
+- Build or change a tool in a form with a live picture, or as text.
+- Find your tools in **My tools** above the palette and in **Find a tool**. This browser keeps them for your next figure.
+- Keep a tool from a figure someone sent you, or turn one use into ordinary objects with **Expand to steps**.
+- Define a tool in the **Text** panel, for example the circle of Apollonius, and use it like any other: `c = apollonius(A, B, 3)`. It can ask for points, lines, circles, conics, polygons and numbers, and use every tool and your other commands. Files and links carry it. [How to write a command](docs/workspace.md#write-a-tool-as-text)
 
 ### New look (ADR-0278)
 

@@ -79,6 +79,11 @@ export class EditorStore {
     this.textDraft = new TextApplier(this, timeout, () => performance.now());
   }
 
+  /** Geomira's own tools, without the figure's. */
+  get registry(): EditorEnv['registry'] {
+    return this.base.registry;
+  }
+
   /** The tools of the figure: Geomira's, and the commands the figure defines (ADR-0279). */
   get env(): EditorEnv {
     return envFor(this.current().doc, this.base);

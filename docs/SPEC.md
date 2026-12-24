@@ -612,7 +612,9 @@ With Move the selection bar is beside the selection, never over a drawn point, e
 strip. A new point off screen refits a view that the user has not chosen (ADR-0275). Critical notices and recovery
 actions stay in normal page flow; compact/expanded phone panels preserve at least 120 pixels
 each of exposed drawing and visible source. Native focus and page navigation preserve access
-to the figure, panel controls, palette and command bar at short heights. Workspace preferences are separate
+to the figure, panel controls, palette and command bar at short heights. The user's own tools
+(ADR-0280) are a toolbar of their own beside the palette; the browser keeps them as text, and a
+figure carries those it uses. Workspace preferences are separate
 best-effort browser state, never geometry history or evidence of a saved document.
 First-use guidance cannot replace existing geometry or unapplied text. See docs/workspace.md.
 

@@ -10,7 +10,9 @@ import { toolValue } from '@geomira/editor/claim-tool';
 import { toolPrompt } from '@geomira/editor/prompt';
 import type { EditorState } from '@geomira/editor/state';
 import { keyCap } from '@geomira/editor/tool-groups';
-import { toolUI, type ToolUI } from '@geomira/editor/tools';
+import { activeTool, ownNumbers } from '@geomira/editor/own-tool';
+import type { ToolUI } from '@geomira/editor/tools';
+import { OwnNumbers } from './OwnNumbers';
 import { ToolIcon } from './icons';
 import { roveFocus } from './roving';
 import type { EditorStore } from './store';
@@ -28,6 +30,8 @@ export interface PaletteProps extends ToolBarProps {
   readonly card?: ToolCardControl;
   /** The quick bar, shown above the tools (ADR-0089). */
   readonly quick?: ReactNode;
+  /** The user's own tools (ADR-0280): before the others. */
+  readonly own?: ReactNode;
   /** The folded groups' ids (ADR-0091). */
   readonly folded?: readonly string[];
   /** Folds or opens a group; without it the headings are plain text. */
@@ -105,6 +109,7 @@ export function Palette(p: PaletteProps) {
         </button>
       )}
       {p.quick}
+      {p.own}
       <div
         role="toolbar"
         aria-label="Tools"
@@ -331,19 +336,22 @@ function MapOnlyField({ store, state, tool }: ToolBarProps & { tool: ToolUI }) {
  * and Cancel; shown only when the tool has one.
  */
 export function ToolHint({ store, state }: ToolBarProps) {
-  const tool = toolUI(state.tool);
+  const tool = activeTool(state);
   const ts = state.toolState;
   const hasRest = tool !== undefined && stepsOf(tool, ts).rest !== undefined;
   const text = tool?.build.kind === 'text' && ts.picks.length > 0;
   const value = (tool !== undefined && toolValue(tool, ts) !== undefined) || tool?.map === true;
+  const numbers = ownNumbers(state);
   const cancel = ts.picks.length > 0;
-  if (state.tool !== 'claim' && !text && !hasRest && !cancel && !value) return null;
+  if (state.tool !== 'claim' && !text && !hasRest && !cancel && !value && numbers.length === 0)
+    return null;
   return (
     <div className="tool-hint">
       {state.tool === 'claim' && <ClaimKind store={store} state={state} />}
       {text && <TextInput store={store} />}
       {tool !== undefined && <MapOnlyField store={store} state={state} tool={tool} />}
       {tool !== undefined && <ToolValueField store={store} state={state} tool={tool} />}
+      <OwnNumbers numbers={numbers} store={store} />
       {hasRest && (
         <button
           type="button"

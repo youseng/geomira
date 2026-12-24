@@ -25,11 +25,11 @@
 import type { EditResult } from './result';
 import { applyEdit } from './edit';
 import { build } from './machine-build';
-import { tryTool } from './selection-feed';
+import { toolEdit, tryTool } from './selection-feed';
 import type { EditorEnv, EditorState } from './state';
-import type { ToolId } from './tool-state';
+import type { OwnTool, ToolId } from './tool-state';
 import { instant } from './tool-steps';
-import { toolUI } from './tools';
+import { activeTool } from './own-tool';
 import { traceSelection } from './trace';
 
 /**
@@ -49,8 +49,14 @@ function names(state: EditorState): string {
 }
 
 /** The tool edit, then its number when one is given (a refused number keeps the tool's own). */
-function chosen(state: EditorState, tool: ToolId, env: EditorEnv, value?: string): EditResult {
-  const plain = applyEdit(state, { kind: 'tool', tool }, env);
+function chosen(
+  state: EditorState,
+  tool: ToolId,
+  env: EditorEnv,
+  value?: string,
+  own?: OwnTool,
+): EditResult {
+  const plain = applyEdit(state, toolEdit(tool, own), env);
   if (!plain.ok || value === undefined) return plain;
   const set = applyEdit(plain.state, { kind: 'toolValue', value }, env);
   return set.ok ? set : plain;
@@ -66,12 +72,13 @@ export function chooseTool(
   tool: ToolId,
   env: EditorEnv,
   value?: string,
+  own?: OwnTool,
 ): EditResult {
-  const plain = chosen(state, tool, env, value);
+  const plain = chosen(state, tool, env, value, own);
   if (plain.ok && tool === 'trace' && state.tool === 'move') return traceSelection(plain.state);
   // A tool with no picks (the line at infinity, ADR-0086) builds as it is chosen.
-  const ui = toolUI(tool);
-  if (plain.ok && ui !== undefined && instant(ui)) {
+  const ui = plain.ok ? activeTool(plain.state) : undefined;
+  if (plain.ok && ui !== undefined && tool !== 'own' && instant(ui)) {
     const built = build(plain.state, ui, [], env);
     return built.ok ? built : { ...plain, notice: built.reason };
   }
@@ -86,15 +93,15 @@ export function chooseTool(
     state.selection.length === 0
   )
     return plain;
-  const own = tryTool(state, tool, 'partial', env, value);
-  if (typeof own === 'object' && own.ok) return withToolActive(own, tool, env);
+  const fed = tryTool(state, tool, 'partial', env, value, own);
+  if (typeof fed === 'object' && fed.ok) return withToolActive(fed, tool, env);
   for (const alt of TOOL_ALTERNATIVES[tool] ?? []) {
     const r = tryTool(state, alt, 'exact', env);
     if (typeof r === 'object' && r.ok && r.state.doc !== state.doc)
       return withToolActive(r, tool, env);
   }
-  const label = toolUI(tool)?.label ?? tool;
-  const why = typeof own === 'string' ? own : 'it takes a different number of objects';
+  const label = ui?.label ?? tool;
+  const why = typeof fed === 'string' ? fed : 'it takes a different number of objects';
   return { ...plain, notice: `the selection (${names(state)}) is not ${label}'s input: ${why}` };
 }
 

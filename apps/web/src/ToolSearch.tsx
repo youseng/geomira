@@ -2,6 +2,7 @@ import { useEffect, useState, type KeyboardEvent, type RefObject } from 'react';
 import { assertNever } from '@geomira/num/assert';
 import type { Discover } from './discovery-commands';
 import type { Recipe } from '@geomira/editor/tool-search';
+import type { OwnedTool } from '@geomira/editor/tool-library';
 import type { ToolId } from '@geomira/editor/tool-state';
 import { HeaderIcon } from './HeaderIcon';
 import { modalOwnsInteraction } from './Modal';
@@ -16,6 +17,9 @@ export interface ToolSearchProps {
   readonly onDiscover: Discover | undefined;
   readonly inputRef: RefObject<HTMLInputElement | null>;
   readonly recent: readonly string[];
+  /** The user's own tools, and using one (ADR-0280). */
+  readonly own: readonly OwnedTool[];
+  readonly onOwn: (tool: OwnedTool) => void;
 }
 function useSearch(props: ToolSearchProps) {
   const { onChoose, onRecipe, recent } = props;
@@ -23,7 +27,7 @@ function useSearch(props: ToolSearchProps) {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(-1);
   const hits: readonly SearchHit[] = query.trim()
-    ? searchHits(query, props.onDiscover !== undefined)
+    ? searchHits(query, props.onDiscover !== undefined, props.own)
     : recent.flatMap((id) => {
         const tool = SEARCH_TOOLS.find((t) => t.id === id);
         return tool === undefined ? [] : [{ kind: 'tool' as const, tool }];
@@ -32,6 +36,9 @@ function useSearch(props: ToolSearchProps) {
     switch (hit.kind) {
       case 'discovery':
         props.onDiscover?.(hit.action.id);
+        break;
+      case 'own':
+        props.onOwn(hit.tool);
         break;
       case 'recipe':
         onRecipe(hit.recipe);

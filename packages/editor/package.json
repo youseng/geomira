@@ -49,7 +49,11 @@
     "./tool-form": "./src/tool-form.ts",
     "./selection-build": "./src/selection-build.ts",
     "./pick-targets": "./src/pick-targets.ts",
-    "./tool-demo": "./src/tool-demo.ts"
+    "./tool-demo": "./src/tool-demo.ts",
+    "./own-tool": "./src/own-tool.ts",
+    "./tool-library": "./src/tool-library.ts",
+    "./tool-maker": "./src/tool-maker.ts",
+    "./tool-sample": "./src/tool-sample.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

@@ -18,6 +18,7 @@ import * as commandExpression from '../src/command-expression';
 import * as parseText from '../src/parse-text';
 import * as print from '../src/print';
 import * as printClaim from '../src/print-claim';
+import * as printExprMod from '../src/print-expr';
 
 /** The public modules of @geomira/lang (ADR-0002, ADR-0009) and the runtime names each exports. */
 import * as printShortMod from '../src/print-short';
@@ -52,6 +53,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
     module: sameConstruction,
     names: ['alreadyMessage', 'sameConstructionMessage'],
   },
+  './print-expr': { module: printExprMod, names: ['litText', 'printExpr'] },
   './print-claim': { module: printClaim, names: ['printClaim'] },
   './parse-text': { module: parseText, names: ['parseText', 'rebase'] },
 };

@@ -29,7 +29,8 @@ import {
   pickGroups,
   stepsOf,
 } from './tool-steps';
-import { toolUI, type PickKind, type ToolUI } from './tools';
+import type { PickKind, ToolUI } from './tools';
+import { activeTool } from './own-tool';
 import { TYPE_IN_BOX } from './tool-ui';
 import { fits, HIT_KINDS } from './pick-kinds';
 import { traceInput, drawTraces } from './trace';
@@ -71,6 +72,8 @@ const PICK_WORDS: Readonly<Record<PickKind, string>> = Object.freeze({
   mapped_figure: 'point, line, circle, polygon, conic, mark, text or panel-selected ideal point',
   mirror: 'line or point',
   transform: 'transform',
+  conic: 'conic',
+  polygon: 'polygon',
 });
 
 /** The picks in the order of the tool's steps (an order-free tool may have filled them out of order). */
@@ -313,7 +316,7 @@ function textInput(state: EditorState, tool: ToolUI, value: string, env: EditorE
 /** One input to the active tool (see the module comment). Never throws. */
 export function toolInput(state: EditorState, input: ToolInput, given: EditorEnv): EditResult {
   const env = envFor(state.doc, given);
-  const tool = toolUI(state.tool);
+  const tool = activeTool(state);
   if (tool === undefined) return refuse(state, `there is no tool "${state.tool}"`);
   const ts = state.toolState;
   switch (input.kind) {

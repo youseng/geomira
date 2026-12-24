@@ -4,7 +4,7 @@
  * is run on the sample through the same feed as "select first, then the tool"
  * (selection-feed.ts), so the picture cannot differ from what the tool does.
  *
- * The sample has points, lines, circles, a conic, a triangle and a map in general position. The
+ * The sample has points, lines, circles, a triangle and a map in general position. The
  * picks are the first objects of each step's kind that give something new, defined and drawn,
  * within TRIES attempts.
  *
@@ -37,7 +37,6 @@ n = line((-1, 2.6), (5, -1.6))
 c = circle((0.6, 1), (2, 1))
 d = circle((4.6, 1.6), (5.5, 1.6))
 f = circle((2.6, 3.4), (3.3, 3.4))
-e = ellipse((1, 1), (4, 1), (2.5, 3))
 t = polygon((0.4, 0.4), (2, 0.6), (1, 2))
 T = reflect(l)
 `;
@@ -49,12 +48,14 @@ const PICKS: Readonly<Record<PickKind, readonly string[]>> = Object.freeze({
   pline: ['l', 'm', 'n'],
   line_or_points: ['l', 'm', 'n'],
   circle: ['c', 'd', 'f'],
-  oval: ['c', 'd', 'e'],
+  oval: ['c', 'd', 'f'],
   curve: ['l', 'c', 'd'],
   figure: ['t', 'C', 'A'],
   mapped_figure: ['t', 'C', 'A'],
   mirror: ['l', 'A', 'B'],
   transform: ['T'],
+  conic: [],
+  polygon: ['t'],
 });
 
 /** Tools with a panel, a text field or a stroke of their own: their card has words only. */
@@ -67,6 +68,7 @@ const WORDS_ONLY: readonly ToolId[] = Object.freeze([
   'move_such_that',
   'condition_point',
   'derived_layer',
+  'own',
 ]);
 
 /** The most choices of picks tried for one tool. */

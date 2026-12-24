@@ -24,6 +24,8 @@ export interface HeaderProps {
   readonly onUndo: () => void;
   readonly onRedo: () => void;
   readonly onHandout: () => void;
+  /** Opens the user's own tools (ADR-0280). */
+  readonly onTools: () => void;
   readonly onShare: () => void;
   readonly onReport: () => void;
   readonly onExport: (format: ExportFormat) => void;
@@ -150,6 +152,9 @@ function MoreMenu(p: HeaderProps) {
     <Menu label="More actions" glyph="more" title="More actions" iconOnly>
       {(close) => (
         <>
+          <MenuItem onClick={p.onTools} close={close}>
+            My tools
+          </MenuItem>
           <MenuItem onClick={p.onHelp} close={close} kbd="?">
             Shortcuts and tools
           </MenuItem>

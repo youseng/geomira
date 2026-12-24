@@ -17,6 +17,8 @@ export function ToolFinder({ app }: { app: AppState }) {
         onRecipe={app.tools.chooseRecipe}
         onDiscover={app.discover}
         recent={app.workspace.prefs.recent}
+        own={app.own.tools}
+        onOwn={app.own.use}
       />
     </section>
   );

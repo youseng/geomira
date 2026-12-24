@@ -24,6 +24,8 @@ const NAMES: Readonly<Record<PickKind, readonly string[]>> = Object.freeze({
   mapped_figure: ['X'],
   mirror: ['s'],
   transform: ['T'],
+  conic: ['e'],
+  polygon: ['p'],
 });
 
 /** One name per step; kinds that share names (point and ppoint) share the turn. */
@@ -60,6 +62,8 @@ export function toolForm(tool: ToolUI): string | undefined {
       return `tangent(${args.join(', ')})`;
     case 'text':
       return `text(${args.join(', ')}, "…")`;
+    case 'own':
+      return b.form;
     case 'none':
     case 'textBox':
     case 'claim':

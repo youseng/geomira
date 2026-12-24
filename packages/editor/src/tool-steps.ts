@@ -93,5 +93,9 @@ export function openSteps(tool: ToolUI, ts: ToolState): OpenStep[] {
 
 /** A tool that takes no picks and builds a call (the line at infinity, ADR-0086). */
 export function instant(tool: ToolUI): boolean {
-  return tool.steps.length === 0 && tool.rest === undefined && tool.build.kind === 'call';
+  return (
+    tool.steps.length === 0 &&
+    tool.rest === undefined &&
+    (tool.build.kind === 'call' || tool.build.kind === 'own')
+  );
 }

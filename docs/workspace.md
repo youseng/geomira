@@ -23,9 +23,19 @@ Escape closes the list. Selection-first inputs work just as they do in the palet
 tools reuse the same catalog. Turn on **View → Settings → Discovery (beta)** to add
 **Find facts** and **Find positions** to the **Discover** group. Search for either action by its full name.
 
-## Make a command
+## Make your own tool
 
-A command is a construction you name and use like any other tool. Write it in the **Text** panel, above the lines that use it:
+Draw the construction once. Select what the tool should make, then choose **Make a tool** in the bar beside it, or **+ Make a tool** above the palette.
+
+Geomira works out what the tool asks for and lists its steps. Give it a name and check the picture. **Result** marks what appears when you use the tool; the other steps stay hidden. Choose **Ask for P instead** when you want to pick P each time, or choose a number under the steps to ask for that number. Then choose **Save tool**.
+
+Your tool is now under **My tools**. Choose it and pick what it asks for, in order. A number has a field beside the prompt. You can also find it with **Find a tool**, or type it: `c = apollonius(A, B, 3)`.
+
+Choose **My tools**, above the palette or in the **⋯** menu, to change or delete a tool. A change reaches every use in the open figure, and one undo takes it back. A tool saved in this browser is not in your other browsers, but a figure carries the tools it uses. When you open someone's figure, **Keep in my tools** saves its tool. To turn one use into ordinary objects, select it and choose **Expand to steps**.
+
+## Write a tool as text
+
+A command is the text of a tool. Write it in the **Text** panel, above the lines that use it:
 
 ```text
 command apollonius(A: point, B: point, k: number = 2) "Points X with XA = k·XB"

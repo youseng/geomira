@@ -11,6 +11,7 @@ import { fitMargin, useAutosave, useFitOnOpen, useInternalErrors, useStartup } f
 import { useFit, useHeader, usePageShortcuts, usePage, type Dialog } from './page';
 import { useSettled } from './settled';
 import { usePreviewScene, useStyleCard } from './StyleCard';
+import { useOwnTools } from './use-own-tools';
 import { useToolUi } from './use-tool-ui';
 import { PHONE_MAX, usePanels, useWorkspace } from './workspace';
 
@@ -89,12 +90,13 @@ export function useApp() {
     workspace.prefs.discoveryBeta,
   );
   const searchRef = useRef<HTMLInputElement>(null);
-  const tools = useToolUi(store, workspace, useSettled(snap.state));
-  const { choose } = tools;
+  const settled = useSettled(snap.state);
+  const tools = useToolUi(store, workspace, settled);
   useEffect(() => {
     workspace.setPan(false);
   }, [workspace.setPan, snap.state.toolState]);
   const [dialog, setDialog] = useState<Dialog>(null);
+  const own = useOwnTools({ ...{ store, shelf: page.shelf, workspace, settled }, setDialog });
   const onReady = useCallback(() => {
     setReady(true);
   }, []);
@@ -102,7 +104,7 @@ export function useApp() {
   useAutosave(store, snap, ready, commandRef);
   const fit = useFits(page, size);
   useInternalErrors(onInternal);
-  usePageShortcuts(store, fit, commandRef, panels.toggleHelp, choose);
+  usePageShortcuts(store, fit, commandRef, panels.toggleHelp, tools.choose);
   const canvas = useCallback(() => canvasRef.current, []);
   const header = useHeader({
     ...{ store, runs: page.runs, snap, size, ready, fit, canvas, setDialog },
@@ -115,7 +117,7 @@ export function useApp() {
   return {
     ...{ page, canvasRef, commandRef, setSize, panels, dialog, setDialog, header, size },
     phone: workspace.view.width <= PHONE_MAX,
-    ...{ workspace, searchRef, choose, discover, tools, pen, setPen },
+    ...{ workspace, searchRef, choose: tools.choose, discover, tools, own, pen, setPen },
     ...useUndrawable(),
     ...{
       claimBox,
