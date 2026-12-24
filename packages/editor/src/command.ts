@@ -51,6 +51,7 @@ const KEYWORDS: readonly string[] = Object.freeze([
   'label',
   'command',
   'result',
+  'repeat',
   'end',
   '@layer',
   '@view',

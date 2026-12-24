@@ -38,9 +38,13 @@ L = (7.1, 4.6)
 l = line((-1, -1.1), (5, 1.7))
 m = line((0, 4), (6, 1.4))
 n = line((-1, 2.6), (5, -1.6))
+u = line((3.4, -1.6), (4.3, 4.4))
+v = line((0.2, -1.5), (1.3, 5))
+w = line((-1, 4.6), (7, 3.3))
 c = circle((0.6, 1), (2, 1))
 d = circle((4.6, 1.6), (5.5, 1.6))
 f = circle((2.6, 3.4), (3.3, 3.4))
+h = circle((1.8, -0.9), (2.9, -0.7))
 e = conic((5.5, 1.5), (-0.5, 1.5), (2.5, 3), (2.5, 0), (4.3, 2.7))
 g = conic((6, 3.5), (2, 3.5), (4, 4.5), (4, 2.5), (5.2, 4.3))
 p = polygon((0, 0), (5, 0.4), (1.4, 3.6))
@@ -50,8 +54,8 @@ q = polygon((4, 3), (6, 3.5), (5, 5))
 /** Which names of the sample stand for each kind. */
 const OF_KIND: Readonly<Record<Exclude<InputKind, 'number'>, string>> = Object.freeze({
   point: 'ABCDEFGHIJKL',
-  line: 'lmn',
-  circle: 'cdf',
+  line: 'lmnuvw',
+  circle: 'cdfh',
   conic: 'eg',
   polygon: 'pq',
 });

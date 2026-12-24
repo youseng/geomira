@@ -11,6 +11,7 @@ import type { Registry } from './registry-type';
 import { bareIndexProblem } from './selector-check';
 import { formatExpr, formatSelector, type EvaluatedSelector } from './selector';
 import type { EvalContext, ToolSpec } from './tool';
+import { OTHERWISE } from './tools/otherwise';
 import {
   isKnownKind,
   isUnavailable,
@@ -91,6 +92,7 @@ function evalCall<T>(e: CallExpr, env: Env<T>): Value<T> {
     return undef(`${e.tool} takes no selectors`);
   }
   if (tool.command !== undefined) return commandCall(e, tool, env);
+  if (e.tool === OTHERWISE) return fallback(e, env);
   const args = evalAll(e.args, env, e.tool === 'condition_member');
   if (!Array.isArray(args)) return args;
   const r = env.registry.resolve(e.tool, args);
@@ -115,6 +117,29 @@ function evalCall<T>(e: CallExpr, env: Env<T>): Value<T> {
   return inFloatRange(env.F, out, Infinity)
     ? out
     : inexact(`${e.tool}: the result is beyond the double range`);
+}
+
+/**
+ * otherwise(x, y): x unless it is Undefined, else y (tools/otherwise.ts). Two defined values must
+ * be a pair the tool takes; a point at infinity gives way to y.
+ */
+function fallback<T>(e: CallExpr, env: Env<T>): Value<T> {
+  const [x, y, more] = e.args;
+  if (x === undefined || y === undefined || more !== undefined)
+    return undef(`${OTHERWISE} takes two objects`);
+  const first = evalAll([x], env);
+  if (!Array.isArray(first)) {
+    if (first.kind === 'inexact') return first;
+    const second = evalExpr(y, env);
+    return second.kind === 'undefined' ? first : second;
+  }
+  const [a] = first;
+  const b = evalExpr(y, env);
+  if (a === undefined || isUnavailable(b)) return a ?? b;
+  const r = env.registry.resolve(OTHERWISE, [a, b]);
+  return r.ok
+    ? r.tool.compute(env.F, [a, b], env.ctx)
+    : undef(atInfinity(e, [a, b], env) ?? r.reason);
 }
 
 /**

@@ -9,7 +9,6 @@ import {
   type CommandInput,
   type CommandStep,
   type InputKind,
-  type StepComment,
 } from '@geomira/kernel/document';
 import { commandProblem, stepProblem } from '@geomira/kernel/command';
 import { call, lit, mapExpr, ref, type Expr } from '@geomira/kernel/expr';
@@ -18,11 +17,11 @@ import type { Registry } from '@geomira/kernel/registry';
 import { assertNever } from '@geomira/num/assert';
 import { fromInteger } from '@geomira/num/rational';
 import type { InputNode, Line, Statement } from './ast';
-import { branchesStatement } from './build-geomdraw';
-import { collectNames, definition } from './build-defs';
+import { buildSteps, commentOf, repeatEnd, type MadeSteps } from './build-command-steps';
+import { collectNames } from './build-defs';
 import { addDefinition } from './build-objects';
 import { newState, type State } from './build-state';
-import { error, hasErrors, type Diagnostic, type Span } from './diagnostic';
+import { error, hasErrors, type Diagnostic } from './diagnostic';
 import { exactLiteral } from './lex-literals';
 import { TOOL_ALIASES } from './geomdraw';
 
@@ -73,11 +72,29 @@ function closes(l: Line | undefined): boolean {
   return kind === 'end' || kind === 'command' || l?.brokenCommand !== undefined;
 }
 
+function opensRepeat(l: Line | undefined): boolean {
+  return l?.statement?.kind === 'repeat' || l?.brokenRepeat === true;
+}
+
+/** The line after the `end` of the `repeat` at `at`; one with no `end` ends with its command. */
+function afterRepeat(lines: readonly Line[], at: number): number {
+  const next = lines.findIndex(
+    (l, i) => i > at && (l.statement?.kind === 'command' || l.brokenCommand !== undefined),
+  );
+  const limit = next < 0 ? lines.length : next;
+  const end = repeatEnd(lines.slice(0, limit), at);
+  return end < limit ? end + 1 : at + 1;
+}
+
 /** A step or an `end` outside a command. */
 function stray(s: Statement | undefined, diags: Diagnostic[]): void {
   if (s?.kind === 'end') diags.push(error(s.span, 'there is no command to end here', 'remove it'));
   if (s?.kind === 'result')
     diags.push(error(s.span, '"result" belongs inside a command', 'remove the word result'));
+  if (s?.kind === 'repeat')
+    diags.push(
+      error(s.span, '"repeat" belongs inside a command', 'write command name(A: point) first'),
+    );
 }
 
 /** The complete blocks of the text, and the lines outside every block (each head included). */
@@ -96,7 +113,8 @@ function blocks(
     stray(s, diags);
     if (s?.kind !== 'command' && l.brokenCommand === undefined) continue;
     let k = i + 1;
-    while (k < lines.length && !closes(lines[k])) k += 1;
+    while (k < lines.length && !closes(lines[k]))
+      k = opensRepeat(lines[k]) ? afterRepeat(lines, k) : k + 1;
     const end = lines[k]?.statement?.kind === 'end' ? lines[k] : undefined;
     if (s?.kind !== 'command') broken.set(l.brokenCommand ?? '', l.line);
     else if (end === undefined) {
@@ -119,60 +137,17 @@ function inputOf(n: InputNode, diags: Diagnostic[]): CommandInput | undefined {
   return { name: n.name, kind: n.type, value: lit(r.value, n.value.name) };
 }
 
-interface Made {
-  readonly id: number;
-  readonly span: Span;
-  readonly result: boolean;
-  readonly comment?: StepComment;
-}
-
-function commentOf(lines: readonly string[], inline: string | undefined): StepComment | undefined {
-  if (lines.length === 0 && inline === undefined) return undefined;
-  return inline === undefined ? { lines } : { lines, inline };
-}
-
-/** Builds the steps in `st`; the comments after the last one are returned. */
-function steps(st: State, body: readonly Line[], out: Made[]): string[] {
-  let carry: string[] = [];
-  for (const l of body) {
-    const s = l.statement;
-    if (s === undefined) {
-      if (l.comment !== undefined) carry.push(l.comment);
-      continue;
-    }
-    const step = s.kind === 'result' ? s.step : s;
-    if (step.kind !== 'def' && step.kind !== 'branches') {
-      st.diags.push(
-        error(
-          { line: l.line, column: 1, endColumn: 2 },
-          'a command holds only steps',
-          'write name = expression, or result name = expression',
-        ),
-      );
-      continue;
-    }
-    const before = new Set(st.doc.objects.map((o) => o.id));
-    if (step.kind === 'def') definition(st, step, l.line);
-    else branchesStatement(st, step, l.line);
-    const span = step.kind === 'def' ? step.target.span : step.span;
-    const comment = commentOf(carry, l.comment);
-    const added = st.doc.objects.filter((o) => !before.has(o.id));
-    for (const [i, o] of added.entries())
-      out.push({
-        id: o.id,
-        span,
-        result: s.kind === 'result',
-        ...(i === 0 && comment !== undefined ? { comment } : {}),
-      });
-    if (added.length > 0) carry = [];
-  }
-  return carry;
-}
-
 /** The small figure of the steps read back as a definition over local ids. */
-function readBack(st: State, head: Head, inputs: readonly CommandInput[], made: readonly Made[]) {
+function readBack(
+  st: State,
+  head: Head,
+  inputs: readonly CommandInput[],
+  { made, loops }: MadeSteps,
+) {
   const local = new Map<number, number>();
-  for (const [i, x] of inputs.entries()) local.set(st.ids.get(x.name) ?? -1, i + 1);
+  // By object, not by st.ids: a loop may have taken an input's name for a step.
+  for (const [i, x] of inputs.entries())
+    local.set(st.doc.objects.find((o) => o.name === x.name)?.id ?? -1, i + 1);
   for (const [j, m] of made.entries()) local.set(m.id, inputs.length + j + 1);
   const marked = made.some((m) => m.result);
   const list = made.flatMap((m, j): CommandStep[] => {
@@ -186,7 +161,8 @@ function readBack(st: State, head: Head, inputs: readonly CommandInput[], made: 
     };
     return [m.comment === undefined ? step : { ...step, comment: m.comment }];
   });
-  const def: CommandDef = { name: head.target.name, inputs, steps: list };
+  const plain: CommandDef = { name: head.target.name, inputs, steps: list };
+  const def = loops.length === 0 ? plain : { ...plain, loops };
   return head.about === undefined ? def : { ...def, about: head.about };
 }
 
@@ -202,17 +178,16 @@ function buildOne(
     const def = sampleInput(n.type, i);
     addDefinition(st, { name: n.name, span: n.span, def, style: {}, layers: ['main'] });
   }
-  const made: Made[] = [];
   collectNames(
     st,
     b.body.map((l) => (l.statement?.kind === 'result' ? { ...l, statement: l.statement.step } : l)),
   );
-  const tail = steps(st, b.body, made);
-  const body = readBack(st, b.head, inputs, made);
-  const last = commentOf(tail, b.end.comment);
+  const built = buildSteps(st, b.body);
+  const body = readBack(st, b.head, inputs, built);
+  const last = commentOf(built.tail, b.end.comment);
   const def = last === undefined ? body : { ...body, end: last };
   const lookup = (n: string) => registry.get(n);
-  for (const [j, m] of made.entries()) {
+  for (const [j, m] of built.made.entries()) {
     const why = stepProblem(def, j, lookup);
     if (why !== undefined) st.diags.push(error(m.span, why, 'a command builds from its inputs'));
   }

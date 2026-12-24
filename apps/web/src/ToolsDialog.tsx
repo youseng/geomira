@@ -24,6 +24,8 @@ import { Modal } from './Modal';
 import { OwnIcon } from './MyTools';
 import { useShelf, type ToolShelf } from './my-tools';
 import type { EditorStore } from './store';
+import { ToolExamples } from './ToolExamples';
+import { ToolFiles } from './ToolFiles';
 import { ToolMaker } from './ToolMaker';
 import './my-tools.css';
 
@@ -245,18 +247,57 @@ function NewTool(p: { store: EditorStore; known: Library; open: (e: Editing) => 
   );
 }
 
-function List(
-  p: ToolsDialogProps & {
-    tools: readonly OwnedTool[];
-    open: (e: Editing) => void;
-    note: string | null;
-  },
-) {
+interface Note {
+  readonly bad: boolean;
+  readonly text: string;
+}
+
+type ListProps = ToolsDialogProps & {
+  readonly tools: readonly OwnedTool[];
+  readonly open: (e: Editing) => void;
+  readonly note: string | null;
+  readonly env: EditorEnv;
+};
+
+type Said = (r: { readonly ok: true } | { readonly ok: false; readonly reason: string }) => void;
+
+/** The tools there are, each with what can be done to it. */
+function Rows(p: ListProps & { readonly said: Said }) {
+  const { store, shelf, tools, said } = p;
+  if (tools.length === 0) return null;
+  return (
+    <ul className="own-list">
+      {tools.map((t) => (
+        <ToolRow
+          key={t.def.name}
+          tool={t}
+          onUse={() => {
+            p.onUse(t);
+            p.onClose();
+          }}
+          onChange={() => {
+            p.open({ draft: draftOf(t.def), was: t.def.name });
+          }}
+          onKeep={() => {
+            said(shelf.change((l) => saveTool(l, t.commands, t.def, store.env.registry)));
+          }}
+          onDelete={() => {
+            said(shelf.change((l) => removeTool(l, t.def.name)));
+          }}
+        />
+      ))}
+    </ul>
+  );
+}
+
+function List(p: ListProps) {
   const { store, shelf, tools, open } = p;
-  const { unread } = useShelf(shelf);
-  const [note, setNote] = useState(p.note);
-  const said = (r: { ok: true } | { ok: false; reason: string }) => {
-    setNote(r.ok ? null : r.reason);
+  const { unread, library } = useShelf(shelf);
+  const [note, setNote] = useState<Note | null>(
+    p.note === null ? null : { bad: true, text: p.note },
+  );
+  const said: Said = (r) => {
+    setNote(r.ok ? null : { bad: true, text: r.reason });
   };
   return (
     <>
@@ -270,34 +311,25 @@ function List(
         </p>
       )}
       {note !== null && (
-        <p className="maker-problem" role="alert">
-          {note}
+        <p className={note.bad ? 'maker-note maker-problem' : 'maker-note'} role="status">
+          {note.text}
         </p>
       )}
-      {tools.length > 0 && (
-        <ul className="own-list">
-          {tools.map((t) => (
-            <ToolRow
-              key={t.def.name}
-              tool={t}
-              onUse={() => {
-                p.onUse(t);
-                p.onClose();
-              }}
-              onChange={() => {
-                open({ draft: draftOf(t.def), was: t.def.name });
-              }}
-              onKeep={() => {
-                said(shelf.change((l) => saveTool(l, t.commands, t.def, store.env.registry)));
-              }}
-              onDelete={() => {
-                said(shelf.change((l) => removeTool(l, t.def.name)));
-              }}
-            />
-          ))}
-        </ul>
-      )}
+      <Rows {...p} said={said} />
       <NewTool store={store} known={tools.map((t) => t.def)} open={open} />
+      <ToolExamples
+        env={p.env}
+        library={library}
+        onAdd={(def, all) => {
+          said(shelf.change((l) => saveTool(l, all, def, store.registry)));
+        }}
+      />
+      <ToolFiles
+        shelf={shelf}
+        onSaid={(text) => {
+          setNote({ bad: false, text });
+        }}
+      />
     </>
   );
 }
@@ -318,6 +350,7 @@ export function ToolsDialog(p: ToolsDialogProps) {
         <List
           {...p}
           tools={tools}
+          env={env}
           open={setEditing}
           note={typeof first === 'string' ? first : null}
         />

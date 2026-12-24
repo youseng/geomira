@@ -51,9 +51,11 @@ import {
 } from './helpers/degenerate-v11';
 import { INFINITY_CASES, INFINITY_INTERSECT_CASES } from './helpers/degenerate-infinity';
 import { TRACE_CASES } from './helpers/degenerate-trace';
+import { OTHERWISE_CASES } from './helpers/degenerate-otherwise';
 
 const CASES: Record<string, Record<string, () => void>> = {
   ...TRACE_CASES,
+  ...OTHERWISE_CASES,
   kimberling: {
     'invalid index → Undefined': () => {
       for (const n of [0, '3/2', 201])

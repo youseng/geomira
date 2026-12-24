@@ -2015,3 +2015,20 @@ tan θ, θ in degrees (exact where rational: multiples of 45°).
 - Examples:
   - `tan(45)` → number 1
   - `tan(30)` → number 0.57735026919
+
+### otherwise
+
+x while it exists, otherwise y. A point at infinity counts as missing.
+
+- Signatures: `otherwise(ppoint, point)`, `otherwise(ppoint, ppoint)`, `otherwise(linear, linear)`, `otherwise(linear, round)`, `otherwise(linear, conic)`, `otherwise(round, linear)`, `otherwise(round, round)`, `otherwise(round, conic)`, `otherwise(conic, linear)`, `otherwise(conic, round)`, `otherwise(conic, conic)`, `otherwise(polygon, polygon)`, `otherwise(number, number)`
+- Result: point, line, circle, conic, polygon, number, ideal_point
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction: nothing
+- Degenerate cases:
+  - x Undefined → y
+  - x and y Undefined → Undefined, with the reason of x
+  - x Inexact → Inexact
+- Examples:
+  - `otherwise(2/3, 3/4)` → number 2/3

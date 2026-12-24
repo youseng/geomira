@@ -5,8 +5,11 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
-### Your own tools (ADR-0279, ADR-0280)
+### Your own tools (ADR-0279, ADR-0280, ADR-0281)
 
+- Start from an example in **My tools**: the circle of Apollonius, the medial and orthic triangles, the Simson line, the Miquel point, or nested triangles.
+- Repeat steps in a tool, and say what to make when an object does not exist.
+- Save your tools to a file, and add the tools of a file or of any saved figure.
 - Make a tool from what you have drawn. Select the result, choose **Make a tool**, and give it a name. Geomira works out what to ask for.
 - Build or change a tool in a form with a live picture, or as text.
 - Find your tools in **My tools** above the palette and in **Find a tool**. This browser keeps them for your next figure.

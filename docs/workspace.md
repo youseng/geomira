@@ -33,6 +33,20 @@ Your tool is now under **My tools**. Choose it and pick what it asks for, in ord
 
 Choose **My tools**, above the palette or in the **⋯** menu, to change or delete a tool. A change reaches every use in the open figure, and one undo takes it back. A tool saved in this browser is not in your other browsers, but a figure carries the tools it uses. When you open someone's figure, **Keep in my tools** saves its tool. To turn one use into ordinary objects, select it and choose **Expand to steps**.
 
+### Start from an example
+
+**My tools** ends with **Examples**: the circle of Apollonius, the medial and orthic triangles, the Simson line, the Miquel point and nested triangles. Choose **Add** to put one in your tools. **Change** then shows how it is made.
+
+### Repeat steps, or cover a missing object
+
+In the form, tick **Repeat** on a step to make it several times. Steps ticked one after another are repeated together. A name used again means the new object from then on, so `P = midpoint(P, B)` moves P halfway to B each time.
+
+Choose **If it does not exist…** to say what to make instead. For example, `otherwise(diameter_circle(P, Q), l)` gives the line l when there is no circle.
+
+### Share your tools
+
+A shared figure already carries the tools it uses. To pass on tools without a figure, choose **Save my tools to a file** in **My tools**. The other person chooses **Add tools from a file…**, which also reads the tools of any saved figure. A tool with the same name as one of theirs is left out, and Geomira says so.
+
 ## Write a tool as text
 
 A command is the text of a tool. Write it in the **Text** panel, above the lines that use it:
@@ -46,6 +60,22 @@ end
 ```
 
 The first line lists what the command asks for. The lines after it are ordinary definitions. Put `result` before each object the command gives. Then type `c = apollonius(A, B, 3)`, or `apollonius(A, B)` to use k = 2. The circle follows A and B when you drag them, and claims and exports work on it. `P = apollonius.P(A, B, 3)` shows one of the helper points.
+
+To repeat steps, put them between `repeat 4` and `end`. Each `result` inside gives one object for each round:
+
+```text
+command nested(A, B, C)
+  repeat 4
+    D = midpoint(B, C)
+    E = midpoint(C, A)
+    F = midpoint(A, B)
+    result t = polygon(D, E, F)
+    A = D
+    B = E
+    C = F
+  end
+end
+```
 
 Saved files and shared links carry the commands of a figure. Change a line of the command and every use changes with it. [Every rule for commands](language.md#commands)
 

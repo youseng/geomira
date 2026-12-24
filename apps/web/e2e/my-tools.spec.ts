@@ -158,3 +158,66 @@ test('the bar beside a selected object makes a tool from it, with a helper asked
   await expect(dialog(page)).toBeHidden();
   expect(await text(page)).not.toContain('command');
 });
+
+test('an example is added, used and changed (ADR-0281)', async ({ page }) => {
+  await openApp(page);
+  await openList(page);
+  const examples = dialog(page).getByRole('region', { name: 'Examples' });
+  await expect(examples.getByRole('listitem')).toHaveCount(6);
+  await examples.getByRole('button', { name: 'Add Circle of Apollonius' }).click();
+  await expect(
+    examples.getByRole('button', { name: 'Circle of Apollonius is in your tools' }),
+  ).toBeDisabled();
+  await page.keyboard.press('Escape');
+  for (const line of ['A=(-2,0)', 'B=(1,0)', 'l = apollonius(A, B, 1)']) await command(page, line);
+  await expectLines(page, 'l = apollonius(A, B, 1)');
+  await expect(page.getByText('division by zero')).toHaveCount(0);
+});
+
+test('steps can be repeated, and a step can have something else to make (ADR-0281)', async ({
+  page,
+}) => {
+  await openApp(page);
+  await openList(page);
+  await dialog(page).getByRole('button', { name: 'Start with an empty form' }).click();
+  await dialog(page).getByRole('button', { name: 'Ask for a point' }).click();
+  await dialog(page).getByRole('button', { name: 'Ask for a point' }).click();
+  await dialog(page).getByLabel('Name', { exact: true }).fill('nearer');
+  await dialog(page).getByLabel('Name of input 1').fill('P');
+  await dialog(page).getByLabel('Name of input 2').fill('B');
+  await dialog(page).getByLabel('Add a step').selectOption({ label: 'Midpoint' });
+  await dialog(page).getByLabel('Name of step 1').fill('P');
+  await dialog(page).getByLabel('Construction of P').fill('midpoint(P, B)');
+  // A name can be taken again only in a repeat.
+  await expect(dialog(page).getByRole('button', { name: 'Save tool' })).toBeDisabled();
+  await dialog(page).getByRole('checkbox', { name: 'Repeat' }).check();
+  await dialog(page).getByLabel('How many times').fill('4');
+  await dialog(page).getByRole('button', { name: 'If it does not exist…' }).click();
+  await expect(dialog(page).getByRole('button', { name: 'Save tool' })).toBeDisabled();
+  await dialog(page).getByLabel('Construction of P').fill('otherwise(midpoint(P, B), B)');
+  await dialog(page).getByRole('button', { name: 'Save tool' }).click();
+  await clickWorld(page, -3, 0);
+  await clickWorld(page, 3, 0);
+  const source = await text(page);
+  expect(source).toContain('  repeat 4\n    result P = otherwise(midpoint(P, B), B)\n  end');
+  expect(source).toMatch(/nearer\.P_4\(A, B\)/u);
+});
+
+test('tools are saved to a file and added from one (ADR-0281)', async ({ page }) => {
+  await openApp(page);
+  await writeTool(page, RATIO);
+  await openList(page);
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog(page).getByRole('button', { name: 'Save my tools to a file' }).click(),
+  ]);
+  expect(file.suggestedFilename()).toBe('my-tools.geo');
+  await dialog(page).getByRole('button', { name: 'Delete ratio_circle from my tools' }).click();
+  await dialog(page).getByRole('button', { name: 'Delete ratio_circle', exact: true }).click();
+  const input = dialog(page).getByLabel('Add tools from a file', { exact: true });
+  await input.setInputFiles(await file.path());
+  await expect(dialog(page).getByText('Added ratio_circle.')).toBeVisible();
+  const none = Buffer.from('@version 1\nA = (0, 0)\n');
+  await input.setInputFiles({ name: 'a.geo', mimeType: 'text/plain', buffer: none });
+  await expect(dialog(page).getByText('a.geo has no tools.')).toBeVisible();
+});

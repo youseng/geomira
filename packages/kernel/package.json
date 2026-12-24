@@ -14,6 +14,7 @@
     "./command": "./src/command.ts",
     "./command-edit": "./src/command-edit.ts",
     "./command-expand": "./src/command-expand.ts",
+    "./command-loop": "./src/command-loop.ts",
     "./command-make": "./src/command-make.ts",
     "./command-restore": "./src/command-restore.ts",
     "./invariants": "./src/invariants.ts",

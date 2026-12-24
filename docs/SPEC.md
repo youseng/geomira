@@ -185,7 +185,8 @@ existing layers; I8 version current; I9 command names unique, their steps refer 
 earlier steps.
 A command (ADR-0279) = { name, inputs, steps, results }: a construction the figure names and uses
 as a tool. A use is a call; `registry.forDocument(doc)` holds the tools of the figure. Law K1: a
-command gives what its steps give, bit for bit, in every field.
+command gives what its steps give, bit for bit, in every field. Law K3 (ADR-0281): `repeat n` gives
+the same command as its steps written n times, and prints back as the loop.
 
 ## 6. Tools (packages/kernel/tools/*)
 ### 6.1 ToolSpec
@@ -490,6 +491,7 @@ angles), point literals, arithmetic, selectors (`along(+)`, `orient(-)`, …) as
 arguments; math functions may start a statement (`k = sqrt(t)`).
 Commands (ADR-0279): `command name(A: point, k: number = 2) "…"`, one step per line, `result` before
 what it gives, `end`. Used as `c = name(A, B)`, `X, Y = name(A, B)`, or `P = name.P(A, B)` for a step.
+`repeat n … end` inside repeats steps; `otherwise(x, y)` is y while x does not exist (ADR-0281).
 The SHORT notation (ADR-0061, `printShort`) is what the text panel shows: the same text with a
 line or circle argument of point names written as a run (`foot(A, BC)`), a call of exactly three
 point names glued (`circumcenter(ABC)`) and the two branches of one call as one statement
@@ -614,7 +616,7 @@ actions stay in normal page flow; compact/expanded phone panels preserve at leas
 each of exposed drawing and visible source. Native focus and page navigation preserve access
 to the figure, panel controls, palette and command bar at short heights. The user's own tools
 (ADR-0280) are a toolbar of their own beside the palette; the browser keeps them as text, and a
-figure carries those it uses. Workspace preferences are separate
+figure carries those it uses. Ready-made ones are offered as examples (ADR-0281). Workspace preferences are separate
 best-effort browser state, never geometry history or evidence of a saved document.
 First-use guidance cannot replace existing geometry or unapplied text. See docs/workspace.md.
 

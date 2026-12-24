@@ -6,6 +6,7 @@
  */
 import { FIGURE_ONLY, commandProblem, commandStyle, neededSteps, stepTool } from './command';
 import { freshName } from './command-expand';
+import { commandRows } from './command-loop';
 import { objectKinds } from './derived';
 import {
   INPUT_KINDS,
@@ -165,6 +166,8 @@ export function askForStep(def: CommandDef, j: number, given: Registry, before: 
   const step = def.steps[j];
   if (step === undefined) return fail('there is no such step');
   if (step.result) return fail(`${step.name} is what the tool makes`);
+  if (def.loops !== undefined)
+    return fail(`${def.name} repeats its steps: change its text instead`);
   const commands = [...(before.commands ?? []).filter((c) => c.name !== def.name), def];
   const spec = given.forDocument({ commands }).get(stepTool(def, j));
   const kind = kindOf(spec?.outputKinds);
@@ -228,10 +231,11 @@ function inFormula(e: Expr, start = 0): { readonly next: number; readonly at: re
 
 /**
  * The numbers fixed in the steps of a command, that it could ask for instead: not those of
- * selectors, which belong to the choice, nor those of a formula with a variable.
+ * selectors, which belong to the choice, nor those of a formula with a variable. A repeated step
+ * counts once.
  */
 export function fixedNumbers(def: CommandDef): readonly FixedNumber[] {
-  return def.steps.flatMap((s, step) => {
+  return commandRows(def).flatMap(({ step: s, at: step }) => {
     const formula = inFormula(s.def).at;
     const out: FixedNumber[] = [];
     mapNumbers(s.def, (value, at) => {
@@ -240,6 +244,14 @@ export function fixedNumbers(def: CommandDef): readonly FixedNumber[] {
     });
     return out;
   });
+}
+
+/** Whether step `i` is step `j`, or the same one in another round of its loop. */
+function sameRow(def: CommandDef, i: number, j: number): boolean {
+  const loop = def.loops?.find((l) => j >= l.first && j < l.first + l.size * l.times);
+  if (loop === undefined || i < loop.first || i >= loop.first + loop.size * loop.times)
+    return i === j;
+  return (i - j) % loop.size === 0;
 }
 
 /** The definition that asks for one of its numbers, by default the number it was. */
@@ -251,7 +263,9 @@ export function askForNumber(def: CommandDef, n: FixedNumber, name: string): Com
   ];
   const steps = def.steps.map((s, i): readonly [number, CommandStep] => [
     id + i,
-    i === n.step ? { ...s, def: mapNumbers(s.def, (v, at) => (at === n.at ? ref(0) : v)) } : s,
+    sameRow(def, i, n.step)
+      ? { ...s, def: mapNumbers(s.def, (v, at) => (at === n.at ? ref(0) : v)) }
+      : s,
   ]);
   return renumbered(def, inputs, steps);
 }

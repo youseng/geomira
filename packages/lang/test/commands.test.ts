@@ -80,8 +80,21 @@ v = apollonius(A, B, 2)
 
   it('builds the figure of the language reference', () => {
     const shown = parseOk(`@version 1\n${COMMAND_EXAMPLE.join('\n')}\n`);
-    expect(shown.commands?.map((c) => c.name)).toEqual(['apollonius', 'medial']);
-    expect(shown.objects.map((o) => o.name)).toEqual(['A', 'B', 'C', 'c', 'd', 'P', 'D', 'E', 'F']);
+    expect(shown.commands?.map((c) => c.name)).toEqual(['apollonius', 'medial', 'nested']);
+    expect(shown.objects.map((o) => o.name)).toEqual([
+      'A',
+      'B',
+      'C',
+      'c',
+      'd',
+      'P',
+      'D',
+      'E',
+      'F',
+      'r',
+      's',
+      't',
+    ]);
   });
 });
 

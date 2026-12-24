@@ -11,7 +11,7 @@ export interface SourcePart {
 }
 
 /** The words that shape a command's block (docs/language.md, Commands). */
-const COMMAND_WORDS: readonly string[] = ['command', 'result', 'end'];
+const COMMAND_WORDS: readonly string[] = ['command', 'result', 'repeat', 'end'];
 
 export function highlightSource(text: string): readonly (readonly SourcePart[])[] {
   return text.split('\n').map((line, index) => {
