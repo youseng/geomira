@@ -23,7 +23,7 @@
 .tabs [role='tab'] {
   border: none;
   background: none;
-  padding: 8px 7px 6px;
+  padding: 8px 6px 6px;
   border-bottom: 2px solid transparent;
   color: var(--muted);
   white-space: nowrap;

@@ -6,6 +6,7 @@
   height: min(640px, calc(100dvh - 36px));
   max-height: none;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto auto minmax(150px, 1fr) auto;
   padding: 20px 22px 16px;
   gap: 12px;
@@ -152,6 +153,16 @@
   .example-list [role='option'] {
     padding: 8px 7px;
     gap: 2px;
+  }
+  .example-browser .example-count {
+    gap: 4px;
+  }
+  .example-browser .example-count button {
+    padding-inline: 6px;
+  }
+  .example-footer button {
+    flex: none;
+    white-space: nowrap;
   }
 }
 /* On a short phone in landscape, keep the filters on one row so the

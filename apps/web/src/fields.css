@@ -23,6 +23,11 @@
   opacity: 1;
 }
 
+/* A hint longer than its field ends in an ellipsis instead of half a letter. */
+:where(input):placeholder-shown {
+  text-overflow: ellipsis;
+}
+
 :where(input, select, textarea):where([aria-invalid='true']) {
   border-color: var(--bad);
 }

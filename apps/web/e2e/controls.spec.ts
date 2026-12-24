@@ -124,3 +124,13 @@ test('the top bar goes file, history, search, view, output, with one filled butt
   expect(filled).toEqual(['Export']);
   expect(errors).toEqual([]);
 });
+
+test('the tabs of the side panel share one row at the default width', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openApp(page);
+  const tabs = page.locator('.panel-heading [role="tab"]');
+  const tops = await tabs.evaluateAll((all) => all.map((t) => t.getBoundingClientRect().top));
+  expect(tops.length).toBeGreaterThan(3);
+  // The internal build has a sixth tab, Claims, and may use a second row for it.
+  expect(new Set(tops).size).toBe(Math.ceil(tops.length / 5));
+});
