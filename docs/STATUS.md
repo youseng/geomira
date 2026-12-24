@@ -35,7 +35,12 @@ Justified by ADR-0280. All three only gain the new public names:
 `pnpm typecheck` and `pnpm lint`: no finding. `pnpm depcruise`: no violation (1564 modules, 9665 dependencies). `pnpm rules`:
 
 ```
-RULES
+ok   tolerance: 2596 files scanned, 0 violation(s)
+ok   file-length: 2596 files scanned, 0 violation(s)
+ok   test-count: 7393 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2596 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2596 files scanned, 0 violation(s)
 ```
 
 Unit tests in four parts: 2750, 2581, 698 and 1194 passed. Chromium on both builds: public 605 passed and 2 failed; internal 620 passed and 5 failed. One failure was real: on a phone the group pushed the end of the tool strip away. It now stands at the start, once there is a tool, and `design-mobile`, `workspace`, `header` and `my-tools` were run again and passed. The other failures are pictures drawn with this container's fonts, and the change of pixel ratio in this container's browser. CI checks all of them.
