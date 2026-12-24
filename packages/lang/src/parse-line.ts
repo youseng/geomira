@@ -4,7 +4,8 @@
  *   triangle A B C [type] · style X [attrs] · label X "…" · @version N · @title "…" ·
  *   @author "…" · @layer name [attrs] · @layer name = image(T, source) [attrs] ·
  *   @view name attrs · @viewport cx cy zoom · # comment
- * and Geomdraw's conveniences (ADR-0025): `point A`, `points A B C` (free points) and
+ * a command, `command name(A: point, …)`, its steps (`result X = …` for what it gives), `end`
+ * (ADR-0279), and Geomdraw's conveniences (ADR-0025): `point A`, `points A B C` (free points) and
  * `X, Y = intersect(a, b)` (both branches of a two-candidate call).
  */
 import type { Attr, ExprNode, Line, NameRef, Statement } from './ast';
@@ -27,6 +28,7 @@ import { floatLiteral } from './lex-literals';
 import { parseAttrs } from './parse-attrs';
 import { parseStroke } from './parse-stroke';
 import { parseExpr } from './parse-expr';
+import { parseCommandHead } from './parse-command';
 import { parseCondition } from './parse-condition';
 import { parsePointCondition } from './parse-point-condition';
 import { parseClaim } from './parse-notation';
@@ -50,8 +52,14 @@ export function parseLine(src: string, line: number): ParsedLine {
   if (s !== undefined && !atEnd(c))
     fail(c, `unexpected ${describe(peek(c))}`, 'remove it, or start a new line');
   const ok = s !== undefined && c.diags.length === 0;
+  const [head, name] = c.tokens;
+  const opens =
+    head?.value === 'command' &&
+    head.kind === 'name' &&
+    !isPunct(cursor(c.tokens, line, 0), '=', 1);
+  const broken = opens ? { brokenCommand: name?.value ?? '' } : {};
   return {
-    line: ok ? { ...base, statement: s, failed: false } : { ...base, failed: true },
+    line: ok ? { ...base, statement: s, failed: false } : { ...base, failed: true, ...broken },
     diagnostics: [...lexed.diagnostics, ...c.diags],
   };
 }
@@ -84,6 +92,13 @@ function statement(c: Cursor): Statement | undefined {
     switch (t.value) {
       case 'claim':
         return claim(c);
+      case 'command':
+        return parseCommandHead(c);
+      case 'result':
+        return result(c);
+      case 'end':
+        next(c);
+        return { kind: 'end', span: t };
       case 'assume': {
         next(c);
         const condition = parseCondition(c);
@@ -119,6 +134,15 @@ function statement(c: Cursor): Statement | undefined {
   return undefined;
 }
 
+/** `result X = …` or `result X, Y = …` in a command. */
+function result(c: Cursor): Statement | undefined {
+  const start = next(c);
+  const step = isPunct(c, ',', 1) ? branches(c) : definition(c);
+  return start !== undefined && (step?.kind === 'def' || step?.kind === 'branches')
+    ? { kind: 'result', step, span: start }
+    : undefined;
+}
+
 const COUNTS = ['', 'one', 'two', 'three', 'four', 'five'];
 
 /** `AB = …`: glued point names where a name is defined (ADR-0028), else not a statement. */
@@ -150,7 +174,8 @@ function gluedTarget(c: Cursor): Statement | undefined {
 
 function definition(c: Cursor): Statement | undefined {
   const target = nameRef(c, 'name');
-  next(c);
+  if (target !== undefined && expect(c, '=', 'write name = expression') === undefined)
+    return undefined;
   const expr: ExprNode | undefined = target === undefined ? undefined : parseExpr(c);
   const attrs = expr === undefined ? undefined : parseAttrs(c, false);
   return target === undefined || expr === undefined || attrs === undefined

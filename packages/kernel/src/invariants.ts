@@ -4,7 +4,8 @@
  * EARLIER object; I3 every object has ≥ 1 existing layer ("main" exists); I4 each managed
  * object sits after its source and its rule's transform and matches its rule exactly;
  * I5 claims and assumptions reference existing objects; I6 ids unique, never reused
- * (all below nextId); I7 views reference existing layers; I8 version current.
+ * (all below nextId); I7 views reference existing layers; I8 version current; I9 commands have
+ * unique names, unique input and step names, a result, and steps over earlier ones (ADR-0279).
  */
 import {
   DOCUMENT_VERSION,
@@ -16,14 +17,14 @@ import {
 import { exprEquals, call, ref, refsOf } from './expr';
 import { isImageSuffix, isUserName } from './names';
 
-export type InvariantCode = 'I1' | 'I2' | 'I3' | 'I4' | 'I5' | 'I6' | 'I7' | 'I8';
+export type InvariantCode = 'I1' | 'I2' | 'I3' | 'I4' | 'I5' | 'I6' | 'I7' | 'I8' | 'I9';
 
 export interface InvariantViolation {
   readonly code: InvariantCode;
   readonly message: string;
 }
 
-/** Every violated invariant, in order I1…I8 (empty for a valid document). */
+/** Every violated invariant, in order I1…I9 (empty for a valid document). */
 export function checkInvariants(doc: Document): InvariantViolation[] {
   const out: InvariantViolation[] = [];
   const push = (code: InvariantCode, message: string): void => {
@@ -39,6 +40,7 @@ export function checkInvariants(doc: Document): InvariantViolation[] {
   if (doc.version !== DOCUMENT_VERSION) {
     push('I8', `version ${String(doc.version)} is not the current ${String(DOCUMENT_VERSION)}`);
   }
+  checkCommands(doc, push);
   return out;
 }
 
@@ -218,6 +220,23 @@ function checkViews(doc: Document, push: Push): void {
     names.add(v.name);
     for (const id of Object.keys(v.layerVisibility)) {
       if (!ids.has(id)) push('I7', `view "${v.name}" refers to the missing layer "${id}"`);
+    }
+  }
+}
+
+function checkCommands(doc: Document, push: Push): void {
+  const names = new Set<string>();
+  for (const c of doc.commands ?? []) {
+    if (names.has(c.name)) push('I9', `command "${c.name}" is defined twice`);
+    names.add(c.name);
+    if (!isUserName(c.name)) push('I9', `"${c.name}" is not a valid command name`);
+    if (!c.steps.some((s) => s.result)) push('I9', `command "${c.name}" has no result`);
+    const locals = [...c.inputs, ...c.steps].map((x) => x.name);
+    if (new Set(locals).size !== locals.length)
+      push('I9', `command "${c.name}" uses one name for two things`);
+    for (const [j, s] of c.steps.entries()) {
+      if (refsOf(s.def).some((id) => id < 1 || id > c.inputs.length + j))
+        push('I9', `step ${s.name} of "${c.name}" refers to something that is not earlier`);
     }
   }
 }

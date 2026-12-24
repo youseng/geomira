@@ -4,6 +4,7 @@
  * and the static analysis are computed, and the free inputs are found (gliders are
  * classified with a float evaluation of their objects in the current figure).
  */
+import { expandDocument } from '@geomira/kernel/command-expand';
 import { FloatField } from '@geomira/num/float-field';
 import type { Rational } from '@geomira/num/rational';
 import { evalContextFor } from '@geomira/kernel/context';
@@ -56,6 +57,8 @@ export interface SiteProbe {
 }
 
 export interface Prepared {
+  /** The figure as given, its commands not written out: what a verdict's figures are like. */
+  readonly written: Document;
   /** The user document plus probes. */
   readonly doc: Document;
   readonly registry: Registry;
@@ -247,25 +250,43 @@ export function chartValues(
   return charts;
 }
 
+/** The sites, those inside a command reported at the object that uses it (ADR-0279). */
+function sitesAtUses(
+  sites: readonly SiteProbe[],
+  helpers: ReadonlyMap<number, number | undefined>,
+  names: ReadonlyMap<number, string>,
+): SiteProbe[] {
+  return sites.map((s) => {
+    if (!helpers.has(s.site.objectId)) return s;
+    const user = helpers.get(s.site.objectId);
+    const objectName = user === undefined ? 'the claim' : names.get(user);
+    return { ...s, site: { ...s.site, objectName: objectName ?? s.site.objectName } };
+  });
+}
+
 /**
  * Prepares claim `claimId` of `doc` (see the module comment), or the reason it cannot be
  * tested. `kinds`: the claim kinds (default: v1's, kinds.ts; ADR-0035).
  */
 export function prepare(
-  doc: Document,
+  written: Document,
   claimId: number,
   registry: Registry,
   kinds?: ClaimKinds,
 ): PrepareResult {
+  // Commands are tested as the steps they stand for (ADR-0279): every rung, sampler and
+  // exactness rule then reads built-in tools only.
+  const { doc, helpers } = expandDocument(written, registry);
   const c = check(doc, claimId, kinds);
   if (typeof c === 'string') return { ok: false, reason: c };
+  const names = new Map(doc.objects.map((o) => [o.id, o.name]));
   const p = probe(doc, c, registry);
   const gliderObjects = chartValues(p.doc, registry, c.ctx, p.gliders);
   const free = findFree(p.doc, (id, path) => {
     const v = gliderObjects.get(freeKey(id, path));
     return v?.kind === 'line' || v?.kind === 'circle' ? v.kind : undefined;
   });
-  const names = new Map(doc.objects.map((o) => [o.id, o.name]));
+  const asWritten = written.claims.find((x) => x.id === claimId)?.args ?? c.claim.args;
   let next = 0;
   const args: ArgRef[] = c.claim.args.map((a) =>
     a.kind === 'lit' ? { lit: a.value } : { probe: p.claimProbes[next++] ?? -1 },
@@ -284,16 +305,17 @@ export function prepare(
     ok: true,
     prepared: {
       doc: p.doc,
+      written,
       registry,
       claim: c.claim,
       kind: c.kind,
       args,
-      argText: c.claim.args.map((a) => formatExpr(a, (id) => names.get(id))),
+      argText: asWritten.map((a) => formatExpr(a, (id) => names.get(id))),
       hypotheses: hypothesesOf(doc, p.hypProbes),
       claimClosure: p.claimClosure,
       floatKeep,
       analysis: p.analysis,
-      sites: p.sites,
+      sites: sitesAtUses(p.sites, helpers, names),
       free,
       ordered: orderedGroups(p.doc, doc.assumptions, free),
       frame,

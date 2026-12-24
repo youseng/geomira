@@ -17,7 +17,7 @@ import { findLayer, type DocObject, type Document, type Layer, type LayerRule } 
 import { applyRemoval, dependents, fail, type EditResult, type Removal } from './edit';
 import { call, ref, exprEquals, type Expr } from './expr';
 import { stableTopologicalOrder } from './graph';
-import type { Registry } from './registry';
+import type { Registry } from './registry-type';
 import { callKinds } from './kinds';
 import { textOrder } from './text-order';
 import type { ValueKind } from './value';
@@ -78,8 +78,9 @@ export function exprKinds(
 
 /** The static kinds of every object, in construction order (undefined: unknown). */
 export function objectKinds(doc: Document, registry: Registry): KindTable {
+  const own = registry.forDocument(doc);
   const out = new Map<number, readonly ValueKind[] | undefined>();
-  for (const o of doc.objects) out.set(o.id, exprKinds(o.def, out, registry));
+  for (const o of doc.objects) out.set(o.id, exprKinds(o.def, out, own));
   return out;
 }
 

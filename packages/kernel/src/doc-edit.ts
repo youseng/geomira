@@ -14,7 +14,15 @@
  *     dependencies and dependents keep I2: the stable topological order re-validates it).
  */
 import { assertNever } from '@geomira/num/assert';
-import { findLayer, findObject, type Document, type Style, type View } from './document';
+import { expandObject, removeCommand, setCommand } from './command-edit';
+import {
+  findLayer,
+  findObject,
+  type CommandDef,
+  type Document,
+  type Style,
+  type View,
+} from './document';
 import {
   addObject,
   fail,
@@ -40,7 +48,7 @@ import {
   type RulePatch,
 } from './derived-edit';
 import { addLayer, removeLayer, updateLayer, type LayerOptions } from './layers';
-import type { Registry } from './registry';
+import type { Registry } from './registry-type';
 import { renameView } from './view-rename';
 import { addView, applyView, removeView } from './views';
 
@@ -65,7 +73,11 @@ export type DocEdit =
   | { readonly kind: 'addView'; readonly view: View }
   | { readonly kind: 'applyView'; readonly name: string }
   | { readonly kind: 'removeView'; readonly name: string }
-  | { readonly kind: 'renameView'; readonly from: string; readonly to: string };
+  | { readonly kind: 'renameView'; readonly from: string; readonly to: string }
+  /** Adds a command, or replaces the one named `was` (ADR-0279). */
+  | { readonly kind: 'setCommand'; readonly def: CommandDef; readonly was?: string }
+  | { readonly kind: 'removeCommand'; readonly name: string }
+  | { readonly kind: 'expandCommand'; readonly id: number };
 
 export interface Applied {
   /** What the edit deleted: dependents, and images that no longer belong to their rule. */
@@ -215,6 +227,12 @@ function step(doc: Document, registry: Registry, e: DocEdit): Step {
       return removeView(doc, e.name);
     case 'renameView':
       return renameView(doc, e.from, e.to);
+    case 'setCommand':
+      return setCommand(doc, registry, e.def, e.was);
+    case 'removeCommand':
+      return removeCommand(doc, e.name);
+    case 'expandCommand':
+      return guard(managed(doc, e.id)) ?? expandObject(doc, registry, e.id);
     default:
       return assertNever(e, 'document edit');
   }

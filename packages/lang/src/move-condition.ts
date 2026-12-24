@@ -66,9 +66,10 @@ function partNode(part: string) {
 /** Compiles two measurements or point-on-circle incidence against existing document ids. */
 export function compileMoveCondition(
   doc: Document,
-  registry: Registry,
+  given: Registry,
   text: string,
 ): MoveCondition | string {
+  const registry = given.forDocument(doc);
   if (text.length > 1500 || /[\r\n#;]/u.test(text)) return 'Enter one condition per field.';
   const on = /^(.+?)\s+(?:lies\s+)?on\s+(?:circle\s+)?(.+)$/iu.exec(text.trim());
   const parts = on ? on.slice(1) : text.split('=');

@@ -42,7 +42,8 @@ const MARKS: Readonly<Record<string, Description['prefix']>> = {
   polygon: 'poly',
 };
 
-export function commandName(doc: Document, rhs: string, registry: Registry): string {
+export function commandName(doc: Document, rhs: string, given: Registry): string {
+  const registry = given.forDocument(doc);
   const expr = commandExpression(doc, rhs, registry);
   if (!expr) return freshName(doc, 'number');
   const tool = expr.kind === 'call' ? expr.tool : '';

@@ -4,7 +4,7 @@
  * I1–I8 (invariants.ts) hold after every edit.
  */
 import type { InkStroke } from './ink';
-import type { Expr, RefExpr } from './expr';
+import type { Expr, LitExpr, RefExpr } from './expr';
 
 /** I8: the current document version. */
 export const DOCUMENT_VERSION = 1;
@@ -121,6 +121,55 @@ export interface View {
   readonly viewport?: Viewport;
 }
 
+/** What a command asks for (ADR-0279). `line` takes a line, a ray or a segment. */
+export type InputKind = 'point' | 'line' | 'circle' | 'conic' | 'polygon' | 'number';
+export const INPUT_KINDS: readonly InputKind[] = Object.freeze([
+  'point',
+  'line',
+  'circle',
+  'conic',
+  'polygon',
+  'number',
+]);
+
+export interface CommandInput {
+  readonly name: string;
+  readonly kind: InputKind;
+  /** The number used when a call leaves it out; only after inputs without one come those with. */
+  readonly value?: LitExpr;
+}
+
+/** The comments of one line inside a command: the lines above it and the one after it. */
+export interface StepComment {
+  readonly lines: readonly string[];
+  readonly inline?: string;
+}
+
+export interface CommandStep {
+  readonly name: string;
+  /** References are LOCAL ids: input i is i + 1, step j is inputs.length + j + 1. */
+  readonly def: Expr;
+  /** What the command gives; the other steps are its helpers. */
+  readonly result: boolean;
+  /** The style a new object made by the command starts with. */
+  readonly style: Style;
+  readonly comment?: StepComment;
+}
+
+/**
+ * A command (ADR-0279): a named construction with inputs, made of ordinary steps. A call
+ * `name(A, B)` is its first result; `name.P(A, B)` is the step P.
+ */
+export interface CommandDef {
+  readonly name: string;
+  /** One line saying what it makes, shown with the tool. */
+  readonly about?: string;
+  readonly inputs: readonly CommandInput[];
+  readonly steps: readonly CommandStep[];
+  /** The comments before `end`. */
+  readonly end?: StepComment;
+}
+
 /** A claim as data; packages/claims gives `kind` its meaning (ADR-0003). */
 export interface Claim {
   readonly id: number;
@@ -144,7 +193,7 @@ export interface Assumption {
 export type CommentAnchor =
   | { readonly kind: 'object' | 'claim' | 'assumption'; readonly id: number }
   | { readonly kind: 'layer'; readonly id: string }
-  | { readonly kind: 'view'; readonly name: string }
+  | { readonly kind: 'view' | 'command'; readonly name: string }
   | { readonly kind: 'stroke'; readonly index: number }
   | { readonly kind: 'header' | 'title' | 'author' | 'viewport' | 'end' };
 
@@ -165,6 +214,8 @@ export interface Meta {
 export interface Document {
   readonly strokes?: readonly InkStroke[];
   readonly version: number;
+  /** The figure's own commands, each using only built-in tools and earlier ones (ADR-0279). */
+  readonly commands?: readonly CommandDef[];
   /** The next id to issue (objects, claims, assumptions, layers); ids are never reused. */
   readonly nextId: number;
   /** Construction order: every reference points to an earlier object (I2). */

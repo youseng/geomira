@@ -18,7 +18,7 @@ import { onSides, polygonSide, sideObject } from './create-side';
 import { applyEdit } from './edit';
 import { add, build, reset, withTool } from './machine-build';
 import { done, refuse, type EditResult } from './result';
-import type { EditorEnv, EditorState } from './state';
+import { envFor, type EditorEnv, type EditorState } from './state';
 import type { ToolState } from './tool-state';
 import {
   filledSteps,
@@ -311,7 +311,8 @@ function textInput(state: EditorState, tool: ToolUI, value: string, env: EditorE
 }
 
 /** One input to the active tool (see the module comment). Never throws. */
-export function toolInput(state: EditorState, input: ToolInput, env: EditorEnv): EditResult {
+export function toolInput(state: EditorState, input: ToolInput, given: EditorEnv): EditResult {
+  const env = envFor(state.doc, given);
   const tool = toolUI(state.tool);
   if (tool === undefined) return refuse(state, `there is no tool "${state.tool}"`);
   const ts = state.toolState;

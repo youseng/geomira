@@ -7,6 +7,7 @@
  *   claims tester reports when a claim depends on that choice (ORIENTATION-DEPENDENT); a
  *   semantic selector (same_side, on_arc, other) is then the fix, as for any call.
  */
+import { resultSteps, stepTool } from '@geomira/kernel/command';
 import type { Expr } from '@geomira/kernel/expr';
 import type { ExprNode, Statement } from './ast';
 import { branchShapes } from './branches';
@@ -14,6 +15,7 @@ import { convert } from './build-expr';
 import { define, freePoint } from './build-defs';
 import { exprEnv } from './build-env';
 import { wholeLine, type State } from './build-state';
+import { toolName } from './geomdraw';
 import { error, hasErrors } from './diagnostic';
 import { freePlaces } from './free-points';
 
@@ -80,9 +82,54 @@ function shapeProblem(s: Branches): { message: string; hint: string } | undefine
   return undefined;
 }
 
+/** The tools of the results of the command called on the right side, if it calls one. */
+function resultsOf(st: State, s: Branches): readonly string[] | undefined {
+  if (s.expr.kind !== 'call') return undefined;
+  const c = st.registry.get(toolName(s.expr.tool, st.registry))?.command;
+  if (c === undefined || s.expr.tool.includes('.')) return undefined;
+  return resultSteps(c.def).map((j, i) => (i === 0 ? c.def.name : stepTool(c.def, j)));
+}
+
+/** `X, Y, Z = medial(A, B, C)`: every result of a command, in its order (ADR-0279). */
+function resultsStatement(
+  st: State,
+  s: Branches,
+  line: number,
+  tools: readonly string[],
+): number | undefined {
+  const node = s.expr;
+  if (node.kind !== 'call' || tools.length !== s.targets.length) {
+    const n = String(tools.length);
+    const one = tools.length === 1;
+    const name = tools[0] ?? '';
+    st.diags.push(
+      error(
+        s.span,
+        `${name} gives ${n} ${one ? 'result' : 'results'}, not ${String(s.targets.length)}`,
+        one ? `write one name: X = ${name}(…)` : `write ${n} names, or one: X = ${name}(…)`,
+      ),
+    );
+    for (const t of s.targets) st.failed.set(t.name, line);
+    return undefined;
+  }
+  return wholeLine(
+    st,
+    s.targets.map((t) => t.name),
+    line,
+    () => {
+      const ids = s.targets.map((t, i) =>
+        define(st, t, { ...node, tool: tools[i] ?? node.tool }, s.attrs, line),
+      );
+      return ids.find((id) => id !== undefined);
+    },
+  );
+}
+
 /** `X, Y = call(…)`: the first id built, or undefined (failures are reported). */
 export function branchesStatement(st: State, s: Branches, line: number): number | undefined {
   st.line = line;
+  const given = resultsOf(st, s);
+  if (given !== undefined) return resultsStatement(st, s, line, given);
   const failed = (): void => {
     for (const t of s.targets) st.failed.set(t.name, line);
   };

@@ -17,6 +17,7 @@ import {
 } from '@geomira/kernel/document';
 import { DOCUMENT_VERSION } from '@geomira/kernel/document';
 import { sortImageRuns } from './canonical';
+import { commandLines } from './print-command';
 import { anchorKey } from './comments';
 import { formatFloat, quote } from './lex-literals';
 import { printExpr, type CallHook, type Names } from './print-expr';
@@ -217,6 +218,11 @@ export function printIn(given: Document, n: Notation): string {
       { kind: 'viewport' },
       `@viewport ${[vp.cx, vp.cy, vp.zoom].map(formatFloat).join(' ')}`,
     );
+  for (const def of doc.commands ?? []) {
+    const [head = '', ...rest] = commandLines(def, styleItems, n.call);
+    emit(out, { kind: 'command', name: def.name }, head);
+    out.lines.push(...rest);
+  }
   objects(out, doc, names, n);
   for (const [index, s] of (doc.strokes ?? []).entries())
     emit(

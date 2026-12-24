@@ -10,16 +10,25 @@ export interface SourcePart {
   readonly kind: string;
 }
 
+/** The words that shape a command's block (docs/language.md, Commands). */
+const COMMAND_WORDS: readonly string[] = ['command', 'result', 'end'];
+
 export function highlightSource(text: string): readonly (readonly SourcePart[])[] {
   return text.split('\n').map((line, index) => {
     const result: SourcePart[] = [];
     let end = 0;
     const lexed = lexLine(line, index + 1);
+    const [first, second] = lexed.tokens;
+    const heads = first !== undefined && COMMAND_WORDS.includes(first.value);
+    const keyword = heads && second?.value !== '=' ? first : undefined;
     for (const token of lexed.tokens) {
       const start = token.column - 1;
       if (start > end) result.push({ text: line.slice(end, start), kind: 'plain' });
       end = token.endColumn - 1;
-      result.push({ text: line.slice(start, end), kind: token.kind });
+      result.push({
+        text: line.slice(start, end),
+        kind: token === keyword ? 'keyword' : token.kind,
+      });
     }
     if (end < line.length)
       result.push({

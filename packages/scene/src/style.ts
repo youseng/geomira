@@ -4,7 +4,8 @@
  * (recursively, for images of images) with the image's own fields on top. The label is the
  * one field that is derived rather than copied: a source label text L gives the image the
  * label L + suffix (the rule's stars), so A and A* never carry the same label; an empty
- * source label (no label) stays empty.
+ * source label (no label) stays empty. An object made by a command takes the style of the
+ * command's step under its own fields (ADR-0279).
  *
  * Drawing values are sanitised: a width that is missing, not finite or negative takes the
  * kind's default, and widths are capped at MAX_WIDTH; a z that is not finite counts as 0;
@@ -12,6 +13,7 @@
  * finite counts as 1 and one outside [0, 1] is clamped into it. A Style is user data
  * (any document may hold any number), so nothing here assumes the language's checks.
  */
+import { commandStyle } from '@geomira/kernel/command';
 import type { DocObject, Document, Style } from '@geomira/kernel/document';
 import { assertNever } from '@geomira/num/assert';
 import { indexDocument, type DocIndex } from './doc-index';
@@ -47,7 +49,7 @@ export function effectiveStyle(index: DocIndex, o: DocObject): Style {
       style.label === undefined || style.label === ''
         ? style
         : { ...style, label: style.label + suffix };
-    style = { ...inherited, ...x.style };
+    style = { ...inherited, ...commandStyle(index.doc.commands, x.def), ...x.style };
   }
   return style;
 }

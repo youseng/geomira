@@ -146,7 +146,8 @@ function pairText(
  * The short notation of `doc` (never throws). `registry` is the one the text is read with:
  * the printer writes a short form only where that registry's tools read it back.
  */
-export function printShort(doc: Document, registry: Registry): string {
+export function printShort(doc: Document, given: Registry): string {
+  const registry = given.forDocument(doc);
   const kinds = objectKinds(doc, registry);
   const low = (c: CallExpr) => branchLow(c, (id) => kinds.get(id), registry);
   const notation: Notation = {

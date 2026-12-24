@@ -35,6 +35,7 @@ const PUNCT: Readonly<Record<string, string>> = {
   '(': '(',
   ')': ')',
   ';': ';',
+  ':': ':',
   '[': '[',
   ']': ']',
   ',': ',',
@@ -174,6 +175,9 @@ function lexToken(c: Cursor, ch: string): void {
   }
   fail(c, start, `unexpected character "${whole}"`, spellingHint(c, whole));
 }
+
+/** The step's name after a command's (names.ts's grammar), when a call follows. */
+const STEP_CALL = /^(\.[A-Za-zα-ωΑ-Ω][A-Za-z0-9_{}α-ωΑ-Ω]*'*)\(/u;
 
 const POWERS: Readonly<Record<string, number>> = { '²': 2, '³': 3 };
 
@@ -339,6 +343,13 @@ function lexName(c: Cursor): void {
   while (at(c) === "'") {
     value += "'";
     c.i += 1;
+  }
+  // `name.P(`: a step of a command (ADR-0279) is one word, as it is one tool.
+  const step = STEP_CALL.exec(c.src.slice(c.i))?.[1];
+  if (step !== undefined) {
+    c.i += step.length;
+    push(c, 'name', start, c.src.slice(start, c.i), value + step);
+    return;
   }
   const stars = /^\**/u.exec(c.src.slice(c.i))?.[0] ?? '';
   const after = at(c, stars.length);

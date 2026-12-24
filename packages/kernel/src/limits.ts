@@ -20,6 +20,13 @@ export const FLOAT_ARG_LIMIT = 2 ** 200;
  */
 export const MAX_EXPR_DEPTH = 100;
 
+/** The limits of a command (ADR-0279): its inputs, its steps, and the built-in calls one use makes. */
+export const MAX_COMMAND_INPUTS = 12;
+export const MAX_COMMAND_STEPS = 200;
+export const MAX_COMMAND_CALLS = 2000;
+/** The most commands a figure holds. */
+export const MAX_COMMANDS = 200;
+
 /**
  * The nesting depth of `e` (a literal, reference or string is 1; a call is 1 + its deepest
  * argument or selector argument), computed without recursion, so it is total on any tree.

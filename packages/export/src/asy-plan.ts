@@ -8,9 +8,14 @@
  * precedes its use (invariant I2).
  */
 import { assertNever } from '@geomira/num/assert';
+import { expandDocument } from '@geomira/kernel/command-expand';
+import { evalContextFor } from '@geomira/kernel/context';
+import type { Document } from '@geomira/kernel/document';
+import { evaluate } from '@geomira/kernel/evaluate';
 import { refsOf } from '@geomira/kernel/expr';
 import type { Registry } from '@geomira/kernel/registry';
 import { isKnownKind, type Value } from '@geomira/kernel/value';
+import { FloatField } from '@geomira/num/float-field';
 import type { ExportFrame } from './frame';
 import { mapExpr, type AsyDialect, type AsyExpr, type AsyType } from './asy-map';
 import { AsyNames } from './asy-names';
@@ -125,18 +130,34 @@ function numeric(v: Value<number>): { code: string; helpers: string[] } | undefi
   }
 }
 
+/**
+ * The figure with its commands written out as named helpers (ADR-0279), so the file constructs
+ * what they make like everything else, and its values.
+ */
+function writtenOut(
+  f: ExportFrame,
+  registry: Registry,
+): { readonly doc: Document; readonly values: ExportFrame['values'] } {
+  const { doc, helpers } = expandDocument(f.doc, registry);
+  const c = evalContextFor(doc);
+  return helpers.size === 0 || !c.ok
+    ? { doc, values: f.values }
+    : { doc, values: evaluate(doc, registry, FloatField, c.ctx).values };
+}
+
 /** The declarations of the frame's drawn objects and their constructive dependencies. */
 export function planAsy(f: ExportFrame, registry: Registry, dialect: AsyDialect): AsyPlan {
   const names = new AsyNames();
   const byId = new Map<number, AsyDecl>();
   const failed = new Set<number>();
-  const objects = new Map(f.doc.objects.map((o) => [o.id, o]));
+  const { doc, values } = writtenOut(f, registry);
+  const objects = new Map(doc.objects.map((o) => [o.id, o]));
 
   const declare = (id: number): AsyDecl | undefined => {
     const known = byId.get(id);
     if (known !== undefined || failed.has(id)) return known;
     const o = objects.get(id);
-    const value = f.values.get(id);
+    const value = values.get(id);
     const type = value === undefined ? undefined : typeOfValue(value);
     if (o === undefined || value === undefined || type === undefined) {
       failed.add(id);
@@ -166,7 +187,6 @@ export function planAsy(f: ExportFrame, registry: Registry, dialect: AsyDialect)
     return d;
   };
 
-  const values = f.values;
   function asRef(d: AsyDecl | undefined): AsyExpr | undefined {
     if (d === undefined) return undefined;
     const v = values.get(d.id);
@@ -176,7 +196,7 @@ export function planAsy(f: ExportFrame, registry: Registry, dialect: AsyDialect)
 
   for (const p of f.scene.primitives)
     if (['point', 'line', 'circle', 'polygon'].includes(p.shape.kind)) declare(p.id);
-  const order = new Map(f.doc.objects.map((o, i) => [o.id, i]));
+  const order = new Map(doc.objects.map((o, i) => [o.id, i]));
   const decls = [...byId.values()].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
   return { decls, byId, names };
 }

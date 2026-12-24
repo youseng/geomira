@@ -12,6 +12,7 @@ import { CLAIM_KINDS } from '@geomira/claims/kinds';
 import { DOCUMENT_VERSION } from '@geomira/kernel/document';
 import { DASHES } from './attr-values';
 import { geomdrawSection } from './geomdraw-docs';
+import { commandsSection } from './commands-docs';
 import { GRAMMAR } from './grammar';
 import { MIGRATIONS } from './migrate';
 import { ASSUMPTION_NOTATION, CLAIM_NOTATION, NOTATION_FIGURE } from './notation';
@@ -40,6 +41,11 @@ const STATEMENTS: readonly (readonly [string, string])[] = [
     '`X, Y = intersect(a, b)`',
     "both branches of a two-candidate call (Geomdraw's notation, see below)",
   ],
+  [
+    '`command name(A: point, k: number = 2) "…"` … `end`',
+    'a tool of your own, with its steps on the lines between (see Commands)',
+  ],
+  ['`result c = expr [attrs]`', 'inside a command: something it gives'],
   ['`style X [attrs]`', 'the style of X (also of an image: `style A* [hidden]`)'],
   ['`label X "…"`', 'the label of X'],
   ['`@version 1`', `the file version (always printed; current: ${String(DOCUMENT_VERSION)})`],
@@ -186,6 +192,7 @@ export function renderLanguageDocs(registry: Registry): string {
   const out = [
     ...intro(),
     ...notation(),
+    ...commandsSection(),
     ...geomdrawSection(registry),
     '## Tools',
     '',

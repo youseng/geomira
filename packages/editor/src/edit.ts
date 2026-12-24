@@ -29,7 +29,7 @@ import { dropCreated, liveCommit, type LiveStyle } from './live-style';
 import { lockedChange } from './locked';
 import { textOrder } from './order';
 import { appendLog } from './log';
-import { withDocument, type EditorEnv, type EditorState } from './state';
+import { envFor, withDocument, type EditorEnv, type EditorState } from './state';
 import { refuse, viewportProblem, type EditResult } from './result';
 import { uiEdit, type UiEdit } from './ui-edit';
 
@@ -113,6 +113,9 @@ function docStep(doc: Document, e: DocumentEdit, env: EditorEnv): Step {
     case 'applyView':
     case 'removeView':
     case 'renameView':
+    case 'setCommand':
+    case 'removeCommand':
+    case 'expandCommand':
       return kernelStep(doc, e, env);
     case 'addClaim':
       return plain(addClaim(doc, e.claim));
@@ -163,6 +166,7 @@ function batchStep(doc: Document, edits: readonly DocumentEdit[], env: EditorEnv
 /** A short label of an edit for history and the log. */
 function labelOf(state: EditorState, e: DocumentEdit | { kind: 'batch'; label: string }): string {
   if (e.kind === 'batch') return e.label;
+  if (e.kind === 'setCommand') return `${e.kind} ${e.def.name}`;
   const name =
     'id' in e && typeof e.id === 'number' ? findObject(state.doc, e.id)?.name : undefined;
   return name === undefined ? e.kind : `${e.kind} ${name}`;
@@ -282,7 +286,7 @@ function withoutParse(e: ReplaceText): ReplaceText {
 
 /** Applies one edit (see the module comment). Never throws; a refusal leaves the state as it was. */
 export function applyEdit(state: EditorState, e: Edit, env: EditorEnv): EditResult {
-  return logged(apply(state, e, env), e);
+  return logged(apply(state, e, envFor(state.doc, env)), e);
 }
 
 const DRAGGING = 'a drag is in progress: finish or cancel it first';
@@ -295,6 +299,12 @@ function batch(
   if (state.drag !== null) return refuse(state, DRAGGING);
   const step = guarded(state.doc, batchStep(state.doc, e.edits, env));
   return commit(state, step, labelOf(state, e), env);
+}
+
+function documentEdit(state: EditorState, e: DocumentEdit, env: EditorEnv): EditResult {
+  return state.drag === null
+    ? commit(state, guarded(state.doc, docStep(state.doc, e, env)), labelOf(state, e), env)
+    : refuse(state, DRAGGING);
 }
 
 function apply(state: EditorState, e: Edit, env: EditorEnv): EditResult {
@@ -335,6 +345,9 @@ function apply(state: EditorState, e: Edit, env: EditorEnv): EditResult {
     case 'applyView':
     case 'removeView':
     case 'renameView':
+    case 'setCommand':
+    case 'removeCommand':
+    case 'expandCommand':
     case 'addClaim':
     case 'removeClaim':
     case 'renameClaim':
@@ -342,9 +355,7 @@ function apply(state: EditorState, e: Edit, env: EditorEnv): EditResult {
     case 'removeAssumption':
     case 'addStroke':
     case 'docViewport':
-      return state.drag === null
-        ? commit(state, guarded(state.doc, docStep(state.doc, e, env)), labelOf(state, e), env)
-        : refuse(state, DRAGGING);
+      return documentEdit(state, e, env);
     case 'replaceText':
       return state.drag === null ? commitText(state, e, env) : refuse(state, DRAGGING);
     case 'liveStyle':

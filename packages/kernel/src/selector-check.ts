@@ -16,7 +16,7 @@ import { assertNever } from '@geomira/num/assert';
 import type { Document } from './document';
 import type { CallExpr, Expr } from './expr';
 import { selectorExprs } from './expr';
-import type { Registry } from './registry';
+import type { Registry } from './registry-type';
 import { callKinds } from './kinds';
 import { formatExpr } from './selector';
 import { lowsOf } from './select';
@@ -279,7 +279,8 @@ export function callDiagnostics(
 }
 
 /** The diagnostics of every definition of a document, in construction order. */
-export function selectorDiagnostics(doc: Document, registry: Registry): SelectorDiagnostic[] {
+export function selectorDiagnostics(doc: Document, given: Registry): SelectorDiagnostic[] {
+  const registry = given.forDocument(doc);
   const kinds = new Map<number, readonly ValueKind[] | undefined>();
   const names = new Map(doc.objects.map((o) => [o.id, o.name]));
   const show = (x: Expr) => formatExpr(x, (id) => names.get(id));

@@ -5,7 +5,7 @@
  * parseInto (which keeps the ids of persisting names).
  */
 import type { Comment, CommentAnchor, Document } from '@geomira/kernel/document';
-import { call, lit, ref, type Expr, type Selector } from '@geomira/kernel/expr';
+import { mapExpr as mapKernelExpr, ref, type Expr } from '@geomira/kernel/expr';
 import { assertNever } from '@geomira/num/assert';
 
 export interface IdMaps {
@@ -16,50 +16,7 @@ export interface IdMaps {
 }
 
 export function mapExpr(e: Expr, f: (id: number) => number): Expr {
-  switch (e.kind) {
-    case 'ref':
-      return ref(f(e.id));
-    case 'lit':
-      return e.text === undefined ? lit(e.value) : lit(e.value, e.text);
-    case 'str':
-      return { kind: 'str', value: e.value };
-    case 'call':
-      return call(
-        e.tool,
-        e.args.map((a) => mapExpr(a, f)),
-        e.selectors.map((s) => mapSelector(s, f)),
-      );
-    default:
-      return assertNever(e, 'expression');
-  }
-}
-
-function mapSelector(s: Selector, f: (id: number) => number): Selector {
-  const m = (e: Expr): Expr => mapExpr(e, f);
-  switch (s.kind) {
-    case 'same_side':
-    case 'opposite_side':
-      return { kind: s.kind, q: m(s.q), l: m(s.l) };
-    case 'on_arc':
-      return { kind: 'on_arc', b: m(s.b), c: m(s.c), a: m(s.a), not: s.not };
-    case 'between':
-      return { kind: 'between', a: m(s.a), b: m(s.b) };
-    case 'inside':
-    case 'outside':
-      return { kind: s.kind, c: m(s.c) };
-    case 'other':
-      return s.rest === undefined
-        ? { kind: 'other', p: m(s.p) }
-        : { kind: 'other', p: m(s.p), rest: [m(s.rest[0]), m(s.rest[1])] };
-    case 'near':
-    case 'far_from':
-      return { kind: s.kind, p: m(s.p) };
-    case 'along':
-    case 'orient':
-      return { kind: s.kind, sign: s.sign };
-    default:
-      return assertNever(s, 'selector');
-  }
+  return mapKernelExpr(e, (id) => ref(f(id)));
 }
 
 function mapAnchor(a: CommentAnchor, m: IdMaps): CommentAnchor {
@@ -74,6 +31,7 @@ function mapAnchor(a: CommentAnchor, m: IdMaps): CommentAnchor {
       return { kind: 'layer', id: m.layer(a.id) };
     case 'stroke':
     case 'view':
+    case 'command':
     case 'header':
     case 'title':
     case 'author':

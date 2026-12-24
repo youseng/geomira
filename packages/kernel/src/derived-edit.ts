@@ -11,7 +11,7 @@ import { ref } from './expr';
 import { objectKinds, syncDerived, type Synced } from './derived';
 import { addLayer, type LayerOptions } from './layers';
 import { isImageSuffix } from './names';
-import type { Registry } from './registry';
+import type { Registry } from './registry-type';
 
 export interface DerivedLayerSpec {
   readonly name: string;

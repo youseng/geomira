@@ -4,12 +4,14 @@
  * layers follow); then claims and assumptions. Every statement with an error is left out
  * and reported; the rest is built, so the result is always a valid document (I1–I8).
  */
+import { assertNever } from '@geomira/num/assert';
 import { strokeProblem } from '@geomira/kernel/ink';
 import { checkInvariants } from '@geomira/kernel/invariants';
-import { DOCUMENT_VERSION, type CommentAnchor } from '@geomira/kernel/document';
+import { DOCUMENT_VERSION, type CommentAnchor, type Document } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
 import type { Line, Statement } from './ast';
 import { buildDeferred, type Deferred } from './build-claims';
+import { buildCommands } from './build-commands';
 import { collectNames, collectStyles, definition } from './build-defs';
 import { triangle } from './build-triangle';
 import { buildConditionalPoint } from './build-conditional-point';
@@ -84,19 +86,25 @@ interface Pass {
   readonly version: VersionCheck;
 }
 
+function strokeLine(
+  st: State,
+  s: Extract<Statement, { kind: 'stroke' }>,
+): CommentAnchor | undefined {
+  const strokes = st.doc.strokes ?? [];
+  const problem = strokeProblem(s.stroke, strokes);
+  if (problem) {
+    st.diags.push(error(s.span, problem, 'Check the pen settings and coordinates.'));
+    return undefined;
+  }
+  st.doc = { ...st.doc, strokes: [...strokes, s.stroke] };
+  return { kind: 'stroke', index: strokes.length };
+}
+
 /** One line of the main pass; returns its anchor (undefined: comments move on). */
 function lineStep(st: State, l: Line, s: Statement, p: Pass): CommentAnchor | 'taken' | undefined {
   switch (s.kind) {
-    case 'stroke': {
-      const strokes = st.doc.strokes ?? [];
-      const problem = strokeProblem(s.stroke, strokes);
-      if (problem) {
-        st.diags.push(error(s.span, problem, 'Check the pen settings and coordinates.'));
-        return undefined;
-      }
-      st.doc = { ...st.doc, strokes: [...strokes, s.stroke] };
-      return { kind: 'stroke', index: strokes.length };
-    }
+    case 'stroke':
+      return strokeLine(st, s);
     case 'def': {
       const id = definition(st, s, l.line);
       return id === undefined ? undefined : { kind: 'object', id };
@@ -132,6 +140,10 @@ function lineStep(st: State, l: Line, s: Statement, p: Pass): CommentAnchor | 't
       p.named.push(l.comment === undefined ? base : { ...base, inline: l.comment });
       return 'taken';
     }
+    case 'command':
+      return st.brokenCommands.get(s.target.name) === l.line
+        ? undefined
+        : { kind: 'command', name: s.target.name };
     case 'layer':
     case 'view':
       return p.anchors.get(l.line);
@@ -140,8 +152,12 @@ function lineStep(st: State, l: Line, s: Statement, p: Pass): CommentAnchor | 't
     case 'author':
     case 'viewport':
       return metaLine(st, s, p.version, p.seen);
-    default:
+    case 'result':
+    case 'end':
+      // Outside a command: already reported (build-commands.ts).
       return undefined;
+    default:
+      return assertNever(s, 'statement');
   }
 }
 
@@ -173,12 +189,27 @@ function leftovers(st: State): void {
   }
 }
 
+/** What the kernel finds wrong with the document built: never the reader's mistake. */
+function internalProblems(doc: Document): Diagnostic[] {
+  return checkInvariants(doc).map((v) =>
+    error(
+      { line: 1, column: 1, endColumn: 2 },
+      `internal: ${v.code}: ${v.message}`,
+      'please report this text',
+    ),
+  );
+}
+
 export function buildDocument(
-  lines: readonly Line[],
-  registry: Registry,
+  given: readonly Line[],
+  base: Registry,
   version: VersionCheck,
 ): Built {
-  const st = newState(registry, version.sameConstruction);
+  const diags: Diagnostic[] = [];
+  const { commands, registry, lines, broken } = buildCommands(given, base, diags);
+  const st = newState(registry, version.sameConstruction, broken);
+  st.diags.push(...diags);
+  if (commands.length > 0) st.doc = { ...st.doc, commands };
   const anchors = directives(st, lines);
   const polys = collectNames(st, lines);
   const badStyles = collectStyles(st, lines);
@@ -220,14 +251,6 @@ export function buildDocument(
   leftovers(st);
   const comments = finish(st.book);
   if (comments.length > 0) st.doc = { ...st.doc, meta: { ...st.doc.meta, comments } };
-  for (const v of checkInvariants(st.doc)) {
-    st.diags.push(
-      error(
-        { line: 1, column: 1, endColumn: 2 },
-        `internal: ${v.code}: ${v.message}`,
-        'please report this text',
-      ),
-    );
-  }
+  st.diags.push(...internalProblems(st.doc));
   return { doc: st.doc, diagnostics: st.diags };
 }

@@ -28,7 +28,8 @@ export function anchorKey(a: CommentAnchor): string {
     case 'stroke':
       return `stroke:${String(a.index)}`;
     case 'view':
-      return `view:${a.name}`;
+    case 'command':
+      return `${a.kind}:${a.name}`;
     case 'header':
     case 'title':
     case 'author':

@@ -39,7 +39,9 @@ export type TextStep =
 export function textStep(doc: Document, e: ReplaceText, env: EditorEnv): TextStep {
   const p = e.parsed;
   const parsed =
-    p !== undefined && p.text === e.text && p.registry === env.registry
+    p !== undefined &&
+    p.text === e.text &&
+    p.registry.forDocument({}) === env.registry.forDocument({})
       ? rebase(doc, p.result)
       : parseInto(doc, e.text, env.registry);
   const r = e.keepInk ? withScriptInk(doc, parsed) : parsed;
