@@ -43,7 +43,7 @@ ok   tolerance: 2573 files scanned, 0 violation(s)
 ok   file-length: 2573 files scanned, 0 violation(s)
 ok   test-count: 7357 tests, floor 4863, 0 violation(s)
 ok   disabled-tests: 2573 files scanned, 0 violation(s)
-ADD-ONLY
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
 ok   forbidden-words: 2573 files scanned, 0 violation(s)
 ```
 
