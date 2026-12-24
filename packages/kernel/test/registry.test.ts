@@ -119,6 +119,7 @@ describe('createRegistry', () => {
       'kimberling',
       'trace',
       'trace_fit',
+      'otherwise',
     ]);
     for (const t of REGISTRY.tools) {
       expect(t.id).toBe(t.name);

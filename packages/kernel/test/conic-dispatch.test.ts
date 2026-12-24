@@ -79,6 +79,7 @@ describe('E2: a conic where no overload takes one', () => {
         'intersect',
         'on',
         'other',
+        'otherwise',
         'polar',
         'pole',
         'tangent',

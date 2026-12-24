@@ -5,6 +5,7 @@
  * `end` are ordinary definitions, `result c = …` for what the command gives.
  */
 import type { InputKind } from '@geomira/kernel/document';
+import { MAX_COMMAND_STEPS } from '@geomira/kernel/limits';
 import type { InputNode, NameRef, Statement } from './ast';
 import { describe, expect, fail, isPunct, next, peek, since, type Cursor } from './cursor';
 
@@ -63,6 +64,18 @@ function input(c: Cursor): InputNode | undefined {
   if (!isPunct(c, '=')) return { ...base, type };
   const value = defaultValue(c);
   return value === undefined ? undefined : { ...base, type, value };
+}
+
+/** `repeat 5`: the steps up to its `end`, five times (ADR-0281). */
+export function repeat(c: Cursor): Statement | undefined {
+  const start = next(c);
+  const t = next(c);
+  const times = t?.kind === 'number' && /^\d+$/u.test(t.text) ? Number(t.text) : 0;
+  if (start !== undefined && times >= 1 && times <= MAX_COMMAND_STEPS)
+    return { kind: 'repeat', times, span: since(c, start) };
+  const most = String(MAX_COMMAND_STEPS);
+  fail(c, `expected how many times, 1 to ${most}, found ${describe(t)}`, 'write repeat 5', t);
+  return undefined;
 }
 
 /** After the word `command`. */

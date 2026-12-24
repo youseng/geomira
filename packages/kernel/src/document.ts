@@ -156,6 +156,19 @@ export interface CommandStep {
   readonly comment?: StepComment;
 }
 
+/** Steps written once and repeated (ADR-0281); command-loop.ts reads it. */
+export interface CommandLoop {
+  /** The first step of the first round (0-based), the steps of a round, and how many rounds. */
+  readonly first: number;
+  readonly size: number;
+  readonly times: number;
+  /** The names of a round's steps as the text writes them. */
+  readonly names: readonly string[];
+  /** The comments of its `repeat` line and of its `end`. */
+  readonly comment?: StepComment;
+  readonly end?: StepComment;
+}
+
 /**
  * A command (ADR-0279): a named construction with inputs, made of ordinary steps. A call
  * `name(A, B)` is its first result; `name.P(A, B)` is the step P.
@@ -166,6 +179,8 @@ export interface CommandDef {
   readonly about?: string;
   readonly inputs: readonly CommandInput[];
   readonly steps: readonly CommandStep[];
+  /** The steps that the text writes as `repeat n … end`; they are written out in `steps`. */
+  readonly loops?: readonly CommandLoop[];
   /** The comments before `end`. */
   readonly end?: StepComment;
 }

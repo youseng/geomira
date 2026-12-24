@@ -153,6 +153,7 @@ function lineStep(st: State, l: Line, s: Statement, p: Pass): CommentAnchor | 't
     case 'viewport':
       return metaLine(st, s, p.version, p.seen);
     case 'result':
+    case 'repeat':
     case 'end':
       // Outside a command: already reported (build-commands.ts).
       return undefined;

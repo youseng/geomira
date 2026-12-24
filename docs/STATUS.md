@@ -1,5 +1,64 @@
 # STATUS
 
+## Commands, stage 3: otherwise, repeat, files and examples (ADR-0281) • NOT ACCEPTED, awaiting maintainer review
+
+Base: stage 2 below. This completes the approved plan for custom commands.
+
+### Done
+
+- `otherwise(x, y)` with every kind, its degenerate cases and its evaluation over the doubles and Q → `packages/kernel/test/degenerate.test.ts`, `packages/kernel/test/tools.property.test.ts`
+- `repeat n … end` in a command, its problems and its text → `packages/lang/test/commands-repeat.test.ts`; law K3 → `packages/lang/test/laws/commands-repeat.test.ts`
+- Repeating steps in the form → `packages/editor/test/tool-loops.test.ts`
+- The six examples, each checked in random figures, and adding the tools of a file → `packages/editor/test/tool-examples.test.ts`
+- In the app, on desktop and phone: an example, repeat and otherwise in the form, saving to a file and adding from one → `apps/web/e2e/my-tools.spec.ts`
+
+### Not done
+
+Nothing of the approved plan. Points at fixed coordinates cannot be written inside a command: they would not follow what the tool asks for.
+
+### Known bugs
+
+None new. Those of the sections below remain.
+
+### Uncertain
+
+None.
+
+### Changed frozen tests
+
+Justified by ADR-0281. All only gain lines for `otherwise` and the new public names:
+
+- `packages/kernel/test/registry.test.ts`
+- `packages/kernel/test/conic-dispatch.test.ts`
+- `packages/kernel/test/degenerate.test.ts`
+- `packages/kernel/test/tools.property.test.ts`
+- `packages/kernel/test/helpers/l3-plans.ts`
+- `packages/editor/test/exports.test.ts`
+
+Two reference pictures are redrawn from CI's renderer (GUI review images, run 51562995207), justified by ADR-0278 and ADR-0280. They still passed, at the limit of 1 % of the pixels, while showing the phone before the refresh and the palette without My tools:
+
+- `apps/web/e2e/public-layout.spec.ts-snapshots/public-workspace-desktop-linux.png`
+- `apps/web/e2e/public-layout.spec.ts-snapshots/public-workspace-mobile-linux.png`
+
+### Acceptance command output
+
+`pnpm typecheck` and `pnpm lint`: no finding. `pnpm depcruise`: no violation (1579 modules, 9757 dependencies). `pnpm rules`:
+
+```
+ok   tolerance: 2612 files scanned, 0 violation(s)
+ok   file-length: 2612 files scanned, 0 violation(s)
+ok   test-count: 7436 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2612 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2612 files scanned, 0 violation(s)
+```
+
+Unit tests in four parts: 2777, 2597, 698 and 1194 passed. Chromium on both builds: public 611 passed and 2 failed; internal 627 passed and 4 failed. The failures are five pictures drawn with this container's fonts, and the change of pixel ratio in this container's browser. CI checks all of them. After that run the sample picture got more lines, since two of the four Miquel lines were the same one, and the style sheet was split. `tool-examples`, `own-tools` and `tool-loops` then passed (38), and `my-tools`, `commands` and the palette's specs passed again on both builds (40 and 24).
+
+### Requests
+
+None.
+
 ## Commands, stage 2: My tools (ADR-0280) • NOT ACCEPTED, awaiting maintainer review
 
 Base: stage 1 below. Making, keeping and using commands without typing.

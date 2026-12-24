@@ -28,7 +28,7 @@ symbol escapes: "\\angle" = "∠", "\\measuredangle" = "∡", "\\cdot" = "·", "
 
 (* ---- statements: one per line ---- *)
 statement     = definition | claimStmt | assumeStmt | triangleStmt | styleStmt | labelStmt
-              | conditionalPoint | directive | commandHead | resultStmt | "end" ;
+              | conditionalPoint | directive | commandHead | resultStmt | repeatStmt | "end" ;
 commandHead   = "command" , otherName , "(" , input , { "," , input } , ")" , [ string ] ;
                                     (* its steps follow, one definition per line, then "end" (ADR-0279) *)
 input         = pointName , [ ":" , "point" ]
@@ -36,6 +36,7 @@ input         = pointName , [ ":" , "point" ]
 inputKind     = "point" | "line" | "ray" | "segment" | "circle" | "conic" | "polygon" | "triangle"
               | "number" ;
 resultStmt    = "result" , definition ;                     (* only between commandHead and "end" *)
+repeatStmt    = "repeat" , integer ;                        (* between them: repeats the steps up to its own "end" *)
 conditionalPoint = pointName , [ "lies on" , location ] , "such that" , locusCondition , { "," , choice } ;
 location      = [ "segment" | "ray" | "line" | "circle" ] , expr ;
 locusCondition: PA = PE, PA = 3, PA = BC, PA = k·PB, PA/PB = k, ∠APB = θ, ∠ABP = ∠XYZ,

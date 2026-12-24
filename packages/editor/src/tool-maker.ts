@@ -5,10 +5,12 @@
  * every problem is the language's own message, on the field it belongs to.
  */
 import { stepTool } from '@geomira/kernel/command';
+import { commandRows, type CommandRow } from '@geomira/kernel/command-loop';
 import { commandClosure } from '@geomira/kernel/command-make';
 import type {
   CommandDef,
   CommandInput,
+  CommandLoop,
   CommandStep,
   InputKind,
   StepComment,
@@ -31,6 +33,14 @@ export interface DraftInput {
   readonly value: string;
 }
 
+/** Rows next to each other with one `key` are repeated together (ADR-0281). */
+export interface DraftLoop {
+  readonly key: number;
+  readonly times: string;
+  readonly comment?: StepComment;
+  readonly end?: StepComment;
+}
+
 export interface DraftStep {
   readonly name: string;
   /** What it is: `midpoint(A, B)`. */
@@ -39,6 +49,7 @@ export interface DraftStep {
   /** Its style as written: `color=red, dashed`. */
   readonly style: string;
   readonly comment?: StepComment;
+  readonly loop?: DraftLoop;
 }
 
 export interface ToolDraft {
@@ -76,46 +87,73 @@ function styleText(step: CommandStep): string {
 
 /** The form of a definition. */
 export function draftOf(def: CommandDef): ToolDraft {
-  const names = (id: number) => [...def.inputs, ...def.steps][id - 1]?.name;
+  const loops = new Map(
+    (def.loops ?? []).map((l, key): [CommandLoop, DraftLoop] => [
+      l,
+      {
+        ...{ key, times: String(l.times) },
+        ...(l.comment === undefined ? {} : { comment: l.comment }),
+        ...(l.end === undefined ? {} : { end: l.end }),
+      },
+    ]),
+  );
   const input = (i: CommandInput): DraftInput => ({
     name: i.name,
     kind: i.kind,
     value: i.value === undefined ? '' : litText(i.value),
   });
-  const step = (s: CommandStep): DraftStep => {
-    const row = { name: s.name, text: printExpr(s.def, names), result: s.result };
-    const style = styleText(s);
-    return s.comment === undefined ? { ...row, style } : { ...row, style, comment: s.comment };
+  const step = ({ step: s, name, names, loop }: CommandRow): DraftStep => {
+    const again = loop === undefined ? undefined : loops.get(loop);
+    return {
+      ...{ name, text: printExpr(s.def, names), result: s.result, style: styleText(s) },
+      ...(s.comment === undefined ? {} : { comment: s.comment }),
+      ...(again === undefined ? {} : { loop: again }),
+    };
   };
   const draft = {
     name: def.name,
     about: def.about ?? '',
     inputs: def.inputs.map(input),
-    steps: def.steps.map(step),
+    steps: commandRows(def).map(step),
   };
   return def.end === undefined ? draft : { ...draft, end: def.end };
 }
 
 const oneLine = (s: string): string => s.replace(/\s+/gu, ' ').trim();
 
-/** The lines of a form's command, one per step between the head and `end`. */
-function draftLines(d: ToolDraft): string[] {
+interface DraftLine {
+  readonly text: string;
+  /** The row it belongs to; none for the head and the last `end`. */
+  readonly row?: number;
+}
+
+/** The lines of a form's command: the head, a line per step, those of its loops, and `end`. */
+function draftLines(d: ToolDraft): DraftLine[] {
   const inputs = d.inputs.map((i) => {
     const value = i.kind === 'number' && i.value.trim() !== '' ? ` = ${oneLine(i.value)}` : '';
     return `${oneLine(i.name)}: ${i.kind}${value}`;
   });
   const about = oneLine(d.about);
   const said = about === '' ? '' : ` ${JSON.stringify(about)}`;
-  const steps = d.steps.map((s) => {
+  const out: DraftLine[] = [{ text: `command ${oneLine(d.name)}(${inputs.join(', ')})${said}` }];
+  d.steps.forEach((s, row) => {
+    const { loop } = s;
+    if (loop !== undefined && d.steps[row - 1]?.loop?.key !== loop.key)
+      out.push({ row, text: `  repeat ${oneLine(loop.times)}` });
     const style = oneLine(s.style) === '' ? '' : ` [${oneLine(s.style)}]`;
-    return `  ${s.result ? 'result ' : ''}${oneLine(s.name)} = ${oneLine(s.text)}${style}`;
+    const step = `${s.result ? 'result ' : ''}${oneLine(s.name)} = ${oneLine(s.text)}${style}`;
+    out.push({ row, text: `${loop === undefined ? '  ' : '    '}${step}` });
+    if (loop !== undefined && d.steps[row + 1]?.loop?.key !== loop.key)
+      out.push({ row, text: '  end' });
   });
-  return [`command ${oneLine(d.name)}(${inputs.join(', ')})${said}`, ...steps, 'end'];
+  return [...out, { text: 'end' }];
 }
+
+const linesText = (lines: readonly DraftLine[]): string => lines.map((l) => l.text).join('\n');
 
 /** The form as text. */
 export function draftText(d: ToolDraft): string {
-  return `${draftLines(d).join('\n')}\n`;
+  return `${linesText(draftLines(d))}\n`;
 }
 
 /** The simple gaps of a form, said before the language reads it. */
@@ -135,13 +173,28 @@ function gaps(d: ToolDraft): DraftProblem[] {
   return out;
 }
 
-/** Puts back what the form does not show. */
+/** Puts back what the form does not show: the comments of its rows and loops. */
 function withComments(def: CommandDef, d: ToolDraft): CommandDef {
+  const said = new Map(commandRows(def).map((r, i) => [r.at, d.steps[i]?.comment]));
   const steps = def.steps.map((s, i) => {
-    const comment = d.steps[i]?.comment;
+    const comment = said.get(i);
     return comment === undefined ? s : { ...s, comment };
   });
-  return d.end === undefined ? { ...def, steps } : { ...def, steps, end: d.end };
+  const written = [...new Map(d.steps.flatMap(({ loop }) => (loop ? [[loop.key, loop]] : [])))];
+  const loops = def.loops?.map((l, i): CommandLoop => {
+    const [, from] = written[i] ?? [];
+    return {
+      ...l,
+      ...(from?.comment === undefined ? {} : { comment: from.comment }),
+      ...(from?.end === undefined ? {} : { end: from.end }),
+    };
+  });
+  return {
+    ...def,
+    steps,
+    ...(loops === undefined ? {} : { loops }),
+    ...(d.end === undefined ? {} : { end: d.end }),
+  };
 }
 
 /**
@@ -163,7 +216,7 @@ export function readDraft(
   if (missing.length > 0) return { problems: missing };
   const lines = draftLines(d);
   const others = known.filter((c) => c.name !== was);
-  const used = mentioned(lines.join('\n'), others);
+  const used = mentioned(linesText(lines), others);
   const loop = used.find((c) => commandClosure(known, c.name).some((x) => x.name === was));
   if (loop !== undefined)
     return {
@@ -174,13 +227,13 @@ export function readDraft(
   const before = print(used.length === 0 ? emptyDocument() : { ...emptyDocument(), commands: used })
     .trimEnd()
     .split('\n');
-  const r = parse(`${[...before, ...lines].join('\n')}\n`, registry);
+  const r = parse(`${[...before, linesText(lines)].join('\n')}\n`, registry);
   const problems = r.diagnostics
     .filter((x) => x.severity === 'error')
     .map((x): DraftProblem => {
-      const step = x.line - before.length - 2;
+      const step = lines[x.line - before.length - 1]?.row;
       const said = { message: x.message, hint: x.hint };
-      return step >= 0 && step < d.steps.length ? { step, ...said } : said;
+      return step === undefined ? said : { step, ...said };
     });
   const def = r.doc.commands?.find((c) => c.name === d.name.trim());
   if (problems.length > 0) return { problems };
@@ -235,10 +288,10 @@ function namesOfKinds(d: ToolDraft, def: CommandDef | undefined, known: Library,
   const registry = base.forDocument({
     commands: [...known.filter((c) => c.name !== def.name), def],
   });
-  def.steps.forEach((s, j) => {
-    const [kind] = registry.get(stepTool(def, j))?.outputKinds ?? [];
-    if (kind !== undefined) out.push({ name: s.name, kind });
-  });
+  for (const { name, at } of commandRows(def)) {
+    const [kind] = registry.get(stepTool(def, at))?.outputKinds ?? [];
+    if (kind !== undefined) out.push({ name, kind });
+  }
   return out;
 }
 

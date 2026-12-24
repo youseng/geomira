@@ -93,7 +93,7 @@ export function commandStyle(commands: Document['commands'], e: Expr): Style {
 /** Words that already mean something where a call stands (selectors, statements). */
 const RESERVED: readonly string[] = Object.freeze([
   ...['same_side', 'opposite_side', 'on_arc', 'not_on_arc', 'between', 'inside', 'outside'],
-  ...['near', 'far_from', 'along', 'orient', 'image', 'command', 'result', 'end'],
+  ...['near', 'far_from', 'along', 'orient', 'image', 'command', 'result', 'end', 'repeat'],
 ]);
 
 /** Tools whose value belongs to a named object of a figure, not to a step. */

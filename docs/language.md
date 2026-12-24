@@ -32,7 +32,7 @@ symbol escapes: "\angle" = "∠", "\measuredangle" = "∡", "\cdot" = "·", "\ne
 
 (* ---- statements: one per line ---- *)
 statement     = definition | claimStmt | assumeStmt | triangleStmt | styleStmt | labelStmt
-              | conditionalPoint | directive | commandHead | resultStmt | "end" ;
+              | conditionalPoint | directive | commandHead | resultStmt | repeatStmt | "end" ;
 commandHead   = "command" , otherName , "(" , input , { "," , input } , ")" , [ string ] ;
                                     (* its steps follow, one definition per line, then "end" (ADR-0279) *)
 input         = pointName , [ ":" , "point" ]
@@ -40,6 +40,7 @@ input         = pointName , [ ":" , "point" ]
 inputKind     = "point" | "line" | "ray" | "segment" | "circle" | "conic" | "polygon" | "triangle"
               | "number" ;
 resultStmt    = "result" , definition ;                     (* only between commandHead and "end" *)
+repeatStmt    = "repeat" , integer ;                        (* between them: repeats the steps up to its own "end" *)
 conditionalPoint = pointName , [ "lies on" , location ] , "such that" , locusCondition , { "," , choice } ;
 location      = [ "segment" | "ray" | "line" | "circle" ] , expr ;
 locusCondition: PA = PE, PA = 3, PA = BC, PA = k·PB, PA/PB = k, ∠APB = θ, ∠ABP = ∠XYZ,
@@ -145,6 +146,7 @@ measure       = segment | angle | number | expr ;
 | `X, Y = intersect(a, b)` | both branches of a two-candidate call (Geomdraw's notation, see below) |
 | `command name(A: point, k: number = 2) "…"` … `end` | a tool of your own, with its steps on the lines between (see Commands) |
 | `result c = expr [attrs]` | inside a command: something it gives |
+| `repeat 5` … `end` | inside a command: the steps between, five times |
 | `style X [attrs]` | the style of X (also of an image: `style A* [hidden]`) |
 | `label X "…"` | the label of X |
 | `@version 1` | the file version (always printed; current: 1) |
@@ -255,7 +257,7 @@ Open conditions only: equality assumptions are errors ("construct it"), and so a
 
 ## Commands
 
-A command is a construction you name and use like any other tool. The figure below defines two commands and uses them:
+A command is a construction you name and use like any other tool. The figure below defines three commands and uses them:
 
 ```
 # The points X with XA = k·XB
@@ -269,6 +271,17 @@ command medial(A, B, C)
   result E = midpoint(C, A)
   result F = midpoint(A, B)
 end
+command nested(A, B, C)
+  repeat 3
+    D = midpoint(B, C)
+    E = midpoint(C, A)
+    F = midpoint(A, B)
+    result t = polygon(D, E, F)
+    A = D
+    B = E
+    C = F
+  end
+end
 A = (0, 0)
 B = (3, 0)
 C = (1, 4)
@@ -276,12 +289,15 @@ c = apollonius(A, B, 3)
 d = apollonius(A, B)
 P = apollonius.P(A, B, 3)
 D, E, F = medial(A, B, C)
+r, s, t = nested(A, B, C)
 ```
 
 - **Inputs.** Write a name and its kind: `A: point`, `l: line` (a line, ray or segment), `w: circle`, `e: conic`, `T: polygon`, `k: number`. A name written like a point needs no kind. A number can have a default (`k: number = 2`), used when a call leaves it out.
 - **Steps.** Every step is an ordinary definition over the inputs and the earlier steps, with any tool, selector or number calculation, and any command defined above it. The style of a step is the style of what it gives, unless the object has its own. A comment stays with its line.
 - **Results.** Mark each object the command gives with `result`. Without a mark, the last step is the result. `c = apollonius(A, B, 3)` gives the first result, and `D, E, F = medial(A, B, C)` gives every result in order.
 - **Helpers.** The other steps stay out of the figure. `P = apollonius.P(A, B, 3)` shows one of them.
+- **Otherwise.** `otherwise(x, y)` is x while it exists, and y when it does not. For example, `otherwise(diameter_circle(P, Q), l)` gives the line l when there is no circle. Meeting points of parallel lines count as missing.
+- **Repeat.** Write `repeat 4`, the steps, then `end`. A step may take a name again: `P = midpoint(P, B)` reads the P before it and becomes the new P. A `result` inside gives one object for each round. `nested.F_2(A, B, C)` is the F of round 2. A repeat cannot hold another repeat.
 - **Undefined.** When a step has no answer, the result is undefined with the reason, e.g. `apollonius: division by zero` for k = 1.
 - **Where it is saved.** The definitions a figure uses are part of its text, so a file or a link carries them. Changing a definition changes every use.
 - **Checks and exports.** A claim tests the steps a command stands for, and an Asymptote file constructs them.
@@ -448,6 +464,7 @@ Exactness is observed by running each tool's examples over RationalField: "can s
 | `kimberling` | points | `kimberling(point, point, point, number)` | point, ideal_point | can succeed | This Kimberling center uses numerical barycentric coordinates |
 | `trace` | display | `trace(point, point)` · `trace(linear, point)` · `trace(point, point, curve)` · `trace(linear, point, curve)` · `trace(point, point, conic)` · `trace(linear, point, conic)` | trace | can succeed | — |
 | `trace_fit` | display | `trace_fit(trace)` · `trace_fit(trace, string)` | point, line, circle, conic | can succeed | — |
+| `otherwise` | arithmetic | `otherwise(ppoint, point)` · `otherwise(ppoint, ppoint)` · `otherwise(linear, linear)` · `otherwise(linear, round)` · `otherwise(linear, conic)` · `otherwise(round, linear)` · `otherwise(round, round)` · `otherwise(round, conic)` · `otherwise(conic, linear)` · `otherwise(conic, round)` · `otherwise(conic, conic)` · `otherwise(polygon, polygon)` · `otherwise(number, number)` | point, line, circle, conic, polygon, number, ideal_point | can succeed | — |
 
 ## Versions
 

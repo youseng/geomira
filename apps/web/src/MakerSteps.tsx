@@ -1,8 +1,15 @@
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { emptyDocument } from '@geomira/kernel/document';
 import { askForStep } from '@geomira/kernel/command-make';
 import { TOOL_GROUPS } from '@geomira/editor/tool-groups';
-import { draftOf, newStep, stepTools, type DraftStep } from '@geomira/editor/tool-maker';
+import { setTimes, toggleRepeat } from '@geomira/editor/tool-loops';
+import {
+  draftOf,
+  newStep,
+  stepTools,
+  type DraftLoop,
+  type DraftStep,
+} from '@geomira/editor/tool-maker';
 import { CloseButton } from './CloseButton';
 import { SWATCHES } from './StyleRows';
 import type { MakerPart } from './maker-part';
@@ -21,6 +28,37 @@ type StepPart = MakerPart & { readonly step: DraftStep; readonly at: number };
 /** The form with one step changed. */
 function changed({ draft, at }: StepPart, next: Partial<DraftStep>) {
   return { ...draft, steps: draft.steps.map((x, i) => (i === at ? { ...x, ...next } : x)) };
+}
+
+/** Making the step several times, and saying what to make when it does not exist (ADR-0281). */
+function StepExtras(p: StepPart) {
+  const { set, step: s, at } = p;
+  return (
+    <>
+      <label title="Make this step, and those repeated beside it, several times">
+        <input
+          type="checkbox"
+          checked={s.loop !== undefined}
+          onChange={() => {
+            set(toggleRepeat(p.draft, at));
+          }}
+        />
+        Repeat
+      </label>
+      {!s.text.includes('otherwise(') && s.text.trim() !== '' && (
+        <button
+          type="button"
+          className="btn-ghost"
+          title="Say what to make when this does not exist"
+          onClick={() => {
+            set(changed(p, { text: `otherwise(${s.text.trim()}, )` }));
+          }}
+        >
+          If it does not exist…
+        </button>
+      )}
+    </>
+  );
 }
 
 /** Whether the step is a result, its colour, and asking for it instead of making it. */
@@ -63,6 +101,7 @@ function StepChoices(p: StepPart) {
           ))}
         </select>
       )}
+      <StepExtras {...p} />
       {asked?.ok === true && (
         <button
           type="button"
@@ -78,11 +117,34 @@ function StepChoices(p: StepPart) {
   );
 }
 
+/** How many times the steps of a loop are made; above its first step. */
+function Times({ draft, set, loop }: MakerPart & { loop: DraftLoop }) {
+  return (
+    <li className="maker-times">
+      <label>
+        Repeat
+        <input
+          type="text"
+          inputMode="numeric"
+          size={4}
+          value={loop.times}
+          aria-label="How many times"
+          onChange={(e) => {
+            set(setTimes(draft, loop.key, e.target.value));
+          }}
+        />
+        times
+      </label>
+      <span>A name used again means the new one from then on: P = midpoint(P, B).</span>
+    </li>
+  );
+}
+
 function StepRow(p: StepPart) {
   const { draft, reading, set, step: s, at } = p;
   const problems = reading.problems.filter((x) => x.step === at);
   return (
-    <li>
+    <li className={s.loop === undefined ? undefined : 'maker-looped'}>
       <div className="maker-row">
         <input
           type="text"
@@ -189,9 +251,15 @@ export function MakerSteps(p: MakerPart) {
     <fieldset className="maker-steps">
       <legend>It makes</legend>
       <ol>
-        {p.draft.steps.map((s, i) => (
-          <StepRow key={i} {...p} step={s} at={i} />
-        ))}
+        {p.draft.steps.map((s, i) => {
+          const starts = s.loop !== undefined && p.draft.steps[i - 1]?.loop?.key !== s.loop.key;
+          return (
+            <Fragment key={i}>
+              {starts && <Times {...p} loop={s.loop} />}
+              <StepRow {...p} step={s} at={i} />
+            </Fragment>
+          );
+        })}
       </ol>
       <AddStep {...p} />
     </fieldset>

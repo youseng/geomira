@@ -118,6 +118,8 @@ export type Statement =
       readonly span: Span;
     }
   | { readonly kind: 'result'; readonly step: StepStatement; readonly span: Span }
+  /** `repeat 5` … `end` between the steps of a command (ADR-0281). */
+  | { readonly kind: 'repeat'; readonly times: number; readonly span: Span }
   | { readonly kind: 'end'; readonly span: Span }
   | PointCondition
   | {
@@ -171,5 +173,7 @@ export interface Line {
   readonly failed: boolean;
   /** The name on a `command` line with an error: its steps are not lines of the figure. */
   readonly brokenCommand?: string;
+  /** A `repeat` line with an error: its `end` is not the command's. */
+  readonly brokenRepeat?: true;
   readonly comment?: string;
 }

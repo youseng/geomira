@@ -94,6 +94,39 @@ export function saveTool(
   return { ok: true, library: doc.commands ?? [] };
 }
 
+export interface Merge {
+  readonly library: Library;
+  readonly added: readonly string[];
+  /** Tools left out, each with the reason. */
+  readonly refused: readonly { readonly name: string; readonly reason: string }[];
+}
+
+/**
+ * Adds the tools of a file. One the list has already is passed over; one whose name means something
+ * else there is left out with the reason, and so is a tool built from it.
+ */
+export function mergeTools(library: Library, incoming: Library, registry: Registry): Merge {
+  let mine = library;
+  const added: string[] = [];
+  const refused: { name: string; reason: string }[] = [];
+  for (const def of incoming) {
+    const same = mine.find((c) => c.name === def.name);
+    if (same !== undefined && sameDefinition(same, def)) continue;
+    const r =
+      same === undefined
+        ? saveTool(mine, incoming, def, registry)
+        : { ok: false as const, reason: `you have another tool ${def.name}: rename yours first` };
+    if (!r.ok) {
+      refused.push({ name: def.name, reason: r.reason });
+      continue;
+    }
+    // The tools it is built from may have come with it.
+    for (const c of r.library) if (!mine.some((x) => x.name === c.name)) added.push(c.name);
+    mine = r.library;
+  }
+  return { library: mine, added, refused };
+}
+
 /** The list without a tool. Degenerate: a tool that another one is built from → the reason. */
 export function removeTool(library: Library, name: string): LibraryResult {
   const r = removeCommand(shelf(library), name);

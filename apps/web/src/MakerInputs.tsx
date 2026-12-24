@@ -1,5 +1,6 @@
 import { INPUT_KINDS, type InputKind } from '@geomira/kernel/document';
 import { emptyDocument } from '@geomira/kernel/document';
+import { commandRows } from '@geomira/kernel/command-loop';
 import { askForNumber, fixedNumbers } from '@geomira/kernel/command-make';
 import { freshName } from '@geomira/editor/names';
 import { draftOf, type DraftInput, type ToolDraft } from '@geomira/editor/tool-maker';
@@ -125,7 +126,7 @@ export function MakerNumbers({ draft, reading, set }: MakerPart) {
     <div className="maker-numbers">
       <span>Ask for a number instead of fixing it:</span>
       {numbers.slice(0, 12).map((x) => {
-        const step = def.steps[x.step]?.name ?? '';
+        const step = commandRows(def).find((r) => r.at === x.step)?.name ?? '';
         return (
           <button
             key={`${String(x.step)}.${String(x.at)}`}

@@ -29,6 +29,7 @@ import { MARK_TOOLS } from './marks';
 import { MEASURE_TOOLS } from './measures';
 import { GLIDER_TOOLS } from './on';
 import { OTHER_TOOLS } from './other';
+import { OTHERWISE_TOOL } from './otherwise';
 import { POINT_TOOLS } from './points';
 import { SIMILITUDE_TOOLS } from './similitude';
 import { POLE_TOOLS } from './poles';
@@ -75,6 +76,7 @@ export const BUILTIN_TOOLS: readonly ToolSpec[] = Object.freeze(
     ...CONDITION_TOOLS,
     KIMBERLING_TOOL,
     ...TRACE_TOOLS,
+    OTHERWISE_TOOL,
   ]
     .map(withGuarantees)
     .map(withMapFacts),

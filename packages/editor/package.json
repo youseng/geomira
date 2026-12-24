@@ -51,7 +51,9 @@
     "./pick-targets": "./src/pick-targets.ts",
     "./tool-demo": "./src/tool-demo.ts",
     "./own-tool": "./src/own-tool.ts",
+    "./tool-examples": "./src/tool-examples.ts",
     "./tool-library": "./src/tool-library.ts",
+    "./tool-loops": "./src/tool-loops.ts",
     "./tool-maker": "./src/tool-maker.ts",
     "./tool-sample": "./src/tool-sample.ts"
   },

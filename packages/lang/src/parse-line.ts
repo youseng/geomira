@@ -4,8 +4,8 @@
  *   triangle A B C [type] · style X [attrs] · label X "…" · @version N · @title "…" ·
  *   @author "…" · @layer name [attrs] · @layer name = image(T, source) [attrs] ·
  *   @view name attrs · @viewport cx cy zoom · # comment
- * a command, `command name(A: point, …)`, its steps (`result X = …` for what it gives), `end`
- * (ADR-0279), and Geomdraw's conveniences (ADR-0025): `point A`, `points A B C` (free points) and
+ * a command, `command name(A: point, …)`, its steps (`result X = …` for what it gives), `repeat n`,
+ * `end` (ADR-0279, ADR-0281), and Geomdraw's conveniences (ADR-0025): `point A`, `points A B C` (free points) and
  * `X, Y = intersect(a, b)` (both branches of a two-candidate call).
  */
 import type { Attr, ExprNode, Line, NameRef, Statement } from './ast';
@@ -28,7 +28,7 @@ import { floatLiteral } from './lex-literals';
 import { parseAttrs } from './parse-attrs';
 import { parseStroke } from './parse-stroke';
 import { parseExpr } from './parse-expr';
-import { parseCommandHead } from './parse-command';
+import { parseCommandHead, repeat } from './parse-command';
 import { parseCondition } from './parse-condition';
 import { parsePointCondition } from './parse-point-condition';
 import { parseClaim } from './parse-notation';
@@ -53,11 +53,12 @@ export function parseLine(src: string, line: number): ParsedLine {
     fail(c, `unexpected ${describe(peek(c))}`, 'remove it, or start a new line');
   const ok = s !== undefined && c.diags.length === 0;
   const [head, name] = c.tokens;
-  const opens =
-    head?.value === 'command' &&
-    head.kind === 'name' &&
-    !isPunct(cursor(c.tokens, line, 0), '=', 1);
-  const broken = opens ? { brokenCommand: name?.value ?? '' } : {};
+  const word =
+    head?.kind === 'name' && !isPunct(cursor(c.tokens, line, 0), '=', 1) ? head.value : undefined;
+  const broken = {
+    ...(word === 'command' ? { brokenCommand: name?.value ?? '' } : {}),
+    ...(word === 'repeat' ? { brokenRepeat: true as const } : {}),
+  };
   return {
     line: ok ? { ...base, statement: s, failed: false } : { ...base, failed: true, ...broken },
     diagnostics: [...lexed.diagnostics, ...c.diags],
@@ -96,6 +97,8 @@ function statement(c: Cursor): Statement | undefined {
         return parseCommandHead(c);
       case 'result':
         return result(c);
+      case 'repeat':
+        return repeat(c);
       case 'end':
         next(c);
         return { kind: 'end', span: t };
@@ -372,11 +375,8 @@ function signedFloat(c: Cursor): number | undefined {
   const minus = isPunct(c, '-');
   if (minus) next(c);
   const n = next(c);
-  const x =
-    n?.kind === 'number' && (!minus || !n.spaceBefore)
-      ? floatLiteral((minus ? '-' : '') + n.text)
-      : undefined;
-  return x;
+  if (n?.kind !== 'number' || (minus && n.spaceBefore)) return undefined;
+  return floatLiteral((minus ? '-' : '') + n.text);
 }
 
 function viewport(

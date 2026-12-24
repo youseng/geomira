@@ -22,6 +22,7 @@ import { num } from './doc';
 import { FUNCTION_TOOLS, functionPlan } from './l3-plans-functions';
 import { TRANSFORM_TOOLS, transformPlan } from './l3-plans-transforms';
 import { conicPlan } from './l3-plans-conics';
+import { otherwisePlan } from './l3-plans-otherwise';
 import { crossRatioPlan } from './l3-plans-cross-ratio';
 
 type XY = readonly [Rational, Rational];
@@ -129,6 +130,8 @@ export function planArgs(
   caps: readonly Capability[],
 ): Expr[] | undefined {
   if (tool === 'kimberling') return [...heronian(b, rng), num(1 + rng.nextInt(6))];
+  if (tool === 'otherwise')
+    return otherwisePlan(rng, caps, () => pointAt(b, [dyadic(rng), dyadic(rng)]));
   if (caps.includes('trace')) {
     const a = pointAt(b, [dyadic(rng), dyadic(rng)]);
     const d = pointAt(b, [dyadic(rng), dyadic(rng)]);

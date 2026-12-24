@@ -47,6 +47,8 @@ import * as measurementsMod from '../src/measurements';
 import * as selectionActionsMod from '../src/selection-actions';
 import * as selectionToolMod from '../src/selection-tool';
 import * as ownToolMod from '../src/own-tool';
+import * as toolExamplesMod from '../src/tool-examples';
+import * as toolLoopsMod from '../src/tool-loops';
 import * as toolLibraryMod from '../src/tool-library';
 import * as toolMakerMod from '../src/tool-maker';
 import * as toolSampleMod from '../src/tool-sample';
@@ -256,10 +258,13 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
       'sameDefinition',
     ],
   },
+  './tool-examples': { module: toolExamplesMod, names: ['EXAMPLE_TOOLS', 'toolExamples'] },
+  './tool-loops': { module: toolLoopsMod, names: ['setTimes', 'toggleRepeat'] },
   './tool-library': {
     module: toolLibraryMod,
     names: [
       'mentioned',
+      'mergeTools',
       'ownedTools',
       'printLibrary',
       'readLibrary',

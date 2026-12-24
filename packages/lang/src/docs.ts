@@ -46,6 +46,7 @@ const STATEMENTS: readonly (readonly [string, string])[] = [
     'a tool of your own, with its steps on the lines between (see Commands)',
   ],
   ['`result c = expr [attrs]`', 'inside a command: something it gives'],
+  ['`repeat 5` … `end`', 'inside a command: the steps between, five times'],
   ['`style X [attrs]`', 'the style of X (also of an image: `style A* [hidden]`)'],
   ['`label X "…"`', 'the label of X'],
   ['`@version 1`', `the file version (always printed; current: ${String(DOCUMENT_VERSION)})`],

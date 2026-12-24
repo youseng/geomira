@@ -26,6 +26,7 @@ import { CONIC_PROPERTIES } from './helpers/conic-properties';
 import { CONIC_CONIC_PROPERTIES } from './helpers/conic-conic-properties';
 import { SIMILITUDE_PROPERTIES } from './helpers/similitude-properties';
 import { CROSS_RATIO_PROPERTIES } from './helpers/cross-ratio-properties';
+import { OTHERWISE_PROPERTIES } from './helpers/otherwise-properties';
 
 interface Property {
   readonly tools: readonly string[];
@@ -302,6 +303,7 @@ const PROPERTIES: readonly Property[] = [
     fields: FLOAT,
   },
   ...CIRCLE_PROPERTIES,
+  ...OTHERWISE_PROPERTIES,
   ...CIRCLE_PROPERTIES_2,
   ...FUNCTION_PROPERTIES,
   ...GAP_PROPERTIES,
