@@ -37,7 +37,18 @@ Justified by ADR-0281. All only gain lines for `otherwise` and the new public na
 
 ### Acceptance command output
 
-CHECKS
+`pnpm typecheck` and `pnpm lint`: no finding. `pnpm depcruise`: no violation (1579 modules, 9757 dependencies). `pnpm rules`:
+
+```
+ok   tolerance: 2612 files scanned, 0 violation(s)
+ok   file-length: 2612 files scanned, 0 violation(s)
+ok   test-count: 7436 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2612 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2612 files scanned, 0 violation(s)
+```
+
+Unit tests in four parts: 2777, 2597, 698 and 1194 passed. Chromium on both builds: public 611 passed and 2 failed; internal 627 passed and 4 failed. The failures are five pictures drawn with this container's fonts, and the change of pixel ratio in this container's browser. CI checks all of them. After that run the sample picture got more lines, since two of the four Miquel lines were the same one, and the style sheet was split. `tool-examples`, `own-tools` and `tool-loops` then passed (38), and `my-tools`, `commands` and the palette's specs passed again on both builds (40 and 24).
 
 ### Requests
 
