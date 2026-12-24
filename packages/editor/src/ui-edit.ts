@@ -6,7 +6,8 @@
 import type { Viewport } from '@geomira/kernel/document';
 import { assertNever } from '@geomira/num/assert';
 import type { EditorState } from './state';
-import { idleTool, type ToolId } from './tool-state';
+import { activeTool, ownDefinition, ownNumbers } from './own-tool';
+import { idleTool, type OwnTool, type ToolId } from './tool-state';
 import { TOOLS, toolUI } from './tools';
 import { toolValue, typedKey } from './tool-steps';
 import { done as ok, refuse, viewportProblem, type EditResult } from './result';
@@ -25,9 +26,14 @@ export type UiEdit =
    * Switches tools; the claim tool takes a claim kind. The new tool starts with no picks and,
    * when it asks for a number, the number last typed for it (else its initial text).
    */
-  | { readonly kind: 'tool'; readonly tool: ToolId; readonly claimKind?: string }
-  /** The text of the active tool's number (rotate's angle, …); its picks stay. */
-  | { readonly kind: 'toolValue'; readonly value: string }
+  | {
+      readonly kind: 'tool';
+      readonly tool: ToolId;
+      readonly claimKind?: string;
+      readonly own?: OwnTool;
+    }
+  /** The text of the active tool's number (rotate's angle, …), by name for the own tool's; its picks stay. */
+  | { readonly kind: 'toolValue'; readonly value: string; readonly name?: string }
   /**
    * A map tool builds the map alone (`f = reflect(l)`) or an object's image (ToolUI.map,
    * ToolState.mapOnly). The picks are cleared: the steps change.
@@ -56,6 +62,22 @@ function selection(state: EditorState, ids: readonly number[], mode: 'replace' |
   }
 }
 
+function ownNumber(state: EditorState, name: string, value: string): EditResult {
+  const { own } = state.toolState;
+  if (own === undefined || !ownNumbers(state).some((n) => n.name === name))
+    return refuse(state, `the active tool takes no number ${name}`);
+  const next = { ...own, numbers: { ...own.numbers, [name]: value } };
+  return ok({ ...state, toolState: { ...state.toolState, own: next } });
+}
+
+/** The own tool with its command; a definition that is not there is refused. */
+function ownChosen(state: EditorState, own: OwnTool | undefined): EditResult {
+  if (own === undefined || ownDefinition(state.doc, own) === undefined)
+    return refuse(state, 'this tool is gone');
+  const { claimKind, typed } = state.toolState;
+  return ok({ ...state, tool: 'own', toolState: idleTool(claimKind, '', typed, false, own) });
+}
+
 export function uiEdit(state: EditorState, e: UiEdit): EditResult {
   switch (e.kind) {
     case 'select':
@@ -73,6 +95,7 @@ export function uiEdit(state: EditorState, e: UiEdit): EditResult {
         ? ok({ ...state, activeLayer: e.id })
         : refuse(state, `there is no layer "${e.id}"`);
     case 'tool': {
+      if (e.tool === 'own') return ownChosen(state, e.own);
       if (!TOOLS.some((t) => t.id === e.tool)) return refuse(state, `there is no tool "${e.tool}"`);
       const kind = e.claimKind ?? state.toolState.claimKind;
       const typed = state.toolState.typed;
@@ -86,14 +109,15 @@ export function uiEdit(state: EditorState, e: UiEdit): EditResult {
       return ok({ ...state, tool: e.tool, toolState: idleTool(kind, value, typed, mapOnly) });
     }
     case 'toolValue': {
-      const tool = toolUI(state.tool);
+      if (e.name !== undefined) return ownNumber(state, e.name, e.value);
+      const tool = activeTool(state);
       if (tool === undefined || toolValue(tool, state.toolState) === undefined)
         return refuse(state, 'the active tool takes no number');
       const typed = { ...state.toolState.typed, [typedKey(tool, state.toolState)]: e.value };
       return ok({ ...state, toolState: { ...state.toolState, value: e.value, typed } });
     }
     case 'toolMapOnly': {
-      if (toolUI(state.tool)?.map !== true)
+      if (activeTool(state)?.map !== true)
         return refuse(state, 'the active tool does not build a transformation');
       const t = state.toolState;
       return ok({ ...state, toolState: idleTool(t.claimKind, t.value, t.typed, e.on) });

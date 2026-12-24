@@ -1,10 +1,12 @@
 import { memo, useMemo } from 'react';
 import type { EditorState } from '@geomira/editor/state';
 import type { Discover } from './discovery-commands';
+import { MyTools } from './MyTools';
 import { QuickBar } from './QuickBar';
 import type { EditorStore } from './store';
 import { Palette } from './ToolBar';
 import { ToolCard } from './ToolCard';
+import type { OwnTools } from './use-own-tools';
 import type { ToolUiState } from './use-tool-ui';
 import { useViewport, type Workspace } from './workspace';
 
@@ -21,6 +23,7 @@ export function ToolsView(p: {
   tools: ToolUiState;
   workspace: Workspace;
   onDiscover: Discover | undefined;
+  own: OwnTools;
 }) {
   const { store, state, tools } = p;
   const { prefs, toggleFold, toggleNames } = p.workspace;
@@ -38,6 +41,20 @@ export function ToolsView(p: {
     ),
     [items, state, horizontal, control, choose],
   );
+  const { tools: mine, use, make, manage } = p.own;
+  const own = useMemo(
+    () => (
+      <MyTools
+        tools={mine}
+        state={state}
+        horizontal={horizontal}
+        onUse={use}
+        onMake={make}
+        onManage={manage}
+      />
+    ),
+    [mine, state, horizontal, use, make, manage],
+  );
   return (
     <Tools
       store={store}
@@ -45,6 +62,7 @@ export function ToolsView(p: {
       onChoose={choose}
       card={control}
       quick={quick}
+      own={own}
       onDiscover={p.onDiscover}
       folded={prefs.folded}
       onFold={toggleFold}

@@ -5,7 +5,10 @@ import { DiscoveryIcon } from './DiscoveryPalette';
 import type { DiscoveryAction } from './discovery-commands';
 import type { Recipe } from '@geomira/editor/tool-search';
 import { toolUI, type ToolUI } from '@geomira/editor/tools';
+import { ownUI } from '@geomira/editor/own-tool';
+import type { OwnedTool } from '@geomira/editor/tool-library';
 import { ToolIcon } from './icons';
+import { OwnIcon } from './MyTools';
 import { toolPlace, type SearchHit } from './tool-search';
 
 /** A tool hit (ADR-0089): its icon, label, where it sits and its key, the name matched, its text form. */
@@ -69,10 +72,27 @@ function DiscoveryHit({ action }: { action: DiscoveryAction }) {
   );
 }
 
+function OwnHit({ tool }: { tool: OwnedTool }) {
+  const ui = ownUI(tool.def);
+  return (
+    <>
+      <OwnIcon name={tool.def.name} />
+      <span className="hit-body">
+        <strong>{tool.def.name}</strong>
+        <span className="hit-place">My tools</span>
+        <span className="hit-help">{ui.help}</span>
+        <code className="hit-form">{toolForm(ui)}</code>
+      </span>
+    </>
+  );
+}
+
 function hitView(hit: SearchHit) {
   switch (hit.kind) {
     case 'discovery':
       return { key: `discovery-${hit.action.id}`, content: <DiscoveryHit action={hit.action} /> };
+    case 'own':
+      return { key: `own-${hit.tool.def.name}`, content: <OwnHit tool={hit.tool} /> };
     case 'recipe':
       return { key: `recipe-${hit.recipe.id}`, content: <RecipeHit recipe={hit.recipe} /> };
     case 'tool':

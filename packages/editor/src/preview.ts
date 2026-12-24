@@ -7,7 +7,7 @@
  * centers and measures after their other picks, a perpendicular once its line is picked,
  * both tangents once the circle is picked, a polygon's next vertex.
  */
-import type { Selector } from '@geomira/kernel/expr';
+import type { Expr, Selector } from '@geomira/kernel/expr';
 import type { Value, Vec } from '@geomira/kernel/value';
 import { FloatField } from '@geomira/num/float-field';
 import { parseRational, toNumber } from '@geomira/num/rational';
@@ -16,7 +16,8 @@ import type { Scene } from '@geomira/scene/types';
 import { valuesScene } from './preview-scene';
 import type { EditorEnv, EditorState } from './state';
 import { openSteps, stepsOf } from './tool-steps';
-import { toolUI, type ToolUI } from './tools';
+import type { ToolUI } from './tools';
+import { activeTool, ownCalls, ownEnv } from './own-tool';
 
 type V = Value<number>;
 
@@ -42,6 +43,27 @@ function compute(
   return r.tool.compute(FloatField, args, state.values.ctx, sel);
 }
 
+/** Stands for the cursor among the picks: no object has this id. */
+const CURSOR = -1;
+
+/** What the own tool (own-tool.ts) would build with the cursor as its last pick. */
+function ownValues(state: EditorState, picks: readonly number[], cursor: V, env: EditorEnv): V[] {
+  const calls = ownCalls(state, [...picks, CURSOR]);
+  if (typeof calls === 'string') return [];
+  const own = ownEnv(state, env);
+  const valueOf = (a: Expr): V | undefined => {
+    if (a.kind === 'lit') return { kind: 'number', v: toNumber(a.value) };
+    if (a.kind !== 'ref') return undefined;
+    return a.id === CURSOR ? cursor : state.values.values.get(a.id);
+  };
+  return calls.flatMap(({ def }) => {
+    if (def.kind !== 'call') return [];
+    const args = def.args.map(valueOf).filter((v): v is V => v !== undefined);
+    if (args.length !== def.args.length) return [];
+    return compute(own, state, def.tool, args) ?? [];
+  });
+}
+
 /** The values the tool would build with `cursor` filling its open point step, or none. */
 function previewValues(state: EditorState, tool: ToolUI, cursor: V, env: EditorEnv): V[] {
   const ts = state.toolState;
@@ -59,6 +81,7 @@ function previewValues(state: EditorState, tool: ToolUI, cursor: V, env: EditorE
   const args = all.map((p) => p.v).filter((v): v is V => v !== undefined);
   if (args.length !== all.length) return [];
   const b = tool.build;
+  if (b.kind === 'own') return ownValues(state, ts.picks, cursor, env);
   if (b.kind === 'tangent') {
     const both = [1, -1] as const;
     return both.flatMap(
@@ -85,7 +108,7 @@ export function toolPreview(
   world: Vec<number>,
   env: EditorEnv,
 ): Scene | null {
-  const tool = toolUI(state.tool);
+  const tool = activeTool(state);
   if (tool === undefined || state.drag !== null) return null;
   return valuesScene(previewValues(state, tool, cursorValue(state, hit, world), env));
 }

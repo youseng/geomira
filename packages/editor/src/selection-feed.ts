@@ -15,9 +15,15 @@ import type { EditResult } from './result';
 import { applyEdit } from './edit';
 import { toolInput } from './machine';
 import type { EditorEnv, EditorState } from './state';
-import type { ToolId } from './tool-state';
+import type { UiEdit } from './ui-edit';
+import type { OwnTool, ToolId } from './tool-state';
 import { filledSteps, pendingPair, stepsOf } from './tool-steps';
-import { toolUI } from './tools';
+import { activeTool } from './own-tool';
+
+/** Choosing a tool: the command of the `own` tool comes with it. */
+export function toolEdit(tool: ToolId, own: OwnTool | undefined): UiEdit {
+  return own === undefined ? { kind: 'tool', tool } : { kind: 'tool', tool, own };
+}
 
 /** Fit is determined by the same sequential consumption as ordinary panel picks. */
 export type Fit = 'exact' | 'partial';
@@ -25,7 +31,7 @@ type Fed = { readonly result: Extract<EditResult, { ok: true }>; readonly fit: F
 
 /** Run tentatively: refusing any pick discards all tentative edits/history. */
 function feed(chosen: EditorState, ids: readonly number[], env: EditorEnv): Fed | string {
-  const ui = toolUI(chosen.tool);
+  const ui = activeTool(chosen);
   if (ui === undefined || ui.build.kind === 'none') return 'it takes a different number of objects';
   let r: Extract<EditResult, { ok: true }> = {
     ok: true,
@@ -64,8 +70,9 @@ export function tryTool(
   want: Fit,
   env: EditorEnv,
   value?: string,
+  own?: OwnTool,
 ): EditResult | string | undefined {
-  const picked = applyEdit(state, { kind: 'tool', tool }, env);
+  const picked = applyEdit(state, toolEdit(tool, own), env);
   if (!picked.ok) return picked.reason;
   const chosen =
     value === undefined ? picked : applyEdit(picked.state, { kind: 'toolValue', value }, env);

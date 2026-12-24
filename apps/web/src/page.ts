@@ -41,6 +41,8 @@ import { LIGHT_THEME } from './render';
 import { useSettled } from './settled';
 import { EditorStore, useSnapshot, type Snapshot } from './store';
 import { TestRuns } from './test-runs';
+import { ToolShelf, withShelf } from './my-tools';
+import type { ToolsStart } from './ToolsDialog';
 import { DiscoveryRuns } from './discovery-runs';
 import { TestHost } from './worker/host';
 
@@ -54,6 +56,7 @@ export type Dialog =
   | { readonly kind: 'share'; readonly problem?: string }
   | { readonly kind: 'report'; readonly text: string }
   | { readonly kind: 'export'; readonly format: ExportFormat }
+  | { readonly kind: 'tools'; readonly start: ToolsStart }
   | null;
 
 /** Developer readouts are on from the start with `?dev=1` in the address (Run 9b). */
@@ -76,10 +79,8 @@ export function usePage() {
   const onInternal = useCallback((m: string) => {
     setInternal(m);
   }, []);
-  const store = useMemo(
-    () => new EditorStore({ registry: createRegistry() }, onInternal),
-    [onInternal],
-  );
+  const shelf = useMemo(() => new ToolShelf(createRegistry()), []);
+  const store = useMemo(() => new EditorStore(withShelf(shelf), onInternal), [shelf, onInternal]);
   const host = useMemo(() => new TestHost(), []);
   const runs = useMemo(() => new TestRuns(host, onInternal), [host, onInternal]);
   const discovery = useMemo(
@@ -112,7 +113,7 @@ export function usePage() {
   const sceneOf = useCallback(() => sceneRef.current, []);
   const about = useMemo(() => ({ pwa, host }), [pwa, host]);
   return {
-    ...{ internal, setInternal, onInternal, store, runs, discovery },
+    ...{ internal, setInternal, onInternal, store, shelf, runs, discovery },
     ...{ snap, scene, sceneOf, about },
   };
 }
@@ -287,6 +288,9 @@ function actions(env: HeaderEnv) {
       } catch (e) {
         env.setDialog({ kind: 'share', problem: e instanceof Error ? e.message : String(e) });
       }
+    },
+    onTools: () => {
+      env.setDialog({ kind: 'tools', start: {} });
     },
     onHandout: () => {
       try {

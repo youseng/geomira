@@ -46,6 +46,10 @@ import * as textBoxMod from '../src/text-box';
 import * as measurementsMod from '../src/measurements';
 import * as selectionActionsMod from '../src/selection-actions';
 import * as selectionToolMod from '../src/selection-tool';
+import * as ownToolMod from '../src/own-tool';
+import * as toolLibraryMod from '../src/tool-library';
+import * as toolMakerMod from '../src/tool-maker';
+import * as toolSampleMod from '../src/tool-sample';
 import * as toolSearchMod from '../src/tool-search';
 import * as toolFormMod from '../src/tool-form';
 import * as selectionBuildMod from '../src/selection-build';
@@ -237,6 +241,51 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
     ],
   },
   './text-box': { module: textBoxMod, names: ['textBoxStep', 'textOf'] },
+  './own-tool': {
+    module: ownToolMod,
+    names: [
+      'activeTool',
+      'missingCommands',
+      'ownCalls',
+      'ownCommands',
+      'ownDefinition',
+      'ownEnv',
+      'ownNumbers',
+      'ownUI',
+      'resultName',
+      'sameDefinition',
+    ],
+  },
+  './tool-library': {
+    module: toolLibraryMod,
+    names: [
+      'mentioned',
+      'ownedTools',
+      'printLibrary',
+      'readLibrary',
+      'removeTool',
+      'saveTool',
+      'updateFigure',
+      'withTyped',
+    ],
+  },
+  './tool-maker': {
+    module: toolMakerMod,
+    names: [
+      'EMPTY_DRAFT',
+      'draftFromText',
+      'draftOf',
+      'draftText',
+      'newStep',
+      'newToolName',
+      'readDraft',
+      'stepTools',
+    ],
+  },
+  './tool-sample': {
+    module: toolSampleMod,
+    names: ['toolSample'],
+  },
   './tool-search': {
     module: toolSearchMod,
     names: ['SEARCH_LIMIT', 'initialsOf', 'searchTools', 'searchWords'],

@@ -3,9 +3,9 @@ import { createRegistry } from '@geomira/kernel/registry';
 import { toolDemo } from '@geomira/editor/tool-demo';
 import type { ToolId } from '@geomira/editor/tool-state';
 import { sceneBounds } from '@geomira/scene/bounds';
-import { layout, type Path } from '@geomira/scene/display';
 import type { Scene } from '@geomira/scene/types';
 import { fitViewport, type Vec2 } from '@geomira/scene/viewport';
+import { picturePaths } from './scene-picture';
 import { spotOf } from './selbar-place';
 
 const SIZE = { width: 264, height: 118 };
@@ -17,19 +17,6 @@ const ROUNDS = 2;
 
 const n = (x: number) => String(Math.round(x * 100) / 100);
 
-/** SVG path data of one drawn path. An arc is short segments: the picture is small. */
-function pathData(p: Path): string {
-  const line = (pts: readonly Vec2[]) =>
-    pts.map((q, i) => `${i === 0 ? 'M' : 'L'}${n(q.x)} ${n(q.y)}`).join('');
-  if (p.kind === 'poly') return line(p.pts) + (p.closed ? 'Z' : '');
-  const [from, to] = p.kind === 'dot' ? [0, 2 * Math.PI] : [p.from, p.to];
-  const pts = Array.from({ length: 65 }, (_, i) => {
-    const a = from + ((to - from) * i) / 64;
-    return { x: p.c.x + p.r * Math.cos(a), y: p.c.y - p.r * Math.sin(a) };
-  });
-  return line(pts);
-}
-
 function useDemo(tool: ToolId) {
   const registry = useMemo(() => createRegistry(), []);
   return useMemo(() => {
@@ -40,16 +27,12 @@ function useDemo(tool: ToolId) {
       primitives: [...demo.sample.primitives, ...demo.made.primitives],
     };
     const view = { size: SIZE, viewport: fitViewport(sceneBounds(all), SIZE, MARGIN) };
-    const paths = (scene: Scene) =>
-      layout(scene, view).items.flatMap((i) =>
-        i.paths.map((p) => ({ id: i.id, dot: p.kind === 'dot', d: pathData(p), path: p })),
-      );
-    const sample = paths(demo.sample);
+    const sample = picturePaths(demo.sample, view);
     const spots = demo.picks.flatMap((id) => {
       const path = sample.find((p) => p.id === id)?.path;
       return (path === undefined ? undefined : spotOf(path, SIZE)) ?? [];
     });
-    return { sample, made: paths(demo.made), spots };
+    return { sample, made: picturePaths(demo.made, view), spots };
   }, [tool, registry]);
 }
 

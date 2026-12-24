@@ -30,6 +30,7 @@ import { envFor, type EditorEnv, type EditorState } from './state';
 import { moveCountError } from './move-config';
 import { traceStatements } from './trace-command';
 import { TOOLS, type ToolUI } from './tools';
+import { withTyped } from './tool-library';
 
 export type CommandResult =
   | { readonly kind: 'edit'; readonly result: Extract<EditResult, { ok: true }> }
@@ -142,7 +143,10 @@ function statementsCommand(
   env: EditorEnv,
   size?: Size,
 ): CommandResult {
-  const lines = print(state.doc).trimEnd().split('\n');
+  // The user's own tools join the figure with the statement that calls them (ADR-0280).
+  const typed = withTyped(state.doc, line, env.library ?? []);
+  const own = typed === undefined ? state : { ...state, doc: typed };
+  const lines = print(own.doc).trimEnd().split('\n');
   const origins = new Map<number, CommandOrigin>();
   const pieces = splitStatements(line).flatMap((piece) =>
     traceStatements(piece.text).map((text) => ({ ...piece, text })),
@@ -153,7 +157,7 @@ function statementsCommand(
     const index = replacedLine(lines, piece.text) ?? lines.length;
     const tri = triangleRequest(piece.text);
     const rhs = unnamedRhs(piece.text);
-    let current = state;
+    let current = own;
     if (origins.has(index + 1) || (origins.size > 0 && (tri || rhs !== undefined))) {
       // Allocate names and locate vertices against the valid prefix, without committing it.
       const prefix = validateBatch(state, lines, origins, line.length, env);
@@ -219,6 +223,13 @@ function wordAt(text: string, cursor: number): { word: string; start: number } {
   const before = text.slice(0, Math.max(0, Math.min(cursor, text.length)));
   const m = /[@\\\p{L}_][\p{L}\p{N}_']*$/u.exec(before);
   return m === null ? { word: '', start: before.length } : { word: m[0], start: m.index };
+}
+
+/** The figure's tools and the user's own, for completions. */
+function typingEnv(state: EditorState, env: EditorEnv): EditorEnv {
+  const library = env.library ?? [];
+  const names = library.map((c) => `${c.name}(`).join(' ');
+  return envFor(withTyped(state.doc, names, library) ?? state.doc, env);
 }
 
 function toolCompletions(env: EditorEnv): Completion[] {
@@ -287,7 +298,7 @@ export function completions(
   const head = text.slice(0, start + word.length);
   const w = word.toLowerCase();
   const seen = new Set<string>();
-  return candidates(state, head, envFor(state.doc, env))
+  return candidates(state, head, typingEnv(state, env))
     .filter((c) => c.label.toLowerCase().startsWith(w) && c.label !== word)
     .filter((c) => {
       const key = `${c.kind}:${c.label}`;

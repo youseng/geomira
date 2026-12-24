@@ -1,5 +1,54 @@
 # STATUS
 
+## Commands, stage 2: My tools (ADR-0280) • NOT ACCEPTED, awaiting maintainer review
+
+Base: stage 1 below. Making, keeping and using commands without typing.
+
+### Done
+
+- A command from chosen objects; asking for an object or a number instead → `packages/lang/test/command-make.test.ts`
+- Picking the inputs, number fields, typing a saved tool, the saved list, the form and its text, changing a tool with its uses → `packages/editor/test/own-tools.test.ts`
+- In the app, on desktop and phone: from a drawing to a saved tool and a use of it, after a reload, from the search, by typing, change with undo, delete, keep, expand, and refusal → `apps/web/e2e/my-tools.spec.ts`
+
+### Not done
+
+Stage 3 (`otherwise`, `repeat`, sharing tools as files, ready-made examples).
+
+### Known bugs
+
+None new. Those of the sections below remain.
+
+### Uncertain
+
+None.
+
+### Changed frozen tests
+
+Justified by ADR-0280. All three only gain the new public names:
+
+- `packages/kernel/test/exports.test.ts`
+- `packages/lang/test/exports.test.ts`
+- `packages/editor/test/exports.test.ts`
+
+### Acceptance command output
+
+`pnpm typecheck` and `pnpm lint`: no finding. `pnpm depcruise`: no violation (1564 modules, 9665 dependencies). `pnpm rules`:
+
+```
+ok   tolerance: 2596 files scanned, 0 violation(s)
+ok   file-length: 2596 files scanned, 0 violation(s)
+ok   test-count: 7393 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2596 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2596 files scanned, 0 violation(s)
+```
+
+Unit tests in four parts: 2750, 2581, 698 and 1194 passed. Chromium on both builds: public 605 passed and 2 failed; internal 620 passed and 5 failed. One failure was real: on a phone the group pushed the end of the tool strip away. It now stands at the start, once there is a tool, and `design-mobile`, `workspace`, `header` and `my-tools` were run again and passed. The other failures are pictures drawn with this container's fonts, and the change of pixel ratio in this container's browser. CI checks all of them.
+
+### Requests
+
+None.
+
 ## Commands, stage 1: define, use, save and share (ADR-0279) • NOT ACCEPTED, awaiting maintainer review
 
 Base `c4b69dd3`. The maintainer asked for custom commands, in three stages. This is the first: the language, the figure and everything that reads a figure. Making a command from a drawing or a form is stage 2.

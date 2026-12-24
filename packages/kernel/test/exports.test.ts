@@ -3,10 +3,6 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import pkg from '../package.json' with { type: 'json' };
 import * as ink from '../src/ink';
-import * as command from '../src/command';
-import * as commandEdit from '../src/command-edit';
-import * as commandExpand from '../src/command-expand';
-import * as commandRestore from '../src/command-restore';
 import * as context from '../src/context';
 import * as condition from '../src/condition';
 import * as constructionKey from '../src/construction-key';
@@ -41,6 +37,7 @@ import * as mobius from '../src/transform/mobius';
 import * as applyMap from '../src/transform/apply-map';
 import * as ideal from '../src/ideal';
 import * as conic from '../src/conic';
+import { COMMAND_SURFACE } from './helpers/command-surface';
 
 /** The public modules of @geomira/kernel (ADR-0002) and the runtime names each exports. */
 const SURFACE: Record<string, { module: object; names: string[] }> = {
@@ -155,31 +152,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
       'exprDepth',
     ],
   },
-  './command': {
-    module: command,
-    names: [
-      'commandProblem',
-      'commandSize',
-      'commandStyle',
-      'inputCapability',
-      'inputKinds',
-      'mainStep',
-      'neededSteps',
-      'resultSteps',
-      'stepId',
-      'stepProblem',
-      'stepTool',
-    ],
-  },
-  './command-edit': {
-    module: commandEdit,
-    names: ['commandUsers', 'expandObject', 'removeCommand', 'setCommand'],
-  },
-  './command-restore': { module: commandRestore, names: ['restoreCommands'] },
-  './command-expand': {
-    module: commandExpand,
-    names: ['expandDocument', 'freshName', 'inlineCommands', 'usesCommand'],
-  },
+  ...COMMAND_SURFACE,
   './evaluate': { module: evaluate, names: ['evaluate', 'evaluateFrom', 'expressionValue'] },
   './docs': {
     module: docs,

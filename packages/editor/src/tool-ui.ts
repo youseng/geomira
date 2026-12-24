@@ -31,7 +31,10 @@ export type PickKind =
   /** apply(T, X), including conics, annotations and ideal points chosen in the panel. */
   | 'mapped_figure'
   | 'mirror'
-  | 'transform';
+  | 'transform'
+  /** The inputs a command asks for by these kinds (ADR-0280). */
+  | 'conic'
+  | 'polygon';
 
 export interface ToolStep {
   readonly pick: PickKind;
@@ -70,6 +73,8 @@ export type Build =
   | { readonly kind: 'textBox' }
   /** claim <kind>(picks…) (the claim tool's kind is in the tool state). */
   | { readonly kind: 'claim' }
+  /** A command: its definition is in the tool state (own-tool.ts, ADR-0280); `form`: its call. */
+  | { readonly kind: 'own'; readonly form: string }
   /** A derived layer of the active layer under the picked transform. */
   | { readonly kind: 'derivedLayer' };
 

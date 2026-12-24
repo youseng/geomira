@@ -5,11 +5,11 @@
  */
 import type { EditorState } from './state';
 import { filledSteps, openSteps, pendingPair, stepsOf } from './tool-steps';
-import { toolUI } from './tools';
+import { activeTool } from './own-tool';
 
 /** Whether a tool with a rest step has its picks and may end now (ADR-0051: say so). */
 function finishable(state: EditorState): boolean {
-  const tool = toolUI(state.tool);
+  const tool = activeTool(state);
   if (tool === undefined) return false;
   const ts = state.toolState;
   const { steps, rest } = stepsOf(tool, ts);
@@ -26,12 +26,13 @@ export function toolPrompt(state: EditorState): string {
     if (t.driver === null) return 'Trace · Pick the moving point. Shift-click adds another target.';
     return 'Trace · Check the path and choose Draw. Press Escape to clear the picks.';
   }
-  const tool = toolUI(state.tool);
+  const tool = activeTool(state);
   if (tool === undefined) return '';
   const ts = state.toolState;
   if (tool.build.kind === 'text' && ts.picks.length > 0) return `${tool.label}: type the text`;
   const open = openSteps(tool, ts);
   const [first] = open;
+  if (first === undefined && tool.build.kind === 'own') return `${tool.label}: click to make it`;
   if (first === undefined) return `${tool.label}: ${tool.help}`;
   const pair = tool.pair;
   // ADR-0045: a second object of the filled step's kind completes the tool too.

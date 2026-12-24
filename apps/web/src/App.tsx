@@ -123,6 +123,24 @@ function PanelView({ app }: { app: AppState }) {
   );
 }
 
+/** The dialog that is open, over the page. */
+function AppDialog({ app }: { app: AppState }) {
+  const { page, setDialog } = app;
+  return (
+    <DialogView
+      dialog={app.dialog}
+      store={page.store}
+      shelf={page.shelf}
+      onUseTool={app.own.use}
+      size={app.size}
+      onError={page.onInternal}
+      onClose={() => {
+        setDialog(null);
+      }}
+    />
+  );
+}
+
 /**
  * Geomira (SPEC §15) in Geomdraw's layout (Run 9b): the top bar, the tool palette, the canvas
  * with its tool controls, status line and brief claim feedback, the command line, the panels
@@ -132,7 +150,7 @@ function PanelView({ app }: { app: AppState }) {
  */
 function Workspace() {
   const app = useApp();
-  const { page, commandRef, dialog, setDialog, header, size, tools, workspace } = app;
+  const { page, commandRef, header, size, tools, workspace } = app;
   const { store, snap, scene } = page;
   const settled = useSettled(snap.state);
   const [recoveryHost, setRecoveryHost] = useState<HTMLDivElement | null>(null);
@@ -149,7 +167,12 @@ function Workspace() {
           onRecoveryHost={setRecoveryHost}
           showTab={app.panels.showTab}
         />
-        <ToolsView {...{ store, tools, workspace }} state={settled} onDiscover={app.discover} />
+        <ToolsView
+          {...{ store, tools, workspace }}
+          own={app.own}
+          state={settled}
+          onDiscover={app.discover}
+        />
         <Stage>
           <Boundary part="canvas" onError={page.onInternal} retry={snap.state.doc}>
             <Canvas app={app} />
@@ -176,15 +199,7 @@ function Workspace() {
         <StyleCardView app={app} />
         <ToolCardView tools={app.tools} workspace={app.workspace} />
         <PointDialog store={store} active={snap.state.tool === 'condition_point'} />
-        <DialogView
-          dialog={dialog}
-          store={store}
-          size={size}
-          onError={page.onInternal}
-          onClose={() => {
-            setDialog(null);
-          }}
-        />
+        <AppDialog app={app} />
       </div>
     </AboutContext.Provider>
   );

@@ -11,7 +11,12 @@
  */
 import { bindSolutionBranches, promoteSolutionLabels } from '@geomira/kernel/condition';
 import { evalContextFor } from '@geomira/kernel/context';
-import { MAIN_LAYER_ID, type Document, type Viewport } from '@geomira/kernel/document';
+import {
+  MAIN_LAYER_ID,
+  type CommandDef,
+  type Document,
+  type Viewport,
+} from '@geomira/kernel/document';
 import { evaluate, evaluateFrom, type Evaluation } from '@geomira/kernel/evaluate';
 import type { Registry } from '@geomira/kernel/registry';
 import { FloatField } from '@geomira/num/float-field';
@@ -21,6 +26,8 @@ import { idleTool, type ToolId, type ToolState } from './tool-state';
 
 export interface EditorEnv {
   readonly registry: Registry;
+  /** The user's own tools (tool-library.ts, ADR-0280), which a figure takes up when it uses them. */
+  readonly library?: readonly CommandDef[];
 }
 
 /** The environment with the document's own commands among the tools (ADR-0279). */
@@ -141,7 +148,7 @@ function prunedTool(t: ToolState, ids: ReadonlySet<number>): ToolState {
         : [...trace.targets, trace.driver, trace.path];
   return t.picks.every((id) => ids.has(id)) && tracing.every((id) => id === null || ids.has(id))
     ? t
-    : idleTool(t.claimKind, t.value, t.typed, t.mapOnly === true);
+    : idleTool(t.claimKind, t.value, t.typed, t.mapOnly === true, t.own);
 }
 
 /**

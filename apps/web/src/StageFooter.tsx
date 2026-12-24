@@ -42,6 +42,7 @@ export function StageFooter({ app }: { app: AppState }) {
             ...{ suggestions: app.tools.suggestions, onBuild: app.tools.build },
             onPreview: app.tools.preview,
           }}
+          onMakeTool={app.own.make}
           use={{ starts: app.tools.starts, onUse: app.choose }}
           spot={spot}
         />

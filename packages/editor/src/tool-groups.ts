@@ -6,7 +6,7 @@
  * (the circumcenter beside the circumcircle, an inversion beside its variants). Presentation
  * only: the tools, their keys and their help stay in tools.ts.
  */
-import type { ToolId } from './tool-state';
+import type { TableTool, ToolId } from './tool-state';
 import { TOOLS, type ToolUI } from './tools';
 
 export type ToolGroupId =
@@ -26,7 +26,7 @@ export interface ToolGroup {
   readonly tools: readonly ToolUI[];
 }
 
-const GROUP_OF: Readonly<Record<ToolId, ToolGroupId>> = {
+const GROUP_OF: Readonly<Record<TableTool, ToolGroupId>> = {
   move: 'points',
   condition_point: 'points',
   move_such_that: 'points',
@@ -165,7 +165,7 @@ const ORDER: Readonly<Partial<Record<ToolGroupId, readonly ToolId[]>>> = {
 
 /** A group's tools: in its own order if it has one (a tool missing from it goes last), else the table's. */
 function toolsOf(id: ToolGroupId): readonly ToolUI[] {
-  const tools = TOOLS.filter((t) => GROUP_OF[t.id] === id);
+  const tools = TOOLS.filter((t) => t.id !== 'own' && GROUP_OF[t.id] === id);
   const order = ORDER[id];
   if (order === undefined) return tools;
   const rank = (t: ToolUI) => {
@@ -180,9 +180,9 @@ export const TOOL_GROUPS: readonly ToolGroup[] = Object.freeze(
   LABELS.map((g) => ({ ...g, tools: toolsOf(g.id) })),
 );
 
-/** The group of a tool. */
-export function toolGroup(id: ToolId): ToolGroupId {
-  return GROUP_OF[id];
+/** The group of a tool of the palette; a tool of the user's is in none. */
+export function toolGroup(id: ToolId): ToolGroupId | undefined {
+  return id === 'own' ? undefined : GROUP_OF[id];
 }
 
 /** How a tool's key is shown on its button: a letter in capitals, "⇧N" for a Shift letter. */

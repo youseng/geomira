@@ -97,7 +97,7 @@ const RESERVED: readonly string[] = Object.freeze([
 ]);
 
 /** Tools whose value belongs to a named object of a figure, not to a step. */
-const FIGURE_ONLY: readonly string[] = Object.freeze([
+export const FIGURE_ONLY: readonly string[] = Object.freeze([
   ...['trace', 'trace_fit', 'condition_member', 'condition_path'],
 ]);
 

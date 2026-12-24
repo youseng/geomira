@@ -7,6 +7,8 @@
 import type { ToolId } from './tool-state';
 
 export const TOOL_ALIASES: Readonly<Record<ToolId, readonly string[]>> = Object.freeze({
+  // A tool of the user's is found by its own name and words.
+  own: [],
   move: ['select', 'drag', 'pointer', 'arrow'],
   trace: ['trace locus', 'locus tracing', 'envelope', 'trace path', 'reverse trace', 'sweep'],
   move_such_that: ['snap point', 'move to locus', 'solve conditions'],

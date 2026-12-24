@@ -22,6 +22,7 @@
     "./grammar": "./src/grammar.ts",
     "./docs": "./src/docs.ts",
     "./same-construction": "./src/same-construction.ts",
+    "./print-expr": "./src/print-expr.ts",
     "./print-claim": "./src/print-claim.ts",
     "./lexer": "./src/lexer.ts"
   },

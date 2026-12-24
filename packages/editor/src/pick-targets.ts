@@ -14,7 +14,7 @@ import { fits, HIT_KINDS } from './pick-kinds';
 import type { EditorState } from './state';
 import type { ToolId } from './tool-state';
 import { mayRepeat, openSteps } from './tool-steps';
-import { toolUI } from './tools';
+import { activeTool } from './own-tool';
 
 /** The drawn kinds a ring can mark. */
 const RINGED: readonly string[] = Object.freeze(['line', 'circle', 'conic', 'polygon']);
@@ -24,7 +24,7 @@ const UNGUIDED: readonly ToolId[] = Object.freeze(['move', 'draw', 'condition_po
 
 /** The ids of the objects the active tool's next pick may take (see the module comment). */
 export function pickTargets(state: EditorState): ReadonlySet<number> {
-  const tool = toolUI(state.tool);
+  const tool = activeTool(state);
   if (tool === undefined || UNGUIDED.includes(tool.id)) return new Set();
   const ts = state.toolState;
   const picks = openSteps(tool, ts)

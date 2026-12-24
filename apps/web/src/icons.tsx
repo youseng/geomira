@@ -4,7 +4,7 @@
  * Buttons provide their own accessible names, so the symbols are decorative.
  */
 import type { ReactNode } from 'react';
-import type { ToolId } from '@geomira/editor/tool-state';
+import type { TableTool, ToolId } from '@geomira/editor/tool-state';
 import { dot, guide, resultDot, resultPath } from './icon-parts';
 import { CENTER_ICONS } from './icons-centers';
 import { MAP_ICONS } from './icons-inversion';
@@ -12,7 +12,7 @@ import { MARK_ICONS } from './icons-marks';
 import { PROJECTIVE_ICONS } from './icons-projective';
 import { SIMILITUDE_ICONS } from './icons-similitude';
 
-const TOOL_PARTS: Readonly<Record<ToolId, ReactNode>> = {
+const TOOL_PARTS: Readonly<Record<TableTool, ReactNode>> = {
   ...CENTER_ICONS,
   ...MAP_ICONS,
   ...MARK_ICONS,
@@ -236,7 +236,7 @@ function ToolSvg({ tool }: { tool: ToolId }) {
       aria-hidden="true"
       focusable="false"
     >
-      {TOOL_PARTS[tool]}
+      {tool === 'own' ? <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9Z" /> : TOOL_PARTS[tool]}
     </svg>
   );
 }
