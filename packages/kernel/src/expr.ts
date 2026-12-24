@@ -182,3 +182,55 @@ function selectorEquals(s: Selector, t: Selector): boolean {
   if (s.kind === 'on_arc' && t.kind === 'on_arc' && s.not !== t.not) return false;
   return listEquals(selectorExprs(s), selectorExprs(t));
 }
+
+/** The selector with every expression in it replaced. */
+export function mapSelector(s: Selector, m: (e: Expr) => Expr): Selector {
+  switch (s.kind) {
+    case 'same_side':
+    case 'opposite_side':
+      return { kind: s.kind, q: m(s.q), l: m(s.l) };
+    case 'on_arc':
+      return { kind: 'on_arc', b: m(s.b), c: m(s.c), a: m(s.a), not: s.not };
+    case 'between':
+      return { kind: 'between', a: m(s.a), b: m(s.b) };
+    case 'inside':
+    case 'outside':
+      return { kind: s.kind, c: m(s.c) };
+    case 'other':
+      return s.rest === undefined
+        ? { kind: 'other', p: m(s.p) }
+        : { kind: 'other', p: m(s.p), rest: [m(s.rest[0]), m(s.rest[1])] };
+    case 'near':
+    case 'far_from':
+      return { kind: s.kind, p: m(s.p) };
+    case 'along':
+    case 'orient':
+      return { kind: s.kind, sign: s.sign };
+    default:
+      return assertNever(s, 'selector');
+  }
+}
+
+/** The expression with every reference replaced, and every tool name when `tool` is given. */
+export function mapExpr(
+  e: Expr,
+  to: (id: number) => Expr,
+  tool: (name: string) => string = (name) => name,
+): Expr {
+  const m = (x: Expr): Expr => mapExpr(x, to, tool);
+  switch (e.kind) {
+    case 'ref':
+      return to(e.id);
+    case 'lit':
+    case 'str':
+      return e;
+    case 'call':
+      return call(
+        tool(e.tool),
+        e.args.map(m),
+        e.selectors.map((s) => mapSelector(s, m)),
+      );
+    default:
+      return assertNever(e, 'expression');
+  }
+}

@@ -3,6 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import pkg from '../package.json' with { type: 'json' };
 import * as ink from '../src/ink';
+import * as command from '../src/command';
+import * as commandEdit from '../src/command-edit';
+import * as commandExpand from '../src/command-expand';
+import * as commandRestore from '../src/command-restore';
 import * as context from '../src/context';
 import * as condition from '../src/condition';
 import * as constructionKey from '../src/construction-key';
@@ -85,7 +89,16 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   },
   './expr': {
     module: expr,
-    names: ['call', 'exprEquals', 'lit', 'ref', 'refsOf', 'selectorExprs'],
+    names: [
+      'call',
+      'exprEquals',
+      'lit',
+      'mapExpr',
+      'mapSelector',
+      'ref',
+      'refsOf',
+      'selectorExprs',
+    ],
   },
   './names': {
     module: names,
@@ -95,6 +108,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
     module: document,
     names: [
       'DOCUMENT_VERSION',
+      'INPUT_KINDS',
       'MAIN_LAYER_ID',
       'emptyDocument',
       'findLayer',
@@ -129,7 +143,43 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   './registry': { module: registry, names: ['createRegistry', 'rejection'] },
   './context': { module: context, names: ['contextProblem', 'evalContextFor'] },
   './figure-size': { module: figureSize, names: ['figureDiameter'] },
-  './limits': { module: limits, names: ['FLOAT_ARG_LIMIT', 'MAX_EXPR_DEPTH', 'exprDepth'] },
+  './limits': {
+    module: limits,
+    names: [
+      'FLOAT_ARG_LIMIT',
+      'MAX_COMMANDS',
+      'MAX_COMMAND_CALLS',
+      'MAX_COMMAND_INPUTS',
+      'MAX_COMMAND_STEPS',
+      'MAX_EXPR_DEPTH',
+      'exprDepth',
+    ],
+  },
+  './command': {
+    module: command,
+    names: [
+      'commandProblem',
+      'commandSize',
+      'commandStyle',
+      'inputCapability',
+      'inputKinds',
+      'mainStep',
+      'neededSteps',
+      'resultSteps',
+      'stepId',
+      'stepProblem',
+      'stepTool',
+    ],
+  },
+  './command-edit': {
+    module: commandEdit,
+    names: ['commandUsers', 'expandObject', 'removeCommand', 'setCommand'],
+  },
+  './command-restore': { module: commandRestore, names: ['restoreCommands'] },
+  './command-expand': {
+    module: commandExpand,
+    names: ['expandDocument', 'freshName', 'inlineCommands', 'usesCommand'],
+  },
   './evaluate': { module: evaluate, names: ['evaluate', 'evaluateFrom', 'expressionValue'] },
   './docs': {
     module: docs,

@@ -111,6 +111,7 @@ function gliderDefault(st: State, obj: Expr): readonly Expr[] | string {
 export function exprEnv(st: State): ExprEnv {
   return {
     registry: st.registry,
+    brokenCommand: (name) => st.brokenCommands.get(name),
     resolve: (name, span) => {
       const id = st.ids.get(name);
       if (id === undefined) unresolved(st, name, span);

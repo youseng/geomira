@@ -8,6 +8,7 @@
  */
 import { assertNever } from '@geomira/num/assert';
 import { createRng, type Seed } from '@geomira/num/rng';
+import { expandDocument } from '@geomira/kernel/command-expand';
 import type { Document } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
 import { EXACT_BUDGET_BITS } from './constants';
@@ -84,11 +85,12 @@ function current(prep: Prepared, options: EvalOptions): ClaimValue {
  * Each call starts from the original coordinates and a fresh noise stream.
  */
 export function evalAtMoves(
-  doc: Document,
+  written: Document,
   claimId: number,
   registry: Registry,
   options: EvalOptions = {},
 ): (moves: readonly Assignment[]) => ClaimValue {
+  const { doc } = expandDocument(written, registry);
   const p = prepare(doc, claimId, registry, options.kinds);
   const fresh = (moves: readonly Assignment[]) =>
     evalClaim(writeFree(doc, moves), claimId, registry, options);

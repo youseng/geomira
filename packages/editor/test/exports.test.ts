@@ -83,7 +83,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   },
   './state': {
     module: stateMod,
-    names: ['LOG_LENGTH', 'createEditor', 'evaluationOf', 'reevaluate', 'withDocument'],
+    names: ['LOG_LENGTH', 'createEditor', 'envFor', 'evaluationOf', 'reevaluate', 'withDocument'],
   },
   './edit': { module: editMod, names: ['applyEdit'] },
   './result': { module: resultMod, names: ['done', 'refuse', 'viewportProblem'] },

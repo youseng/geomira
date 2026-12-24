@@ -5,6 +5,10 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### Commands (ADR-0279)
+
+- Define your own tool in the **Text** panel, for example the circle of Apollonius, and use it like any other: `c = apollonius(A, B, 3)`. It can ask for points, lines, circles, conics, polygons and numbers, and use every tool and your other commands. Files and links carry it. [How to write a command](docs/workspace.md#make-a-command)
+
 ### New look (ADR-0278)
 
 - Use the same modern buttons, fields, lists and switches in every panel, menu and dialog, in light and dark. On a phone each one is large enough for a finger.

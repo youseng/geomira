@@ -28,7 +28,14 @@ symbol escapes: "\\angle" = "∠", "\\measuredangle" = "∡", "\\cdot" = "·", "
 
 (* ---- statements: one per line ---- *)
 statement     = definition | claimStmt | assumeStmt | triangleStmt | styleStmt | labelStmt
-              | conditionalPoint | directive ;
+              | conditionalPoint | directive | commandHead | resultStmt | "end" ;
+commandHead   = "command" , otherName , "(" , input , { "," , input } , ")" , [ string ] ;
+                                    (* its steps follow, one definition per line, then "end" (ADR-0279) *)
+input         = pointName , [ ":" , "point" ]
+              | name , ":" , inputKind , [ "=" , number ] ;  (* a default: numbers only, after the others *)
+inputKind     = "point" | "line" | "ray" | "segment" | "circle" | "conic" | "polygon" | "triangle"
+              | "number" ;
+resultStmt    = "result" , definition ;                     (* only between commandHead and "end" *)
 conditionalPoint = pointName , [ "lies on" , location ] , "such that" , locusCondition , { "," , choice } ;
 location      = [ "segment" | "ray" | "line" | "circle" ] , expr ;
 locusCondition: PA = PE, PA = 3, PA = BC, PA = k·PB, PA/PB = k, ∠APB = θ, ∠ABP = ∠XYZ,
@@ -72,7 +79,9 @@ unary         = "-" , number                                (* glued: a negative
 primary       = number | name | call | "angle" , pointName , pointName , pointName
               | "(" , expr , ")" | "(" , expr , "," , expr , ")" ;
                                                             (* (x, y) is point(x, y) *)
-call          = tool , "(" , [ args ] , ")" ;               (* tool: a registry name *)
+call          = tool , "(" , [ args ] , ")" ;               (* tool: a registry name, a command of the
+                                                               figure, or command.step for one of
+                                                               its steps *)
 args          = arg , { "," , arg } , { "," , selector } | selector , { "," , selector } ;
 arg           = expr | string ;                             (* on(obj) gets an explicit parameter;
                                                                a string only as a whole argument:

@@ -52,7 +52,21 @@ export function useScriptCompletion(
     setCursor(at);
     offer(false);
   };
-  return { cursor, active, setActive, offered, offer, focused, focus, list, select, accept };
+  // The commands of the text up to here, or of the figure while nothing is being completed.
+  const registry = applier.env.registry.forDocument(priorDoc);
+  return {
+    registry,
+    cursor,
+    active,
+    setActive,
+    offered,
+    offer,
+    focused,
+    focus,
+    list,
+    select,
+    accept,
+  };
 }
 export type ScriptCompletion = ReturnType<typeof useScriptCompletion>;
 

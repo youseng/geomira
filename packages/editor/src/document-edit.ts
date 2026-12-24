@@ -57,6 +57,9 @@ export function textProblem(
     case 'applyView':
     case 'removeView':
     case 'renameView':
+    case 'setCommand':
+    case 'removeCommand':
+    case 'expandCommand':
     case 'removeClaim':
     case 'renameClaim':
     case 'removeAssumption':

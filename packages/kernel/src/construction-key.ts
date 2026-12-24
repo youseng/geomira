@@ -26,7 +26,7 @@ import { exprKinds, objectKinds, type KindTable } from './derived';
 import type { DocObject, Document } from './document';
 import { selectorExprs, type CallExpr, type Expr, type Selector } from './expr';
 import { fits, type ArgKinds } from './kinds';
-import type { Registry } from './registry';
+import type { Registry } from './registry-type';
 import type { ArgSymmetry, Sameness, ToolSpec } from './tool';
 
 /** Equal keys ⇔ the same construction. */
@@ -74,9 +74,10 @@ export interface SameOptions {
 export function sameConstruction(
   doc: Document,
   def: Expr,
-  registry: Registry,
+  given: Registry,
   options: SameOptions = {},
 ): DocObject | undefined {
+  const registry = given.forDocument(doc);
   const kinds = options.kinds ?? objectKinds(doc, registry);
   const key = constructionKey(def, registry, kinds);
   if (key === undefined) return undefined;

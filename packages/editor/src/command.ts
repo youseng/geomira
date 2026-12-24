@@ -26,7 +26,7 @@ import { commandName, unnamedRhs } from './command-names';
 import { triangleCommand, triangleRequest } from './command-triangle';
 import { applyEdit } from './edit';
 import type { EditResult } from './result';
-import type { EditorEnv, EditorState } from './state';
+import { envFor, type EditorEnv, type EditorState } from './state';
 import { moveCountError } from './move-config';
 import { traceStatements } from './trace-command';
 import { TOOLS, type ToolUI } from './tools';
@@ -48,6 +48,9 @@ const KEYWORDS: readonly string[] = Object.freeze([
   'points',
   'style',
   'label',
+  'command',
+  'result',
+  'end',
   '@layer',
   '@view',
   '@viewport',
@@ -94,7 +97,7 @@ function duplicateDefinition(
     const before = old.objects.find((x) => x.id === o.id);
     if (o.managedBy !== undefined || (before !== undefined && exprEquals(before.def, o.def)))
       continue;
-    const same = sameConstruction(neu, o.def, env.registry, { except: o.id });
+    const same = sameConstruction(neu, o.def, env.registry.forDocument(neu), { except: o.id });
     if (same === undefined) continue;
     const m = sameConstructionMessage(o.name, same, names);
     return error({ line: 1, column: 1, endColumn: width + 1 }, m.message, m.hint);
@@ -284,7 +287,7 @@ export function completions(
   const head = text.slice(0, start + word.length);
   const w = word.toLowerCase();
   const seen = new Set<string>();
-  return candidates(state, head, env)
+  return candidates(state, head, envFor(state.doc, env))
     .filter((c) => c.label.toLowerCase().startsWith(w) && c.label !== word)
     .filter((c) => {
       const key = `${c.kind}:${c.label}`;

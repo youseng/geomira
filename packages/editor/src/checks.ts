@@ -45,7 +45,8 @@ function misplacedString(e: Expr, asArgument: boolean): boolean {
 }
 
 /** The checks of definitions in one document (its kind tables built once). */
-function checker(doc: Document, registry: Registry): (def: Expr) => string | undefined {
+function checker(doc: Document, given: Registry): (def: Expr) => string | undefined {
+  const registry = given.forDocument(doc);
   const stat = new Map<number, readonly ValueKind[] | undefined>();
   for (const o of doc.objects)
     stat.set(

@@ -27,8 +27,9 @@ tested in v1): (inversion and Möbius maps moved to Run 14 by ADR-0032, projecti
 Run 16a by ADR-0040, conics to Run 16b by ADR-0042), the symbolic
 prover (the finder, special-position hunting and branch-fix diagnosis moved to Run 17 by
 ADR-0035 and ADR-0036), the problem library,
-write-ups, general animation, macros, accounts. Constructed numerical loci and
-single-driver sweep playback moved into the public app by ADR-0100.
+write-ups, general animation, accounts. Constructed numerical loci and
+single-driver sweep playback moved into the public app by ADR-0100. Macros became commands,
+part of v1, by ADR-0279.
 
 ### Public release boundary (ADR-0065, ADR-0093, ADR-0098, ADR-0111, ADR-0272)
 
@@ -169,7 +170,7 @@ accept → Undefined("<tool> does not accept <kind>"), so future kinds are safe 
 
 ## 5. Document model (packages/kernel/document.ts)
 Document = { version, objects (construction order), layers, views, claims, assumptions,
-viewport, meta }: the ENTIRE state.
+viewport, commands, meta }: the ENTIRE state.
 Object = { id (never reused), name (unique), def: Expr, style, layers: non-empty set,
 managedBy?: rule id }. Expr = Ref | Lit (exact) | Call(tool, Expr[], selectors).
 Nested calls are trees; inline subexpressions have NO identity (they cannot be named,
@@ -180,7 +181,11 @@ I1 names unique and grammatical, managed names reserved; I2 every Ref points to 
 EARLIER object; I3 every object has ≥ 1 existing layer; I4 each managed object sits after
 both its source and its rule's transform, and matches its rule exactly; I5 claims and
 assumptions reference existing objects; I6 ids unique, never reused; I7 views reference
-existing layers; I8 version current.
+existing layers; I8 version current; I9 command names unique, their steps refer to inputs and
+earlier steps.
+A command (ADR-0279) = { name, inputs, steps, results }: a construction the figure names and uses
+as a tool. A use is a call; `registry.forDocument(doc)` holds the tools of the figure. Law K1: a
+command gives what its steps give, bit for bit, in every field.
 
 ## 6. Tools (packages/kernel/tools/*)
 ### 6.1 ToolSpec
@@ -483,6 +488,8 @@ draw a measurement, ADR-0048) · `label X "…"` ·
 `@viewport …` · `# comment`. Expressions: nested calls, names, exact numbers (with ° for
 angles), point literals, arithmetic, selectors (`along(+)`, `orient(-)`, …) as trailing
 arguments; math functions may start a statement (`k = sqrt(t)`).
+Commands (ADR-0279): `command name(A: point, k: number = 2) "…"`, one step per line, `result` before
+what it gives, `end`. Used as `c = name(A, B)`, `X, Y = name(A, B)`, or `P = name.P(A, B)` for a step.
 The SHORT notation (ADR-0061, `printShort`) is what the text panel shows: the same text with a
 line or circle argument of point names written as a run (`foot(A, BC)`), a call of exactly three
 point names glued (`circumcenter(ABC)`) and the two branches of one call as one statement

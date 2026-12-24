@@ -1,5 +1,58 @@
 # STATUS
 
+## Commands, stage 1: define, use, save and share (ADR-0279) • NOT ACCEPTED, awaiting maintainer review
+
+Base `c4b69dd3`. The maintainer asked for custom commands, in three stages. This is the first: the language, the figure and everything that reads a figure. Making a command from a drawing or a form is stage 2.
+
+### Done
+
+- `command name(A: point, k: number = 2) … result c = … end`, then `c = name(A, B)`; several results, helpers, defaults, commands inside commands → `packages/lang/test/commands.test.ts`
+- What is a valid command, its limits and the edits (set, rename, delete, expand) → `packages/kernel/test/command.test.ts`
+- A use has the same value as its steps written out, over the doubles, Q and mod p (law K1); commands survive print and parse (law K2) → `packages/lang/test/laws/commands.test.ts`
+- Claims read a command's steps, and give their figures back with the command → `packages/lang/test/commands-claims.test.ts`
+- Discovery gives its figures back with the command → `apps/web/test/discovery-command-figures.test.ts`
+- Typing, completion, dragging and undo → `packages/editor/test/commands.test.ts`
+- SVG, TikZ, Asymptote and the other exports → `packages/export/test/commands.test.ts`
+- In the app, on desktop and phone → `apps/web/e2e/commands.spec.ts`
+
+### Not done
+
+Stages 2 (make a tool from a drawing or a form, My tools) and 3 (`otherwise`, `repeat`, sharing tools as files, ready-made examples).
+
+### Known bugs
+
+None new. Those of the sections below remain.
+
+### Uncertain
+
+None.
+
+### Changed frozen tests
+
+Justified by ADR-0279. Both only gain the new public names:
+
+- `packages/kernel/test/exports.test.ts`
+- `packages/editor/test/exports.test.ts`
+
+### Acceptance command output
+
+`pnpm typecheck` and `pnpm lint`: no finding. `pnpm depcruise`: no violation (1543 modules, 9478 dependencies). `pnpm rules`:
+
+```
+ok   tolerance: 2573 files scanned, 0 violation(s)
+ok   file-length: 2573 files scanned, 0 violation(s)
+ok   test-count: 7357 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2573 files scanned, 0 violation(s)
+ADD-ONLY
+ok   forbidden-words: 2573 files scanned, 0 violation(s)
+```
+
+Unit tests in four parts: 2736, 2559, 698 and 1194 passed. Chromium on both builds: public 591 passed and 2 failed (the two workspace pictures, drawn with this container's fonts); internal 604 passed and 7 failed: two pictures for the same reason, the change of pixel ratio (this container's browser), and the four header widths corrected in ADR-0278's last commit. CI draws and checks all of these.
+
+### Requests
+
+None.
+
 ## One control style and a grouped top bar (ADR-0278) • NOT ACCEPTED, awaiting maintainer review
 
 Base `7ede03e8` on `main`. The maintainer asked for a modern, consistent interface and a more organised top bar.

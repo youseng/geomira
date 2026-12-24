@@ -15,7 +15,7 @@ import { MAIN_LAYER_ID, emptyDocument, type Document } from './document';
 import { evaluate } from './evaluate';
 import { call, lit, type Expr, type Selector } from './expr';
 import { formatExpr, formatSelector } from './selector';
-import type { Registry } from './registry';
+import type { Registry } from './registry-type';
 import {
   formatSignature,
   type ArgSymmetry,

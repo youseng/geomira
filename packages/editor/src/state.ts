@@ -23,6 +23,12 @@ export interface EditorEnv {
   readonly registry: Registry;
 }
 
+/** The environment with the document's own commands among the tools (ADR-0279). */
+export function envFor(doc: Document, env: EditorEnv): EditorEnv {
+  const registry = env.registry.forDocument(doc);
+  return registry === env.registry ? env : { ...env, registry };
+}
+
 /** A drag in progress (edit.ts / drag.ts). */
 export interface DragState {
   /** The object under the cursor (a point, glider, image or text). */

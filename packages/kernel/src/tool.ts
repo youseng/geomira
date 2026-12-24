@@ -7,6 +7,7 @@
  */
 import type { Field } from '@geomira/num/field';
 import type { ToleranceContext } from '@geomira/num/tolerance';
+import type { CommandDef } from './document';
 import type { EvaluatedSelector } from './selector';
 import type { Capability, Value, ValueKind } from './value';
 
@@ -313,6 +314,8 @@ export interface ToolSpec {
    * (circumcircle(A, B, C) is circle(A, B, C)): the same construction (ADR-0029).
    */
   readonly sameAs?: string;
+  /** The tool is step `step` of a command of the figure: the evaluator runs its steps (ADR-0279). */
+  readonly command?: { readonly def: CommandDef; readonly step: number };
   readonly export: ExportMapping;
   readonly doc: string;
   readonly examples: readonly ToolExample[];

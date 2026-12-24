@@ -33,6 +33,8 @@ export interface PendingStyle {
 
 export interface State {
   readonly registry: Registry;
+  /** Commands whose definition has an error → its line (ADR-0279). */
+  readonly brokenCommands: ReadonlyMap<string, number>;
   doc: Document;
   readonly diags: Diagnostic[];
   /** Object name → id (user objects and managed images). */
@@ -60,9 +62,14 @@ export interface State {
   line: number;
 }
 
-export function newState(registry: Registry, sameConstruction?: Severity): State {
+export function newState(
+  registry: Registry,
+  sameConstruction?: Severity,
+  brokenCommands: ReadonlyMap<string, number> = new Map(),
+): State {
   return {
     registry,
+    brokenCommands,
     sameConstruction,
     doc: emptyDocument(),
     diags: [],

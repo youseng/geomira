@@ -23,6 +23,22 @@ Escape closes the list. Selection-first inputs work just as they do in the palet
 tools reuse the same catalog. Turn on **View → Settings → Discovery (beta)** to add
 **Find facts** and **Find positions** to the **Discover** group. Search for either action by its full name.
 
+## Make a command
+
+A command is a construction you name and use like any other tool. Write it in the **Text** panel, above the lines that use it:
+
+```text
+command apollonius(A: point, B: point, k: number = 2) "Points X with XA = k·XB"
+  P = divide(A, B, k / (1 + k))
+  Q = divide(A, B, k / (k - 1))
+  result c = diameter_circle(P, Q)
+end
+```
+
+The first line lists what the command asks for. The lines after it are ordinary definitions. Put `result` before each object the command gives. Then type `c = apollonius(A, B, 3)`, or `apollonius(A, B)` to use k = 2. The circle follows A and B when you drag them, and claims and exports work on it. `P = apollonius.P(A, B, 3)` shows one of the helper points.
+
+Saved files and shared links carry the commands of a figure. Change a line of the command and every use changes with it. [Every rule for commands](language.md#commands)
+
 ## Trace a point or a line
 
 Choose **Points → Trace** or press `*`. Pick a dependent point, then the point that moves. If the moving point is free, also choose an independent path. **+ Target** or Shift-click adds another output to the same sweep. Pick a line to draw its envelope. You can also pick the objects in **Move** first, with the moving point last. **Draw trace** creates one named object per target in one undoable edit. Drawing leaves the moving point in place.

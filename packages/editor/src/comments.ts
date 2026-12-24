@@ -24,6 +24,8 @@ function live(doc: Document, a: CommentAnchor): boolean {
       return doc.strokes?.[a.index] !== undefined;
     case 'view':
       return doc.views.some((v) => v.name === a.name);
+    case 'command':
+      return doc.commands?.some((x) => x.name === a.name) === true;
     case 'title':
       return doc.meta.title !== undefined;
     case 'author':

@@ -59,7 +59,7 @@ export function ScriptEditor(p: EditorProps) {
   const c = useScriptCompletion(p.state, p.applier, text, p.field);
   const input = useScriptField(c, ime, p.onLeave, p.onApply);
   const composing = ime.value !== null;
-  const signature = signatureAt(text, c.cursor, p.applier.env.registry);
+  const signature = signatureAt(text, c.cursor, c.registry);
   return (
     <>
       <div className="script-editor" data-wrap={p.wrapScript}>

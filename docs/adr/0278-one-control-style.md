@@ -31,8 +31,8 @@ modern, consistent interface and a more organised top bar.
 
 - The names, roles and keys of the controls do not change. Tab order in the top bar follows the
   new order.
-- The five page baselines of the interface change (`main-desktop`, `claims-desktop`, `main-phone`
-  and the two of `public-workspace`). They are taken from CI. The first three are frozen files.
+- The three desktop baselines of the interface change (`main-desktop`, `claims-desktop` and
+  `public-workspace`). They are taken from CI. The first two are frozen files. The phone ones match.
   The drawing, its exports and their baselines do not change.
 - `controls.spec.ts` reads the look of every control in the panels and dialogs, so a panel that
   brings its own style fails.

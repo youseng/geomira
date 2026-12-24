@@ -3,6 +3,7 @@
  * (build*.ts) resolves them to object ids and turns expressions into kernel Exprs.
  */
 import type { ConditionKind } from '@geomira/kernel/condition';
+import type { InputKind } from '@geomira/kernel/document';
 import type { InkStroke } from '@geomira/kernel/ink';
 import type { Selector } from '@geomira/kernel/expr';
 import type { Span } from './diagnostic';
@@ -98,7 +99,26 @@ export interface PointCondition {
   show: boolean;
 }
 
+/** An input of a command: its name, kind and, for a number, the default as written (ADR-0279). */
+export interface InputNode extends NameRef {
+  readonly type: InputKind;
+  readonly value?: NameRef;
+}
+
+/** The statements a step of a command can be. */
+export type StepStatement = Extract<Statement, { kind: 'def' | 'branches' }>;
+
 export type Statement =
+  /** `command name(A: point, …) "about"` … `end` (ADR-0279). */
+  | {
+      readonly kind: 'command';
+      readonly target: NameRef;
+      readonly inputs: readonly InputNode[];
+      readonly about?: string;
+      readonly span: Span;
+    }
+  | { readonly kind: 'result'; readonly step: StepStatement; readonly span: Span }
+  | { readonly kind: 'end'; readonly span: Span }
   | PointCondition
   | {
       readonly kind: 'def';
@@ -149,5 +169,7 @@ export interface Line {
   readonly statement?: Statement;
   /** The statement had a syntax error (it is not applied). */
   readonly failed: boolean;
+  /** The name on a `command` line with an error: its steps are not lines of the figure. */
+  readonly brokenCommand?: string;
   readonly comment?: string;
 }

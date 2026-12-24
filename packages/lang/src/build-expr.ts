@@ -30,6 +30,8 @@ import { suggest } from './suggest';
 
 export interface ExprEnv {
   readonly registry: Registry;
+  /** The line of a command left out because of an error in it (ADR-0279). */
+  brokenCommand?(name: string): number | undefined;
   /** The id of a name; on failure the resolver records why and returns undefined. */
   resolve(name: string, span: Span): number | undefined;
   /** The explicit parameters of on(obj), or why there are none. */
@@ -154,6 +156,22 @@ function unknownTool(name: string, span: Span, env: ExprEnv): undefined {
   if (env.isObjectName(name)) {
     env.diags.push(
       error(span, `${name} is an object, not a tool`, `write ${name} without parentheses`),
+    );
+    return undefined;
+  }
+  const [head = '', step] = name.split('.');
+  const bad = env.brokenCommand?.(head);
+  const def = step === undefined ? undefined : env.registry.get(head)?.command?.def;
+  if (bad !== undefined || def !== undefined) {
+    const steps = def?.steps.map((s) => s.name).join(', ') ?? '';
+    env.diags.push(
+      bad === undefined
+        ? error(span, `${head} has no step ${step ?? ''}`, `its steps are ${steps}`)
+        : error(
+            span,
+            `the command ${head} has an error on or after line ${String(bad)}`,
+            'fix the command first',
+          ),
     );
     return undefined;
   }

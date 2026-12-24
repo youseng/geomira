@@ -18,7 +18,7 @@ import { runClaimText } from '@geomira/editor/claim-bar';
 import { applyEdit, type Edit } from '@geomira/editor/edit';
 import { toolInput, type ToolInput } from '@geomira/editor/machine';
 import type { EditResult } from '@geomira/editor/result';
-import { createEditor, type EditorEnv, type EditorState } from '@geomira/editor/state';
+import { createEditor, envFor, type EditorEnv, type EditorState } from '@geomira/editor/state';
 import { emptyDocument } from '@geomira/kernel/document';
 import type { Diagnostic } from '@geomira/lang/diagnostic';
 import { parsePortable, printPortable, type PortableDocument } from '@geomira/lang/portable';
@@ -60,16 +60,16 @@ export class EditorStore {
   readonly textDraft: TextApplier;
 
   constructor(
-    readonly env: EditorEnv,
+    private readonly base: EditorEnv,
     private readonly onInternal: (message: string) => void,
     storage?: RevisionStorage,
   ) {
     this.autosave = new Autosave({
-      registry: env.registry,
+      registry: base.registry,
       ...(storage === undefined ? {} : { storage }),
     });
     this.snap = {
-      state: createEditor(emptyDocument(), env),
+      state: createEditor(emptyDocument(), base),
       notice: null,
       openCount: 0,
       writeUp: '',
@@ -77,6 +77,11 @@ export class EditorStore {
       fits: 0,
     };
     this.textDraft = new TextApplier(this, timeout, () => performance.now());
+  }
+
+  /** The tools of the figure: Geomira's, and the commands the figure defines (ADR-0279). */
+  get env(): EditorEnv {
+    return envFor(this.current().doc, this.base);
   }
 
   readonly subscribe = (listener: () => void): (() => void) => {

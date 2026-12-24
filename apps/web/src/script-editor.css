@@ -69,7 +69,8 @@
   color: var(--text);
 }
 .syntax-number,
-.syntax-directive {
+.syntax-directive,
+.syntax-keyword {
   color: var(--accent);
 }
 .syntax-string {

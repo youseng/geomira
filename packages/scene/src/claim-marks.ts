@@ -247,7 +247,7 @@ export function claimMarks(
   ctx: ToleranceContext,
   registry: Registry = createRegistry(),
 ): Primitive[] {
-  const ev = { field: FloatField, registry, values, ctx };
+  const ev = { field: FloatField, registry: registry.forDocument(doc), values, ctx };
   const groups = new Map<string, number>();
   return doc.claims.flatMap((c) => {
     const family = c.kind.startsWith('angle') ? 'angle' : c.kind;

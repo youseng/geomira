@@ -16,6 +16,7 @@
  * choice: law L16). Local jobs judge the current figure exactly as the live badge does.
  */
 import { createRng, deriveSeed, type EntropySource, type Seed } from '@geomira/num/rng';
+import { restoreCommands } from '@geomira/kernel/command-restore';
 import type { Document } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
 import { isOrientationDependent } from '@geomira/kernel/selector';
@@ -140,6 +141,12 @@ function flipsOf(prep: Prepared, doc: Document, decide: (d: Document) => SampleO
   return { sites, all, alone };
 }
 
+/** A sample as a figure to open: without probes, with the commands of the figure given. */
+function asGiven(prep: Prepared, sample: Document): Document {
+  const doc = withoutProbes(sample);
+  return restoreCommands(prep.written, withoutProbes(prep.doc), doc) ?? doc;
+}
+
 /** Counts a failing figure (false, or undefined and repaired) in the flip state. */
 function countFailing(state: FlipState, r: Flips): void {
   state.failing++;
@@ -160,7 +167,7 @@ function flipTest(
   countFailing(state, r);
   if (!r.all && !r.alone.some(Boolean)) {
     state.unrepaired++;
-    state.unrepairedDoc ??= withoutProbes(doc);
+    state.unrepairedDoc ??= asGiven(prep, doc);
   }
 }
 
@@ -252,7 +259,7 @@ export function* runJob(
         ...(env.entropy === undefined ? {} : { entropy: env.entropy }),
       });
     const o = decide(doc);
-    record(c, o, () => withoutProbes(doc));
+    record(c, o, () => asGiven(prep, doc));
     if (o.kind !== 'rejected') {
       done++;
       side.accepted++;

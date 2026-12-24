@@ -32,7 +32,14 @@ symbol escapes: "\angle" = "∠", "\measuredangle" = "∡", "\cdot" = "·", "\ne
 
 (* ---- statements: one per line ---- *)
 statement     = definition | claimStmt | assumeStmt | triangleStmt | styleStmt | labelStmt
-              | conditionalPoint | directive ;
+              | conditionalPoint | directive | commandHead | resultStmt | "end" ;
+commandHead   = "command" , otherName , "(" , input , { "," , input } , ")" , [ string ] ;
+                                    (* its steps follow, one definition per line, then "end" (ADR-0279) *)
+input         = pointName , [ ":" , "point" ]
+              | name , ":" , inputKind , [ "=" , number ] ;  (* a default: numbers only, after the others *)
+inputKind     = "point" | "line" | "ray" | "segment" | "circle" | "conic" | "polygon" | "triangle"
+              | "number" ;
+resultStmt    = "result" , definition ;                     (* only between commandHead and "end" *)
 conditionalPoint = pointName , [ "lies on" , location ] , "such that" , locusCondition , { "," , choice } ;
 location      = [ "segment" | "ray" | "line" | "circle" ] , expr ;
 locusCondition: PA = PE, PA = 3, PA = BC, PA = k·PB, PA/PB = k, ∠APB = θ, ∠ABP = ∠XYZ,
@@ -76,7 +83,9 @@ unary         = "-" , number                                (* glued: a negative
 primary       = number | name | call | "angle" , pointName , pointName , pointName
               | "(" , expr , ")" | "(" , expr , "," , expr , ")" ;
                                                             (* (x, y) is point(x, y) *)
-call          = tool , "(" , [ args ] , ")" ;               (* tool: a registry name *)
+call          = tool , "(" , [ args ] , ")" ;               (* tool: a registry name, a command of the
+                                                               figure, or command.step for one of
+                                                               its steps *)
 args          = arg , { "," , arg } , { "," , selector } | selector , { "," , selector } ;
 arg           = expr | string ;                             (* on(obj) gets an explicit parameter;
                                                                a string only as a whole argument:
@@ -134,6 +143,8 @@ measure       = segment | angle | number | expr ;
 | `triangle A B C [type]` | three free points (or the ones that exist), `tri_ABC = polygon(A, B, C)` and the type's `assume` lines; types acute, scalene, obtuse_at_<vertex> |
 | `points A B C [attrs]` | free points at places drawn from the names (Geomdraw's notation) |
 | `X, Y = intersect(a, b)` | both branches of a two-candidate call (Geomdraw's notation, see below) |
+| `command name(A: point, k: number = 2) "…"` … `end` | a tool of your own, with its steps on the lines between (see Commands) |
+| `result c = expr [attrs]` | inside a command: something it gives |
 | `style X [attrs]` | the style of X (also of an image: `style A* [hidden]`) |
 | `label X "…"` | the label of X |
 | `@version 1` | the file version (always printed; current: 1) |
@@ -241,6 +252,41 @@ Open conditions only: equality assumptions are errors ("construct it"), and so a
 | `less` | `x < y (x, y: AB, ∠ABC, angle(…), dist(…), numbers)` | `assume AB < AC` |
 | `greater` | `x > y` | `assume ∠BAC > 30` |
 | `not_equal` | `x ≠ y`, `x != y` | `assume AB ≠ AC` |
+
+## Commands
+
+A command is a construction you name and use like any other tool. The figure below defines two commands and uses them:
+
+```
+# The points X with XA = k·XB
+command apollonius(A: point, B: point, k: number = 2) "Points X with XA = k·XB"
+  P = divide(A, B, k / (1 + k))  # inside the segment
+  Q = divide(A, B, k / (k - 1))  # outside it
+  result c = diameter_circle(P, Q) [color=teal]
+end
+command medial(A, B, C)
+  result D = midpoint(B, C)
+  result E = midpoint(C, A)
+  result F = midpoint(A, B)
+end
+A = (0, 0)
+B = (3, 0)
+C = (1, 4)
+c = apollonius(A, B, 3)
+d = apollonius(A, B)
+P = apollonius.P(A, B, 3)
+D, E, F = medial(A, B, C)
+```
+
+- **Inputs.** Write a name and its kind: `A: point`, `l: line` (a line, ray or segment), `w: circle`, `e: conic`, `T: polygon`, `k: number`. A name written like a point needs no kind. A number can have a default (`k: number = 2`), used when a call leaves it out.
+- **Steps.** Every step is an ordinary definition over the inputs and the earlier steps, with any tool, selector or number calculation, and any command defined above it. The style of a step is the style of what it gives, unless the object has its own. A comment stays with its line.
+- **Results.** Mark each object the command gives with `result`. Without a mark, the last step is the result. `c = apollonius(A, B, 3)` gives the first result, and `D, E, F = medial(A, B, C)` gives every result in order.
+- **Helpers.** The other steps stay out of the figure. `P = apollonius.P(A, B, 3)` shows one of them.
+- **Undefined.** When a step has no answer, the result is undefined with the reason, e.g. `apollonius: division by zero` for k = 1.
+- **Where it is saved.** The definitions a figure uses are part of its text, so a file or a link carries them. Changing a definition changes every use.
+- **Checks and exports.** A claim tests the steps a command stands for, and an Asymptote file constructs them.
+
+A step cannot make something to drag (`point`, `on`), and a command cannot use itself. One command has at most 12 inputs, 200 steps and 2000 constructions with the commands inside it; a figure has at most 200 commands.
 
 ## Geomdraw's notation
 

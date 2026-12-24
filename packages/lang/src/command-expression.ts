@@ -13,7 +13,7 @@ export function commandExpression(doc: Document, rhs: string, registry: Registry
   const c = cursor(tokens, 1, rhs.length + 1);
   const node = parseExpr(c);
   if (!node) return undefined;
-  const state = newState(registry);
+  const state = newState(registry.forDocument(doc));
   state.doc = doc;
   for (const obj of doc.objects) state.ids.set(obj.name, obj.id);
   return convert(node, exprEnv(state))?.expr;
