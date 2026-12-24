@@ -4,6 +4,7 @@ import {
   selectionSummary,
   type SelectionAction,
 } from '@geomira/editor/selection-actions';
+import { CloseButton } from './CloseButton';
 import type { Box } from './card-place';
 import type { EditorState } from '@geomira/editor/state';
 import type { EditorStore } from './store';
@@ -200,17 +201,13 @@ export function SelectionBar(props: SelectionBarProps) {
         kind: 'remove',
       })}
       {use !== undefined && <SelectionUse {...use} />}
-      <button
-        type="button"
-        className="tb small-tb"
-        aria-label="Clear the selection"
+      <CloseButton
+        label="Clear the selection"
         title="Clear the selection"
         onClick={() => {
           store.apply({ kind: 'select', ids: [], mode: 'replace' });
         }}
-      >
-        ✕
-      </button>
+      />
       {build !== undefined && <SelectionBuild key={state.selection.join(' ')} {...build} />}
     </Shell>
   );

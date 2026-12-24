@@ -279,7 +279,7 @@ function PreviewCard(props: CardProps) {
           <footer>
             <button onClick={back}>Edit conditions</button>
             <button onClick={close}>Cancel</button>
-            <button className="move-snap" disabled={!at || !!error} onClick={snap}>
+            <button className="btn-primary move-snap" disabled={!at || !!error} onClick={snap}>
               Snap point
             </button>
           </footer>

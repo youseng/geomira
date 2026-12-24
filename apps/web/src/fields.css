@@ -1,0 +1,228 @@
+/* Fields, lists, boxes, sliders and parts that open, in the look of controls.css (ADR-0278). */
+
+/* ---- fields and lists ---- */
+
+:where(
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+  select,
+  textarea
+) {
+  min-width: 0;
+  min-height: var(--h);
+  padding: 4px 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  background-color: var(--panel2);
+  color: var(--text);
+  font-size: var(--fs);
+  font-weight: 400;
+}
+
+:where(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* A hint longer than its field ends in an ellipsis instead of half a letter. */
+:where(input):placeholder-shown {
+  text-overflow: ellipsis;
+}
+
+:where(input, select, textarea):where([aria-invalid='true']) {
+  border-color: var(--bad);
+}
+
+/* The browser's own arrow differs on every system; this one is the header's chevron. */
+:where(select) {
+  appearance: none;
+  padding-inline-end: 28px;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 14px 14px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+:where(select:hover:enabled) {
+  border-color: var(--edge-strong);
+}
+
+:where(input[type='color']) {
+  appearance: none;
+  flex: none;
+  width: 36px;
+  height: var(--h-sm);
+  padding: 3px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  background-color: var(--panel);
+  cursor: pointer;
+}
+
+input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 5px;
+}
+
+input[type='color']::-moz-color-swatch {
+  border: 0;
+  border-radius: 5px;
+}
+
+/* ---- boxes, dots and switches ---- */
+
+:where(input[type='checkbox'], input[type='radio']) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: var(--box);
+  height: var(--box);
+  margin: 0;
+  border: 1.5px solid var(--edge-strong);
+  border-radius: 5px;
+  background-color: var(--panel);
+  vertical-align: -3px;
+  cursor: pointer;
+}
+
+:where(input[type='radio']) {
+  border-radius: 50%;
+}
+
+:where(input[type='checkbox'], input[type='radio'])::before {
+  content: '';
+  width: calc(var(--box) - 6px);
+  height: calc(var(--box) - 6px);
+  background: var(--accent-ink);
+  clip-path: polygon(14% 47%, 3% 59%, 39% 94%, 98% 20%, 85% 9%, 37% 69%);
+  visibility: hidden;
+}
+
+:where(input[type='radio'])::before {
+  width: calc(var(--box) - 10px);
+  height: calc(var(--box) - 10px);
+  border-radius: 50%;
+  clip-path: none;
+}
+
+:where(input[type='checkbox'], input[type='radio']):where(:checked) {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+
+:where(input[type='checkbox'], input[type='radio']):where(:checked)::before {
+  visibility: visible;
+}
+
+/* A setting that is on or off at once: a switch. */
+.menu input[type='checkbox'] {
+  order: 1;
+  justify-content: start;
+  width: 32px;
+  height: 18px;
+  margin-inline-start: auto;
+  padding-inline: 1.5px;
+  border-radius: 9px;
+}
+
+.menu input[type='checkbox']::before {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--edge-strong);
+  clip-path: none;
+  visibility: visible;
+  transition: transform 0.12s;
+}
+
+.menu input[type='checkbox']:checked::before {
+  background: var(--accent-ink);
+  transform: translateX(14px);
+}
+
+/* ---- sliders ---- */
+
+:where(input[type='range']) {
+  appearance: none;
+  height: 20px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--edge);
+}
+
+input[type='range']::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--edge);
+}
+
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* ---- parts that open ---- */
+
+:where(summary) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+}
+
+:where(summary)::-webkit-details-marker {
+  display: none;
+}
+
+:where(summary)::before {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: var(--chevron) center / contain no-repeat;
+  transform: rotate(-90deg);
+}
+
+:where(details[open]) > :where(summary)::before {
+  transform: none;
+}
+
+@media (forced-colors: active) {
+  :where(input[type='checkbox'], input[type='radio'], input[type='range'], select) {
+    appearance: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu input[type='checkbox']::before {
+    transition: none;
+  }
+}

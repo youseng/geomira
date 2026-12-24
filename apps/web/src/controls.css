@@ -1,0 +1,210 @@
+/*
+ * One look for every control (ADR-0278). A plain button, or a field or box (fields.css), anywhere in
+ * the app takes its look from here, so a new panel cannot bring an older one. `:where()` keeps
+ * these rules weaker than any class: a screen states only what differs, such as a width.
+ * Sizes, corners and type come from tokens.css; a small panel may set its own --h.
+ *
+ * The long :not() lists name the buttons that are not drawn as buttons: tools, swatches, names, tabs and rows.
+ */
+
+:where(button, select, input, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+:where(button) {
+  cursor: pointer;
+}
+
+:where(button:disabled, select:disabled, input:disabled) {
+  cursor: default;
+  opacity: 0.45;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ---- buttons ---- */
+
+:where(
+  button:not(
+    .tool,
+    .swatch,
+    .pen-swatch,
+    .object-name,
+    .object-eye,
+    .pfold,
+    .writeup-error,
+    .sheet-compact,
+    [role='tab'],
+    .menu *,
+    .persistence *
+  )
+) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--h);
+  padding: 4px 12px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  background-color: var(--panel);
+  color: var(--text);
+  font-size: var(--fs);
+  font-weight: 500;
+  line-height: 1.25;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s,
+    color 0.12s;
+}
+
+:where(
+  button:not(
+    .tool,
+    .swatch,
+    .pen-swatch,
+    .object-name,
+    .object-eye,
+    .pfold,
+    .writeup-error,
+    .sheet-compact,
+    [role='tab'],
+    .menu *,
+    .persistence *
+  )
+):where(:hover:enabled) {
+  border-color: var(--edge-strong);
+  background-color: var(--panel2);
+}
+
+/* The one action a screen is for. */
+.btn-primary,
+.btn-primary:hover:enabled {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.btn-primary:hover:enabled {
+  background-color: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+
+/* A quiet action: no box until the pointer is on it. */
+.btn-ghost {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--muted);
+}
+
+.btn-ghost:hover:enabled {
+  border-color: transparent;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.btn-danger:hover:enabled {
+  border-color: transparent;
+  background-color: var(--bad-soft);
+  color: var(--bad);
+}
+
+/* A square button with a symbol alone; its name is in aria-label or hidden text. */
+.btn-icon {
+  flex: none;
+  width: var(--h-sm);
+  min-height: var(--h-sm);
+  height: var(--h-sm);
+  padding: 0;
+}
+
+.btn-icon .header-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Buttons in a row; `.actions-end` puts them at the reading end of a dialog. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions-end {
+  justify-content: flex-end;
+}
+
+/* ---- a choice of a few: two or more segments in one frame ---- */
+
+.segmented {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 2px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  background: var(--panel2);
+}
+
+.segmented > :is(button, label) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--h) - 6px);
+  padding: 2px 12px;
+  border: 0;
+  border-radius: calc(var(--r) - 2px);
+  background-color: transparent;
+  color: var(--muted);
+  font-size: var(--fs);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segmented > :is(button, label):hover {
+  color: var(--text);
+}
+
+.segmented > :is(button[aria-pressed='true'], label:has(input:checked)) {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* The radio stays the control: it covers its segment, unseen, and takes keys and clicks. */
+.segmented > label > input[type='radio'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented > label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- headings of a panel's sections ---- */
+
+:where(.side, .style-card, .tool-card) :is(h3, legend, .sec) {
+  margin: 14px 0 6px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(button) {
+    transition: none;
+  }
+}

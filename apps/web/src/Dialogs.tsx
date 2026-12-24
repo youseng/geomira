@@ -60,7 +60,7 @@ export function DebugReportDialog({
           }
         }}
       />
-      <div>
+      <div className="actions actions-end">
         <CopyButton key={text} text={text} label="Copy debug report" />
         <button type="button" onClick={onClose}>
           Close

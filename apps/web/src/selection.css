@@ -12,11 +12,12 @@
   flex: 1 1 5em;
   min-width: 4em;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
   background: none;
-  padding: 1px 4px;
+  padding: 1px 6px;
   font: inherit;
   color: var(--text);
+  min-height: var(--h-sm);
 }
 
 .layer-row input.layer-name:hover,
@@ -54,7 +55,7 @@
 .layer-new {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin-top: 6px;
   padding-top: 8px;
   border-top: 1px solid var(--border);
@@ -63,10 +64,6 @@
 .layer-new input {
   flex: 1 1 6em;
   min-width: 5em;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  padding: 3px 6px;
-  font: inherit;
 }
 
 /* ---- an object row (ADR-0275): mark, name, drag mark, definition, eye; then any remark ---- */
@@ -104,12 +101,7 @@
 }
 .object-search {
   width: 100%;
-  height: 32px;
-  margin: 4px 0;
-  padding: 0 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--panel2);
+  margin: 6px 0;
 }
 
 .object-row .object-eye {
@@ -117,7 +109,7 @@
   border: 0;
   background: none;
   padding: 2px 4px;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
   color: var(--muted);
   cursor: pointer;
   line-height: 0;
@@ -137,7 +129,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 12.5px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -149,11 +141,8 @@
 }
 
 .selbar select {
-  font: inherit;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--panel);
-  padding: 2px 4px;
+  min-height: var(--h-sm);
+  padding-block: 2px;
 }
 
 .selbar .sel-icon {
@@ -180,8 +169,8 @@
   gap: 3px;
 }
 .selbar .swatch {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 
 /* ADR-0275: beside the selection, over the drawing. use-selbar.ts gives its place from the
@@ -190,11 +179,11 @@
   position: absolute;
   z-index: 4;
   flex-wrap: wrap;
-  max-width: min(430px, calc(100% - 16px));
+  max-width: min(560px, calc(100% - 16px));
   width: max-content;
   padding: 4px 6px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--r-lg);
   background: var(--panel);
   box-shadow: 0 3px 14px rgba(0, 0, 0, 0.16);
 }
@@ -223,7 +212,7 @@
   display: none;
 }
 .selbar.floating .sel-use {
-  max-width: 84px;
+  max-width: 96px;
 }
 .selbar.floating .selbar-build {
   flex: 1 0 100%;
@@ -241,4 +230,10 @@
   border: 1px dashed var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
   pointer-events: none;
+}
+
+/* The first layer has no Remove button; the empty place keeps the locks in one column. */
+.layer-kept {
+  flex: none;
+  width: var(--h-sm);
 }

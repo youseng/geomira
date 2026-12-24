@@ -1,4 +1,5 @@
 import { memo, useState } from 'react';
+import { HeaderIcon } from '../HeaderIcon';
 import { downloadText } from '../backup';
 import { documentFileName } from '../document-file';
 import { problemForWriteUp } from '../examples';
@@ -28,6 +29,7 @@ function MarkdownDownload({ store }: { store: EditorStore }) {
   return (
     <div>
       <button type="button" onClick={download}>
+        <HeaderIcon name="download" />
         Download .md
       </button>
       {error && <p role="alert">{error}</p>}
@@ -68,12 +70,11 @@ export const WriteUpPanel = memo(function WriteUpPanel({ store, source, active }
   return (
     <div aria-hidden={!active} className="writeup">
       <div className="writeup-heading">
-        <div className="writeup-modes" role="group" aria-label="Writing mode">
+        <div className="segmented" role="group" aria-label="Writing mode">
           {(['Live', 'Source'] as const).map((option) => (
             <button
               key={option}
               type="button"
-              className="tb"
               aria-pressed={editor.mode === option}
               onClick={() => {
                 editor.choose(option);

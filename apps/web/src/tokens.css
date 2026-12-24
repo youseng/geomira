@@ -8,6 +8,8 @@
   --panel: #ffffff;
   --panel2: #f7f7f5;
   --border: #dcdcd6;
+  --edge: #d3d3cc;
+  --edge-strong: #a2a29a;
   --text: #1d1d1b;
   --muted: #62625d;
   --accent: #2f5fb3;
@@ -23,6 +25,16 @@
   --info: #2f5fb3;
   --info-soft: #e6edf9;
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  /* Controls (controls.css, ADR-0278): heights, corners, type; surfaces use the larger corner. */
+  --h: 32px;
+  --h-sm: 28px;
+  --box: 16px;
+  --r-sm: 6px;
+  --r: 8px;
+  --r-lg: 12px;
+  --r-dialog: 16px;
+  --fs: 13px;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237f8588' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");
   --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, 'DejaVu Sans Mono', monospace;
   --serif: 'Latin Modern Roman', 'CMU Serif', 'Liberation Serif', 'Times New Roman', Times, serif;
   --math:
@@ -41,6 +53,8 @@
     --panel: #1a1d20;
     --panel2: #202428;
     --border: #30353a;
+    --edge: #3b4147;
+    --edge-strong: #6b7379;
     --text: #e6e6e3;
     --muted: #9a9e9f;
     --accent: #7aa7ff;
@@ -70,6 +84,8 @@
     --panel: #1a1d20;
     --panel2: #202428;
     --border: #30353a;
+    --edge: #3b4147;
+    --edge-strong: #6b7379;
     --text: #e6e6e3;
     --muted: #9a9e9f;
     --accent: #7aa7ff;
@@ -91,5 +107,14 @@
     --locus-2: #3cc2a0;
     --locus-3: #c98ae6;
     color-scheme: dark;
+  }
+}
+
+/* Fingers need more room than a pointer. */
+@media (max-width: 760px) {
+  :root {
+    --h: 44px;
+    --h-sm: 44px;
+    --box: 20px;
   }
 }

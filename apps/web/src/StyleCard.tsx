@@ -28,6 +28,7 @@ import { assertNever } from '@geomira/num/assert';
 import { buildScene } from '@geomira/scene/build';
 import type { Scene } from '@geomira/scene/types';
 import { documentStyles } from '@geomira/scene/style';
+import { CloseButton } from './CloseButton';
 import { placeCard, type Box } from './card-place';
 import { useViewport } from './workspace';
 import { usePopoverFocus } from './popover-focus';
@@ -177,10 +178,12 @@ function Header({ o, kind, onClose }: { o: DocObject; kind: string; onClose: () 
         <MathText text={o.name} />
       </b>
       <span className="sc-kind">{kind}</span>
-      <button type="button" className="sc-x" title="Close (Esc)" onClick={onClose}>
-        <span aria-hidden="true">{'✕'}</span>
-        <span className="sr-only">Close the style card</span>
-      </button>
+      <CloseButton
+        className="sc-x"
+        label="Close the style card"
+        title="Close (Esc)"
+        onClick={onClose}
+      />
     </header>
   );
 }

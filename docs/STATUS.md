@@ -1,5 +1,55 @@
 # STATUS
 
+## One control style and a grouped top bar (ADR-0278) • NOT ACCEPTED, awaiting maintainer review
+
+Base `7ede03e8` on `main`. The maintainer asked for a modern, consistent interface and a more organised top bar.
+
+### Done
+
+- Every plain button, field, list, box and slider takes one look from `controls.css` and `fields.css`, in light and dark. On a phone each is 44 px high → `apps/web/e2e/controls.spec.ts`
+- Segmented choices, switches, one close button, one main action in each dialog → `apps/web/e2e/controls.spec.ts`
+- Top bar in five groups, with **Export** as the one filled button → `apps/web/e2e/controls.spec.ts`
+
+### Not done
+
+None.
+
+### Known bugs
+
+None new. Those of the sections below remain.
+
+### Uncertain
+
+None.
+
+### Changed frozen tests
+
+Justified by ADR-0278. No case was removed and no tolerance changed. New reference images, rendered by CI:
+
+- `apps/web/e2e/flows-design.spec.ts-snapshots/main-desktop-desktop-linux.png`
+- `apps/web/e2e/flows-design.spec.ts-snapshots/claims-desktop-desktop-linux.png`
+
+`public-layout` also has a new desktop image. It is not frozen. The phone images are unchanged.
+
+### Acceptance command output
+
+`pnpm typecheck`, `eslint` on the app and `pnpm depcruise` (1525 modules, 9326 dependencies): no violation. `pnpm rules`:
+
+```
+ok   tolerance: 2552 files scanned, 0 violation(s)
+ok   file-length: 2552 files scanned, 0 violation(s)
+ok   test-count: 7289 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2552 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2552 files scanned, 0 violation(s)
+```
+
+`controls`, `workspace`, `workspace-layout`, `workspace-composed`, `panel-controls` and `shortlist` specs in Chromium, desktop and phone: 154 passed. The full public suite in Chromium: 583 passed; the images above and one case at 320×568, since fixed, failed. CI runs Firefox, WebKit and the full suites. Its picture run on `b80de8f1` found only the three images above different. The internal build's top bar was 18 px too wide at 761 and 768 px (`apps/web/e2e/workspace.spec.ts`); its search field now gives way. In that build `workspace`, `workspace-layout`, `controls` and `flows-review` then passed in Chromium except the change of pixel ratio, which passes in CI and not in this container's browser. Firefox measured a 44 px row of the share dialog as 43.99998 px, because the text above it ended under a fraction of a pixel (`apps/web/e2e/palette-workspace.spec.ts`); that text now takes whole pixels. The internal build's top bar has a **▸ Test** button again: without the sign it read the same as **Test** in the Claims panel, and the timing check (`apps/web/e2e/long-task.spec.ts`) pressed the wrong one.
+
+### Requests
+
+None.
+
 ## Choice of light or dark (ADR-0277) • NOT ACCEPTED, awaiting maintainer review
 
 Base `675681dd` on `main`. The maintainer asked for a switch in the app.

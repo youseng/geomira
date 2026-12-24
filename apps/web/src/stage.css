@@ -38,7 +38,7 @@
   gap: 6px;
   padding: 4px 8px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--r);
   background: var(--panel);
   color: var(--text);
   box-shadow: var(--shadow);
@@ -80,20 +80,11 @@
   align-items: center;
   gap: 6px;
   padding: 4px 6px 4px 9px;
-  border-radius: 7px;
+  border-radius: var(--r);
   background: color-mix(in srgb, var(--panel) 92%, transparent);
   border: 1px solid var(--border);
   font-size: 12px;
   box-shadow: var(--shadow);
-}
-
-.tool-hint select,
-.tool-hint input {
-  height: 26px;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: var(--panel2);
-  padding: 0 6px;
 }
 
 .tool-text {
@@ -112,9 +103,8 @@
 }
 
 .small-tb {
-  height: 26px;
-  padding: 0 8px;
-  font-size: 12px;
+  padding: 0 9px;
+  min-height: var(--h-sm);
 }
 
 .notice-refusal,
@@ -214,8 +204,7 @@
 .zoomctl .tb.icon {
   width: 32px;
   height: 30px;
-  padding: 0;
-  justify-content: center;
+  min-height: 30px;
 }
 .stage-footer .tool-hint {
   white-space: nowrap;
@@ -259,6 +248,8 @@
   background: none;
   font: 13px var(--mono);
   min-width: 0;
+  min-height: 0;
+  padding: 1px 2px;
 }
 
 .cmdbar input::placeholder {
@@ -274,7 +265,7 @@
   margin: 0;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r);
   box-shadow: var(--shadow);
   min-width: min(340px, calc(100vw - 40px));
   max-width: min(640px, 92vw);
@@ -305,7 +296,7 @@
 .command-error {
   color: var(--bad);
   padding: 6px 10px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .command-error p {
@@ -316,7 +307,7 @@
 .view-banner {
   background: var(--panel);
   border: 1px solid var(--accent);
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   padding: 4px 8px;
   font-size: 13px;
 }
@@ -330,15 +321,4 @@
 }
 .board:has(+ .ink-preview) {
   cursor: crosshair;
-}
-.pen-swatch {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 2px solid var(--panel);
-  border-radius: 50%;
-}
-.pen-swatch[aria-pressed='true'] {
-  outline: 2px solid var(--text);
-  outline-offset: -1px;
 }

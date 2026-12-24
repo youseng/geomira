@@ -16,28 +16,6 @@
   padding: 0 0 9px;
   border-bottom: 1px solid var(--border);
 }
-.writeup-modes {
-  display: inline-flex;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 2px;
-  background: var(--panel2);
-}
-.writeup-modes .tb {
-  color: var(--muted);
-  background: transparent;
-  border: 0;
-  border-radius: 4px;
-  padding: 4px 10px;
-  font:
-    500 13px/1.4 system-ui,
-    sans-serif;
-  cursor: pointer;
-}
-.writeup-modes .tb[aria-pressed='true'] {
-  background: var(--accent);
-  color: white;
-}
 .writeup-surface .cm-editor,
 .writeup textarea {
   min-height: clamp(170px, 40dvh, 520px);
@@ -71,6 +49,7 @@
   width: 100%;
   border: 0;
   padding: 7px 4px;
+  border-radius: 0;
 }
 .writeup-surface .cm-placeholder {
   color: var(--muted);

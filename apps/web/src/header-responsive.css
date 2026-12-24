@@ -30,7 +30,9 @@
     gap: 4px;
   }
   .header-actions .icon-down,
-  .share-trigger .header-icon {
+  .share-trigger .header-icon,
+  .bar-divider,
+  .history-group::before {
     display: none;
   }
   .topbar .menu-export > .tb {
@@ -63,9 +65,13 @@
   }
   .topbar:has(.claim-form) {
     display: grid;
-    grid-template-columns: minmax(0, auto) auto 1fr auto auto auto;
+    grid-template-columns: minmax(0, auto) auto minmax(56px, 1fr) auto;
     gap: 4px;
     padding-block: 6px;
+  }
+  /* The search gives way first, so the last button stays on the screen. */
+  .topbar:has(.claim-form) .toolbar-search {
+    min-width: 0;
   }
   .topbar .claim-form {
     grid-column: 1 / -1;
@@ -73,7 +79,7 @@
     width: 100%;
   }
   .topbar:has(.claim-form) .header-actions {
-    grid-column: 6;
+    grid-column: 4;
     grid-row: 1;
   }
 }

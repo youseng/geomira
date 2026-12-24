@@ -42,10 +42,11 @@
   border: 1px solid transparent;
   background: transparent;
   padding: 0 9px;
-  border-radius: 7px;
+  border-radius: var(--r);
   justify-content: center;
   gap: 6px;
   font-size: inherit;
+  font-weight: 400;
 }
 .topbar .tb:hover:not(:disabled),
 .topbar .tb[aria-expanded='true'],
@@ -54,14 +55,8 @@
 }
 .topbar .examples-trigger {
   flex: none;
-  padding-inline: 11px;
-  color: var(--accent);
-  background: var(--accent-soft);
-  font-weight: 600;
-}
-.topbar .examples-trigger:hover:not(:disabled) {
-  background: var(--accent);
-  color: var(--accent-ink);
+  padding-inline: 9px;
+  font-weight: 400;
 }
 .topbar .tb.icon {
   width: 34px;
@@ -121,7 +116,7 @@
   min-height: 36px;
   padding: 0 4px;
   color: var(--muted);
-  border-radius: 6px;
+  border-radius: var(--r);
   font-size: 12px;
 }
 .persistence > [role='status'] {
@@ -165,15 +160,8 @@
   width: 100%;
   height: 36px;
   padding: 0 54px 0 36px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--panel2);
-  color: var(--text);
   font-size: 14px;
-}
-.tool-search input::placeholder {
-  color: var(--muted);
-  opacity: 1;
+  min-height: 0;
 }
 .tool-search > .header-icon,
 .search-shortcut {
@@ -190,7 +178,7 @@
 .search-shortcut {
   right: 8px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 5px;
   padding: 1px 5px;
   background: var(--panel);
   font:
@@ -214,13 +202,13 @@
   display: none;
 }
 .topbar .menu-export > .tb {
-  background: var(--text);
-  color: var(--panel);
+  background: var(--accent);
+  color: var(--accent-ink);
   padding: 0 13px;
-  font-weight: 550;
+  font-weight: 600;
 }
 .topbar .menu-export > .tb:is(:hover:not(:disabled), [aria-expanded='true']) {
-  background: color-mix(in srgb, var(--text) 83%, var(--panel));
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
 }
 .topbar .menu {
   top: calc(100% + 8px);
@@ -238,4 +226,24 @@
 }
 .topbar .claim-form {
   flex: 0 1 220px;
+}
+/* A thin line between two groups; undo and redo carry their own. */
+.bar-divider,
+.history-group::before {
+  content: '';
+  flex: none;
+  width: 1px;
+  height: 22px;
+  margin-inline: 6px;
+  background: var(--border);
+}
+.examples-trigger .icon-book {
+  color: var(--accent);
+}
+.topbar .share-trigger {
+  border-color: var(--edge);
+  margin-inline-end: 4px;
+}
+.topbar .share-trigger:hover:enabled {
+  border-color: var(--edge-strong);
 }

@@ -1,3 +1,4 @@
+import { CloseButton } from './CloseButton';
 import { PanelResize } from './PanelResize';
 import type { Workspace } from './workspace';
 import { CLAIM_TESTING } from './features';
@@ -155,9 +156,8 @@ const Body = memo(function Body({
  * shown (Run 10 audit, W4), with its pending apply (ADR-0047).
  */
 export function SidePanel(props: SidePanelProps) {
-  const { store, scene, runs, discovery, onTab, open, onClose } = props;
+  const { store, scene, runs, discovery, onTab, open } = props;
   const tab = !CLAIM_TESTING && props.tab === 'Claims' ? 'Text' : props.tab;
-  const { claimBox, undrawable, onStyle } = props;
   const state = useSettled(props.state);
   const applier = store.textDraft;
   return (
@@ -184,10 +184,12 @@ export function SidePanel(props: SidePanelProps) {
           ))}
         </div>
         <PanelCompact workspace={props.workspace} />
-        <button type="button" className="drawer-close" title="Hide the panels" onClick={onClose}>
-          <span aria-hidden="true">{'✕'}</span>
-          <span className="sr-only">Hide panels</span>
-        </button>
+        <CloseButton
+          className="drawer-close"
+          label="Hide panels"
+          title="Hide the panels"
+          onClick={props.onClose}
+        />
       </div>
       <p className="panel-scroll-hint">
         Scroll up for the figure; down for tools and the command bar.
@@ -200,13 +202,13 @@ export function SidePanel(props: SidePanelProps) {
           state={state}
           runs={runs}
           discovery={discovery}
-          claimBox={claimBox}
+          claimBox={props.claimBox}
           coincident={scene.coincident.length}
           applier={applier}
           wrapScript={props.workspace?.prefs.wrapScript ?? true}
           showDiscovery={props.workspace?.prefs.discoveryBeta ?? false}
-          undrawable={undrawable}
-          onStyle={onStyle}
+          undrawable={props.undrawable}
+          onStyle={props.onStyle}
           {...(props.onRelated === undefined ? {} : { onRelated: props.onRelated })}
         />
       </div>

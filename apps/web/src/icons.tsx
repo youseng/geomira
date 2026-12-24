@@ -271,15 +271,6 @@ export function ZoomIcon({ kind }: { kind: keyof typeof ZOOM_PARTS }) {
   );
 }
 
-/** A glyph of the top bar or the canvas controls (text, hidden from assistive technology). */
-export function Glyph({ children }: { children: string }) {
-  return (
-    <span className="glyph" aria-hidden="true">
-      {children}
-    </span>
-  );
-}
-
 /** Text for assistive technology only: an icon button's accessible name. */
 export function SrOnly({ children }: { children: ReactNode }) {
   return <span className="sr-only">{children}</span>;

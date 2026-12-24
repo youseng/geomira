@@ -41,11 +41,6 @@
   color: var(--muted);
   font-size: 12px;
 }
-.pdf-dialog .pdf-print-button {
-  background: var(--accent);
-  color: var(--panel);
-  font-weight: 650;
-}
 .pdf-workspace {
   display: grid;
   grid-template-columns: minmax(245px, 300px) minmax(0, 1fr);
@@ -85,25 +80,15 @@
 .pdf-settings textarea {
   display: block;
   width: 100%;
-  margin: 3px 0 8px;
+  margin: 4px 0 10px;
 }
 .pdf-settings textarea {
   white-space: pre-wrap;
-}
-.pdf-settings select {
-  border: 1px solid var(--border);
-  background: var(--panel2);
-  padding: 3px;
-  border-radius: 4px;
 }
 .pdf-settings .pdf-check {
   display: flex;
   gap: 6px;
   align-items: center;
-}
-.pdf-settings input[type='checkbox'] {
-  width: auto;
-  margin: 0;
 }
 .pdf-grid,
 .pdf-checks {
@@ -114,11 +99,8 @@
 .pdf-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin: 8px 0;
-}
-.pdf-dialog .pdf-buttons button {
-  margin: 0;
+  gap: 8px;
+  margin: 10px 0;
 }
 .pdf-stage {
   padding: 12px 0;
@@ -351,4 +333,8 @@ figure:focus .pdf-resize {
   .pdf-resize {
     display: none;
   }
+}
+
+.pdf-dialog .actions {
+  margin: 0;
 }

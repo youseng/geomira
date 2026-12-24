@@ -59,17 +59,6 @@
   /* Leave space for the progress message below the focused action. */
   scroll-margin-block-end: 3rem;
   flex: 1;
-  min-height: 32px;
-  border-radius: 6px;
-  border-color: var(--border);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.side .objects .discovery .claim-actions button[data-discovery-start]:enabled:hover {
-  border-color: var(--accent);
 }
 
 .discovery button[aria-disabled='true'] {
@@ -89,7 +78,7 @@
 .objects .discovery .stale-note {
   color: var(--amber);
   background: var(--amber-soft);
-  border-radius: 6px;
+  border-radius: var(--r);
   padding: 6px 8px;
 }
 
@@ -101,17 +90,6 @@
 
 .view-banner button {
   flex: none;
-  min-height: 32px;
-  background: var(--accent-soft);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--accent);
-  font-weight: 600;
-  padding: 4px 8px;
-}
-
-.view-banner button:hover {
-  border-color: var(--accent);
 }
 
 @media (max-width: 760px) {
@@ -151,7 +129,6 @@
 
 .excluded-kinds summary,
 .search-limits summary {
-  cursor: pointer;
   font-weight: 600;
 }
 

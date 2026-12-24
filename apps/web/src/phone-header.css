@@ -24,7 +24,9 @@
   .panel-toggle,
   .topbar .share-trigger,
   .header-actions .icon-down,
-  .search-shortcut {
+  .search-shortcut,
+  .bar-divider,
+  .history-group::before {
     display: none;
   }
   .document-group {
@@ -42,9 +44,6 @@
     min-height: 44px;
     margin-right: auto;
     padding: 0;
-  }
-  .topbar .examples-trigger {
-    order: 3;
   }
   .examples-trigger .icon-book {
     display: block;

@@ -9,15 +9,12 @@
     max(88px, calc(var(--workspace-height, 100dvh) - var(--top-controls-height, 96px) - 16px))
   );
   overflow: auto;
-  padding: 8px;
+  padding: 14px;
   border: 1px solid var(--border);
   background: var(--panel);
   color: var(--text);
   box-shadow: var(--shadow);
-}
-
-.recovery-panel button {
-  margin: 3px;
+  border-radius: var(--r-lg);
 }
 .recovery-panel li {
   margin: 12px 0;

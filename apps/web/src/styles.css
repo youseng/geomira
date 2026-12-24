@@ -1,4 +1,6 @@
 @import './tokens.css';
+@import './controls.css';
+@import './fields.css';
 @import './persistence.css';
 /*
  * Geomira's page in the layout, colours and type of the maintainer's Geomdraw (Run 9b,
@@ -41,23 +43,6 @@ body {
     Roboto,
     sans-serif;
   overflow: hidden;
-}
-
-button,
-select,
-input,
-textarea {
-  font: inherit;
-  color: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 
 .sr-only {
@@ -128,31 +113,13 @@ button {
 
 .tb {
   position: relative;
-  height: 30px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  background: var(--panel2);
-  border-radius: 6px;
   white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.tb:hover {
-  border-color: var(--accent);
 }
 
 .tb.icon {
-  width: 32px;
+  width: var(--h);
   padding: 0;
   justify-content: center;
-  font-size: 15px;
-}
-
-.tb:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 
 .claim-form {
@@ -164,16 +131,12 @@ button {
 
 .claim-form input {
   flex: 1;
-  height: 30px;
-  border: 1px solid var(--border);
-  border-radius: 6px 0 0 6px;
-  padding: 0 9px;
-  background: var(--panel2);
+  border-radius: var(--r) 0 0 var(--r);
   min-width: 0;
 }
 
 .claim-form .tb {
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 var(--r) var(--r) 0;
   border-left: none;
 }
 
@@ -193,7 +156,7 @@ button {
   z-index: 80;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow);
   padding: 6px;
   min-width: 230px;
@@ -209,22 +172,18 @@ button {
   text-align: left;
   border: none;
   background: none;
-  padding: 6px 8px;
-  border-radius: 5px;
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
   color: var(--text);
   text-decoration: none;
+  min-height: var(--h);
+  font-size: var(--fs);
 }
 
 .menu button:hover,
 .menu label:hover,
 .menu .menu-link:hover {
   background: var(--accent-soft);
-}
-
-.menu button:disabled {
-  opacity: 0.45;
-  cursor: default;
-  background: none;
 }
 
 .menu hr {
@@ -238,7 +197,7 @@ button {
   font: 11px var(--mono);
   border: 1px solid var(--border);
   border-bottom-width: 2px;
-  border-radius: 4px;
+  border-radius: 5px;
   padding: 0 4px;
   background: var(--panel2);
   color: var(--muted);
@@ -280,7 +239,7 @@ button {
   height: 46px;
   border: 1px solid transparent;
   background: none;
-  border-radius: 8px;
+  border-radius: var(--r);
   display: flex;
   align-items: center;
   justify-content: center;

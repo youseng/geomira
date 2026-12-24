@@ -1,5 +1,6 @@
 import { useSyncExternalStore, type RefObject } from 'react';
 import type { ToolId } from '@geomira/editor/tool-state';
+import { CloseButton } from './CloseButton';
 import type { EditorStore } from './store';
 import type { Workspace } from './workspace';
 
@@ -98,9 +99,7 @@ export function GettingStarted(p: Props) {
     >
       <div>
         <strong>Build a figure</strong>
-        <button type="button" aria-label="Dismiss getting started" onClick={dismiss}>
-          ×
-        </button>
+        <CloseButton label="Dismiss getting started" onClick={dismiss} />
       </div>
       <p>
         Choose a tool, then pick its inputs. Drag points with Move. Observations do not establish a
