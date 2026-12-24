@@ -58,6 +58,12 @@
 .dialog.share-dialog {
   width: min(448px, calc(100% - 24px));
   font-size: 14px;
+  /* Whole pixels: under a fraction of one, Firefox measures the 44 px row below as 43.99998. */
+  line-height: 20px;
+}
+
+.share-dialog h2 {
+  line-height: 22px;
 }
 
 .share-dialog p {
