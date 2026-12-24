@@ -167,6 +167,7 @@ export function ClaimBox(p: {
         }}
       />
       <button type="submit" className="tb btn-primary" title="Add the claim and test it (locally)">
+        <span aria-hidden="true">{'▸ '}</span>
         Test
       </button>
       {b.list.length > 0 && b.feedback === null && <Suggestions b={b} />}
