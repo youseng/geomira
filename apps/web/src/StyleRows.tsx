@@ -92,13 +92,17 @@ export function ColourRow(p: RowProps) {
             title={s}
             aria-label={s}
             aria-pressed={current === s}
-            style={{ background: screen(s) }}
+            style={{ backgroundColor: screen(s) }}
             onClick={() => {
               choose(s);
             }}
           />
         ))}
-        <label className="swatch custom" title="Custom colour" style={{ background: pickerHex(c) }}>
+        <label
+          className="swatch custom"
+          title="Custom colour"
+          style={{ backgroundColor: pickerHex(c) }}
+        >
           <input
             type="color"
             aria-label="Custom colour"

@@ -48,36 +48,38 @@ function Version({ entry, store, onRestore }: PanelProps & { entry: RecoveryEntr
         <summary>Inspect figure text</summary>
         <pre>{entry.text}</pre>
       </details>
-      <button
-        type="button"
-        onClick={() => {
-          restore(false);
-        }}
-      >
-        Restore this version
-      </button>
-      {entry.conflict && (
+      <div className="actions">
         <button
           type="button"
           onClick={() => {
-            restore(true);
+            restore(false);
           }}
         >
-          Use this version and resolve this document’s conflicts
+          Restore this version
         </button>
-      )}
-      <button
-        type="button"
-        onClick={() => {
-          try {
-            downloadText(entry.text, 'geomira-recovery.geo');
-          } catch (e) {
-            setError(String(e));
-          }
-        }}
-      >
-        Download this version
-      </button>
+        {entry.conflict && (
+          <button
+            type="button"
+            onClick={() => {
+              restore(true);
+            }}
+          >
+            Use this version and resolve this document’s conflicts
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            try {
+              downloadText(entry.text, 'geomira-recovery.geo');
+            } catch (e) {
+              setError(String(e));
+            }
+          }}
+        >
+          Download this version
+        </button>
+      </div>
       {error !== null && <p role="alert">Backup could not download: {error}</p>}
     </li>
   );
@@ -125,29 +127,31 @@ function BackupActions({ store, status }: { store: EditorStore; status: SaveStat
         </p>
       )}
       {backup !== null && <p role="status">{backup}</p>}
-      <button
-        type="button"
-        onClick={() => {
-          try {
-            downloadGeo(store.document());
-            setBackup('Backup download requested. Local save status is unchanged.');
-          } catch (e) {
-            setBackup(`Backup could not download: ${String(e)}`);
-          }
-        }}
-      >
-        Download .geo backup
-      </button>
-      {status.phase === 'not-saved' && (
+      <div className="actions">
         <button
           type="button"
           onClick={() => {
-            void store.retrySaving();
+            try {
+              downloadGeo(store.document());
+              setBackup('Backup download requested. Local save status is unchanged.');
+            } catch (e) {
+              setBackup(`Backup could not download: ${String(e)}`);
+            }
           }}
         >
-          Retry local save
+          Download .geo backup
         </button>
-      )}
+        {status.phase === 'not-saved' && (
+          <button
+            type="button"
+            onClick={() => {
+              void store.retrySaving();
+            }}
+          >
+            Retry local save
+          </button>
+        )}
+      </div>
     </>
   );
 }

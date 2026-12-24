@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { claimForms } from '@geomira/editor/claim-bar';
 import { acceptCompletion, type Completion } from '@geomira/editor/command';
 import type { Diagnostic } from '@geomira/lang/diagnostic';
-import { Glyph } from './icons';
 import { DiagnosticList } from './panels/TextPanel';
 
 /** What the box could not read: the reason and its diagnostics (columns of the box's text). */
@@ -167,8 +166,7 @@ export function ClaimBox(p: {
           b.clear();
         }}
       />
-      <button type="submit" className="tb" title="Add the claim and test it (local test)">
-        <Glyph>{'▸'}</Glyph>
+      <button type="submit" className="tb btn-primary" title="Add the claim and test it (locally)">
         Test
       </button>
       {b.list.length > 0 && b.feedback === null && <Suggestions b={b} />}

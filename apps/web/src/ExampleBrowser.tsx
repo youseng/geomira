@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { flushSync } from 'react-dom';
+import { CloseButton } from './CloseButton';
 import { Preview, Statement } from './ExamplePreview';
 import { catalogue, browse, type Entry, type Filters } from './example-index';
 import { Modal } from './Modal';
@@ -206,9 +207,7 @@ function Heading({ close }: { close: () => void }) {
   return (
     <div className="example-heading">
       <h2>Examples</h2>
-      <button type="button" aria-label="Close examples" onClick={close}>
-        ×
-      </button>
+      <CloseButton label="Close examples" onClick={close} />
     </div>
   );
 }
@@ -225,11 +224,11 @@ function Summary({ count, contest, reading, toggle, reset }: SummaryProps) {
       <span role="status">
         {count} {count === 1 ? 'example' : 'examples'}
       </span>
-      <button type="button" onClick={reset}>
+      <button type="button" className="btn-ghost" onClick={reset}>
         Clear filters
       </button>
       {contest && (
-        <div className="example-mode" role="group" aria-label="Preview">
+        <div className="segmented" role="group" aria-label="Preview">
           <button
             type="button"
             aria-pressed={!reading}
@@ -259,7 +258,7 @@ function Footer({ entry, open }: { entry: Entry | undefined; open: (e: Entry) =>
     <div className="example-footer">
       <span>{entry?.year ? 'The problem opens in Write-up.' : ''}</span>
       <button
-        className="example-open"
+        className="btn-primary"
         type="button"
         disabled={!entry}
         onClick={() => {

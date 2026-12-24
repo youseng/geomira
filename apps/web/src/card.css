@@ -9,11 +9,12 @@
   overflow: auto;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow);
   padding: 0 0 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text);
+  --h: var(--h-sm);
 }
 
 .style-card:focus {
@@ -22,9 +23,9 @@
 
 .style-card header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
-  padding: 8px 10px 6px;
+  padding: 6px 6px 6px 12px;
   border-bottom: 1px solid var(--border);
   margin-bottom: 4px;
 }
@@ -40,20 +41,11 @@
   color: var(--muted);
 }
 
-.sc-x {
-  margin-left: auto;
-  border: none;
-  background: none;
-  color: var(--muted);
-  font-size: 13px;
-  padding: 0 2px;
-}
-
 .sc-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
+  gap: 8px;
+  padding: 4px 12px;
 }
 
 .sc-lab {
@@ -69,27 +61,45 @@
   align-items: center;
 }
 
-.swatch {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  padding: 0;
-  outline: 1px solid var(--border);
-}
-
-.swatch[aria-pressed='true'] {
-  border-color: var(--panel);
-  outline: 2px solid var(--accent);
-}
-
-/* The custom colour: a square swatch over the colour input (which opens the picker). */
-.swatch.custom {
+/* A disc of colour in a larger target: --gap is the empty rim, where the ring is drawn. */
+.swatch,
+.pen-swatch {
+  --gap: 3px;
   position: relative;
-  border-radius: 3px;
-  overflow: hidden;
+  width: 22px;
+  height: 22px;
+  padding: var(--gap);
+  border: 0;
+  border-radius: 50%;
+  background-clip: content-box;
+}
+.swatch::after,
+.pen-swatch::after {
+  content: '';
+  position: absolute;
+  inset: var(--gap);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent);
+}
+.swatch:hover::after,
+.pen-swatch:hover::after {
+  box-shadow: 0 0 0 2px var(--edge-strong);
+}
+.swatch[aria-pressed='true']::after,
+.pen-swatch[aria-pressed='true']::after {
+  box-shadow:
+    0 0 0 1px var(--panel),
+    0 0 0 3px var(--accent);
 }
 
+/* Any other colour: its disc in a ring of hues, over the colour input (which opens the picker). */
+.swatch.custom::after {
+  inset: calc(var(--gap) - 3px);
+  box-shadow: none;
+  background: conic-gradient(#d1493f, #c08a12, #3c8f43, #2f86a8, #7a55b5, #d1493f);
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  pointer-events: none;
+}
 .swatch.custom input {
   position: absolute;
   inset: 0;
@@ -102,7 +112,6 @@
 .sc-row input[type='range'] {
   flex: 1;
   min-width: 0;
-  accent-color: var(--accent);
 }
 
 .sc-val {
@@ -122,12 +131,6 @@
 .sc-text {
   flex: 1;
   min-width: 0;
-  height: 24px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 0 5px;
-  background: var(--panel2);
-  color: var(--text);
   font-family: var(--math);
   font-style: italic;
 }
@@ -138,12 +141,6 @@
 
 .sc-more {
   padding: 2px 10px;
-}
-
-.sc-more summary {
-  color: var(--muted);
-  cursor: pointer;
-  padding: 2px 0;
 }
 
 .sc-more .sc-check,
@@ -158,12 +155,6 @@
 .sc-number input,
 .sc-number select {
   width: 90px;
-  height: 24px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--panel2);
-  color: var(--text);
-  padding: 0 5px;
 }
 
 .sc-more .sc-check {
@@ -180,16 +171,6 @@
 
 .style-card footer button {
   flex: 1;
-  height: 28px;
-  border: 1px solid var(--border);
-  background: var(--panel2);
-  border-radius: 5px;
-  color: var(--text);
-}
-
-.style-card footer button:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 
 /* The Name field's line (ADR-0046): why a typed name cannot be written, or why it is fixed. */
@@ -197,7 +178,7 @@
   margin: 0;
   padding: 0 10px 4px 84px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .sc-note.sc-problem {
@@ -209,7 +190,7 @@
 }
 
 /* The Name field's Rename button (ADR-0063): shown while a new name is typed. */
-.sc-rename {
-  flex: none;
-  padding: 2px 8px;
+
+.sc-x {
+  margin-inline-start: auto;
 }

@@ -590,6 +590,9 @@ example's TikZ and standalone Asymptote and checks Asymptote's `write()` coordin
 against the kernel (≤ 1e-6·scale).
 
 ## 15. Web app
+Controls (ADR-0278): one shared style gives every button, field, list, box and slider its look and
+its size, 44 px on a phone; a panel states only what differs. The top bar is in groups: the figure
+and its save state, undo and redo, tool search, examples and view, output.
 Workspace navigation (ADR-0074): headers wrap at constrained widths, with triangle type
 and Settings under More actions when needed. A filtered registry-backed tool search and
 recent list choose through the same selection-input machine as the palette. The full

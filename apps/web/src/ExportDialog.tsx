@@ -99,34 +99,39 @@ function Variants(p: { format: ExportFormat; variant: Variant; setVariant: (v: V
         onChange={() => {
           setVariant({ ...variant, ...next });
         }}
-      />{' '}
+      />
       {label}
     </label>
   );
   if (format === 'tikz')
     return (
-      <div role="radiogroup" aria-label="TikZ form">
+      <div className="segmented" role="radiogroup" aria-label="TikZ form">
         {radio('Snippet', !variant.standalone, { standalone: false })}
         {radio('Standalone document', variant.standalone, { standalone: true })}
       </div>
     );
   if (format === 'asy')
     return (
-      <div role="radiogroup" aria-label="Asymptote dialect">
+      <div className="segmented" role="radiogroup" aria-label="Asymptote dialect">
         {radio('Standalone', !variant.aops, { aops: false })}
         {radio('AoPS (olympiad.asy)', variant.aops, { aops: true })}
       </div>
     );
   if (format === 'png')
     return (
-      <div role="radiogroup" aria-label="Pixel ratio">
+      <div className="segmented" role="radiogroup" aria-label="Pixel ratio">
         {PNG_RATIOS.map((r) => radio(`${String(r)}×`, variant.ratio === r, { ratio: r }))}
       </div>
     );
   return null;
 }
 
-function Output(p: { out: ExportOutput; text: string; onError: (m: string) => void }) {
+function Output(p: {
+  out: ExportOutput;
+  text: string;
+  onError: (m: string) => void;
+  onClose: () => void;
+}) {
   const { out, text } = p;
   const warnings = warningMessages(out);
   return (
@@ -146,10 +151,11 @@ function Output(p: { out: ExportOutput; text: string; onError: (m: string) => vo
           text.
         </p>
       )}
-      <div>
+      <div className="actions actions-end">
         {out.kind === 'text' && <CopyButton text={out.text} label="Copy" />}
         <button
           type="button"
+          className="btn-primary"
           onClick={() => {
             if (out.kind === 'text') download(out.text, out.fileName, out.mime);
             else
@@ -164,6 +170,9 @@ function Output(p: { out: ExportOutput; text: string; onError: (m: string) => vo
           }}
         >
           Download {out.fileName}
+        </button>
+        <button type="button" onClick={p.onClose}>
+          Close
         </button>
       </div>
     </>
@@ -190,22 +199,24 @@ export function ExportDialog(p: ExportDialogProps) {
   return (
     <Modal title="Export" onClose={p.onClose} className="export-dialog">
       <h2>Export</h2>
-      <div role="radiogroup" aria-label="Format">
-        {FORMATS.map((f) => (
-          <label key={f.format}>
-            <input
-              type="radio"
-              name="export-format"
-              checked={format === f.format}
-              onChange={() => {
-                setFormat(f.format);
-              }}
-            />{' '}
-            {f.label}
-          </label>
-        ))}
+      <div className="export-choices">
+        <div className="segmented" role="radiogroup" aria-label="Format">
+          {FORMATS.map((f) => (
+            <label key={f.format}>
+              <input
+                type="radio"
+                name="export-format"
+                checked={format === f.format}
+                onChange={() => {
+                  setFormat(f.format);
+                }}
+              />
+              {f.label}
+            </label>
+          ))}
+        </div>
+        <Variants format={format} variant={variant} setVariant={setVariant} />
       </div>
-      <Variants format={format} variant={variant} setVariant={setVariant} />
       {format === 'asy' && variant.aops && (
         <p className="muted">
           For Art of Problem Solving posts: uses olympiad.asy, which is not part of Geomira, so this
@@ -213,13 +224,17 @@ export function ExportDialog(p: ExportDialogProps) {
         </p>
       )}
       {result.ok ? (
-        <Output out={result.out} text={text} onError={p.onError} />
+        <Output out={result.out} text={text} onError={p.onError} onClose={p.onClose} />
       ) : (
-        <p role="alert">Cannot export: {result.problem}.</p>
+        <>
+          <p role="alert">Cannot export: {result.problem}.</p>
+          <div className="actions actions-end">
+            <button type="button" onClick={p.onClose}>
+              Close
+            </button>
+          </div>
+        </>
       )}
-      <button type="button" onClick={p.onClose}>
-        Close
-      </button>
     </Modal>
   );
 }

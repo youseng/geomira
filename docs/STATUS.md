@@ -1,5 +1,56 @@
 # STATUS
 
+## One control style and a grouped top bar (ADR-0278) • NOT ACCEPTED, awaiting maintainer review
+
+Base `7ede03e8` on `main`. The maintainer asked for a modern, consistent interface and a more organised top bar.
+
+### Done
+
+- Every plain button, field, list, box and slider takes one look from `controls.css` and `fields.css`, in light and dark. On a phone each is 44 px high → `apps/web/e2e/controls.spec.ts`
+- Segmented choices, switches, one close button, one main action in each dialog → `apps/web/e2e/controls.spec.ts`
+- Top bar in five groups, with **Export** as the one filled button → `apps/web/e2e/controls.spec.ts`
+
+### Not done
+
+None.
+
+### Known bugs
+
+None new. Those of the sections below remain.
+
+### Uncertain
+
+None.
+
+### Changed frozen tests
+
+Justified by ADR-0278. No case was removed and no tolerance changed. New reference images, rendered by CI:
+
+- `apps/web/e2e/flows-design.spec.ts-snapshots/main-desktop-desktop-linux.png`
+- `apps/web/e2e/flows-design.spec.ts-snapshots/claims-desktop-desktop-linux.png`
+- `apps/web/e2e/design-mobile.spec.ts-snapshots/main-phone-mobile-linux.png`
+
+`public-layout` also has two new images. It is not frozen.
+
+### Acceptance command output
+
+`pnpm typecheck`, `eslint` on the app and `pnpm depcruise` (1525 modules, 9326 dependencies): no violation. `pnpm rules`:
+
+```
+ok   tolerance: 2552 files scanned, 0 violation(s)
+ok   file-length: 2552 files scanned, 0 violation(s)
+ok   test-count: 7289 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 2552 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 2552 files scanned, 0 violation(s)
+```
+
+`controls`, `workspace`, `workspace-layout`, `workspace-composed`, `panel-controls` and `shortlist` specs in Chromium, desktop and phone: 154 passed. Firefox, WebKit and the full suites run in CI.
+
+### Requests
+
+None.
+
 ## Choice of light or dark (ADR-0277) • NOT ACCEPTED, awaiting maintainer review
 
 Base `675681dd` on `main`. The maintainer asked for a switch in the app.

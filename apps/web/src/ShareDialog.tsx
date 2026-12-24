@@ -58,8 +58,8 @@ export function ShareDialog({ problem, store, onClose }: ShareDialogProps) {
         </>
       )}
       {error !== null && <p role="alert">{error}</p>}
-      <footer>
-        <button type="button" onClick={download('figure')}>
+      <footer className="actions actions-end">
+        <button type="button" className="btn-primary" onClick={download('figure')}>
           Download .geo file
         </button>
         <button type="button" onClick={onClose}>

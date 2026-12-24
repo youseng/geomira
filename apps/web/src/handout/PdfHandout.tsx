@@ -87,10 +87,10 @@ function PrintBar({
           {count} {count === 1 ? 'page' : 'pages'}
         </span>
       </div>
-      <div>
+      <div className="actions">
         <button
           disabled={disabled}
-          className="pdf-print-button"
+          className="btn-primary pdf-print-button"
           onClick={() => {
             window.print();
           }}

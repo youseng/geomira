@@ -180,7 +180,9 @@ export function ConditionDialog({ store, close }: { store: EditorStore; close: (
           <button type="button" onClick={close}>
             Cancel
           </button>
-          <button type="submit">Construct</button>
+          <button type="submit" className="btn-primary">
+            Construct
+          </button>
         </footer>
       </form>
     </Modal>

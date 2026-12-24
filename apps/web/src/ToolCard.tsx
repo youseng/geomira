@@ -10,6 +10,7 @@ import { keyCap } from '@geomira/editor/tool-groups';
 import { toolForm } from '@geomira/editor/tool-form';
 import type { ToolId } from '@geomira/editor/tool-state';
 import { toolUI, type ToolUI } from '@geomira/editor/tools';
+import { CloseButton } from './CloseButton';
 import { placeCard } from './card-place';
 import { ToolIcon } from './icons';
 import { ToolDemo } from './ToolDemo';
@@ -140,7 +141,7 @@ function CardActions({
     <div className="tc-actions">
       <button
         type="button"
-        className="tb small-tb"
+        className="tb small-tb btn-primary"
         onClick={() => {
           onClose();
           onUse(card.tool);
@@ -157,9 +158,7 @@ function CardActions({
       >
         {pinned.includes(card.tool) ? 'Unpin from quick bar' : 'Pin to quick bar'}
       </button>
-      <button type="button" className="tb small-tb" aria-label="Close" onClick={onClose}>
-        ×
-      </button>
+      <CloseButton label="Close" onClick={onClose} />
       {hasQuick && card.from.hasAttribute('data-tool') && (
         <button
           type="button"

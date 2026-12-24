@@ -14,29 +14,31 @@ function DraftChoices({ session }: { session: FileSession }) {
         The text draft is separate from the current valid figure. Download it before replacing or
         discarding it.
       </p>
-      <button
-        type="button"
-        onClick={() => {
-          try {
-            downloadDraft(store);
-          } catch (e) {
-            session.patch({ error: String(e) });
-          }
-        }}
-      >
-        Download draft text
-      </button>
-      {!store.textDraft.hasErrors() && (
+      <div className="actions">
         <button
           type="button"
           onClick={() => {
-            store.textDraft.applyNow();
-            session.patch({ error: null });
+            try {
+              downloadDraft(store);
+            } catch (e) {
+              session.patch({ error: String(e) });
+            }
           }}
         >
-          Apply draft
+          Download draft text
         </button>
-      )}
+        {!store.textDraft.hasErrors() && (
+          <button
+            type="button"
+            onClick={() => {
+              store.textDraft.applyNow();
+              session.patch({ error: null });
+            }}
+          >
+            Apply draft
+          </button>
+        )}
+      </div>
     </>
   );
 }
@@ -56,7 +58,7 @@ function SeparateBackups({ session }: { session: FileSession }) {
     }
   };
   return (
-    <div>
+    <div className="actions">
       <button
         type="button"
         onClick={() => {
@@ -93,41 +95,44 @@ function ConfirmActions({ session, state }: { session: FileSession; state: FileS
           unsaved figure to continue.
         </p>
       )}
-      <button
-        type="button"
-        onClick={() => {
-          session.backup();
-        }}
-      >
-        Download current valid figure
-      </button>
-      {(choice.kind !== 'open' || choice.doc !== undefined || choice.file !== undefined) && (
+      <div className="actions actions-end">
         <button
           type="button"
           onClick={() => {
-            void session.confirm();
+            session.backup();
           }}
         >
-          {choice.kind === 'save'
-            ? 'Download last valid figure'
-            : choice.kind === 'open' && choice.file
-              ? 'Open anyway'
-              : 'Continue'}
+          Download current valid figure
         </button>
-      )}
-      {state.failedRecovery && (
-        <button
-          type="button"
-          onClick={() => {
-            void session.confirm(true);
-          }}
-        >
-          Discard unsaved figure and continue
+        {(choice.kind !== 'open' || choice.doc !== undefined || choice.file !== undefined) && (
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              void session.confirm();
+            }}
+          >
+            {choice.kind === 'save'
+              ? 'Download last valid figure'
+              : choice.kind === 'open' && choice.file
+                ? 'Open anyway'
+                : 'Continue'}
+          </button>
+        )}
+        {state.failedRecovery && (
+          <button
+            type="button"
+            onClick={() => {
+              void session.confirm(true);
+            }}
+          >
+            Discard unsaved figure and continue
+          </button>
+        )}
+        <button type="button" onClick={session.finish}>
+          Cancel
         </button>
-      )}
-      <button type="button" onClick={session.finish}>
-        Cancel
-      </button>
+      </div>
     </>
   );
 }

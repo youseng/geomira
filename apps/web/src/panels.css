@@ -49,36 +49,14 @@
 .empty {
   color: var(--muted);
   padding: 10px 2px;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.55;
-}
-
-h3.sec {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--muted);
-  margin: 12px 0 6px;
-  font-weight: 600;
 }
 
 .side ul {
   list-style: none;
   margin: 0;
   padding: 0;
-}
-
-.side button:not([role='tab']):not(.drawer-close):not(.object-name):not(.tb) {
-  font-size: 11.5px;
-  border: 1px solid var(--border);
-  background: var(--panel2);
-  border-radius: 4px;
-  padding: 2px 8px;
-}
-
-.side button:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 
 /* Math in the panels and chips: the canvas's label face (render.ts LIGHT_THEME). */
@@ -104,7 +82,7 @@ h3.sec {
   min-height: 16rem;
   width: 100%;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--r);
   padding: 8px 10px;
   font: 12px/1.6 var(--mono);
   background: var(--panel);
@@ -133,13 +111,6 @@ h3.sec {
 }
 
 /* ---- objects ---- */
-.object-group h3 {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--muted);
-  margin: 6px 0 4px;
-}
 
 .object-claims header,
 .object-claims li {
@@ -170,7 +141,7 @@ h3.sec {
   grid-template-columns: auto 1fr;
   gap: 0 8px;
   padding: 3px 4px;
-  border-radius: 5px;
+  border-radius: var(--r-sm);
   align-items: baseline;
 }
 
@@ -183,7 +154,7 @@ h3.sec {
   border: 1px solid transparent;
   background: none;
   padding: 0 4px;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
   font: italic 14px var(--serif);
 }
 
@@ -201,7 +172,7 @@ h3.sec {
 .object-status {
   grid-column: 2;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .status-undefined .object-status,
@@ -217,16 +188,10 @@ h3.sec {
 
 /* ---- layers, style, help ---- */
 .layers {
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 6px 10px 8px;
-}
-
-.layers legend {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--muted);
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-width: 0;
 }
 
 .layer-row {
@@ -248,15 +213,7 @@ h3.sec {
 }
 
 .help {
-  font-size: 12.5px;
-}
-
-.help h3 {
-  margin: 0 0 4px;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--accent);
+  font-size: 13px;
 }
 
 .help section {
@@ -281,7 +238,7 @@ h3.sec {
   font: 11px var(--mono);
   border: 1px solid var(--border);
   border-bottom-width: 2px;
-  border-radius: 4px;
+  border-radius: 5px;
   padding: 0 4px;
   background: var(--panel2);
 }
@@ -324,7 +281,7 @@ h3.sec {
   width: 100%;
   padding: 2px 1px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
   background: none;
   color: inherit;
   font: inherit;
@@ -356,7 +313,7 @@ h3.sec {
 
 /* ---- views (v1.1, in the Layers tab) ---- */
 .views {
-  margin-top: 10px;
+  margin-top: 18px;
 }
 
 .view-list {
@@ -369,18 +326,20 @@ h3.sec {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 0;
+  padding: 3px 0;
 }
 
 .view-name {
   flex: 1;
   text-align: left;
   font-family: var(--mono);
+  justify-content: flex-start;
 }
 
 .view-name.shown {
   border-color: var(--accent);
   color: var(--accent);
+  background-color: var(--accent-soft);
 }
 
 .view-rename {
@@ -397,4 +356,11 @@ h3.sec {
 .view-save input {
   flex: 1;
   min-width: 0;
+}
+
+/* A panel's first heading starts at the panel's edge. */
+.tab-body > :first-child > :is(h3, .sec, legend):first-child,
+.tab-body > * > :first-child > :is(h3, .sec, header):first-child,
+.object-claims > header {
+  margin-top: 0;
 }

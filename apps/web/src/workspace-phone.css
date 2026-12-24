@@ -256,7 +256,9 @@
   .style-card .sc-number select {
     min-height: 44px;
   }
+  .pen-swatch,
   .style-card .swatch {
+    --gap: 9px;
     width: 44px;
     height: 44px;
   }

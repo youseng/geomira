@@ -187,6 +187,26 @@ function MoreMenu(p: HeaderProps) {
   );
 }
 
+function PanelToggle({ panels }: { panels: NonNullable<HeaderProps['panels']> }) {
+  return (
+    <button
+      type="button"
+      className="tb icon panel-toggle"
+      aria-label="Figure panels"
+      aria-controls="figure-panel-body"
+      aria-expanded={panels.expanded}
+      title={panels.expanded ? 'Close figure panels' : 'Open figure panels'}
+      onClick={panels.toggle}
+    >
+      <HeaderIcon name="panels" />
+    </button>
+  );
+}
+
+/**
+ * The top bar, in groups from left to right (ADR-0278): the figure and whether it is saved;
+ * undo and redo; finding a tool; what to look at (examples, view, panels); sending it out.
+ */
 export function Header(p: HeaderProps) {
   const ref = usePanelCeiling();
   const { browse, dialog } = useExampleBrowser(p.onExample);
@@ -195,7 +215,6 @@ export function Header(p: HeaderProps) {
       <header className="topbar" ref={ref}>
         <div className="document-group">
           <Brand />
-          <ExamplesButton browse={browse} />
           {p.documents}
           {p.persistence}
         </div>
@@ -206,21 +225,11 @@ export function Header(p: HeaderProps) {
         {CLAIM_TESTING && (
           <ClaimBox label="Claim to test" className="claim-form" host={p.claimBox} />
         )}
-        {p.panels && (
-          <button
-            type="button"
-            className="tb icon panel-toggle"
-            aria-label="Figure panels"
-            aria-controls="figure-panel-body"
-            aria-expanded={p.panels.expanded}
-            title={p.panels.expanded ? 'Close figure panels' : 'Open figure panels'}
-            onClick={p.panels.toggle}
-          >
-            <HeaderIcon name="panels" />
-          </button>
-        )}
         <div className="header-actions">
+          <ExamplesButton browse={browse} />
           <ViewMenu {...p} />
+          {p.panels && <PanelToggle panels={p.panels} />}
+          <span className="bar-divider" />
           <ShareButton onShare={p.onShare} />
           <ExportMenu {...p} />
           <MoreMenu {...p} />

@@ -10,7 +10,7 @@
   padding: 20px 22px 16px;
   gap: 12px;
   box-shadow: var(--shadow);
-  border-radius: 14px;
+  border-radius: var(--r-dialog);
   font-size: 13px;
 }
 .example-browser .example-heading,
@@ -26,17 +26,6 @@
   letter-spacing: -0.4px;
   margin: 0;
 }
-.example-browser button {
-  margin: 0;
-}
-.example-browser .example-heading button {
-  font-size: 24px;
-  line-height: 1;
-  padding: 0 7px;
-  background: transparent;
-  border: 0;
-  color: var(--muted);
-}
 .example-filters {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto auto;
@@ -44,29 +33,20 @@
 }
 .example-browser .example-filters :is(input, select) {
   min-width: 0;
-  height: 37px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 0 9px;
-  margin: 0;
-}
-.example-browser .example-filters input {
-  background: var(--panel2);
 }
 .example-count,
 .example-footer {
   font-size: 12px;
   color: var(--muted);
 }
-.example-browser .example-count button {
+.example-browser .example-count > button {
   color: var(--accent);
-  background: transparent;
+  padding: 2px 4px;
+  min-height: 0;
   border: 0;
-  padding: 0 2px;
-  height: 20px;
+  background-color: transparent;
 }
-.example-browser .example-count button:hover {
+.example-browser .example-count > button:hover {
   text-decoration: underline;
 }
 .example-body {
@@ -120,7 +100,7 @@
   border: 1px solid var(--border);
   background: var(--canvas);
   overflow: hidden;
-  border-radius: 9px;
+  border-radius: var(--r);
 }
 .example-body canvas {
   width: 100%;
@@ -140,18 +120,6 @@
   place-items: center;
   color: var(--muted);
   text-align: center;
-}
-.example-browser .example-open {
-  background: var(--accent);
-  color: white;
-  font-weight: 600;
-  height: 36px;
-  padding-inline: 17px;
-  white-space: nowrap;
-  border: 0;
-}
-.example-browser .example-open:hover {
-  filter: brightness(0.92);
 }
 @media (max-width: 660px) {
   .dialog.example-browser {
@@ -222,37 +190,13 @@
   justify-content: flex-start;
   min-height: 28px;
 }
-.example-mode {
-  display: flex;
-  margin-inline-start: auto;
-  background: var(--panel2);
-  padding: 2px;
-  border-radius: 6px;
-}
-.example-browser .example-mode button {
-  height: 26px;
-  font-size: 12px;
-  padding: 0 10px;
-  border-radius: 5px;
-  color: var(--muted);
-}
-.example-browser .example-mode button[aria-pressed='true'] {
-  background: var(--panel);
-  box-shadow: 0 1px 3px #10172019;
-  color: var(--accent);
-  font-weight: 600;
-}
-.example-browser .example-mode button:hover {
-  text-decoration: none;
-  color: var(--accent);
-}
 .example-statement {
   min-width: 0;
   overflow: auto;
   overscroll-behavior: contain;
   padding: 18px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--r);
   font: 16px/1.65 var(--serif);
 }
 .example-browser .example-statement h2 {
@@ -282,7 +226,7 @@
     gap: 6px;
     font-size: 11px;
   }
-  .example-browser .example-count button {
+  .example-browser .example-count > button {
     font-size: 11px;
   }
   .example-browser .example-mode button {
@@ -292,5 +236,14 @@
 @media (max-height: 530px) {
   .example-statement {
     grid-row: auto;
+  }
+}
+.example-count > .segmented {
+  margin-inline-start: auto;
+}
+/* A phone on its side: the list, the picture and Open share a few centimetres. */
+@media (max-height: 500px) {
+  .example-browser {
+    --h: 36px;
   }
 }

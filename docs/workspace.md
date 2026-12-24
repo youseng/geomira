@@ -150,6 +150,9 @@ Drag its left edge or focus the **Resize panels** separator and use arrow keys, 
 The width is constrained to preserve drawing space. Collapse and resize preserve text drafts
 and do not add geometry undo entries.
 
+The top bar goes from your work to its output: the file and its save state, undo and redo, **Find a
+tool**, then **ISL Examples**, **View** and the panels, then **Share**, **Export** and more actions.
+
 On phones, a tab opens a panel that slides up under the drawing. **Expand panel** and **Compact
 panel** change its editing space. The figure stays above it. Use **Hide panels** to return to drawing. At short heights, **View → Show all tools** reveals
 the complete palette. Source and exposed drawing space each retain at least 120 pixels;

@@ -169,7 +169,7 @@ export function TracePlayback(props: PlaybackProps) {
         <button
           data-trace-play=""
           type="button"
-          className="trace-primary"
+          className="btn-primary trace-primary"
           title="Preview the full motion. Pause to keep a position, or press Escape to restore the start."
           onClick={() => {
             control.sweep(plan.driver, fraction, plan.cyclic);

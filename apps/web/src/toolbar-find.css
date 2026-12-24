@@ -44,7 +44,7 @@
   width: 32px;
   height: 32px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--r);
   background: var(--panel);
   color: var(--text);
 }
@@ -68,7 +68,7 @@
 }
 .tool-results .hit-place {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .tool-results .hit-also {
   color: var(--accent);
@@ -79,7 +79,7 @@
   display: inline-block;
   margin-top: 2px;
   padding: 1px 4px;
-  border-radius: 3px;
+  border-radius: 5px;
   background: var(--panel2);
   color: var(--muted);
   font: 11.5px var(--mono);
@@ -123,10 +123,10 @@
   width: 290px;
   padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   background: var(--panel);
   box-shadow: var(--shadow);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.4;
   overflow-wrap: anywhere;
   pointer-events: none;
@@ -149,17 +149,15 @@
   padding: 0 5px;
   border: 1px solid var(--border);
   border-bottom-width: 2px;
-  border-radius: 4px;
+  border-radius: 5px;
   background: var(--panel2);
   font: 12px var(--mono);
 }
 .tc-group {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .tc-help {
   margin: 4px 0 6px;
@@ -176,11 +174,6 @@
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 8px;
-}
-.tc-actions button:first-child {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
 }
 .tc-actions .tc-quick {
   flex: 1 0 100%;
@@ -206,7 +199,7 @@
 .selbar-build-label {
   margin-right: 2px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .selbar-build .tool {
   width: 30px;

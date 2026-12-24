@@ -28,7 +28,9 @@ export function HandoutDialog(props: PdfProps) {
           ? 'The handout preview could not load. Close and reopen it to retry.'
           : 'Preparing preview…'}
       </p>
-      <button onClick={props.onClose}>Close</button>
+      <div className="actions actions-end">
+        <button onClick={props.onClose}>Close</button>
+      </div>
     </Modal>
   );
 }

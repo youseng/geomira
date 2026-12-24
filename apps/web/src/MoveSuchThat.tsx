@@ -7,6 +7,7 @@ import {
 } from '@geomira/editor/move-such-that';
 import type { EditorState } from '@geomira/editor/state';
 import { viewProblem, type Size } from '@geomira/scene/viewport';
+import { HeaderIcon } from './HeaderIcon';
 import { Modal } from './Modal';
 import { ToolIcon } from './icons';
 import { LocusSwatch, MovePreview } from './MovePreview';
@@ -165,20 +166,20 @@ function MoveConditions({ lines, setLines }: Pick<FormProps, 'lines' | 'setLines
           {lines.length > 1 && (
             <button
               type="button"
-              className="remove-condition"
+              className="btn-ghost btn-icon btn-danger remove-condition"
               aria-label={'Remove condition ' + String(i + 1)}
               onClick={() => {
                 remove(i);
               }}
             >
-              <span aria-hidden="true">×</span>
+              <HeaderIcon name="close" />
             </button>
           )}
         </div>
       ))}
       {lines.length < MAX_MOVE_CONDITIONS && (
-        <button className="add-condition" type="button" onClick={add}>
-          <span aria-hidden="true">+</span> Add condition
+        <button className="btn-ghost add-condition" type="button" onClick={add}>
+          <HeaderIcon name="plus" /> Add condition
         </button>
       )}
     </>
@@ -210,7 +211,11 @@ function MoveForm(props: FormProps) {
           <button type="button" onClick={props.close}>
             Cancel
           </button>
-          <button type="submit" disabled={!options.length || props.disabled}>
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={!options.length || props.disabled}
+          >
             Plot conditions
           </button>
         </footer>

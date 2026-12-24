@@ -5,6 +5,12 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### New look (ADR-0278)
+
+- Use the same modern buttons, fields, lists and switches in every panel, menu and dialog, in light and dark. On a phone each one is large enough for a finger.
+- Find things faster in the top bar. It goes from your file, through undo and the tool search, to **ISL Examples**, **View**, **Share** and **Export**.
+- Pick an export format and size from one row of choices. The main button of each dialog is blue.
+
 ### Workspace (ADR-0274, ADR-0275, ADR-0276)
 
 - See at a glance whether a claim holds. Its marks are blue when it holds, red and dotted when it fails, and grey and dotted when it is undefined.

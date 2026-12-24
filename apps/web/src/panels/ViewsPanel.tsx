@@ -9,6 +9,7 @@ import {
   switchView,
 } from '@geomira/editor/views';
 import type { View } from '@geomira/kernel/document';
+import { HeaderIcon } from '../HeaderIcon';
 import { SrOnly } from '../icons';
 import type { EditorStore } from '../store';
 
@@ -68,24 +69,24 @@ function ViewRow({ store, view, shown }: { store: EditorStore; view: View; shown
       )}
       <button
         type="button"
-        className="small"
+        className="btn-ghost btn-icon"
         title="Rename"
         onClick={() => {
           setRenaming(true);
         }}
       >
-        <span aria-hidden="true">✎</span>
+        <HeaderIcon name="edit" />
         <SrOnly>Rename view {view.name}</SrOnly>
       </button>
       <button
         type="button"
-        className="small"
+        className="btn-ghost btn-icon btn-danger"
         title="Delete"
         onClick={() => {
           store.run((s, env) => deleteView(s, view.name, env));
         }}
       >
-        <span aria-hidden="true">×</span>
+        <HeaderIcon name="close" />
         <SrOnly>Delete view {view.name}</SrOnly>
       </button>
     </li>
@@ -131,7 +132,7 @@ export function ViewsPanel({ store, state }: ViewsPanelProps) {
             if (e.key === 'Enter') save();
           }}
         />
-        <button type="button" className="small" onClick={save}>
+        <button type="button" onClick={save}>
           Save view
         </button>
       </div>

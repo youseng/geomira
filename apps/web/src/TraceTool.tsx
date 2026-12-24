@@ -14,6 +14,8 @@ import {
 import { findObject, type DocObject } from '@geomira/kernel/document';
 import { driverKind } from '@geomira/kernel/trace';
 import type { Locus } from '@geomira/kernel/value';
+import { CloseButton } from './CloseButton';
+import { HeaderIcon } from './HeaderIcon';
 import type { EditorStore } from './store';
 import { ToolIcon } from './icons';
 import { TracePlayback } from './TracePlayback';
@@ -95,7 +97,7 @@ function Targets({
               update({ targets: targets.filter((x) => x !== id) });
             }}
           >
-            {name} ×
+            {name} <HeaderIcon name="close" />
           </button>
         );
       })}
@@ -153,7 +155,7 @@ function Setup({ state, store, setup, options }: Props & { setup: TraceSetup; op
       )}
       <button
         type="button"
-        className="trace-primary"
+        className="btn-primary trace-primary"
         disabled={!more || driver === null || (free && path === null)}
         onClick={() => store.run(drawTraces)}
       >
@@ -263,20 +265,25 @@ function Heading({
     <div className="trace-heading">
       <button
         type="button"
+        className="btn-ghost trace-title"
         aria-expanded={!folded}
         aria-label={folded ? 'Expand Trace' : 'Collapse Trace'}
         onClick={toggle}
       >
-        <ToolIcon tool="trace" /> Trace <span>{folded ? '▸' : '▾'}</span>
+        <ToolIcon tool="trace" /> Trace <HeaderIcon name={folded ? 'right' : 'down'} />
       </button>
       {!folded && (
-        <button type="button" onClick={() => store.run((s) => configureTrace(s, EMPTY_TRACE))}>
+        <button
+          type="button"
+          className="btn-ghost"
+          onClick={() => store.run((s) => configureTrace(s, EMPTY_TRACE))}
+        >
           {'id' in current ? 'New' : 'Reset'}
         </button>
       )}
       <button
         type="button"
-        className="trace-flip"
+        className="btn-ghost btn-icon trace-flip"
         aria-label="Move Trace panel"
         title="Move Trace to the other side"
         onClick={flip}
@@ -293,14 +300,11 @@ function Heading({
           <path d="M4 9h16l-4-4M20 15H4l4 4" />
         </svg>
       </button>
-      <button
-        type="button"
+      <CloseButton
         className="trace-close"
-        aria-label="Close Trace"
+        label="Close Trace"
         onClick={() => store.apply({ kind: 'tool', tool: 'move' })}
-      >
-        ×
-      </button>
+      />
     </div>
   );
 }

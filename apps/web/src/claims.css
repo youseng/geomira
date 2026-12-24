@@ -8,28 +8,13 @@
 
 .claimbox input {
   flex: 1;
-  height: 30px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 0 8px;
-  background: var(--panel2);
   min-width: 0;
-}
-
-.side .claimbox .tb {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
-  font-weight: 600;
-  font-size: 13px;
-  border-radius: 6px;
-  padding: 0 12px;
 }
 
 .card {
   border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 7px 9px;
+  border-radius: var(--r);
+  padding: 9px 11px;
   margin-bottom: 6px;
   background: var(--panel);
   /* A test's progress lays out its card alone. */
@@ -49,9 +34,7 @@
 }
 
 .ty {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 12px;
   color: var(--muted);
   flex: none;
 }
@@ -65,7 +48,7 @@
 .badge {
   display: inline-block;
   margin: 3px 0 2px;
-  font: 600 11.5px var(--mono);
+  font: 600 12px var(--mono);
   padding: 1px 8px;
   border-radius: 10px;
 }
@@ -105,8 +88,8 @@
 .claim-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
+  gap: 6px;
+  margin-top: 6px;
 }
 
 .stale-note {
@@ -213,13 +196,6 @@
   font-weight: 600;
 }
 
-.construction-facts summary {
-  cursor: pointer;
-  font-size: 12px;
-  color: var(--muted);
-  margin: 4px 0;
-}
-
 /* The claim box's forms, suggestions and what it could not read, under the box (ADR-0051). */
 .claim-box {
   position: relative;
@@ -234,7 +210,7 @@
   margin: 0;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow);
   min-width: min(340px, calc(100vw - 40px));
   max-width: min(560px, 92vw);
@@ -246,7 +222,7 @@
 
 .claim-suggestions li {
   padding: 4px 8px;
-  border-radius: 5px;
+  border-radius: var(--r-sm);
   cursor: pointer;
   display: flex;
   gap: 10px;
@@ -260,7 +236,7 @@
 .claim-feedback {
   color: var(--bad);
   padding: 6px 10px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .claim-feedback p {
