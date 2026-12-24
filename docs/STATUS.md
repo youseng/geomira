@@ -44,7 +44,7 @@ ok   add-only: frozen tests compared with run-16c, 0 violation(s)
 ok   forbidden-words: 2552 files scanned, 0 violation(s)
 ```
 
-`controls`, `workspace`, `workspace-layout`, `workspace-composed`, `panel-controls` and `shortlist` specs in Chromium, desktop and phone: 154 passed. The full public suite in Chromium: 583 passed; the images above and one case at 320×568, since fixed, failed. CI runs Firefox, WebKit and the full suites. Its picture run on `b80de8f1` found only the three images above different.
+`controls`, `workspace`, `workspace-layout`, `workspace-composed`, `panel-controls` and `shortlist` specs in Chromium, desktop and phone: 154 passed. The full public suite in Chromium: 583 passed; the images above and one case at 320×568, since fixed, failed. CI runs Firefox, WebKit and the full suites. Its picture run on `b80de8f1` found only the three images above different. The internal build's top bar was 18 px too wide at 761 and 768 px (`apps/web/e2e/workspace.spec.ts`); its search field now gives way. In that build `workspace`, `workspace-layout`, `controls` and `flows-review` then passed in Chromium except the change of pixel ratio, which passes in CI and not in this container's browser.
 
 ### Requests
 

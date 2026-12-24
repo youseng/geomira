@@ -65,9 +65,13 @@
   }
   .topbar:has(.claim-form) {
     display: grid;
-    grid-template-columns: minmax(0, auto) auto 1fr auto;
+    grid-template-columns: minmax(0, auto) auto minmax(56px, 1fr) auto;
     gap: 4px;
     padding-block: 6px;
+  }
+  /* The search gives way first, so the last button stays on the screen. */
+  .topbar:has(.claim-form) .toolbar-search {
+    min-width: 0;
   }
   .topbar .claim-form {
     grid-column: 1 / -1;
