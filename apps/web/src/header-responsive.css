@@ -45,10 +45,12 @@
     padding: 0 10px;
   }
 }
-@media (min-width: 1241px) and (max-width: 1540px) {
+@media (min-width: 1241px) and (max-width: 1600px) {
   .topbar:has(.claim-form) {
     gap: 4px;
   }
+}
+@media (min-width: 1241px) and (max-width: 1540px) {
   .topbar:has(.claim-form) :is(.search-shortcut, .icon-book) {
     display: none;
   }
@@ -57,7 +59,7 @@
   }
 }
 /* Keep the same canvas height with or without the internal claim field. */
-@media (min-width: 1241px) and (max-width: 1380px) {
+@media (min-width: 1241px) and (max-width: 1480px) {
   .topbar:has(.claim-form) .document-group {
     gap: 6px;
   }
@@ -75,8 +77,14 @@
     padding-inline: 7px;
   }
   .topbar .claim-form {
-    flex-basis: 200px;
+    /* Leave space for the title before distributing extra room between the two inputs. */
+    flex-basis: clamp(160px, 100vw - 1120px, 220px);
     min-width: 160px;
+  }
+}
+@media (min-width: 1241px) and (max-width: 1300px) {
+  .topbar:has(.claim-form) .toolbar-search {
+    min-width: 84px;
   }
 }
 @media (max-width: 1380px) and (min-width: 761px) {
