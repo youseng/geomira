@@ -47,7 +47,8 @@ the blank window has a history entry before mounting. The fourth GUI review caug
 access to an already reloadable window during a second navigation. It now keeps that window. In Chromium a change of renderer invalidated the offline test's connectivity
 check. The test now starts on an empty page supplied locally at the target origin, disconnects and
 checks offline status before loading the single file, after loading it and again after saving.
-The app still makes just one request for the locally supplied HTML. The local-file projector and internal header fixes below await another integrated run.
+The app still makes just one request for the locally supplied HTML. The local-file projector passed in round five. The internal header now keeps
+the full classroom title in local testing. Two desktop references await review after that change.
 
 ### Uncertain
 
@@ -57,7 +58,7 @@ Physical projector use and a lesson with students are outside this environment. 
 
 - [ADR-0289](adr/0289-incidence-sampling.md) → additions only in `packages/kernel/test/helpers/fuzz.ts` and `packages/kernel/test/laws/l13-incidence.test.ts`.
 - [ADR-0282](adr/0282-present-views-session.md) → additions only in `packages/editor/test/exports.test.ts` for Present and explicit row selection.
-- [ADR-0283](adr/0283-presentation-board.md) → added the same median budget to a 150-object presentation in `apps/web/e2e/drag-frame.spec.ts` and CI image attachments to `flows-design.spec.ts` and `design-mobile.spec.ts`. The former also checks the internal header height and Test button contrast in both themes. Replaced the desktop `main-desktop`, `claims-desktop` and `public-workspace` screenshots to include Present. Existing phone references and tolerances are unchanged.
+- [ADR-0283](adr/0283-presentation-board.md) → added the same median budget to a 150-object presentation in `apps/web/e2e/drag-frame.spec.ts` and CI image attachments to `flows-design.spec.ts` and `design-mobile.spec.ts`. The former also checks the internal header height, title width and Test button contrast in both themes. Replaced the desktop `main-desktop`, `claims-desktop` and `public-workspace` screenshots to include Present. Existing phone references and tolerances are unchanged.
 - [ADR-0284](adr/0284-view-authoring.md) → added `selectedPreview` and authoring helpers to the exact editor export list. The anchored save assertion in `apps/web/e2e/flows-views.spec.ts` also checks the measured canvas frame.
 - [ADR-0285](adr/0285-private-notes-and-recovery.md) → added `withoutNotes` to the existing exact `./views` list in `packages/kernel/test/exports.test.ts`. Every previous name remains required.
 - [ADR-0288](adr/0288-lessons-and-handouts.md) → `apps/web/e2e/shortlist.spec.ts` requires the 178 earlier entries and the six new lessons separately.
@@ -201,6 +202,37 @@ The extra header row in the internal build shortened the canvas by 29 pixels at 
 new cases caught the height and the poor contrast of the Test button in both themes. Compact
 spacing restored the 60 px header and the full height of the drawing. All 14 targeted internal
 cases passed in 2.0m, including the same 11 exported and rendered image comparisons.
+
+[Round five](https://github.com/youseng/geomira/actions/runs/51916405801) passed verification,
+exports and the entire public browser suite, including the projector on real local files.
+Both internal screenshots changed. The internal canvas and exports now fit, but opening
+Nine-point circle at 1280 × 720 truncated the title by 18 px. The same check failed locally
+by 2 px. Testing adjacent widths exposed a second loss of space at 1381 px.
+
+```text
+✔ no dependency violations found (1630 modules, 10047 dependencies cruised)
+ Test Files  886 passed (886)
+      Tests  7556 passed (7556)
+   Duration  827.38s
+pnpm build                         10.26s + 7.45s
+pnpm e2e                           1731 passed (33.9m)
+pnpm --filter @geomira/web build:claims   11.45s + 8.65s
+pnpm --filter @geomira/web e2e:claims     3 failed, 5 did not run, 1541 passed (33.0m)
+```
+
+[GUI review](https://github.com/youseng/geomira/actions/runs/51916405711) passed all seven
+public screenshots, the internal phone screenshot, four WebKit focus cases and 13 projector
+and recovery checks. Neither truncated desktop screenshot was adopted. Keep room for the
+title by limiting the initial width of the internal claim field and check the title across
+the changes in toolbar spacing. The new internal build and 15 local Chromium checks
+of authoring, both themes and the scene passed.
+
+```text
+pnpm --filter @geomira/web exec vite build --mode claim-engine
+✓ built in 33.51s
+Running 15 tests using 1 worker
+  15 passed (1.9m)
+```
 
 ### Requests
 
