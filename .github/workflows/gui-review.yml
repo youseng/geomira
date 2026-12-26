@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   gui:
-    name: Five GUI and four WebKit focus checks (diagnostic only)
+    name: Workspace, Present and WebKit focus checks (diagnostic only)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -36,11 +36,11 @@ jobs:
       - run: bash scripts/install-browsers.sh chromium firefox webkit
       - name: Record browser and font inputs
         run: bash scripts/browser-inputs.sh
-      - name: Public native GUI references
+      - name: Public workspace and presentation references
         id: public_gui
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/public
-        run: pnpm --filter @geomira/web exec playwright test public-layout --project desktop --project mobile --workers 1
+        run: pnpm --filter @geomira/web exec playwright test public-layout present-visual --project desktop --project mobile --workers 1
       - name: Internal GUI references
         if: ${{ !cancelled() && (steps.public_gui.outcome == 'success' || steps.public_gui.outcome == 'failure') }}
         env:
