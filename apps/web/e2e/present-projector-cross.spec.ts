@@ -166,6 +166,27 @@ test('close or reload disconnects, taking private material and any read-ahead of
   expect(errors).toEqual([]);
 });
 
+test('the blank window can reload before confirmation without opening a lesson', async ({
+  page,
+}) => {
+  const errors = await showBoard(page, lesson);
+  const audience = await startProjector(page);
+  await expect.poll(() => audience.evaluate(() => history.length)).toBe(1);
+  expect(await audience.evaluate(() => history.state === null)).toBe(true);
+  const placeholder = audience.getByText('Move this window to the projector');
+  await expect(placeholder).toBeVisible();
+  await audience.evaluate(() => {
+    location.reload();
+  });
+  await expect(status(page)).toHaveText('Disconnected');
+  await expect(audience.locator('body')).toBeEmpty();
+  expect(audience.url()).toBe('about:blank');
+  await noPrivateContent(page);
+  await boardButton(page, 'Continue on this screen').click();
+  await closeBoard(page);
+  expect(errors).toEqual([]);
+});
+
 test('blank, resume and exit while frozen never show the later view on the projector', async ({
   page,
 }) => {
