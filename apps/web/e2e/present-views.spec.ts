@@ -176,3 +176,64 @@ test('Escape cancels a drag without reordering or opening the row', async ({ pag
   await expect(row).toHaveAttribute('aria-expanded', 'true');
   expect(errors).toEqual([]);
 });
+
+/** Inspect the actual 56 × 36 CSS-pixel image. A stroke can be present in the
+ * backing bitmap and disappear entirely during the browser's resampling. */
+async function middleStroke(row: Locator) {
+  const canvas = row.locator('canvas');
+  await expect(canvas).toHaveCSS('width', '56px');
+  await expect(canvas).toHaveCSS('height', '36px');
+  const png = await canvas.screenshot();
+  return row.page().evaluate(async (data) => {
+    const image = new Image();
+    image.src = 'data:image/png;base64,' + data;
+    await image.decode();
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d');
+    if (!ctx) throw new Error('Missing drawing');
+    ctx.drawImage(image, 0, 0);
+    const x = Math.floor(image.width / 2);
+    const y = Math.floor(image.height / 2);
+    const paper = ctx.getImageData(x, y - 6, 1, 1).data[0] ?? 0;
+    const band = ctx.getImageData(x - 10, y - 2, 20, 5).data;
+    const columns = Array.from({ length: 20 }, (_, i) => {
+      const channel = [0, 1, 2, 3, 4].map((j) => band[4 * (20 * j + i)] ?? paper);
+      return Math.max(...channel.map((r) => Math.abs(paper - r)));
+    });
+    return { paper, weakest: Math.min(...columns), strongest: Math.max(...columns) };
+  }, png.toString('base64'));
+}
+
+for (const colorScheme of ['light', 'dark'] as const)
+  test(`a horizontal segment survives thumbnail scaling at DPR 1 in ${colorScheme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    const errors = await setup(
+      page,
+      '@layer answer',
+      'A=(-3,0)',
+      'B=(3,0)',
+      's=segment(A,B) [layers=answer]',
+      '@view predict [layers=main,-answer]',
+      '@view reveal [layers=main,answer]',
+    );
+    expect(await page.evaluate(() => devicePixelRatio)).toBe(1);
+    const plain = await middleStroke(show(page, 'predict'));
+    const joined = await middleStroke(show(page, 'reveal'));
+    expect(plain.paper > 128).toBe(colorScheme === 'light');
+    expect(joined.paper).toBe(plain.paper);
+    expect(plain.strongest).toBe(0);
+    expect(joined.weakest).toBeGreaterThan(40);
+    // The automatic label for B must fit inside the right edge too.
+    const edge = await show(page, 'reveal')
+      .locator('canvas')
+      .evaluate((c: HTMLCanvasElement) => {
+        const ctx = c.getContext('2d');
+        if (!ctx) throw new Error('Missing drawing');
+        const column = ctx.getImageData(c.width - 1, 0, 1, c.height).data;
+        return new Set(new Uint32Array(column.buffer)).size;
+      });
+    expect(edge).toBe(1);
+    expect(errors).toEqual([]);
+  });
