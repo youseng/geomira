@@ -10,7 +10,7 @@
  * ∡(X, Y, Z).
  * Assumptions (parse-condition.ts) compare the sides of this notation.
  */
-import { add, formatRational } from '@geomira/num/rational';
+import { add, div, formatRational } from '@geomira/num/rational';
 import { exactLiteral } from './lex-literals';
 import type { Condition, ExprNode } from './ast';
 import { join, type Span } from './diagnostic';
@@ -26,8 +26,9 @@ import {
   since,
   type Cursor,
 } from './cursor';
-import { parseExpr, parseUnary } from './parse-expr';
+import { isSegmentAhead, parseExpr, parseUnary } from './parse-expr';
 import { geomdrawClaim, geomdrawProblem } from './parse-geomdraw';
+import { linearAngle } from './parse-linear-angle';
 import { crossRatioClaim } from './parse-cross-ratio';
 import { TOOL_ALIASES } from './geomdraw';
 
@@ -207,12 +208,6 @@ function parseSegment(c: Cursor): ExprNode[] | undefined {
   return undefined;
 }
 
-function isSegmentAhead(c: Cursor): boolean {
-  const [a, b, d] = [peek(c), peek(c, 1), peek(c, 2)];
-  const pair = a?.kind === 'point' && b?.kind === 'point' && !b.spaceBefore;
-  return pair && !(d?.kind === 'point' && !d.spaceBefore);
-}
-
 function ordinaryAngleAhead(c: Cursor): boolean {
   return (
     isPunct(c, '∠') || (isWord(c, 'angle') && (isPunct(c, '(', 1) || peek(c, 1)?.kind === 'point'))
@@ -267,7 +262,7 @@ function numberSide(c: Cursor, start: Span): Side | undefined {
   const mul = isPunct(c, '·') || isPunct(c, '*');
   if (mul) next(c);
   if (isPunct(c, '∡')) return dangleSide(c, start, k);
-  if (!mul) return { t: 'num', e: k, span: k.span };
+  if (!mul && (peek(c)?.spaceBefore || !isSegmentAhead(c))) return { t: 'num', e: k, span: k.span };
   const pts = parseSegment(c);
   return pts === undefined ? undefined : { t: 'scaled', k, pts, span: since(c, start) };
 }
@@ -298,6 +293,18 @@ function relation(c: Cursor, l: Side, r: Side, eq: Span): Condition | undefined 
     return { kind: 'length', args: [...l.pts, ...r.pts, one('1', eq)], span };
   if (l.t === 'seg' && r.t === 'scaled')
     return { kind: 'length', args: [...l.pts, ...r.pts, r.k], span };
+  if (l.t === 'scaled' && r.t === 'seg')
+    return { kind: 'length', args: [...r.pts, ...l.pts, l.k], span };
+  if (l.t === 'scaled' && r.t === 'scaled' && l.k.kind === 'num' && r.k.kind === 'num') {
+    const a = exactLiteral(l.k.text);
+    const b = exactLiteral(r.k.text);
+    if (!a.ok || !b.ok || a.value.num <= 0n || b.value.num <= 0n) {
+      fail(c, 'length factors must be positive exact numbers', 'write 2AB = 3CD', span);
+      return undefined;
+    }
+    const k = one(formatRational(div(b.value, a.value)), eq);
+    return { kind: 'length', args: [...l.pts, ...r.pts, k], span };
+  }
   if (l.t === 'prod' && r.t === 'prod')
     return { kind: 'length_product', args: [...l.pts, ...r.pts], span };
   if (l.t === 'sum' && r.t === 'seg')
@@ -342,6 +349,8 @@ export function parseClaim(c: Cursor): Condition | undefined {
   const infix = geomdrawClaim(c);
   if (infix !== undefined) return infix;
   if (geomdrawProblem(c)) return undefined;
+  const linear = linearAngle(c, { ahead: ordinaryAngleAhead, read: parseAngleTerm });
+  if (linear || c.diags.length > 0) return linear;
   const l = parseSide(c);
   if (l === undefined) return undefined;
   const eq = peek(c);

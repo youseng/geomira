@@ -1,7 +1,9 @@
 /**
  * Expressions (SPEC §11.1, ADR-0009):
- *   expr    = product { ("+" | "-") product }
- *   product = unary { ("*" | "·" | "/") unary }
+ *   expr    = sum [ "∩" sum ]
+ *   sum     = product { ("+" | "-") product }
+ *   product = factor { ("*" | "·" | "/") factor }
+ *   factor  = number segment (glued) | unary
  *   unary   = "-" number (glued: a negative literal) | "-" unary | primary
  *   primary = number | name | call | "(" expr ")" | "(" expr "," expr ")"
  *   call    = tool "(" [ arg { "," arg } ] ")"   (selectors are the trailing arguments)
@@ -57,7 +59,20 @@ function nested(c: Cursor, f: () => ExprNode | undefined): ExprNode | undefined 
 }
 
 export function parseExpr(c: Cursor): ExprNode | undefined {
-  return nested(c, () => parseSum(c));
+  return nested(c, () => {
+    const left = parseSum(c);
+    if (!left || !isPunct(c, '∩')) return left;
+    next(c);
+    const right = parseSum(c);
+    if (!right) return undefined;
+    return {
+      kind: 'call',
+      tool: 'intersect',
+      args: [left, right],
+      selectors: [],
+      span: join(left.span, right.span),
+    };
+  });
 }
 
 function parseSum(c: Cursor): ExprNode | undefined {
@@ -73,14 +88,36 @@ function parseSum(c: Cursor): ExprNode | undefined {
   }
 }
 
+/** Exactly two point names, so 3O and 3OGH still get diagnostics. */
+export function isSegmentAhead(c: Cursor): boolean {
+  const [a, b, d] = [peek(c), peek(c, 1), peek(c, 2)];
+  const pair = a?.kind === 'point' && b?.kind === 'point' && !b.spaceBefore;
+  return pair && !(d?.kind === 'point' && !d.spaceBefore);
+}
+
+function factor(c: Cursor): ExprNode | undefined {
+  const left = parseUnary(c);
+  if (left?.kind !== 'num' || peek(c)?.spaceBefore || !isSegmentAhead(c)) return left;
+  const pair = parsePointName(c);
+  if (pair?.kind !== 'call') return undefined;
+  const right: ExprNode = {
+    kind: 'call',
+    tool: 'dist',
+    args: pair.args,
+    selectors: [],
+    span: pair.span,
+  };
+  return { kind: 'binary', op: 'mul', left, right, span: join(left.span, right.span) };
+}
+
 function parseProduct(c: Cursor): ExprNode | undefined {
-  let left = parseUnary(c);
+  let left = factor(c);
   for (;;) {
     const t = peek(c);
     const op = t?.kind === 'punct' ? MULTIPLICATIVE[t.value] : undefined;
     if (left === undefined || op === undefined) return left;
     next(c);
-    const right = parseUnary(c);
+    const right = factor(c);
     if (right === undefined) return undefined;
     left = { kind: 'binary', op, left, right, span: join(left.span, right.span) };
   }

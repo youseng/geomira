@@ -45,6 +45,7 @@ export const SYMBOL_ESCAPES: Readonly<Record<string, string>> = Object.freeze({
   measuredangle: '∡',
   perp: '⟂',
   parallel: '∥',
+  cap: '∩',
   cdot: '·',
   neq: '≠',
   ne: '≠',

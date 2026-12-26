@@ -33,6 +33,8 @@ While typing, use the arrow keys to highlight a completion and **Tab** to insert
 
 These are examples of syntax. Use a fresh file when starting with free points. For shorter input, try `midpoint(BC)` or `line AB`. When a name could be read in more than one way, supply each argument separately. Use [Intersections](intersections.html) for two-output assignments and selectors.
 
+For contest notation, try [three live relations](claims.html#check-three-relations-on-one-triangle). Type `\cap` for `∩`, `||` for `∥` or `angle ABC` for `∠ABC`. Use `intersect(AB, CD)` when writing the full call.
+
 ## Edit a definition
 
 1. In **Text**, find the definition to change. Read earlier lines to check the names it depends on.

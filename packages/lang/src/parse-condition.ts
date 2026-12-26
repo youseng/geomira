@@ -20,6 +20,13 @@ function measure(s: Side): ExprNode | undefined {
     case 'expr':
       return s.e;
     case 'scaled':
+      return {
+        kind: 'binary',
+        op: 'mul',
+        left: s.k,
+        right: { kind: 'call', tool: 'dist', args: s.pts, selectors: [], span: s.span },
+        span: s.span,
+      };
     case 'ratio':
     case 'prod':
     case 'sum':

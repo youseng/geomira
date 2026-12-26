@@ -92,13 +92,13 @@ function unitOf<T>(F: Field<T>, theta: Rational): Vec<T> | Inexact {
   return { x, y };
 }
 
-function sixPoints<T>(args: ClaimArgs<T>, from: number): readonly Vec<T>[] | undefined {
+export function sixPoints<T>(args: ClaimArgs<T>, from: number): readonly Vec<T>[] | undefined {
   const pts = pointsFrom(args.slice(from, from + 6), 0);
   return pts?.length === 6 ? pts : undefined;
 }
 
 /** A ≠ B, C ≠ B, D ≠ E, F ≠ E for the six points starting at argument `off`. */
-function armsDistinct<T>(pts: readonly Vec<T>[], off: number): Ndg<T>[] {
+export function armsDistinct<T>(pts: readonly Vec<T>[], off: number): Ndg<T>[] {
   const pairs: readonly (readonly [number, number])[] = [
     [0, 1],
     [2, 1],
@@ -120,7 +120,7 @@ function armsDistinct<T>(pts: readonly Vec<T>[], off: number): Ndg<T>[] {
   });
 }
 
-function zOf<T>(F: Field<T>, pts: readonly Vec<T>[], k: 0 | 3): Vec<T> | undefined {
+export function zOf<T>(F: Field<T>, pts: readonly Vec<T>[], k: 0 | 3): Vec<T> | undefined {
   const [a, b, c] = [pts[k], pts[k + 1], pts[k + 2]];
   return a === undefined || b === undefined || c === undefined ? undefined : angleZ(F, a, b, c);
 }
@@ -242,7 +242,7 @@ function undirected<T>(
 }
 
 /** |α + σβ − θ| in radians: not folded mod 2π, so the two ends of θ's range differ. */
-function undirectedResidual(args: ClaimArgs<number>, sigma: 1 | -1, theta: number): number {
+export function undirectedResidual(args: ClaimArgs<number>, sigma: number, theta: number): number {
   const pts = sixPoints(args, 0);
   if (pts === undefined) return Infinity;
   const ang = (k: 0 | 3) => {

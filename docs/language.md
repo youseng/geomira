@@ -28,7 +28,7 @@ float         = [ "-" ] , digit , { digit } , [ "." , digit , { digit } ] ,
                 [ ( "e" | "E" ) , [ "+" | "-" ] , digit , { digit } ] ;   (* attributes, @viewport *)
 string        = '"' , { character | "\\" , ( '"' | "\\" | "n" | "t" | "r" | "u{" , hex , "}" ) } , '"' ;
 symbol escapes: "\angle" = "∠", "\measuredangle" = "∡", "\cdot" = "·", "\neq" = "\ne" = "≠";
-                "−" = "-", "⋅" = "·", "!=" = "≠", "<=" = "≤", ">=" = "≥".
+                "−" = "-", "⋅" = "·", "!=" = "≠", "<=" = "≤", ">=" = "≥", "||" = "∥", "\cap" = "∩".
 
 (* ---- statements: one per line ---- *)
 statement     = definition | claimStmt | assumeStmt | triangleStmt | styleStmt | labelStmt
@@ -77,8 +77,10 @@ style keys    : color=word|string, width=float, dash=solid|dashed|dotted, hidden
                 box_width=float (pixels, 40 to 2000).
 
 (* ---- expressions ---- *)
-expr          = product , { ( "+" | "-" ) , product } ;
-product       = unary , { ( "*" | "·" | "/" ) , unary } ;
+expr          = sum , [ "∩" , sum ] ;                    (* intersect with normal selector checks *)
+sum           = product , { ( "+" | "-" ) , product } ;
+product       = factor , { ( "*" | "·" | "/" ) , factor } ;
+factor        = unary | number , pointName , pointName ;    (* glued: 3OG = 3 * dist(O, G) *)
 unary         = "-" , number                                (* glued: a negative literal *)
               | "-" , unary | primary ;
 primary       = number | name | call | "angle" , pointName , pointName , pointName
@@ -101,7 +103,7 @@ selector      = ( "same_side" | "opposite_side" ) , "(" , expr , "," , expr , ")
 
 (* ---- claims (kinds of ADR-0008) ---- *)
 claim         = kind , "(" , expr , { "," , expr } , ")"    (* every kind by name *)
-              | segment , "=" , [ number , ( "·" | "*" ) ] , segment          (* length *)
+              | scaledLength , "=" , scaledLength                             (* length *)
               | segment , "/" , segment , "=" , segment , "/" , segment      (* ratio *)
               | segment , "/" , segment , "=" , number                       (* ratio_value *)
               | segment , ( "·" | "*" ) , segment , "=" , segment , ( "·" | "*" ) , segment
@@ -113,11 +115,17 @@ claim         = kind , "(" , expr , { "," , expr } , ")"    (* every kind by nam
               | angle , "=" , number                                         (* ordinary angle, ADR-0105 *)
               | angle , "=" , angle                                          (* angle_eq *)
               | angle , ( "+" | "-" ) , angle , "=" , number                 (* angle_sum, angle_diff *)
+              | angleSide , "=" , angleSide                         (* two angles in all, ADR-0301 *)
               | "harmonic" , "(" , expr , "," , expr , ";" , expr , "," , expr , ")"
                                     (* harmonic, or harmonic_lines on four lines (ADR-0040) *)
               | "cross_ratio" , "(" , expr , "," , expr , [ "," | ";" ] , expr , "," , expr , ")" ,
                 "=" , number        (* cross_ratio, or cross_ratio_lines on four lines *)
               | expr , "=" , expr ;                                          (* equal *)
+scaledLength  = [ number , ( "·" | "*" ) ] , segment | number , pointName , pointName ;
+                                                                  (* adjacent: 3OG *)
+angleSide     = [ "-" ] , angleTerm , [ ( "+" | "-" ) , angleTerm ] ;
+angleTerm     = number | [ number , [ "·" | "*" ] ] , angle , [ "/" , number ] ;
+                                                                  (* nonzero factors and divisors *)
 segment       = pointName , pointName                       (* glued: AB *)
               | "dist" , "(" , expr , "," , expr , ")" ;
 angle         = ( "∠" | "angle" ) , pointName , pointName , pointName  (* ∠ABC or angle ABC *)
@@ -131,7 +139,7 @@ condition     = kind , "(" , expr , { "," , expr } , ")"
               | measure , ( "<" | ">" | "≠" ) , measure
               | expr , "inside" , expr
               | expr , { "," , expr } , "in" , "order" , "on" , expr ;
-measure       = segment | angle | number | expr ;
+measure       = scaledLength | angle | number | expr ;
 ```
 
 ## Statements
@@ -201,6 +209,7 @@ C = (4, 0)
 O = circumcenter(A, B, C)
 G = centroid(A, B, C)
 H = orthocenter(A, B, C)
+I = incenter(A, B, C)
 M_a = midpoint(B, C)
 M_b = midpoint(C, A)
 M_c = midpoint(A, B)
@@ -218,7 +227,7 @@ P = on(ω, 2, 1)
 | `equal` | `P = Q`, `equal(P, Q)` | `claim reflect(H, M_a) = reflect(A, O)` | yes |
 | `on` | `on(P, curve)` | `claim on(M_a, ninepoint_circle(A, B, C))` | yes |
 | `tangent` | `tangent(a, b)` | `claim tangent(ninepoint_circle(A, B, C), incircle(A, B, C))` | yes |
-| `length` | `AB = CD`, `AB = k·CD`, `dist(X, Y) = k·dist(Z, W)` | `claim GH = 2·OG` | yes |
+| `length` | `AB = CD`, `AB = k·CD`, `AB = 3CD`, `dist(X, Y) = k·dist(Z, W)` | `claim GH = 2·OG` | yes |
 | `ratio` | `AB/CD = EF/GH` | `claim AG/GM_a = BG/GM_b` | yes |
 | `ratio_value` | `AB/CD = k` | `claim AG/GM_a = 2` | yes |
 | `dangle` | `∡ABC = ∡DEF`, `n∡ABC = ∡DEF`, `∡(X, Y, Z) = ∡(…)` | `claim 2∡APB = ∡AOB` | yes |
@@ -226,6 +235,7 @@ P = on(ω, 2, 1)
 | `angle_eq` | `∠ABC = ∠DEF`, `angle(X, Y, Z) = angle(…)` | `claim ∠ABH = ∠ACH` | no |
 | `angle_sum` | `∠ABC + ∠DEF = θ`, `∠ABC = θ` | `claim ∠BHC + ∠BAC = 180°` | no |
 | `angle_diff` | `∠ABC - ∠DEF = θ` | `claim ∠ABH - ∠ACH = 0` | no |
+| `angle_linear` | `∠ABC = θ° + k·∠DEF`, `∠ABC = θ° - ∠DEF/n` | `claim ∠BIC = 90° + ∠BAC/2` | no |
 | `cross_ratio` | `cross_ratio(A, B, C, D) = k (four collinear or concyclic points)` | `claim cross_ratio(B, C, M_a, P) = 2` | yes |
 | `harmonic` | `harmonic(A, B; C, D) (four collinear or concyclic points)` | `claim harmonic(B, C; M_a, P)` | yes |
 | `cross_ratio_lines` | `cross_ratio(a, b, c, d) = k (four concurrent lines)`, `cross_ratio_lines(a, b, c, d, k)` | `claim cross_ratio_lines(line(A, B), line(A, C), line(A, M_a), line(A, H), -1)` | yes |
@@ -251,7 +261,7 @@ Open conditions only: equality assumptions are errors ("construct it"), and so a
 | `convex` | `convex(A, B, C, D, …)` | `assume convex(A, B, M_a, M_b)` |
 | `inside` | `P inside poly`, `inside(P, poly)` | `assume H inside polygon(A, B, C)` |
 | `in_order` | `A, B, C in order on curve`, `in_order(A, B, C, curve)` | `assume B, C, A in order on ω` |
-| `less` | `x < y (x, y: AB, ∠ABC, angle(…), dist(…), numbers)` | `assume AB < AC` |
+| `less` | `x < y (x, y: AB, 3AB, ∠ABC, angle(…), dist(…), numbers)` | `assume AB < AC` |
 | `greater` | `x > y` | `assume ∠BAC > 30` |
 | `not_equal` | `x ≠ y`, `x != y` | `assume AB ≠ AC` |
 
@@ -319,6 +329,9 @@ The notation of the maintainer's earlier Geomdraw is read too (ADR-0025). The CA
 | `I = incentre(ABC)` | `I = incenter(A, B, C)` |
 | `H = foot(C, AB)` | `H = foot(C, line(A, B))` |
 | `X, Y = intersect(ω, AB)` | `X = intersect(ω, line(A, B), along(+)) · Y = intersect(ω, line(A, B), along(-))` |
+| `X, Y = ω ∩ AB` | `X = intersect(ω, line(A, B), along(+)) · Y = intersect(ω, line(A, B), along(-))` |
+| `T = AB ∩ CD` | `T = intersect(line(A, B), line(C, D))` |
+| `r = 3AB` | `r = 3 * dist(A, B)` |
 | `t_1, t_2 = tangents(P, ω)` | `t_1 = tangent_from(P, ω, orient(+)) · t_2 = tangent_from(P, ω, orient(-))` |
 | `l = AB @red @dashed` | `l = line(A, B) [color=red, dash=dashed]` |
 | `G = Centroid(A, B, C)` | `G = centroid(A, B, C)` |
@@ -326,6 +339,8 @@ The notation of the maintainer's earlier Geomdraw is read too (ADR-0025). The CA
 | `claim ABCD cyclic` | `claim concyclic(A, B, C, D)` |
 | `claim AB ⟂ CD` | `claim perpendicular(line(A, B), line(C, D))` |
 | `claim AD ∥ BC` | `claim parallel(line(A, D), line(B, C))` |
+| `claim AD \|\| BC` | `claim parallel(line(A, D), line(B, C))` |
+| `claim AB = 3CD` | `claim AB = 3·CD` |
 | `claim D on ω` | `claim on(D, ω)` |
 
 Style words: `@dashed`, `@dotted`, `@solid`, `@thick`, `@thin`, `@hidden`, `@nolabel`, `@noimage`, `@black`, `@red`, `@blue`, `@green`, `@orange`, `@purple`, `@brown`, `@teal`, `@gray`, `@grey`.
@@ -338,7 +353,7 @@ Other names: `n` = `intersect`, `n2` = `other`, `l` = `line`, `s` = `segment`, `
 statement    += pointsStmt | branchesStmt ;
 pointsStmt    = ( "point" | "points" ) , pointName , { pointName } , { attr } ;
                                     (* free points at places drawn from the names *)
-branchesStmt  = name , "," , name , "=" , call , { attr } ;
+branchesStmt  = name , "," , name , "=" , ( call | sum , "∩" , sum ) , { attr } ;
                                     (* a two-candidate call without selectors: the first name
                                        takes along(+) or orient(+), the second along(-) or orient(-) *)
 definition   += name , "=" , "point" , "(" , ")" , { attr } ;           (* a free point *)
@@ -357,7 +372,7 @@ tool         += alias ;                                     (* see "Other names"
                                        name with "centre" for "center": circumcentre (ADR-0061) *)
 attr         += "@" , styleWord ;                           (* @red is [color=red] *)
 claim        += expr , { "," , expr } , ( "collinear" | "concyclic" | "cyclic" | "concurrent" )
-              | expr , ( "⟂" | "⊥" | "perp" | "perpendicular" | "∥" | "parallel"
+              | expr , ( "⟂" | "⊥" | "perp" | "perpendicular" | "∥" | "||" | "parallel"
                        | "on" | "tangent" ) , expr ;
 symbol escapes += "\perp" = "⟂", "\parallel" = "∥".
 keywords: Triangle, Point, Points, Claim, Assume, Style, Label start a line as in lowercase.

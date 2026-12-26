@@ -50,6 +50,7 @@ const textCases = [
   ['maps1', inputLines('spiral', /^[ABCDP] = /u)],
   ['intersections1', arc.split('D =')[0] ?? ''],
   ['claims1', arc],
+  ['claims2', abc],
   ['inversion2', inversion],
 ] as const;
 

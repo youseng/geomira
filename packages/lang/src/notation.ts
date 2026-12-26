@@ -47,7 +47,7 @@ export const CLAIM_NOTATION: readonly NotationEntry[] = Object.freeze([
   },
   {
     kind: 'length',
-    forms: ['AB = CD', 'AB = k·CD', 'dist(X, Y) = k·dist(Z, W)'],
+    forms: ['AB = CD', 'AB = k·CD', 'AB = 3CD', 'dist(X, Y) = k·dist(Z, W)'],
     example: 'claim GH = 2·OG',
   },
   { kind: 'ratio', forms: ['AB/CD = EF/GH'], example: 'claim AG/GM_a = BG/GM_b' },
@@ -69,6 +69,11 @@ export const CLAIM_NOTATION: readonly NotationEntry[] = Object.freeze([
     example: 'claim ∠BHC + ∠BAC = 180°',
   },
   { kind: 'angle_diff', forms: ['∠ABC - ∠DEF = θ'], example: 'claim ∠ABH - ∠ACH = 0' },
+  {
+    kind: 'angle_linear',
+    forms: ['∠ABC = θ° + k·∠DEF', '∠ABC = θ° - ∠DEF/n'],
+    example: 'claim ∠BIC = 90° + ∠BAC/2',
+  },
   {
     kind: 'cross_ratio',
     forms: ['cross_ratio(A, B, C, D) = k (four collinear or concyclic points)'],
@@ -147,7 +152,7 @@ export const ASSUMPTION_NOTATION: readonly NotationEntry[] = Object.freeze([
   },
   {
     kind: 'less',
-    forms: ['x < y (x, y: AB, ∠ABC, angle(…), dist(…), numbers)'],
+    forms: ['x < y (x, y: AB, 3AB, ∠ABC, angle(…), dist(…), numbers)'],
     example: 'assume AB < AC',
   },
   { kind: 'greater', forms: ['x > y'], example: 'assume ∠BAC > 30' },
@@ -162,6 +167,7 @@ export const NOTATION_FIGURE: readonly string[] = Object.freeze([
   'O = circumcenter(A, B, C)',
   'G = centroid(A, B, C)',
   'H = orthocenter(A, B, C)',
+  'I = incenter(A, B, C)',
   'M_a = midpoint(B, C)',
   'M_b = midpoint(C, A)',
   'M_c = midpoint(A, B)',

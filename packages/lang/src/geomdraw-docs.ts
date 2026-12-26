@@ -16,7 +16,7 @@ export const GEOMDRAW_GRAMMAR = `(* ---- Geomdraw's notation (ADR-0025): read; t
 statement    += pointsStmt | branchesStmt ;
 pointsStmt    = ( "point" | "points" ) , pointName , { pointName } , { attr } ;
                                     (* free points at places drawn from the names *)
-branchesStmt  = name , "," , name , "=" , call , { attr } ;
+branchesStmt  = name , "," , name , "=" , ( call | sum , "∩" , sum ) , { attr } ;
                                     (* a two-candidate call without selectors: the first name
                                        takes along(+) or orient(+), the second along(-) or orient(-) *)
 definition   += name , "=" , "point" , "(" , ")" , { attr } ;           (* a free point *)
@@ -35,7 +35,7 @@ tool         += alias ;                                     (* see "Other names"
                                        name with "centre" for "center": circumcentre (ADR-0061) *)
 attr         += "@" , styleWord ;                           (* @red is [color=red] *)
 claim        += expr , { "," , expr } , ( "collinear" | "concyclic" | "cyclic" | "concurrent" )
-              | expr , ( "⟂" | "⊥" | "perp" | "perpendicular" | "∥" | "parallel"
+              | expr , ( "⟂" | "⊥" | "perp" | "perpendicular" | "∥" | "||" | "parallel"
                        | "on" | "tangent" ) , expr ;
 symbol escapes += "\\perp" = "⟂", "\\parallel" = "∥".
 keywords: Triangle, Point, Points, Claim, Assume, Style, Label start a line as in lowercase.`;
@@ -53,6 +53,9 @@ const EXAMPLES: readonly string[] = [
   'I = incentre(ABC)',
   'H = foot(C, AB)',
   'X, Y = intersect(ω, AB)',
+  'X, Y = ω ∩ AB',
+  'T = AB ∩ CD',
+  'r = 3AB',
   't_1, t_2 = tangents(P, ω)',
   'l = AB @red @dashed',
   'G = Centroid(A, B, C)',
@@ -60,6 +63,8 @@ const EXAMPLES: readonly string[] = [
   'claim ABCD cyclic',
   'claim AB ⟂ CD',
   'claim AD ∥ BC',
+  'claim AD || BC',
+  'claim AB = 3CD',
   'claim D on ω',
 ];
 

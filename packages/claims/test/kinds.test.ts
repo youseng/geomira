@@ -43,7 +43,7 @@ describe('the claim kinds as data', () => {
     expect(CLAIM_KINDS.map((k) => k.name)).toEqual([
       ...['collinear', 'concyclic', 'concurrent', 'parallel', 'perpendicular', 'equal', 'on'],
       ...['tangent', 'length', 'ratio', 'ratio_value', 'dangle', 'dangle_lines'],
-      ...['angle_eq', 'angle_sum', 'angle_diff'],
+      ...['angle_eq', 'angle_sum', 'angle_diff', 'angle_linear'],
       ...['cross_ratio', 'harmonic', 'cross_ratio_lines', 'harmonic_lines'],
       'conconic',
       ...['similar', 'similar_direct', 'similar_opposite'],

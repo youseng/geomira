@@ -6,7 +6,7 @@ import { reportable } from '../discovery-actions';
 import type { DoneRun } from '../discovery-runs';
 
 export const RELATIONS = [
-  ['Angles', 'angle_eq', 'angle_diff', 'angle_sum', 'dangle', 'dangle_lines'],
+  ['Angles', 'angle_eq', 'angle_diff', 'angle_sum', 'angle_linear', 'dangle', 'dangle_lines'],
   ['Collinear', 'collinear'],
   ['Concyclic', 'concyclic'],
   ['Concurrent', 'concurrent'],
