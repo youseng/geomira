@@ -1,0 +1,67 @@
+@version 2
+@writeup "## ISL 2021 G6\n\nDetermine all integers $n\\ge3$ satisfying the following property: every convex $n$-gon whose sides all have length $1$ contains an equilateral triangle of side length $1$. (Every polygon is assumed to contain its boundary.)\n"
+@title "ISL 2021 G6 · A long chain and a narrow strip"
+@layer odd [visible=true]
+@layer strip [visible=false]
+@layer pentagon [visible=false]
+@layer corner [visible=false]
+@layer diagonal [visible=false]
+@layer wedge [visible=false]
+@layer height [visible=false]
+@layer inside [visible=false]
+@view start [layers=main,odd,-strip,-pentagon,-corner,-diagonal,-wedge,-height,-inside] [ask="The heptagon has unit sides. What would a polygon need to look like to exclude every unit equilateral triangle?"] [note="One obstruction is a narrow strip. A unit equilateral triangle has area √3/4 and height h = √3/2. We first show that even numbers of unit steps allow an arbitrarily narrow convex polygon."]
+@view even [layers=main,-odd,strip,-pentagon,-corner,-diagonal,-wedge,-height,-inside] [ask="For n = 2k reflect a shallow chain of k unit edges in its end chord. Why can a strip of width less than h = √3/2 work?"] [note="Take k consecutive sides of a unit-side regular polygon with a very large number of vertices. The total turn tends to zero for fixed k, so the chain height above its chord tends to zero. Reflection closes it to a strictly convex 2k-gon. Any unit equilateral triangle in a horizontal strip of width w has area at most w/2. Join its highest and lowest points. The horizontal segment from the third vertex to that join has length at most the diameter 1. Twice the area is this length times the vertical span. Thus w ≥ √3/2 is necessary."]
+@view oddCount [layers=main,-odd,-strip,pentagon,-corner,-diagonal,-wedge,-height,-inside] [ask="Even n fail. For n = 2k+1 ≥ 5, split at a longest diagonal AC of length d. How many edges must the longer chain use?"] [note="Call the longer chain length m in edges, starting with AB. Then m ≥ k+1. The other chain has at most m−1 edges, so the strict triangle inequality gives d < m−1. Also d > 1 since a convex polygon with at least five vertices has some angle above 60°, and the chord across that angle exceeds 1."]
+@view steep [layers=main,-odd,-strip,pentagon,corner,-diagonal,-wedge,-height,-inside] [ask="We know d < m−1. If ∠BAC ≥ 60°, why can AB serve as one side of the desired triangle?"] [note="BC ≤ AC by maximality, so ∠ABC ≥ ∠BAC ≥ 60°. The inward equilateral vertex on AB lies in triangle ABC, including its boundary. The same argument applies at C with the last edge of the chain. Convexity keeps the whole triangle inside."]
+@view shallow [layers=main,odd,-strip,-pentagon,-corner,diagonal,wedge,-height,-inside] [ask="Suppose both end angles are below 60°. Draw unit legs AY and CZ at 60° to AC. Could the long chain fit inside AYZC?"] [note="Use the trapezoid with vertices A,Y,Z,C in that order. Its top has length d−1 and height h. Its perimeter is 2d+1. The longer chain closed by AC has perimeter m+d. If it fitted, its perimeter could be no larger. To see this, clip the trapezoid successively by the half-planes defining the inner convex polygon. Each cut replaces a boundary path by a chord no longer than that path."]
+@view escape [layers=main,odd,-strip,-pentagon,-corner,diagonal,wedge,height,-inside] [ask="Containment gives m+d ≤ 2d+1, contradicting d < m−1. Where can a vertex V escape the trapezoid?"] [note="Convexity keeps all vertices of this chain inside the two end wedges because the initial and final edge angles are below 60°. The entire cap lies above AC. It can only leave through the top, so a vertex V has height VM > h. If M is its foot on AC, both AM and MC exceed VM/√3 > 1/2 by the end wedges."]
+@view construct [layers=main,odd,-strip,-pentagon,-corner,diagonal,-wedge,height,inside] [ask="VM > h and AM, MC > 1/2. Place J and K half a unit to either side of M. How high should the third vertex be?"] [note="Choose T on MV at distance h from M. Then JK = 1 and JT² = KT² = 1/4 + 3/4 = 1. Both base points are on AC and T is on a segment inside the polygon. Convexity therefore gives the entire unit equilateral triangle."]
+@view finish [layers=main,odd,-strip,-pentagon,-corner,diagonal,-wedge,-height,inside] [ask="Both cases work for odd n ≥ 5. What happens for n = 3, and where did parity enter the argument?"] [note="A unit-sided triangle itself qualifies, including its boundary. Exactly the odd integers n ≥ 3 work. Oddness ensured that the shorter chain used at most m−1 edges, forcing a vertex above the trapezoid whenever the end angles were small."]
+
+A = (0, 0)
+U_0 = (0, 0) [hidden]
+U_1 = (1, 0) [hidden]
+U = translate(A, U_0, U_1) [hidden]
+B = rotate(U, A, 48) [layers=odd]
+V = translate(B, A, rotate(U, A, 40)) [layers=odd]
+M = foot(V, line(A, U)) [layers=height]
+C = reflect(A, M) [layers=odd]
+D = reflect(B, perp(M, line(A, C))) [layers=odd]
+W = divide(A, C, (dist(A, C) - 1) / (2 * dist(A, C))) [hidden]
+L = intersect(circle(A, 1), perp(W, line(A, C)), opposite_side(V, line(A, C))) [layers=odd]
+N = reflect(L, perp(M, line(A, C))) [layers=odd]
+q = polygon(A, B, V, D, C, N, L) [layers=odd]
+
+B_2 = rotate(U, A, 10) [label="B", layers=strip]
+C_2 = translate(B_2, A, U) [label="C", layers=strip]
+D_2 = translate(C_2, A, rotate(U, A, -10)) [label="D", layers=strip]
+E_2 = reflect(C_2, line(A, D_2)) [label="E", layers=strip]
+F_2 = reflect(B_2, line(A, D_2)) [label="F", layers=strip]
+thin = polygon(A, B_2, C_2, D_2, E_2, F_2) [layers=strip]
+top = line(B_2, C_2) [color=orange, dash=dashed, layers=strip]
+bottom = line(E_2, F_2) [color=orange, dash=dashed, layers=strip]
+
+B_5 = rotate(U, A, 66) [label="B", layers=pentagon]
+E_5 = translate(B_5, A, U) [label="E", layers=pentagon]
+C_5 = translate(E_5, A, rotate(U, A, -66)) [label="C", layers=pentagon]
+F_5 = intersect(circle(A, 1), circle(C_5, 1), opposite_side(B_5, line(A, C_5))) [label="F", layers=pentagon]
+five = polygon(A, B_5, E_5, C_5, F_5) [layers=pentagon]
+base5 = segment(A, C_5) [color=blue, layers=pentagon]
+
+T_5 = rotate(B_5, A, -60) [label="T", color=purple, layers=corner]
+fiveC = segment(B_5, C_5) [color=gray, layers=corner]
+small = polygon(A, B_5, T_5) [color=purple, width=2, layers=corner]
+
+ac = segment(A, C) [color=blue, width=2, layers=diagonal]
+
+Y = rotate(U, A, 60) [color=orange, label_angle=140, layers=wedge]
+Z = reflect(Y, perp(M, line(A, C))) [color=orange, label_angle=45, layers=wedge]
+trap = polygon(A, Y, Z, C) [color=orange, dash=dashed, layers=wedge]
+
+vm = segment(V, M) [color=teal, dash=dashed, layers=height]
+right = mark_right(V, M, C) [color=teal, layers=height]
+
+J = homothety(A, M, 1 / dist(A, C)) [color=purple, label_angle=235, layers=inside]
+K = reflect(J, M) [color=purple, label_angle=305, layers=inside]
+T = rotate(K, J, 60) [color=purple, layers=inside]
+goal = polygon(J, K, T) [color=purple, width=2, layers=inside]
