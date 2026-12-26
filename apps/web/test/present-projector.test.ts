@@ -94,3 +94,37 @@ it('tracks elapsed time across minute and hour boundaries', () => {
   expect(elapsedTime(60000)).toBe('01:00');
   expect(elapsedTime(3602000)).toBe('1:00:02');
 });
+
+it('waits for the blank navigation, ignores stale arrivals and guards against a cancelled opening', () => {
+  const closed = vi.fn();
+  const arrivals: ((outlet: Outlet | null) => void)[] = [];
+  const link = new Connection<string>(() => ({
+    close: closed,
+    ready: (done) => {
+      arrivals.push(done);
+    },
+  }));
+  const audience: Outlet = { mount: {} as HTMLElement, current: () => true, close: vi.fn() };
+  link.open();
+  link.open();
+  link.confirm(audience);
+  link.toggle('never broadcast this');
+  expect(link.read()).toMatchObject({ kind: 'opening', held: null });
+  expect(arrivals).toHaveLength(1);
+  link.stop();
+  expect(closed).toHaveBeenCalledOnce();
+  link.open();
+  arrivals[0]?.(audience);
+  expect(audience.close).toHaveBeenCalledOnce();
+  expect(link.read().kind).toBe('opening');
+  arrivals[1]?.(null);
+  expect(link.read().kind).toBe('blocked');
+  link.open();
+  const live: Outlet = { ...audience, close: vi.fn() };
+  arrivals[2]?.(live);
+  expect(link.read().kind).toBe('waiting');
+  link.confirm(live);
+  expect(link.read().kind).toBe('showing');
+  link.stop();
+  expect(live.close).toHaveBeenCalledOnce();
+});

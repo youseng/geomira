@@ -215,7 +215,7 @@ test('author saves, recovery, reopen, Save As, reload and offline open preserve 
   await file.click();
   const offline = await download(page, menu.getByRole('button', { name: 'Save / Download .geo' }));
   expect(offline.equals(copy)).toBe(true);
-  verifyOffline();
+  await verifyOffline();
   expect(errors).toEqual([]);
 });
 

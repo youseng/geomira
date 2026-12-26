@@ -5,7 +5,14 @@ export interface Outlet {
   readonly close: () => void;
 }
 
+/** The browser has opened a window but has not committed its blank page yet. */
+export interface Opening {
+  readonly ready: (done: (target: Outlet | null) => void) => void;
+  readonly close: () => void;
+}
+
 type State<T> =
+  | { readonly kind: 'opening'; readonly target: Opening; readonly held: T | null }
   | { readonly kind: 'single'; readonly target: null; readonly held: null }
   | { readonly kind: 'blocked' | 'disconnected'; readonly target: null; readonly held: T | null }
   | { readonly kind: 'waiting' | 'showing'; readonly target: Outlet; readonly held: T | null };
@@ -18,7 +25,9 @@ export class Connection<T> {
   private state: State<T> = { kind: 'single', target: null, held: null };
   private readonly listeners = new Set<() => void>();
 
-  constructor(private readonly create: (lost: (target: Outlet) => void) => Outlet | null) {}
+  constructor(
+    private readonly create: (lost: (target: Outlet) => void) => Opening | Outlet | null,
+  ) {}
 
   readonly read = () => this.state;
   readonly subscribe = (listener: () => void) => {
@@ -40,11 +49,22 @@ export class Connection<T> {
 
   readonly open = () => {
     if (this.state.target) return;
-    const target = this.create(this.lost);
+    const result = this.create(this.lost);
     const { held } = this.state;
-    this.change(
-      target ? { kind: 'waiting', target, held } : { kind: 'blocked', target: null, held },
-    );
+    const ready = (target: Outlet | null) => {
+      this.change(
+        target ? { kind: 'waiting', target, held } : { kind: 'blocked', target: null, held },
+      );
+    };
+    if (!result || !('ready' in result)) {
+      ready(result);
+      return;
+    }
+    this.change({ kind: 'opening', target: result, held });
+    result.ready((target) => {
+      if (this.state.target === result) ready(target);
+      else target?.close();
+    });
   };
 
   /** Check the window again at consent, including a close before the next poll. */
