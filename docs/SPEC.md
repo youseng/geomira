@@ -585,7 +585,7 @@ Only a completely parsed selected revision can resume its recovery identity.
 Partial startup opens a separate working copy, names omitted views and offers
 the exact original for download. Never infer identity by matching drawing text.
 
-### 12.1 Present (ADR-0282)
+### 12.1 Present (ADR-0282–0285)
 The session keeps the original state by reference and uses a disposable editor for
 motion. Only non-label point drags, hover and viewport edits pass from board gestures
 to applyEdit. Temporary strokes and focus belong to the session. No presentation
@@ -602,6 +602,22 @@ ordinary layer with the exact visibility pattern, reusing or creating it in
 one action. Protect derived layers and their sources. Warn without blocking on
 unlisted layers, empty drawings, repeated drawings with the same question and
 a movable point constrained to a hidden line or circle.
+
+The board (ADR-0283) starts on the view matching the canvas or the first view.
+Keep the editor out of the page DOM and hold the draft timer. With pending text,
+offer the last valid figure. Hold incoming links, files and update prompts.
+The board fills the window even if full screen ends. Exit blanks the screen
+until the author deliberately returns to the board or the editor.
+
+Display the effective question and projected drawing on a single surface. The
+board has an independent theme. Scale the entire drawing by
+`clamp(min(width / 800, height / 450), 1, 3) × textSize` in CSS pixels and paint
+at the destination pixel ratio. Use the inverse map for picking. Preserve the
+saved world rectangle, or the centred viewport for legacy views. Views without
+a camera share a fit. Place labels against the union of presented objects.
+When changing views, fit displaced points down to one third of the original zoom
+and offer Fit if necessary. Never reframe a drag. Interpolate display primitives
+only. Respect reduced motion and finish on a press.
 
 ## 13. Scene and rendering (packages/scene)
 values + doc → SceneBuilder → Scene (world-coordinate primitives) → canvas | exporters.
