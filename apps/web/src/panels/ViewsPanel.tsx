@@ -6,7 +6,7 @@ import {
   openView,
   renameView,
   saveView,
-  selectedView,
+  selectedPreview,
   suggestedViewName,
   viewPreviews,
   type ViewPreview,
@@ -244,7 +244,7 @@ function ViewList(p: ViewsPanelProps) {
   const { state } = p;
   const { doc } = state;
   const [editing, setEditing] = useState(false);
-  const selected = selectedView(state);
+  const selected = selectedPreview(state);
   const order = useViewOrder(p.store);
   const previews = useMemo(() => viewPreviews(state), [doc, state.values]);
   const fit = useMemo(
@@ -256,9 +256,7 @@ function ViewList(p: ViewsPanelProps) {
       {previews.map((preview, index) => {
         const view = doc.views[index];
         if (!view) return null;
-        const shown =
-          selected === view.name &&
-          doc.layers.every((l) => l.visible === (view.layerVisibility[l.id] === true));
+        const shown = selected === view.name;
         const opened = editing && shown && state.activeView === view.name;
         return (
           <ViewRow

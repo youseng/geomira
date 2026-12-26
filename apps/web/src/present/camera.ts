@@ -9,6 +9,7 @@ import {
   MAX_ZOOM,
   MIN_ZOOM,
   toScreen,
+  type Rect,
   type Size,
   type View,
   type Viewport,
@@ -28,9 +29,13 @@ export function paperSize(css: Size, scale: number): Size {
 
 /** Reserve space for labels, the question and the floating pills on the same sheet. */
 export function fitDrawing(scene: Scene, size: Size): Viewport {
+  return fitBounds(sceneBounds(scene), size);
+}
+
+export function fitBounds(bounds: Rect | null, size: Size): Viewport {
   const width = size.width - 2 * Math.min(size.width / 8, 40);
   const height = size.height - 2 * Math.min(size.height / 5, 80);
-  return fitViewport(sceneBounds(scene), { width, height }, 0);
+  return fitViewport(bounds, { width, height }, 0);
 }
 
 /** Always fit the prepared figure, never the last frame of a drag. */

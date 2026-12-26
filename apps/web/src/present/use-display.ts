@@ -4,6 +4,7 @@ import { layout } from '@geomira/scene/display';
 import type { Size } from '@geomira/scene/viewport';
 import {
   boardScale,
+  fitBounds,
   paperSize,
   sharedFraming,
   stepFraming,
@@ -67,7 +68,12 @@ export function useBoardScene(
     () => stepFraming(arrival, s.step, size, shared),
     [arrival, s.step, size, shared],
   );
-  const viewport = s.camera ?? frame.viewport;
+  const { camera } = s;
+  const viewport = useMemo(
+    () =>
+      camera && 'bounds' in camera ? fitBounds(camera.bounds, size) : (camera ?? frame.viewport),
+    [camera, size, frame.viewport],
+  );
   const { doc, values } = s.live;
   const visible = useMemo(
     () => presentScene(s.live, s.step, s.showSaved),

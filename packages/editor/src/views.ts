@@ -57,6 +57,16 @@ export function selectedView(state: EditorState): string | undefined {
     : currentView(state.doc);
 }
 
+/** A preview hides unlisted layers. Do not let the editor's wildcard matching
+ * choose a later question whose projected drawing differs from the canvas. */
+export function selectedPreview(state: EditorState): string | undefined {
+  const { doc } = state;
+  const views = doc.views.filter((view) =>
+    doc.layers.every((l) => l.visible === (view.layerVisibility[l.id] === true)),
+  );
+  return selectedView({ ...state, doc: { ...doc, views } });
+}
+
 function choose(r: EditResult, activeView: string): EditResult {
   return r.ok ? { ...r, state: { ...r.state, activeView } } : r;
 }

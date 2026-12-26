@@ -1,12 +1,14 @@
 import type { Viewport } from '@geomira/kernel/document';
 import { strokeProblem, type InkStroke } from '@geomira/kernel/ink';
+import { sceneBounds } from '@geomira/scene/bounds';
+import type { Rect } from '@geomira/scene/viewport';
 import { assertNever } from '@geomira/num/assert';
 import { applyEdit, type Edit } from '../edit';
 import { EMPTY_HISTORY } from '../history';
 import { viewportProblem } from '../result';
 import type { EditorEnv, EditorState } from '../state';
 import { idleTool } from '../tool-state';
-import { selectedView } from '../views';
+import { selectedPreview, selectedView } from '../views';
 import { presentScene, stepCount } from './projection';
 
 export type PresentTool = 'move' | 'pen' | 'laser' | 'focus';
@@ -15,8 +17,9 @@ export interface PresentSession {
   readonly baseline: EditorState;
   readonly live: EditorState;
   readonly step: number;
-  /** Null uses the step's computed framing. Live.viewport always holds the gesture transform. */
-  readonly camera: Viewport | null;
+  /** Null follows the step. Fit holds world bounds at the time of the press so
+   * each screen can frame them independently without following the next drag. */
+  readonly camera: Viewport | { readonly bounds: Rect | null } | null;
   readonly ink: readonly InkStroke[];
   readonly tool: PresentTool;
   readonly focus: readonly number[];
@@ -44,6 +47,7 @@ export type PresentAction =
   | { readonly kind: 'blank' }
   | { readonly kind: 'showSaved'; readonly value: boolean }
   | { readonly kind: 'showGhost'; readonly value: boolean }
+  | { readonly kind: 'fit' }
   | { readonly kind: 'homeCamera' }
   | { readonly kind: 'framing'; readonly viewport: Viewport };
 
@@ -63,10 +67,12 @@ function fresh(baseline: EditorState, step: number): EditorState {
 
 export function startPresent(baseline: EditorState, index?: number): PresentSession {
   // Pan and zoom live outside document history. Match what is on the canvas on entry.
-  const name = selectedView({
-    ...baseline,
-    doc: { ...baseline.doc, viewport: baseline.viewport },
-  });
+  const current = { ...baseline, doc: { ...baseline.doc, viewport: baseline.viewport } };
+  // Legacy view shortcuts can intentionally leave extra layers visible. Keep an
+  // explicit choice in that case, but never infer a question from a partial match.
+  const name =
+    selectedPreview(current) ??
+    (current.activeView === selectedView(current) ? current.activeView : undefined);
   const i = index ?? baseline.doc.views.findIndex((v) => v.name === name);
   const step = Number.isInteger(i) && i >= 0 && i < stepCount(baseline.doc) ? i : 0;
   return {
@@ -176,6 +182,7 @@ const ACTIONS = Object.freeze({
   blank: true,
   showSaved: true,
   showGhost: true,
+  fit: true,
   homeCamera: true,
   framing: true,
 } satisfies Record<PresentAction['kind'], true>);
@@ -224,6 +231,8 @@ export function presentAction(s: PresentSession, a: PresentAction, env: EditorEn
       return s.showSaved === a.value ? s : { ...s, showSaved: a.value };
     case 'showGhost':
       return s.showGhost === a.value ? s : { ...s, showGhost: a.value };
+    case 'fit':
+      return { ...s, camera: { bounds: sceneBounds(presentScene(s.live, s.step, s.showSaved)) } };
     case 'homeCamera':
       return s.camera ? { ...s, camera: null } : s;
     case 'framing':
@@ -235,7 +244,7 @@ export function presentAction(s: PresentSession, a: PresentAction, env: EditorEn
 
 /** Publish a measured step frame for gestures without turning it into a manual override. */
 function framing(s: PresentSession, v: Viewport): PresentSession {
-  if (s.camera || viewportProblem(v)) return s;
+  if ((s.camera && !('bounds' in s.camera)) || viewportProblem(v)) return s;
   const { cx, cy, zoom } = s.live.viewport;
   if (v.cx === cx && v.cy === cy && v.zoom === zoom) return s;
   return { ...s, live: { ...s.live, viewport: v } };

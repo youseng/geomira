@@ -11,7 +11,6 @@ import type { DisplayList } from '@geomira/scene/display';
 import type { Gestures } from '../gestures';
 import { useWheelZoom } from '../surface';
 import { PHONE_MAX } from '../workspace';
-import { fitDrawing } from './camera';
 import { Blank, Controls } from './Controls';
 import { Frame, type BoardFrame } from './Frame';
 import { useBoardPreferences } from './preferences';
@@ -101,8 +100,7 @@ function useFigure(store: PresentStore, paper: RefObject<HTMLElement | null>) {
     [question, display, prefs.theme, scale, overlays],
   );
   const fit = () => {
-    const next = fitDrawing(drawing.visible, drawing.size);
-    store.apply({ kind: 'viewport', viewport: next });
+    store.dispatch({ kind: 'fit' });
     countFit((n) => n + 1);
   };
   return {
