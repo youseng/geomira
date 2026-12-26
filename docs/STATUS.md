@@ -1,5 +1,42 @@
 # STATUS
 
+## Regional and US contest lessons (ADR-0310) • ACCEPTED
+
+### Done
+
+- [IGO Advanced 2025 A1](https://youseng.github.io/geomira/#examples/walk-igo-2025-a1) is one of 190 new guided lessons. The original 57 IGO Advanced problems, 15 APMO, 22 EGMO, 13 RMM, 12 Balkan, 12 Junior Balkan, 15 USAMO, 17 USA TST and 27 TSTST statements remain separate. `apps/web/test/{regional-lessons,contest-lessons}.test.ts` check the series, exact statements, drawings and guide links.
+- Search distinguishes A1, I1 and E1 and recognises the alternative USOMO and IGO Free names. `apps/web/e2e/regional-walkthroughs.spec.ts` checks opening, returning to the right level and keeping notes off the public display. `apps/web/e2e/present-lessons-mobile.spec.ts` also exercises the original Miquel lesson in the larger collection.
+- [References](lesson-references.md) and [six worked configuration checks](regional-lesson-notes.md) are separate from the first preview. A classroom can follow the given order or use the second diagram to test the wording.
+
+### Not done
+
+- The IGO Elementary and Intermediate collections remain available as problems. This batch teaches the Advanced set. The checks used virtual displays.
+
+### Known bugs
+
+- In the 374 contest lessons, 55 have at least one step where dragging a point can expose a hidden construction line. The saved presentations do not need those drags. The previous large-text caveat still applies.
+
+### Uncertain
+
+- The reading of an angle bisector as a ray versus a line, symmetry and coincident or parallel objects can change the answer. The linked configuration checks specify the conventions used. The archived wording is unchanged.
+
+### Changed frozen tests
+
+- [ADR-0310](adr/0310-more-lesson-series.md) covers `apps/web/e2e/present-lessons-mobile.spec.ts`. The test now uses the full accessible name of the Foundations lesson. A substring also selected USA TSTST 2019 P5. All existing phone actions and assertions remain.
+
+### Acceptance command output
+
+- Focused lesson, placement and index suite with `pnpm exec vitest run` in seven files
+  `Test Files 7 passed (7)`, `Tests 466 passed (466)`.
+- Public desktop and mobile tests with `pnpm exec playwright test` in the contest, regional, Present lesson, archive and manual suites
+  `33 passed (4.6m)`.
+- The diagram audit opened and round-tripped 374 lessons, 2,518 stages, 2,461 different drawings summed within lessons and 546 claims. The 11,220 framing samples covered 15 screen sizes, the shared view and the Presenter controls at standard text size.
+- `pnpm exec vitest run packages/discovery/test/derivations.test.ts` passed all 31 cases after a loaded local run exceeded the 120-second limit for the nine-point figure. The time limit and mathematical tolerances are unchanged.
+
+### Requests
+
+None.
+
 ## Guided contest lessons for the IMO and Shortlist (ADR-0309) • ACCEPTED
 
 ### Done
