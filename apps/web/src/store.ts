@@ -360,6 +360,7 @@ export class EditorStore {
   ): Promise<boolean> {
     if (this.textDraft.presenting || this.writeUpComposing) return false;
     const before = this.snap;
+    const intent = this.switchIntent;
     const text = await this.autosave.restore(
       printPortable(this.document()),
       id,
@@ -367,7 +368,7 @@ export class EditorStore {
       observation,
     );
     if (text === undefined) return false;
-    if (!this.canReplace(before)) {
+    if (intent !== this.switchIntent || !this.canReplace(before)) {
       this.setNotice({
         tone: 'info',
         text: 'Recovery was saved, but the figure changed while restoring. Choose the recovery version again to open it.',

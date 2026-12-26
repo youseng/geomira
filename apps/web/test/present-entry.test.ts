@@ -61,6 +61,17 @@ describe('Present protects the authoring session', () => {
     expect(store.current().doc.objects[0]?.name).toBe('B');
   });
 
+  it('does not reopen an older recovery request even if the board has already closed', async () => {
+    const store = editor();
+    const before = store.current();
+    vi.spyOn(store.autosave, 'restore').mockResolvedValue('C=(5,6)');
+    const reading = store.restoreRevision();
+    const release = store.holdForPresent();
+    release();
+    expect(await reading).toBe(false);
+    expect(store.current()).toBe(before);
+  });
+
   it('rejects late editor callbacks, including an async switch started before entry', async () => {
     const store = editor();
     store.setWriteUp('Private');
