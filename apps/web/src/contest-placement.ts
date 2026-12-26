@@ -10,15 +10,17 @@ import { CONTEST_EXAMPLES } from './examples';
 // A downloaded, renamed or shared example can have different object ids and no
 // write-up. Its caption and placement notes travel with the geometry. Read the
 // conditions and original goals only from the bundled file, never a user comment.
-const sources = CONTEST_EXAMPLES.filter((e) => e.moved).map(({ text }) => {
+const sources = CONTEST_EXAMPLES.filter((e) => e.moved).map((example) => {
+  const { text } = example;
   const caption = /^# (.+)$/mu.exec(text)?.[1] ?? '';
   const commands = [...text.matchAll(/^# (Move \S+ such that (.+))$/gmu)];
   const notes = [caption, ...commands.map((c) => c[1] ?? '')];
   const lines = commands.flatMap((c) => (c[2] ?? '').split(/\s+and\s+/iu));
-  return { text, notes, lines };
+  return { example, notes, lines };
 });
 
 interface Placement {
+  example: (typeof CONTEST_EXAMPLES)[number];
   original: Document;
   goals: ReadonlySet<string>;
   lines: readonly string[];
@@ -26,7 +28,7 @@ interface Placement {
 
 const recognised = new WeakMap<Meta, Placement | null>();
 
-function placement(meta: Meta, registry: Registry) {
+export function recordedPlacement(meta: Meta, registry: Registry) {
   if (!meta.comments?.length) return null;
   const cached = recognised.get(meta);
   if (cached !== undefined) return cached;
@@ -36,9 +38,9 @@ function placement(meta: Meta, registry: Registry) {
     recognised.set(meta, null);
     return null;
   }
-  const { doc } = parsePortable(source.text, registry);
+  const { doc } = parsePortable(source.example.text, registry);
   const goals = new Set(doc.claims.map((c) => printClaim(doc, c.kind, c.args)));
-  const result = { original: doc, goals, lines: source.lines };
+  const result = { example: source.example, original: doc, goals, lines: source.lines };
   recognised.set(meta, result);
   return result;
 }
@@ -56,7 +58,7 @@ export function placementIssue(
   registry: Registry,
   evaluation?: EditorState['values'],
 ): PlacementIssue | undefined {
-  const saved = placement(doc.meta, registry);
+  const saved = recordedPlacement(doc.meta, registry);
   if (!saved) return;
   const values = evaluation ?? evaluationOf(doc, { registry });
   const result = checkMove({ doc, values }, { registry }, saved.lines);

@@ -15,6 +15,7 @@ import { HelpPanel } from './panels/HelpPanel';
 import { LayersPanel } from './panels/LayersPanel';
 import { ObjectsPanel } from './panels/ObjectsPanel';
 import { WriteUpPanel } from './panels/WriteUpPanel';
+import { recordedPlacement } from './contest-placement';
 import { TextPanel } from './panels/TextPanel';
 import { useSettled } from './settled';
 import type { EditorStore } from './store';
@@ -92,9 +93,16 @@ type BodyProps = Pick<
 };
 
 function PanelWriteUp({ store, tab }: Pick<SidePanelProps, 'store' | 'tab'>) {
-  const { openCount, writeUp } = store.getSnapshot();
+  const { openCount, writeUp, state } = store.getSnapshot();
+  const placement = recordedPlacement(state.doc.meta, store.env.registry)?.example;
   return (
-    <WriteUpPanel key={openCount} store={store} source={writeUp} active={tab === 'Write-up'} />
+    <WriteUpPanel
+      key={openCount}
+      store={store}
+      source={writeUp}
+      placement={placement}
+      active={tab === 'Write-up'}
+    />
   );
 }
 

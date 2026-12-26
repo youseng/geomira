@@ -8,6 +8,7 @@ import { parsePortable } from '@geomira/lang/portable';
 import { layout } from '@geomira/scene/display';
 import { figureOf, viewportFor } from './figure';
 import { openingScene } from './examples';
+import { PlacementNote } from './PlacementNote';
 import { drawDisplay, NO_UI } from './render';
 import { useTheme } from './theme';
 import { renderWriteUp } from './writeup-layout';
@@ -55,12 +56,10 @@ export function Preview({ entry }: { entry: Entry }) {
 export function Statement({ entry }: { entry: Entry }) {
   const html = useMemo(() => renderWriteUp(entry.question), [entry.question]);
   return (
-    <article
-      className="example-statement"
-      aria-label={'Statement of ' + entry.title}
-      tabIndex={0}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <article className="example-statement" aria-label={'Statement of ' + entry.title} tabIndex={0}>
+      <div dangerouslySetInnerHTML={{ __html: html }} />
+      <PlacementNote problem={entry} />
+    </article>
   );
 }
 

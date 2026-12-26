@@ -29,7 +29,11 @@ In [ISL 2008 G3](../#examples/isl-2008-g3), open **Text** and find the definitio
 
 Move E along PQ and watch **Objects → Claims**. Try a small drag of A as well. The two positions update with their angle conditions. Check that the quadrilateral stays convex and P and Q stay inside it.
 
-Now try [ISL 2014 G5](../#examples/isl-2014-g5). Here S and T were placed with [Move such that](conditions.html). Drag S off its line. **See conditions** lists the failed requirements. **Snap back** restores the affected inputs in one undoable edit. The [claims guide](claims.html) explains how a paused goal differs from a false one.
+Open [ISL 2014 G5](../#examples/isl-2014-g5) and choose **Statement**. The note below the problem names S and T. **Points → [Move such that](conditions.html)** (press **+**) placed each point once. Keep the diagram as drawn to preserve the conditions. The same note appears below **Write-up** and stays out of the original question when you download it.
+
+![ISL 2014 G5 in the Statement preview with the note for S and T](../manual/placement-note.png 'The point names and the keyboard shortcut appear below the statement. Look in Text for both Move commands.')
+
+To try a different position, drag S off its line. **See conditions** lists the failed requirements. **Snap back** restores the affected inputs in one undoable edit. The [claims guide](claims.html) explains how a paused goal differs from a false one.
 
 ![A phone showing the failed line and angle requirements and the Snap back button](../manual/move-multiple.png 'A placement may have more than one requirement. Read them together before judging the goal.')
 
