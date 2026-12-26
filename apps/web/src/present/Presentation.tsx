@@ -35,6 +35,15 @@ interface FigureProps {
 function LiveFigure(p: FigureProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useWheelZoom(canvas, p.store, p.target.view.size);
+  const { gestures } = p;
+  // A lost projector removes the canvas mid-contact. Its pointer-up may go
+  // to the dialog, so a new canvas must start with no pressed pointers.
+  useLayoutEffect(
+    () => () => {
+      gestures.cancelAll();
+    },
+    [gestures],
+  );
   useLayoutEffect(() => {
     const el = canvas.current;
     if (!el) return;
@@ -55,7 +64,7 @@ function LiveFigure(p: FigureProps) {
     },
     [contact, p.target.view],
   );
-  const events = boardEvents(p.gestures, p.target, p.tools, p.frame.theme);
+  const events = boardEvents(gestures, p.target, p.tools, p.frame.theme);
   const input: typeof events = {
     ...events,
     onPointerDown: (e) => {
@@ -112,6 +121,9 @@ function useFigure(store: PresentStore, paper: RefObject<HTMLElement | null>) {
 
 function usePills(finish: () => void, projector: ReturnType<typeof useProjector>) {
   const [menu, setMenu] = useState(false);
+  useLayoutEffect(() => {
+    if (projector.covered) setMenu(false);
+  }, [projector.covered]);
   const dismiss = () => {
     setMenu(false);
   };
