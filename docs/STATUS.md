@@ -37,7 +37,7 @@ In an additional integration run, drag a view by its thumbnail on a phone and im
 
 ### Not done
 
-Final validation and five CI image reviews remain.
+Final integrated validation remains.
 
 ### Known bugs
 
@@ -51,7 +51,7 @@ Physical projector use and a lesson with students are outside this environment. 
 
 - [ADR-0289](adr/0289-incidence-sampling.md) → additions only in `packages/kernel/test/helpers/fuzz.ts` and `packages/kernel/test/laws/l13-incidence.test.ts`.
 - [ADR-0282](adr/0282-present-views-session.md) → additions only in `packages/editor/test/exports.test.ts` for Present and explicit row selection.
-- [ADR-0283](adr/0283-presentation-board.md) → added the same median budget to a 150-object presentation in `apps/web/e2e/drag-frame.spec.ts` and CI image attachments to `flows-design.spec.ts` and `design-mobile.spec.ts`.
+- [ADR-0283](adr/0283-presentation-board.md) → added the same median budget to a 150-object presentation in `apps/web/e2e/drag-frame.spec.ts` and CI image attachments to `flows-design.spec.ts` and `design-mobile.spec.ts`. Replaced the desktop `main-desktop`, `claims-desktop` and `public-workspace` screenshots to include Present. Existing phone references and tolerances are unchanged.
 - [ADR-0284](adr/0284-view-authoring.md) → added `selectedPreview` and authoring helpers to the exact editor export list. The anchored save assertion in `apps/web/e2e/flows-views.spec.ts` also checks the measured canvas frame.
 - [ADR-0285](adr/0285-private-notes-and-recovery.md) → added `withoutNotes` to the existing exact `./views` list in `packages/kernel/test/exports.test.ts`. Every previous name remains required.
 - [ADR-0288](adr/0288-lessons-and-handouts.md) → `apps/web/e2e/shortlist.spec.ts` requires the 178 earlier entries and the six new lessons separately.
@@ -86,7 +86,7 @@ An additional case that enters from a manually panned canvas reproduced a wrong 
 
 A second cancelled drag now preserves the earlier comparison. The 12 session checks passed. The initial push found a circular import through the editor log. After narrowing the guard, the integrated dependency check passed (1,615 modules, 9,960 dependencies).
 
-Lane B (`903ef10b`). Targeted Vitest runs passed 90/90 and 19/19 with three overlapping checks. Hosted Chromium passed 21/21, then 6/6 on the last focused run. Both portable cases passed on the single-file build served over localhost. A 640 × 360 CSS viewport at double density exercised the layout equivalent of 200% zoom. Native browser zoom was not run.
+Lane B (`903ef10b`). Targeted Vitest runs passed 90/90 and 19/19 with three overlapping checks. Hosted Chromium passed 21/21, then 6/6 on the last focused run. Both portable cases passed on the single-file build served over localhost. A 640 × 360 CSS viewport at double density exercised the layout equivalent of 200% zoom. A later review reproduced and checked the controls at 200% (R7).
 
 Lane C (`43e7fb52`). The targeted run passed 51 tests in nine files. Integrated Chromium passed 26 existing layout checks, seven single-file authoring checks over localhost and three more cases covering the documented example, the active question and private markers across pixels, DOM and accessibility.
 
@@ -101,7 +101,7 @@ Test Files  26 passed (26)
 
 Lane D `pnpm build` completed both builds with the large chunk warning. The packaged HTML equalled the single-file build byte for byte. The printed handout contained `PUBLICPOINT` and `PUBLICWRITING` and neither private marker.
 
-The separate [round-two CI](https://github.com/youseng/geomira/actions/runs/51891016077) passed verification and export compilation. Before reference images the public report recorded 1,636 passes, 2 skips and six failures, including four missing images and the two issues above.
+The separate [round-two CI](https://github.com/youseng/geomira/actions/runs/51891016077) passed verification and export compilation. Before reference images the public report recorded 1,636 passes, 2 skips and six failures, including four missing images and the two issues above. The internal report recorded 1,455 passes, five cases that did not run and the same two functional failures.
 
 Targeted lane runs, Chromium 156.0.8078.79 on Linux, one worker. The single-file column used the release HTML through localhost, as managed Chromium blocked disk navigation here.
 
@@ -116,6 +116,10 @@ G       445/445            public 14/14              5/5
 The updated radical axis tests passed 10/10. Across 1280×720 light and 320×664 dark, 76 drag and Reset trials passed. Each layout's six printed handouts yielded 21 diagrams, all 15 questions and zero private notes in `pdftotext`. The two TikZ variants compiled with `pdflatex` for each of the six lessons. Local Asymptote compilation was unavailable.
 
 The installed standalone Chromium app relaunched offline with a controlling service worker. Full screen, Freeze, End, Unfreeze and disconnect worked. The popup had zero scripts and no opener. Integrated build `65e1481e` passed two virtual-display rehearsals using hosted and single-file bytes. Separate laptop and projector windows used 1280×720 at 1× and 1920×1080 at 2×. The captured projector raster was 3840×2160. It remained byte-identical through dragging, drawing and reading ahead, after blank and resume, and again after reconnecting to a held view. The audience observer recorded placement instructions, public questions and blank text only. The editor contents survived exit.
+
+After independent review, 77 targeted tests passed in 18 files. The public build completed in 19.57s and the single file in 14.82s. The hosted board, projector, review, pending-draft and mobile Views cases passed 52/52 in 2.1m.
+
+[CI GUI review](https://github.com/youseng/geomira/actions/runs/51900078315), `ba87b533`, artifact `17893376403`. Reviewed all five new images, both internal desktop differences and the existing public header. Each reference is byte-identical to its native CI attachment. The internal header wraps the claim field below the controls at 1280 px. WebKit focus diagnostics passed on both hosted and file URLs in each build.
 
 ### Requests
 

@@ -45,7 +45,13 @@ asynchronous document switches and shortcuts independently of its canvas.
 ## Consequences
 
 The board can change dimensions and theme independently of the text and canvas the
-author returns to. The header's desktop reference pictures change. The scene API,
+author returns to. The three desktop header references change with the new action beside
+View. In the internal build the claim entry moves to the next row at 1280 px, so
+the canvas fits the remaining height. Keep the phone header references and every
+existing pixel threshold. Add four public board references and the coach screen
+with only its running clock masked. Use the native CI attachments for all eight.
+
+The scene API,
 document representation and editor's own layer, label and fit behaviour stay intact.
 
 ## Alternatives
