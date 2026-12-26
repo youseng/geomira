@@ -4,10 +4,10 @@
 # Two moving circles through a point on a median
 
 A = (-1, 6)
-B = (-4, 0)
+B = (-4, 0) [label_angle=255, label_dist=11]
 C = (4, 0)
 abc = polygon(A, B, C)
-Γ = circumcircle(A, B, C) [color=blue, label="Γ"]
+Γ = circumcircle(A, B, C) [color=blue, label="Γ", label_angle=270, label_dist=9]
 M = midpoint(B, C)
 s_1 = segment(A, M) [color=gray]
 P = on(segment(A, M), 3/10)

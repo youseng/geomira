@@ -8,12 +8,12 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 J = midpoint(B, C) [hidden]
-G = centroid(A, B, C) [color=blue]
+G = centroid(A, B, C) [color=blue, label_angle=165]
 O = circumcenter(A, B, C) [color=teal]
 ω = circumcircle(A, B, C) [color=purple]
 G_1 = reflect(G, line(B, C)) [color=blue]
 G_2 = reflect(G, line(C, A)) [color=blue]
-G_3 = reflect(G, line(A, B)) [color=blue]
+G_3 = reflect(G, line(A, B)) [color=blue, label_angle=200, label_dist=24]
 O_1 = reflect(O, line(B, C)) [color=teal]
 O_2 = reflect(O, line(C, A)) [color=teal]
 O_3 = reflect(O, line(A, B)) [color=teal]

@@ -3,7 +3,7 @@
 @title "IGO 2023 Intermediate P4"
 # Two parallelograms at an arc midpoint
 
-A = (-3, 9.5)
+A = (-3, 9.5) [label_angle=135]
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)

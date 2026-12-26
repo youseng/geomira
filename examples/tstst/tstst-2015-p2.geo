@@ -28,11 +28,11 @@ K_c = intersect(bisector(A, C, B), line(A, B)) [layers=fromC]
 L_c = intersect(ext_bisector(A, C, B), line(A, B)) [layers=fromC]
 M_c = midpoint(A, B) [layers=fromC]
 w_c = circumcircle(C, K_c, L_c) [color=teal, layers=fromC]
-X_c = intersect(w_c, line(C, M_c), other(C))
+X_c = intersect(w_c, line(C, M_c), other(C)) [label_angle=175, label_dist=21]
 bx = segment(B, X_b) [color=gray]
 cx = segment(C, X_c) [color=gray]
 w = circumcircle(X_a, X_b, X_c) [color=blue]
-U = center(w)
+U = center(w) [label_angle=180]
 O = circumcenter(A, B, C) [hidden]
 H = orthocenter(A, B, C) [hidden]
 e = line(O, H) [color=purple]

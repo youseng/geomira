@@ -16,7 +16,7 @@ m = mark_right(A, P, C) [color=teal]
 w = circumcircle(A, B, P) [color=blue]
 Q = intersect(w, line(B, C), other(B))
 aq = segment(A, Q) [color=gray]
-N = midpoint(A, Q)
+N = midpoint(A, Q) [label_angle=270, label_dist=10]
 nb = segment(N, B) [color=purple]
 nc = segment(N, C) [color=purple]
 

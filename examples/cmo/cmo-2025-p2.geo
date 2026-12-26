@@ -10,13 +10,13 @@ A = (0, 5)
 B = (8.5, -2.1875)
 C = (0, -5)
 abc = polygon(A, B, C)
-I = incenter(A, B, C)
+I = incenter(A, B, C) [label_angle=0]
 L = midpoint(A, I)
 M = midpoint(A, C)
 N = midpoint(C, I)
 ai = segment(A, I) [color=gray, dash=dashed, layers=midpoints]
 ci = segment(C, I) [color=gray, dash=dashed, layers=midpoints]
-D = reflect(C, foot(B, A, C)) [label_angle=194]
+D = reflect(C, foot(B, A, C)) [label_angle=200, label_dist=17]
 bd = segment(B, D)
 U = incenter(A, B, D) [hidden]
 E = foot(U, A, D) [color=teal]
@@ -25,7 +25,7 @@ u = circle(U, E) [color=teal]
 J = circumcenter(A, I, C)
 ω = circumcircle(J, M, D) [color=blue, label="ω", label_angle=195, label_dist=18]
 P = intersect(ω, line(M, N), other(M)) [color=blue, label_angle=92]
-Q = intersect(ω, line(J, L), other(J)) [color=blue, label_angle=220, label_dist=21]
+Q = intersect(ω, line(J, L), other(J)) [color=blue, label_angle=210, label_dist=24]
 pn = segment(P, N) [color=gray]
 jl = segment(J, L) [color=gray]
 X = intersect(line(P, Q), line(L, N)) [hidden]

@@ -3,16 +3,16 @@
 @title "IGO 2022 Advanced P5"
 # Two pairs of circles at opposite ends of a diameter
 
-O = (0, 0) [label_angle=270, label_dist=7]
+O = (0, 0) [label_angle=185, label_dist=6]
 ω = circle(O, 4) [color=gray, label="ω"]
-A = on(ω, 90)
-B = on(ω, 220)
-C = on(ω, 310) [label_angle=295, label_dist=12]
+A = on(ω, 35)
+B = on(ω, 165)
+C = on(ω, 255) [label_angle=240]
 abc = polygon(A, B, C)
 m = perp(O, line(A, O)) [hidden]
-E = intersect(m, segment(A, C)) [label_angle=25, label_dist=8]
-F = intersect(m, segment(A, B))
-R = intersect(m, ω, on_arc(A, B, not C)) [label_angle=115, label_dist=12]
+E = intersect(m, segment(A, C)) [label_angle=15, label_dist=16]
+F = intersect(m, segment(A, B)) [label_angle=60, label_dist=11]
+R = intersect(m, ω, on_arc(A, B, not C))
 S = intersect(m, ω, on_arc(A, C, not B))
 rs = segment(R, S)
 K = reflect(R, C)

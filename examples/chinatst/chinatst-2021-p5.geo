@@ -5,24 +5,24 @@
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=77
 # Test 1, Day 2, Problem 5. English translation from Chinese.
 
-A = (0, 6)
+A = (0, 6) [label_angle=175, label_dist=6]
 B = (-4.4, -0.7)
 t = param(0.55, 0.723, 0.667)
 U = homothety(rotate(A, B, -90), B, t) [hidden]
 Ω = circle(U, B) [color=blue]
-C = reflect(B, line(A, U)) [label_angle=320]
+C = reflect(B, line(A, U)) [label_angle=90]
 ab = segment(A, B)
 ac = segment(A, C)
-D = midpoint(A, C)
+D = midpoint(A, C) [label_angle=225]
 O = circumcenter(A, B, C)
 q = (2-sqrt(1+2*t*t+5*t*t*t*t))/(1+t*t)
 Q = divide(A, B, q) [label_angle=156]
 Γ = circle(A, C, Q) [color=teal, label="Γ", label_angle=44, label_dist=15]
 P = intersect(Γ, Ω, other(C)) [color=teal, label_angle=227]
 name = text(reflect(P, U), "Ω") [color=blue, label_angle=322, label_dist=16]
-R = intersect(Γ, perp(C, ab), other(C)) [color=teal, label_angle=31]
+R = intersect(Γ, perp(C, ab), other(C)) [color=teal, label_angle=240, label_dist=7]
 cr = segment(C, R)
-L = intersect(ray(P, Q), ray(C, A))
+L = intersect(ray(P, Q), ray(C, A)) [label_angle=90]
 pl = segment(P, L)
 al = segment(A, L)
 M = midpoint(A, L)

@@ -10,7 +10,7 @@ Y = on(segment(X, Z), 13/32)
 xz = segment(X, Z) [color=teal]
 A = on(perp_bisector(Y, Z), -22/19)
 B = on(perp_bisector(X, Z), -3/16)
-C = on(perp_bisector(X, Y), -11/13)
+C = on(perp_bisector(X, Y), -11/13) [label_angle=295, label_dist=15]
 abc = polygon(A, B, C)
 w = circumcircle(A, B, C) [color=gray]
 X' = reflect(X, line(B, C))

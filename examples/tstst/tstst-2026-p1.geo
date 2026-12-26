@@ -5,7 +5,7 @@
 # Source: https://github.com/usa-tst-public/USA-TST-Archive/blob/bc728288790e62c16a0026a11ab4cc1b034519ac/TSTST2026Problems.pdf
 
 A = (-1.75, 4.25)
-B = (-4, 0)
+B = (-4, 0) [label_angle=315, label_dist=10]
 C = (4, 0)
 abc = polygon(A, B, C)
 O = circumcenter(A, B, C)

@@ -10,7 +10,7 @@
 @layer projections
 O = (0, 0) [hidden]
 ω = circle(O, 4) [color=gray]
-A = on(ω, 169)
+A = on(ω, 169) [label_angle=195]
 B = on(ω, 265.5)
 C = on(ω, 39.5)
 abc = polygon(A, B, C)
@@ -27,7 +27,7 @@ be = segment(B, E_1) [color=blue, dash=dashed, opacity=0.66, layers=first]
 cf = segment(C, F_1) [color=blue, dash=dashed, opacity=0.66, layers=first]
 de_1 = segment(D_1, E_1) [color=blue, layers=first]
 df_1 = segment(D_1, F_1) [color=blue, layers=first]
-D_2 = intersect(ω, line(A, P_2), other(A)) [color=teal, label_angle=337, label_dist=19, layers=second]
+D_2 = intersect(ω, line(A, P_2), other(A)) [color=teal, label_angle=90, label_dist=15, layers=second]
 E_2 = intersect(ω, line(B, P_2), other(B)) [color=teal, layers=second]
 F_2 = intersect(ω, line(C, P_2), other(C)) [color=teal, layers=second]
 ap = segment(A, P_2) [color=teal, dash=dashed, opacity=0.66, layers=second]
@@ -41,14 +41,14 @@ qp = segment(Q_2, P_2)
 X_1 = foot(Q_1, A, B) [label_angle=259]
 X_2 = foot(Q_2, A, B)
 Y_1 = foot(Q_1, A, C)
-Y_2 = foot(Q_2, A, C) [label_angle=302, label_dist=13]
+Y_2 = foot(Q_2, A, C) [label_angle=315, label_dist=6]
 bx = segment(B, X_1)
 ax = segment(A, X_2)
 qx_1 = segment(Q_1, X_1) [color=gray, dash=dashed, layers=projections]
 qy_1 = segment(Q_1, Y_1) [color=gray, dash=dashed, layers=projections]
 qx_2 = segment(Q_2, X_2) [color=gray, dash=dashed, layers=projections]
 qy_2 = segment(Q_2, Y_2) [color=gray, dash=dashed, layers=projections]
-W = intersect(line(X_1, Y_1), line(X_2, Y_2)) [color=purple, label_angle=200, label_dist=12]
+W = intersect(line(X_1, Y_1), line(X_2, Y_2)) [color=purple, label_angle=200, label_dist=13]
 xy = segment(X_1, Y_1) [color=purple, width=2]
 xw = segment(X_2, W) [color=purple, width=2]
 ν = ninepoint_circle(A, B, C) [color=purple]

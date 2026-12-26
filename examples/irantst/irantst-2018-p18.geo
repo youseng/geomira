@@ -29,7 +29,7 @@ J = homothety(U, P, radius(w) / dist(P, U)) [hidden]
 K = reflect(J, P) [hidden]
 V = intersect(line(P, U), perp_bisector(O, J)) [hidden]
 W = intersect(line(P, U), perp_bisector(O, K)) [hidden]
-w_1 = circle(V, P) [color=blue, label="ω_1", label_angle=250, label_dist=9]
+w_1 = circle(V, P) [color=blue, label="ω_1", label_angle=180, label_dist=8]
 w_2 = circle(W, P) [color=teal, label="ω_2", label_angle=70, label_dist=15]
 X = intersect(ray(O, V), w, near(V))
 Y = intersect(ray(O, W), w, near(W))

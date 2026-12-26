@@ -17,7 +17,7 @@ X_A = intersect(p_A, segment(A, B))
 Y_A = intersect(p_A, segment(A, C))
 u_A = circumcircle(O, X_A, Y_A) [color=teal]
 v_A = circumcircle(B, O, C) [color=blue]
-K_A = intersect(u_A, v_A, other(O))
+K_A = intersect(u_A, v_A, other(O)) [label_angle=295]
 p_B = perp_bisector(B, H) [color=gray, dash=dashed, layers=fromB]
 X_B = intersect(p_B, segment(B, C)) [layers=fromB]
 Y_B = intersect(p_B, segment(B, A)) [layers=fromB]

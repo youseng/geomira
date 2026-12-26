@@ -27,8 +27,8 @@ D = intersect(c, d)
 abcd = polygon(A, B, C, D)
 E = intersect(d, b)
 F = intersect(a, c)
-S = intersect(line(A, C), line(B, D)) [label_angle=155, label_dist=12]
-O = circumcenter(A, B, C) [label_angle=180, label_dist=20]
+S = intersect(line(A, C), line(B, D)) [label_angle=75]
+O = circumcenter(A, B, C) [label_angle=5, label_dist=20]
 w = circle(O, A) [color=gray]
 de = segment(D, E)
 ce = segment(C, E)
@@ -36,7 +36,7 @@ af = segment(A, F)
 df = segment(D, F)
 ac = segment(A, C) [color=gray]
 bd = segment(B, D) [color=gray]
-E' = intersect(bisector(A, E, B), segment(A, B)) [label_angle=190, label_dist=14]
+E' = intersect(bisector(A, E, B), segment(A, B)) [label_angle=105, label_dist=11]
 F' = intersect(bisector(A, F, D), segment(A, D)) [label_angle=200, label_dist=7]
 ee = segment(E, E') [color=blue, dash=dashed]
 ff = segment(F, F') [color=teal, dash=dashed]

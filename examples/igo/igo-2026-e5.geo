@@ -4,7 +4,7 @@
 # Two orthocenters on the diagonals of a square
 
 A = (-4, 4)
-B = (4, 4)
+B = (4, 4) [label_angle=315]
 C = rotate(A, B, 90)
 D = rotate(B, A, -90)
 q = polygon(A, B, C, D)
@@ -20,7 +20,7 @@ l = segment(L, B) [color=gray, dash=dashed]
 P = intersect(line(C, F), line(D, E))
 c = segment(C, P) [color=blue]
 d = segment(D, P) [color=blue]
-M = intersect(d, line(A, B))
+M = intersect(d, line(A, B)) [label_angle=25, label_dist=12]
 N = intersect(c, line(A, B))
 Q = intersect(line(K, M), line(L, N))
 m = segment(K, Q) [color=teal]

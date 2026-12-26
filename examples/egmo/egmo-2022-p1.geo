@@ -9,11 +9,11 @@ C = (4, 0)
 abc = polygon(A, B, C)
 P = intersect(circle(C, B), segment(A, B), other(B))
 Q = intersect(circle(B, C), segment(A, C), other(C))
-T = circumcenter(A, P, Q)
+T = circumcenter(A, P, Q) [label_angle=180]
 H = orthocenter(A, B, C)
 u = segment(B, Q) [color=teal]
 v = segment(C, P) [color=teal]
-S = intersect(u, v)
+S = intersect(u, v) [label_angle=200, label_dist=12]
 s = segment(P, Q)
 ω = circumcircle(A, P, Q) [color=blue]
 h = segment(A, H) [color=gray, dash=dashed]

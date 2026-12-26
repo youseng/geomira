@@ -19,7 +19,7 @@ pq = segment(P, S) [color=gray, dash=dashed]
 l = bisector(M, S, Q) [color=teal, label="ℓ"]
 R = intersect(l, segment(M, Q)) [hidden]
 O = circumcenter(A, B, C)
-I = incenter(A, B, C)
+I = incenter(A, B, C) [label_angle=180]
 oi = segment(O, I) [color=purple]
 
 claim parallel(OI, l)

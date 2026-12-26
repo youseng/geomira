@@ -15,7 +15,7 @@ s = (1+p) * sqrt((3-p)/(2+p))
 b = (s + sqrt(s*s - 4*p))/2
 c = (s - sqrt(s*s - 4*p))/2
 B = homothety(rotate(J, E, -90), E, b)
-C = homothety(rotate(J, E, 90), E, c)
+C = homothety(rotate(J, E, 90), E, c) [label_angle=75]
 D = tangent_point(B, ω, far_from(E)) [color=blue]
 F = tangent_point(C, ω, far_from(E)) [color=blue]
 A = intersect(line(B, D), line(C, F))
@@ -23,8 +23,8 @@ ad = segment(A, D)
 af = segment(A, F)
 df = segment(D, F) [color=teal, width=2]
 g = line(B, C) [hidden]
-B_1 = intersect(perp(B, g), line(D, F)) [color=teal, label_angle=341, label_dist=18]
-C_1 = intersect(perp(C, g), line(D, F)) [color=teal, label_angle=215, label_dist=17]
+B_1 = intersect(perp(B, g), line(D, F)) [color=teal, label_angle=280, label_dist=11]
+C_1 = intersect(perp(C, g), line(D, F)) [color=teal, label_angle=290, label_dist=11]
 bb = segment(B, B_1) [color=teal]
 cc = segment(C, C_1) [color=teal]
 X = intersect(g, line(Z, B_1))

@@ -22,7 +22,7 @@ l_2 = reflect(line(K_3, K_1), line(L_3, L_1)) [hidden]
 l_3 = reflect(line(K_1, K_2), line(L_1, L_2)) [hidden]
 X = intersect(l_2, l_3)
 Y = intersect(l_3, l_1)
-Z = intersect(l_1, l_2)
+Z = intersect(l_1, l_2) [label_angle=155, label_dist=15]
 xyz = polygon(X, Y, Z) [color=blue]
 
 claim X on ω

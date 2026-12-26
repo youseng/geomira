@@ -16,7 +16,7 @@ V = intersect(h, perp_bisector(C, I)) [hidden]
 ω_1 = circle(U, B) [color=teal]
 ω_2 = circle(V, C) [color=purple]
 P = intersect(ω_1, line(A, B), other(B))
-Q = intersect(ω_2, line(A, C), other(C))
+Q = intersect(ω_2, line(A, C), other(C)) [label_angle=105, label_dist=11]
 s = segment(P, Q) [color=orange]
 
 claim tangent(PQ, ω)

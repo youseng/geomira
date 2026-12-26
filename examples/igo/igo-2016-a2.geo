@@ -11,7 +11,7 @@ D = foot(A, B, C)
 M = midpoint(A, C)
 s_1 = segment(A, D) [color=gray]
 s_2 = segment(B, M) [color=purple]
-X = intersect(diameter_circle(A, B), diameter_circle(D, M), other(D))
+X = intersect(diameter_circle(A, B), diameter_circle(D, M), other(D)) [label_angle=310, label_dist=13]
 s_3 = segment(A, X) [color=teal]
 s_4 = segment(B, X) [color=teal]
 s_5 = segment(D, X) [color=blue]

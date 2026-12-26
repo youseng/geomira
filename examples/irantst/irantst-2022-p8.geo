@@ -11,9 +11,9 @@ C = (4, 0) [label_angle=270, label_dist=17]
 A = (-1.75, 5.5)
 abc = polygon(A, B, C)
 
-I = incenter(A, B, C)
+I = incenter(A, B, C) [label_angle=285]
 J = excenter(A, B, C) [hidden]
-E = foot(J, line(B, C)) [label_angle=300, label_dist=12]
+E = foot(J, line(B, C)) [label_angle=270, label_dist=8]
 v = circle(J, E) [color=gray, dash=dashed]
 ai = segment(A, I) [color=gray]
 ae = segment(A, E) [color=gray]

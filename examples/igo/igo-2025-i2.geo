@@ -8,7 +8,7 @@ B = (4, 4)
 C = rotate(A, B, 90)
 D = translate(A, B, C)
 square = polygon(A, B, C, D)
-E = midpoint(B, C)
+E = midpoint(B, C) [label_angle=0]
 F = intersect(segment(A, B), perp(E, line(D, E)))
 G = rotate(E, F, -90)
 ac = segment(A, C) [color=gray]

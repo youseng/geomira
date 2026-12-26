@@ -17,10 +17,10 @@ t_2 = tangent(P, ω_2) [color=teal, dash=dashed]
 t_3 = tangent(P, ω_3) [color=purple, dash=dashed]
 P_12 = intersect(t_1, ω_2, other(P)) [label="P_{1,2}"]
 P_13 = intersect(t_1, ω_3, other(P)) [label="P_{1,3}"]
-P_21 = intersect(t_2, ω_1, other(P)) [label="P_{2,1}"]
+P_21 = intersect(t_2, ω_1, other(P)) [label="P_{2,1}", label_angle=150]
 P_23 = intersect(t_2, ω_3, other(P)) [label="P_{2,3}"]
 P_31 = intersect(t_3, ω_1, other(P)) [label="P_{3,1}"]
-P_32 = intersect(t_3, ω_2, other(P)) [label="P_{3,2}"]
+P_32 = intersect(t_3, ω_2, other(P)) [label="P_{3,2}", label_angle=270, label_dist=11]
 u = perp_bisector(P_12, P_13)
 v = perp_bisector(P_21, P_23)
 w = perp_bisector(P_31, P_32)

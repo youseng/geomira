@@ -21,8 +21,8 @@ P = intersect(b, m)
 Q = intersect(c, m)
 U = intersect(l, perp_bisector(X, P)) [label="", width=2]
 V = intersect(l, perp_bisector(Y, Q)) [label="", width=2]
-Ω_1 = circle(U, X) [color=blue, label="Ω_1"]
-Ω_2 = circle(V, Y) [color=teal, label="Ω_2"]
+Ω_1 = circle(U, X) [color=blue, label="Ω_1", label_angle=0, label_dist=8]
+Ω_2 = circle(V, Y) [color=teal, label="Ω_2", label_angle=25, label_dist=19]
 J = intersect(Ω_1, Ω_2, orient(+)) [label="", color=purple]
 K = intersect(Ω_1, Ω_2, orient(-)) [label="", color=purple]
 # Drag A without crossing the fixed line BC.

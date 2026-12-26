@@ -13,13 +13,13 @@ c = dist(A, B)
 a = (b*b + c*c)/(b + c)
 C = intersect(circle(A, b), circle(B, a), same_side(rotate(B, A, 90), line(A, B)))
 abc = polygon(A, B, C)
-O = circumcenter(A, B, C)
+O = circumcenter(A, B, C) [label_angle=270, label_dist=10]
 I = incenter(A, B, C)
 ω = circumcircle(A, B, C) [color=blue]
 u = incircle(A, B, C) [color=teal]
-D = foot(I, B, C) [color=teal]
+D = foot(I, B, C) [color=teal, label_angle=135, label_dist=7]
 X = intersect(line(A, O), line(B, C))
-Y = foot(A, B, C)
+Y = foot(A, B, C) [label_angle=240]
 L = intersect(tangent(B, ω), tangent(C, ω))
 P = intersect(line(O, I), ω, near(I))
 Q = reflect(P, O)

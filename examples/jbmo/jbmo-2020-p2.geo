@@ -9,17 +9,17 @@ C = on(perp(A, line(A, B)), 59/40)
 abc = polygon(A, B, C)
 E = foot(A, B, C)
 h = segment(A, E) [color=gray]
-Z = homothety(A, B, -1)
+Z = homothety(A, B, -1) [label_angle=345]
 z = segment(B, Z)
 c = circumcircle(A, E, Z) [color=blue, label="c"]
-D = intersect(c, line(Z, C), other(Z))
+D = intersect(c, line(Z, C), other(Z)) [label_angle=105]
 d = segment(Z, C)
 O = circumcenter(A, E, Z) [hidden]
 F = homothety(D, O, -1)
 f = segment(D, F) [color=gray]
 P = intersect(line(F, E), line(C, Z))
 e = segment(F, P) [color=teal]
-T = intersect(perp(Z, line(O, Z)), line(P, A))
+T = intersect(perp(Z, line(O, Z)), line(P, A)) [label_angle=90]
 t = segment(Z, T) [color=purple]
 p = segment(A, T) [color=purple]
 

@@ -34,4 +34,4 @@ a_2 = angle(D, A, U_2) [show, digits=0, label_angle=-68, label_dist=23, color=bl
 a_3 = angle(G, B, U_3) [show, digits=0, label_angle=-158, label_dist=23, color=teal]
 a_4 = angle(F, B, U_4) [show, digits=0, label_angle=-22, label_dist=23, color=teal]
 a_5 = angle(F, C, U_5) [show, digits=0, label_angle=112, label_dist=23, color=purple]
-a_6 = angle(E, C, U_6) [show, digits=0, label_angle=-112, label_dist=23, color=purple]
+a_6 = angle(E, C, U_6) [show, digits=0, color=purple, label_angle=245, label_dist=30]

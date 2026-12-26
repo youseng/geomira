@@ -21,6 +21,6 @@ ea = segment(E, A) [color=blue]
 eb = segment(E, B) [color=teal]
 cd = line(C, D)
 P = intersect(cd, ω_1, other(C))
-Q = intersect(cd, ω_2, other(D))
+Q = intersect(cd, ω_2, other(D)) [label_angle=190, label_dist=12]
 
 claim concyclic(A, B, P, Q)

@@ -18,7 +18,7 @@ P = on(segment(B, C), 31/100)
 u = circumcircle(B, D, P) [color=blue]
 v = circumcircle(C, E, P) [color=teal]
 Q = intersect(u, v, other(P))
-R = foot(A, F, J)
+R = foot(A, F, J) [label_angle=0]
 h = segment(R, J) [color=purple]
 r = segment(A, R) [color=purple]
 

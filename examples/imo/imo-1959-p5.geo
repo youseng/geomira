@@ -6,18 +6,18 @@
 A = (-5, -2) [label_angle=185]
 B = (5, -2) [label_angle=280]
 ab = segment(A, B)
-M = on(ab, 17/50) [label_angle=254, label_dist=14]
+M = on(ab, 17/50) [label_angle=254, label_dist=17]
 C = rotate(A, M, -90)
 D = translate(A, M, C)
 F = rotate(B, M, 90)
 E = translate(B, M, F)
 p_1 = polygon(A, M, C, D) [color=blue]
 p_2 = polygon(M, B, E, F) [color=teal]
-P = midpoint(A, C) [color=blue, label_angle=166]
+P = midpoint(A, C) [color=blue, label_angle=225]
 Q = midpoint(M, E) [color=teal]
 u = circle(P, M) [color=blue]
 v = circle(Q, M) [color=teal]
-N = other(u, v, M) [label="N,N'", label_angle=131, label_dist=35]
+N = other(u, v, M) [label="N,N'", label_angle=120, label_dist=30]
 af = line(A, F) [color=gray]
 bc = line(B, C) [color=gray]
 N' = intersect(af, bc) [hidden]

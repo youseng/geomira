@@ -26,7 +26,7 @@ K = excenter(B, C, A) [layers=excircles]
 L = excenter(C, A, B) [layers=excircles]
 A_1 = foot(J, B, C)
 B_1 = foot(K, C, A)
-C_1 = foot(L, A, B)
+C_1 = foot(L, A, B) [label_angle=45]
 r = circle(J, A_1) [color=gray, layers=excircles]
 s = circle(K, B_1) [color=gray, layers=excircles]
 v = circle(L, C_1) [color=gray, layers=excircles]

@@ -8,9 +8,9 @@ C = (4, 0)
 A = (-2.7, 5.5)
 abc = polygon(A, B, C)
 Γ = circumcircle(A, B, C) [color=blue, label="Γ"]
-H = orthocenter(A, B, C)
-M = midpoint(B, C) [label_angle=75, label_dist=14]
-P = midpoint(A, H) [label_angle=340, label_dist=7]
+H = orthocenter(A, B, C) [label_angle=315]
+M = midpoint(B, C) [label_angle=20, label_dist=16]
+P = midpoint(A, H) [label_angle=170, label_dist=21]
 ah = segment(A, H) [color=gray]
 X = intersect(line(A, M), Γ, other(A))
 ax = segment(A, X) [color=gray]
@@ -21,11 +21,11 @@ u = diameter_circle(M, P) [color=gray, dash=dashed]
 mp = segment(M, P) [color=gray, dash=dashed]
 s = rotate(line(P, A), P, -angle(H, N, M)) [hidden]
 v = circle(intersect(perp(P, s), perp_bisector(A, P)), P) [hidden]
-J = intersect(u, v, other(P)) [label_angle=165, label_dist=15]
+J = intersect(u, v, other(P)) [label_angle=170, label_dist=15]
 aj = segment(A, J) [color=gray]
 pj = segment(P, J) [color=gray]
-K = intersect(u, line(A, M), other(M)) [label_angle=331, label_dist=21]
-ω_1 = circumcircle(K, H, J) [color=teal, label="ω_1", label_angle=178, label_dist=34]
+K = intersect(u, line(A, M), other(M)) [label_angle=331, label_dist=11]
+ω_1 = circumcircle(K, H, J) [color=teal, label="ω_1", label_angle=165, label_dist=11]
 ω_2 = circumcircle(K, M, N) [color=purple, label="ω_2"]
 t_1 = tangent(ω_1, ω_2, along(-), orient(+))
 t_2 = tangent(ω_1, ω_2, along(-), orient(-))

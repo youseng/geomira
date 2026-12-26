@@ -18,9 +18,9 @@ te = segment(T, E) [color=teal]
 c = line(C, D) [color=gray]
 u = line(C, T) [color=blue]
 v = line(D, T) [color=blue]
-P = intersect(b, c)
-Q = intersect(b, u)
+P = intersect(b, c) [label_angle=90]
+Q = intersect(b, u) [label_angle=0, label_dist=10]
 R = intersect(e, c)
-S = intersect(e, v)
+S = intersect(e, v) [label_angle=90]
 
 claim PSQR cyclic

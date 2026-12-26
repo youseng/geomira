@@ -6,7 +6,7 @@
 # Test 1, Day 2, Problem 5.
 
 @layer bisectors
-O = (0, 0) [label_angle=355]
+O = (0, 0) [label_angle=320, label_dist=21]
 ω = circle(O, 5) [color=blue]
 A = on(ω, 150)
 B = on(ω, 42.4)
@@ -23,7 +23,7 @@ g = line(I, J) [hidden]
 P = intersect(g, line(A, B))
 Q = intersect(g, line(B, C))
 R = intersect(g, line(C, D))
-S = intersect(g, line(D, A))
+S = intersect(g, line(D, A)) [label_angle=240]
 bp = segment(B, P) [dash=dashed]
 dr = segment(D, R) [dash=dashed]
 pr = segment(P, R) [color=teal]

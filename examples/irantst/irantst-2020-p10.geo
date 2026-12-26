@@ -17,7 +17,7 @@ I = incenter(A, B, C)
 ai = segment(A, I) [color=purple]
 U = intersect(perp_bisector(C, I), perpendicular(I, line(A, I))) [hidden]
 u = circle(U, I) [color=blue, label="ω"]
-Q = intersect(line(A, C), u, other(C)) [label_angle=65, label_dist=11]
+Q = intersect(line(A, C), u, other(C)) [label_angle=75]
 D = intersect(w, u, other(C))
 M = midpoint(A, B)
 N = midpoint(C, Q)

@@ -4,16 +4,16 @@
 # Tangents at the endpoints of a chord bisecting an altitude
 # Source: https://web.evanchen.cc/exams/TSTST-2018.pdf
 
-A = (-0.5, 6)
-B = (-4, 0)
-C = (4, 0)
+A = (-0.5, 6) [label_angle=160, label_dist=12]
+B = (-4, 0) [label_angle=265, label_dist=12]
+C = (4, 0) [label_angle=160, label_dist=16]
 abc = polygon(A, B, C)
-ω = circumcircle(A, B, C) [color=gray, label="ω"]
+ω = circumcircle(A, B, C) [color=gray, label="ω", label_angle=180, label_dist=9]
 O = center(ω) [hidden]
 H = foot(A, B, C)
 ah = segment(A, H) [color=gray]
 P = intersect(ω, perp_bisector(A, H), near(C))
-Q = intersect(ω, perp_bisector(A, H), other(P))
+Q = intersect(ω, perp_bisector(A, H), other(P)) [label_angle=205, label_dist=10]
 pq = segment(P, Q) [color=gray, dash=dashed]
 u_1 = tangent(P, ω) [color=teal]
 u_2 = tangent(Q, ω) [color=blue]

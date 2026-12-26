@@ -29,7 +29,7 @@ F = intersect(line(A, B), v, other(A))
 aef = polygon(A, E, F)
 U_2 = intersect(perp_bisector(A, F), rotate(line(A, F), A, 90 - α)) [hidden]
 V_2 = intersect(perp_bisector(A, E), rotate(line(A, E), A, α - 90)) [hidden]
-Q = reflect(A, line(U_2, V_2)) [label_angle=147, label_dist=14, layers=part_a]
+Q = reflect(A, line(U_2, V_2)) [label_angle=210, label_dist=21, layers=part_a]
 qe = segment(Q, E) [color=gray, layers=part_a]
 qf = segment(Q, F) [color=gray, layers=part_a]
 qa = segment(Q, A) [color=gray, layers=part_a]
@@ -37,7 +37,7 @@ D = reflect(Q, line(E, F))
 dq = segment(D, Q) [color=gray, dash=dashed, layers=part_a]
 de = segment(D, E)
 df = segment(D, F)
-T = intersect(bisector(E, D, F), line(A, P)) [label_angle=4, label_dist=8]
+T = intersect(bisector(E, D, F), line(A, P)) [label_angle=75, label_dist=8]
 dt = segment(D, T) [color=teal]
 pt = segment(P, T) [color=blue, layers=part_a]
 et = segment(E, T) [color=purple, layers=part_a]

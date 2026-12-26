@@ -15,8 +15,8 @@ l = parallel(H, line(A, O)) [hidden]
 X = intersect(ω, l, near(B))
 Y = intersect(ω, l, other(X))
 h = segment(X, Y) [color=teal]
-P = intersect(line(A, X), line(B, C))
-Q = intersect(line(A, Y), line(B, C))
+P = intersect(line(A, X), line(B, C)) [label_angle=180]
+Q = intersect(line(A, Y), line(B, C)) [label_angle=315]
 b = segment(P, B)
 p = segment(A, P) [color=purple]
 q = segment(A, Y) [color=purple]

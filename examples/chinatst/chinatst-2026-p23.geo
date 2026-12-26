@@ -34,5 +34,5 @@ pz_2 = segment(P_2, Z_2) [color=teal, dash=dashed, opacity=0.66, layers=projecti
 g_1 = line(X_1, Y_1) [color=blue, width=2]
 g_2 = line(X_2, Y_2) [color=teal, width=2]
 W = intersect(g_1, g_2) [color=purple, label=""]
-n_1 = text(homothety(X_1, W, 1.75), "ℓ₁") [color=blue, label_angle=356, label_dist=11]
+n_1 = text(homothety(X_1, W, 1.75), "ℓ₁") [color=blue, label_angle=135, label_dist=11]
 n_2 = text(homothety(Z_2, W, 1.8), "ℓ₂") [color=teal, label_angle=119, label_dist=17]

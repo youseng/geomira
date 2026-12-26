@@ -17,7 +17,7 @@ w = circumcircle(A, B, C) [color=gray, label="Γ"]
 X = intersect(ext_bisector(B, A, C), line(B, C))
 xa = segment(X, A) [color=gray]
 xb = segment(X, B)
-l_b = tangent(B, w) [color=blue, label="ℓ_b", label_angle=220, label_dist=18]
+l_b = tangent(B, w) [color=blue, label="ℓ_b", label_angle=210, label_dist=23]
 l_c = tangent(C, w) [color=teal]
 Y = on(l_b, -7/8) [label_angle=225, label_dist=8]
 Z = intersect(line(X, Y), l_c)

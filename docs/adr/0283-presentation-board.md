@@ -50,7 +50,10 @@ View. At 1280 px retain the 60 px header in both builds. The first layout put th
 field in a second row. This shortened every internal canvas and PNG by 29 px. Retain
 the same workspace by adjusting the gaps and secondary icons, wrapping the internal
 field only below 1241 px. Keep the Test button legible on both themes. Extend
-`flows-design.spec.ts` with the width and contrast checks. Keep the phone, canvas
+`flows-design.spec.ts` with the width and contrast checks. At the boundaries for the
+compact header, require the same full document title as the classroom laptop test.
+Allow the internal claim field to grow with the viewport. This keeps the document
+title readable without moving the claim field onto the canvas. Keep the phone, canvas
 and exported image references and every existing pixel threshold. Add four public board references and the coach screen
 with only its running clock masked. Use the native CI attachments for all eight.
 

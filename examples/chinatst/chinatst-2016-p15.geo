@@ -14,7 +14,7 @@ B = on(ω, 35)
 U = intersect(ω, line(O, M), opposite_side(B, line(A, C))) [hidden]
 W = reflect(U, O) [hidden]
 r = dist(W, B) * dist(U, A) / dist(W, A)
-D = intersect(ω, circle(U, r), same_side(C, line(O, M))) [label_angle=243]
+D = intersect(ω, circle(U, r), same_side(C, line(O, M))) [label_angle=190, label_dist=17]
 p = polygon(A, B, C, D)
 ac = segment(A, C)
 I = incenter(A, B, C) [color=teal]

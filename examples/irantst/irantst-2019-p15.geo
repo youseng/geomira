@@ -10,11 +10,11 @@
 
 B = (-4, 0)
 C = (4, 0)
-K = (-2, 1.75) [label_angle=65, label_dist=14]
+K = (-2, 1.75) [label_angle=20, label_dist=17]
 G = intersect(bisector(B, K, C), segment(B, C)) [hidden]
 A = reflect(G, K)
 abc = polygon(A, B, C)
-M = midpoint(B, C) [label_angle=110, label_dist=8]
+M = midpoint(B, C) [label_angle=270, label_dist=19]
 N = midpoint(A, C) [label_angle=20, label_dist=12]
 P = midpoint(A, B) [label_angle=200, label_dist=12]
 np = segment(N, P) [color=gray]
@@ -25,7 +25,7 @@ be = segment(B, E) [color=gray]
 cf = segment(C, F) [color=gray]
 me = segment(M, E) [color=gray]
 mf = segment(M, F) [color=gray]
-H = foot(A, line(B, C)) [label_angle=25, label_dist=13]
+H = foot(A, line(B, C)) [label_angle=315, label_dist=13]
 ah = segment(A, H)
 u = circumcircle(A, K, H) [color=blue]
 v = circumcircle(E, F, H) [color=teal]

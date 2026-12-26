@@ -17,7 +17,7 @@ q = polygon(A, B, C, D)
 a = segment(A, C)
 J = incenter(A, B, C) [hidden]
 M = foot(J, A, B)
-N = foot(J, A, C)
+N = foot(J, A, C) [label_angle=330]
 u = circle(J, M) [color=teal]
 s = line(M, N) [color=purple]
 

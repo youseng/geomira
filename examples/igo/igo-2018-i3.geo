@@ -3,7 +3,7 @@
 @title "IGO 2018 Intermediate P3"
 # Two secants through the centers of intersecting circles
 
-O_1 = (-1.6, -1.2)
+O_1 = (-1.6, -1.2) [label_angle=90]
 O_2 = (1.6, 1.2)
 A = (-1.22, 0.96)
 ω_1 = circle(O_1, A) [color=blue, label="ω_1"]

@@ -10,9 +10,9 @@ O = (0, 0) [hidden]
 ω = circle(O, 4) [color=blue]
 A = on(ω, 73)
 B = on(ω, 133)
-C = on(ω, 207) [label_angle=253]
+C = on(ω, 207) [label_angle=240]
 D = on(ω, 246)
-E = on(ω, 299) [label_angle=260]
+E = on(ω, 299) [label_angle=240, label_dist=11]
 F = on(ω, 9)
 p = polygon(A, B, C, D, E, F)
 G = intersect(line(A, B), line(D, C))

@@ -12,7 +12,7 @@ O = circumcenter(A, B, C)
 ω = circle(O, A) [color=gray, label="ω"]
 X = on(ω, -107)
 cx = segment(C, X) [color=gray]
-D = intersect(cx, segment(A, B))
+D = intersect(cx, segment(A, B)) [label_angle=210]
 u = circumcircle(A, D, X) [color=teal]
 v = circumcircle(B, D, X) [color=blue]
 O_1 = center(u)

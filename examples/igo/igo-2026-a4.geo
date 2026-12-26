@@ -34,13 +34,13 @@ z = power(K, Γ)
 y = power(I, Γ) - z - x - r * r + 2 * R * r
 s = (-y - sqrt(y * y - 4 * x * z))/(2 * x)
 P = homothety(I, K, s) [hidden]
-ω_1 = circle(P, s * r) [color=blue, label="ω_1", label_angle=22, label_dist=27]
+ω_1 = circle(P, s * r) [color=blue, label="ω_1", label_angle=225, label_dist=11]
 f = power(L, k)
 h = power(L, Γ)
 g = power(I, Γ) - h - f - r * r + 2 * R * r
 t = (-g - sqrt(g * g - 4 * f * h))/(2 * f)
 Q = homothety(I, L, t) [hidden]
-ω_2 = circle(Q, t * r) [color=teal, label="ω_2", label_angle=310, label_dist=29]
+ω_2 = circle(Q, t * r) [color=teal, label="ω_2", label_angle=90, label_dist=11]
 l = radical_axis(ω_1, ω_2) [color=purple]
 M = intersect(Γ, perp_bisector(B, D), same_side(A, line(B, D))) [label=""]
 

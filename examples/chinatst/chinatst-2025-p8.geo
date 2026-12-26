@@ -11,7 +11,7 @@
 A_1 = (0.12, 4.27) [label_angle=112, label_dist=13]
 A_2 = (-4, -4)
 A_3 = (4, -4)
-A_4 = (2.51, 2.78) [label_angle=119, label_dist=17]
+A_4 = (2.51, 2.78) [label_angle=70, label_dist=16]
 p = polygon(A_1, A_2, A_3, A_4)
 ω_1 = circle(A_4, A_1, A_2) [color=gray, layers=circumcircles]
 ω_2 = circle(A_1, A_2, A_3) [color=gray, layers=circumcircles]
@@ -28,7 +28,7 @@ T_4 = intersect(m_4, line(A_1, A_3)) [hidden]
 B_1 = intersect(tangent(A_1, ω_1), m_1) [color=teal]
 B_2 = intersect(tangent(A_2, ω_2), m_2) [color=teal]
 B_3 = intersect(tangent(A_3, ω_3), m_3) [color=teal]
-B_4 = intersect(tangent(A_4, ω_4), m_4) [color=teal, label_angle=310, label_dist=15]
+B_4 = intersect(tangent(A_4, ω_4), m_4) [color=teal, label_angle=65, label_dist=16]
 t_1 = segment(A_1, B_1) [color=gray, dash=dashed, layers=tangents]
 t_2 = segment(A_2, B_2) [color=gray, dash=dashed, layers=tangents]
 t_3 = segment(A_3, B_3) [color=gray, dash=dashed, layers=tangents]

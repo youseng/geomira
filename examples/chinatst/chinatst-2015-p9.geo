@@ -8,14 +8,14 @@
 @layer parallels
 A = (-2.15, 7.8)
 B = (-4, 0)
-C = (4, 0)
+C = (4, 0) [label_angle=275, label_dist=21]
 abc = polygon(A, B, C)
 O = circumcenter(A, B, C) [label_angle=20, label_dist=10]
-G = centroid(A, B, C) [label_angle=110, label_dist=6]
+G = centroid(A, B, C) [label_angle=110, label_dist=4]
 D = midpoint(B, C) [label_angle=270, label_dist=7]
 v = diameter_circle(B, C) [color=gray, dash=dashed]
 l = line(B, C) [hidden]
-E = intersect(v, perp(A, l), same_side(A, l)) [label_angle=265, label_dist=9]
+E = intersect(v, perp(A, l), same_side(A, l)) [label_angle=60, label_dist=11]
 ae = segment(A, E)
 od = segment(O, D)
 F = intersect(line(E, G), line(O, D)) [label_angle=0, label_dist=8]
@@ -27,7 +27,7 @@ oc = segment(O, C) [layers=parallels]
 fk = segment(F, K) [color=purple, layers=parallels]
 fl = segment(F, L) [color=purple, layers=parallels]
 M = intersect(line(A, B), perp(K, l)) [label_angle=180]
-N = intersect(line(A, C), perp(L, l))
+N = intersect(line(A, C), perp(L, l)) [label_angle=60, label_dist=24]
 mk = segment(M, K) [color=teal]
 nl = segment(N, L) [color=teal]
 W = intersect(perp(B, line(O, B)), perp(C, line(O, C))) [hidden]

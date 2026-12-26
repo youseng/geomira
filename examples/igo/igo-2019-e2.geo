@@ -3,7 +3,7 @@
 @title "IGO 2019 Elementary P2"
 # Equal-area rectangles sharing one corner
 
-D = (0, 0)
+D = (0, 0) [label_angle=225]
 A = (-5, 0)
 C = on(ray(D, rotate(A, D, 90)), 1/2)
 B = translate(A, D, C)

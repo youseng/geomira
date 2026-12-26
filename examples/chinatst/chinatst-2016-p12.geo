@@ -18,7 +18,7 @@ k = tangent(Z, Γ) [hidden]
 l = tangent(T, Γ) [hidden]
 A = intersect(g, k)
 B = intersect(g, h)
-C = intersect(h, l) [label_angle=200, label_dist=9]
+C = intersect(h, l) [label_angle=70, label_dist=24]
 D = intersect(k, l) [label_angle=165, label_dist=11]
 p = polygon(A, B, C, D)
 ω = circumcircle(A, B, C) [color=gray, dash=dashed, layers=cyclic]

@@ -21,7 +21,7 @@ P = intersect(line(R, M), line(B, C))
 rq = segment(R, Q) [color=gray]
 v = diameter_circle(B, P) [color=teal]
 K = intersect(v, line(A, B), other(B))
-S = intersect(v, line(B, O), other(B))
+S = intersect(v, line(B, O), other(B)) [label_angle=125]
 bs = segment(B, S) [color=teal]
 kp = segment(K, P) [color=teal]
 T = midpoint(K, P) [color=teal, label=""]

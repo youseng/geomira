@@ -25,13 +25,13 @@ def = polygon(D, E, F) [color=teal, opacity=0.6]
 # P moves freely for part b. For part a, restore the equality after dragging.
 # Move P such that dist(P, O) = dist(P, O')
 P = (-1499/1088, 4081/1088)
-D' = intersect(line(D, P), n, other(D))
+D' = intersect(line(D, P), n, other(D)) [label_angle=150]
 E' = intersect(line(E, P), n, other(E))
 F' = intersect(line(F, P), n, other(F))
 d = segment(D, D') [color=gray, dash=dashed]
 e = segment(E, E') [color=gray, dash=dashed]
 f = segment(F, F') [color=gray, dash=dashed]
-A' = reflect(A, D')
+A' = reflect(A, D') [label_angle=245, label_dist=17]
 B' = reflect(B, E')
 C' = reflect(C, F')
 a_1 = segment(A, A') [color=blue, layers=part_a]

@@ -4,19 +4,19 @@
 # An arc midpoint and a tangent
 
 A = (-11/5, 11/2)
-B = (-4, 0)
+B = (-4, 0) [label_angle=265, label_dist=12]
 C = (4, 0)
 abc = polygon(A, B, C)
 Ω = circumcircle(A, B, C) [color=blue, label="Ω"]
 S = intersect(perp_bisector(B, C), Ω, same_side(A, line(B, C)))
 s = line(B, S) [color=gray]
 h = perp(A, line(B, C)) [color=gray]
-D = intersect(h, s)
+D = intersect(h, s) [label_angle=315]
 E = intersect(h, Ω, other(A))
 l = parallel(D, line(B, C)) [color=gray]
 e = line(B, E) [color=gray]
-L = intersect(l, e)
-ω = circumcircle(B, D, L) [color=teal, label="ω"]
+L = intersect(l, e) [label_angle=225]
+ω = circumcircle(B, D, L) [color=teal, label="ω", label_angle=195, label_dist=7]
 P = intersect(ω, Ω, other(B))
 t = tangent(P, ω) [color=purple]
 a = bisector(B, A, C) [color=purple]

@@ -4,27 +4,27 @@
 # Two pairs of intersections on an incircle
 # Source: https://web.evanchen.cc/exams/TSTST-2016.pdf
 
-A = (-3.5, 6)
-B = (-4, 0) [label_angle=205, label_dist=16]
-C = (4, 0)
+A = (-4.1, 3.8)
+B = (-3.2, -2.4)
+C = (3.2, 2.4)
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
-D = foot(I, B, C)
+D = foot(I, B, C) [label_angle=90]
 E = foot(I, C, A)
-F = foot(I, A, B) [label_angle=150, label_dist=22]
+F = foot(I, A, B)
 w = circle(I, D)
 ef = segment(E, F)
-K = foot(D, E, F) [label_angle=280, label_dist=5]
+K = foot(D, E, F)
 dk = segment(D, K)
 u = circumcircle(A, I, B) [color=gray, dash=dashed]
 v = circumcircle(A, I, C) [color=gray, dash=dashed]
-C_1 = intersect(u, w, near(A)) [label_angle=65, label_dist=25]
-C_2 = intersect(u, w, other(C_1)) [label_angle=263, label_dist=7]
-B_1 = intersect(v, w, near(A))
+C_1 = intersect(u, w, near(A)) [label_angle=90, label_dist=24]
+C_2 = intersect(u, w, other(C_1)) [label_angle=200, label_dist=14]
+B_1 = intersect(v, w, near(A)) [label_angle=190, label_dist=27]
 B_2 = intersect(v, w, other(B_1))
 r = circumcircle(B, B_1, B_2) [color=blue]
 s = circumcircle(C, C_1, C_2) [color=teal]
 m = radical_axis(r, s) [color=purple]
-M = midpoint(D, K) [label_angle=340, label_dist=9]
+M = midpoint(D, K)
 
 claim M on m

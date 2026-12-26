@@ -12,7 +12,7 @@ M = midpoint(B, C)
 A = on(ray(M, rotate(C, M, 90)), 29/20)
 abc = polygon(A, B, C)
 t = (3-sqrt(3))/2
-D = divide(B, A, t)
+D = divide(B, A, t) [label_angle=20]
 E = intersect(line(C, A), line(M, D))
 ae = segment(A, E) [dash=dashed]
 me = segment(M, E)

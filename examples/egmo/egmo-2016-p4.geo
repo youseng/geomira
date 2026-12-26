@@ -7,9 +7,9 @@ O_1 = (-3, 0) [hidden]
 O_2 = (3, 0) [hidden]
 O = midpoint(O_1, O_2) [hidden]
 ω_1 = circle(O_1, 5) [color=blue, label="ω_1"]
-ω_2 = circle(O_2, radius(ω_1)) [color=blue, label="ω_2"]
+ω_2 = circle(O_2, radius(ω_1)) [color=blue, label="ω_2", label_angle=105, label_dist=11]
 X_1 = intersect(ω_1, ω_2, orient(+))
-X_2 = intersect(ω_1, ω_2, other(X_1))
+X_2 = intersect(ω_1, ω_2, other(X_1)) [label_angle=285]
 # The two centre distances add to twice the common radius.
 U = on(circle(O, radius(ω_1)), 19) [hidden]
 V = foot(U, O_1, O_2) [hidden]

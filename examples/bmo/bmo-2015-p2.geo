@@ -10,8 +10,8 @@ abc = polygon(A, B, C)
 I = incenter(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
 D = intersect(ω, line(A, I), other(A))
-E = intersect(ω, line(B, I), other(B))
-F = intersect(ω, line(C, I), other(C))
+E = intersect(ω, line(B, I), other(B)) [label_angle=110, label_dist=10]
+F = intersect(ω, line(C, I), other(C)) [label_angle=160, label_dist=13]
 a = segment(A, D) [color=gray]
 b = segment(B, E) [color=gray]
 c = segment(C, F) [color=gray]

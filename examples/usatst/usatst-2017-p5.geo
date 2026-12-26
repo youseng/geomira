@@ -8,7 +8,7 @@ A = (-12.5, -1)
 B = (0, -4)
 C = (0, 4)
 abc = polygon(A, B, C)
-E = foot(A, B, C)
+E = foot(A, B, C) [label_angle=200, label_dist=19]
 ae = segment(A, E) [color=teal]
 a = mark_right(A, E, B) [color=teal]
 J = excenter(A, B, C) [hidden]

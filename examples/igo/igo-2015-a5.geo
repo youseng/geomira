@@ -5,7 +5,7 @@
 
 A = (-0.8, 6) [label_angle=65, label_dist=16]
 B = (-4, 0)
-C = (4, 0)
+C = (4, 0) [label_angle=90]
 abc = polygon(A, B, C)
 A_1 = on(ray(B, rotate(A, B, 90)), 3/5)
 B_2 = translate(A_1, B, A)

@@ -13,7 +13,7 @@ ah = segment(A, H) [color=gray]
 r = mark_right(A, H, B)
 M = midpoint(B, C)
 N = midpoint(A, H)
-D = intersect(line(A, O), line(B, C)) [label_angle=335, label_dist=16]
+D = intersect(line(A, O), line(B, C)) [label_angle=335, label_dist=13]
 ao = segment(A, O) [color=gray]
 H' = reflect(H, M)
 u = circumcircle(O, H', D) [color=teal]

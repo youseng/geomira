@@ -17,7 +17,7 @@ pd = segment(P, D) [color=gray]
 s = mark_right(P, D, C)
 ad = segment(A, D) [color=teal]
 M = incenter(A, B, D)
-N = incenter(A, D, C)
+N = incenter(A, D, C) [label_angle=135]
 q = polygon(B, M, N, C) [color=purple, dash=dashed]
 
 claim BMNC cyclic

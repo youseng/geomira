@@ -24,10 +24,10 @@ I_c = excenter(C, A, B)
 ib = segment(I_b, E) [color=gray, dash=dashed]
 ic = segment(I_c, F) [color=gray, dash=dashed]
 P = midpoint(I_b, E)
-Q = midpoint(I_c, F)
+Q = midpoint(I_c, F) [label_angle=290]
 u = circumcircle(P, A, C) [color=blue]
 v = circumcircle(Q, A, B) [color=teal]
-R = intersect(u, line(A, B), other(A)) [layers=part_a]
+R = intersect(u, line(A, B), other(A)) [label_angle=180, label_dist=12, layers=part_a]
 S = intersect(v, line(A, C), other(A)) [layers=part_a]
 pr = line(P, R) [color=blue, layers=part_a]
 qs = line(Q, S) [color=teal, layers=part_a]

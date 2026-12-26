@@ -11,13 +11,13 @@ I = incenter(A, B, C)
 D = intersect(segment(B, C), rotate(ray(A, C), A, -angle(A, B, C)))
 a = segment(A, D) [color=gray]
 K = intersect(perp(A, line(A, C)), perp_bisector(A, I)) [hidden]
-ω = circle(K, A) [color=blue, label="ω"]
+ω = circle(K, A) [color=blue, label="ω", label_angle=180, label_dist=8]
 Γ = circumcircle(A, B, C) [color=gray]
 X = intersect(ω, Γ, other(A))
 s = segment(X, B)
 t = segment(X, C)
 g = bisector(D, A, B) [color=teal]
 h = bisector(C, X, B) [color=purple]
-P = intersect(g, h)
+P = intersect(g, h) [label_angle=335, label_dist=10]
 
 claim BPC collinear

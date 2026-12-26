@@ -21,7 +21,7 @@ u = 9/20
 v = 23/100
 S_1 = translate(V, A, homothety(U, A, u * u)) [hidden]
 S_2 = translate(V, A, homothety(U, A, v * v)) [hidden]
-X = translate(M, A, homothety(S_1, A, u * dist(A, M) / dist(A, S_1))) [color=teal]
+X = translate(M, A, homothety(S_1, A, u * dist(A, M) / dist(A, S_1))) [color=teal, label_angle=180]
 Y = translate(M, A, homothety(S_2, A, v * dist(A, M) / dist(A, S_2))) [color=blue]
 Z = reflect(X, M) [color=teal]
 T = reflect(Y, M) [color=blue]

@@ -8,7 +8,7 @@ A = (-7, 0)
 B = (0, -6.75)
 C = (5, 0)
 w = circumcircle(A, B, C) [color=gray]
-H = foot(B, A, C)
+H = foot(B, A, C) [label_angle=20, label_dist=16]
 D = intersect(w, line(B, H), other(B))
 q = polygon(A, B, C, D)
 ac = segment(A, C) [color=gray]

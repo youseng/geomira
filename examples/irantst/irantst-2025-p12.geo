@@ -10,7 +10,7 @@
 
 B = (-4, 0)
 C = (4, 0)
-A = (-2.25, 2.75)
+A = (-2.25, 2.75) [label_angle=290]
 abc = polygon(A, B, C)
 
 X = on(segment(B, C), 11/16)

@@ -6,7 +6,7 @@
 # Test 3, Day 1, Problem 2.
 
 @layer projections
-A = (-3.68, 3.78) [label_angle=145, label_dist=6]
+A = (-3.68, 3.78) [label_angle=20, label_dist=8]
 B = (-5, 0)
 C = (5, 0)
 D = (1.38, 3.12)

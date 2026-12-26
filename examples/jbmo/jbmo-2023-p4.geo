@@ -16,7 +16,7 @@ D = foot(A, B, C)
 a = segment(A, D) [color=purple]
 h = segment(A, O) [color=purple]
 d = segment(O, D)
-M = midpoint(O, D)
+M = midpoint(O, D) [label_angle=90, label_dist=10]
 O_b = circumcenter(A, O, C)
 O_c = circumcenter(A, O, B)
 b = segment(O, C) [color=teal]
