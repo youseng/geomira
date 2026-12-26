@@ -16,6 +16,8 @@ import { TOOL_ALIASES } from './tool-aliases';
 import { RECIPES, type Recipe } from './tool-recipes';
 import type { ToolUI } from './tool-ui';
 
+/** The manual indexes the same vocabulary and recipes as the picker. */
+export { KIMBERLING_NAMES, RECIPES, TOOL_ALIASES };
 export type { Recipe, RecipeStep } from './tool-recipes';
 
 export type SearchHit =

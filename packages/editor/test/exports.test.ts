@@ -316,7 +316,15 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   },
   './tool-search': {
     module: toolSearchMod,
-    names: ['SEARCH_LIMIT', 'initialsOf', 'searchTools', 'searchWords'],
+    names: [
+      'KIMBERLING_NAMES',
+      'RECIPES',
+      'SEARCH_LIMIT',
+      'TOOL_ALIASES',
+      'initialsOf',
+      'searchTools',
+      'searchWords',
+    ],
   },
   './tool-form': { module: toolFormMod, names: ['toolForm'] },
   './selection-build': {
