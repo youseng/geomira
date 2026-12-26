@@ -9,7 +9,7 @@
 @layer centers [visible=false]
 @layer second [visible=false]
 @layer result [visible=false]
-@view mapping [layers=main,-large,-small,-ring,-tangent,-first,-centers,-second,-result] [ask="Reflect in AD and then dilate from A to send E to B. Why does the image U of D lie on the circle through B,C,D?"] [note="The dilation factor is AB/AE > 1, so D lies on AU. The reflection gives ∠BUD = ∠ADE = ∠BCD. The points U and C lie on the same side of BD, as D is inside ABC and U is beyond D on AD. Thus B,C,D,U are cyclic."]
+@view mapping [layers=main,-large,-small,-ring,-tangent,-first,-centers,-second,-result] [ask="Reflect in AD and then dilate from A to send E to B. Why does the image U of D lie on the circle through B,C,D?"] [note="The angle ∠ADC exceeds ∠BCD by the exterior angle theorem extending AD to BC. Thus E lies strictly between A and C, and similarly F lies inside AB. The dilation factor is AB/AE > 1, so D lies on AU. The reflection gives ∠BUD = ∠ADE = ∠BCD. The points U and C lie on the same side of BD, as D is inside ABC and U is beyond D on AD. Thus B,C,D,U are cyclic."]
 @view pair [layers=main,large,-small,-ring,-tangent,-first,-centers,-second,-result] [ask="B,C,D,U are cyclic. Where does the same map send F? What product of lengths follows?"] [note="The image of F lies on AC. In directed angles modulo 180°, the angle from the image of DF to UD equals ∠ADF by reflection. This equals ∠CBD by the given angle at D, and ∠CBD = ∠CUD. Thus the image of DF is UC and F maps to C. Hence AB/AE = AC/AF. Write k = AB·AF = AC·AE. This also puts B,C,E,F on a circle."]
 @view touch [layers=main,large,small,-ring,-tangent,-first,-centers,-second,-result] [ask="The map sends (DEF) to (DBC). Their centers are M,N. Why do both center lines through D coincide?"] [note="It sends the line DM to UN, reflecting its direction in AD. Because ND = NU and DU lies on AD, the direction of UN reflected in AD is that of DN. Thus DM and DN are the same line. The circles have different radii since the dilation factor exceeds one. They are tangent at D."]
 @view power [layers=main,-large,-small,ring,tangent,-first,-centers,-second,-result] [ask="At T = BC ∩ EF, why is TD² = TB·TC? How does the product k locate T along BC?"] [note="The circle through B,C,E,F gives TB·TC = TE·TF in directed lengths, so T is on the radical axis of the tangent circles, their common tangent at D. Thus TD² = TB·TC. Use A as origin, b = AB, c = AC and write T = tB+(1−t)C. Since F = (k/b²)B and E = (k/c²)C, membership on EF means tb²+(1−t)c² = k. Here b > c guarantees a unique t."]
@@ -19,17 +19,17 @@
 @view finish [layers=main,-large,-small,-ring,tangent,-first,-centers,-second,result] [ask="Both projections give the multiplier c/x. Why must T lie on O₁O₂, even though AD and AC are not perpendicular?"] [note="The vector (T−O₁)−(c/x)(O₂−O₁) has zero projection on both nonparallel lines. It must be zero. The centers differ since their projections on AD differ by ex/(2d) ≠ 0. Therefore T = BC ∩ EF lies on the unique line O₁O₂."]
 # Two circumcentres and an internal bisector
 
-A = (7/4, 6)
+A = (1.9, 5)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 bis = segment(A, intersect(bisector(B, A, C), line(B, C))) [color=gray]
-D = on(bis, 1/2)
+D = on(bis, 0.63) [label_angle=248, label_dist=10]
 
 bd = segment(B, D) [color=gray]
 cd = segment(C, D) [color=gray]
-E on segment AC such that angle ADE = angle BCD, closest to A
-F on segment AB such that angle FDA = angle DBC, closest to A
+E = intersect(line(A, C), rotate(line(D, A), D, -angle(B, C, D))) [label_angle=62, label_dist=10]
+F = intersect(line(A, B), rotate(line(D, A), D, angle(D, B, C))) [label_angle=155, label_dist=10]
 de = segment(D, E) [color=gray]
 df = segment(D, F) [color=gray]
 X = intersect(line(A, C), perp_bisector(B, C))
@@ -47,7 +47,7 @@ ub = segment(U, B) [color=orange, layers=large]
 uc = segment(U, C) [color=orange, layers=large]
 
 small = circle(D, E, F) [color=purple, layers=small]
-M = center(small) [color=purple, layers=small]
+M = center(small) [color=purple, label_angle=185, label_dist=10, layers=small]
 N = center(big) [color=orange, layers=small]
 mn = segment(M, N) [color=purple, layers=small]
 un = segment(U, N) [color=orange, layers=small]
