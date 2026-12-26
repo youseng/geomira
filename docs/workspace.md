@@ -1,5 +1,12 @@
 # Workspace controls
 
+Open **More actions → Olympiad guide** or follow the link in **Help**. The
+[guide](https://youseng.github.io/geomira/guide.html) opens in another tab so your
+draft stays where it is. Press `/` in the guide to find a tool or topic. For a first
+session, try [inverting a whole figure](https://youseng.github.io/geomira/guide.html#inversion)
+or [moving a construction from GeoGebra](https://youseng.github.io/geomira/guide.html#geogebra).
+The installed app keeps the guide offline. The single-file edition links to the website.
+
 Choose **ISL Examples** beside the Geomira logo. It opens the **IMO Shortlist** (2006–2025) first. Use the collection menu to switch to **IMO** (1959–2026), **Lessons**, a regional or national paper, **Others** or **All examples**. Filter by year and number or search for a term like `excentre` or a code like `2025 G3`. Switch between **Diagram** and **Statement** to preview a problem. Click **Open example** or double-click a row. With a keyboard, use the arrows in the list and press Enter. The browser remembers your filters until you reload.
 
 Try `IGO 2025 E1` for the tilework or `EGMO2025P3` for an orthocentre problem. An exact contest code can switch the collection and clear conflicting filters. For IGO use E for Elementary, I for Intermediate or A for Advanced. The Free group uses the Advanced paper. Choose **Balkan MO** for the senior paper, **JBMO** for the junior paper.

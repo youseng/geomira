@@ -7,6 +7,11 @@ export it for an AoPS post or a handout.
 **Open it:** <https://youseng.github.io/geomira/> · about page:
 <https://youseng.github.io/geomira/about.html>
 
+[**Olympiad guide**](https://youseng.github.io/geomira/guide.html) ·
+[From GeoGebra](https://youseng.github.io/geomira/guide.html#geogebra) ·
+[Invert a whole figure](https://youseng.github.io/geomira/guide.html#inversion) ·
+[Prepare a reveal](https://youseng.github.io/geomira/guide.html#present)
+
 **Upgrading an older running tab:** back up unfinished Text and Command input before its
 first reload. The new update guard cannot retrofit already-running older JavaScript.
 See [document and update safety](docs/document-files.md).

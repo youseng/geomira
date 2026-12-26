@@ -5,6 +5,11 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### Olympiad guide (ADR-0294)
+
+- Open **More actions → Olympiad guide** to follow nine illustrated chapters. Compare a whole construction before and after inversion, then build in the image layer.
+- Use the [GeoGebra section](https://youseng.github.io/geomira/guide.html#geogebra) to match familiar tools to Geomira commands. Open six editable examples or trace a locus in IMO 2018 P1. Try dragging a point while keeping the 480° sum in IMO 2023 P6.
+
 ### National contests and selection tests (ADR-0293)
 
 - Browse USAMO, USA TST, USA TSTST, CMO, China TST, Vietnam TST and Iran TST from 2015 through the 2026 sittings. Use `USOMO` for the 2020 online paper. Look for the CMO sitting year under the title.

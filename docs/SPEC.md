@@ -673,6 +673,13 @@ example's TikZ and standalone Asymptote and checks Asymptote's `write()` coordin
 against the kernel (≤ 1e-6·scale).
 
 ## 15. Web app
+Olympiad guide (ADR-0294). Publish `guide.html` with the site. More actions and Help keep
+the active editor open when visiting it. Cover transfer from GeoGebra by construction,
+inversion of a layer, branch choices, constraints, traces, tools, claims and teaching.
+Use screenshots of the public editor, editable examples and a link into the contest
+archive. Keep prose, commands and images available without scripts. The installed site
+includes the guide offline. The single file links to the hosted copy.
+
 Controls (ADR-0278): one shared style gives every button, field, list, box and slider its look and
 its size, 44 px on a phone; a panel states only what differs. The top bar is in groups: the figure
 and its save state, undo and redo, tool search, examples and view, output.
