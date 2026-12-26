@@ -31,6 +31,14 @@ The 152 figures use the English G statements from the [official Shortlist bookle
 
 Four combinatorial problems are outside this collection. They concern counts for a line arrangement (2008 G5), a drawing process with 2017 circles (2017 G8), asymptotic separation of point sets (2020 G9) and partitions of a lattice (2021 G3, both versions).
 
+### Teaching copies
+
+[Lessons](https://youseng.github.io/geomira/#examples/lesson) includes 33 [IMO](https://youseng.github.io/geomira/#examples/lesson-imo) and 151 [Shortlist](https://youseng.github.io/geomira/#examples/lesson-isl) entries from 2006–2025. This counts paper positions. A problem selected for the IMO can be found under both references. The triangulation count in ISL 2015 G8 remains in the problem archive only.
+
+Each [walkthrough file](../examples/walkthroughs/) keeps its paper’s exact Write-up and has a separate title, sequence of prompts, diagrams and private notes. The questions and coaching material are written for Geomira. The mathematical approaches draw on the [official solutions](https://www.imo-official.org/problems/) linked by year above as well as independent derivations. Numerical checks in the diagrams apply to the displayed configurations.
+
+For [2008 G2](https://youseng.github.io/geomira/#examples/walk-isl-2008-g2), [2009 G8](https://youseng.github.io/geomira/#examples/walk-isl-2009-g8), [2024 G3](https://youseng.github.io/geomira/#examples/walk-isl-2024-g3) and [2024 G6](https://youseng.github.io/geomira/#examples/walk-isl-2024-g6), the teaching copies distinguish the order or ray conventions used in the printed solutions. [Coach checks with coordinates](lesson-configurations.md) explain what can change outside those cases. Keep that page private during the exercise.
+
 ### Working with the diagrams
 
 - For problems about arbitrary polygons or collections, the figure shows one example. Try the two regular heptagons in **2017 G6** or the seven disjoint disks in **2020 G4**. In **2006 G10** and **2015 G8**, use **Layers** to compare the triangles or triangulations. In **2012 G7** and **2015 G7**, turn on the **centres** layer to adjust the incircles.

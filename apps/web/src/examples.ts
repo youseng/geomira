@@ -15,6 +15,11 @@ const lessons = import.meta.glob<string>('../../../examples/lessons/*.geo', {
   import: 'default',
   eager: true,
 });
+const walks = import.meta.glob<string>('../../../examples/walkthroughs/*.geo', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 const problems = import.meta.glob<string>('../../../examples/imo/*.geo', {
   query: '?raw',
   import: 'default',
@@ -222,6 +227,35 @@ export const CONTEST_EXAMPLES = [
   ...MALAYSIA_EXAMPLES,
 ];
 
+/** Walkthroughs reuse the archive's year and numbering without replacing a single problem. */
+function pairWalkthroughs() {
+  const problems = new Map(CONTEST_EXAMPLES.map((e) => [e.id, e]));
+  return documents(walks)
+    .map((e) => {
+      const id = e.id.slice('walk-'.length);
+      const source = problems.get(id);
+      const family = id.split('-')[0];
+      if (!family || !source) throw new Error('Missing walkthrough problem ' + e.id);
+      const steps = e.text.match(/^@view /gmu)?.length ?? 0;
+      return {
+        ...e,
+        ...placements(e.text),
+        family,
+        year: source.year,
+        number: source.number,
+        steps,
+      };
+    })
+    .sort(
+      (a, b) =>
+        b.year.localeCompare(a.year) ||
+        a.family.localeCompare(b.family) ||
+        Number(a.number) - Number(b.number),
+    );
+}
+
+export const WALKTHROUGHS = pairWalkthroughs();
+
 /** A trusted link from the catalogue. Never activate a link from the note itself. */
 export function problemForWriteUp(source: string) {
   return CONTEST_EXAMPLES.find((example) => source.startsWith('## ' + example.title + '\n'));
@@ -235,7 +269,9 @@ const frameWithout: Readonly<Record<string, readonly string[]>> = {
   'ISL 2010 G7': ['γ_1', 'γ_2', 'γ_3'],
 };
 export function openingScene(title: string | undefined, scene: Scene): Scene {
-  const circles = title && Object.hasOwn(frameWithout, title) ? frameWithout[title] : undefined;
+  // The companion's title appends its teaching question after the same paper code.
+  const code = title?.split(' · ', 1)[0];
+  const circles = code && Object.hasOwn(frameWithout, code) ? frameWithout[code] : undefined;
   if (!circles) return scene;
   const primitives = scene.primitives.filter(
     (p) => p.shape.kind !== 'circle' || !circles.includes(p.name),

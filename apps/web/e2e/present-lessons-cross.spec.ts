@@ -11,6 +11,8 @@ async function lessons(page: Page) {
   await expect(collection.locator('option', { hasText: 'Lessons' })).toHaveCount(1);
   await collection.selectOption({ label: 'Lessons' });
   const choices = dialog.getByRole('listbox').getByRole('option');
+  await expect(choices.and(page.locator('[id^="lesson-"]'))).toHaveCount(6);
+  await dialog.getByLabel('Lesson series', { exact: true }).selectOption('lesson-core');
   await expect(choices).toHaveCount(6);
   await expect(choices.first()).toHaveAccessibleName(/Reflection of the orthocentre.*Lesson/u);
   await expect(dialog.getByLabel('Year', { exact: true })).toBeDisabled();

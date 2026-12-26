@@ -21,6 +21,12 @@ Use the contest code to preview the original question, open its construction and
 | [China TST 2017 P28](../#examples/chinatst-2017-p28) | The 28th question in the complete selection series, from the second day of Test 5.                                                    |
 | [CMO](../#examples/cmo)                              | China Mathematical Olympiad. The archive year can be later than the competition date. CMO 2027 took place in November 2026.           |
 
+## Switch to a lesson
+
+[IMO 2022 P4](../#examples/imo-2022-p4) opens the paper. **Guided lesson** switches to a separate teaching file with questions and diagrams to reveal one step at a time. Choose **Problem** to switch back. The button appears only when a lesson exists.
+
+For a class, open [Lessons](../#examples/lesson), select a series and a year, then choose **Present**. [See a seven-step classroom example](present.html#teach-a-contest-problem). If the same question appeared on the Shortlist and the main paper, either code leads to a lesson with that paper’s wording.
+
 ## Malaysia contests
 
 Choose [Malaysia contests](../#examples/malaysia) for all four papers or select a single competition. Numbering starts again for each competition and year. A search for `APMO` opens the international olympiad. Include `Camp` to find Malaysia’s selection test.

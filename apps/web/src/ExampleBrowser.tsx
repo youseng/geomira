@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { CloseButton } from './CloseButton';
+import { ExampleHeading } from './LessonNavigation';
 import { ExampleFooter, Preview, Statement } from './ExamplePreview';
 import {
   catalogue,
   browse,
   collectionChange,
   inCollection,
+  lessonCollection,
   searchChange,
   type Entry,
   type Filters,
@@ -39,7 +40,11 @@ function Controls({
         type="search"
         aria-label="Search examples"
         value={filters.q}
-        placeholder="Topic or code (IGO 2025 E1)"
+        placeholder={
+          lessonCollection(filters.collection)
+            ? 'Lesson topic or code (IMO 2025 P2)'
+            : 'Topic or code (IGO 2025 E1)'
+        }
         onKeyDown={navigate}
         onChange={(e) => {
           change(searchChange(e.target.value, filters));
@@ -47,7 +52,7 @@ function Controls({
       />
       <select
         aria-label="Collection"
-        value={filters.collection}
+        value={lessonCollection(filters.collection) ? 'lesson' : filters.collection}
         onChange={(e) => {
           change(collectionChange(e.target.value, filters, all));
         }}
@@ -68,9 +73,9 @@ function Controls({
   );
 }
 function numberLabel(collection: string, n: string) {
-  if (collection && collection !== 'isl') return 'P' + n;
-  if (collection === 'isl') return 'G' + n;
-  return 'No. ' + n;
+  if (!collection || collection === 'lesson') return 'No. ' + n;
+  if (collection === 'isl' || collection === 'lesson-isl') return 'G' + n;
+  return 'P' + n;
 }
 
 function NumberFilters({ filters, change, all }: ControlProps) {
@@ -212,14 +217,6 @@ function Results({ items, current, select, open }: ResultsProps) {
   );
 }
 
-function Heading({ close }: { close: () => void }) {
-  return (
-    <div className="example-heading">
-      <h2>Examples</h2>
-      <CloseButton label="Close examples" onClick={close} />
-    </div>
-  );
-}
 interface SummaryProps {
   count: number;
   contest: boolean;
@@ -342,7 +339,7 @@ function ExampleBrowser({
   const navigate = searchKeys({ items, current, select, open });
   return (
     <Modal title="Examples" className="example-browser" onClose={close}>
-      <Heading close={close} />
+      <ExampleHeading close={close} entry={entry} filters={filters} all={all} change={change} />
       <Controls all={all} filters={filters} change={change} navigate={navigate} />
       <Summary
         count={items.length}

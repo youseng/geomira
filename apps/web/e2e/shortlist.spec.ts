@@ -208,7 +208,8 @@ test('Contest Problems opens the Shortlist first and the whole catalogue is stil
     '[data-collection="mytst"], [data-collection="msst"], [data-collection="jom"], [data-collection="mapmo"]',
   );
   await expect(entries.and(malaysia)).toHaveCount(31);
-  await expect(entries).toHaveCount(725);
+  await expect(entries.and(page.locator(':not([id^="walk-"])'))).toHaveCount(725);
+  await expect(entries.and(page.locator('[id^="walk-"]')).first()).toBeAttached();
   const original = page.locator(
     '[data-collection="imo"], [data-collection="isl"], [data-collection="other"]',
   );

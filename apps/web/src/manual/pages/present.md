@@ -10,9 +10,20 @@ Ask a question before showing the construction that answers it. Drag a point whi
 4. At the final view, press **R**. The original positions return while the final reveal stays visible.
 5. Choose **⋯ → Exit**. Stop screen sharing while the board is blank. Choose **Return to editor**, or **Back to the board** to resume.
 
-The other lessons cover the nine-point circle, Euler line, Simson line, Miquel point and radical axes. Choose **Open example** to edit or print a lesson.
+The other five **Foundations** lessons cover the nine-point circle, Euler line, Simson line, Miquel point and radical axes. Choose **Open example** to edit or print a lesson.
 
 ![Presentation board with its question, tools and controls](../manual/presentation.png 'The question belongs to the view. Dragging on the board changes this session only.')
+
+## Teach a contest problem
+
+1. Give the class the [IMO 2022 P4 problem](../#examples/imo-2022-p4). Choose **Statement** and let students mark the given equal lengths before you show any hints.
+2. Choose **Guided lesson** to preview [Which circle comes first?](../#examples/walk-imo-2022-p4). Choose **Present**. Pause on the first question until someone identifies the two triangles and states the correspondence.
+3. Advance one view. Ask a second student to point out the opposite rays. Advance again only after the class can justify the angle equality. For an alternative argument, go back one step and invite a new explanation on the same figure.
+4. To rehearse, choose **Open example** and inspect **Layers → Views**. The private notes contain the reasoning for each step. **Problem** in the preview takes you back to the question alone.
+
+![The IMO 2022 P4 lesson preview with a series selector, a Problem button and a choice of Present or Open example](../manual/contest-lesson.png 'Present keeps the current editor drawing. Open example makes an editable copy of the lesson.')
+
+Browse [Lessons](../#examples/lesson) by series, year and number. In this collection, entering `ISL 2024 G3` finds the teaching copy. In the [contest archive](archive.html) that same search finds the problem. If you are setting homework, share the problem link. Anyone with the editable lesson file can read the private notes.
 
 ## Teach from your own file
 

@@ -5,6 +5,11 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### Guided contest lessons (ADR-0309)
+
+- Look up one of 184 IMO and Shortlist problems from 2006–2025 in **Lessons**. Choose **Present** for a sequence of questions and diagrams or **Open example** to adapt the private notes.
+- Contest searches still open the problem. Switch between the two previews with **Guided lesson** and **Problem**. [Try a seven-step example](https://youseng.github.io/geomira/#examples/walk-imo-2022-p4).
+
 ### Malaysia contests (ADR-0308)
 
 - Choose **Contest Problems → Malaysia contests** to browse 31 plane geometry problems, or pick a paper directly. Each statement links to its source. For construction tasks, the diagram leaves the requested construction to you.
