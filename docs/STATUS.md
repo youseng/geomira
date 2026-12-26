@@ -138,6 +138,14 @@ At `1440640e`, `pnpm build` for the Pages path completed in 21.37s and 18.56s, i
 
 [CI GUI review](https://github.com/youseng/geomira/actions/runs/51900078315), `ba87b533`, artifact `17893376403`. Reviewed all five new images, both internal desktop differences and the existing public header. Each reference is byte-identical to its native CI attachment. The internal header wraps the claim field below the controls at 1280 px. WebKit focus diagnostics passed on both hosted and file URLs in each build.
 
+The internal build at `c4fd95a1` completed in 27.17s and 16.36s. The virtual coach and
+audience checks passed for both the hosted internal build and the internal single file served
+locally, including Freeze, Blank, a disconnect, reconnect and Exit. These were virtual displays.
+
+The two browser suites now run as separate required jobs ([ADR-0292](adr/0292-parallel-browser-validation.md)).
+The workflow passed SchemaStore's GitHub workflow schema and a comparison against `ba87b533`
+of the build and test steps, read permissions, byte checks and packaging dependencies.
+
 ### Requests
 
 No dependency changes.
