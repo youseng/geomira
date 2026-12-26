@@ -2,6 +2,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type RefObject,
   type PointerEvent,
   type KeyboardEvent,
   type MouseEvent,
@@ -37,6 +38,24 @@ function destination(e: Press, scroll: boolean): number {
   return row ? Array.from(list.children).indexOf(row) : -1;
 }
 
+/** Only the thumbnail owns a touch drag. Otherwise Chromium can begin a native
+ * fling after reordering and swallow the next tap. Leave taps and title scrolls alone. */
+function useGripTouch(list: RefObject<HTMLUListElement | null>) {
+  useLayoutEffect(() => {
+    const rows = list.current;
+    if (!rows) return;
+    const move = (e: TouchEvent) => {
+      if (e.cancelable && e.target instanceof Element && e.target.closest('.view-grip')) {
+        e.preventDefault();
+      }
+    };
+    rows.addEventListener('touchmove', move, { passive: false });
+    return () => {
+      rows.removeEventListener('touchmove', move);
+    };
+  }, [list]);
+}
+
 /** A move can detach the focused button, or disable it at either end. Copies and
  * insertions replace the whole editor for the row. Restore focus after React commits,
  * and keep the row visible without disturbing focus on ordinary edits or undo. */
@@ -68,6 +87,7 @@ function useRowFocus() {
  * loss and leaving the list cannot commit a partial reorder or also open a row. */
 export function useViewOrder(store: EditorStore) {
   const focus = useRowFocus();
+  useGripTouch(focus.list);
   const drag = useRef<Drag | null>(null);
   const moved = useRef(false);
   const [marker, setMarker] = useState<Marker | null>(null);

@@ -81,3 +81,25 @@ test('the selection bar can move a tapped point to a later view on a phone', asy
   expect(script).toContain('@view end [layers=main,layer1]');
   expect(errors).toEqual([]);
 });
+
+test('a thumbnail can be tapped, and dragging it cancels native scrolling without blocking other rows', async ({
+  page,
+}) => {
+  const errors = await openApp(page);
+  for (const line of ['A=(0,0)', '@view first [layers=main]', '@view second [layers=main]'])
+    await command(page, line);
+  await tab(page, 'Layers');
+  const row = page.getByRole('button', { name: 'Show view first', exact: true });
+  const thumbnail = row.locator('canvas');
+  await thumbnail.tap();
+  await expect(row).toHaveAttribute('aria-expanded', 'true');
+  await thumbnail.tap();
+  await expect(row).toHaveAttribute('aria-expanded', 'false');
+  const scrolls = (target: Locator) =>
+    target.evaluate((el) =>
+      el.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, cancelable: true })),
+    );
+  expect(await scrolls(row.locator('.view-title'))).toBe(true);
+  expect(await scrolls(thumbnail)).toBe(false);
+  expect(errors).toEqual([]);
+});
