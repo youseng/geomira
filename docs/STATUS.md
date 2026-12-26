@@ -154,6 +154,10 @@ After the fixes, all five projector unit tests and seven targeted Chromium cases
 included cancellation during setup and reload before and after confirmation. Both 15-step virtual
 rehearsals passed again with the revised public build (38.84s and 28.39s).
 
+The original shared job ran from 05:00 to 06:30 UTC on 26 December. The internal suite started
+at 05:54. The job reached its 90-minute limit with 1,082 internal passes and the same two Firefox
+reload failures. The remaining 458 of its 1,542 cases have no result from that run.
+
 The two browser suites now run as separate required jobs ([ADR-0292](adr/0292-parallel-browser-validation.md)).
 The workflow passed SchemaStore's GitHub workflow schema and a comparison against `ba87b533`
 of the build and test steps, read permissions, byte checks and packaging dependencies.
