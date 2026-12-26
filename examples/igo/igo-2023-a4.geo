@@ -16,7 +16,7 @@ D = foot(I, B, C)
 id = segment(I, D) [color=gray]
 r = mark_right(I, D, B)
 M = orthocenter(A, I, F)
-N = orthocenter(A, I, E)
+N = orthocenter(A, I, E) [label_angle=120, label_dist=10]
 em = segment(E, M) [color=blue]
 fn = segment(F, N) [color=blue]
 P = intersect(line(E, M), line(F, N))

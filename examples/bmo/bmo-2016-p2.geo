@@ -7,7 +7,7 @@ O = (0, 0) [hidden]
 ω = circle(O, 5) [hidden]
 A = on(ω, 18)
 B = on(ω, 77)
-C = on(ω, 107)
+C = on(ω, 107) [label_angle=45]
 D = on(ω, 349)
 q = polygon(A, B, C, D)
 a = segment(A, C)
@@ -21,7 +21,7 @@ L = foot(F, B, C)
 g = segment(F, K) [color=purple]
 h = segment(F, L) [color=purple]
 m = segment(E, F) [color=gray, dash=dashed]
-M = midpoint(E, F)
+M = midpoint(E, F) [label_angle=300, label_dist=11]
 S = midpoint(C, F)
 T = midpoint(D, F)
 u = circumcircle(M, K, T) [color=blue]

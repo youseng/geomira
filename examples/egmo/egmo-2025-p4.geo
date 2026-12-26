@@ -5,7 +5,7 @@
 
 A = (1.4, 4.6)
 B = (-4, 0)
-C = (4, 0)
+C = (4, 0) [label_angle=205, label_dist=11]
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
 ω = circumcircle(A, B, C) [color=blue]

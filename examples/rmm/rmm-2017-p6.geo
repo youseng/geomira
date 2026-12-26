@@ -6,7 +6,7 @@
 P = (4, 1)
 Q = (-1, 4)
 R = (-4, -2)
-X = on(segment(P, R), 7/16)
+X = on(segment(P, R), 7/16) [label_angle=220, label_dist=13]
 k = -dist(P, X) * dist(R, X) / (dist(Q, X) * dist(Q, X))
 S = homothety(Q, X, k)
 s_1 = segment(P, R)

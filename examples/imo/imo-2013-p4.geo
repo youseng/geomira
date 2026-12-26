@@ -8,7 +8,7 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 H = orthocenter(A, B, C)
-W = on(segment(B, C), 3/5)
+W = on(segment(B, C), 3/5) [label_angle=285, label_dist=11]
 M = foot(B, C, A)
 N = foot(C, A, B)
 s_1 = segment(B, M) [color=gray]

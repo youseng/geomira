@@ -32,7 +32,7 @@ command section(P: point, Q: point, i: number)
   result edgep = rotate(homothety(polygon(B_1, B_2, B_3, B_4, B_5, B_6, B_7, B_8, B_9, B_10, B_11, B_12, B_13, B_14, B_15, B_16, B_17, B_18, B_19, B_20, B_21, B_22, B_23, B_24, B_25, B_26, B_27, B_28, B_27, B_26, B_25, B_24, B_23, B_22, B_21, B_20, B_19, B_18, B_17, B_16, B_15, B_14, B_13, B_12, B_11, B_10, B_9, B_8, B_7, B_6, B_5, B_4, B_3, B_2), P, r), P, s) [color=blue]
   result edgeq = rotate(homothety(polygon(C_1, C_2, C_3, C_4, C_5, C_6, C_7, C_8, C_9, C_10, C_11, C_12, C_13, C_14, C_15, C_16, C_17, C_18, C_19, C_20, C_21, C_22, C_23, C_24, C_25, C_26, C_27, C_28, C_27, C_26, C_25, C_24, C_23, C_22, C_21, C_20, C_19, C_18, C_17, C_16, C_15, C_14, C_13, C_12, C_11, C_10, C_9, C_8, C_7, C_6, C_5, C_4, C_3, C_2), Q, r), Q, -s) [color=teal]
 end
-P = (-4, 0) [label_angle=210, label_dist=22]
+P = (-4, 0) [label_angle=30, label_dist=11]
 Q = (4, 0) [label_angle=330, label_dist=22]
 a_1, b_1, c_1 = section(P, Q, 1)
 a_2, b_2, c_2 = section(P, Q, 28)

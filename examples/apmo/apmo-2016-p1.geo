@@ -5,7 +5,7 @@
 
 A = (0, 4)
 B = (-4, 0)
-C = (4, 0)
+C = (4, 0) [label_angle=0]
 abc = polygon(A, B, C)
 D = on(segment(B, C), 7/10)
 P = foot(D, A, B)

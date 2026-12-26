@@ -10,7 +10,7 @@ A = (-4.625, -3.375)
 B = (0, -4)
 C = (0, 4)
 abc = polygon(A, B, C)
-O = circumcenter(A, B, C)
+O = circumcenter(A, B, C) [label_angle=65]
 H = orthocenter(A, B, C) [hidden]
 e = line(O, H) [color=gray, dash=dashed]
 T = intersect(line(B, C), perp(A, line(A, O)))
@@ -19,8 +19,8 @@ ao = segment(A, O) [color=gray]
 bt = segment(B, T) [color=gray]
 w_a = diameter_circle(A, T) [color=gray]
 u_a = circumcircle(B, O, C) [color=gray]
-A_1 = intersect(w_a, u_a, near(O))
-A_2 = intersect(w_a, u_a, other(A_1))
+A_1 = intersect(w_a, u_a, near(O)) [label_angle=70, label_dist=11]
+A_2 = intersect(w_a, u_a, other(A_1)) [label_angle=295, label_dist=13]
 U = intersect(line(C, A), perp(B, line(B, O))) [layers=atB]
 w_b = diameter_circle(B, U) [color=gray, layers=atB]
 u_b = circumcircle(C, O, A) [color=gray, layers=atB]
@@ -29,8 +29,8 @@ B_2 = intersect(w_b, u_b, other(B_1))
 V = intersect(line(A, B), perp(C, line(C, O))) [layers=atC]
 w_c = diameter_circle(C, V) [color=gray, layers=atC]
 u_c = circumcircle(A, O, B) [color=gray, layers=atC]
-C_1 = intersect(w_c, u_c, near(O))
-C_2 = intersect(w_c, u_c, other(C_1))
+C_1 = intersect(w_c, u_c, near(O)) [label_angle=345, label_dist=30]
+C_2 = intersect(w_c, u_c, other(C_1)) [label_angle=195]
 a = line(A, A_1) [color=teal]
 b = line(B, B_1) [color=teal]
 c = line(C, C_1) [color=teal]

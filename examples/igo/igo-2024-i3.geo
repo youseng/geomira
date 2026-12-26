@@ -9,7 +9,7 @@ J = (1.1, 4.1)
 ab = rotate(line(A, D), A, -2 * angle(A, D, J)) [hidden]
 Q = foot(J, ab)
 P = intersect(line(A, D), circle(J, Q), near(D))
-ω = circumcircle(D, J, P) [color=blue, label="ω"]
+ω = circumcircle(D, J, P) [color=blue, label="ω", label_angle=225, label_dist=7]
 C = intersect(line(A, J), ω, other(J))
 B = intersect(ab, line(C, D))
 abc = polygon(A, B, C)

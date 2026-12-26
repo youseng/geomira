@@ -19,8 +19,8 @@ bm = segment(B, M) [color=gray, dash=dashed]
 cu = segment(C, U) [color=gray, dash=dashed]
 cv = segment(C, V) [color=gray, dash=dashed]
 l_b = line(L, M) [color=teal, label="ℓ_B", label_angle=42, label_dist=29]
-l_c = line(U, V) [color=teal, label="ℓ_C", label_angle=145, label_dist=29]
-Y = intersect(line(A, C), l_b)
+l_c = line(U, V) [color=teal, label="ℓ_C", label_angle=0, label_dist=11]
+Y = intersect(line(A, C), l_b) [label_angle=210]
 Z = intersect(line(A, B), l_c)
 bz = segment(B, Z) [color=gray]
 N = intersect(ω, perp_bisector(B, C), opposite_side(A, line(B, C)))

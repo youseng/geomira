@@ -10,7 +10,7 @@ A = (-4, 0)
 B = (4, 0)
 C = on(diameter_circle(A, B), 125)
 abc = polygon(A, B, C)
-H = foot(C, line(A, B))
+H = foot(C, line(A, B)) [label_angle=225]
 ch = segment(C, H) [color=gray]
 V = reflect(A, H) [hidden]
 L = intersect(parallel(V, line(C, H)), line(B, C)) [hidden]
@@ -21,7 +21,7 @@ bp = segment(B, P) [color=gray]
 ad = line(A, D) [color=teal]
 w = diameter_circle(B, D) [hidden]
 W = intersect(w, segment(C, B), other(B)) [hidden]
-s = arc(B, W, D) [color=blue, label="ω", label_angle=52, label_dist=22]
+s = arc(B, W, D) [color=blue, label="ω", label_angle=225, label_dist=11]
 Q = tangent_point(P, s, same_side(W, line(B, D)))
 pq = segment(P, Q) [color=blue]
 cq = line(C, Q) [color=purple]

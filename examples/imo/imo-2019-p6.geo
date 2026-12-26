@@ -13,7 +13,7 @@ D = foot(I, B, C)
 E = foot(I, C, A)
 F = foot(I, A, B)
 ef = segment(E, F) [color=gray]
-R = intersect(perp(D, line(E, F)), ω, other(D)) [label_angle=100]
+R = intersect(perp(D, line(E, F)), ω, other(D)) [label_angle=120, label_dist=10]
 P = intersect(line(A, R), ω, other(R))
 dr = segment(D, R) [color=gray]
 ap = segment(A, P) [color=gray]

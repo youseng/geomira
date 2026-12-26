@@ -6,7 +6,7 @@
 # Test 2, Day 1, Problem 13.
 
 @layer conclusion [visible=false]
-A = (2.32, 5.1)
+A = (2.32, 5.1) [label_angle=120]
 B = (-4, -2)
 C = (4, -2)
 abc = polygon(A, B, C)

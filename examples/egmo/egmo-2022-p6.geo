@@ -17,7 +17,7 @@ d = bisector(C, D, A) [color=teal]
 X = intersect(a, b)
 Y = intersect(b, c)
 Z = intersect(c, d)
-W = intersect(d, a)
+W = intersect(d, a) [label_angle=15]
 u = segment(A, C) [color=gray, dash=dashed]
 v = segment(B, D) [color=gray, dash=dashed]
 P = intersect(u, v)

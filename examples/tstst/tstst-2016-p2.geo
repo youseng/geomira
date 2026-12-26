@@ -9,8 +9,8 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 H = orthocenter(A, B, C)
-O = circumcenter(A, B, C)
-M = midpoint(A, H)
+O = circumcenter(A, B, C) [label_angle=90]
+M = midpoint(A, H) [label_angle=295, label_dist=14]
 N = midpoint(B, C)
 ah = segment(A, H) [color=gray]
 an = segment(A, N) [color=gray]

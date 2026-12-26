@@ -10,7 +10,7 @@ m = perp_bisector(C, D) [hidden]
 B = reflect(A, m)
 quad = polygon(A, B, C, D)
 E = on(segment(D, C), 31/80)
-F = reflect(E, m) [label_angle=335, label_dist=13]
+F = reflect(E, m) [label_angle=150, label_dist=13]
 af = segment(A, F)
 X = reflect(E, line(A, D))
 Y = reflect(C, af)

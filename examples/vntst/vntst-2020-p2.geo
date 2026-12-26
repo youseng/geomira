@@ -16,7 +16,7 @@ abc = polygon(A, B, C)
 O = circumcenter(A, B, C)
 I = incenter(A, B, C)
 u = circle(I, foot(I, line(B, C))) [color=gray]
-D = foot(I, line(B, C))
+D = foot(I, line(B, C)) [label_angle=225]
 E = foot(I, line(C, A))
 F = foot(I, line(A, B))
 K = midpoint(B, C) [layers=part_a]

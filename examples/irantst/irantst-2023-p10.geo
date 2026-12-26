@@ -15,7 +15,7 @@ abc = polygon(A, B, C)
 
 T = (-0.5, -1.25) [hidden]
 l = line(A, T) [color=gray, dash=dashed, label="ℓ", label_angle=0, label_dist=4]
-X = on(l, 1) [label_angle=36, label_dist=23]
+X = on(l, 1) [label_angle=20, label_dist=13]
 U = intersect(perp_bisector(A, X), perpendicular(A, line(A, B))) [hidden]
 V = intersect(perp_bisector(A, X), perpendicular(A, line(A, C))) [hidden]
 w_b = circle(U, A) [color=blue, label="ω_b"]

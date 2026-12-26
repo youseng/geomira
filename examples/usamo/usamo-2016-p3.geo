@@ -11,7 +11,7 @@ abc = polygon(A, B, C)
 I_B = excenter(B, C, A)
 I_C = excenter(C, A, B)
 O = circumcenter(A, B, C)
-E = foot(B, A, C)
+E = foot(B, A, C) [label_angle=290, label_dist=17]
 Y = intersect(bisector(A, B, C), segment(A, C))
 F = foot(C, A, B)
 Z = intersect(bisector(A, C, B), segment(A, B))

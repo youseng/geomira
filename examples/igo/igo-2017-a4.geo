@@ -4,7 +4,7 @@
 # Two common external tangents and a diameter circle
 
 A = (-4, 0)
-C = (4, 0)
+C = (4, 0) [label_angle=225]
 l = line(A, C) [label="l"]
 B = on(segment(A, C), 27/40)
 r = param(2.1, 3.25, 2.2)

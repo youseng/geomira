@@ -12,7 +12,7 @@ Y = on(segment(B, C), 3/4)
 ω_1 = circumcircle(A, Y, B) [color=blue, label="ω_1"]
 O = intersect(perp_bisector(C, X), perp(C, line(A, C))) [hidden]
 ω_2 = circle(O, C) [color=teal, label="ω_2"]
-M = intersect(ω_1, ω_2, near(A))
+M = intersect(ω_1, ω_2, near(A)) [label_angle=295, label_dist=12]
 N = intersect(ω_1, ω_2, other(M))
 am = segment(A, M) [color=blue]
 mx = segment(M, X) [color=blue]

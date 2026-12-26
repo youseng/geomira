@@ -7,14 +7,14 @@ A = (-0.6, 5)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-I = incenter(A, B, C)
+I = incenter(A, B, C) [label_angle=200]
 a = line(A, I) [color=gray]
 l = perp_bisector(B, C) [hidden]
-P = on(l, 33/80) [label_angle=194, label_dist=21]
+P = on(l, 33/80) [label_angle=195, label_dist=17]
 O = intersect(perp(I, a), perp_bisector(I, P)) [hidden]
 ω = circle(O, I) [color=gray]
-Q = intersect(ω, l, other(P)) [label_angle=142, label_dist=23]
-X = intersect(line(B, P), line(C, Q))
+Q = intersect(ω, l, other(P)) [label_angle=20, label_dist=15]
+X = intersect(line(B, P), line(C, Q)) [label_angle=250]
 b = segment(B, P)
 c = segment(C, X)
 u = circumcircle(A, B, Q) [color=blue]

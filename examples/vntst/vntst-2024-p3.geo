@@ -16,9 +16,9 @@ E = foot(I, line(C, A))
 F = foot(I, line(A, B))
 
 def = polygon(D, E, F) [color=teal]
-X = foot(A, line(B, C))
-Y = foot(B, line(C, A)) [label_angle=282, label_dist=5]
-Z = foot(C, line(A, B))
+X = foot(A, line(B, C)) [label_angle=225]
+Y = foot(B, line(C, A)) [label_angle=60, label_dist=17]
+Z = foot(C, line(A, B)) [label_angle=120]
 ax = segment(A, X) [color=gray]
 by = segment(B, Y) [color=gray]
 cz = segment(C, Z) [color=gray]

@@ -13,7 +13,7 @@ q = polygon(A, B, C, D)
 ac = segment(A, C) [color=gray]
 bd = segment(B, D) [color=gray]
 E = on(ac, 37/100)
-M = on(ω, 45) [color=blue]
+M = on(ω, 45) [color=blue, label_angle=105, label_dist=11]
 P = intersect(line(A, M), line(B, D))
 ap = segment(A, P) [color=blue]
 dp = segment(D, P) [color=gray, dash=dashed]

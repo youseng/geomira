@@ -10,7 +10,7 @@
 A = (0, -4) [label_angle=263]
 B = (0, 4) [label_angle=97]
 C = (-8.3, 0.5) [label_angle=180]
-M = on(segment(A, B), 3/5) [label_angle=304, label_dist=3]
+M = on(segment(A, B), 3/5) [label_angle=315, label_dist=6]
 p = polygon(A, B, C)
 cm = segment(C, M)
 
@@ -41,7 +41,7 @@ u_2 = incircle(C, B, M) [color=purple, layers=bmc]
 v_2 = excircle(C, B, M) [color=purple, layers=bmc]
 R_2 = reflect(foot(I_2, A, B), I_2) [hidden]
 Q_2 = reflect(foot(J_2, A, B), J_2) [hidden]
-s_3 = segment(I_2, R_2) [color=purple, label="r_2", label_angle=290, label_dist=2, layers=bmc]
+s_3 = segment(I_2, R_2) [color=purple, label="r_2", label_angle=110, label_dist=5, layers=bmc]
 s_4 = segment(J_2, Q_2) [color=purple, label="q_2", label_angle=90, label_dist=6, layers=bmc]
 e_2 = segment(M, foot(J_2, C, M)) [color=gray, dash=dashed, layers=bmc]
 

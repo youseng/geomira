@@ -4,12 +4,12 @@
 # Two common external tangents and a radical axis
 # Source: https://github.com/usa-tst-public/USA-TST-Archive/blob/bc728288790e62c16a0026a11ab4cc1b034519ac/IMOTST2026Problems.pdf
 
-A = (-4, -2.75)
-B = (0, -4)
-C = (0, 4)
+A = (-4, -2.75) [label_angle=155, label_dist=20]
+B = (0, -4) [label_angle=335, label_dist=8]
+C = (0, 4) [label_angle=25]
 abc = polygon(A, B, C)
 Γ = circumcircle(A, B, C) [color=gray, label="Γ"]
-M = midpoint(B, C)
+M = midpoint(B, C) [label_angle=115, label_dist=11]
 am = segment(A, M) [color=gray]
 u = circumcircle(A, B, M) [color=gray, dash=dashed]
 v = circumcircle(A, C, M) [color=gray, dash=dashed]

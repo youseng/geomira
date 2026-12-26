@@ -7,15 +7,15 @@
 # Toggle the other two pairs of triangles in Layers.
 @layer pairB [visible=false]
 @layer pairC [visible=false]
-A = (-3.25, 3.75) [label_angle=149, label_dist=19]
+A = (-3.25, 3.75) [label_angle=60, label_dist=27]
 B = (-4, 0)
 C = (4, 0)
 Ω = circumcircle(A, B, C) [color=gray, label="Ω"]
-ω = incircle(A, B, C) [color=gray, label="ω"]
+ω = incircle(A, B, C) [color=gray, label="ω", label_angle=90, label_dist=7]
 abc = polygon(A, B, C)
 D = on(Ω, -98)
 E = intersect(Ω, tangent_from(D, ω, orient(-)), other(D))
-F = intersect(Ω, tangent_from(D, ω, orient(+)), other(D))
+F = intersect(Ω, tangent_from(D, ω, orient(+)), other(D)) [label_angle=225]
 def = polygon(D, E, F)
 L = intersect(line(A, B), line(E, F)) [label=""]
 M = intersect(line(A, B), line(D, F)) [hidden]

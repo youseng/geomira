@@ -12,7 +12,7 @@ A_1 = on(segment(B, C), 21/50)
 U = translate(A_1, A, C) [hidden]
 V = translate(A_1, A, B) [hidden]
 B_1 = intersect(segment(C, A), spiral(line(A, B), A_1, U, A_1, V))
-C_1 = spiral(C, A, B, A_1, B_1)
+C_1 = spiral(C, A, B, A_1, B_1) [label_angle=20, label_dist=10]
 p = polygon(A_1, B_1, C_1) [color=blue]
 l = perp_bisector(A, A_1) [color=gray, dash=dashed]
 m = perp_bisector(B, B_1) [color=gray, dash=dashed]

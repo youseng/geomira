@@ -8,18 +8,18 @@
 @layer chords
 B = (-4, 0)
 C = (4, 0)
-A = on(ray(midpoint(B, C), rotate(C, midpoint(B, C), 90)), 61/40)
+A = on(ray(midpoint(B, C), rotate(C, midpoint(B, C), 90)), 61/40) [label_angle=65]
 abc = polygon(A, B, C)
 D = on(segment(B, C), 11/50)
 E = intersect(line(A, C), parallel(D, line(A, B)))
-F = intersect(line(A, B), parallel(D, line(A, C))) [label_angle=205, label_dist=20]
+F = intersect(line(A, B), parallel(D, line(A, C))) [label_angle=205, label_dist=17]
 de = segment(D, E)
 df = segment(D, F)
 ω_1 = circumcircle(A, B, C) [color=blue, label="ω_1"]
 ω_2 = circumcircle(A, E, F) [color=teal, label="ω_2", label_angle=50, label_dist=17]
-G = intersect(ω_1, ω_2, other(A))
+G = intersect(ω_1, ω_2, other(A)) [label_angle=225]
 K = intersect(ω_2, line(D, E), other(E)) [color=teal]
-L = intersect(ω_1, perp(G, line(K, G)), other(G)) [color=blue]
+L = intersect(ω_1, perp(G, line(K, G)), other(G)) [color=blue, label_angle=90]
 M = intersect(ω_2, perp(G, line(C, G)), other(G)) [color=teal]
 lg = segment(L, G) [color=blue]
 mg = segment(M, G) [color=teal]
@@ -28,7 +28,7 @@ cg = segment(C, G)
 dg = segment(D, G) [color=gray, dash=dashed, layers=chords]
 dl = segment(D, L) [color=blue, dash=dashed, layers=chords]
 dm = segment(D, M) [color=teal, dash=dashed, layers=chords]
-P = circumcenter(D, G, L) [color=purple, label_angle=96]
+P = circumcenter(D, G, L) [color=purple, label_angle=270]
 Q = circumcenter(D, G, M) [color=purple, label_angle=145]
 
 claim AGPQ cyclic

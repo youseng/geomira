@@ -6,7 +6,7 @@
 P = (-5, -2)
 A = (-0.1, -1)
 B = (-1, 1.3)
-I_1 = incenter(P, A, B)
+I_1 = incenter(P, A, B) [label_angle=0, label_dist=7]
 O = circumcenter(P, A, B)
 u = circumcircle(A, I_1, B) [color=blue]
 
@@ -26,7 +26,7 @@ q = polygon(A, B, C, D)
 s_1 = segment(P, A)
 s_2 = segment(P, B)
 H = orthocenter(P, D, C)
-I_2 = incenter(P, D, C) [label_angle=48, label_dist=5]
+I_2 = incenter(P, D, C) [label_angle=0, label_dist=6]
 v = circumcircle(D, H, C) [color=blue]
 w = circumcircle(A, O, B) [color=teal, dash=dashed]
 z = circumcircle(D, I_2, C) [color=teal, dash=dashed]

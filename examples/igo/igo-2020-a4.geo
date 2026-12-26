@@ -3,7 +3,7 @@
 @title "IGO 2020 Advanced P4"
 # Opposite contact chords in a circumscribed quadrilateral
 
-I = (0, 0) [label_angle=115]
+I = (0, 0) [label_angle=20, label_dist=10]
 w = circle(I, 3) [color=gray]
 K = on(w, 180)
 L = on(w, 230)
@@ -16,7 +16,7 @@ ab = tangent(N, w) [color=gray]
 A = intersect(ad, ab)
 B = intersect(ab, bc)
 C = intersect(bc, cd)
-D = intersect(cd, ad)
+D = intersect(cd, ad) [label_angle=210]
 quad = polygon(A, B, C, D)
 E = intersect(ad, bc) [label_angle=305, label_dist=11]
 F = intersect(ab, cd) [label_angle=110, label_dist=12]

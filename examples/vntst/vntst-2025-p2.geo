@@ -4,15 +4,15 @@
 # Two reflected triangles and three projections
 # Source: https://artofproblemsolving.com/community/c6h3534826
 
-B = (-4, 0) [label_angle=180, label_dist=8]
+B = (-4, 0) [label_angle=255, label_dist=6]
 C = (4, 0)
 A = (-3.375, 4.625)
 abc = polygon(A, B, C)
 
 H = orthocenter(A, B, C)
 D = reflect(H, line(B, C)) [label_angle=226, label_dist=8]
-E = reflect(H, line(C, A)) [label_angle=160, label_dist=10]
-F = reflect(H, line(A, B)) [label_angle=145, label_dist=7]
+E = reflect(H, line(C, A)) [label_angle=195, label_dist=10]
+F = reflect(H, line(A, B)) [label_angle=225, label_dist=7]
 A' = reflect(A, line(B, C))
 B' = reflect(B, line(C, A))
 C' = reflect(C, line(A, B))
@@ -30,7 +30,7 @@ Z = foot(H, line(A', B')) [label="", color=blue]
 hx = segment(H, X) [color=blue, dash=dashed]
 hy = segment(H, Y) [color=blue, dash=dashed]
 hz = segment(H, Z) [color=blue, dash=dashed]
-J = circumcenter(X, Y, Z)
+J = circumcenter(X, Y, Z) [label_angle=225]
 j = circle(J, X) [color=blue]
 hj = line(H, J) [color=purple]
 hs = line(H', S) [color=purple]

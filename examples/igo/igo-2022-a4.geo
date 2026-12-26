@@ -28,7 +28,7 @@ v = circle(J, foot(J, line(C, D))) [color=teal]
 X = intersect(ext_bisector(D, B, A), ext_bisector(D, C, A))
 xb = segment(X, B) [color=blue]
 xc = segment(X, C) [color=blue]
-S = foot(X, line(B, C))
+S = foot(X, line(B, C)) [label_angle=135]
 xs = segment(X, S) [color=gray]
 r = mark_right(X, S, B)
 ps = segment(P, S) [color=purple]

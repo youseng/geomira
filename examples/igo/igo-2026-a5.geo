@@ -8,8 +8,8 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 Γ = circumcircle(A, B, C) [color=blue, label="Γ"]
-D = intersect(bisector(B, A, C), segment(B, C))
-E = intersect(ray(A, B), perp(D, line(A, D)))
+D = intersect(bisector(B, A, C), segment(B, C)) [label_angle=125, label_dist=12]
+E = intersect(ray(A, B), perp(D, line(A, D))) [label_angle=210, label_dist=8]
 F = homothety(B, A, dist(A, C)/(2*dist(A, B)))
 d = segment(A, D) [color=gray]
 b = segment(B, E)
@@ -19,7 +19,7 @@ r = mark_right(A, D, E)
 O = circumcenter(D, E, F) [hidden]
 X = intersect(Γ, Ω, near(B)) [label_angle=267, label_dist=14]
 Y = intersect(Γ, Ω, other(X))
-Z = intersect(perp(X, line(O, X)), perp(Y, line(O, Y)))
+Z = intersect(perp(X, line(O, X)), perp(Y, line(O, Y))) [label_angle=225]
 x = segment(X, Z)
 y = segment(Y, Z)
 z = segment(C, Z) [color=purple]

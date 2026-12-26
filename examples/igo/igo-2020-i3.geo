@@ -8,7 +8,7 @@ C = (4, 0)
 A = (-1.7, 5.2)
 abc = polygon(A, B, C)
 H = orthocenter(A, B, C)
-M = midpoint(B, C)
+M = midpoint(B, C) [label_angle=225]
 u = circumcircle(A, B, C) [color=blue]
 X = intersect(line(A, M), u, other(A))
 ax = segment(A, X) [color=blue]
@@ -16,7 +16,7 @@ l = perp_bisector(B, C) [color=gray]
 E = intersect(l, line(C, H))
 F = intersect(u, line(C, H), other(C))
 cf = segment(C, F) [color=gray]
-ω = circumcircle(X, E, F) [color=teal, label="ω", label_angle=113, label_dist=32]
+ω = circumcircle(X, E, F) [color=teal, label="ω", label_angle=105, label_dist=11]
 J = intersect(ω, parallel(H, line(B, C)), along(-))
 quad = polygon(B, C, H, J) [color=purple]
 jb = line(J, B) [color=purple]

@@ -15,7 +15,7 @@ O = circumcenter(A, B, C)
 u = circumcircle(B, O, C) [color=gray]
 v = circumcircle(D, M, N) [color=gray]
 R = intersect(u, v, near(B))
-T = intersect(u, v, other(R))
+T = intersect(u, v, other(R)) [label_angle=285, label_dist=11]
 E = intersect(line(D, T), line(M, N))
 F = intersect(line(D, R), line(M, N))
 ef = segment(E, F) [color=gray]

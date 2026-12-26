@@ -15,7 +15,7 @@ abc = polygon(A, B, C)
 M = midpoint(B, C) [label_angle=160, label_dist=10]
 I = incenter(A, B, C)
 bi = segment(B, I) [color=gray]
-H = foot(M, line(B, I))
+H = foot(M, line(B, I)) [label_angle=5, label_dist=11]
 ih = segment(I, H) [color=gray]
 K = intersect(line(M, H), line(A, C)) [label_angle=130, label_dist=15]
 mk = segment(M, K) [color=gray]

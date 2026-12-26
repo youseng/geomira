@@ -24,7 +24,7 @@ be = segment(B, E) [color=gray]
 cf = segment(C, F) [color=gray]
 
 M = intersect(ray(F, A), circle(F, dist(C, E)), near(A))
-N = intersect(ray(E, A), circle(E, dist(B, F)), near(A))
+N = intersect(ray(E, A), circle(E, dist(B, F)), near(A)) [label_angle=245, label_dist=11]
 L = intersect(line(M, N), line(E, F)) [layers=part_a]
 ml = segment(M, L) [layers=part_a]
 fl = segment(F, L) [layers=part_a]

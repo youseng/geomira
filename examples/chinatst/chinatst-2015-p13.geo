@@ -16,7 +16,7 @@ db = segment(D, B)
 dc = segment(D, C)
 p = perp(D, bisector(A, D, B)) [hidden]
 q = perp(D, bisector(A, D, C)) [hidden]
-P = intersect(p, perp_bisector(A, B)) [color=blue]
+P = intersect(p, perp_bisector(A, B)) [color=blue, label_angle=90]
 Q = intersect(q, perp_bisector(A, C)) [color=teal]
 dp = segment(D, P) [color=blue, width=2]
 dq = segment(D, Q) [color=teal, width=2]

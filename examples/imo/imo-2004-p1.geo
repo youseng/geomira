@@ -10,7 +10,7 @@ abc = polygon(A, B, C)
 O = midpoint(B, C)
 ω = circle(O, B) [color=gray]
 M = intersect(segment(A, B), ω, other(B))
-N = intersect(segment(A, C), ω, other(C))
+N = intersect(segment(A, C), ω, other(C)) [label_angle=115, label_dist=11]
 om = segment(O, M) [color=gray]
 on_1 = segment(O, N) [color=gray]
 R = intersect(bisector(B, A, C), bisector(M, O, N))
@@ -18,6 +18,6 @@ ar = segment(A, R) [color=purple]
 or_1 = segment(O, R) [color=purple]
 u = circumcircle(B, M, R) [color=blue]
 v = circumcircle(C, N, R) [color=teal]
-T = intersect(u, v, other(R))
+T = intersect(u, v, other(R)) [label_angle=270, label_dist=10]
 
 claim on(T, segment(B, C))

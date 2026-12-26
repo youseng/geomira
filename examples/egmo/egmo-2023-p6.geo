@@ -7,7 +7,7 @@ A = (-3, 7.7)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-Ω = circumcircle(A, B, C) [color=blue, label="Ω"]
+Ω = circumcircle(A, B, C) [color=blue, label="Ω", label_angle=125, label_dist=23]
 O = circumcenter(A, B, C) [hidden]
 I = incenter(A, B, C)
 S_b = intersect(Ω, perp_bisector(A, C), opposite_side(B, line(A, C)))
@@ -19,7 +19,7 @@ c = dist(S_c, line(A, C))
 U = homothety(O, S_b, b / (R + b - dist(O, line(A, B)))) [hidden]
 V = homothety(O, S_c, c / (R + c - dist(O, line(A, C)))) [hidden]
 ω_b = circle(U, S_b) [color=teal, label="ω_b"]
-ω_c = circle(V, S_c) [color=purple, label="ω_c"]
+ω_c = circle(V, S_c) [color=purple, label="ω_c", label_angle=180, label_dist=7]
 X = intersect(ω_b, ω_c, orient(+)) [label="", width=2]
 Y = intersect(ω_b, ω_c, other(X)) [label="", width=2]
 g = line(X, Y) [color=gray]

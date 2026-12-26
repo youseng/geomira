@@ -14,7 +14,7 @@ abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=gray]
 D = reflect(P, line(B, C)) [color=blue, label_angle=331]
 E = reflect(P, line(C, A)) [color=teal]
-F = reflect(P, line(A, B)) [color=purple, label_angle=81]
+F = reflect(P, line(A, B)) [color=purple, label_angle=120, label_dist=14]
 pd = segment(P, D) [color=blue, dash=dashed, layers=reflections]
 pe = segment(P, E) [color=teal, dash=dashed, layers=reflections]
 pf = segment(P, F) [color=purple, dash=dashed, layers=reflections]

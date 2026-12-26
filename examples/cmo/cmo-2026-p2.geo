@@ -10,7 +10,7 @@ O = (0, 0)
 U = on(ω, -30) [hidden]
 V = rotate(U, O, 60) [hidden]
 P = intersect(perp(U, line(U, O)), perp(V, line(V, O)))
-K = midpoint(O, P) [color=teal]
+K = midpoint(O, P) [color=teal, label_angle=225]
 B = on(ω, 66)
 C = intersect(ω, line(B, K), other(B))
 A = intersect(ω, line(B, P), other(B))

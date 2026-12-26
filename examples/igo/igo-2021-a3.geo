@@ -15,7 +15,7 @@ be = segment(B, E) [color=gray]
 cf = segment(C, F) [color=gray]
 H = orthocenter(A, B, C) [label_angle=10, label_dist=16]
 ef = segment(E, F) [color=gray]
-P = foot(H, ef) [label_angle=155, label_dist=17]
+P = foot(H, ef) [label_angle=25, label_dist=20]
 r = mark_right(F, P, H)
 hp = line(H, P) [color=teal]
 T = intersect(hp, line(A, B))

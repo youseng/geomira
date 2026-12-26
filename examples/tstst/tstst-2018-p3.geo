@@ -9,7 +9,7 @@ B = (0, -4)
 C = (0, 4)
 abc = polygon(A, B, C)
 I = incenter(A, B, C) [label_angle=155, label_dist=12]
-O = circumcenter(A, B, C) [label_angle=340, label_dist=7]
+O = circumcenter(A, B, C) [label_angle=165, label_dist=7]
 Γ = circle(O, A) [color=gray, label="Γ"]
 M = midpoint(A, B)
 D = intersect(ray(A, I), segment(B, C))

@@ -3,13 +3,13 @@
 @title "IGO 2023 Intermediate P1"
 # Centres of a square, a hexagon and a dodecagon
 
-A = (-4, 1)
+A = (-4, 1) [label_angle=135]
 B = (2, 1)
 C = rotate(A, B, -90)
 D = translate(A, B, C)
 square = polygon(A, B, C, D)
 M = midpoint(A, B)
-N = midpoint(B, C)
+N = midpoint(B, C) [label_angle=195]
 P = midpoint(A, C)
 
 Q = rotate(N, B, -60)
@@ -20,7 +20,7 @@ H_3 = rotate(N, Q, -180) [hidden]
 hexagon = polygon(B, N, H_1, H_2, H_3, E) [color=teal]
 
 R = circumcenter(M, B, E)
-S = rotate(M, R, 30)
+S = rotate(M, R, 30) [label_angle=180]
 V_1 = rotate(E, R, -30) [hidden]
 V_2 = rotate(E, R, -60) [hidden]
 V_3 = rotate(E, R, -90) [hidden]

@@ -21,7 +21,7 @@ C' = intersect(line(C, V), v, other(C))
 dd = segment(D, D') [color=teal]
 cc = segment(C, C') [color=blue]
 Y = intersect(line(C', A), v, other(C'))
-X = intersect(line(D', C), u, other(D'))
+X = intersect(line(D', C), u, other(D')) [label_angle=120]
 ac_1 = segment(A, C') [color=blue]
 cx = segment(C, X) [color=teal]
 

@@ -31,7 +31,7 @@ p_b = segment(C_a, A_c) [color=teal, dash=dashed, layers=part_a]
 m_b = perp(N, line(C_a, A_c)) [color=teal, layers=part_a]
 r_b = reflect(m_b, bisector(C, N, A)) [color=purple, layers=part_a]
 
-A_b = reflect(A, line(N, B)) [label="A_b", color=orange, layers=part_a]
+A_b = reflect(A, line(N, B)) [label="A_b", color=orange, label_angle=135, layers=part_a]
 B_a = reflect(B, line(N, A)) [label="B_a", color=orange, layers=part_a]
 p_c = segment(A_b, B_a) [color=orange, dash=dashed, layers=part_a]
 m_c = perp(N, line(A_b, B_a)) [color=orange, layers=part_a]

@@ -4,8 +4,8 @@
 # The tangents and two circles through the base
 
 A = (-1.4, 5.2)
-B = (-4, 0)
-C = (4, 0)
+B = (-4, 0) [label_angle=155, label_dist=10]
+C = (4, 0) [label_angle=45, label_dist=10]
 abc = polygon(A, B, C)
 Γ = circumcircle(A, B, C) [color=gray, label="Γ"]
 O = circumcenter(A, B, C) [hidden]
@@ -18,7 +18,7 @@ d = segment(B, D)
 e = segment(C, E)
 u = circumcircle(B, D, C) [color=blue]
 v = circumcircle(B, E, C) [color=teal]
-T = intersect(u, line(A, C), other(C))
+T = intersect(u, line(A, C), other(C)) [label_angle=90]
 S = intersect(v, line(A, B), other(B))
 s = segment(B, S)
 t = segment(S, T) [color=purple]

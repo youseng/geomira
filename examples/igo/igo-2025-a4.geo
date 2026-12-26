@@ -12,8 +12,8 @@ M = on(segment(B, C), 21/64)
 N = intersect(segment(B, C), rotate(ray(A, M), A, angle(B, A, C) / 2))
 am = segment(A, M) [color=gray]
 an = segment(A, N) [color=gray]
-P = circumcenter(A, M, N)
-R = intersect(perp_bisector(A, M), line(B, C))
+P = circumcenter(A, M, N) [label_angle=270, label_dist=6]
+R = intersect(perp_bisector(A, M), line(B, C)) [label_angle=225]
 Q = intersect(perp_bisector(A, N), line(B, C))
 pr = segment(P, R) [color=gray]
 pq = segment(P, Q) [color=gray]

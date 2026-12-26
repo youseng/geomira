@@ -7,7 +7,7 @@
 
 @layer lengths
 A = (-1.95, 6.5)
-B = (-4, 0)
+B = (-4, 0) [label_angle=270]
 C = (4, 0)
 abc = polygon(A, B, C)
 K = on(ray(C, reflect(B, C)), 11/20)

@@ -13,11 +13,11 @@ C = (4, 0)
 A = (-1.25, 9.375)
 abc = polygon(A, B, C)
 
-O = circumcenter(A, B, C) [label_angle=345, label_dist=8]
+O = circumcenter(A, B, C) [label_angle=45, label_dist=8]
 w = circle(O, A) [color=gray]
 H = orthocenter(A, B, C) [label_angle=240, label_dist=11]
 M = midpoint(B, C) [layers=part_a]
-D = intersect(ray(H, reflect(A, H)), circle(M, B), opposite_side(A, line(B, C))) [label_angle=200, label_dist=11, layers=part_a]
+D = intersect(ray(H, reflect(A, H)), circle(M, B), opposite_side(A, line(B, C))) [label_angle=315, label_dist=11, layers=part_a]
 D' = reflect(D, line(B, C)) [layers=part_a]
 ad = segment(A, D) [layers=part_a]
 u_1 = diameter_circle(B, C) [color=gray, dash=dashed, layers=part_a]

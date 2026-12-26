@@ -13,7 +13,7 @@ C = (4, 0)
 A = (-0.75, 10.875)
 abc = polygon(A, B, C)
 
-D = foot(A, line(B, C))
+D = foot(A, line(B, C)) [label_angle=270]
 E = foot(B, line(C, A))
 F = foot(C, line(A, B))
 ad = segment(A, D) [color=gray]
@@ -21,7 +21,7 @@ be = segment(B, E) [color=gray]
 cf = segment(C, F) [color=gray]
 
 O = circumcenter(A, B, C)
-H = orthocenter(A, B, C) [label_angle=115, label_dist=10]
+H = orthocenter(A, B, C) [label_angle=115, label_dist=7]
 G = reflect(O, line(B, C))
 og = segment(O, G) [color=gray, dash=dashed]
 u = circumcircle(G, H, E) [color=blue, layers=part_a]

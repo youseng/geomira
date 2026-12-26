@@ -6,13 +6,13 @@
 
 B = (0, -4)
 C = (0, 4)
-M = midpoint(B, C)
+M = midpoint(B, C) [label_angle=335, label_dist=14]
 x = param(0.73, 0.85, 0.788)
 y = (1-x*x)*sqrt(2/(2*x*x-1))
 T = divide(M, C, x) [hidden]
 A = rotate(divide(T, C, y/(1-x)), T, 90)
 abc = polygon(A, B, C)
-E = foot(B, A, C) [label_angle=143, label_dist=24]
+E = foot(B, A, C) [label_angle=85, label_dist=21]
 F = foot(C, A, B)
 be = segment(B, E) [color=gray, dash=dashed]
 cf = segment(C, F) [color=gray, dash=dashed]

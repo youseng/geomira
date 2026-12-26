@@ -12,7 +12,7 @@ F = (5, -2)
 I = incenter(A, E, F) [hidden]
 X = foot(I, E, F) [hidden]
 J = divide(X, I, 16/25) [hidden]
-C = intersect(line(E, reflect(F, line(E, J))), line(F, reflect(E, line(F, J))))
+C = intersect(line(E, reflect(F, line(E, J))), line(F, reflect(E, line(F, J)))) [label_angle=0]
 B = intersect(line(A, E), line(C, F))
 D = intersect(line(A, F), line(C, E))
 a = dist(A, B)
@@ -34,7 +34,7 @@ u = incircle(A, E, F) [color=teal, layers=incircles]
 v = incircle(C, E, F) [color=teal, layers=incircles]
 S = foot(I, A, E) [color=purple]
 T = foot(I, A, F) [color=purple]
-U = foot(J, C, E) [color=purple]
+U = foot(J, C, E) [color=purple, label_angle=270]
 V = foot(J, C, F) [color=purple]
 w = circumcircle(S, T, U) [color=purple, dash=dashed]
 

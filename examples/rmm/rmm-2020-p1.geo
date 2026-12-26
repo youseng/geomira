@@ -4,21 +4,21 @@
 # Reflections across two chords of the incircle
 
 C = (0, 0)
-A = (6, 0)
+A = (5, 1)
 B = rotate(homothety(A, C, 5/12), C, -90)
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
 D = foot(C, A, B)
 h = segment(C, D) [color=gray, dash=dashed]
 A_1 = foot(I, B, C)
-B_1 = foot(I, A, C)
-C_1 = foot(I, A, B)
+B_1 = foot(I, A, C) [label_angle=155]
+C_1 = foot(I, A, B) [label_angle=305]
 ω = circle(I, C_1) [color=gray, label="ω"]
 a = line(C_1, A_1) [color=teal]
 b = line(C_1, B_1) [color=blue]
 E = reflect(C, a)
 F = reflect(C, b)
-K = reflect(D, a)
+K = reflect(D, a) [label_angle=70, label_dist=19]
 L = reflect(D, b)
 u = circumcircle(A_1, E, I) [color=teal]
 v = circumcircle(B_1, F, I) [color=blue]

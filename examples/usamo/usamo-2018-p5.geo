@@ -5,7 +5,7 @@
 # Source: https://artofproblemsolving.com/community/c5h1630185p10232392
 
 w = circle((0, 0), 4) [color=gray]
-A = on(w, 26)
+A = on(w, 26) [label_angle=10, label_dist=11]
 B = on(w, 83)
 C = on(w, 181)
 D = on(w, 331)
@@ -25,7 +25,7 @@ P = intersect(u, line(C, B), other(B))
 Q = intersect(v, line(C, D), other(D))
 fp = segment(F, P) [color=purple]
 gq = segment(G, Q) [color=purple]
-M = intersect(fp, gq)
+M = intersect(fp, gq) [label_angle=195]
 ma = segment(M, A)
 
 claim ∠MAC = 90

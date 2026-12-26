@@ -12,7 +12,7 @@ r = mark_right(B, A, C)
 t = tangent(A, ω) [color=teal]
 P = intersect(t, line(B, C))
 s_1 = segment(P, B)
-M = intersect(ω, perp_bisector(A, B), opposite_side(C, line(A, B))) [label_angle=223, label_dist=23]
+M = intersect(ω, perp_bisector(A, B), opposite_side(C, line(A, B))) [label_angle=135, label_dist=30]
 Q = intersect(line(P, M), ω, other(M))
 s_2 = segment(P, Q) [color=gray]
 u = tangent(Q, ω) [color=teal]

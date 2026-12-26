@@ -13,7 +13,7 @@ O = circumcenter(A, B, C)
 l = line(A, O) [color=gray]
 A' = intersect(Γ, l, other(O))
 u = circle(A, O) [color=gray, dash=dashed]
-F = intersect(Γ, u, other(O))
+F = intersect(Γ, u, other(O)) [label_angle=65, label_dist=10]
 M = midpoint(A, A') [hidden]
 v = diameter_circle(A, A') [color=teal]
 w = circumcircle(A, F, H) [color=purple]

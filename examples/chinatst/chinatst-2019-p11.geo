@@ -6,7 +6,7 @@
 # Test 2, Day 2, Problem 5.
 
 B = (-4, 0)
-C = (4, 0)
+C = (4, 0) [label_angle=0]
 M = midpoint(B, C)
 ω = diameter_circle(B, C) [color=blue]
 name = text(rotate(B, M, 123), "ω") [color=blue, label_angle=303, label_dist=15]
@@ -19,7 +19,7 @@ abc = polygon(A, B, C)
 D = intersect(ω, line(A, B), other(B)) [color=blue]
 E = intersect(ω, line(A, C), other(C)) [color=blue]
 de = segment(D, E) [color=blue]
-P = midpoint(A, reflect(homothety(A, M, 1/h), line(B, C))) [color=teal, label_angle=273]
+P = midpoint(A, reflect(homothety(A, M, 1/h), line(B, C))) [color=teal, label_angle=340, label_dist=7]
 ap = segment(A, P) [color=teal]
 bp = segment(B, P) [color=teal]
 cp = segment(C, P) [color=teal]

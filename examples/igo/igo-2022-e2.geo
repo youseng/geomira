@@ -3,7 +3,7 @@
 @title "IGO 2022 Elementary P2"
 # Four vertices from a transversal of an isosceles trapezoid
 
-D = (-4, 0)
+D = (-4, 0) [label_angle=225]
 C = (4, 0)
 A = (-2.2, 4.9)
 B = reflect(A, perp_bisector(D, C))

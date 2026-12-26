@@ -6,7 +6,7 @@
 # Drag X to explore part (a). Reopen the diagram to restore the starting angles.
 
 O = (0, 0) [hidden]
-Ω = circle(O, 5) [color=blue, label="Ω"]
+Ω = circle(O, 5) [color=blue, label="Ω", label_angle=90, label_dist=7]
 X = (1.2, -0.7)
 A_1 = on(Ω, 18)
 B_1 = on(Ω, 77.59045839964378)

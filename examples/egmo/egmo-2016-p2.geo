@@ -13,9 +13,9 @@ q = polygon(A, B, C, D)
 u = segment(A, C)
 v = segment(B, D)
 X = intersect(u, v)
-C_1 = midpoint(C, X)
+C_1 = midpoint(C, X) [label_angle=270, label_dist=7]
 D_1 = midpoint(D, X)
-M = midpoint(C, D)
+M = midpoint(C, D) [label_angle=340]
 Y = intersect(line(A, D_1), line(B, C_1))
 g = segment(A, Y) [color=purple]
 h = segment(B, Y) [color=purple]

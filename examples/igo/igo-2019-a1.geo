@@ -9,7 +9,7 @@ B = (0, -3)
 @layer centres [visible=false]
 O_1 = on(perp_bisector(A, B), 2/5) [layers=centres]
 O_2 = on(perp_bisector(A, B), -1/3) [layers=centres]
-ω_1 = circle(O_1, A) [color=blue, label="ω_1"]
+ω_1 = circle(O_1, A) [color=blue, label="ω_1", label_angle=225, label_dist=6]
 ω_2 = circle(O_2, A) [color=teal, label="ω_2"]
 t = tangent(A, ω_1) [color=gray]
 C = intersect(t, perp(B, line(A, B)))

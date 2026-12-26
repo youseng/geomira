@@ -12,7 +12,7 @@ H = orthocenter(B, C, D)
 H' = reflect(H, line(B, D))
 p = segment(B, D) [color=gray]
 h = segment(H, H') [color=gray, dash=dashed]
-E = intersect(line(A, H), line(B, D))
+E = intersect(line(A, H), line(B, D)) [label_angle=335, label_dist=10]
 F = intersect(line(A, H), line(C, D))
 G = intersect(line(A, H), line(B, C))
 l = segment(A, G) [color=purple]

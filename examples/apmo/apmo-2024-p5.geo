@@ -10,11 +10,11 @@ B = on(ω, 65)
 C = on(ω, 238)
 D = on(ω, 265)
 q = polygon(A, B, C, D)
-R = on(segment(B, C), 39/50)
+R = on(segment(B, C), 39/50) [label_angle=155, label_dist=12]
 S = on(segment(A, D), 43/100)
 l = line(R, S) [color=purple, label="ℓ"]
 Q = intersect(l, line(D, C))
-P = intersect(l, line(B, A))
+P = intersect(l, line(B, A)) [label_angle=335, label_dist=15]
 u = circumcircle(Q, C, R) [color=blue]
 v = circumcircle(Q, D, S) [color=blue]
 N = intersect(u, v, other(Q))

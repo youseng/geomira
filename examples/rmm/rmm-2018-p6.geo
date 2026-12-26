@@ -4,7 +4,7 @@
 # The moving circumcircle of a pair of tangents
 
 O = (0, 0) [hidden]
-Γ = circle(O, 3) [label="Γ", color=teal]
+Γ = circle(O, 3) [label="Γ", color=teal, label_angle=225, label_dist=7]
 H = on(Γ, 90) [hidden]
 ell = tangent(H, Γ) [label="ℓ"]
 K = (3, 7) [hidden]
@@ -12,7 +12,7 @@ K = (3, 7) [hidden]
 X = on(Ω, 155)
 a = tangent_from(X, Γ, orient(+)) [color=teal]
 b = tangent_from(X, Γ, orient(-)) [color=teal]
-Y = intersect(a, ell)
+Y = intersect(a, ell) [label_angle=315]
 Z = intersect(b, ell)
 u = circumcircle(X, Y, Z) [color=purple]
 # Slide X around Ω.

@@ -10,7 +10,7 @@ abc = polygon(A, B, C)
 D = foot(A, B, C)
 ad = segment(A, D) [color=gray]
 r = mark_right(A, D, C)
-I = incenter(A, B, C)
+I = incenter(A, B, C) [label_angle=75]
 I_A = excenter(A, B, C)
 I_C = excenter(C, A, B)
 ai = segment(A, I_A) [color=gray, dash=dashed]

@@ -5,10 +5,10 @@
 
 O_1 = (-2, 0)
 O_2 = (2, 0)
-ω_1 = circle(O_1, 3.5) [color=blue, label="ω_1"]
+ω_1 = circle(O_1, 3.5) [color=blue, label="ω_1", label_angle=270, label_dist=6]
 ω_2 = circle(O_2, 3.2) [color=teal, label="ω_2"]
 X = intersect(ω_1, ω_2, orient(+))
-Y = intersect(ω_1, ω_2, orient(-))
+Y = intersect(ω_1, ω_2, orient(-)) [label_angle=260, label_dist=5]
 A = tangent_point(ω_1, ω_2, same_side(Y, line(O_1, O_2)))
 B = foot(O_2, tangent(A, ω_1))
 ab = line(A, B) [color=gray]

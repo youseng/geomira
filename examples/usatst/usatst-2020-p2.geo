@@ -11,7 +11,7 @@ V = (3, 0) [hidden]
 l_1 = tangent(Γ_1, Γ_2, along(-), orient(+)) [color=gray, label="ℓ_1", label_angle=23, label_dist=26]
 l_2 = tangent(Γ_1, Γ_2, along(-), orient(-)) [color=gray, label="ℓ_2", label_angle=335, label_dist=51]
 T = intersect(l_1, l_2)
-A = foot(U, l_1)
+A = foot(U, l_1) [label_angle=135]
 B = foot(V, l_2)
 name_1 = text(rotate(A, U, 94), "Γ₁") [color=blue, label_angle=165, label_dist=15]
 name_2 = text(rotate(B, V, 89), "Γ₂") [color=teal, label_angle=20, label_dist=15]

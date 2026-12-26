@@ -10,7 +10,7 @@ C = (0, 4)
 abc = polygon(A, B, C)
 Ω = circumcircle(A, B, C) [color=gray, label="Ω"]
 I = incenter(A, B, C) [hidden]
-D = foot(I, B, C) [label_angle=170, label_dist=8]
+D = foot(I, B, C) [label_angle=195, label_dist=8]
 w = circle(I, D) [color=gray]
 K = intersect(bisector(B, A, C), segment(B, C))
 M = intersect(line(A, K), Ω, other(A))
@@ -19,6 +19,6 @@ u = circumcircle(D, K, M) [color=blue]
 J = excenter(A, B, C) [hidden]
 v = circle(J, foot(J, B, C)) [color=teal]
 S_1 = intersect(u, v, near(M)) [label_angle=70, label_dist=13]
-S_2 = intersect(u, v, other(S_1))
+S_2 = intersect(u, v, other(S_1)) [label_angle=270, label_dist=10]
 T = intersect(u, Ω, other(M)) [label_angle=295, label_dist=10]
 at = line(A, T) [color=purple]

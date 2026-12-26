@@ -13,7 +13,7 @@ mc = segment(M, C) [color=gray, dash=dashed]
 nb = segment(N, B) [color=gray, dash=dashed]
 # K is a numerical position. After dragging, the last two equalities can change.
 # Move K such that angle LBK = angle LNC and angle LCK = angle BMK
-K = (-2.593994582655318, 1.6759306152224331) [label_angle=184, label_dist=7]
+K = (-2.593994582655318, 1.6759306152224331) [label_angle=300, label_dist=7]
 L = on(ray(C, rotate(A, C, angle(K, B, A))), 3/8) [label_angle=12, label_dist=7]
 ak = segment(A, K) [color=gray]
 al = segment(A, L) [color=gray]

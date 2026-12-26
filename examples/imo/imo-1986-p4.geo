@@ -4,7 +4,7 @@
 # A rigid triangle moving along a regular polygon
 # This example uses n = 5. Slide U around the guide to move Y and Z along all five sides.
 
-O = (0, 0) [label_angle=115, label_dist=8]
+O = (0, 0) [label_angle=0, label_dist=8]
 A = on(circle(O, 4), 234)
 B = rotate(A, O, 72)
 C = rotate(B, O, 72)

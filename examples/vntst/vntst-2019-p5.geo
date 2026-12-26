@@ -33,7 +33,7 @@ mp = segment(M, P) [color=blue]
 nq = segment(N, Q) [color=teal]
 K = intersect(line(E, F), line(B, C))
 G = intersect(line(P, Q), line(B, C)) [label_angle=300, label_dist=8]
-H = intersect(line(P, Q), line(E, F)) [label_angle=160, label_dist=20]
+H = intersect(line(P, Q), line(E, F)) [label_angle=115, label_dist=27]
 kc = segment(K, C)
 ke = segment(K, E)
 gq = segment(G, Q) [color=gray]

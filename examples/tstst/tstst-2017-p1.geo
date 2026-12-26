@@ -9,7 +9,7 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 Γ = circumcircle(A, B, C) [color=gray, label="Γ"]
-O = center(Γ)
+O = center(Γ) [label_angle=225]
 H = orthocenter(A, B, C)
 M = midpoint(A, B)
 N = midpoint(A, C)

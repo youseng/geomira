@@ -32,7 +32,7 @@ ae = segment(A, E)
 af = segment(A, F)
 ef = segment(E, F) [color=purple]
 K = intersect(tangent(B, w), line(E, F))
-L = intersect(tangent(C, w), line(E, F)) [label_angle=12, label_dist=21]
+L = intersect(tangent(C, w), line(E, F)) [label_angle=10, label_dist=17]
 cl = segment(C, L) [color=teal]
 bl = segment(B, L) [color=gray, dash=dashed]
 R = homothety(B, K, dist(K, L) / dist(K, B)) [label_angle=170, label_dist=11]

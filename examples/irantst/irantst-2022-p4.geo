@@ -19,7 +19,7 @@ P = intersect(ac, bd)
 M = midpoint(A, D)
 N = midpoint(B, C)
 w_1 = circumcircle(A, D, P) [color=blue, label="ω_1", label_angle=70, label_dist=12]
-w_2 = circumcircle(B, C, P) [color=teal, label="ω_2"]
+w_2 = circumcircle(B, C, P) [color=teal, label="ω_2", label_angle=70, label_dist=7]
 w_3 = circumcircle(O, M, N) [color=purple, label="ω_3"]
 E = intersect(w_1, w_3, opposite_side(P, line(A, D)))
 F = intersect(w_2, w_3, opposite_side(P, line(B, C)))

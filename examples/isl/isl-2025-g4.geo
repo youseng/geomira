@@ -14,9 +14,9 @@ C = intersect(m, Ω, far_from(N))
 D = intersect(m, Γ, far_from(M))
 P = circumcenter(A, C, D)
 p = line(A, P) [color=gray]
-E = intersect(p, Ω, other(A))
+E = intersect(p, Ω, other(A)) [label_angle=150, label_dist=14]
 F = intersect(p, Γ, other(A))
-H = orthocenter(P, M, N)
+H = orthocenter(P, M, N) [label_angle=45, label_dist=8]
 pm = segment(P, M) [color=gray, dash=dashed]
 pn = segment(P, N) [color=gray, dash=dashed]
 h = parallel(H, p) [color=purple]

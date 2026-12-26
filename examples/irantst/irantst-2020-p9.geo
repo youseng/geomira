@@ -16,12 +16,12 @@ abc = polygon(A, B, C)
 w = circumcircle(A, B, C) [color=gray, label="Γ"]
 I = incenter(A, B, C) [label_angle=325, label_dist=5]
 E = intersect(line(B, I), segment(A, C))
-F = intersect(line(C, I), segment(A, B)) [label_angle=285, label_dist=12]
+F = intersect(line(C, I), segment(A, B)) [label_angle=280, label_dist=16]
 be = segment(B, E) [color=gray]
 cf = segment(C, F) [color=gray]
 ef = segment(E, F) [color=gray]
 ai = segment(A, I) [color=teal]
-K = intersect(line(A, I), ef) [label_angle=155, label_dist=10]
+K = intersect(line(A, I), ef) [label_angle=225, label_dist=6]
 T = intersect(w, perp_bisector(B, C), same_side(A, line(B, C)))
 M = midpoint(B, C) [hidden]
 X = intersect(w, line(A, M), other(A))
@@ -31,7 +31,7 @@ S = intersect(u, w, other(A))
 S' = reflect(S, line(A, I)) [label_angle=65, label_dist=23]
 ss = segment(S, S') [color=gray, dash=dashed]
 v = circumcircle(A, S', K) [color=blue]
-J = intersect(v, line(A, X), other(A)) [label_angle=180, label_dist=6]
+J = intersect(v, line(A, X), other(A)) [label_angle=20, label_dist=7]
 z = circumcircle(T, J, I) [color=purple]
 
 claim X on z

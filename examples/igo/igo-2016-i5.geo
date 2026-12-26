@@ -5,7 +5,7 @@
 
 O_1 = (-2, 0) [hidden]
 O_2 = (2, 0) [hidden]
-A = (-1.6, 3)
+A = (-1.6, 3) [label_angle=75, label_dist=11]
 ω = circle(O_1, A) [color=blue, label="ω", label_angle=355, label_dist=20]
 ω' = circle(O_2, A) [color=teal, label="ω'"]
 B = intersect(ω, ω', other(A))
@@ -16,7 +16,7 @@ s_2 = segment(A, D) [color=teal]
 g = bisector(C, A, D) [color=gray]
 h = ext_bisector(C, A, D) [color=gray]
 E = intersect(g, ω, other(A)) [label_angle=143, label_dist=16]
-F = intersect(g, ω', other(A)) [label_angle=133, label_dist=17]
+F = intersect(g, ω', other(A)) [label_angle=330, label_dist=11]
 X = intersect(h, ω, other(A))
 Y = intersect(h, ω', other(A))
 u = circumcircle(B, E, F) [color=purple]

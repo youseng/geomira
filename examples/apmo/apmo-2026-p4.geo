@@ -22,7 +22,7 @@ s_1 = segment(A, C) [color=gray]
 s_2 = segment(B, D) [color=teal]
 E = intersect(s_1, s_2)
 J = incenter(A, B, D)
-P = intersect(ray(E, J), ω, far_from(E))
+P = intersect(ray(E, J), ω, far_from(E)) [label_angle=165, label_dist=10]
 s_3 = segment(E, P) [color=gray]
 s_4 = segment(P, I) [color=purple]
 

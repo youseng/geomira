@@ -10,7 +10,7 @@
 
 B = (-4, 0)
 C = (4, 0)
-A = (-1.625, 6)
+A = (-1.625, 6) [label_angle=150]
 abc = polygon(A, B, C)
 
 O = circumcenter(A, B, C)

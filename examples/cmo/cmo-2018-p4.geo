@@ -8,7 +8,7 @@
 @layer incircles
 O = (0, 0) [hidden]
 γ = circle(O, 5) [color=gray]
-A = on(γ, 18)
+A = on(γ, 18) [label_angle=0]
 B = on(γ, 157)
 C = on(γ, 202)
 D = on(γ, 322)
@@ -18,7 +18,7 @@ bd = segment(B, D)
 P = intersect(ac, bd)
 u = circumcircle(A, P, D) [color=blue]
 v = circumcircle(B, P, C) [color=teal]
-E = intersect(u, line(A, B), other(A)) [color=blue, label_angle=135]
+E = intersect(u, line(A, B), other(A)) [color=blue, label_angle=70, label_dist=11]
 F = intersect(v, line(A, B), other(B)) [color=teal]
 de = segment(D, E) [color=blue]
 cf = segment(C, F) [color=teal]

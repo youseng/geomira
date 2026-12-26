@@ -17,9 +17,9 @@ R = on(segment(E, F), 2/3)
 h = parallel(O, line(E, F)) [color=gray]
 P = intersect(h, line(A, B))
 g = line(P, R) [color=gray]
-N = intersect(g, line(A, C))
+N = intersect(g, line(A, C)) [label_angle=200, label_dist=12]
 k = parallel(R, line(A, C)) [color=teal, dash=dashed]
-M = intersect(k, line(A, B))
+M = intersect(k, line(A, B)) [label_angle=335, label_dist=11]
 m = line(M, N) [color=purple]
 
 claim tangent(m, ω)

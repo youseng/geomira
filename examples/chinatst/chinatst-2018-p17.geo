@@ -11,7 +11,7 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 O = circumcenter(A, B, C)
-ω = circumcircle(A, B, C) [color=blue, label="ω", label_angle=205, label_dist=6]
+ω = circumcircle(A, B, C) [color=blue, label="ω", label_angle=180, label_dist=8]
 g = tangent(A, ω) [hidden]
 P = intersect(g, tangent(B, ω))
 Q = intersect(g, tangent(C, ω))

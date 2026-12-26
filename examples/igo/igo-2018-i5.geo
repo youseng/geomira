@@ -3,7 +3,7 @@
 @title "IGO 2018 Intermediate P5"
 # A tangent and a perpendicular in a parallelogram
 
-A = (-2, 0) [label_angle=141, label_dist=14]
+A = (-2, 0) [label_angle=150, label_dist=10]
 C = (3, 0)
 D = on(perp(A, line(A, C)), 9/10)
 B = translate(A, D, C)

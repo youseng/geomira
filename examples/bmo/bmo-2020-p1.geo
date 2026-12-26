@@ -9,7 +9,7 @@ J = midpoint(B, C) [hidden]
 A = on(perp(J, line(J, C)), 43/40)
 abc = polygon(A, B, C)
 D = midpoint(A, C)
-γ = circumcircle(A, B, D) [color=blue, label="γ"]
+γ = circumcircle(A, B, D) [color=blue, label="γ", label_angle=65, label_dist=20]
 K = circumcenter(A, B, D) [hidden]
 E = intersect(perp(A, line(A, K)), line(B, C))
 t = segment(A, E) [color=teal]

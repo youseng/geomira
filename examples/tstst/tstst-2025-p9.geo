@@ -5,12 +5,12 @@
 # Source: https://github.com/usa-tst-public/USA-TST-Archive/blob/bc728288790e62c16a0026a11ab4cc1b034519ac/TSTST2025Problems.pdf
 
 A = (-1.25, 11)
-B = (-4, 0) [label_angle=234, label_dist=18]
+B = (-4, 0) [label_angle=180, label_dist=16]
 C = (4, 0)
 abc = polygon(A, B, C)
 H = orthocenter(A, B, C)
-B_1 = on(segment(A, B), 9/20) [label_angle=315, label_dist=11]
-C_1 = on(segment(A, C), 19/100) [label_angle=260, label_dist=10]
+B_1 = on(segment(A, B), 9/20) [label_angle=315, label_dist=10]
+C_1 = on(segment(A, C), 19/100) [label_angle=330, label_dist=11]
 g = line(B_1, C_1)
 b = line(B, H) [color=gray]
 c = line(C, H) [color=gray]

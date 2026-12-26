@@ -13,7 +13,7 @@ C = (4, 0)
 A = (-1.5, 7)
 abc = polygon(A, B, C)
 
-H = orthocenter(A, B, C)
+H = orthocenter(A, B, C) [label_angle=180, label_dist=10]
 M = midpoint(B, C)
 N = midpoint(A, H)
 D = intersect(line(M, H), parallel(A, line(B, C)))

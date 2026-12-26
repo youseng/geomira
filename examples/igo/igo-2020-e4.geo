@@ -6,7 +6,7 @@
 A = (-1.5, 6)
 B = (-4, 0)
 C = (4, 0)
-P = (-1.2, 2.6) [label_angle=75, label_dist=14]
+P = (-1.2, 2.6) [label_angle=255, label_dist=12]
 abc = polygon(A, B, C)
 E = intersect(line(B, P), segment(A, C))
 F = intersect(line(C, P), segment(A, B))
@@ -17,7 +17,7 @@ L = midpoint(C, E)
 S = intersect(line(B, C), parallel(L, line(C, F)))
 T = intersect(line(B, C), parallel(K, line(B, E)))
 M = reflect(S, L)
-N = reflect(T, K)
+N = reflect(T, K) [label_angle=165]
 sm = segment(S, M) [color=teal]
 tn = segment(T, N) [color=blue]
 cs = segment(C, S) [color=gray]
