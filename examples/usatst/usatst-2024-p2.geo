@@ -8,7 +8,7 @@ A = (0, 0)
 I = (0, 4)
 α = param(38, 43, 41.5)
 w = circle(I, dist(A, I)*sin(α)) [color=teal]
-D = intersect(segment(A, I), w, near(A)) [label_angle=223, label_dist=16]
+D = intersect(segment(A, I), w, near(A)) [label_angle=345, label_dist=25]
 c = rotate(ray(A, I), A, -α) [hidden]
 B = intersect(rotate(ray(A, I), A, α), perp(D, c))
 C = intersect(c, reflect(line(A, B), line(B, I)))
@@ -21,7 +21,7 @@ pb = segment(P, B) [color=gray]
 bi = line(B, I) [color=gray, dash=dashed]
 J = intersect(perp(B, bi), perp_bisector(A, B)) [hidden]
 u = circle(J, B) [color=blue]
-Q = intersect(u, line(B, D), other(B))
+Q = intersect(u, line(B, D), other(B)) [label_angle=70, label_dist=6]
 X = intersect(line(P, Q), bisector(I, A, C)) [label_angle=32, label_dist=14]
 px = segment(P, X) [color=purple]
 ax = segment(A, X) [color=purple]
