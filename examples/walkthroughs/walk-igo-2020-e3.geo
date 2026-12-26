@@ -15,7 +15,7 @@
 
 O = (0, 0)
 A = (0.3, 4.1) [label=""]
-B = (-3.7, -1) [label="W"]
+B = (-4, 0.2) [label="W"]
 C = (2.7, -2.4) [label=""]
 A' = rotate(A, O, 60) [label="U"]
 B' = rotate(B, O, 60) [label=""]
