@@ -112,9 +112,15 @@ test('Present and the claim field keep a single toolbar row at laptop widths', a
   const bar = page.getByRole('banner');
   const claim = bar.getByLabel('Claim to test');
   const present = bar.getByRole('button', { name: 'Present', exact: true });
-  for (const width of [1280, 1241, 1366, 1380, 1381, 1440]) {
+  const title = bar.locator('.document-name');
+  await expect(title).toHaveText('Nine-point circle');
+  for (const width of [1280, 1241, 1301, 1366, 1380, 1381, 1440, 1481, 1541, 1601]) {
     await page.setViewportSize({ width, height: 720 });
     await expect(bar).toHaveCSS('height', '60px');
+    expect(
+      await title.evaluate((el) => el.scrollWidth - el.clientWidth),
+      'document title at ' + String(width),
+    ).toBeLessThanOrEqual(1);
     await expect(claim).toBeInViewport({ ratio: 1 });
     await expect(present).toBeInViewport({ ratio: 1 });
     expect(await bar.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(width);
