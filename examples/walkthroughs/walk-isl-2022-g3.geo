@@ -17,8 +17,8 @@
 O = (0, 0) [hidden]
 w = circle(O, 5) [color=gray]
 A = on(w, 220)
-B = on(w, 308)
-C = on(w, 19)
+B = on(w, 308) [label_angle=255, label_dist=9]
+C = on(w, -6)
 D = on(w, 132)
 q = polygon(A, B, C, D)
 u = circle(intersect(perp_bisector(A, D), perp(A, line(A, C))), A) [color=blue, dash=dashed]

@@ -31,7 +31,7 @@ s_2 = segment(C, P) [color=gray]
 s_3 = segment(A, H) [color=gray]
 E = intersect(k, line(A, C))
 F = intersect(u, line(A, B))
-Q = intersect(line(E, F), line(A, H))
+Q = intersect(line(E, F), line(A, H)) [label_angle=67.5, label_dist=16]
 s_4 = segment(E, F) [color=gray]
 p = line(P, Q) [color=purple]
 
