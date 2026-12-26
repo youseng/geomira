@@ -9,6 +9,7 @@ B = (-4, 0)
 C = (4, 0)
 M = midpoint(B, C)
 ω = diameter_circle(B, C) [color=blue]
+name = text(rotate(B, M, 123), "ω") [color=blue, label_angle=303, label_dist=15]
 h = param(7.85, 8.27, 8.04)
 y = (h-1)*(h-1)/(2*(h+1))
 x = sqrt(h-y*y)

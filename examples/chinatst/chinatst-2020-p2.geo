@@ -24,6 +24,10 @@ K = divide(M, D, 1/(sqrt(t*t+d)+t))
 L = intersect(Γ_1, Γ_2, other(K)) [label_angle=97]
 ω_1 = circumcircle(L, D, E) [color=purple, dash=dashed, layers=circumcircles]
 ω_2 = circumcircle(L, K, M) [color=purple, dash=dashed, layers=circumcircles]
+g_1 = text(rotate(B, center(Γ_1), -36), "Γ_1") [color=blue, label_angle=175, label_dist=16]
+g_2 = text(rotate(C, center(Γ_2), 144), "Γ_2") [color=teal, label_angle=44, label_dist=17]
+w_1 = text(rotate(D, center(ω_1), 158), "ω_1") [color=purple, label_angle=55, label_dist=15, layers=circumcircles]
+w_2 = text(rotate(L, center(ω_2), -192), "ω_2") [color=purple, label_angle=229, label_dist=15, layers=circumcircles]
 bf = segment(B, F) [color=purple, width=2]
 
 claim BF ⟂ BC
