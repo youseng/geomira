@@ -21,8 +21,8 @@ C = (4, 0)
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
-D = on(line(A, I), 3/5)
-E = on(line(B, I), -1/2)
+D = on(line(A, I), 7/4)
+E = on(line(B, I), 3/4)
 m = line(D, E) [color=gray]
 F = intersect(m, line(C, I))
 s_1 = segment(A, D) [color=gray, dash=dashed]
