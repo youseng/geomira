@@ -12,11 +12,11 @@
 @view chord [layers=main,-both,circles,-target,feet,-turn,chord] [ask="Since O,P,E₁,N and O,M,A,N are cyclic, what is ∠F₁E₁O? How does that locate O on both new circles?"] [note="Modulo 180°, ∠F₁E₁O=∠PE₁O=∠PNO=∠MNO=∠MAO=∠F₁AO. Thus A,O,E₁,F₁ are concyclic. Use Q in place of P to get O on (AE₂F₂) as well."]
 @view parallel [layers=main,-both,circles,target,-feet,-turn,chord] [ask="AO is a common chord. What is the direction of the line through the centres U,V?"] [note="Both centres lie on the perpendicular bisector of AO. Thus UV is perpendicular to AO and parallel to the tangent at A. To compare radii we will rotate one triangle of points on the first circle onto another on the second."]
 @view turn [layers=main,-both,-circles,-target,feet,turn,-chord] [ask="Rotate around O taking P to Q. Since ∠POE₁=∠PNE₁ and ∠QOE₂=∠QNE₂, where does E₁ go?"] [note="The two angles are equal modulo 180° since P,N,Q are collinear and E₁,N,E₂ are collinear. Thus line OE₁ maps to OE₂. The tangent at P maps to the tangent at Q, so their intersection E₁ maps to E₂."]
-@view finish [layers=main,-both,circles,-target,-feet,turn,chord] [ask="The rotation sends E₁ to E₂. Repeat at M for F₁. Why does this establish congruence even if A moves?"] [note="Use O,P,F₁,M and O,Q,F₂,M cyclic to show F₁ maps to F₂. The rotation fixes O, so it sends the circle through O,E₁,F₁ to that through O,E₂,F₂. These are precisely the two circles in the question."]
+@view finish [layers=main,-both,circles,-target,-feet,turn,chord] [ask="The rotation sends E₁ to E₂ and fixes O. Can you check it also sends F₁ to F₂, giving congruence even if A moves?"] [note="Use O,P,F₁,M and O,Q,F₂,M cyclic to show F₁ maps to F₂. The rotation fixes O, so it sends the circle through O,E₁,F₁ to that through O,E₂,F₂. These are precisely the two circles in the question."]
 # Tangents at the endpoints of a chord bisecting an altitude
 # Source: https://web.evanchen.cc/exams/TSTST-2018.pdf
 
-A = (-0.5, 6) [label_angle=160, label_dist=12]
+A = (-0.5, 6) [label_angle=90, label_dist=13]
 B = (-4, 0) [label_angle=265, label_dist=12]
 C = (4, 0) [label_angle=0, label_dist=20]
 abc = polygon(A, B, C)
@@ -31,7 +31,7 @@ u_1 = tangent(P, ω) [color=teal, layers=both]
 u_2 = tangent(Q, ω) [color=blue, layers=both]
 E_1 = intersect(u_1, line(A, C))
 F_1 = intersect(u_1, line(A, B))
-E_2 = intersect(u_2, line(A, C))
+E_2 = intersect(u_2, line(A, C)) [label_angle=145, label_dist=15]
 F_2 = intersect(u_2, line(A, B))
 ee = segment(E_1, E_2)
 ff = segment(F_1, F_2)
