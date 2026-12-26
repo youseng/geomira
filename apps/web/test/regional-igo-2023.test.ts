@@ -209,7 +209,10 @@ it('keeps the outline on the union at all 16 extremes of the four sliders', () =
   for (let ends = 0; ends < 16; ends++) {
     let i = 0;
     const d = measurements('igo-2023-a3', (s) =>
-      s.replaceAll(/, 1\/2\) \[label_angle/gu, () => `, ${(ends >> i++) & 1}) [label_angle`),
+      s.replaceAll(
+        /, 1\/2\) \[label_angle/gu,
+        () => `, ${String((ends >> i++) & 1)}) [label_angle`,
+      ),
     );
     expect(i).toBe(4);
     checkDisks(d);
