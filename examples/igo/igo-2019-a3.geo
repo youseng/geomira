@@ -19,7 +19,7 @@ kx = segment(K, X) [color=blue]
 lx = segment(L, X) [color=teal]
 bl = line(B, L) [color=teal, dash=dashed]
 ak = line(A, K) [color=blue, dash=dashed]
-M = intersect(bl, ω_2, other(B))
+M = intersect(bl, ω_2, other(B)) [label_angle=200, label_dist=13]
 N = intersect(ak, ω_1, other(A))
 am = line(A, M) [color=purple]
 bn = line(B, N) [color=purple]

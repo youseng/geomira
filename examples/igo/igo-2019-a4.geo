@@ -8,10 +8,10 @@ C = (4, 0)
 A = (-2.7, 6)
 abc = polygon(A, B, C)
 Γ = circumcircle(A, B, C) [color=blue, label="Γ"]
-M = midpoint(B, C)
+M = midpoint(B, C) [label_angle=250, label_dist=7]
 N = intersect(Γ, perp_bisector(B, C), opposite_side(A, line(B, C)))
 am = line(A, M) [color=gray, dash=dashed]
-X = intersect(Γ, parallel(B, am), other(B)) [label_angle=170]
+X = intersect(Γ, parallel(B, am), other(B)) [label_angle=65, label_dist=12]
 Y = intersect(Γ, parallel(C, am), other(C))
 bx = segment(B, X) [color=gray]
 cy = segment(C, Y) [color=gray]
@@ -22,7 +22,7 @@ u = circumcircle(X, Y, Z) [color=gray, dash=dashed]
 P = intersect(am, ω, other(M))
 K = intersect(parallel(N, am), ω, other(N))
 kn = segment(K, N) [color=teal]
-ω_b = circle(intersect(perp(B, line(B, C)), perp_bisector(B, X)), B) [color=orange, label="ω_b", label_angle=10, label_dist=19]
+ω_b = circle(intersect(perp(B, line(B, C)), perp_bisector(B, X)), B) [color=orange, label="ω_b", label_angle=200, label_dist=36]
 ω_c = circle(intersect(perp(C, line(B, C)), perp_bisector(C, Y)), C) [color=orange, label="ω_c"]
 v = circle(K, P) [color=purple, width=2]
 kp = segment(K, P) [color=purple]

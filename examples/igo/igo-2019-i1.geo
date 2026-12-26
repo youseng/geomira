@@ -9,7 +9,7 @@ O_2 = (1.5, 0)
 ω_2 = circle(O_2, O_1) [color=teal, label="ω_2"]
 A = intersect(ω_1, ω_2, orient(+))
 B = intersect(ω_1, ω_2, orient(-))
-P = on(ω_1, 135)
+P = on(ω_1, 135) [label_angle=80, label_dist=11]
 C = intersect(line(O_1, O_2), ω_2, other(O_1))
 X = intersect(line(B, P), ω_2, other(B))
 Y = intersect(line(A, P), ω_2, other(A))

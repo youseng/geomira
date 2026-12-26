@@ -5,13 +5,13 @@
 
 # Show centres in Layers to change the circles independently.
 @layer centres [visible=false]
-P = (0, 0)
+P = (0, 0) [label_angle=70, label_dist=15]
 O_1 = (0, 3) [layers=centres]
 O_2 = (-3, -1) [layers=centres]
 O_3 = (2, -2.8) [layers=centres]
 ω_1 = circle(O_1, P) [color=blue, label="ω_1"]
 ω_2 = circle(O_2, P) [color=teal, label="ω_2", label_angle=120, label_dist=31]
-ω_3 = circle(O_3, P) [color=purple, label="ω_3", label_angle=0, label_dist=16]
+ω_3 = circle(O_3, P) [color=purple, label="ω_3", label_angle=205, label_dist=7]
 t_1 = tangent(P, ω_1) [color=blue, dash=dashed]
 t_2 = tangent(P, ω_2) [color=teal, dash=dashed]
 t_3 = tangent(P, ω_3) [color=purple, dash=dashed]

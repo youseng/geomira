@@ -8,7 +8,7 @@ B = (6, 0)
 D = (1, 7)
 C = translate(B, A, D)
 quad = polygon(A, B, C, D)
-K = intersect(line(A, D), circle(B, A), other(A))
+K = intersect(line(A, D), circle(B, A), other(A)) [label_angle=295]
 bk = segment(B, K) [color=gray]
 P = on(segment(A, B), 2/3)
 pc = segment(P, C) [color=gray, dash=dashed]
