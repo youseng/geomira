@@ -6,7 +6,7 @@
 @layer rays [visible=false]
 @layer result [visible=false]
 @layer other [visible=false]
-@view start [layers=main,-alt,-diameter,-rays,-result,-other] [ask="The ordinary angle equations may allow more than one ray. Start by turning HM toward HE by +C and toward HF by −B."] [note="Orient BC to the right and A above it. Set B = (−1,0), C = (1,0), A = (a,h) in units of half the base. In this view A is obtuse, so we will be able to test both choices for HE. First solve for the rays just specified."]
+@view start [layers=main,-alt,-diameter,-rays,-result,-other] [ask="The ordinary angle equations may allow more than one ray. Start by turning HM toward HE by +C and toward HF by −B."] [note="Orient BC to the right and A above it. Set B = (−1,0), C = (1,0), A = (a,h) in units of half the base. The teal arc marks the circle DNMK. Here A is obtuse, so we will be able to test both choices for HE. First solve for the rays just specified."]
 @view vertical [layers=main,alt,-diameter,-rays,-result,-other] [ask="Write H = (a,t). How do BH ⟂ AC and AD ∥ BC locate H,D,N?"] [note="The altitude gives ht = 1−a². Thus D = (ah/t,h) and N = (a,(h+t)/2). Here t ≠ 0 and h ≠ t because D and the specified circle must be defined. Also a ≠ 0, or D,N,M would be collinear."]
 @view power [layers=main,alt,diameter,-rays,-result,-other] [ask="Use the power of H in (DNMK). What is the signed height k of K?"] [note="The signed product on MD is (D−H)·(M−H) = −(h−t)(a²+t²)/t. On NK it is (h−t)(k−t)/2. Hence k = −t−2a²/t. Now the circle through A,K,D has the especially simple equation (x−a)(x−ah/t)+(y−h)(y−k) = 0."]
 @view turns [layers=main,-alt,-diameter,rays,-result,-other] [ask="Rotate HM = (−a,−t) by +C. Using ht = 1−a², where does the resulting line meet AC?"] [note="Up to a positive scale the rotation uses cosine and sine proportional to 1−a and h. The rotated vector becomes (1−a,−ah−(1−a)t). Divide by 1−a and add H to get E = (1+a,−a(1+a)/t). Similarly F = (a−1,a(1−a)/t). These are positive ray parameters when |a| < 1, as in the figure. Both points lie on the perpendicular to HM through M."]
@@ -31,9 +31,12 @@ N = midpoint(A, H) [label_angle=0, label_dist=7]
 D = intersect(line(M, H), parallel(A, line(B, C))) [label_angle=290, label_dist=8]
 ad = segment(A, D)
 dm = segment(D, M) [color=gray]
-u = circumcircle(D, N, M) [color=teal]
+u = circumcircle(D, N, M) [hidden]
 K = intersect(line(A, H), u, other(N))
 ak = segment(A, K) [color=gray]
+T_1 = on(segment(N, K), 1/2) [hidden]
+T_2 = intersect(perpendicular(T_1, line(N, K)), u, near(M)) [hidden]
+arc1 = trace(T_2, T_1) [color=teal]
 U = rotate(M, H, angle(B, C, A)) [hidden]
 V = rotate(M, H, -angle(C, B, A)) [hidden]
 E = intersect(line(A, C), line(H, U))
