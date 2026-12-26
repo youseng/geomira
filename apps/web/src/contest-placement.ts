@@ -36,7 +36,7 @@ interface Placement {
 
 const recognised = new WeakMap<Meta, Placement | null>();
 
-// An edited lesson may have lost its title and notes. Its proof checks,
+// An edited lesson may have lost its title and notes. Its intermediate claims,
 // like the goals of the exercise, must still come from a trusted file.
 function includeLessonGoals(id: string, registry: Registry, goals: Set<string>) {
   const lesson = WALKTHROUGHS.find((entry) => entry.id === 'walk-' + id && entry.moved);
