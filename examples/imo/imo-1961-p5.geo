@@ -3,6 +3,7 @@
 @title "IMO 1961 P5"
 # Two sides and an angle at the midpoint of the third side
 
+# Drag the tip of the upper arm to vary ω.
 B = (-4.5, 1.2) [label=""]
 E = (0, 1.2) [label=""]
 C = (-4.5, -1.2) [label=""]
@@ -10,9 +11,9 @@ F = (-1, -1.2) [label=""]
 b = segment(B, E) [color=blue, width=2, label="b", label_angle=90]
 c = segment(C, F) [color=teal, width=2, label="c", label_angle=90]
 O = (1, -1.2) [label=""]
-X = (4, -1.2) [label=""]
-ω = param(5, 85, 55)
-Y = rotate(X, O, ω) [label=""]
+X = translate(O, (0, 0), (3, 0)) [label=""]
+k = arc(rotate(X, O, 5), rotate(X, O, 45), rotate(X, O, 85)) [hidden]
+Y = on(k, 55) [label="", color=purple]
 s_1 = segment(O, X)
 s_2 = segment(O, Y)
 m = mark_angle(X, O, Y) [label="ω", color=purple, label_dist=30]

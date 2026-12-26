@@ -1,4 +1,5 @@
 import { expect } from 'vitest';
+import { dragBase } from '@geomira/editor/drag';
 import { check } from './regional-geometry';
 
 check('imo-1959-p4', (d) => {
@@ -119,6 +120,9 @@ check('imo-1961-p5', (d) => {
   expect(b * Math.tan((omega * Math.PI) / 360)).toBeLessThan(c);
   expect(c).toBeLessThan(b);
   expect(d.figure.scene.primitives.some((p) => p.shape.kind === 'polygon')).toBe(false);
+  const y = d.figure.doc.objects.find((o) => o.name === 'Y');
+  if (!y) throw new Error('Missing angle handle');
+  expect(dragBase(d.figure.doc, y.id, d.figure.evaluation)).toBe(y.id);
 });
 
 check('imo-1962-p5', (d) => {

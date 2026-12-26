@@ -3,11 +3,12 @@
 @title "IMO 1967 P1"
 # Four unit circles centered at the vertices of a parallelogram
 
-a = param(0.6, 2.25, 1.7)
-α = param(64, 86, 69)
+# Drag B to vary a and D to vary α.
 A = (-1, -0.5)
-B = on(circle(A, a), 0)
-D = homothety(rotate(B, A, α), A, 1/a)
+T = translate(A, (0, 0), (1, 0)) [hidden]
+B = on(segment(homothety(T, A, 3/5), homothety(T, A, 9/4)), 2/3)
+k = arc(rotate(T, A, 64), rotate(T, A, 75), rotate(T, A, 86)) [hidden]
+D = on(k, 69)
 C = translate(B, A, D)
 ab = segment(A, B) [label="a", label_angle=270]
 bc = segment(B, C)

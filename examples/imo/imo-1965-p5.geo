@@ -3,12 +3,16 @@
 @title "IMO 1965 P5"
 # The orthocenter of a triangle formed by two projections
 
-# Slide M on AB when λ is 1. Decrease λ to move its path into the interior.
+# Drag M along AB. To explore the interior, show control in Layers and drag λ toward O.
+@layer control [visible=false]
 O = (-4, -3.5)
 A = (5, -3.5)
 B = (-1, 4.1)
 p = polygon(O, A, B)
-λ = param(0.01, 1, 1)
+X = divide(A, B, 1/4) [hidden]
+s = segment(O, X) [color=orange, dash=dashed, layers=control]
+U = on(s, 1) [label="λ", label_angle=65, color=orange, width=4, layers=control]
+λ = ratio(O, U, O, X)
 M = on(segment(homothety(A, O, λ), homothety(B, O, λ)), 11/20) [color=teal]
 P = foot(M, O, A)
 Q = foot(M, O, B)

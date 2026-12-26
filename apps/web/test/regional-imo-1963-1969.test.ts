@@ -1,5 +1,24 @@
 import { expect } from 'vitest';
+import { createEditor } from '@geomira/editor/state';
+import { dragEdit } from '@geomira/editor/drag-edit';
+import type { Vec } from '@geomira/kernel/value';
+import { figureOf, type Figure } from '../src/figure';
+import { registry } from './helpers';
+import { diagram } from './imo-geometry';
 import { check } from './regional-geometry';
+
+function dragPoint(f: Figure, name: string, to: Vec<number>) {
+  const obj = f.doc.objects.find((o) => o.name === name);
+  if (!obj) throw new Error('Missing control ' + name);
+  const env = { registry };
+  const start = dragEdit(createEditor(f.doc, env), { kind: 'dragStart', id: obj.id }, env);
+  if (!start.ok) throw new Error(start.reason);
+  const move = dragEdit(start.state, { kind: 'dragMove', to }, env);
+  if (!move.ok) throw new Error(move.reason);
+  expect(dragEdit(move.state, { kind: 'dragEnd' }, env).ok).toBe(true);
+  const figure = figureOf(move.state.doc, registry);
+  return { ...diagram('After dragging ' + name, figure), figure };
+}
 
 check('imo-1963-p3', (d) => {
   d.convex(['A', 'B', 'C', 'D', 'E', 'F']);
@@ -64,6 +83,18 @@ check('imo-1965-p5', (d) => {
   d.perpendicular('M', 'Q', 'O', 'B');
   d.orthocenter('H', 'O', 'P', 'Q');
   d.perpendicular('O', 'H', 'P', 'Q');
+  const a = d.point('A'),
+    b = d.point('B');
+  const edge = dragPoint(d.figure, 'M', { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  edge.midpoint('M', 'A', 'B');
+  edge.orthocenter('H', 'O', 'P', 'Q');
+  const o = edge.point('O'),
+    u = edge.point('U');
+  const interior = dragPoint(edge.figure, 'U', { x: (o.x + u.x) / 2, y: (o.y + u.y) / 2 });
+  interior.convex(['O', 'A', 'B'], 'M');
+  interior.perpendicular('M', 'P', 'O', 'A');
+  interior.perpendicular('M', 'Q', 'O', 'B');
+  interior.orthocenter('H', 'O', 'P', 'Q');
 });
 
 check('imo-1966-p2', (d) => {
@@ -107,6 +138,15 @@ check('imo-1967-p1', (d) => {
   const alpha = (d.angle('B', 'A', 'D') * Math.PI) / 180;
   const radius = d.length('B', 'D') / (2 * Math.sin(alpha));
   expect(radius <= 1).toBe(d.length('A', 'B') <= Math.cos(alpha) + Math.sqrt(3) * Math.sin(alpha));
+  const a = d.point('A');
+  const long = dragPoint(d.figure, 'B', { x: a.x + 2.2, y: a.y });
+  expect(long.length('A', 'B')).toBeGreaterThan(2);
+  const angle = (Math.PI * 75) / 180;
+  const moved = dragPoint(long.figure, 'D', { x: a.x + Math.cos(angle), y: a.y + Math.sin(angle) });
+  moved.acute('A', 'B', 'D');
+  expect(moved.length('A', 'D')).toBeCloseTo(1, 8);
+  expect(moved.angle('B', 'A', 'D')).toBeCloseTo(75, 8);
+  expect(moved.length('B', 'D')).toBeGreaterThan(2 * Math.sin(angle));
 });
 
 check('imo-1967-p4', (d) => {
@@ -119,6 +159,15 @@ check('imo-1967-p4', (d) => {
   d.equalAngles('B', 'A', 'C', 'B_1', 'A_1', 'C_1');
   d.equalAngles('A', 'B', 'C', 'A_1', 'B_1', 'C_1');
   d.equalAngles('B', 'C', 'A', 'B_1', 'C_1', 'A_1');
+  const b = d.point('B_1'),
+    c = d.point('C_1');
+  const moved = dragPoint(d.figure, 'U', { x: (b.x + c.x) / 2, y: (b.y + c.y) / 2 });
+  moved.ordered('B', 'A_0', 'C');
+  moved.ordered('C', 'B_0', 'A');
+  moved.ordered('A', 'C_0', 'B');
+  expect(moved.angle('B', 'A', 'C')).toBeCloseTo(d.angle('B_1', 'A_1', 'C_1'), 8);
+  expect(moved.angle('A', 'B', 'C')).toBeCloseTo(d.angle('A_1', 'B_1', 'C_1'), 8);
+  expect(moved.length('A', 'B')).not.toBeCloseTo(d.length('A', 'B'), 6);
 });
 
 check('imo-1968-p1', (d) => {
