@@ -32,7 +32,7 @@ op = segment(O, P)
 L = intersect(bisector(A, S, P), w_1, same_side(A, line(O, P)))
 K = intersect(w_2, circle(P, S), same_side(A, line(O, P))) [label_angle=180, label_dist=14]
 pk = segment(P, K)
-sl = segment(S, L) [color=purple, layers=result]
+sl = segment(S, L) [color=gray]
 kl = segment(K, L) [color=purple, layers=result]
 
 oa = segment(O, A) [color=teal, layers=right]
