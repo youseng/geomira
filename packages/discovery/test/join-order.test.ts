@@ -2,6 +2,7 @@ import { claimKindRegistry } from '@geomira/claims/kind-registry';
 import type { Verdict } from '@geomira/claims/verdict';
 import { call, ref } from '@geomira/kernel/expr';
 import { expect, it } from 'vitest';
+import { positionReason } from '../src/position-order';
 import { preliminary } from '../src/rank';
 import type { FoundFact } from '../src/types';
 
@@ -54,4 +55,16 @@ it('requires two different pairs and leaves unrelated groups in the normal order
     const direct = group([1, 2, 3]);
     expect(preliminary([meeting(1, 2), direct, other], kinds, order).at(-1)).toBe(direct);
   }
+});
+
+it('keeps a checked position ahead of a collinearity used by several joins', () => {
+  const direct = group([1, 2, 3]);
+  const position = { ...group([1, 4]), key: 'position', kind: 'on' };
+  const facts = [meeting(1, 2, true), direct, meeting(2, 3, true), position];
+  for (const input of [facts, [...facts].reverse()]) {
+    expect(preliminary(input, kinds, order, undefined, new Set([position.key]))[0]).toBe(position);
+  }
+  const matched = new Map([[direct.key, position.key]]);
+  expect(positionReason(direct.key, matched, [direct])).toBeUndefined();
+  expect(positionReason(direct.key, matched, [position])?.parents).toEqual([position.key]);
 });
