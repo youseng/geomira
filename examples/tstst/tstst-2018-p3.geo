@@ -8,8 +8,8 @@ A = (-5.169306822168612, -0.875)
 B = (0, -4)
 C = (0, 4)
 abc = polygon(A, B, C)
-I = incenter(A, B, C)
-O = circumcenter(A, B, C)
+I = incenter(A, B, C) [label_angle=155, label_dist=12]
+O = circumcenter(A, B, C) [label_angle=340, label_dist=7]
 Γ = circle(O, A) [color=gray, label="Γ"]
 M = midpoint(A, B)
 D = intersect(ray(A, I), segment(B, C))
@@ -18,8 +18,8 @@ ad = segment(A, D) [color=gray]
 γ = circumcircle(B, A, D) [color=teal]
 name = text(rotate(A, center(γ), 93), "γ") [color=teal, label_angle=230, label_dist=13]
 X = intersect(line(M, O), ω, near(C))
-Y = intersect(line(M, O), ω, other(X))
-Q = intersect(line(C, O), ω, other(C))
+Y = intersect(line(M, O), ω, other(X)) [label_angle=170, label_dist=8]
+Q = intersect(line(C, O), ω, other(C)) [label_angle=345, label_dist=9]
 mx = segment(M, X) [color=gray, dash=dashed]
 cq = segment(C, Q) [color=gray, dash=dashed]
 aq = segment(A, Q)

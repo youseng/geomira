@@ -51,6 +51,7 @@ function checkLabel(view: DisplayList, name: string) {
     const dy = Math.max(0, b.minY - dot.c.y, dot.c.y - b.maxY);
     expect(Math.hypot(dx, dy), name).toBeGreaterThan(dot.r);
   }
+  return label;
 }
 
 it.each([
@@ -103,5 +104,25 @@ it('keeps the reflected point label clear of S in Vietnam TST 2025 P2', () => {
 it('keeps the letter positions distinct near the centroid in China TST 2015 P9', () => {
   for (const view of views('chinatst-2015-p9').all) {
     for (const name of ['D', 'E', 'F', 'G', 'O']) checkLabel(view, name);
+  }
+});
+
+it.each([
+  ['usatst-2016-p2', 'B D S_1 T'],
+  ['tstst-2016-p6', 'B C_2 F K M'],
+  ['tstst-2017-p5', 'P'],
+  ['tstst-2018-p3', 'I O Q Y'],
+  ['tstst-2022-p6', 'O'],
+])('%s keeps the nearest point to each crowded label unambiguous', (id, names) => {
+  for (const view of views(id).all) {
+    for (const name of names.split(' ')) {
+      const label = checkLabel(view, name);
+      const { minX, minY, maxX, maxY } = labelBox(label);
+      const distance = (p: { x: number; y: number }) =>
+        Math.hypot(p.x - (minX + maxX) / 2, p.y - (minY + maxY) / 2);
+      for (const dot of dots(view))
+        if (dot.c.x !== label.anchor.x || dot.c.y !== label.anchor.y)
+          expect(distance(dot.c), name).toBeGreaterThan(distance(label.anchor));
+    }
   }
 });
