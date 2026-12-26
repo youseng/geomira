@@ -19,6 +19,7 @@ B = rotate((8, 0), A, 70)
 C = translate(B, A, homothety(E, A, (dist(A, B)-dist(A, E))/dist(A, E)))
 M = midpoint(C, E)
 # D is a numerical placement. Recheck after dragging.
+# Guided lesson for isl-2010-g5
 # Move D such that angle(A, B, C) = angle(C, D, E) and angle(D, M, O) = 90
 D = (8.70119457356614, 4.12121612918193)
 q = polygon(A, B, C, D, E)

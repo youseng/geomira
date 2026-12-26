@@ -22,6 +22,7 @@ g = circle(A, 11/2) [hidden]
 D on circle g such that CD/DA = BC/AB, orient(-)
 q = polygon(A, B, C, D)
 # X is a numerical position. After dragging, the angle equalities can change.
+# Guided lesson for isl-2018-g6
 # Move X such that angle XAB = angle XCD and angle XBC = angle XDA
 X = (-0.5288908536066983, 1.2891571067340304)
 ax = segment(A, X) [color=blue]

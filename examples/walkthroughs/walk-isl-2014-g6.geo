@@ -28,6 +28,7 @@ m = line(B, C) [color=gray, dash=dashed]
 # Both F points start at exact positions. Recheck the conditions after dragging.
 E_1 = on(segment(A, C), 9/20)
 # After a new snap, rounding can make the exact claim read False.
+# Guided lesson for isl-2014-g6
 # Move F_1 such that dist(F_1, line(A, B)) = 0 and K_1 on w_1
 F_1 = (-8019/2248, 1946/1405)
 M_1 = midpoint(E_1, F_1) [layers=first]

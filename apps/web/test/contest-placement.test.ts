@@ -6,7 +6,7 @@ import { parsePortable, printPortable } from '@geomira/lang/portable';
 import { currentClaims, currentStandings } from '../src/claim-current';
 import { placementIssue } from '../src/contest-placement';
 import { snapBack } from '../src/contest-snap';
-import { CONTEST_EXAMPLES } from '../src/examples';
+import { CONTEST_EXAMPLES, WALKTHROUGHS } from '../src/examples';
 import { registry } from './helpers';
 
 const env = { registry };
@@ -58,6 +58,22 @@ it('judges a separate false claim normally even in a saved example with broken p
   expect([...currentStandings(doc, registry).values()]).toEqual(['undefined', 'false']);
 });
 
+it('keeps lesson checks after a rename and never trusts an added claim', () => {
+  const file = WALKTHROUGHS.find((e) => e.id === 'walk-imo-2018-p6');
+  if (!file) throw new Error('Missing guided lesson');
+  const copy = file.text
+    .replace(/^@title .*$/mu, '@title "After class"')
+    .replace(/^@writeup .*$/mu, '@writeup ""');
+  const s = drag(open(copy + '\nclaim AB = BC\n'), 'X');
+  const doc = open(printPortable(s.doc)).doc;
+  expect([...currentStandings(doc, registry).values()]).toEqual([
+    'undefined',
+    'undefined',
+    'undefined',
+    'false',
+  ]);
+});
+
 function paused(state: EditorState) {
   return placementIssue(state.doc, registry, state.values);
 }
@@ -77,7 +93,8 @@ it('covers all thirteen original goal examples and all additional placements', (
   expect(cases.flatMap((c) => c.text.match(/^# Move \S+ such that /gmu) ?? [])).toHaveLength(35);
 });
 
-it.each(cases)(
+const guided = WALKTHROUGHS.filter((e) => e.moved).map((e) => ({ ...e, title: e.id }));
+it.each([...cases, ...guided])(
   '$title checks every recorded placement, including after export and reopen',
   ({ text }) => {
     const initial = open(text);

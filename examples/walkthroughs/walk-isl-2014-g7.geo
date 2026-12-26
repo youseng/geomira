@@ -21,6 +21,7 @@
 B = (-4, 0)
 C = (4, 0)
 # A is a numerical placement. Recheck after dragging.
+# Guided lesson for isl-2014-g7
 # Move A such that dist(I, line(X, Y)) = 0
 A = (-2, 4.839050306103328)
 abc = polygon(A, B, C)
