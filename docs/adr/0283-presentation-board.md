@@ -31,8 +31,13 @@ asynchronous document switches and shortcuts independently of its canvas.
   frame is known. Fit the union of unframed views once on the starting geometry.
   On entering a view only, zoom out for displaced visible points, stopping at one
   third and offering Fit if necessary. Never chase the pointer during a drag.
+  Keep room for the fixed controls on short screens. Fit takes a snapshot of the
+  visible world bounds. Pan and zoom retain the world centre and relative zoom
+  so each screen can use its own size and aspect ratio (ADR-0287).
 - Choose automatic label places against the projected union, then use the current
-  view's actual objects, drawing order and opacity. Animate only the display list.
+  view's actual objects, drawing order and opacity. Choose the drawing layer
+  before omitting zero-opacity objects. For a masked object with several layers,
+  reserve its place only if an eligible view actually shows it. Animate only the display list.
   New objects fade in over 250 ms and leaving ones out over 150 ms. Match geometry
   by identity, interpolating only compatible paths. Reduced motion, a key or a press
   ends motion immediately.

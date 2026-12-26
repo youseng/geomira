@@ -17,9 +17,27 @@ Base: `9a75f34`. The maintainer accepted the three Commands stages before this w
 - Lane G. The six editable lessons have 30 views, 15 distinct questions and 30 private notes. Direct presentation preserves unsaved edits, selection and undo. Handouts join adjacent matching drawings, retain their framing and questions and omit notes → `apps/web/test/present-{lessons,handout,example-browser}.test.ts`, `apps/web/e2e/present-{lessons-cross,lessons-mobile,handout,print}.spec.ts`. Rational tests check sample positions and moves, including obtuse angles at B and C in the first lesson.
 - Integration. An infinite line no longer runs through the letters of a question. Transparent space outside the text still shows the drawing → `apps/web/e2e/present-reading.spec.ts`. The screenshot tests cover the board and private screen in `apps/web/e2e/present-visual*.spec.ts`.
 
+### Independent review
+
+A fresh reviewer committed a failing regression for each finding before its correction. The browser cases are in `apps/web/e2e/present-review-*.spec.ts`. The matching cases run in `packages/editor/test/present-review-entry.test.ts`.
+
+| Case and first failing commit | Steps and observed result                                                                                                                                        | Change                                                                                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| R1 · `7f84fd66`               | Use a two-line question with a fraction at 1280 × 720. It shrank to 1.85 px.                                                                                     | Count inline rows. The short question stays at 32 px.                                                                                  |
+| R2 · `fe71720b`               | Type the answer over a question. Press Present after 420 ms, release after 570 ms. The timer applied the answer.                                                 | Hold the timer from the initial press, including View on phones and the lesson chooser. Cancelling outside the button resumes editing. |
+| R3 · `73d795c1`               | Give the answer box two layers, main and a higher transparent mask. Show both, then hide the mask. Both boards exposed the answer to screen readers on step one. | Omit transparent primitives after picking the drawing layer. Check the handout HTML too.                                               |
+| R4 · `54123037`               | Leave a clue visible. Omit its layer in a later solution view. An inferred partial match opened that solution ahead of an exact match or the first question.     | Match every layer for previews and the starting step. Keep explicit choices and old view shortcuts.                                    |
+| R5 · `6da6915f`               | Freeze the projector, read ahead, then use the browser's Print on the laptop. Its PDF included the private note.                                                 | Suppress the private screen and the editor's source and view fields in print. Return them on screen.                                   |
+| R6 · `1b547632`               | Show the six-view reflection lesson on two 1280 × 720 screens. Choose Fit. Both A and H′ left the projected sheet.                                               | Keep the world's fitted bounds and lay them out separately for each screen.                                                            |
+| R7 · `2478c310`               | Zoom a 1280 × 720 browser to 200%. The controls covered H′. At 150% board text the question also covered A.                                                      | Include the controls and a label in the interactive fit.                                                                               |
+| R8 · `cc5e49ab`               | Add a transparent helper at x = 10000 and a point at x = 8 revealed later. A segment from 0 to 4 shrank to less than a pixel.                                    | Reserve space for a masked object only if it appears in an eligible view.                                                              |
+| R9 · `30455053`               | Use a 1024 × 768 laptop and 1280 × 720 projector. Zoom out one wheel tick at the centre. The projector zoomed in and lost A.                                     | Share a world centre and zoom ratio relative to each screen's own framing.                                                             |
+
+In an additional integration run, drag a view by its thumbnail on a phone and immediately tap it. Chromium delivered the second touch without a click in two of six repetitions. Cancelling native movement on the grip preserved six of six clicks. Ordinary taps and scrolling by the title stay available. All 15 repeated browser cases for the grip, phone entry and zoom passed.
+
 ### Not done
 
-Independent review and final validation are underway. The five new reference images need review from the integrated CI build before release.
+Final validation and five CI image reviews remain.
 
 ### Known bugs
 
@@ -34,7 +52,7 @@ Physical projector use and a lesson with students are outside this environment. 
 - [ADR-0289](adr/0289-incidence-sampling.md) → additions only in `packages/kernel/test/helpers/fuzz.ts` and `packages/kernel/test/laws/l13-incidence.test.ts`.
 - [ADR-0282](adr/0282-present-views-session.md) → additions only in `packages/editor/test/exports.test.ts` for Present and explicit row selection.
 - [ADR-0283](adr/0283-presentation-board.md) → added the same median budget to a 150-object presentation in `apps/web/e2e/drag-frame.spec.ts` and CI image attachments to `flows-design.spec.ts` and `design-mobile.spec.ts`.
-- [ADR-0284](adr/0284-view-authoring.md) → added authoring helpers to the exact editor export list. The anchored save assertion in `apps/web/e2e/flows-views.spec.ts` also checks the measured canvas frame.
+- [ADR-0284](adr/0284-view-authoring.md) → added `selectedPreview` and authoring helpers to the exact editor export list. The anchored save assertion in `apps/web/e2e/flows-views.spec.ts` also checks the measured canvas frame.
 - [ADR-0285](adr/0285-private-notes-and-recovery.md) → added `withoutNotes` to the existing exact `./views` list in `packages/kernel/test/exports.test.ts`. Every previous name remains required.
 - [ADR-0288](adr/0288-lessons-and-handouts.md) → `apps/web/e2e/shortlist.spec.ts` requires the 178 earlier entries and the six new lessons separately.
 

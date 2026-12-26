@@ -39,6 +39,10 @@ working copy with no base revision, names discarded views and offers the exact
 original text. Recovery versions also offers the original after a reload.
 Normal file opening and restoring still require a complete parse.
 
+Browser Print also omits the private screen, raw source and view editing fields.
+Printing the private screen produces a blank page because the displayed step
+may be ahead of a frozen audience. The PDF handout has its own public layout.
+
 ## Consequences
 
 A public link round trip reproduces the projected document (law L5). Existing

@@ -23,6 +23,11 @@ its dependent frame. A live editing session is identified by view name and field
 so that changing a question cannot combine with a note or with object styling in
 history. An explicitly chosen row disambiguates equal views while the figure matches.
 
+Use `selectedPreview` for the pressed row and when inferring the opening question.
+A view with unlisted layers matches only if they are hidden on the canvas. If no
+full match exists, retain a still-valid explicit shortcut choice or start at the
+first question. Keep the legacy `selectedView` and `applyView` semantics for editing.
+
 Keep the original editor by reference. Give the board its own session with a
 separate editor state, an edit allowlist and no persistence. The drawing surface
 takes a small host interface. Presentation visibility is a separate projection

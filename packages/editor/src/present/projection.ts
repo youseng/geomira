@@ -1,6 +1,6 @@
 import type { Document } from '@geomira/kernel/document';
 import { buildScene } from '@geomira/scene/build';
-import type { Scene } from '@geomira/scene/types';
+import type { Primitive, Scene } from '@geomira/scene/types';
 import type { EditorState } from '../state';
 
 export function stepCount(doc: Document): number {
@@ -51,15 +51,39 @@ export function presentDocument(doc: Document, target: Projection, showSaved = f
   };
 }
 
+/** A transparent drawing layer in the union can mask an object that a later
+ * view actually draws. Use the same layer rules as each destination. Only
+ * multi-layer objects can gain opacity when a layer is switched off. */
+function revealed(
+  state: EditorState,
+  target: 'all' | 'unframed',
+  scene: Scene,
+): Map<number, Primitive> {
+  const result = new Map<number, Primitive>();
+  const masked = new Set(scene.primitives.filter((p) => p.style.opacity === 0).map((p) => p.id));
+  if (!masked.size) return result;
+  const pending = new Set(
+    state.doc.objects.filter((o) => o.layers.length > 1 && masked.has(o.id)).map((o) => o.id),
+  );
+  for (const [i, view] of state.doc.views.entries()) {
+    if (!pending.size) break;
+    if (target === 'unframed' && view.viewport) continue;
+    for (const p of presentScene(state, i).primitives) {
+      if (pending.delete(p.id)) result.set(p.id, p);
+    }
+  }
+  return result;
+}
+
 /** Keep the board free of claim marks and diagnostics, including unavailable-object reasons. */
 export function presentScene(state: EditorState, target: Projection, showSaved = false): Scene {
   const doc = presentDocument(state.doc, target, showSaved);
   const scene = buildScene(doc, state.values.values);
   // Pick the drawing layer first. Removing a transparent layer earlier would
   // unmask a multi-layer answer. Unions reserve space for later reveals only.
-  const primitives =
-    typeof target === 'number'
-      ? scene.primitives.filter((p) => p.style.opacity > 0)
-      : scene.primitives;
+  const alternatives = typeof target === 'number' ? undefined : revealed(state, target, scene);
+  const primitives = scene.primitives
+    .map((p) => alternatives?.get(p.id) ?? p)
+    .filter((p) => p.style.opacity > 0);
   return { ...scene, primitives, unavailable: [], coincident: [] };
 }

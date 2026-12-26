@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useState, type RefObject } from 'react';
 import { presentScene, type PresentSession } from '@geomira/editor/present';
 import { layout } from '@geomira/scene/display';
-import type { Size } from '@geomira/scene/viewport';
+import { MAX_ZOOM, MIN_ZOOM, type Size } from '@geomira/scene/viewport';
 import {
   boardScale,
   fitBounds,
@@ -73,13 +73,13 @@ export function useBoardScene(
     [arrival, s.step, size, shared],
   );
   const { camera } = s;
-  const viewport = useMemo(
-    () =>
-      camera && 'bounds' in camera
-        ? fitBounds(camera.bounds, size, controls)
-        : (camera ?? frame.viewport),
-    [camera, size, frame.viewport, controls],
-  );
+  const viewport = useMemo(() => {
+    const base =
+      camera?.bounds === undefined ? frame.viewport : fitBounds(camera.bounds, size, controls);
+    if (!camera?.manual) return base;
+    const { cx, cy, ratio } = camera.manual;
+    return { cx, cy, zoom: Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, base.zoom * ratio)) };
+  }, [camera, size, frame.viewport, controls]);
   const { doc, values } = s.live;
   const visible = useMemo(
     () => presentScene(s.live, s.step, s.showSaved),

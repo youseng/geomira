@@ -19,7 +19,10 @@ export interface PresentSession {
   readonly step: number;
   /** Null follows the step. Fit holds world bounds at the time of the press so
    * each screen can frame them independently without following the next drag. */
-  readonly camera: Viewport | { readonly bounds: Rect | null } | null;
+  readonly camera: {
+    readonly bounds?: Rect | null;
+    readonly manual?: { readonly cx: number; readonly cy: number; readonly ratio: number };
+  } | null;
   readonly ink: readonly InkStroke[];
   readonly tool: PresentTool;
   readonly focus: readonly number[];
@@ -128,7 +131,13 @@ function applyBoardEdit(s: PresentSession, e: Edit, env: EditorEnv): PresentSess
     log: [],
     history: result.state.drag ? result.state.history : EMPTY_HISTORY,
   };
-  if (e.kind === 'viewport') return { ...s, live, camera: live.viewport };
+  if (e.kind === 'viewport') {
+    // Share a world centre and relative zoom. Each surface has a different
+    // logical size, so copying the teacher's pixels per unit can invert a zoom.
+    const { cx, cy, zoom } = live.viewport;
+    const ratio = (s.camera?.manual?.ratio ?? 1) * (zoom / s.live.viewport.zoom);
+    return { ...s, live, camera: { ...s.camera, manual: { cx, cy, ratio } } };
+  }
   if (e.kind === 'dragMove' && !s.live.drag?.moved && live.drag?.moved)
     return {
       ...s,
@@ -244,7 +253,7 @@ export function presentAction(s: PresentSession, a: PresentAction, env: EditorEn
 
 /** Publish a measured step frame for gestures without turning it into a manual override. */
 function framing(s: PresentSession, v: Viewport): PresentSession {
-  if ((s.camera && !('bounds' in s.camera)) || viewportProblem(v)) return s;
+  if (viewportProblem(v)) return s;
   const { cx, cy, zoom } = s.live.viewport;
   if (v.cx === cx && v.cy === cy && v.zoom === zoom) return s;
   return { ...s, live: { ...s.live, viewport: v } };

@@ -237,6 +237,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
       'openView',
       'renameView',
       'saveView',
+      'selectedPreview',
       'selectedView',
       'setViewLayer',
       'showFromView',
