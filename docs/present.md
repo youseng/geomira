@@ -43,6 +43,14 @@ To practise checking assumptions, preview the
 privately. Decide whether to give the class a hint about symmetry,
 parallel lines or coincident circles before it sees the special case.
 
+In [Vietnam TST 2018 P1](https://youseng.github.io/geomira/#examples/walk-vntst-2018-p1),
+ask half the class to double the Euler circle from A and the other half
+to find its centre after doubling. Have the groups compare the two ways
+of locating the image of D. For part (b), ask which steps still need
+the condition from part (a). The [coach notes](asia-lesson-notes.md)
+include an allowed position of P where three requested intersections
+disappear. Try that position after the class has handled the general case.
+
 ## Try a two-view lesson
 
 Open a new drawing, paste this into **Text** and apply it. The first view asks the

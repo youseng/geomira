@@ -5,6 +5,11 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### China, Vietnam and Iran lessons (ADR-0312)
+
+- Try 142 more guided problems in **Contest Problems → Lessons**. Search for `CTST2026P23`, `CMO 2027 P10`, `Vietnam TST 2018 P1` or `Iran TST 2015 P18`. Each lesson links back to the original statement. The CMO edition labelled 2027 was held in November 2026.
+- [Prepare a discussion about exceptional cases](docs/asia-lesson-notes.md). The coach notes explain how an endpoint, a different angle convention or parallel lines can change an argument.
+
 ### More guided contest lessons (ADR-0310)
 
 - Teach 190 more problems from IGO Advanced, APMO, RMM, EGMO, Balkan MO, JBMO and the three US series. [Find a lesson by series](docs/examples-source.md#further-teaching-series).

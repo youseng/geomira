@@ -31,6 +31,12 @@ Open [IGO 2026 Advanced P1](../#examples/igo-2026-a1) for the class. Ask where t
 
 When preparing a session, [open the lesson directly](../#examples/walk-igo-2026-a1). Use **Open example** and read the notes in **Layers → Views**. To set the same problem for homework, switch to **Problem** in the preview and share that link. A downloaded teaching file contains the coach’s notes.
 
+## Ask students to test a definition
+
+Open the [China TST 2016 P7 lesson](../#examples/walk-chinatst-2016-p7). Give students a minute to predict what happens if P lies on an altitude. Ask them to name the three points that should define the first circle. Wait for someone to explain why the construction can fail.
+
+Choose **Next** for a position where all three circles exist. Ask which inversion would turn them into lines. Let the class identify a pair of points it would exchange before showing the transformed figure. Return to **Problem** in the preview when you want to share just the original question.
+
 ## Teach from your own file
 
 Choose **Present** beside **View**. On a phone use **View → Present**. Even a figure without saved views gives you a board to explore. If a Text draft is pending, review the prompt before using the last valid drawing.
