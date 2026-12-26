@@ -10,7 +10,7 @@
 
 A = (0, 0) [label_angle=300, label_dist=12]
 B = (6, 0) [label_angle=340, label_dist=12]
-k = param(1/2, 3, 13/6)
+k = param(1, 3, 13/6)
 C = homothety(rotate(B, A, 90), A, k)
 abc = polygon(A, B, C)
 M = midpoint(B, C)

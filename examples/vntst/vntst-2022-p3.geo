@@ -20,7 +20,7 @@ abcd = polygon(A, B, C, D)
 I = intersect(line(A, C), line(B, D))
 ac = segment(A, C) [color=gray, dash=dashed]
 bd = segment(B, D) [color=gray, dash=dashed]
-α = param(5, 30, 26)
+α = param(22, 28, 26)
 G = intersect(rotate(ray(A, I), A, -α), rotate(ray(B, I), B, α))
 E = foot(C, line(A, G))
 F = foot(D, line(B, G))

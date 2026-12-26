@@ -9,7 +9,7 @@
 # Change the sine of half the angle at C while preserving tangency.
 B = (-4, 0) [label_angle=220, label_dist=7]
 C = (4, 0)
-x = param(1/4, 1/2, 1/3)
+x = param(1/4, 2/5, 1/3)
 a = dist(B, C)
 t = a / (1 + x)
 z = a*x / (1 - x - x*x)
