@@ -21,15 +21,15 @@
 # Three angle bisectors extended to the circumcircle
 
 A = (-1.6, 4.7)
-B = (-4, 0)
+B = (-4, 0) [label_angle=180, label_dist=8]
 C = (4, 0) [label_angle=31, label_dist=8]
 abc = polygon(A, B, C)
-I = incenter(A, B, C) [label_angle=169, label_dist=8]
+I = incenter(A, B, C) [label_angle=209, label_dist=8]
 w = circumcircle(A, B, C) [color=gray]
 M_A = intersect(line(A, I), w, other(A)) [label="N"]
 M_B = intersect(line(B, I), w, other(B)) [label="V"]
-M_C = intersect(line(C, I), w, other(C)) [label="U"]
-D = intersect(line(A, I), line(B, C)) [label_angle=225, label_dist=8]
+M_C = intersect(line(C, I), w, other(C)) [label="U", label_angle=121, label_dist=8]
+D = intersect(line(A, I), line(B, C)) [label_angle=334, label_dist=8]
 X = intersect(line(B, M_C), line(C, M_B))
 s_1 = segment(A, M_A) [color=gray, dash=dashed]
 s_2 = segment(B, M_B) [color=gray, dash=dashed]
@@ -38,7 +38,7 @@ u = circumcircle(X, M_B, M_C) [color=blue, layers=rings]
 v = circumcircle(X, B, C) [color=teal, layers=rings]
 S = intersect(u, v, other(X))
 z = circumcircle(S, X, M_A) [color=purple, layers=cross]
-P = intersect(line(B, X), z, other(X))
+P = intersect(line(B, X), z, other(X)) [label_angle=260, label_dist=8]
 Q = intersect(line(C, X), z, other(X)) [label_angle=320, label_dist=8]
 b = line(B, X) [color=blue, layers=cross]
 j = line(C, X) [color=teal, layers=cross]

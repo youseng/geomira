@@ -25,7 +25,7 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 bc = segment(B, C)
-D = on(bc, 16/37) [layers=original]
+D = on(bc, 16/37) [label_angle=235, label_dist=8, layers=original]
 w = circumcircle(A, B, C) [color=gray, layers=original]
 E = intersect(reflect(line(A, D), bisector(B, A, C)), w, other(A)) [layers=original]
 s_1 = segment(A, D) [color=gray, layers=original]
@@ -36,13 +36,13 @@ I = incenter(A, B, C) [label_angle=93, label_dist=8]
 I_B = incenter(A, B, D) [color=blue, label="U"]
 I_C = incenter(A, D, C) [color=blue, label="V"]
 J_B = incenter(A, B, E) [color=teal, label="W"]
-J_C = incenter(A, E, C) [color=teal, label="Z", label_angle=325, label_dist=8]
+J_C = incenter(A, E, C) [color=teal, label="Z", label_angle=350, label_dist=8]
 u = line(A, I) [color=purple, layers=axis]
 v = line(I_B, J_C) [color=purple, layers=diagonals]
 z = line(J_B, I_C) [color=purple, layers=diagonals]
 
 P = intersect(line(B, C), circumcircle(A, I, B), other(B)) [color=orange, layers=marks]
-Q = intersect(line(B, C), circumcircle(A, I, C), other(C)) [color=purple, label_angle=225, label_dist=8, layers=marks]
+Q = intersect(line(B, C), circumcircle(A, I, C), other(C)) [color=purple, label_angle=274, label_dist=8, layers=marks]
 
 apb = arc(A, I, B) [color=orange, layers=fixed]
 aqc = arc(A, I, C) [color=purple, layers=fixed]
