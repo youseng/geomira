@@ -49,6 +49,7 @@ import {
 } from './derived-edit';
 import { addLayer, removeLayer, updateLayer, type LayerOptions } from './layers';
 import type { Registry } from './registry-type';
+import { updateView, moveView, duplicateView, type ViewPatch } from './view-edit';
 import { renameView } from './view-rename';
 import { addView, applyView, removeView } from './views';
 
@@ -70,6 +71,9 @@ export type DocEdit =
   | { readonly kind: 'addDerivedLayer'; readonly spec: DerivedLayerSpec }
   | { readonly kind: 'updateRule'; readonly layerId: string; readonly patch: RulePatch }
   | { readonly kind: 'removeRule'; readonly layerId: string }
+  | { readonly kind: 'updateView'; readonly name: string; readonly patch: ViewPatch }
+  | { readonly kind: 'moveView'; readonly name: string; readonly index: number }
+  | { readonly kind: 'duplicateView'; readonly name: string; readonly to: string }
   | { readonly kind: 'addView'; readonly view: View }
   | { readonly kind: 'applyView'; readonly name: string }
   | { readonly kind: 'removeView'; readonly name: string }
@@ -219,6 +223,12 @@ function step(doc: Document, registry: Registry, e: DocEdit): Step {
       return updateRule(doc, registry, e.layerId, e.patch);
     case 'removeRule':
       return removeRule(doc, registry, e.layerId);
+    case 'updateView':
+      return updateView(doc, e.name, e.patch);
+    case 'moveView':
+      return moveView(doc, e.name, e.index);
+    case 'duplicateView':
+      return duplicateView(doc, e.name, e.to);
     case 'addView':
       return addView(doc, e.view);
     case 'applyView':

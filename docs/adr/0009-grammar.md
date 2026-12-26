@@ -77,7 +77,7 @@ directive     = "@version" , digit , { digit }
               | "@layer" , name , [ "=" , "image" , "(" , name , "," , name , ")" ] , { attr }
                                     (* keys: main, visible, locked, opacity, order;
                                        derived: suffix, exclude *)
-              | "@view" , name , { attr }                   (* keys: layers, viewport *)
+              | "@view" , name , { attr }                   (* keys: layers, viewport, frame, ask, note *)
               | "@viewport" , float , float , float         (* centre x, centre y, zoom *)
               | "@stroke" , string , float , float , float , { float , float } ;
                                     (* hex colour, width in pixels, one or more figure x y pairs *)
@@ -85,7 +85,7 @@ directive     = "@version" , digit , { digit }
 (* ---- attributes ---- *)
 attr          = attrGroup | attrItem ;                      (* bare items in directives only *)
 attrGroup     = "[" , [ attrItem , { "," , attrItem } ] , "]" ;
-attrItem      = key , [ "=" , value , { "," , value } ] ;   (* a list (exclude, layers, viewport)
+attrItem      = key , [ "=" , value , { "," , value } ] ;   (* a list (exclude, layers, viewport, frame)
                                                                takes the rest of its group *)
 value         = float | number | name | "-" , name | string | stars ;
 style keys    : color=word|string, width=float, dash=solid|dashed|dotted, hidden[=true|false],
@@ -184,7 +184,7 @@ measure       = segment | angle | number | expr ;
 ### Statements, attributes, layers
 
 5. One statement per line (the grammar). Attributes are bracket groups; a list-valued key
-   (exclude, layers, viewport) takes the rest of its group; directives also accept bare
+   (exclude, layers, viewport, frame) takes the rest of its group; directives also accept bare
    `key=value` items (`@view v layers=a,-b`, SPEC's spelling). Booleans: `key` is true,
    `key=true|false` explicit; the printer writes `hidden=false` when a style says so (absent and
    false are different Style values). Colours are words or quoted strings; labels quoted.

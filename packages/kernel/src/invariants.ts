@@ -17,6 +17,8 @@ import {
 import { exprEquals, call, ref, refsOf } from './expr';
 import { isImageSuffix, isUserName } from './names';
 
+import { viewProblem } from './view-fields';
+
 export type InvariantCode = 'I1' | 'I2' | 'I3' | 'I4' | 'I5' | 'I6' | 'I7' | 'I8' | 'I9';
 
 export interface InvariantViolation {
@@ -216,6 +218,8 @@ function checkViews(doc: Document, push: Push): void {
   const ids = new Set(doc.layers.map((l) => l.id));
   const names = new Set<string>();
   for (const v of doc.views) {
+    const problem = viewProblem(v);
+    if (problem) push('I7', `view "${v.name}": ${problem}`);
     if (names.has(v.name)) push('I7', `view name "${v.name}" is used twice`);
     names.add(v.name);
     for (const id of Object.keys(v.layerVisibility)) {

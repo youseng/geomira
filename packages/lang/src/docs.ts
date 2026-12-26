@@ -60,8 +60,8 @@ const STATEMENTS: readonly (readonly [string, string])[] = [
     'a derived layer: the image under T of every object of the source layer',
   ],
   [
-    '`@view name [layers=inv,-main] [viewport=cx,cy,zoom]`',
-    'a view: layers shown (name) or hidden (-name), optional viewport',
+    '`@view name [layers=inv,-main] [viewport=cx,cy,zoom] [frame=width,height] [ask="…"] [note="…"]`',
+    'Layers shown (name) or hidden (-name). A frame records two positive canvas sizes in CSS pixels and needs a viewport. Present hides unlisted layers. Omit ask to keep the question or write ask="" to clear it. Questions (400 characters) and private notes (4000) accept line breaks and $$…$$ formulas. The saved file includes notes.',
   ],
   ['`@viewport cx cy zoom`', 'the viewport'],
   ['`# comment`', 'a comment: kept with the statement that follows it (or on the same line)'],
@@ -79,7 +79,7 @@ const ATTRIBUTES: readonly (readonly [string, string])[] = [
   ['claim', 'name'],
   ['triangle', 'acute, scalene, obtuse_at_<vertex>'],
   ['@layer', 'main, visible, locked, opacity, order; derived layers also suffix, exclude'],
-  ['@view', 'layers, viewport'],
+  ['@view', 'layers, viewport, frame, ask, note'],
 ];
 
 /** The reasons of the examples that are Inexact over RationalField (the observed gaps). */
