@@ -12,8 +12,12 @@ window closes or reloads during a lesson. The same interaction has to work offli
 - Open a fresh blank window from the menu click and immediately clear its opener.
   If the window already has one complete `about:blank` entry, keep that page. In
   WebKit, navigating again after dropping the opener would give the page an opaque
-  origin. If the popup starts with zero entries, commit a blank page first.
-  Otherwise Firefox can ignore a reload and leave the audience connected.
+  origin. If the hosted popup starts with zero entries, commit a blank page first.
+  Otherwise Firefox can ignore a reload and leave the audience connected. For a
+  local file use `replaceState(null, '')` in the inherited page instead. A second
+  navigation can remove Chromium's access to a local file's popup. Chromium shows
+  zero entries here until the first refresh. Check the initial history, blank body
+  on refresh, disconnection and one final entry with no state or opener.
   Wait for the blank page to be ready before installing the board CSS from the
   app bundle, including the local label face. Mount the React portal only in this
   initialised blank document. A cancelled opening cannot authorise a later connection.

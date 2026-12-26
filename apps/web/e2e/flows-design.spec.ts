@@ -106,6 +106,22 @@ test('icon buttons are named by their old labels; keyboard focus is visible', as
   expect(outline).toBe('solid2px');
 });
 
+test('Present and the claim field keep a single toolbar row at laptop widths', async ({ page }) => {
+  await openApp(page);
+  await example(page, 'nine-point-circle');
+  const bar = page.getByRole('banner');
+  const claim = bar.getByLabel('Claim to test');
+  const present = bar.getByRole('button', { name: 'Present', exact: true });
+  for (const width of [1280, 1241, 1366, 1380, 1381, 1440]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect(bar).toHaveCSS('height', '60px');
+    await expect(claim).toBeInViewport({ ratio: 1 });
+    await expect(present).toBeInViewport({ ratio: 1 });
+    expect(await bar.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await claim.evaluate((el) => el.clientWidth)).toBeGreaterThan(90);
+  }
+});
+
 /** The WCAG contrast of each element's text with the first opaque background under it. */
 async function contrasts(page: Page, selectors: readonly string[]) {
   return page.evaluate((sels) => {
@@ -145,6 +161,7 @@ for (const scheme of ['light', 'dark'] as const)
     await expect(page.locator('.claim-notices [data-result="true"]')).toBeVisible();
     const found = await contrasts(page, [
       '.brand',
+      '.topbar .claim-form button',
       '.tabs [role="tab"]:not([aria-selected="true"])',
       '.pgroup h4',
       '.tool .k',
