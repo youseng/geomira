@@ -1,5 +1,60 @@
 # STATUS
 
+## Contest archive (ADR-0290, ADR-0291, ADR-0293) • NOT ACCEPTED, integration in progress
+
+### Done
+
+- The 87 earlier main-paper problems and the 17 previous positions give 104 IMO problems from 1959 through 2026. Write-up uses the published questions. See `apps/web/test/historical-index.test.ts`, `imo-examples.test.ts` and the nine `regional-imo-*.test.ts` suites.
+- The 222 regional positions comprise IGO (40 Elementary, 51 Intermediate, 57 Advanced), APMO (15), RMM (13), EGMO (22), Balkan MO (12) and Junior Balkan MO (12). Shared papers are searchable by the names used for their levels. See `apps/web/test/regional-index.test.ts`, the per-contest coordinate checks, `regional-igo-tilework.test.ts` for the 31 polygons of the 2025 Isfahan pattern and `regional-igo-2023-e1.test.ts` for the earlier mosaic.
+- The 201 national positions comprise USAMO including 2020 USOMO (15), USA TST (17), USA TSTST (27), China TST (52), CMO (17), Vietnam TST (23) and Iran TST (50). See `apps/web/test/national-{index,details}.test.ts` and the per-session checks. The team year, printed number and position in the archive can differ. In particular the 42nd CMO, labelled 2027, took place in November 2026.
+- The 510 additions are ordinary editable files. `apps/web/test/regional-archive.test.ts` checks the statement and formula rendering, reference, portable round trip, drawing and any claims. It also repeats recorded Move commands from nearby starting positions. The coordinate checks in `regional-*.test.ts` exercise the givens independently.
+- `apps/web/test/regional-labels.test.ts` checks all 527 drawings in this run after reopening. It checks letter boxes, points and boundaries at two desktop sizes, two phone sizes and a full fit at 800 × 450. This catches the crowded I and Q in JBMO 2026 P4 and the touching circles in EGMO 2023 P6. Of 202 files adjusted in this pass, 199 only change label offsets, including five matching shortlist diagrams. IGO 2022 Advanced P5 is rotated, RMM 2020 P1 uses the same proportions at a different angle and USA TSTST 2016 P6 uses another starting triangle. The statements and dependencies are unchanged.
+- The chooser contains 679 contest entries including the previous 152 on the IMO Shortlist. With the other examples and lessons this gives 694 results. See `apps/web/e2e/{regional-shortlist,regional-present,national-shortlist,national-pwa}.spec.ts` for opening a link, waiting through a presentation, searching, reading a statement, checking the trusted source and going offline. The [source register](examples-source.md) also links to the editable files.
+
+### Not done
+
+Integrated validation remains. The selection is restricted to plane Euclidean geometry. No IMO took place in 1980. No main-paper problem from 1971 or 1972 or USAMO 2022 met this selection. The USA lists have no separate winter 2022 TST.
+
+### Known bugs
+
+A drawing records a starting position. An arbitrary drag can reverse the order of intersections or invalidate a numerical condition. The placement notes give the relevant Move commands. In RMM 2016 P5 the initial position illustrates equality. Move X to try part (a). Construction questions supply the givens for the student. For a variable number of vertices or a family of shapes the note identifies the representative shown.
+
+### Uncertain
+
+The [source register](examples-source.md) records transcriptions, translations and repairs to printing errors. The artwork for IGO 2023 Elementary P1 could not be checked against an original scan. The six polygons and the intervening quadrilateral follow the published solution and a second account. Its orientation and colours may differ. For Iran TST 2026 the English wording comes from archived transcriptions. Chinese and Vietnamese originals have English translations where indicated.
+
+### Changed frozen tests
+
+- [ADR-0290](adr/0290-regional-contests.md), [ADR-0291](adr/0291-imo-history.md) and [ADR-0293](adr/0293-national-geometry.md) → `apps/web/e2e/shortlist.spec.ts` checks all 178 originals, six lessons and the three new counts separately. The initial shortlist still has 152 items.
+- [ADR-0291](adr/0291-imo-history.md) → `apps/web/e2e/imo-examples.spec.ts` counts the previous 17 separately from the earlier 87. `apps/web/test/imo-examples.test.ts` checks the printed wording, including “Prove that” where the previous wording began “Show that”.
+
+### Acceptance command output
+
+Before the last pass on labels, the combined selection at `40440b8c` gave the following local results. The browser selection included desktop, phone and installed-app tests of the archive.
+
+```text
+ Test Files  63 passed (63)
+      Tests  1724 passed (1724)
+   Duration  119.30s
+pnpm build
+✓ built in 39.61s
+✓ built in 40.41s
+  48 passed (6.3m)
+```
+
+Before changing the label offsets, the test added in `d10644e0` identified at least one ambiguous or overlapping letter in 85 of 527 entries. The other 442 passed. The new check and all previous coordinate checks passed after the layout changes. TypeScript and lint passed for the new test.
+
+```text
+pnpm exec vitest run apps/web/test/{regional-*,historical-index,imo-examples,national-index,national-details,shortlist-coverage}.test.ts --maxWorkers=1
+ Test Files  66 passed (66)
+      Tests  2287 passed (2287)
+   Duration  123.19s
+```
+
+### Requests
+
+No dependency changes.
+
 ## Present (ADR-0282–0289) • NOT ACCEPTED, integration in progress
 
 Base: `9a75f34`. The maintainer accepted the three Commands stages before this work started.
