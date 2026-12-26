@@ -1,0 +1,78 @@
+.placement-warning {
+  position: absolute;
+  grid-area: stage;
+  bottom: 44px;
+  left: 10px;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: min(460px, calc(100% - 20px));
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.placement-warning > div {
+  min-width: 0;
+}
+.placement-warning summary {
+  width: fit-content;
+  max-width: 100%;
+  color: var(--accent);
+  cursor: pointer;
+}
+.placement-warning details div {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  max-height: min(22vh, 128px);
+  overflow-y: auto;
+}
+.placement-warning button {
+  flex-shrink: 0;
+  min-height: 36px;
+}
+.app:has(.placement-warning) > .claim-notices {
+  bottom: auto;
+  top: 8px;
+}
+/* The phone footer reserves 48px for status and zoom. Keep those controls
+   reachable even with the side panel open and the diagram only 192px tall. */
+@media (max-width: 760px) {
+  .placement-warning {
+    top: 3px;
+    bottom: auto;
+    left: 4px;
+    max-width: calc(100% - 8px);
+    gap: 10px;
+    padding: 2px 4px 2px 9px;
+    line-height: 1.25;
+  }
+  .side.open > .placement-warning {
+    position: static;
+    flex: none;
+    justify-content: space-between;
+    max-width: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .placement-warning summary {
+    padding-block: 2px;
+  }
+  .placement-warning button {
+    min-height: 44px;
+    padding-inline: 9px;
+  }
+  .placement-warning details div {
+    max-height: min(13vh, 74px);
+  }
+  .app:has(.placement-warning) > .claim-notices {
+    top: auto;
+    bottom: 52px;
+  }
+}

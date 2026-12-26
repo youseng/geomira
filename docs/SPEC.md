@@ -730,6 +730,10 @@ reasons; first the Measurements: every number with its definition and value as s
 each row is one line with an eye that hides or shows its object, ADR-0060, ADR-0275), Layers (shown, active, locked;
 a new layer, a layer's name and "move the selection here" from the panel, ADR-0060), Help.
 Style is edited in the object card. Objects includes the current claim results (ADR-0098).
+For contest examples with documented numerical Move placements, check the recorded
+conditions. While any condition fails, explain the missing premise and suspend the
+matching contest goals. Snap back restores the relevant inputs in one validated,
+undoable edit (ADR-0296).
 View → Settings → Discovery (beta) controls both searches (ADR-0272). The local
 workspace remembers an explicit opt-in when storage permits. A fresh or older workspace
 defaults to off. Documents and URLs cannot change the preference. Turning it off cancels

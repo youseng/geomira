@@ -130,6 +130,31 @@ function measurements(conditions: MoveCondition[], doc: Document) {
   return { exprs, read };
 }
 
+/** Test the recorded premises in the actual figure, even on a locked layer.
+ * No sampling, position search or edit. Several placements can share inputs.
+ * Return only the dependencies of failed tests for a selective restoration. */
+export function checkMove(
+  state: Pick<EditorState, 'doc' | 'values'>,
+  env: EditorEnv,
+  lines: readonly string[],
+) {
+  const { doc, values } = state;
+  const conditions: MoveCondition[] = [];
+  for (const line of lines) {
+    const c = compileMoveCondition(doc, env.registry, line);
+    if (typeof c === 'string') return { error: c } as const;
+    conditions.push(c);
+  }
+  const { exprs, read } = measurements(conditions, doc);
+  const check = addProbes(doc, exprs);
+  const tested = evaluateFrom(values, check.doc, env.registry, FloatField, values.ctx, check.ids);
+  const residuals = read(tested, check.ids);
+  const fails = (i: number) => !withinMoveTolerance([residuals[i] ?? null]);
+  const failed = lines.filter((_, i) => fails(i));
+  const refs = conditions.filter((_, i) => fails(i)).flatMap((c) => c.sides.flatMap(refsOf));
+  return { failed, dependencies: closureOf(doc, refs) } as const;
+}
+
 /** Sample only the dependency closure of the measurements and hypotheses. The figure scale
  * always comes from the full original construction with its candidate point moved. */
 function probes(state: EditorState, env: EditorEnv, id: number, conditions: MoveCondition[]) {

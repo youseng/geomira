@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { AboutContext } from './about';
 import { Board } from './Board';
 import { Boundary } from './Boundary';
@@ -7,6 +7,8 @@ import { PointDialog } from './ConditionDialog';
 import { MoveSuchThat } from './MoveSuchThat';
 import { TraceTool } from './TraceTool';
 import { ClaimFeedback } from './claim-results';
+import { placementIssue } from './contest-placement';
+import { PlacementWarning } from './PlacementWarning';
 import { DialogView } from './DialogView';
 import { PageHeader, ToolFinder } from './PageHeader';
 import { StageFooter } from './StageFooter';
@@ -88,13 +90,20 @@ function StyleCardView({ app }: { app: AppState }) {
 
 function PanelView({ app }: { app: AppState }) {
   const { store, snap } = app.page;
+  const { doc, values, drag } = snap.state;
+  const { registry } = store.env;
+  const issue = useMemo(() => placementIssue(doc, registry, values), [doc, registry, values]);
+  const warning = issue && <PlacementWarning issue={issue} store={store} dragging={!!drag} />;
+  const dock = app.phone && app.panels.open;
   return (
     <ClaimFeedback
       openCount={snap.openCount}
-      doc={snap.state.doc}
-      registry={store.env.registry}
+      doc={doc}
+      registry={registry}
+      issue={issue}
       onJudged={app.onJudged}
     >
+      {!dock && warning}
       <Commands
         store={store}
         size={app.size}
@@ -104,6 +113,7 @@ function PanelView({ app }: { app: AppState }) {
       />
       <Boundary part="panel" onError={app.page.onInternal}>
         <SidePanel
+          placement={dock && warning}
           store={store}
           size={app.size}
           workspace={app.workspace}
