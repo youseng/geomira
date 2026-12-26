@@ -10,8 +10,8 @@ O_1 = (-3.3, 0.75) [color=blue]
 t = param(1.2, 3.8, 2.8)
 B = homothety(rotate(O_1, A, -90), A, 2*sqrt(t))
 O_2 = homothety(translate(A, O_1, B), B, t) [color=teal]
-ω_1 = circle(O_1, A) [color=blue]
-ω_2 = circle(O_2, B) [color=teal]
+ω_1 = circle(O_1, A) [color=blue, label="ω_1"]
+ω_2 = circle(O_2, B) [color=teal, label="ω_2"]
 X = reflect(A, line(O_1, O_2))
 Y = reflect(B, line(O_1, O_2))
 ab = segment(A, B)

@@ -10,7 +10,7 @@ A = (2.6, 4.4)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-ω = circumcircle(A, B, C) [color=blue]
+ω = circumcircle(A, B, C) [color=blue, label="ω"]
 O = circumcenter(A, B, C)
 M = intersect(ω, perp_bisector(B, C), opposite_side(A, line(B, C))) [color=blue]
 K = reflect(A, O) [color=blue]

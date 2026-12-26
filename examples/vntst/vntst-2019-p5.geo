@@ -4,17 +4,17 @@
 # Two circles tangent to radii and a median
 # Source: https://artofproblemsolving.com/community/c6h1812767p12082667
 
-B = (-4, 0) [label_angle=310, label_dist=14]
-C = (4, 0)
-A = (-10, 10.75)
+B = (-3, -1) [label_angle=300, label_dist=18]
+C = (3, 1)
+A = (-10.25, 5.375)
 abc = polygon(A, B, C)
 
-O = circumcenter(A, B, C)
+O = circumcenter(A, B, C) [label_angle=180, label_dist=8]
 w = circle(O, A) [color=gray]
-I = incenter(A, B, C)
+I = incenter(A, B, C) [label_angle=335, label_dist=6]
 i = incircle(A, B, C) [color=gray]
-E = intersect(line(B, I), segment(A, C))
-F = intersect(line(C, I), segment(A, B))
+E = intersect(line(B, I), segment(A, C)) [label_angle=20, label_dist=14]
+F = intersect(line(C, I), segment(A, B)) [label_angle=170, label_dist=13]
 be = segment(B, E) [color=gray]
 cf = segment(C, F) [color=gray]
 ob = segment(O, B) [color=gray, dash=dashed]
@@ -27,13 +27,13 @@ u = circle(U, B) [color=blue, layers=tangent_circles]
 v = circle(V, C) [color=teal, layers=tangent_circles]
 M = intersect(u, w, other(B))
 N = intersect(v, w, other(C))
-P = intersect(line(M, E), w, other(M))
+P = intersect(line(M, E), w, other(M)) [label_angle=10, label_dist=8]
 Q = intersect(line(N, F), w, other(N))
 mp = segment(M, P) [color=blue]
 nq = segment(N, Q) [color=teal]
 K = intersect(line(E, F), line(B, C))
-G = intersect(line(P, Q), line(B, C))
-H = intersect(line(P, Q), line(E, F)) [label_angle=90, label_dist=12]
+G = intersect(line(P, Q), line(B, C)) [label_angle=300, label_dist=8]
+H = intersect(line(P, Q), line(E, F)) [label_angle=160, label_dist=20]
 kc = segment(K, C)
 ke = segment(K, E)
 gq = segment(G, Q) [color=gray]

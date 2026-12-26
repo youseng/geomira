@@ -12,7 +12,7 @@ abc = polygon(A, B, C)
 O = circumcenter(A, B, C)
 ω = circumcircle(A, B, C) [color=blue]
 E = on(segment(A, C), 43/100)
-Γ = circumcircle(A, E, O) [color=teal, width=2]
+Γ = circumcircle(A, E, O) [color=teal, width=2, label="Γ"]
 F = intersect(Γ, line(A, B), other(A))
 P = intersect(Γ, ω, other(A))
 ef = segment(E, F) [color=purple, width=2]
