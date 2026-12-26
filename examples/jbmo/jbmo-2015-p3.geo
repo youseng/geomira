@@ -1,5 +1,5 @@
 @version 2
-@writeup "## JBMO 2015 P3\n\nLet $\\triangle ABC$ be an acute triangle. The lines $l_{1}, l_{2}$ are perpendicular to $AB$ at the points $A, B$ respectively. The perpendicular lines from the midpoint $M$ of $AB$ to the sides of the triangle $AC, BC$ intersect the lines $l_{1}, l_{2}$ at the points $E, F$, respectively. If $D$ is the intersection point of $EF$ and $MC$, prove that\n\n$$\\angle ADB=\\angle EMF$$\n"
+@writeup "## JBMO 2015 P3\n\nLet $ABC$ be an acute triangle. The lines $l_{1}$ and $l_{2}$ are perpendicular to $AB$ at the points $A$ and $B$, respectively. The perpendicular lines from the midpoint $M$ of $AB$ to the lines $AC$ and $BC$ intersect $l_{1}$ and $l_{2}$ at the points $E$ and $F$, respectively. If $D$ is the intersection point of the lines $EF$ and $MC$, prove that\n\n$$\\angle ADB=\\angle EMF.$$\n"
 @title "JBMO 2015 P3"
 # Perpendiculars through the midpoint and the endpoints
 

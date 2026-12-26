@@ -145,3 +145,15 @@ it('switches paper codes without stale year, number or level filters and preserv
     expect(browse(entries, f).map((e) => e.id)).toEqual([id]);
   }
 });
+
+it('preserves paper qualifications that shorter archive transcriptions omitted', () => {
+  const prompt = (id: string) => entries.find((e) => e.id === id)?.question ?? '';
+  expect(prompt('egmo-2025-p3')).toContain('Suppose triangle $ADE$ is acute');
+  expect(prompt('egmo-2025-p3').match(/concyclic and pairwise different/gu)).toHaveLength(2);
+  expect(prompt('egmo-2023-p2')).toContain('the point of intersection of its altitudes');
+  expect(prompt('rmm-2023-p4')).toContain('Given an acute triangle');
+  expect(prompt('rmm-2019-p2')).toContain('is isosceles if');
+  expect(prompt('jbmo-2015-p3')).toContain('to the lines $AC$ and $BC$');
+  expect(prompt('igo-2025-i5')).toContain('$F$ and $E$ the intersections');
+  expect(prompt('igo-2026-i1')).toContain('Let a circle passing through');
+});

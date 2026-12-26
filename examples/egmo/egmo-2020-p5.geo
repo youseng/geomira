@@ -1,5 +1,5 @@
 @version 2
-@writeup "## EGMO 2020 P5\n\nConsider the triangle $ABC$ with $\\angle BCA > 90^{\\circ}$. The circumcircle $\\Gamma$ of $ABC$ has radius $R$. There is a point $P$ in the interior of the line segment $AB$ such that $PB = PC$ and the length of $PA$ is $R$. The perpendicular bisector of $PB$ intersects $\\Gamma$ at the points $D$ and $E$.\n\nProve $P$ is the incentre of triangle $CDE$.\n"
+@writeup "## EGMO 2020 P5\n\nConsider the triangle $ABC$ with $\\angle BCA > 90^{\\circ}$. The circumcircle $\\Gamma$ of $ABC$ has radius $R$. There is a point $P$ in the interior of the line segment $AB$ such that $PB = PC$ and the length of $PA$ is $R$. The perpendicular bisector of $PB$ intersects $\\Gamma$ at the points $D$ and $E$.\n\nProve that $P$ is the incentre of triangle $CDE$.\n"
 @title "EGMO 2020 P5"
 # Two equal lengths and a perpendicular bisector
 

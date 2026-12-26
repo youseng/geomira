@@ -1,5 +1,5 @@
 @version 2
-@writeup "## IGO 2026 Intermediate P1\n\nLet $\\omega$ be a circle with center $O$ and $C$ a point on $\\omega$. A circle passing through $O$ intersects $\\omega$ at two distinct points $A$ and $B$. Prove that if the line $BC$ meets the circumcircle of triangle $OAB$ again at $E$, and $AB$ meets the line $OE$ at $P$, then the circumcircle of triangle $EPC$ is tangent to the line $OC$.\n"
+@writeup "## IGO 2026 Intermediate P1\n\nLet $\\omega$ be a circle with center $O$ and $C$ be a point on $\\omega$. Let a circle passing through $O$ intersect $\\omega$ at two distinct points $A$ and $B$. Prove that if the line $BC$ meets the circumcircle of triangle $OAB$ again at $E$, and $AB$ meets the line $OE$ at $P$, then the circumcircle of triangle $EPC$ is tangent to the line $OC$.\n"
 @title "IGO 2026 Intermediate P1"
 # A circle through the center and a secant through B
 
