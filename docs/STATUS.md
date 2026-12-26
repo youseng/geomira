@@ -1,5 +1,59 @@
 # STATUS
 
+## Live contest goals (ADR-0295, ADR-0296) • NOT ACCEPTED, integration in progress
+
+### Done
+
+- [ISL 2008 G3](adr/0295-shortlist-vertex-order.md) uses the existing three-point arcs for the searches for D and C. All 1,000 sets of five drags (seed 200803, independent offsets from −0.6 to 0.6 for P, Q, A, B and E) retained the angle equalities before and after. Before the change, 437 had a wrong side and failed the goal. These were exactly the same 437 cases. After the change none failed. The claim and tolerances are unchanged. Commit `f7f42b13` reproduced the two failures in `apps/web/test/shortlist-2008-drag.test.ts` before `3eaa3308` corrected the carriers.
+- [Move premises](adr/0296-contest-placements.md) have a persistent warning, a list of affected conditions and a one-click, undoable restoration. Commit `d0c53f0e` first reproduced the false report on moving Q in ISL 2007 G3. The check covers 35 placement commands in 31 examples. This includes the 13 original examples with claims, five more with claims and 13 without. Tests in `apps/web/test/contest-placement.test.ts` include every target, editing other objects, changed ids, exact rational positions, multiple placements, undo, redo, cancellations, locked inputs and portable files.
+- `apps/web/e2e/contest-move-conditions.spec.ts` checks the message before pointer release, an independent worker fallback, two placements together and one without a goal on a 320-pixel phone. An initial local test counted all options including filters, then targeted the matching results. A mobile review found that a floating card could cover part of the figure or zoom controls with a panel open. It now docks above the panel tabs.
+
+### Not done
+
+Complete integrated checks remain. This machine’s browser blocks direct file URLs. The hosted builds were checked locally. Standalone browser checks run in CI.
+
+### Known bugs
+
+Previously downloaded copies of G3 retain their original construction. Open a fresh copy to use the corrected arcs. Snap back checks the recorded numerical premises. Other hypotheses, including vertex order in an arbitrary construction, remain the reader’s responsibility.
+
+### Uncertain
+
+A copy from which the identifying comments have been removed is an ordinary drawing. After reopening a changed file without edit history the original example can supply the affected input positions.
+
+### Changed frozen tests
+
+[ADR-0296](adr/0296-contest-placements.md) → `packages/editor/test/exports.test.ts` adds `checkMove` to the exact list for `./move-such-that`. Existing names and checks remain.
+
+### Acceptance command output
+
+The G3 regression and original 2008 checks, then all placement checks locally.
+
+```text
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Duration  8.89s
+ Test Files  1 passed (1)
+      Tests  42 passed (42)
+   Duration  10.14s
+```
+
+The local Chromium checks included 48 cases on the public build before docking the card. After docking it, the internal tests exercised both panels and the warning. The final public selection included Move, Objects and live verdicts on desktop and phone.
+
+```text
+pnpm --filter @geomira/web build:claims
+✓ built in 51.56s
+✓ built in 36.54s
+  8 passed (59.4s)
+pnpm build
+✓ built in 37.57s
+✓ built in 29.11s
+  18 passed (2.1m)
+```
+
+### Requests
+
+No dependency changes.
+
 ## Contest archive (ADR-0290, ADR-0291, ADR-0293) • ACCEPTED
 
 ### Done
