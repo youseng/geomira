@@ -26,3 +26,9 @@ Existing diagrams need no conversion. The new names are available in search, the
 Existing test lines change as follows. `packages/editor/test/olympiad-search.test.ts` checks that the new direct tool ranks first and still checks both steps of the renamed recipe. `apps/web/test/manual-snippets.test.ts` keeps the original chord-of-contact example as the fourth block and tests the three new blocks. The registry, property, exact-field, discovery, palette and worked example checks gain cases. The desktop references and mobile manual illustrations also reflect the toolbar change in ADR-0306. Screenshot tolerances and masks stay unchanged.
 
 The frozen server-rendering check in `apps/web/test/design.test.tsx` compared raw key characters with serialized HTML. The less-than, greater-than and ampersand shortcuts use character references there. The test encodes the full expected description before comparing it, and the browser check in `focal-tools.spec.ts` also verifies the actual accessible description after decoding.
+
+The command-bar cursor test in `apps/web/e2e/flows-keyboard.spec.ts`
+now checks the exact option name at each prefix. With the cursor at
+`mid`, the `midpoint` command is available. Moving the cursor back to
+`A` drops that command and offers `arc_midpoint`. A substring check
+of the entire list also matched the new Arc midpoint tool description.

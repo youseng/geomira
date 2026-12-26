@@ -47,3 +47,11 @@ checks absence from View, an accessible explanation, toggle by Space
 and focus return to the correct disclosure on Escape. Workspace
 screenshots must show the new header, with existing masks and
 comparison thresholds unchanged.
+
+With the internal claim field enabled, the longer button could squeeze
+“Nine-point circle” at 1,241 pixels. The search input can now yield
+space throughout the single-row range. Between 1,241 and 1,279 pixels
+the View and Export text labels remain and the two decorative arrows
+are hidden. `apps/web/e2e/flows-design.spec.ts` adds the 1,279-pixel
+boundary to the full title, row height, claim width and visibility
+checks. It retains every previous width and threshold.
