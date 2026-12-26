@@ -62,3 +62,25 @@ test('arc midpoint accepts the arc alone or a circle with two endpoints', async 
   expect(await text(page)).toContain('arc_midpoint(c, A, B)');
   expect(errors).toEqual([]);
 });
+
+test('assistive technology receives the actual punctuation keys after HTML decoding', async ({
+  page,
+}) => {
+  const errors = await openApp(page);
+  for (const [label, id, key] of [
+    ['Ellipse', 'ellipse', ')'],
+    ['Hyperbola', 'hyperbola', '>'],
+    ['Parabola', 'parabola', '<'],
+    ['Focus', 'foci', '&'],
+    ['Arc midpoint', 'arc_midpoint', '|'],
+  ] as const) {
+    await choose(page, label);
+    const tool = page.locator('button[data-tool="' + id + '"]').first();
+    await expect(tool).toHaveAttribute('aria-pressed', 'true');
+    const description = await tool.getAttribute('aria-description');
+    expect(description?.startsWith(label + ': ')).toBe(true);
+    expect(description?.endsWith('(key ' + key + ')')).toBe(true);
+    if (description) await expect(tool).toHaveAccessibleDescription(description);
+  }
+  expect(errors).toEqual([]);
+});
