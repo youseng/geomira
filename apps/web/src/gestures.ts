@@ -45,7 +45,16 @@ export interface Hold {
 }
 
 /** Which press a pointer makes: a finger or pen (or a caller that says nothing), or a mouse button. */
-export type Press = 'plain' | 'left' | 'right' | 'pan';
+export type Press = 'plain' | 'left' | 'right' | 'pan' | 'present';
+
+/** On a board a nearby derived dot should not intercept a press right on a vertex. */
+function pointAt(display: DisplayList, q: Vec2, press: Press) {
+  const hits = hitTest(display, q).hits;
+  if (press !== 'present') return hits.find((h) => h.part === 'point');
+  return hits
+    .filter((h) => h.part === 'point' && h.kind === 'point')
+    .sort((a, b) => a.distance - b.distance)[0];
+}
 
 /** The selection box of the Move tool (ADR-0062), in canvas px. */
 export interface BoxHost {
@@ -196,9 +205,9 @@ export class Gestures {
     const s = this.store.current();
     // A right (or middle) press drags nothing: it pans, or opens the style card (ADR-0062).
     const moving = s.tool === 'move' && press !== 'right' && press !== 'pan';
-    const target = moving ? hitTest(display, q).hits.find((h) => h.part === 'point') : undefined;
+    const target = moving ? pointAt(display, q, press) : undefined;
     const point = target !== undefined && this.store.apply({ kind: 'dragStart', id: target.id }).ok;
-    const grab = moving && !point ? this.grabLabel(q, display) : null;
+    const grab = moving && !point && press !== 'present' ? this.grabLabel(q, display) : null;
     const drag = point || grab !== null;
     const empty = moving && press === 'left' && this.box !== null ? 'box' : 'pan';
     const menu = press === 'right';
@@ -211,7 +220,7 @@ export class Gestures {
       grab,
       empty,
       menu,
-      click: press !== 'pan',
+      click: press !== 'pan' && press !== 'present',
     };
     const hold = this.hold;
     if (touch && hold !== null)

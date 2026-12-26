@@ -37,3 +37,18 @@ it('Escape and missing pointer releases cannot leave a drag or pinch alive', () 
   expect(board.current().drag).toBeNull();
   expect(board.current().doc).not.toBe(editor.doc);
 });
+
+it('a nearby derived point cannot steal a drag pressed directly on a free point', () => {
+  const env = { registry };
+  const state = createEditor(parse('A=(0,0)\nB=(12,0)\nM=midpoint(A,B)', registry).doc, env);
+  const board = new PresentStore(state, env);
+  const viewport = { cx: 0, cy: 0, zoom: 1 };
+  board.dispatch({ kind: 'framing', viewport });
+  const gestures = new Gestures(board);
+  const display = layout(presentScene(state, 0), { size: { width: 800, height: 450 }, viewport });
+  gestures.down(1, { x: 400, y: 225 }, display, false, 'present');
+  gestures.move(1, { x: 400, y: 210 }, display);
+  gestures.up(1, { x: 400, y: 210 }, display);
+  expect(board.getSnapshot().camera).toBeNull();
+  expect(board.current().values.values.get(1)).toMatchObject({ kind: 'point', x: 0, y: 15 });
+});
