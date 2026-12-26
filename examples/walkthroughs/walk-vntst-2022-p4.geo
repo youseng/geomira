@@ -58,7 +58,7 @@ Q = intersect(ih, line(A, C)) [layers=part_b]
 bp = segment(B, P) [layers=part_b]
 s = circumcircle(A, P, Q) [color=purple, layers=goal]
 ai = line(A, I) [color=purple, layers=goal]
-L = intersect(s, w, other(A)) [color=purple, layers=goal]
+L = intersect(s, w, other(A)) [color=purple, label_angle=315, label_dist=11, layers=goal]
 
 eg = segment(E, G) [color=orange, layers=right]
 fg = segment(F, G) [color=orange, layers=right]
