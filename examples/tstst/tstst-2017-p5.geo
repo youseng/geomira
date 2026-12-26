@@ -20,7 +20,7 @@ E = foot(J, B, C)
 F = foot(K, B, C)
 name = text(rotate(E, J, 180), "ω_B") [color=teal, label_angle=72, label_dist=15]
 jk = segment(J, K) [color=gray, dash=dashed]
-P = intersect(ad, line(J, K))
+P = intersect(ad, line(J, K)) [label_angle=330, label_dist=16]
 X = intersect(line(B, I), line(C, P))
 Y = intersect(line(C, I), line(B, P))
 bi = segment(B, I) [color=gray]

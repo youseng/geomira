@@ -5,6 +5,11 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### National contests and selection tests (ADR-0293)
+
+- Browse USAMO, USA TST, USA TSTST, CMO, China TST, Vietnam TST and Iran TST from 2015 through the 2026 sittings. Use `USOMO` for the 2020 online paper. Look for the CMO sitting year under the title.
+- Search for `China TST 2017 P28` to go straight to the question. In **Vietnam TST 2018 P1**, switch between the two parts using **Layers**.
+
 ### IMO geometry since 1959 (ADR-0291)
 
 - Browse [104 IMO questions](docs/examples-source.md#imo-geometry-19592026) with editable figures. The 87 additions cover 1959 through 2014. The 17 later diagrams now carry the wording of the English papers.

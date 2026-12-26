@@ -694,9 +694,13 @@ figure carries those it uses. Ready-made ones are offered as examples (ADR-0281)
 best-effort browser state, never geometry history or evidence of a saved document.
 First-use guidance cannot replace existing geometry or unapplied text. See docs/workspace.md.
 
-The contest browser (ADR-0290, ADR-0291) opens on the IMO Shortlist. Include the main IMO
+The contest browser (ADR-0290, ADR-0291, ADR-0293) opens on the IMO Shortlist. Include the main IMO
 plane geometry problems from 1959, keeping the original problem numbers. Include the plane geometry
 positions from IGO, APMO, RMM, EGMO, Balkan MO and Junior Balkan MO in both builds.
+From 2015 include USAMO, USA TST and TSTST, CMO, China TST, Vietnam TST and Iran TST.
+Keep a unique position across multiple sessions and name the round when numbering restarts.
+A CMO entry gives the sitting year along with its archive year. A source can be an English
+transcription or a translation of a cited original.
 The source register in [examples-source.md](examples-source.md) identifies the papers
 and exclusions. Search by topic or paper code, and filter by contest, level, year and number.
 Preview a question or diagram before opening it. A link to a bundled paper or position follows

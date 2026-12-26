@@ -10,7 +10,7 @@ A = (-2.5, 8.75)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-O = circumcenter(A, B, C)
+O = circumcenter(A, B, C) [label_angle=115, label_dist=8]
 H = orthocenter(A, B, C)
 p_A = perp_bisector(A, H) [color=gray, dash=dashed]
 X_A = intersect(p_A, segment(A, B))
