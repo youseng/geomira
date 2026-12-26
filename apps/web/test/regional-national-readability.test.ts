@@ -108,11 +108,14 @@ it('keeps the letter positions distinct near the centroid in China TST 2015 P9',
 });
 
 it.each([
+  ['chinatst-2022-p8', 'W'],
   ['usatst-2016-p2', 'B D S_1 T'],
+  ['usatst-2024-p2', 'D Q'],
   ['tstst-2016-p6', 'B C_2 F K M'],
   ['tstst-2017-p5', 'P'],
   ['tstst-2018-p3', 'I O Q Y'],
   ['tstst-2022-p6', 'O'],
+  ['tstst-2025-p9', 'B_1 C_1'],
 ])('%s keeps the nearest point to each crowded label unambiguous', (id, names) => {
   for (const view of views(id).all) {
     for (const name of names.split(' ')) {

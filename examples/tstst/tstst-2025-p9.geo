@@ -9,8 +9,8 @@ B = (-4, 0) [label_angle=234, label_dist=18]
 C = (4, 0)
 abc = polygon(A, B, C)
 H = orthocenter(A, B, C)
-B_1 = on(segment(A, B), 9/20) [label_angle=321, label_dist=17]
-C_1 = on(segment(A, C), 19/100) [label_angle=81, label_dist=20]
+B_1 = on(segment(A, B), 9/20) [label_angle=315, label_dist=11]
+C_1 = on(segment(A, C), 19/100) [label_angle=260, label_dist=10]
 g = line(B_1, C_1)
 b = line(B, H) [color=gray]
 c = line(C, H) [color=gray]
