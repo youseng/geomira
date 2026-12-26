@@ -48,7 +48,8 @@ access to an already reloadable window during a second navigation. It now keeps 
 check. The test now starts on an empty page supplied locally at the target origin, disconnects and
 checks offline status before loading the single file, after loading it and again after saving.
 The app still makes just one request for the locally supplied HTML. The local-file projector passed in round five. The internal header now keeps
-the full classroom title in local testing. Two desktop references await review after that change.
+the full classroom title at the tested widths locally and in CI. The two updated desktop
+references have been reviewed. The next run checks them in the complete internal suite.
 
 ### Uncertain
 
@@ -233,6 +234,40 @@ pnpm --filter @geomira/web exec vite build --mode claim-engine
 Running 15 tests using 1 worker
   15 passed (1.9m)
 ```
+
+Local `pnpm verify` on `5f6e2cad` ran with one test worker. It met the original time limits.
+
+```text
+✔ no dependency violations found (1630 modules, 10047 dependencies cruised)
+ Test Files  886 passed (886)
+      Tests  7556 passed (7556)
+   Duration  3032.52s
+Branches     : 90.17% ( 28429/31526 )
+Lines        : 98.07% ( 27959/28508 )
+```
+
+[Round six](https://github.com/youseng/geomira/actions/runs/51920786774) at `a20b58ad`
+passed verification, exports and the public browser suite. The title now fits at the ten widths in the internal test.
+The two internal workspace and Claims screenshots differed from the earlier references.
+The five internal timing checks depend on the desktop suite and did not run.
+
+```text
+ Test Files  886 passed (886)
+      Tests  7556 passed (7556)
+   Duration  809.40s
+pnpm build                         14.59s + 10.80s
+pnpm e2e                           1731 passed (45.7m)
+pnpm --filter @geomira/web build:claims   9.96s + 7.70s
+pnpm --filter @geomira/web e2e:claims     2 failed, 5 did not run, 1542 passed (27.2m)
+```
+
+The [visual review](https://github.com/youseng/geomira/actions/runs/51920786837) passed
+all seven public references, the internal phone, four WebKit focus cases and the 13 projector
+and recovery cases. In artifact `17901099003` the native desktop images changed only in the header
+between rounds five and six. The full title was visible in each. Compared with Playwright's
+actual captures, the workspace was identical and 27 pixels of Claims differed by one channel
+level. Commit `429d04e9` uses the two native captures directly with the existing seed mask and
+comparison limit.
 
 ### Requests
 
