@@ -9,6 +9,7 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 - Try 142 more guided problems in **Contest Problems → Lessons**. Search for `CTST2026P23`, `CMO 2027 P10`, `Vietnam TST 2018 P1` or `Iran TST 2015 P18`. Each lesson links back to the original statement. The CMO edition labelled 2027 was held in November 2026.
 - [Prepare a discussion about exceptional cases](docs/asia-lesson-notes.md). The coach notes explain how an endpoint, a different angle convention or parallel lines can change an argument.
+- In the IMO and Shortlist set, try the [polygon area lesson](https://youseng.github.io/geomira/#examples/walk-imo-2006-p6) before revealing the largest triangle. Look for [exceptional positions](docs/lesson-configurations.md) after the general case. The angle sliders in IMO 2006 P1 and 2022 P4 and their Shortlist counterparts now preserve the hypotheses with the starting vertices.
 
 ### More guided contest lessons (ADR-0310)
 

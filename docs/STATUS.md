@@ -1,5 +1,42 @@
 # STATUS
 
+## National contest lessons and classroom review (ADR-0312) • ACCEPTED
+
+### Done
+
+- `apps/web/test/asia-lessons.test.ts` and `apps/web/test/contest-lessons.test.ts` pair 52 China TST, 17 CMO, 23 Vietnam TST and 50 Iran TST entries with their original problem files. Each teaching copy retains the exact Write-up. The 142 new lessons bring the contest total to 516.
+- `apps/web/e2e/asia-walkthroughs.spec.ts` switches between China, Iran and Vietnam, opens the statement and then presents the first question with the private note withheld. It runs on desktop and phone.
+- The [coach notes](asia-lesson-notes.md) give 28 reproducible checks. The [Shortlist notes](lesson-configurations.md) now include the distinct-point convention in 2022 G4. The review of all 184 IMO and Shortlist entries led to changes in 57 teaching files. Students see symbols defined in the question and have time to predict the largest triangle in IMO 2006 P6 before the reveal.
+- `apps/web/test/lesson-parameters.test.ts` checks opposite slices in that lesson and ISL 2006 G10. It also checks two angle sliders with both archive and teaching files, including the Shortlist aliases. These ranges apply to the starting vertices. Seven of the eight slider tests failed with the former ranges. The three affected paper files change only their slider bounds.
+
+### Not done
+
+- This batch has no Malaysian teaching copies. The compass exercise still opens only its statement and the two given points. The browser checks used virtual displays.
+
+### Known bugs
+
+- In 68 of the 516 contest lessons, dragging a point can reveal a supporting line or circle in at least one view. No such drag is needed to advance. The earlier caveat about larger text on crowded boards still applies.
+
+### Uncertain
+
+- Official solutions and published diagrams sometimes require a distinct point, a particular ray or a finite intersection. The linked checks explain what changes under other readings. A numerical claim only checks the displayed configuration.
+
+### Changed frozen tests
+
+None.
+
+### Acceptance command output
+
+- Focused lesson, archive, index, placement and parameter tests with `pnpm exec vitest run` in nine files
+  `Test Files 9 passed (9)`, `Tests 625 passed (625)`.
+- Public desktop and phone tests with `pnpm exec playwright test` in the lesson, archive and manual suites
+  `35 passed (5.2m)`. The new test selects **Statement** before inspecting the article.
+- The read-back and framing audit covered 3,554 steps, 3,489 distinct drawings summed per lesson, 888 numerical claims and 15,480 size and control combinations at standard text size. The new 142 files contributed 1,036 steps, 1,028 distinct drawings and 342 claims.
+
+### Requests
+
+None.
+
 ## Regional and US contest lessons (ADR-0310–0311) • ACCEPTED
 
 ### Done

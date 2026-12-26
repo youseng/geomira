@@ -37,7 +37,9 @@ Four combinatorial problems are outside this collection. They concern counts for
 
 Each [walkthrough file](../examples/walkthroughs/) keeps its paper’s exact Write-up and has a separate title, sequence of prompts, diagrams and private notes. The questions and coaching material are written for Geomira. The mathematical approaches draw on the [official solutions](https://www.imo-official.org/problems/) linked by year above as well as independent derivations. Numerical checks in the diagrams apply to the displayed configurations.
 
-For [2008 G2](https://youseng.github.io/geomira/#examples/walk-isl-2008-g2), [2009 G8](https://youseng.github.io/geomira/#examples/walk-isl-2009-g8), [2024 G3](https://youseng.github.io/geomira/#examples/walk-isl-2024-g3) and [2024 G6](https://youseng.github.io/geomira/#examples/walk-isl-2024-g6), the teaching copies distinguish the order or ray conventions used in the printed solutions. [Coach checks with coordinates](lesson-configurations.md) explain what can change outside those cases. Keep that page private during the exercise.
+For [2008 G2](https://youseng.github.io/geomira/#examples/walk-isl-2008-g2), [2009 G8](https://youseng.github.io/geomira/#examples/walk-isl-2009-g8), [2024 G3](https://youseng.github.io/geomira/#examples/walk-isl-2024-g3) and [2024 G6](https://youseng.github.io/geomira/#examples/walk-isl-2024-g6), the teaching copies distinguish the order or ray conventions used in the printed solutions. [Coach checks with coordinates](lesson-configurations.md) cover those and seven further cases, including coincident points in [2022 G4](https://youseng.github.io/geomira/#examples/walk-isl-2022-g4). Keep that page private during the exercise.
+
+For a slider exercise with the supplied starting points, use 10°–45° in IMO 2006 P1 / ISL 2006 G1 to keep P inside the triangle. In IMO 2022 P4 / ISL 2022 G1 the range 40°–65° keeps the pentagon convex and preserves both stated orders on the lines through A. Moving other vertices can change which angles are valid.
 
 ### Further teaching series
 

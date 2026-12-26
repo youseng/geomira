@@ -8,7 +8,7 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
-θ = param(5, 45, 18)
+θ = param(10, 45, 18)
 α = (angle(A, B, C)+angle(B, C, A))/2
 P = intersect(rotate(ray(B, C), B, θ), rotate(ray(C, B), C, θ-α))
 s_1 = segment(P, B) [color=teal]
