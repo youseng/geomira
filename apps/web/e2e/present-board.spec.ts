@@ -129,6 +129,11 @@ test('clicker keys stop at either end, ignore repeats and F5, and clear a pillâ€
   await page.keyboard.press('F5');
   await expect(view(page)).toHaveValue('0');
   await menu(page);
+  await expect(board(page)).toBeFocused();
+  await menu(page);
+  await page.keyboard.press('Space');
+  await expect(view(page)).toHaveValue('1');
+  await menu(page);
   await page.getByText('Keyboard shortcuts').click();
   await expect(page.getByText('Shift+Space')).toBeVisible();
   await page.keyboard.press('Escape');

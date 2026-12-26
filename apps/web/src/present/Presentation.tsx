@@ -129,8 +129,9 @@ export function Presentation({ store, exit }: Props) {
           />
           <Controls
             {...{ session, act, options, needsFit, menu, phone, idle }}
-            toggle={() => {
+            toggle={(event) => {
               setMenu(!menu);
+              if (menu || event.detail > 0) focus();
             }}
             fit={() => {
               fit();
