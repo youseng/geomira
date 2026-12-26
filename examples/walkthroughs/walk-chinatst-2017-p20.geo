@@ -28,14 +28,14 @@ b = (s + sqrt(s*s - 4*p))/2
 c = (s - sqrt(s*s - 4*p))/2
 B = homothety(rotate(J, E, -90), E, b)
 C = homothety(rotate(J, E, 90), E, c) [label_angle=75]
-D = tangent_point(B, ω, far_from(E)) [color=blue]
+D = tangent_point(B, ω, far_from(E)) [color=blue, width=2.5]
 F = tangent_point(C, ω, far_from(E)) [color=blue]
 A = intersect(line(B, D), line(C, F))
 ad = segment(A, D)
 af = segment(A, F)
 df = segment(D, F) [color=teal, width=2]
 g = line(B, C) [hidden]
-B_1 = intersect(perp(B, g), line(D, F)) [color=teal, label_angle=280, label_dist=11]
+B_1 = intersect(perp(B, g), line(D, F)) [color=teal, label_angle=280, label_dist=11, width=2.5]
 C_1 = intersect(perp(C, g), line(D, F)) [color=teal, label_angle=290, label_dist=11]
 bb = segment(B, B_1) [color=teal]
 cc = segment(C, C_1) [color=teal]
@@ -44,8 +44,8 @@ Y = intersect(g, line(Z, C_1))
 xy = segment(X, Y)
 xz = segment(X, Z)
 yz = segment(Y, Z)
-H = intersect(line(E, Z), line(D, F)) [color=purple, label_angle=45]
-K = foot(Z, D, F) [color=purple, label_angle=145]
+H = intersect(line(E, Z), line(D, F)) [color=purple, label_angle=45, width=2.5]
+K = foot(Z, D, F) [color=purple, label_angle=145, width=2.5]
 zk = segment(Z, K) [color=purple]
 
 ed_ED = segment(E, D) [color=orange, layers=contacts]
