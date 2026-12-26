@@ -8,6 +8,7 @@ import { HeaderIcon } from './HeaderIcon';
 import type { EditorState } from '@geomira/editor/state';
 import { assertNever } from '@geomira/num/assert';
 import type { Scene } from '@geomira/scene/types';
+import type { Size } from '@geomira/scene/viewport';
 import type { Box } from './card-place';
 import { ClaimsPanel } from './panels/ClaimsPanel';
 import { HelpPanel } from './panels/HelpPanel';
@@ -51,6 +52,7 @@ export interface SidePanelProps {
   readonly store: EditorStore;
   readonly state: EditorState;
   readonly scene: Scene;
+  readonly size?: Size | null;
   /** Ids of the curves not drawable at the current zoom (ADR-0023). */
   readonly undrawable: readonly number[];
   readonly runs: TestRuns;
@@ -82,6 +84,7 @@ type BodyProps = Pick<
   | 'onRelated'
 > & {
   readonly coincident: number;
+  readonly size: Size | null;
   readonly applier: TextApplier;
   readonly wrapScript: boolean;
   readonly showDiscovery: boolean;
@@ -103,6 +106,7 @@ const Body = memo(function Body({
   discovery,
   claimBox,
   coincident,
+  size,
   applier,
   wrapScript,
   showDiscovery,
@@ -127,7 +131,7 @@ const Body = memo(function Body({
         />
       );
     case 'Layers':
-      return <LayersPanel store={store} state={state} coincident={coincident} />;
+      return <LayersPanel store={store} state={state} coincident={coincident} size={size} />;
     case 'Claims':
       if (!CLAIM_TESTING)
         return <TextPanel state={state} applier={applier} wrapScript={wrapScript} />;
@@ -159,7 +163,6 @@ export function SidePanel(props: SidePanelProps) {
   const { store, scene, runs, discovery, onTab, open } = props;
   const tab = !CLAIM_TESTING && props.tab === 'Claims' ? 'Text' : props.tab;
   const state = useSettled(props.state);
-  const applier = store.textDraft;
   return (
     <aside
       className={`side${open ? ' open' : ''}${props.workspace?.prefs.compact === true ? ' compact' : ''}`}
@@ -204,7 +207,8 @@ export function SidePanel(props: SidePanelProps) {
           discovery={discovery}
           claimBox={props.claimBox}
           coincident={scene.coincident.length}
-          applier={applier}
+          size={props.size ?? null}
+          applier={store.textDraft}
           wrapScript={props.workspace?.prefs.wrapScript ?? true}
           showDiscovery={props.workspace?.prefs.discoveryBeta ?? false}
           undrawable={props.undrawable}

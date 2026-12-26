@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { layerNameProblem, nextLayerName, selectionEdit } from '@geomira/editor/selection-actions';
 import type { EditorState } from '@geomira/editor/state';
 import type { Layer } from '@geomira/kernel/document';
+import type { Size } from '@geomira/scene/viewport';
 import { HeaderIcon } from '../HeaderIcon';
 import type { EditorStore } from '../store';
 import { ViewsPanel } from './ViewsPanel';
@@ -11,6 +12,7 @@ export interface LayersPanelProps {
   readonly state: EditorState;
   /** Images not drawn because they coincide with their drawn sources (SPEC §13). */
   readonly coincident: number;
+  readonly size?: Size | null;
 }
 
 /** A derived layer's rule in words: "image of main under t". */
@@ -50,11 +52,11 @@ function LockBox({ store, layer, index }: { store: EditorStore; layer: Layer; in
  * and (ADR-0060) a NEW LAYER (it becomes the active one), a layer's new name, and "move the
  * selection here"; then the views (ViewsPanel, v1.1).
  */
-export function LayersPanel({ store, state, coincident }: LayersPanelProps) {
+export function LayersPanel({ store, state, coincident, size }: LayersPanelProps) {
   return (
     <>
       <LayerList store={store} state={state} coincident={coincident} />
-      <ViewsPanel store={store} state={state} />
+      <ViewsPanel store={store} state={state} size={size ?? null} />
     </>
   );
 }
