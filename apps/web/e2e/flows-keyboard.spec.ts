@@ -30,7 +30,7 @@ test('after choosing an example the canvas has the focus: a letter is no other e
   page,
 }) => {
   await openApp(page);
-  const examples = page.getByRole('button', { name: 'ISL Examples', exact: true });
+  const examples = page.getByRole('button', { name: 'Contest Problems', exact: true });
   await selectExample(page, 'euler-line');
   await expect(page.getByLabel('Geometry canvas')).toBeFocused();
   const text = page.getByLabel('Text', { exact: true });

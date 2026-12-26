@@ -16,6 +16,7 @@ export interface HeaderProps {
   /** The tool search. A phone has it beside the command bar instead (ADR-0275). */
   readonly search?: ReactNode;
   readonly panels?: { readonly expanded: boolean; readonly toggle: () => void };
+  readonly discoverySetting?: ReactNode;
   readonly workspaceActions?: (close: () => void) => ReactNode;
   readonly persistence?: ReactNode;
   readonly documents?: ReactNode;
@@ -136,7 +137,7 @@ function ExamplesButton({ browse }: { browse: () => void }) {
       onMouseDown={(event) => {
         event.preventDefault();
       }}
-      title="Browse contest geometry, lessons and other examples"
+      title="Browse contest problems, lessons and other examples"
       aria-haspopup="dialog"
       onClick={(event) => {
         // WebKit need not focus a clicked button. Give Escape a consistent return target.
@@ -145,7 +146,7 @@ function ExamplesButton({ browse }: { browse: () => void }) {
       }}
     >
       <HeaderIcon name="book" />
-      ISL Examples
+      Contest Problems
     </button>
   );
 }
@@ -194,6 +195,12 @@ function MoreMenu(p: HeaderProps) {
     <Menu label="More actions" glyph="more" title="More actions" iconOnly>
       {(close) => (
         <>
+          {p.discoverySetting && (
+            <>
+              {p.discoverySetting}
+              <hr />
+            </>
+          )}
           <MenuItem onClick={p.onTools} close={close}>
             My tools
           </MenuItem>

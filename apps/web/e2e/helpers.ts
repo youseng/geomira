@@ -23,7 +23,7 @@ export async function expectSavedFigure(page: Page, title = 'Untitled') {
 
 /** Open a bundled example through the same preview and selection flow used in class. */
 export async function selectExample(page: Page, id: string) {
-  await page.getByRole('button', { name: 'ISL Examples', exact: true }).click();
+  await page.getByRole('button', { name: 'Contest Problems', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Examples' });
   await dialog.getByRole('button', { name: 'Clear filters' }).click();
   await dialog.locator('[role="option"][id="' + id + '"]').click();

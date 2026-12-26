@@ -5,7 +5,7 @@ import { boardButton, closeBoard } from './present-helpers';
 test('the phone can start a lesson and still open it for editing', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 664 });
   const errors = await openApp(page, './index.html');
-  const examples = boardButton(page, 'ISL Examples');
+  const examples = boardButton(page, 'Contest Problems');
   await examples.tap();
   const dialog = page.getByRole('dialog', { name: 'Examples' });
   await dialog.getByLabel('Collection', { exact: true }).selectOption({ label: 'Lessons' });

@@ -14,7 +14,7 @@ The editor puts the drawing in the center. Use the palette or the command bar to
 
 Open a closed panel with **View → Show panels** or the **Figure panels** button. On a wide display, drag the divider to adjust its width. Use **×** for more canvas space. On a tablet or phone the panels may start closed.
 
-![View menu open above the Nagel line with Theme, Wrap script lines and Discovery settings](../manual/view.png 'The View menu controls the canvas and panels. The construction remains in the Text panel.')
+![View menu open above the Nagel line with Theme and Wrap script lines](../manual/view.png 'The View menu controls the canvas and panels. The construction remains in the Text panel.')
 
 ## Move around a large drawing
 
@@ -43,6 +43,6 @@ The strip under the figure names the active tool, current picks and next input. 
 
 ## Set up the editor
 
-In **View → Settings**, select **System**, **Light** or **Dark** for the theme. On a dark canvas the editor lightens drawing colors for contrast. Your file and exports retain their original colors. **Wrap script lines** changes how long definitions fit the panel. **Discovery (beta)** adds the two [searches for geometric relationships](discover.html). Preferences such as panel width, pins and theme belong to this browser.
+In **View → Settings**, select **System**, **Light** or **Dark** for the theme. On a dark canvas the editor lightens drawing colors for contrast. Your file and exports retain their original colors. **Wrap script lines** changes how long definitions fit the panel. Under **More actions** (⋯), **Discovery (beta)** adds the two [searches for geometric relationships](discover.html). Preferences such as panel width, pins and theme belong to this browser.
 
-Open **View → Getting started** to revisit the initial guidance. The document menu leads to [files and recovery](files.html). The book icon opens [ISL Examples](archive.html). **⋯** includes **My tools**, **Shortcuts and tools**, **Documentation**, **About Geomira**, **Language reference** and [diagnostic tools](troubleshooting.html).
+Open **View → Getting started** to revisit the initial guidance. The document menu leads to [files and recovery](files.html). The book icon opens [Contest Problems](archive.html). **⋯** includes **My tools**, **Shortcuts and tools**, **Documentation**, **About Geomira**, **Language reference** and [diagnostic tools](troubleshooting.html).

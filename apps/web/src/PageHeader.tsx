@@ -1,5 +1,5 @@
 import { ToolSearch } from './ToolSearch';
-import { WorkspaceActions } from './WorkspaceActions';
+import { DiscoverySetting, WorkspaceActions } from './WorkspaceActions';
 import type {} from '@geomira/scene/types';
 import type {} from '@geomira/scene/viewport';
 import { Header } from './Header';
@@ -42,6 +42,7 @@ export function PageHeader({
         },
       }}
       search={app.phone ? null : <ToolFinder app={app} />}
+      discoverySetting={<DiscoverySetting workspace={app.workspace} />}
       workspaceActions={(close) => (
         <WorkspaceActions
           workspace={app.workspace}

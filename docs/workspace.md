@@ -8,7 +8,7 @@ or [moving a construction from GeoGebra](https://youseng.github.io/geomira/docs/
 The [illustrated walkthroughs](https://youseng.github.io/geomira/guide.html) are also
 available. The installed app keeps both offline. The single-file edition links to the website.
 
-Choose **ISL Examples** beside the Geomira logo. It opens the **IMO Shortlist** (2006–2025) first. Use the collection menu to switch to **IMO** (1959–2026), **Lessons**, a regional or national paper, **Others** or **All examples**. Filter by year and number or search for a term like `excentre` or a code like `2025 G3`. Switch between **Diagram** and **Statement** to preview a problem. Click **Open example** or double-click a row. With a keyboard, use the arrows in the list and press Enter. The browser remembers your filters until you reload.
+Choose **Contest Problems** beside the Geomira logo. It opens the **IMO Shortlist** (2006–2025) first. Use the collection menu to switch to **IMO** (1959–2026), **Lessons**, a regional or national paper, **Others** or **All examples**. Filter by year and number or search for a term like `excentre` or a code like `2025 G3`. Switch between **Diagram** and **Statement** to preview a problem. Click **Open example** or double-click a row. With a keyboard, use the arrows in the list and press Enter. The browser remembers your filters until you reload.
 
 Try `IGO 2025 E1` for the tilework or `EGMO2025P3` for an orthocentre problem. An exact contest code can switch the collection and clear conflicting filters. For IGO use E for Elementary, I for Intermediate or A for Advanced. The Free group uses the Advanced paper. Choose **Balkan MO** for the senior paper, **JBMO** for the junior paper.
 
@@ -36,7 +36,7 @@ Euler line, antipode, midline, medial and orthic triangles, Simson line, Miquel 
 a construction that is not a tool. Choosing it chooses its first tool and shows its numbered
 steps in a message until you close it. Arrow keys choose a result; Enter selects it;
 Escape closes the list. Selection-first inputs work just as they do in the palette. Recent
-tools reuse the same catalog. Turn on **View → Settings → Discovery (beta)** to add
+tools reuse the same catalog. Turn on **More actions (⋯) → Discovery (beta)** to add
 **Find facts** and **Find positions** to the **Discover** group. Search for either action by its full name.
 
 ## Present a figure
@@ -131,7 +131,7 @@ Segments and arcs include both endpoints. A line spans parameters −2 to 3 in i
 
 ## Explore a drawing
 
-First open **View** (the eye icon) and check **Discovery (beta)** under **Settings**. It starts off.
+Open **More actions** (⋯) and check **Discovery (beta)**. It starts off.
 This switch enables both searches. They can miss useful relations or suggest routine ones.
 The browser remembers your choice if it can save workspace settings. Sharing a drawing leaves
 the recipient’s choice alone.
@@ -235,7 +235,7 @@ The width is constrained to preserve drawing space. Collapse and resize preserve
 and do not add geometry undo entries.
 
 The top bar goes from your work to its output: the file and its save state, undo and redo, **Find a
-tool**, then **ISL Examples**, **View** and the panels, then **Share**, **Export** and more actions.
+tool**, then **Contest Problems**, **View** and the panels, then **Share**, **Export** and more actions.
 
 On phones, a tab opens a panel that slides up under the drawing. **Expand panel** and **Compact
 panel** change its editing space. The figure stays above it. Use **Hide panels** to return to drawing. At short heights, **View → Show all tools** reveals
@@ -253,7 +253,7 @@ The dismissible **Getting started** guide offers points, a starter triangle, sea
 It never replaces existing geometry or unapplied text. Starting an action clears the guide
 from the canvas. The document title opens File. The save status opens Recovery. **View** includes
 Pan canvas, Show panels, Getting started and Settings. **More actions** (⋯) contains
-help, reference links and diagnostic tools. **ISL Examples** and **Export** open directly from the toolbar.
+help, reference links and diagnostic tools. **Contest Problems** and **Export** open directly from the toolbar.
 
 Panel layout, recent and pinned tools and guide dismissal are best-effort preferences in this browser.
 They are separate from saved constructions, downloads and geometry history. If preference

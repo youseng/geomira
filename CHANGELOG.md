@@ -5,6 +5,11 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### Toolbar (ADR-0306)
+
+- Open **Contest Problems** (the book on phones) for the full archive. The shortlist is still the default collection.
+- Switch **Discovery (beta)** on or off in **More actions** (⋯). **View → Settings** keeps the theme and script wrapping controls. Existing preferences carry over.
+
 ### Documentation and walkthroughs (ADR-0294, ADR-0297)
 
 - Open **More actions → Documentation**. The [manual](https://youseng.github.io/geomira/docs/) covers the workspace, constructions, tools, commands, discovery, lessons and publishing. Press `/` to search for a name, a function or a contest code. Choose a screenshot to enlarge it.
@@ -28,7 +33,7 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ### Regional geometry problems (ADR-0290)
 
-- Open **ISL Examples** for all three IGO levels, APMO, RMM, EGMO, Balkan MO and JBMO from 2015 through 2026. Search for `IGO2025E1` to preview the Isfahan tilework. All 222 [statements and figures](docs/examples-source.md#regional-contests-20152026) are included in the offline file.
+- Open **Contest Problems** for all three IGO levels, APMO, RMM, EGMO, Balkan MO and JBMO from 2015 through 2026. Search for `IGO2025E1` to preview the Isfahan tilework. All 222 [statements and figures](docs/examples-source.md#regional-contests-20152026) are included in the offline file.
 - Look under **Write-up** for the paper link, a warning if the source includes solutions and, where needed, instructions for adjusting the figure.
 
 ### Present a figure (ADR-0282 to ADR-0288)
@@ -37,7 +42,7 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 - In **Layers → Views**, write questions and private notes, change the order or save the framing. **Ask first** puts the question before the reveal. **Show from view…** lets you choose when a construction appears.
 - **Exit** blanks the screen so that you can stop mirroring before you return to the editor. **B** blanks or resumes the board.
 - Author saves keep private notes. Shared files omit them unless you ask to include them. If recovery leaves out a damaged view, download the original text from the notice.
-- Under **ISL Examples → Lessons**, teach any of six editable lessons without replacing your work. **PDF handout → Add all views** combines repeated diagrams and keeps their questions.
+- Under **Contest Problems → Lessons**, teach any of six editable lessons without replacing your work. **PDF handout → Add all views** combines repeated diagrams and keeps their questions.
 - Try **Pen**, **Laser** or **Focus** while teaching. Turn on **Ghost** to show the previous positions after moving a point.
 - Choose **⋯ → Projector** on an extended desktop. Check where the new window is before confirming. **Freeze** holds the audience view while you read ahead on your laptop.
 
@@ -55,7 +60,7 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 ### New look (ADR-0278)
 
 - Use the same modern buttons, fields, lists and switches in every panel, menu and dialog, in light and dark. On a phone each one is large enough for a finger.
-- Find things faster in the top bar. It goes from your file, through undo and the tool search, to **ISL Examples**, **View**, **Share** and **Export**.
+- Find things faster in the top bar. It goes from your file, through undo and the tool search, to **Contest Problems**, **View**, **Share** and **Export**.
 - Pick an export format and size from one row of choices. The main button of each dialog is blue.
 
 ### Workspace (ADR-0274, ADR-0275, ADR-0276)
@@ -81,7 +86,7 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ### Discovery
 
-- Turn on **Discovery (beta)** in **View → Settings** to try both searches. It starts off. Turning it off cancels searches and closes previews. Saved claims and current verdicts stay available.
+- Turn on **Discovery (beta)** in **More actions** (⋯) to try both searches. It starts off. Turning it off cancels searches and closes previews. Saved claims and current verdicts stay available.
 - Use **Objects → Claims**, the **Discover** palette group or tool search for **What is special?** and **Special positions**, including offline and single-file builds.
 - See unexplained relationships first, then longer derivations, recognized centers and folded standard configurations. Inspect the checks and shorter consequences, highlight objects and add findings as claims with one undo.
 - Look for **Configuration** beside names such as **Nine-point circle**, **Reim’s theorem** and **Radical axis**. Routine angle consequences stay in the hidden list.

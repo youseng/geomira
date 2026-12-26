@@ -9,7 +9,10 @@ describe('the closed example browser', () => {
   it('exposes a named button without a select that can replace the document by type-ahead', () => {
     const html = renderToString(createElement(App));
     const toolbar = /<header[^>]*class="topbar"[^>]*>(.*?)<\/header>/su.exec(html)?.[1] ?? '';
-    expect(toolbar).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>.*?ISL Examples<\/button>/su);
+    expect(toolbar).toMatch(
+      /<button[^>]*aria-haspopup="dialog"[^>]*>.*?Contest Problems<\/button>/su,
+    );
+    expect(toolbar).not.toContain('ISL Examples');
     expect(toolbar).not.toContain('<select');
     expect(html).not.toContain('aria-label="Matching examples"');
   });

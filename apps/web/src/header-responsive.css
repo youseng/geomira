@@ -1,4 +1,4 @@
-/* Preserve the labeled ISL Examples action, tool search and direct canvas controls. */
+/* Preserve the labeled Contest Problems action, tool search and direct canvas controls. */
 @media (min-width: 761px) {
   .toolbar-search {
     min-width: 116px;
@@ -99,7 +99,7 @@
 @media (max-width: 1240px) and (min-width: 761px) {
   .topbar:has(.claim-form) {
     display: grid;
-    grid-template-columns: minmax(0, auto) auto minmax(56px, 1fr) auto;
+    grid-template-columns: minmax(0, max-content) max-content minmax(56px, 1fr) max-content;
     gap: 4px;
     padding-block: 6px;
   }

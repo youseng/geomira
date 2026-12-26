@@ -40,7 +40,7 @@ test('a valid draft remains unapplied while choosing and presenting a lesson', a
   await page.clock.pauseAt(new Date(start.getTime() + 60000));
   const draft = 'B=(2,4)';
   await area.fill(draft);
-  await boardButton(page, 'ISL Examples').click();
+  await boardButton(page, 'Contest Problems').click();
   const examples = page.getByRole('dialog', { name: 'Examples' });
   await examples.getByLabel('Collection', { exact: true }).selectOption({ label: 'Lessons' });
   await page.clock.fastForward(800);

@@ -3,7 +3,7 @@ import { command, openApp, textArea } from './helpers';
 import { boardButton, boardPixel, canvas, closeBoard, dragBoard } from './present-helpers';
 
 async function lessons(page: Page) {
-  await boardButton(page, 'ISL Examples').click();
+  await boardButton(page, 'Contest Problems').click();
   const dialog = page.getByRole('dialog', { name: 'Examples' });
   const present = dialog.getByRole('button', { name: 'Present', exact: true });
   await expect(present).toHaveCount(0);
@@ -44,7 +44,7 @@ test('Present from Examples keeps the open drawing and undo history through a re
   await expect.poll(() => boardPixel(page, -3.7, 13.8)).toEqual(blue);
   await expect(page.getByRole('combobox', { name: 'View' })).toHaveValue('3');
   await closeBoard(page);
-  await expect(boardButton(page, 'ISL Examples')).toBeFocused();
+  await expect(boardButton(page, 'Contest Problems')).toBeFocused();
   await expect(area).toHaveValue(mine);
   await boardButton(page, 'Undo').click();
   await expect(area).toHaveValue(before);

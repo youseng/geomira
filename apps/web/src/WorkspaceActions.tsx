@@ -70,6 +70,14 @@ function WorkspaceSettings({ workspace }: { workspace: Workspace }) {
         />
         Wrap script lines
       </label>
+    </fieldset>
+  );
+}
+
+/** Both searches share one local opt-in in More actions (ADR-0306). */
+export function DiscoverySetting({ workspace }: { workspace: Workspace }) {
+  return (
+    <>
       <label>
         <input
           type="checkbox"
@@ -84,7 +92,7 @@ function WorkspaceSettings({ workspace }: { workspace: Workspace }) {
       <p id="discovery-beta-help" className="muted">
         What is special? · Special positions
       </p>
-    </fieldset>
+    </>
   );
 }
 

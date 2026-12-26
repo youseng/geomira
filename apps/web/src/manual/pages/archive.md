@@ -4,7 +4,7 @@ Use the contest code to preview the original question, open its construction and
 
 ## Look up a problem
 
-1. Choose **ISL Examples** beside the Geomira logo. The browser starts on **IMO Shortlist**. Choose another collection, **Lessons**, **Others** or **All examples**.
+1. Choose **Contest Problems** beside the Geomira logo. The browser starts on **IMO Shortlist**. Choose another collection, **Lessons**, **Others** or **All examples**.
 2. Filter by year and number or type a topic such as `excentre`. An exact code like `EGMO2025P3` can switch collections and clear conflicting filters. Use the arrow keys to move through the list.
 3. Switch between **Diagram** and **Statement** to inspect the givens before opening the file. Close the preview to keep working on your current figure. To load the problem, choose **Open example**, press Enter on the row or double-click it.
 4. Read the question in **Write-up**. Check any notes below it for choices in the construction. Before projecting a linked paper, check whether the source also contains solutions.
