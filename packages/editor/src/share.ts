@@ -1,6 +1,6 @@
 /**
  * Share links (SPEC §12): `#s=` + a checksum of the text (four characters of lz-string's URL
- * alphabet, ADR-0018) + lz-string(text), the text being the document as the language prints
+ * alphabet, ADR-0018) + lz-string(text), the text being the public copy as the language prints
  * it (so a link reproduces the same figure, law L5). Decoding is total and bounded: a missing
  * or malformed fragment, a payload longer than MAX_PAYLOAD (refused before decompressing:
  * lz-string's output can grow with the square of its input), a payload lz-string cannot read
@@ -12,6 +12,7 @@
  * decoded first, one byte each; a malformed escape is refused.
  */
 import { type PortableDocument, parsePortable, printPortable } from '@geomira/lang/portable';
+import { withoutNotes } from '@geomira/kernel/views';
 import type { Registry } from '@geomira/kernel/registry';
 import type { Diagnostic } from '@geomira/lang/diagnostic';
 import LZString from 'lz-string';
@@ -39,7 +40,7 @@ function checksum(text: string): string {
 
 /** The fragment of a share link to `doc`. */
 export function encodeShare(doc: PortableDocument): string {
-  const text = printPortable(doc);
+  const text = printPortable(withoutNotes(doc));
   return SHARE_PREFIX + checksum(text) + LZString.compressToEncodedURIComponent(text);
 }
 
@@ -49,7 +50,7 @@ export function encodeShareChecked(
 ):
   | { readonly ok: true; readonly fragment: string }
   | { readonly ok: false; readonly reason: string } {
-  const text = printPortable(doc);
+  const text = printPortable(withoutNotes(doc));
   if (text.length > MAX_TEXT)
     return {
       ok: false,

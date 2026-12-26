@@ -1,0 +1,164 @@
+@media screen and (max-width: 1040px) {
+  aside {
+    padding-right: 15px;
+  }
+  .search kbd {
+    display: none;
+  }
+  .layout {
+    gap: 30px;
+  }
+}
+@media screen and (max-width: 860px) {
+  :root {
+    --bar: 60px;
+  }
+  .brand {
+    font-size: 26px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 27px;
+  }
+  .masthead {
+    gap: 14px;
+  }
+  .reference {
+    display: none;
+  }
+  #contents {
+    margin-left: auto;
+    color: var(--blue);
+    min-height: 44px;
+    padding: 0 4px;
+  }
+  #contents::after {
+    content: '⌄' / '';
+    margin-left: 5px;
+  }
+  #contents[aria-expanded='true']::after {
+    content: '⌃' / '';
+  }
+  .layout {
+    display: block;
+    width: min(91%, 720px);
+  }
+  aside {
+    position: static;
+    top: auto;
+    max-height: unset;
+    height: auto;
+    border: none;
+    padding: 25px 0;
+  }
+  body:has(#contents:not([hidden])) aside {
+    position: fixed;
+    top: var(--bar);
+    right: 0;
+    left: 0;
+    background: var(--paper);
+    max-height: calc(100dvh - var(--bar));
+    z-index: 2;
+    padding: 18px max(5vw, calc(50vw - 355px)) 28px;
+    box-shadow: 0 14px 25px #12223f20;
+    border-bottom: 1px solid var(--line);
+  }
+  .search input {
+    font-size: 16px;
+  }
+  .search {
+    margin-bottom: 18px;
+  }
+  .references {
+    margin-top: 12px;
+    padding-top: 14px;
+  }
+  .references a {
+    padding-block: 9px;
+  }
+}
+@media screen and (max-width: 580px) {
+  .masthead {
+    gap: 10px;
+  }
+  .edition {
+    display: none;
+  }
+  .editor {
+    font-size: 13px;
+    padding: 9px 11px;
+    gap: 6px;
+  }
+  #contents {
+    font-size: 13px;
+  }
+}
+@media screen and (max-width: 375px) {
+  .masthead {
+    width: 94%;
+    gap: 5px;
+  }
+  .brand {
+    font-size: 23px;
+  }
+  .brand svg,
+  .editor span {
+    display: none;
+  }
+  .editor {
+    padding-inline: 8px;
+  }
+}
+@media screen and (max-width: 860px) {
+  main {
+    padding: 30px 0;
+  }
+  section + section {
+    margin-top: 40px;
+    padding-top: 32px;
+  }
+}
+@media screen and (max-width: 1180px) {
+  .switch {
+    position: static;
+    width: max-content;
+    margin-bottom: 10px;
+    box-shadow: none;
+  }
+  .switch button {
+    padding: 9px 18px;
+  }
+}
+@media screen and (max-width: 540px) {
+  main {
+    font-size: 15.5px;
+  }
+  figcaption {
+    font-size: 13.5px;
+  }
+  .compare {
+    margin: 20px 0 26px;
+  }
+  .actions {
+    gap: 14px;
+  }
+  .actions a:first-child {
+    padding: 10px 12px;
+  }
+  table {
+    font-size: 14px;
+  }
+  td,
+  th {
+    padding: 10px 6px;
+  }
+  pre {
+    padding: 14px;
+  }
+  pre:has(button) {
+    padding-top: 52px;
+  }
+  pre code {
+    font-size: 13.5px;
+  }
+}

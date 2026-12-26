@@ -5,6 +5,42 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### Documentation and walkthroughs (ADR-0294, ADR-0297)
+
+- Open **More actions → Documentation**. The [manual](https://youseng.github.io/geomira/docs/) covers the workspace, constructions, tools, commands, discovery, lessons and publishing. Press `/` to search for a name, a function or a contest code. Choose a screenshot to enlarge it.
+- [Switch from GeoGebra](https://youseng.github.io/geomira/docs/geogebra.html), try any of the 200 indexed triangle centers on a live figure or take the Nagel line from a construction to a printable solution with **Export → PDF handout…**.
+- Use the [nine walkthroughs](https://youseng.github.io/geomira/guide.html) to practice. Invert a whole construction and build in the image layer, trace a locus in IMO 2018 P1 or keep the 480° sum in IMO 2023 P6 as you drag.
+
+### Dragging contest figures (ADR-0295, ADR-0296)
+
+- **ISL 2008 G3** keeps both live angle searches on the arcs specified by the vertex order in the question. Dragging a free vertex no longer selects a solution across PQ.
+- When a recorded **Move such that** condition fails, see which premise changed and choose **Snap back** to restore the affected inputs. The example’s goal pauses until the premises hold again. You can undo the restoration.
+
+### National contests and selection tests (ADR-0293)
+
+- Browse USAMO, USA TST, USA TSTST, CMO, China TST, Vietnam TST and Iran TST from 2015 through the 2026 sittings. Use `USOMO` for the 2020 online paper. Look for the CMO sitting year under the title.
+- Search for `China TST 2017 P28` to go straight to the question. In **Vietnam TST 2018 P1**, switch between the two parts using **Layers**.
+
+### IMO geometry since 1959 (ADR-0291)
+
+- Browse [104 IMO questions](docs/examples-source.md#imo-geometry-19592026) with editable figures. The 87 additions cover 1959 through 2014. The 17 later diagrams now carry the wording of the English papers.
+- Open **IMO 1960 P7** to see a problem with three parts. For **IMO 2006 P6**, use **Layers** to compare the five sides of a pentagon.
+
+### Regional geometry problems (ADR-0290)
+
+- Open **ISL Examples** for all three IGO levels, APMO, RMM, EGMO, Balkan MO and JBMO from 2015 through 2026. Search for `IGO2025E1` to preview the Isfahan tilework. All 222 [statements and figures](docs/examples-source.md#regional-contests-20152026) are included in the offline file.
+- Look under **Write-up** for the paper link, a warning if the source includes solutions and, where needed, instructions for adjusting the figure.
+
+### Present a figure (ADR-0282 to ADR-0288)
+
+- Choose **Present** in the top bar or **View → Present** on a phone. Try a suggestion by dragging a point, then press **R** to restore the original points in that view. [Try the two-view example](docs/present.md#try-a-two-view-lesson).
+- In **Layers → Views**, write questions and private notes, change the order or save the framing. **Ask first** puts the question before the reveal. **Show from view…** lets you choose when a construction appears.
+- **Exit** blanks the screen so that you can stop mirroring before you return to the editor. **B** blanks or resumes the board.
+- Author saves keep private notes. Shared files omit them unless you ask to include them. If recovery leaves out a damaged view, download the original text from the notice.
+- Under **ISL Examples → Lessons**, teach any of six editable lessons without replacing your work. **PDF handout → Add all views** combines repeated diagrams and keeps their questions.
+- Try **Pen**, **Laser** or **Focus** while teaching. Turn on **Ghost** to show the previous positions after moving a point.
+- Choose **⋯ → Projector** on an extended desktop. Check where the new window is before confirming. **Freeze** holds the audience view while you read ahead on your laptop.
+
 ### Your own tools (ADR-0279, ADR-0280, ADR-0281)
 
 - Start from an example in **My tools**: the circle of Apollonius, the medial and orthic triangles, the Simson line, the Miquel point, or nested triangles.

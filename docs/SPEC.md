@@ -181,7 +181,7 @@ I1 names unique and grammatical, managed names reserved; I2 every Ref points to 
 EARLIER object; I3 every object has ≥ 1 existing layer; I4 each managed object sits after
 both its source and its rule's transform, and matches its rule exactly; I5 claims and
 assumptions reference existing objects; I6 ids unique, never reused; I7 views reference
-existing layers; I8 version current; I9 command names unique, their steps refer to inputs and
+existing layers, have unique names and valid text and framing (ADR-0282); I8 version current; I9 command names unique, their steps refer to inputs and
 earlier steps.
 A command (ADR-0279) = { name, inputs, steps, results }: a construction the figure names and uses
 as a tool. A use is a call; `registry.forDocument(doc)` holds the tools of the figure. Law K1: a
@@ -323,7 +323,18 @@ adding ordinary objects to it; the preimage of Y is `apply(inverse(T), Y)`.
 ### 8.3 Views
 Freehand lecture annotations (ADR-0084) belong to the figure. Each ordered stroke stores a colour, a logical-pixel width and sampled world coordinates. It contributes to Fit and exports. Construction tools ignore strokes when picking inputs.
 
-View = { name, layerVisibility, viewport? }. v1: data model, language and tests; UI in v1.1.
+View = { name, layerVisibility, viewport?, frame?, ask?, note? } (ADR-0282).
+A saved frame records the canvas width and height in CSS pixels. Both must be finite
+and positive, and the view must have a viewport. A question can contain 400 Unicode
+code points and a private note 4000. View order determines presentation order. A
+missing question carries the previous question forward. An empty question clears it.
+A figure without views has one presentation step.
+
+Ordinary applyView preserves the visibility of unlisted layers. Present hides them,
+retains a visible object if any of its layers is shown, and keeps hidden dependencies
+available for evaluation. No claim marks or diagnostics belong on the board. Saved
+strokes start hidden. Explicitly selecting a view distinguishes consecutive rows whose
+drawings match, without adding that selection to the file.
 
 ### 8.4 Drag-through
 Dragging a managed image X* of a free input X sets X := T⁻¹(cursor) (gliders: projected
@@ -485,7 +496,7 @@ completed checks only. Group any relations whose comparisons were interrupted un
 `triangle A B C [type]` · `style X <attrs>` (including `[noimage]`; `[show]` and `[digits=N]`
 draw a measurement, ADR-0048) · `label X "…"` ·
 `@version 1` · `@layer name [visible=false] [locked] [opacity=…]` ·
-`@layer inv = image(T, main) [suffix=*] [exclude=X,Y]` · `@view name layers=…` ·
+`@layer inv = image(T, main) [suffix=*] [exclude=X,Y]` · `@view name [layers=…] [viewport=cx,cy,zoom] [frame=w,h] [ask="…"] [note="…"]` ·
 `@viewport …` · `# comment`. Expressions: nested calls, names, exact numbers (with ° for
 angles), point literals, arithmetic, selectors (`along(+)`, `orient(-)`, …) as trailing
 arguments; math functions may start a statement (`k = sqrt(t)`).
@@ -496,8 +507,9 @@ The SHORT notation (ADR-0061, `printShort`) is what the text panel shows: the sa
 line or circle argument of point names written as a run (`foot(A, BC)`), a call of exactly three
 point names glued (`circumcenter(ABC)`) and the two branches of one call as one statement
 (`X, Y = intersect(ω, AB)`, `t, u = tangents(P, ω)`), only where that reads back to the same
-definition. Files, share links and exports hold the canonical text; both read back to the same
-document. Also read: `ABC triangle`, and `centre` for `center` in a tool name.
+definition. Files hold the canonical text. Both forms read back to the same document.
+The optional view fields use the existing version and quoting conventions. A document
+without these fields keeps its previous byte representation. Also read: `ABC triangle`, and `centre` for `center` in a tool name.
 ### 11.2 Names and tokens
 Points: uppercase Latin letter, then digits or `_` + (digits | one letter | `{alnum+}`),
 then primes: `A`, `A1`, `A_1`, `M_a`, `M_{ab}`, `H'`, `A_1''`. A trailing `*` (or
@@ -516,7 +528,7 @@ never longer.
 `@version N` mandatory when printing; migrations with tests; old files load forever.
 
 ## 12. Editor core (packages/editor)
-State = { doc, values, selection, hover, tool, toolState, history, viewport }. Every
+State = { doc, values, selection, hover, tool, toolState, history, viewport, activeView? }. Every
 change is an edit through `applyEdit` (add, remove with cascade list, rename, redefine,
 style, layers, derived layers, views, drag, replaceText, claims, assumptions; viewport
 outside history). The selection holds any number of objects: in the Move tool a click with
@@ -559,8 +571,70 @@ explicit user choices. Duplicate documents have separate recovery identities. Do
 acknowledge a request independently of local save state. Checked share offers respect both
 existing decoder limits; offline senders link to the configured canonical HTTPS application.
 See `docs/document-files.md` for limits, draft behavior and privacy.
- Share link `#s=` + lz-string(text). Debug report: text, app version, last 50
-edits, user agent.
+Share links encode the public document as `#s=` + lz-string(text). A debug report
+includes its text, app version, the last 50 edits and the user agent.
+
+Private notes (ADR-0285) belong in author files, drafts, backups, undo and local
+recovery. Use the kernel's `withoutNotes` projection before sharing or exporting,
+including embedded PNG text, handouts and both link encoders. Sharing a .geo file
+can include the notes only by explicit choice on that occasion. Redact historical
+edits in debug reports independently of the current document, including batches
+and replaced source. Questions, object labels and comments are public.
+
+Only a completely parsed selected revision can resume its recovery identity.
+Partial startup opens a separate working copy, names omitted views and offers
+the exact original for download. Never infer identity by matching drawing text.
+
+### 12.1 Present (ADR-0282–0288)
+The session keeps the original state by reference and uses a disposable editor for
+motion. Only non-label point drags, hover and viewport edits pass from board gestures
+to applyEdit. Temporary strokes and focus belong to the session. No presentation
+operation writes an authoring revision. Navigation stops at the ends, keeps moved
+points and clears temporary marks. Reset restores the starting figure at the current
+view. Edits to saved views in the editor use normal history, with one undo entry per
+field typing session.
+
+Layers → Views (ADR-0284) previews the presentation's visible layers. Opening a
+row can hide unlisted layers on the canvas without changing ordinary applyView.
+Ask first inserts the preceding drawing with the answer's question and leaves
+the answer to inherit that question. Show from view assigns a selection to an
+ordinary layer with the exact visibility pattern, reusing or creating it in
+one action. Protect derived layers and their sources. Warn without blocking on
+unlisted layers, empty drawings, repeated drawings with the same question and
+a movable point constrained to a hidden line or circle.
+
+The board (ADR-0283) starts on the view matching the canvas or the first view.
+Keep the editor out of the page DOM and hold the draft timer. With pending text,
+offer the last valid figure. Hold incoming links, files and update prompts.
+The board fills the window even if full screen ends. Exit blanks the screen
+until the author deliberately returns to the board or the editor.
+
+Display the effective question and projected drawing on a single surface. The
+board has an independent theme. Scale the entire drawing by
+`clamp(min(width / 800, height / 450), 1, 3) × textSize` in CSS pixels and paint
+at the destination pixel ratio. Use the inverse map for picking. Preserve the
+saved world rectangle, or the centred viewport for legacy views. Views without
+a camera share a fit. Place labels against the union of presented objects.
+When changing views, fit displaced points down to one third of the original zoom
+and offer Fit if necessary. Never reframe a drag. Interpolate display primitives
+only. Respect reduced motion and finish on a press.
+
+The Pen, Laser, Focus and Ghost tools (ADR-0286) change only the presentation.
+Ink follows world coordinates. The laser is transient. Dim the complete background
+once to 20% so overlapping objects stay equally dim. Project the previous geometry
+through the current reveal and camera without text, labels or saved drawing.
+
+Projector (ADR-0287) opens a blank window. Wait for confirmation before showing
+the public board there or the private panel here. A portal receives only a projected
+frame at the destination size and pixel ratio. Keep the document, private notes,
+step list and next preview out of the frame. Freeze retains one frame and Unfreeze
+publishes the current one. On loss of the original window or document, hide private
+content, cancel gestures and require a decision before resuming.
+
+A bundled lesson (ADR-0288) can start a session without opening a replacement
+document. For a handout, strip private notes before taking the snapshot. Preserve
+the framing and question of each view. Join only adjacent matching pictures and
+include their distinct questions in order.
 
 ## 13. Scene and rendering (packages/scene)
 values + doc → SceneBuilder → Scene (world-coordinate primitives) → canvas | exporters.
@@ -599,6 +673,18 @@ example's TikZ and standalone Asymptote and checks Asymptote's `write()` coordin
 against the kernel (≤ 1e-6·scale).
 
 ## 15. Web app
+User manual (ADR-0297). Publish static pages in `docs/` with an offline search index.
+More actions and Help open the manual alongside the current draft. Generate reference
+entries from the public tool and keyboard catalogs, registered functions, numbered
+centers and contest examples. Include real interface captures and editable figures.
+Link between the manual and the walkthroughs. The single file opens the hosted manual.
+
+Olympiad guide (ADR-0294). Publish `guide.html` with the site. Cover transfer from GeoGebra by construction,
+inversion of a layer, branch choices, constraints, traces, tools, claims and teaching.
+Use screenshots of the public editor, editable examples and a link into the contest
+archive. Keep prose, commands and images available without scripts. The installed site
+includes the guide offline. The single file links to the hosted copy.
+
 Controls (ADR-0278): one shared style gives every button, field, list, box and slider its look and
 its size, 44 px on a phone; a panel states only what differs. The top bar is in groups: the figure
 and its save state, undo and redo, tool search, examples and view, output.
@@ -620,6 +706,22 @@ figure carries those it uses. Ready-made ones are offered as examples (ADR-0281)
 best-effort browser state, never geometry history or evidence of a saved document.
 First-use guidance cannot replace existing geometry or unapplied text. See docs/workspace.md.
 
+The contest browser (ADR-0290, ADR-0291, ADR-0293) opens on the IMO Shortlist. Include the main IMO
+plane geometry problems from 1959, keeping the original problem numbers. Include the plane geometry
+positions from IGO, APMO, RMM, EGMO, Balkan MO and Junior Balkan MO in both builds.
+From 2015 include USAMO, USA TST and TSTST, CMO, China TST, Vietnam TST and Iran TST.
+Keep a unique position across multiple sessions and name the round when numbering restarts.
+A CMO entry gives the sitting year along with its archive year. A source can be an English
+transcription or a translation of a cited original.
+The source register in [examples-source.md](examples-source.md) identifies the papers
+and exclusions. Search by topic or paper code, and filter by contest, level, year and number.
+Preview a question or diagram before opening it. A link to a bundled paper or position follows
+the same preview and document recovery rules. Defer navigation while Present is active.
+Only an explicit click opens an external paper, using a URL from the bundled index.
+The editable document contains the statement and the givens. A diagram for a construction
+problem provides inputs to work with. Explain numerical placements and mark sources that
+contain solutions.
+
 Property cards (ADR-0070) commit a valid pending name before close/switch, including
 Escape; invalid or locked drafts leave a persistent refusal. Fields follow undo/redo and
 external document changes while preserving local partial input. Object visibility controls
@@ -640,6 +742,10 @@ reasons; first the Measurements: every number with its definition and value as s
 each row is one line with an eye that hides or shows its object, ADR-0060, ADR-0275), Layers (shown, active, locked;
 a new layer, a layer's name and "move the selection here" from the panel, ADR-0060), Help.
 Style is edited in the object card. Objects includes the current claim results (ADR-0098).
+For contest examples with documented numerical Move placements, check the recorded
+conditions. While any condition fails, explain the missing premise and suspend the
+matching contest goals. Snap back restores the relevant inputs in one validated,
+undoable edit (ADR-0296).
 View → Settings → Discovery (beta) controls both searches (ADR-0272). The local
 workspace remembers an explicit opt-in when storage permits. A fresh or older workspace
 defaults to off. Documents and URLs cannot change the preference. Turning it off cancels
@@ -679,7 +785,8 @@ requires every task to stay at or below 150 ms and fewer than 1% above 16 ms.
 L1 evaluate total; no NaN/±Infinity in Values (fuzzed). L2 determinism; evaluateFrom ≡
 evaluate. L3 exact oracle: float vs RationalField for every tool whose exact run
 succeeds, on random rational inputs EXCLUDING inputs within BAND of a degeneracy. L4
-language laws P1–P3. L5 share-link and file round trips. L6 undo/redo. L7 invariants after
+language laws P1–P3. L5 share links round-trip the public projection and author files
+round-trip the complete document (ADR-0285). L6 undo/redo. L7 invariants after
 every edit. L8 hit/render consistency. L9 finite scenes. L10 exports parse/compile; Asymptote
 coordinates match. L11 continuity: no jumps; through tangency → Undefined. L12 claim
 corpora: ≥ 40 true theorems HOLD (local) for 20 seeds with zero flakes (exact rung where
@@ -692,6 +799,12 @@ without orientation-dependent selectors never receive ORIENTATION-DEPENDENT; scr
 whose only failures come from an `orient`/chiral `along` choice always do. L17 rung
 whitelist: non-polynomial kinds and closures with sign-based selectors or sqrt never use
 the mod-p rung.
+
+Present (ADR-0282) adds five properties. S1 preserves editor identity and leaves storage
+untouched. S2 restores point values at the same step. S3 draws only the visible layers
+of the current view. S4 preserves visibility, question and points through Next and Back.
+S5 round-trips framing and escaped, multilingual questions and notes.
+
 Budgets (measured with Float, Rational and ModP fields all loaded): full evaluate of
 500 objects ≤ 5 ms; incremental drag ≤ 2 ms; drag frame ≤ 8 ms at 300 objects; local
 test (N = 200, 150 objects) ≤ 1.5 s in the worker; page interactive ≤ 1.5 s.

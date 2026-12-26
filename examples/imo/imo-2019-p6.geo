@@ -1,6 +1,7 @@
 @version 2
-@writeup "## IMO 2019 P6\n\nTake an acute triangle $ABC$ with $AB\\ne AC$. Its incircle $\\omega$ has centre $I$ and touches $BC,CA,AB$ at $D,E,F$, respectively.\n\nDraw a perpendicular to $EF$ through $D$. Its other intersection with $\\omega$ is $R$. The line $AR$ cuts $\\omega$ again at $P$. The circles through $P,C,E$ and $P,B,F$ have a second common point $Q$.\n\nShow that the intersection of $DI$ and $PQ$ lies on the perpendicular to $AI$ at $A$.\n"
+@writeup "## IMO 2019 P6\n\nLet $I$ be the incentre of acute triangle $ABC$ with $AB \\ne AC$. The incircle $\\omega$ of $ABC$ is tangent to sides $BC$, $CA$, and $AB$ at $D$, $E$, and $F$, respectively. The line through $D$ perpendicular to $EF$ meets $\\omega$ again at $R$. Line $AR$ meets $\\omega$ again at $P$. The circumcircles of triangles $PCE$ and $PBF$ meet again at $Q$.\n\nProve that lines $DI$ and $PQ$ meet on the line through $A$ perpendicular to $AI$.\n"
 @title "IMO 2019 P6"
+# The incentre and a perpendicular
 
 A = (11/5, 9/2)
 B = (-4, 0)
@@ -12,7 +13,7 @@ D = foot(I, B, C)
 E = foot(I, C, A)
 F = foot(I, A, B)
 ef = segment(E, F) [color=gray]
-R = intersect(perp(D, line(E, F)), ω, other(D)) [label_angle=100]
+R = intersect(perp(D, line(E, F)), ω, other(D)) [label_angle=120, label_dist=10]
 P = intersect(line(A, R), ω, other(R))
 dr = segment(D, R) [color=gray]
 ap = segment(A, P) [color=gray]

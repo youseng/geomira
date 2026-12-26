@@ -1,0 +1,225 @@
+/* Keep a printed example beside its commands and leave the screen selection alone. */
+@media print {
+  @page {
+    margin: 14mm 16mm 16mm;
+    @bottom-left {
+      content: 'Geomira   /   youseng.github.io/geomira/guide.html';
+      font: 9pt system-ui;
+      color: #475569;
+    }
+    @bottom-right {
+      content: counter(page);
+      font: 9pt system-ui;
+      color: #475569;
+    }
+  }
+  body {
+    font-size: 10.5pt;
+    line-height: 1.42;
+    background: white;
+  }
+  header {
+    position: static;
+    height: auto;
+  }
+  .masthead,
+  .layout {
+    width: 100%;
+  }
+  .masthead {
+    height: 46px;
+  }
+  .edition {
+    display: block;
+  }
+  .layout {
+    display: block;
+  }
+  .editor,
+  .reference,
+  #contents,
+  #index > :not(nav),
+  .search,
+  .switch,
+  pre input,
+  pre button,
+  .skip,
+  footer,
+  dialog,
+  figure a::after {
+    display: none !important;
+  }
+  #index {
+    display: block !important;
+    position: static;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    box-shadow: none;
+    background: white;
+    height: auto;
+    max-height: none;
+    padding: 9px 0;
+  }
+  #index nav {
+    columns: 2;
+  }
+  #index nav a {
+    display: block !important;
+    padding: 1px 0;
+    font-size: 10pt;
+    font-weight: 500;
+    color: var(--blue);
+    background: none;
+  }
+  #index nav a::before {
+    content: '§' counter(topic, decimal-leading-zero);
+  }
+  main {
+    padding: 16px 0 0;
+  }
+  .eyebrow {
+    font-size: 8.5pt;
+  }
+  h1 {
+    font-size: 29pt;
+  }
+  h2 {
+    font-size: 25pt;
+  }
+  h3 {
+    font-size: 17pt;
+    margin: 14px 0 6px;
+  }
+  .actions {
+    margin: 8px 0 12px;
+    display: flex;
+  }
+  .actions a:first-child,
+  .actions a,
+  .try {
+    display: inline;
+    font-size: 10.5pt;
+    background: none;
+    color: var(--blue);
+    padding: 0;
+    text-decoration: underline;
+    border: none;
+  }
+  .actions span,
+  .try span {
+    display: none;
+  }
+  .lead {
+    font-size: 11.5pt;
+    line-height: 1.42;
+  }
+  li {
+    margin: 6px 0;
+  }
+  table {
+    margin: 12px 0;
+    font-size: 10pt;
+    line-height: 1.32;
+  }
+  td,
+  th {
+    padding: 4px 8px;
+  }
+  pre,
+  pre:has(button) {
+    padding: 9px 12px;
+    margin: 10px 0;
+  }
+  pre code {
+    font-size: 9.6pt;
+  }
+  .compare,
+  figure {
+    margin: 13px 0;
+  }
+  .compare figure {
+    display: none !important;
+  }
+  .compare figure:nth-of-type(2) {
+    display: block !important;
+  }
+  ol,
+  p,
+  details {
+    margin-top: 8px;
+  }
+  details,
+  details[open] {
+    padding-bottom: 7px;
+  }
+  details::details-content {
+    display: block;
+    content-visibility: visible;
+  }
+  summary {
+    padding: 7px 0 4px;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  figure,
+  pre,
+  tr {
+    break-inside: avoid;
+  }
+  h2,
+  h3,
+  summary {
+    break-after: avoid;
+  }
+  section + section,
+  #inversion > figure {
+    break-before: page;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+  figure img {
+    max-height: 88mm;
+    object-fit: contain;
+  }
+  #inversion > figure img {
+    max-height: 81mm;
+  }
+  .compare img {
+    max-height: 103mm;
+  }
+  #geogebra > p:last-of-type {
+    float: left;
+    width: 47%;
+    margin-top: 0;
+  }
+  #geogebra figure {
+    width: 50%;
+    margin-left: auto;
+  }
+  #intersection img,
+  #conditions img,
+  #trace img,
+  #claims img {
+    max-height: 115mm;
+  }
+  #archive .compare img {
+    max-height: 84mm;
+  }
+  #archive details figure {
+    display: none;
+  }
+  #present figure img {
+    max-height: 74mm;
+  }
+  #present p:last-child {
+    font-size: 10pt;
+  }
+  figcaption {
+    font-size: 9.5pt;
+    line-height: 1.3;
+    margin-top: 7px;
+  }
+}

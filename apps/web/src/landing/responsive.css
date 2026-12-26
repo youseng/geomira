@@ -52,7 +52,7 @@
     gap: 16px;
     font-size: 14px;
   }
-  nav a:nth-child(3) {
+  nav a:last-child {
     display: none;
   }
   .hero {
@@ -135,7 +135,7 @@
   }
 }
 @media (max-width: 365px) {
-  nav a:last-child {
+  nav a:first-child {
     display: none;
   }
   .actions {

@@ -1,21 +1,23 @@
 @version 2
-@writeup "## IMO 2023 P6\n\nInside an equilateral triangle $ABC$, choose $A_1$, $B_1$ and $C_1$ with $BA_1=A_1C$, $CB_1=B_1A$ and $AC_1=C_1B$. Their angles satisfy\n\n$$\n\\angle BA_1C+\\angle CB_1A+\\angle AC_1B=480^\\circ.\n$$\n\nDefine $A_2=BC_1\\cap CB_1$, $B_2=CA_1\\cap AC_1$ and $C_2=AB_1\\cap BA_1$.\n\nSuppose $A_1B_1C_1$ is scalene, meaning its three sides have different lengths. Show that there are two distinct points common to the circumcircles of $AA_1A_2$, $BB_1B_2$ and $CC_1C_2$.\n"
+@writeup "## IMO 2023 P6\n\nLet $ABC$ be an equilateral triangle. Let $A_1$, $B_1$, $C_1$ be interior points of $ABC$ such that $BA_1=A_1C$, $CB_1=B_1A$, $AC_1=C_1B$, and $\\angle BA_1C + \\angle CB_1A + \\angle AC_1B = 480^\\circ$.\n\nLet $BC_1$ and $CB_1$ meet at $A_2$, let $CA_1$ and $AC_1$ meet at $B_2$, and let $AB_1$ and $BA_1$ meet at $C_2$.\n\nProve that if triangle $A_1B_1C_1$ is scalene, then the three circumcircles of triangles $AA_1A_2$, $BB_1B_2$ and $CC_1C_2$ all pass through two common points.\n\n(Note: a scalene triangle is one where no two sides have equal length.)\n"
 @title "IMO 2023 P6"
+# Three points on the medians
 
-B = (-4, 0)
+B = (-4, 0) [label_angle=270]
 C = (4, 0)
 A = rotate(C, B, 60)
 abc = polygon(A, B, C)
 
-A_1 = on(segment(midpoint(B, C), A), 7/100)
-B_1 = on(segment(midpoint(C, A), B), 3/20)
+A_1 = on(segment(midpoint(B, C), A), 7/100) [label_angle=225, label_dist=5]
+B_1 = on(segment(midpoint(C, A), B), 39/200) [label_angle=45, label_dist=12]
 m = perp_bisector(A, B) [hidden]
 γ = 480 - angle(B, A_1, C) - angle(C, B_1, A)
 C_1 on line m such that angle(A, C_1, B) = γ, closest to C
+style C_1 [label_angle=155, label_dist=30]
 
-A_2 = intersect(line(B, C_1), line(C, B_1))
+A_2 = intersect(line(B, C_1), line(C, B_1)) [label_angle=155, label_dist=17]
 B_2 = intersect(line(C, A_1), line(A, C_1))
-C_2 = intersect(line(A, B_1), line(B, A_1))
+C_2 = intersect(line(A, B_1), line(B, A_1)) [label_angle=270, label_dist=24]
 u = segment(B, A_2) [color=gray]
 v = segment(C, A_2) [color=gray]
 w = segment(C, B_2) [color=gray]

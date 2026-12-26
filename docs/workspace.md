@@ -1,8 +1,24 @@
 # Workspace controls
 
-Choose **ISL Examples** beside the Geomira logo. It opens the **IMO Shortlist** (2006–2025) first. Use the collection menu to switch to **IMO** (2015–2026), **Others** or **All examples**. Filter by year and number or search for a term like `excentre` or a code like `2025 G3`. Switch between **Diagram** and **Statement** to preview a problem. Click **Open example** or double-click a row. With a keyboard, use the arrows in the list and press Enter. The browser remembers your filters until you reload.
+Open **More actions → Documentation** or follow the link in **Help**. The
+[manual](https://youseng.github.io/geomira/docs/) opens in another tab, keeping
+your draft in the editor. Press `/` there to find a tool, function, center or contest
+code. Try [inverting a whole figure](https://youseng.github.io/geomira/docs/inversion.html)
+or [moving a construction from GeoGebra](https://youseng.github.io/geomira/docs/geogebra.html).
+The [illustrated walkthroughs](https://youseng.github.io/geomira/guide.html) are also
+available. The installed app keeps both offline. The single-file edition links to the website.
 
-The question opens in **Write-up**. For [problems with a checkable goal](examples-source.md#claims-in-the-examples), **Objects → Claims** shows the current result and **Text** contains the editable claim. On a phone, tap **Write-up** to read it. Edit the statement, add notes and save them with the construction. The source link opens the matching page of the official booklet. [Diagrams, sources and notes on dragging](examples-source.md)
+Choose **ISL Examples** beside the Geomira logo. It opens the **IMO Shortlist** (2006–2025) first. Use the collection menu to switch to **IMO** (1959–2026), **Lessons**, a regional or national paper, **Others** or **All examples**. Filter by year and number or search for a term like `excentre` or a code like `2025 G3`. Switch between **Diagram** and **Statement** to preview a problem. Click **Open example** or double-click a row. With a keyboard, use the arrows in the list and press Enter. The browser remembers your filters until you reload.
+
+Try `IGO 2025 E1` for the tilework or `EGMO2025P3` for an orthocentre problem. An exact contest code can switch the collection and clear conflicting filters. For IGO use E for Elementary, I for Intermediate or A for Advanced. The Free group uses the Advanced paper. Choose **Balkan MO** for the senior paper, **JBMO** for the junior paper.
+
+For a selection test, enter the team year and the position in the complete paper. For example, [China TST 2017 P28](https://youseng.github.io/geomira/#examples/chinatst-2017-p28) is the fourth problem on the second day of Test 5. Its note and source link are in **Write-up**. Search for `USA TST` or `USA TSTST` to separate the two US collections. For CMO, search by the archive year. The row also gives the date of the competition. `CMO 2027` was held in November 2026.
+
+Try [IMO 1960 P7](https://youseng.github.io/geomira/#examples/imo-1960-p7) to compare all three parts of a problem. **Write-up** keeps the wording of the paper. A short note below some questions describes the starting figure, adjustable points or extra layers. Click **Official IMO paper** to open the page where the problem starts.
+
+A link to a [collection](https://youseng.github.io/geomira/#examples/igo-i) or [single question](https://youseng.github.io/geomira/#examples/igo-2025-e1) opens a preview. You can close it without changing your drawing. During **Present**, a new example link waits until you return to the editor.
+
+The question opens in **Write-up**. For [problems with a checkable goal](examples-source.md#claims-in-the-examples), **Objects → Claims** shows the current result and **Text** contains the editable claim. On a phone, tap **Write-up** to read it. Edit the statement, add notes and save them with the construction. The source link opens the corresponding paper or booklet. Look for a warning about solutions before showing it to a class. [Diagrams, sources and notes on dragging](examples-source.md)
 
 In the command bar, `A B C acute` creates an acute scalene triangle near the current figure. On an empty canvas it fits the current view. `A B C right` puts the right angle at A, and `A B C isosceles` makes AB and AC equal. Change the order of the letters to choose another vertex. Existing vertices keep their positions.
 
@@ -22,6 +38,10 @@ steps in a message until you close it. Arrow keys choose a result; Enter selects
 Escape closes the list. Selection-first inputs work just as they do in the palette. Recent
 tools reuse the same catalog. Turn on **View → Settings → Discovery (beta)** to add
 **Find facts** and **Find positions** to the **Discover** group. Search for either action by its full name.
+
+## Present a figure
+
+Open **Layers → Views** to add questions and private notes. Choose **Present** in the top bar or in the phone's **View** menu. Drag a point to try an idea, press **→** for the next view or **R** to restore the prepared drawing. [Try a lesson and see the board controls](present.md).
 
 ## Make your own tool
 
@@ -132,6 +152,14 @@ Hover over a finding or focus it to highlight the objects. The checks concern th
 Choose **Special positions** or enter `hunt` to look for placements with additional relations. The shortlist counts candidates. Only confirmed positions appear as results. **View** previews a position without changing the original. Close the view to return. Editing the construction, claims or assumptions makes existing results stale. Style edits keep them available.
 
 ## Claims and Move
+
+In a contest example with recorded Move commands, open **See conditions** if the
+drawing says **Conditions no longer hold**. **Snap back** restores the last valid
+positions of the affected inputs in one action. Undo returns to your experiment.
+After reopening a moved file, the original example can supply these positions.
+Keep the example caption and Move comments in Text to preserve this check. A new
+claim you add still reports its own result. The check covers the recorded conditions.
+Check the other hypotheses, such as the order of points, against the statement.
 
 Type `claim angle ABC = angle DEF` for matching arcs, `claim ∠ABC = 60°` for a fixed angle, `claim AB = CD` for matching ticks, or `claim ABCD cyclic` for a dashed circle. Entering a claim shows its statement and current result for three seconds. **Objects → Claims** keeps each statement and its **True**, **False** or **Undefined** result available for the current figure. Undefined results include a reason. Each claim has its own timer. Its message returns when its result changes, including during a drag. Opening a saved figure restores its marks quietly. A false claim keeps its marks so you can see how the geometry differs. An undefined result can occur when a needed point or angle degenerates. The marks follow the construction through dragging and reopening and appear in figure exports.
 

@@ -39,16 +39,18 @@
     padding-inline: 8px;
   }
 }
-@media (max-width: 1280px) and (min-width: 761px) {
+@media (max-width: 1380px) and (min-width: 761px) {
   .topbar {
     gap: 4px;
     padding: 0 10px;
   }
 }
-@media (min-width: 1241px) and (max-width: 1440px) {
+@media (min-width: 1241px) and (max-width: 1600px) {
   .topbar:has(.claim-form) {
     gap: 4px;
   }
+}
+@media (min-width: 1241px) and (max-width: 1540px) {
   .topbar:has(.claim-form) :is(.search-shortcut, .icon-book) {
     display: none;
   }
@@ -56,13 +58,45 @@
     padding-right: 8px;
   }
 }
-@media (max-width: 1240px) and (min-width: 761px) {
+/* Keep the same canvas height with or without the internal claim field. */
+@media (min-width: 1241px) and (max-width: 1480px) {
+  .topbar:has(.claim-form) .document-group {
+    gap: 6px;
+  }
+  .topbar:has(.claim-form) .brand {
+    padding-inline-end: 8px;
+  }
+  .topbar:has(.claim-form) :is(.share-trigger .header-icon, .bar-divider),
+  .topbar:has(.claim-form) .history-group::before {
+    display: none;
+  }
+  .topbar:has(.claim-form)
+    .header-actions
+    > :is(.share-trigger, .examples-trigger, .present-trigger),
+  .topbar:has(.claim-form) .menu-export > .tb {
+    padding-inline: 7px;
+  }
+  .topbar .claim-form {
+    /* Leave space for the title before distributing extra room between the two inputs. */
+    flex-basis: clamp(160px, 100vw - 1120px, 220px);
+    min-width: 160px;
+  }
+}
+@media (min-width: 1241px) and (max-width: 1300px) {
+  .topbar:has(.claim-form) .toolbar-search {
+    min-width: 84px;
+  }
+}
+@media (max-width: 1380px) and (min-width: 761px) {
   .search-shortcut {
     display: none;
   }
   .tool-search input {
     padding-right: 8px;
   }
+}
+/* On smaller laptops the claim field can use a second row. */
+@media (max-width: 1240px) and (min-width: 761px) {
   .topbar:has(.claim-form) {
     display: grid;
     grid-template-columns: minmax(0, auto) auto minmax(56px, 1fr) auto;

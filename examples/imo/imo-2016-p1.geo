@@ -1,6 +1,7 @@
 @version 2
-@writeup "## IMO 2016 P1\n\nStart with a triangle $BCF$ right-angled at $B$. Extend $CF$ past $F$ to $A$ so that $FA=FB$.\n\nChoose $D$ with $DA=DC$ such that $AC$ bisects $\\angle DAB$. Then choose $E$ with $EA=ED$ such that $AD$ bisects $\\angle EAC$.\n\nMark $M$ halfway along $CF$. Complete the parallelogram $AMXE$, with $AM\\parallel EX$ and $AE\\parallel MX$.\n\nShow that $BD$, $FX$ and $ME$ pass through one point.\n"
+@writeup "## IMO 2016 P1\n\nTriangle $BCF$ has a right angle at $B$. Let $A$ be the point on line $CF$ such that $FA = FB$ and $F$ lies between $A$ and $C$. Point $D$ is chosen such that $DA = DC$ and $AC$ is the bisector of $\\angle DAB$. Point $E$ is chosen such that $EA = ED$ and $AD$ is the bisector of $\\angle EAC$. Let $M$ be the midpoint of $CF$. Let $X$ be the point such that $AMXE$ is a parallelogram (where $AM \\parallel EX$ and $AE \\parallel MX$).\n\nProve that lines $BD$, $FX$, and $ME$ are concurrent.\n"
 @title "IMO 2016 P1"
+# Three lines in a right triangle
 
 B = (0, 0)
 C = (5, 0)

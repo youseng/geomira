@@ -1,6 +1,469 @@
 # STATUS
 
-## Commands, stage 3: otherwise, repeat, files and examples (ADR-0281) • NOT ACCEPTED, awaiting maintainer review
+## Geomira documentation (ADR-0294, ADR-0297) • ACCEPTED
+
+### Done
+
+- [Documentation](https://youseng.github.io/geomira/docs/) links from the editor, Help, About and the [nine illustrated walkthroughs](https://youseng.github.io/geomira/guide.html). The 33 pages include one Basics page, a GeoGebra migration path, whole-layer inversion, every public palette group, commands and files, plus worked construction, investigation, teaching and publishing workflows.
+- `apps/web/test/public-manual-catalogue.test.ts` checks public coverage and destinations. The index covers 77 tools, 10 recipes, 96 registered functions, 200 live triangle centers and 679 contest previews. In X(30), the line through A and the ideal center has the direction of the Euler line.
+- `apps/web/test/manual-examples.test.ts`, `manual-snippets.test.ts` and `guide-examples.test.ts` exercise the files, public share path, worked geometry and every fenced construction in the authored pages. The Nagel example includes a [one-page handout](../apps/web/public/manual/nagel.pdf).
+- `apps/web/e2e/manual-about-page.spec.ts`, `guide-about-page.spec.ts`, `guide-pwa.spec.ts` and `apps/web/test/manual-routing.test.ts` cover navigation from drafts, search, previews, images, phone and desktop layouts, reading without scripts, and the installed app offline.
+
+### Not done
+
+Publication and the live Pages check follow the merge.
+
+### Known bugs
+
+An installed older build can open the editor at a new documentation address until the update is activated. In an existing Firefox installation the update banner appeared, and **Reload to update** loaded the requested article at the same address. The offline chapter and README cover this upgrade.
+
+### Uncertain
+
+A screenshot records a particular viewport and theme. Compare against the controls in the article when reproducing a step on a different display. The single HTML file opens the hosted documentation. The installed app caches it.
+
+### Changed frozen tests
+
+[ADR-0297](adr/0297-documentation-site.md) → `packages/editor/test/exports.test.ts` includes the three read-only catalogues exposed through `./tool-search` in its exact export set. All former names and checks remain.
+
+### Acceptance command output
+
+- [Combined verification](https://github.com/youseng/geomira/actions/runs/51939096047) at `94189a79`, `pnpm verify`. Test Files 957 passed (957), Tests 9867 passed (9867), Duration 1141.59s. Coverage 98.07% lines, 90.17% branches. No dependency violations (1643 modules, 10093 dependencies). The export checks passed.
+- Vitest, the five guide and manual suites plus the editor public interface. 51/51 passed.
+- The Pages project passed 3/3 checks against the local production build. `apps/web/e2e/documentation-pages-smoke.spec.ts` follows a documentation search to the IGO 2025 tilework statement and starts the reflection lesson. The deployment workflow runs the same check against the live site.
+- Chromium, built public site. 27/27 targeted desktop, phone, About, guide, manual and PWA cases. A separate width sweep exercised all 33 pages at 19 widths from 320 to 1920 px.
+- Firefox and WebKitGTK on Linux. Both read every chapter at 1320 and 347 px, jumped to X(30), X(8), ISL 2008 G3, a function and a palette tool, enlarged a screen capture and opened the Nagel line and Euler direction in separate editor tabs.
+
+### Requests
+
+No new packages or services.
+
+## Live contest goals (ADR-0295, ADR-0296) • ACCEPTED
+
+### Done
+
+- [ISL 2008 G3](adr/0295-shortlist-vertex-order.md) uses the existing three-point arcs for the searches for D and C. All 1,000 sets of five drags (seed 200803, independent offsets from −0.6 to 0.6 for P, Q, A, B and E) retained the angle equalities before and after. Before the change, 437 had a wrong side and failed the goal. These were exactly the same 437 cases. After the change none failed. The claim and tolerances are unchanged. Commit `f7f42b13` reproduced the two failures in `apps/web/test/shortlist-2008-drag.test.ts` before `3eaa3308` corrected the carriers.
+- [Move premises](adr/0296-contest-placements.md) have a persistent warning, a list of affected conditions and a one-click, undoable restoration. Commit `d0c53f0e` first reproduced the false report on moving Q in ISL 2007 G3. The check covers 35 placement commands in 31 examples. This includes the 13 original examples with claims, five more with claims and 13 without. Tests in `apps/web/test/contest-placement.test.ts` include every target, editing other objects, changed ids, exact rational positions, multiple placements, undo, redo, cancellations, locked inputs and portable files.
+- `apps/web/e2e/contest-move-conditions.spec.ts` checks the message before pointer release, an independent worker fallback, two placements together and one without a goal on a 320-pixel phone. An initial local test counted all options including filters, then targeted the matching results. A mobile review found that a floating card could cover part of the figure or zoom controls with a panel open. It now docks above the panel tabs.
+
+### Not done
+
+No open implementation tasks. CI exercised direct file URLs, which are restricted in the local Chromium environment.
+
+### Known bugs
+
+Previously downloaded copies of G3 retain their original construction. Open a fresh copy to use the corrected arcs. Snap back checks the recorded numerical premises. Other hypotheses, including vertex order in an arbitrary construction, remain the reader’s responsibility.
+
+### Uncertain
+
+A copy from which the identifying comments have been removed is an ordinary drawing. After reopening a changed file without edit history the original example can supply the affected input positions.
+
+### Changed frozen tests
+
+[ADR-0296](adr/0296-contest-placements.md) → `packages/editor/test/exports.test.ts` adds `checkMove` to the exact list for `./move-such-that`. Existing names and checks remain.
+
+### Acceptance command output
+
+The G3 regression and original 2008 checks, then all placement checks locally.
+
+```text
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Duration  8.89s
+ Test Files  1 passed (1)
+      Tests  42 passed (42)
+   Duration  10.14s
+```
+
+The local Chromium checks included 48 cases on the public build before docking the card. After docking it, the internal tests exercised both panels and the warning. The final public selection included Move, Objects and live verdicts on desktop and phone.
+
+```text
+pnpm --filter @geomira/web build:claims
+✓ built in 51.56s
+✓ built in 36.54s
+  8 passed (59.4s)
+pnpm build
+✓ built in 37.57s
+✓ built in 29.11s
+  18 passed (2.1m)
+```
+
+[Integrated run for c8a3ac45](https://github.com/youseng/geomira/actions/runs/51934022349) passed all 9,818 tests in 952 files, 1,811 public browser cases and 1,628 internal cases, including the single-file edition. Exports and the validated release candidate passed. The timing and numerical gates were unchanged. The local fallback Discovery timing test showed intermittent overruns, then passed in two consecutive isolated runs. Both integrated runs (archive and live goals) passed that check.
+
+### Requests
+
+No dependency changes.
+
+## Contest archive (ADR-0290, ADR-0291, ADR-0293) • ACCEPTED
+
+### Done
+
+- The 87 earlier main-paper problems and the 17 previous positions give 104 IMO problems from 1959 through 2026. Write-up uses the published questions. See `apps/web/test/historical-index.test.ts`, `imo-examples.test.ts` and the nine `regional-imo-*.test.ts` suites.
+- The 222 regional positions comprise IGO (40 Elementary, 51 Intermediate, 57 Advanced), APMO (15), RMM (13), EGMO (22), Balkan MO (12) and Junior Balkan MO (12). Shared papers are searchable by the names used for their levels. See `apps/web/test/regional-index.test.ts`, the per-contest coordinate checks, `regional-igo-tilework.test.ts` for the 31 polygons of the 2025 Isfahan pattern and `regional-igo-2023-e1.test.ts` for the earlier mosaic.
+- The 201 national positions comprise USAMO including 2020 USOMO (15), USA TST (17), USA TSTST (27), China TST (52), CMO (17), Vietnam TST (23) and Iran TST (50). See `apps/web/test/national-{index,details}.test.ts` and the per-session checks. The team year, printed number and position in the archive can differ. In particular the 42nd CMO, labelled 2027, took place in November 2026.
+- The 510 additions are ordinary editable files. `apps/web/test/regional-archive.test.ts` checks the statement and formula rendering, reference, portable round trip, drawing and any claims. It also repeats recorded Move commands from nearby starting positions. The coordinate checks in `regional-*.test.ts` exercise the givens independently.
+- `apps/web/test/regional-labels.test.ts` checks all 527 drawings in this run after reopening. It checks letter boxes, points and boundaries at two desktop sizes, two phone sizes and a full fit at 800 × 450. This catches the crowded I and Q in JBMO 2026 P4 and the touching circles in EGMO 2023 P6. Of 202 files adjusted in this pass, 199 only change label offsets, including five matching shortlist diagrams. IGO 2022 Advanced P5 is rotated, RMM 2020 P1 uses the same proportions at a different angle and USA TSTST 2016 P6 uses another starting triangle. The statements and dependencies are unchanged.
+- The chooser contains 679 contest entries including the previous 152 on the IMO Shortlist. With the other examples and lessons this gives 694 results. See `apps/web/e2e/{regional-shortlist,regional-present,national-shortlist,national-pwa}.spec.ts` for opening a link, waiting through a presentation, searching, reading a statement, checking the trusted source and going offline. The [source register](examples-source.md) also links to the editable files.
+
+### Not done
+
+The selection is restricted to plane Euclidean geometry. No IMO took place in 1980. No main-paper problem from 1971 or 1972 or USAMO 2022 met this selection. The USA lists have no separate winter 2022 TST.
+
+### Known bugs
+
+A drawing records a starting position. An arbitrary drag can reverse the order of intersections or invalidate a numerical condition. The placement notes give the relevant Move commands. In RMM 2016 P5 the initial position illustrates equality. Move X to try part (a). Construction questions supply the givens for the student. For a variable number of vertices or a family of shapes the note identifies the representative shown.
+
+### Uncertain
+
+The [source register](examples-source.md) records transcriptions, translations and repairs to printing errors. The artwork for IGO 2023 Elementary P1 could not be checked against an original scan. The six polygons and the intervening quadrilateral follow the published solution and a second account. Its orientation and colours may differ. For Iran TST 2026 the English wording comes from archived transcriptions. Chinese and Vietnamese originals have English translations where indicated.
+
+### Changed frozen tests
+
+- [ADR-0290](adr/0290-regional-contests.md), [ADR-0291](adr/0291-imo-history.md) and [ADR-0293](adr/0293-national-geometry.md) → `apps/web/e2e/shortlist.spec.ts` checks all 178 originals, six lessons and the three new counts separately. The initial shortlist still has 152 items.
+- [ADR-0291](adr/0291-imo-history.md) → `apps/web/e2e/imo-examples.spec.ts` counts the previous 17 separately from the earlier 87. `apps/web/test/imo-examples.test.ts` checks the printed wording, including “Prove that” where the previous wording began “Show that”.
+
+### Acceptance command output
+
+Before the last pass on labels, the combined selection at `40440b8c` gave the following local results. The browser selection included desktop, phone and installed-app tests of the archive.
+
+```text
+ Test Files  63 passed (63)
+      Tests  1724 passed (1724)
+   Duration  119.30s
+pnpm build
+✓ built in 39.61s
+✓ built in 40.41s
+  48 passed (6.3m)
+```
+
+Before changing the label offsets, the test added in `d10644e0` identified at least one ambiguous or overlapping letter in 85 of 527 entries. The other 442 passed. The new check and all previous coordinate checks passed after the layout changes. TypeScript and lint passed for the new test.
+
+```text
+pnpm exec vitest run apps/web/test/{regional-*,historical-index,imo-examples,national-index,national-details,shortlist-coverage}.test.ts --maxWorkers=1
+ Test Files  66 passed (66)
+      Tests  2287 passed (2287)
+   Duration  123.19s
+```
+
+The [combined archive and presentation run](https://github.com/youseng/geomira/actions/runs/51925906718)
+at `90c2db33` passed verification, both full browser suites, exports and candidate assembly.
+[GUI review](https://github.com/youseng/geomira/actions/runs/51925906757) passed.
+
+```text
+✔ no dependency violations found (1634 modules, 10059 dependencies cruised)
+ Test Files  950 passed (950)
+      Tests  9774 passed (9774)
+   Duration  1011.45s
+pnpm build                         13.12s + 9.01s
+pnpm e2e                           1790 passed (40.6m)
+pnpm --filter @geomira/web build:claims   14.60s + 10.36s
+pnpm --filter @geomira/web e2e:claims     1607 passed (40.6m)
+```
+
+### Requests
+
+No dependency changes.
+
+## Present (ADR-0282–0289) • ACCEPTED
+
+Base: `9a75f34`. The maintainer accepted the three Commands stages before this work started.
+
+### Done
+
+- Lane 0. The incidence law retains every random call and adds a carrier for both exact fields and floats. Reproduction and sampling comparison in [ADR-0289](adr/0289-incidence-sampling.md) → `packages/kernel/test/fuzz-incidence.test.ts` and `packages/kernel/test/laws/l13-incidence.test.ts`.
+- Lane A. Optional version 1 view fields, validation, one-edit changes and live typing → `packages/lang/test/laws/present.test.ts` and `packages/editor/test/present-views.test.ts`. Disposable presentation state, S1–S4 and navigation through identical views → `packages/editor/test/present-{session,selection}.test.ts` and `apps/web/test/present-store.test.ts`.
+- Lane B. Present on an isolated board, hold drafts and incoming files, apply the board's own scale and colours, maintain common camera and labels between reveals, and blank before returning to the editor → `apps/web/test/present-{entry,camera,gestures,keymap,motion}.test.ts` and `apps/web/e2e/present-board*.spec.ts`.
+- Lane C. Author questions, notes, framing and the order of views in Layers. A selection can first appear in a chosen view. Preview warnings include missing layers and motion on hidden curves → `packages/editor/test/{view-authoring,view-previews}.test.ts` and `apps/web/e2e/present-views{,-cross,-mobile}.spec.ts`.
+- Lane D. `withoutNotes` removes notes from public copies and exports. The shared file requires fresh consent. Debug reports filter earlier edits too. Author files, drafts and backups retain notes and warn authors → `packages/{kernel,editor}/test/present-privacy.test.ts` and `apps/web/e2e/present-privacy{,-cross,-mobile}.spec.ts`.
+- Lane D. Resume the selected revision only on a whole parse. Partial recovery names omitted views, offers the raw text and edits a new copy. Checked 200 distinct saved heads, a matching unrelated drawing, BOM and CRLF, then reloaded and downloaded both originals → `apps/web/test/present-recovery.test.ts` and `apps/web/e2e/present-privacy.spec.ts`.
+- Lane E. Pen, Laser, Focus and Ghost → `apps/web/test/present-{tools,contacts}.test.ts` and `apps/web/e2e/present-tools*.spec.ts`. The checks include a darkened crossing, a fast swipe followed by a tap, and enabling reduced motion during a fade.
+- Lane F. Confirm the second window before showing a private note. Hold the audience frame through movement, blanking and reconnection. Hide private controls and discard stale contacts on a lost window → `apps/web/test/present-projector.test.ts` and `apps/web/e2e/present-projector*.spec.ts`.
+- Lane G. The six editable lessons have 30 views, 15 distinct questions and 30 private notes. Direct presentation preserves unsaved edits, selection and undo. Handouts join adjacent matching drawings, retain their framing and questions and omit notes → `apps/web/test/present-{lessons,handout,example-browser}.test.ts`, `apps/web/e2e/present-{lessons-cross,lessons-mobile,handout,print}.spec.ts`. Rational tests check sample positions and moves, including obtuse angles at B and C in the first lesson.
+- Integration. An infinite line no longer runs through the letters of a question. Transparent space outside the text still shows the drawing → `apps/web/e2e/present-reading.spec.ts`. The screenshot tests cover the board and private screen in `apps/web/e2e/present-visual*.spec.ts`.
+
+### Independent review
+
+A fresh reviewer committed a failing regression for each finding before its correction. The browser cases are in `apps/web/e2e/present-review-*.spec.ts`. The matching cases run in `packages/editor/test/present-review-entry.test.ts`.
+
+| Case and first failing commit | Steps and observed result                                                                                                                                        | Change                                                                                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| R1 · `7f84fd66`               | Use a two-line question with a fraction at 1280 × 720. It shrank to 1.85 px.                                                                                     | Count inline rows. The short question stays at 32 px.                                                                                  |
+| R2 · `fe71720b`               | Type the answer over a question. Press Present after 420 ms, release after 570 ms. The timer applied the answer.                                                 | Hold the timer from the initial press, including View on phones and the lesson chooser. Cancelling outside the button resumes editing. |
+| R3 · `73d795c1`               | Give the answer box two layers, main and a higher transparent mask. Show both, then hide the mask. Both boards exposed the answer to screen readers on step one. | Omit transparent primitives after picking the drawing layer. Check the handout HTML too.                                               |
+| R4 · `54123037`               | Leave a clue visible. Omit its layer in a later solution view. An inferred partial match opened that solution ahead of an exact match or the first question.     | Match every layer for previews and the starting step. Keep explicit choices and old view shortcuts.                                    |
+| R5 · `6da6915f`               | Freeze the projector, read ahead, then use the browser's Print on the laptop. Its PDF included the private note.                                                 | Suppress the private screen and the editor's source and view fields in print. Return them on screen.                                   |
+| R6 · `1b547632`               | Show the six-view reflection lesson on two 1280 × 720 screens. Choose Fit. Both A and H′ left the projected sheet.                                               | Keep the world's fitted bounds and lay them out separately for each screen.                                                            |
+| R7 · `2478c310`               | Zoom a 1280 × 720 browser to 200%. The controls covered H′. At 150% board text the question also covered A.                                                      | Include the controls and a label in the interactive fit.                                                                               |
+| R8 · `cc5e49ab`               | Add a transparent helper at x = 10000 and a point at x = 8 revealed later. A segment from 0 to 4 shrank to less than a pixel.                                    | Reserve space for a masked object only if it appears in an eligible view.                                                              |
+| R9 · `30455053`               | Use a 1024 × 768 laptop and 1280 × 720 projector. Zoom out one wheel tick at the centre. The projector zoomed in and lost A.                                     | Share a world centre and zoom ratio relative to each screen's own framing.                                                             |
+
+In an additional integration run, drag a view by its thumbnail on a phone and immediately tap it. Chromium delivered the second touch without a click in two of six repetitions. Cancelling native movement on the grip preserved six of six clicks. Ordinary taps and scrolling by the title stay available. All 15 repeated browser cases for the grip, phone entry and zoom passed.
+
+### Not done
+
+Physical projector and classroom checks were deferred by agreement.
+
+### Known bugs
+
+The round-two public run caught a missed Reset tap after a swipe. Lane E prevents the native fling on the board.
+In round three Firefox left a frozen projector connected on reload. The projector now checks that
+the blank window has a history entry before mounting. The fourth GUI review caught WebKit losing
+access to an already reloadable window during a second navigation. It now keeps that window. In Chromium a change of renderer invalidated the offline test's connectivity
+check. The test now starts on an empty page supplied locally at the target origin, disconnects and
+checks offline status before loading the single file, after loading it and again after saving.
+The app still makes just one request for the locally supplied HTML. The local-file projector passed in round five. The internal header now keeps
+the full classroom title at the tested widths locally and in CI. The two updated desktop
+references passed in the complete internal suite.
+
+### Uncertain
+
+Physical projector use and a lesson with students are outside this environment. The maintainer agreed to use a virtual rehearsal for this run.
+
+### Changed frozen tests
+
+- [ADR-0289](adr/0289-incidence-sampling.md) → additions only in `packages/kernel/test/helpers/fuzz.ts` and `packages/kernel/test/laws/l13-incidence.test.ts`.
+- [ADR-0282](adr/0282-present-views-session.md) → additions only in `packages/editor/test/exports.test.ts` for Present and explicit row selection.
+- [ADR-0283](adr/0283-presentation-board.md) → added the same median budget to a 150-object presentation in `apps/web/e2e/drag-frame.spec.ts` and CI image attachments to `flows-design.spec.ts` and `design-mobile.spec.ts`. The former also checks the internal header height, title width and Test button contrast in both themes. Replaced the desktop `main-desktop`, `claims-desktop` and `public-workspace` screenshots to include Present. Existing phone references and tolerances are unchanged.
+- [ADR-0284](adr/0284-view-authoring.md) → added `selectedPreview` and authoring helpers to the exact editor export list. The anchored save assertion in `apps/web/e2e/flows-views.spec.ts` also checks the measured canvas frame.
+- [ADR-0285](adr/0285-private-notes-and-recovery.md) → added `withoutNotes` to the existing exact `./views` list in `packages/kernel/test/exports.test.ts`. Every previous name remains required.
+- [ADR-0288](adr/0288-lessons-and-handouts.md) → `apps/web/e2e/shortlist.spec.ts` requires the 178 earlier entries and the six new lessons separately.
+
+### Acceptance command output
+
+Unmodified main, Node 24.22.3, pnpm 10.28.0, frozen lockfile. `pnpm verify`:
+
+```
+Test Files  860 passed (860)
+     Tests  7436 passed (7436)
+Branches     : 90.12% ( 28019/31089 )
+Lines        : 98.07% ( 27653/28197 )
+```
+
+The separate mutation configuration reproduced `expected 74 to be greater than 75`. Lane 0, `pnpm exec vitest run --config vitest.kernel.config.ts --maxWorkers=2`:
+
+```
+L13 incidence ModPField: 234 incident and 414 apart pairs preserved
+Test Files  138 passed (138)
+     Tests  2008 passed (2008)
+```
+
+The ordinary L13 and generator tests passed (5 tests, 988 incident and 1727 apart pairs over ModPField). Lane A, `pnpm exec vitest run packages/editor/test/present-*.test.ts apps/web/test/present-store.test.ts packages/lang/test/laws/present.test.ts packages/editor/test/views-ui.test.ts`:
+
+```
+Test Files  6 passed (6)
+     Tests  44 passed (44)
+```
+
+An additional case that enters from a manually panned canvas reproduced a wrong starting view. After the correction, all 26 selection, views and session checks passed.
+
+A second cancelled drag now preserves the earlier comparison. The 12 session checks passed. The initial push found a circular import through the editor log. After narrowing the guard, the integrated dependency check passed (1,615 modules, 9,960 dependencies).
+
+Lane B (`903ef10b`). Targeted Vitest runs passed 90/90 and 19/19 with three overlapping checks. Hosted Chromium passed 21/21, then 6/6 on the last focused run. Both portable cases passed on the single-file build served over localhost. A 640 × 360 CSS viewport at double density exercised the layout equivalent of 200% zoom. A later review reproduced and checked the controls at 200% (R7).
+
+Lane C (`43e7fb52`). The targeted run passed 51 tests in nine files. Integrated Chromium passed 26 existing layout checks, seven single-file authoring checks over localhost and three more cases covering the documented example, the active question and private markers across pixels, DOM and accessibility.
+
+Lane D (`e50d9387`), targeted Vitest and public desktop and phone flows in Chromium 156.0.8078.79. The single-file HTML was also served on a local origin with the browser offline. Host policy blocked direct file navigation here.
+
+```
+Test Files  26 passed (26)
+     Tests  184 passed (184)
+24 passed (5.0m)
+1 passed (21.6s)
+```
+
+Lane D `pnpm build` completed both builds with the large chunk warning. The packaged HTML equalled the single-file build byte for byte. The printed handout contained `PUBLICPOINT` and `PUBLICWRITING` and neither private marker.
+
+The separate [round-two CI](https://github.com/youseng/geomira/actions/runs/51891016077) passed verification and export compilation. Before reference images the public report recorded 1,636 passes, 2 skips and six failures, including four missing images and the two issues above. The internal report recorded 1,455 passes, five cases that did not run and the same two functional failures.
+
+Targeted lane runs, Chromium 156.0.8078.79 on Linux, one worker. The single-file column used the release HTML through localhost, as managed Chromium blocked disk navigation here.
+
+```text
+        Vitest             Hosted                  Served single file
+E       43/43              public 30/30              9/9
+                           internal 9/9             9/9
+F       36/36              desktop, phone, PWA 24/24  6/6
+G       445/445            public 14/14              5/5
+```
+
+The updated radical axis tests passed 10/10. Across 1280×720 light and 320×664 dark, 76 drag and Reset trials passed. Each layout's six printed handouts yielded 21 diagrams, all 15 questions and zero private notes in `pdftotext`. The two TikZ variants compiled with `pdflatex` for each of the six lessons. Local Asymptote compilation was unavailable.
+
+The installed standalone Chromium app relaunched offline with a controlling service worker. Full screen, Freeze, End, Unfreeze and disconnect worked. The popup had zero scripts and no opener. Integrated build `65e1481e` passed two virtual-display rehearsals using hosted and single-file bytes. Separate laptop and projector windows used 1280×720 at 1× and 1920×1080 at 2×. The captured projector raster was 3840×2160. It remained byte-identical through dragging, drawing and reading ahead, after blank and resume, and again after reconnecting to a held view. The audience observer recorded placement instructions, public questions and blank text only. The editor contents survived exit.
+
+After independent review, 77 targeted tests passed in 18 files. The public build completed in 19.57s and the single file in 14.82s. The hosted board, projector, review, pending-draft and mobile Views cases passed 52/52 in 2.1m.
+
+The integrated code at `ba87b533` passed local `pnpm verify` and [CI verification](https://github.com/youseng/geomira/actions/runs/51900078310/job/160461263713). Both runs reported the same counts. CI export compilation passed.
+
+```text
+✔ no dependency violations found (1630 modules, 10047 dependencies cruised)
+ Test Files  885 passed (885)
+      Tests  7552 passed (7552)
+```
+
+Local coverage and build output after review:
+
+```text
+Branches     : 90.17% ( 28429/31526 )
+Lines        : 98.07% ( 27959/28508 )
+```
+
+At `1440640e`, `pnpm build` for the Pages path completed in 21.37s and 18.56s, including the large chunk warning. Both virtual-display runs passed again, with 15 observations each, on the hosted build and single file served over localhost.
+
+[CI GUI review](https://github.com/youseng/geomira/actions/runs/51900078315), `ba87b533`, artifact `17893376403`. Reviewed all five new images, both internal desktop differences and the existing public header. Each reference is byte-identical to its native CI attachment. The internal header wraps the claim field below the controls at 1280 px. WebKit focus diagnostics passed on both hosted and file URLs in each build.
+
+The internal build at `c4fd95a1` completed in 27.17s and 16.36s. The virtual coach and
+audience checks passed for both the hosted internal build and the internal single file served
+locally, including Freeze, Blank, a disconnect, reconnect and Exit. These were virtual displays.
+
+The round-three public [browser report](https://github.com/youseng/geomira/actions/runs/51900078310/job/160461263759)
+recorded 1,715 passes, two cases that did not run and eight failures. Five required new visual
+references. The other three were the two Firefox reloads and the Chromium offline check above.
+After the fixes, all five projector unit tests and seven targeted Chromium cases passed. They
+included cancellation during setup and reload before and after confirmation. Both 15-step virtual
+rehearsals passed again with the revised public build (38.84s and 28.39s).
+
+The original shared job ran from 05:00 to 06:30 UTC on 26 December. The internal suite started
+at 05:54. The job reached its 90-minute limit with 1,082 internal passes and the same two Firefox
+reload failures. The remaining 458 of its 1,542 cases have no result from that run.
+
+The two browser suites now run as separate required jobs ([ADR-0292](adr/0292-parallel-browser-validation.md)).
+The workflow passed SchemaStore's GitHub workflow schema and a comparison against `ba87b533`
+of the build and test steps, read permissions, byte checks and packaging dependencies.
+
+[Round-four GUI review](https://github.com/youseng/geomira/actions/runs/51909593107) passed all ten screen
+comparisons and the four WebKit focus checks. Four WebKit projector tests failed. After reproducing
+the failure on WebKitGTK 2.52.6, I checked the fix on that engine and Firefox ESR 153.5.1. On both the
+hosted build and a real offline file, refreshing before confirmation or during Freeze ended the session
+without revealing the notes. The blank audience page had one history entry and no opener. Seven
+projector unit tests and all 14 targeted Chromium privacy and projector cases passed. The public builds
+took 71s and 50.77s. The large chunk warning remains.
+
+A local verification of `1d60b86e` during parallel archive work passed 7,550 of 7,553 tests. Three
+exceeded the existing time budgets for the Euler line in the worker host, the canvas laws and the
+nine-point circle derivation. The rerun on `a1778b41` passed 7,553 of 7,555. The nine-point discovery
+test took 133s against 120s and twice the median Lehmer time was 326.64ms against Euclid's 312.50ms.
+The next run uses one test worker without changing any budget.
+
+[Round four](https://github.com/youseng/geomira/actions/runs/51909593152) passed verification and
+export checks. The public and internal browser suites found eight WebKit and four file-Chromium
+failures each in the projector flows. The internal build also failed eight export and three canvas
+comparisons. These are the run summaries in that order.
+
+```
+Test Files  885 passed (885)
+     Tests  7553 passed (7553)
+pnpm build                         9.32s + 7.13s
+pnpm e2e                           12 failed, 2 did not run, 1717 passed (34.1m)
+pnpm --filter @geomira/web build:claims   9.44s + 6.89s
+pnpm --filter @geomira/web e2e:claims     23 failed, 5 did not run, 1520 passed (26.9m)
+```
+
+A local file keeps the inherited blank window. Replacing its history state in place lets Firefox
+reload it without separating the Chromium window from the editor. The regression test failed
+before the fix, then all eight unit cases passed. The public builds took 61s and 45.06s. Hosted
+Chromium passed all five projector cases in 56s. On the local file, both Firefox ESR and WebKitGTK
+passed reload before confirmation and during Freeze. This host blocks file URLs in Chromium.
+
+The extra header row in the internal build shortened the canvas by 29 pixels at 1280 px. Three
+new cases caught the height and the poor contrast of the Test button in both themes. Compact
+spacing restored the 60 px header and the full height of the drawing. All 14 targeted internal
+cases passed in 2.0m, including the same 11 exported and rendered image comparisons.
+
+[Round five](https://github.com/youseng/geomira/actions/runs/51916405801) passed verification,
+exports and the entire public browser suite, including the projector on real local files.
+Both internal screenshots changed. The internal canvas and exports now fit, but opening
+Nine-point circle at 1280 × 720 truncated the title by 18 px. The same check failed locally
+by 2 px. Testing adjacent widths exposed a second loss of space at 1381 px.
+
+```text
+✔ no dependency violations found (1630 modules, 10047 dependencies cruised)
+ Test Files  886 passed (886)
+      Tests  7556 passed (7556)
+   Duration  827.38s
+pnpm build                         10.26s + 7.45s
+pnpm e2e                           1731 passed (33.9m)
+pnpm --filter @geomira/web build:claims   11.45s + 8.65s
+pnpm --filter @geomira/web e2e:claims     3 failed, 5 did not run, 1541 passed (33.0m)
+```
+
+[GUI review](https://github.com/youseng/geomira/actions/runs/51916405711) passed all seven
+public screenshots, the internal phone screenshot, four WebKit focus cases and 13 projector
+and recovery checks. Neither truncated desktop screenshot was adopted. Keep room for the
+title by limiting the initial width of the internal claim field and check the title across
+the changes in toolbar spacing. The new internal build and 15 local Chromium checks
+of authoring, both themes and the scene passed.
+
+```text
+pnpm --filter @geomira/web exec vite build --mode claim-engine
+✓ built in 33.51s
+Running 15 tests using 1 worker
+  15 passed (1.9m)
+```
+
+Local `pnpm verify` on `5f6e2cad` ran with one test worker. It met the original time limits.
+
+```text
+✔ no dependency violations found (1630 modules, 10047 dependencies cruised)
+ Test Files  886 passed (886)
+      Tests  7556 passed (7556)
+   Duration  3032.52s
+Branches     : 90.17% ( 28429/31526 )
+Lines        : 98.07% ( 27959/28508 )
+```
+
+[Round six](https://github.com/youseng/geomira/actions/runs/51920786774) at `a20b58ad`
+passed verification, exports and the public browser suite. The title now fits at the ten widths in the internal test.
+The two internal workspace and Claims screenshots differed from the earlier references.
+The five internal timing checks depend on the desktop suite and did not run.
+
+```text
+ Test Files  886 passed (886)
+      Tests  7556 passed (7556)
+   Duration  809.40s
+pnpm build                         14.59s + 10.80s
+pnpm e2e                           1731 passed (45.7m)
+pnpm --filter @geomira/web build:claims   9.96s + 7.70s
+pnpm --filter @geomira/web e2e:claims     2 failed, 5 did not run, 1542 passed (27.2m)
+```
+
+The [visual review](https://github.com/youseng/geomira/actions/runs/51920786837) passed
+all seven public references, the internal phone, four WebKit focus cases and the 13 projector
+and recovery cases. In artifact `17901099003` the native desktop images changed only in the header
+between rounds five and six. The full title was visible in each. Compared with Playwright's
+actual captures, the workspace was identical and 27 pixels of Claims differed by one channel
+level. Commit `429d04e9` uses the two native captures directly with the existing seed mask and
+comparison limit.
+
+[Round seven](https://github.com/youseng/geomira/actions/runs/51925850302) at `694ae9b8` passed
+verification, exports and the public browser suite. Both updated internal screenshots matched.
+The internal run measured a maximum main-thread task of 17.844 ms against the 16 ms limit
+in `long-task.spec.ts:122`. The combined archive run above includes this revision and passed
+all five timing checks under the same limits.
+
+```text
+ Test Files  886 passed (886)
+      Tests  7556 passed (7556)
+   Duration  634.91s
+pnpm build                         11.81s + 8.43s
+pnpm e2e                           1731 passed (38.0m)
+pnpm --filter @geomira/web build:claims   13.86s + 10.48s
+pnpm --filter @geomira/web e2e:claims     1 failed, 4 did not run, 1544 passed (40.1m)
+```
+
+Local `pnpm verify` at `429d04e9`, before the status report in `694ae9b8`.
+
+```text
+✔ no dependency violations found (1630 modules, 10047 dependencies cruised)
+ Test Files  886 passed (886)
+      Tests  7556 passed (7556)
+   Duration  3195.38s
+Branches     : 90.17% ( 28430/31526 )
+Lines        : 98.07% ( 27959/28508 )
+```
+
+### Requests
+
+No dependency changes.
+
+## Commands, stage 3: otherwise, repeat, files and examples (ADR-0281) • ACCEPTED
 
 Base: stage 2 below. This completes the approved plan for custom commands.
 
@@ -59,7 +522,7 @@ Unit tests in four parts: 2777, 2597, 698 and 1194 passed. Chromium on both buil
 
 None.
 
-## Commands, stage 2: My tools (ADR-0280) • NOT ACCEPTED, awaiting maintainer review
+## Commands, stage 2: My tools (ADR-0280) • ACCEPTED
 
 Base: stage 1 below. Making, keeping and using commands without typing.
 
@@ -108,7 +571,7 @@ Unit tests in four parts: 2750, 2581, 698 and 1194 passed. Chromium on both buil
 
 None.
 
-## Commands, stage 1: define, use, save and share (ADR-0279) • NOT ACCEPTED, awaiting maintainer review
+## Commands, stage 1: define, use, save and share (ADR-0279) • ACCEPTED
 
 Base `c4b69dd3`. The maintainer asked for custom commands, in three stages. This is the first: the language, the figure and everything that reads a figure. Making a command from a drawing or a form is stage 2.
 

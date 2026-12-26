@@ -35,6 +35,7 @@
     "./tool-groups": "./src/tool-groups.ts",
     "./prompt": "./src/prompt.ts",
     "./preview": "./src/preview.ts",
+    "./present": "./src/present/index.ts",
     "./views": "./src/views.ts",
     "./discovery": "./src/discovery.ts",
     "./claim-tool": "./src/claim-tool.ts",

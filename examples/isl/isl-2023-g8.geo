@@ -3,20 +3,21 @@
 @title "ISL 2023 G8"
 # Three points on the medians
 
-B = (-4, 0)
+B = (-4, 0) [label_angle=270]
 C = (4, 0)
 A = rotate(C, B, 60)
 abc = polygon(A, B, C)
 
-A_1 = on(segment(midpoint(B, C), A), 7/100)
-B_1 = on(segment(midpoint(C, A), B), 3/20)
+A_1 = on(segment(midpoint(B, C), A), 7/100) [label_angle=225, label_dist=5]
+B_1 = on(segment(midpoint(C, A), B), 39/200) [label_angle=45, label_dist=12]
 m = perp_bisector(A, B) [hidden]
 γ = 480 - angle(B, A_1, C) - angle(C, B_1, A)
 C_1 on line m such that angle(A, C_1, B) = γ, closest to C
+style C_1 [label_angle=155, label_dist=30]
 
-A_2 = intersect(line(B, C_1), line(C, B_1))
+A_2 = intersect(line(B, C_1), line(C, B_1)) [label_angle=155, label_dist=17]
 B_2 = intersect(line(C, A_1), line(A, C_1))
-C_2 = intersect(line(A, B_1), line(B, A_1))
+C_2 = intersect(line(A, B_1), line(B, A_1)) [label_angle=270, label_dist=24]
 u = segment(B, A_2) [color=gray]
 v = segment(C, A_2) [color=gray]
 w = segment(C, B_2) [color=gray]

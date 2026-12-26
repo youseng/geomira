@@ -1,6 +1,7 @@
 @version 2
-@writeup "## IMO 2021 P3\n\nIn an acute triangle $ABC$ with $AB>AC$, choose an interior point $D$ satisfying $\\angle DAB=\\angle CAD$.\n\nTake $E$ on the segment $AC$ so that $\\angle ADE=\\angle BCD$, and $F$ on the segment $AB$ so that $\\angle FDA=\\angle DBC$. On the entire line $AC$, choose $X$ with $CX=BX$.\n\nWrite $O_1$ for the circumcentre of $ADC$ and $O_2$ for that of $EXD$.\n\nShow that the three lines $BC$, $EF$ and $O_1O_2$ have a common point.\n"
+@writeup "## IMO 2021 P3\n\nLet $D$ be an interior point of the acute triangle $ABC$ with $AB > AC$ so that $\\angle DAB = \\angle CAD$. The point $E$ on the segment $AC$ satisfies $\\angle ADE = \\angle BCD$, the point $F$ on the segment $AB$ satisfies $\\angle FDA = \\angle DBC$, and the point $X$ on the line $AC$ satisfies $CX = BX$. Let $O_1$ and $O_2$ be the circumcentres of the triangles $ADC$ and $EXD$, respectively.\n\nProve that the lines $BC$, $EF$, and $O_1O_2$ are concurrent.\n"
 @title "IMO 2021 P3"
+# Two circumcentres and a common point
 
 A = (7/4, 6)
 B = (-4, 0)

@@ -1,6 +1,7 @@
 @version 2
-@writeup "## IMO 2025 P2\n\nCircles $\\Omega$ and $\\Gamma$, centred at $M$ and $N$, intersect in two different points $A$ and $B$. The smaller circle is $\\Omega$. Take $C$ on $\\Omega$ and $D$ on $\\Gamma$ so that $C,M,N,D$ lie in this order on a straight line.\n\nLet $P$ be the circumcentre of $ACD$. Besides $A$, the line $AP$ cuts $\\Omega$ at $E$ and $\\Gamma$ at $F$. Let $H$ be the orthocentre of $PMN$, where its three altitudes meet.\n\nShow that the parallel to $AP$ through $H$ touches the circle through $B,E,F$.\n"
+@writeup "## IMO 2025 P2\n\nLet $\\Omega$ and $\\Gamma$ be circles with centres $M$ and $N$, respectively, such that the radius of $\\Omega$ is less than the radius of $\\Gamma$. Suppose circles $\\Omega$ and $\\Gamma$ intersect at two distinct points $A$ and $B$. Line $MN$ intersects $\\Omega$ at $C$ and $\\Gamma$ at $D$, such that points $C$, $M$, $N$ and $D$ lie on the line in that order. Let $P$ be the circumcentre of triangle $ACD$. Line $AP$ intersects $\\Omega$ again at $E \\ne A$. Line $AP$ intersects $\\Gamma$ again at $F \\ne A$. Let $H$ be the orthocentre of triangle $PMN$.\n\nProve that the line through $H$ parallel to $AP$ is tangent to the circumcircle of triangle $BEF$.\n\n(The orthocentre of a triangle is the point of intersection of its altitudes.)\n"
 @title "IMO 2025 P2"
+# Two intersecting circles and an orthocentre
 
 M = (-2, 0)
 N = (2, 0)
@@ -13,9 +14,9 @@ C = intersect(m, Ω, far_from(N))
 D = intersect(m, Γ, far_from(M))
 P = circumcenter(A, C, D)
 p = line(A, P) [color=gray]
-E = intersect(p, Ω, other(A))
+E = intersect(p, Ω, other(A)) [label_angle=150, label_dist=14]
 F = intersect(p, Γ, other(A))
-H = orthocenter(P, M, N)
+H = orthocenter(P, M, N) [label_angle=45, label_dist=8]
 pm = segment(P, M) [color=gray, dash=dashed]
 pn = segment(P, N) [color=gray, dash=dashed]
 h = parallel(H, p) [color=purple]

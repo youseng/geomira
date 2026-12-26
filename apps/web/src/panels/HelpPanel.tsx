@@ -1,5 +1,6 @@
 import { availableHelp } from '../available-tools';
 import { AboutSection } from '../about';
+import { GuideLink } from '../GuideLink';
 
 /**
  * Keyboard shortcuts and tools, generated from the editor's keymap (SPEC §15, E10), and what
@@ -8,6 +9,10 @@ import { AboutSection } from '../about';
 export function HelpPanel() {
   return (
     <div className="help">
+      <p>
+        <GuideLink /> · Invert a figure, choose the second intersection or trace a locus. Includes a
+        guide for GeoGebra users.
+      </p>
       {availableHelp().map((s) => (
         <section key={s.title}>
           <h3>{s.title}</h3>

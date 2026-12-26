@@ -7,6 +7,17 @@ export it for an AoPS post or a handout.
 **Open it:** <https://youseng.github.io/geomira/> · about page:
 <https://youseng.github.io/geomira/about.html>
 
+[**Documentation**](https://youseng.github.io/geomira/docs/) ·
+[From GeoGebra](https://youseng.github.io/geomira/docs/geogebra.html) ·
+[Invert a whole figure](https://youseng.github.io/geomira/docs/inversion.html) ·
+[Export a write-up to PDF](https://youseng.github.io/geomira/docs/pdf.html) ·
+[Teach with Present](https://youseng.github.io/geomira/docs/present.html)
+
+Press `/` in the documentation to look up a tool, center, function or contest code.
+Follow the [nine illustrated walkthroughs](https://youseng.github.io/geomira/guide.html) for a practice session.
+If an older installation opens the editor at a documentation address, save your work and use
+**Reload to update** to open the article.
+
 **Upgrading an older running tab:** back up unfinished Text and Command input before its
 first reload. The new update guard cannot retrofit already-running older JavaScript.
 See [document and update safety](docs/document-files.md).
@@ -16,16 +27,19 @@ See [document and update safety](docs/document-files.md).
 Use **Find a tool**, **Pan**, **Panels** and **Guide** above the canvas; select an object
 for **Properties**. See the [workspace guide](docs/workspace.md) for keyboard and phone controls.
 
-- **[IMO Shortlist geometry, 2006–2025](https://youseng.github.io/geomira/#shortlist) and IMO geometry, 2015–2026.** Choose **ISL Examples** in the top bar. Switch collections for IMO problems. Search by code or topic and preview the diagram or statement. Read the problem in **Write-up** and check the stated goal in [**Objects → Claims**](docs/examples-source.md#claims-in-the-examples) where available. [Diagrams and official sources](docs/examples-source.md).
+- **[Present a figure](docs/present.md)**. Ask a question, drag a point to try a suggestion, then reveal the next view. Press **R** to restore the figure at that view. [Try one of six lessons](docs/present.md#teach-a-ready-made-lesson) or [project to a second screen](docs/present.md#use-a-second-screen) while keeping notes private.
+- **[IMO Shortlist geometry, 2006–2025](https://youseng.github.io/geomira/#shortlist) and [IMO geometry, 1959–2026](https://youseng.github.io/geomira/#examples/imo).** Choose **ISL Examples** in the top bar. Switch to IMO for 104 main-paper diagrams, including [the three-part 1960 P7](https://youseng.github.io/geomira/#examples/imo-1960-p7). Search by code or topic and preview the diagram or statement. Read the problem in **Write-up** and check the stated goal in [**Objects → Claims**](docs/examples-source.md#claims-in-the-examples) where available. [Diagrams and official sources](docs/examples-source.md).
+- **[Iranian Geometry Olympiad](https://youseng.github.io/geomira/#examples/igo), APMO, RMM, EGMO, Balkan MO and JBMO, 2015–2026.** Find 222 more editable diagrams in **ISL Examples**. Type `IGO 2025 E1` for the Isfahan tilework, or [open its preview](https://youseng.github.io/geomira/#examples/igo-2025-e1). The questions and diagrams work offline.
+- **[National contests and selection tests](docs/examples-source.md#national-contests-and-selection-tests) since 2015.** Browse USAMO, USA TST and TSTST, CMO, China TST, Vietnam TST and Iran TST. Try [USA TST 2020 P6](https://youseng.github.io/geomira/#examples/usatst-2020-p6) to explore the diagonals of a cyclic 100-gon.
 - **Point satisfying a condition.** In Points, enter a location and condition, or type `P lies on segment BC such that ∠APB = 45°`. Add `, closest to B` to select the nearest solution. When the valid locations form a curve, choose **Place P** and click the highlighted locus. [Conditions and examples](docs/adr/0087-point-satisfying-a-condition.md).
 - **Draw during a lecture.** Choose **Draw** from Marks or Find a tool. Pick a pen colour and width, then drag on the canvas or tap for a dot. Undo removes one stroke. Marks follow the figure as you pan or zoom and travel with **File → Save / Download .geo**.
 - **Portable documents.** File offers named New/Open/Save/Save As using `.geo` files.
   [Document and sharing guide](docs/document-files.md) explains drafts, local recovery and link limits.
 
-- **Kimberling triangle centers.** In **Centers → Kimberling center**, enter a number from 1 to 200 and pick three vertices. For example, `X_200 = kimberling(A, B, C, 200)` follows the triangle as you drag. Each selected center is computed locally and works offline.
+- **Kimberling triangle centers.** In **Triangle → Kimberling center**, enter a number from 1 to 200 and pick three vertices. For example, `X_200 = kimberling(A, B, C, 200)` follows the triangle as you drag. Each selected center is computed locally and works offline. [Open any of the 200 centers on a live triangle](https://youseng.github.io/geomira/docs/kimberling.html#number-index).
 
 - **Edit and share a construction.** Enter commands such as `M_a = midpoint(B, C)` in the Text panel or command line.
-  Choose **Export → Share .geo file** to send the construction and its ink, with the option to include the write-up.
+  Choose **Export → Share .geo file** to send the construction and its ink. You can include the write-up and private notes separately.
 - **Tools in groups** (points, lines, circles, triangle centres, transformations, marks,
   measurements), each with a one-key shortcut: click A, B, C for the circumcenter O,
   incenter I, orthocenter H, centroid G, nine-point center N, excenter I_a, or the

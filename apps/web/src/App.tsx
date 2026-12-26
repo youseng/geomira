@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { AboutContext } from './about';
 import { Board } from './Board';
 import { Boundary } from './Boundary';
@@ -7,6 +7,8 @@ import { PointDialog } from './ConditionDialog';
 import { MoveSuchThat } from './MoveSuchThat';
 import { TraceTool } from './TraceTool';
 import { ClaimFeedback } from './claim-results';
+import { placementIssue } from './contest-placement';
+import { PlacementWarning } from './PlacementWarning';
 import { DialogView } from './DialogView';
 import { PageHeader, ToolFinder } from './PageHeader';
 import { StageFooter } from './StageFooter';
@@ -19,6 +21,7 @@ import { FloatingNotice } from './FloatingNotice';
 import { GettingStarted } from './GettingStarted';
 import { StyleCard } from './StyleCard';
 import { useApp, type AppState } from './use-app';
+import { PresentationHost } from './present/Host';
 import { WorkspaceNotices } from './WorkspaceNotices';
 
 /** The bars do not change during a drag: they render the settled state (note F of Run 9a). */
@@ -87,13 +90,20 @@ function StyleCardView({ app }: { app: AppState }) {
 
 function PanelView({ app }: { app: AppState }) {
   const { store, snap } = app.page;
+  const { doc, values, drag } = snap.state;
+  const { registry } = store.env;
+  const issue = useMemo(() => placementIssue(doc, registry, values), [doc, registry, values]);
+  const warning = issue && <PlacementWarning issue={issue} store={store} dragging={!!drag} />;
+  const dock = app.phone && app.panels.open;
   return (
     <ClaimFeedback
       openCount={snap.openCount}
-      doc={snap.state.doc}
-      registry={store.env.registry}
+      doc={doc}
+      registry={registry}
+      issue={issue}
       onJudged={app.onJudged}
     >
+      {!dock && warning}
       <Commands
         store={store}
         size={app.size}
@@ -103,7 +113,9 @@ function PanelView({ app }: { app: AppState }) {
       />
       <Boundary part="panel" onError={app.page.onInternal}>
         <SidePanel
+          placement={dock && warning}
           store={store}
+          size={app.size}
           workspace={app.workspace}
           state={snap.state}
           scene={app.page.scene}
@@ -150,6 +162,14 @@ function AppDialog({ app }: { app: AppState }) {
  */
 function Workspace() {
   const app = useApp();
+  return (
+    <PresentationHost store={app.page.store} ready={app.ready} phone={app.phone}>
+      <Editor app={app} />
+    </PresentationHost>
+  );
+}
+
+function Editor({ app }: { app: AppState }) {
   const { page, commandRef, header, size, tools, workspace } = app;
   const { store, snap, scene } = page;
   const settled = useSettled(snap.state);

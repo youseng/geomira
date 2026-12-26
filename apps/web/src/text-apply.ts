@@ -51,6 +51,7 @@ export interface TextHost {
 }
 
 export class TextApplier {
+  private presentations = 0;
   private draft: TextDraft;
   private parsed: ParsedText | null = null;
   private checkedInk: { doc: Document; source: ParsedText; checked: ParsedText } | null = null;
@@ -139,6 +140,7 @@ export class TextApplier {
     this.sourceMessage = null;
     this.set(typedInto(this.draft, text));
     this.stop();
+    if (this.presenting) return;
     this.cancel = this.schedule(() => {
       this.cancel = null;
       this.run(atPause(this.draft, this.facts(), this.now(), TEXT_MERGE_MS));
@@ -154,6 +156,7 @@ export class TextApplier {
 
   /** Blur applies valid current text and ends coalescing, preserving source (ADR-0075). */
   leave(): void {
+    if (this.presenting) return;
     this.stop();
     this.run(atPause(this.draft, this.facts(), this.now(), TEXT_MERGE_MS));
     this.set({ ...this.draft, session: null });
@@ -200,12 +203,27 @@ export class TextApplier {
     this.set(follow(this.draft, doc, () => this.shown(doc)));
   }
 
-  /** A file picker/modal must not apply a draft behind a Cancel choice. */
-  hold(): () => void {
+  get presenting(): boolean {
+    return this.presentations > 0;
+  }
+
+  /**
+   * A picker temporarily pauses the timer. Present also holds blur and composition-end
+   * applies. Return leaves the draft pending until the author edits it or chooses Apply.
+   */
+  hold(reason: 'dialog' | 'present' = 'dialog'): () => void {
+    if (reason === 'present') this.presentations++;
+    let released = false;
     const pending = this.pending();
     this.stop();
     return () => {
-      if (!pending || this.cancel !== null) return;
+      if (released) return;
+      released = true;
+      if (reason === 'present') {
+        this.presentations--;
+        return;
+      }
+      if (!pending || this.cancel !== null || this.presenting) return;
       this.cancel = this.schedule(() => {
         this.cancel = null;
         this.run(atPause(this.draft, this.facts(), this.now(), TEXT_MERGE_MS));

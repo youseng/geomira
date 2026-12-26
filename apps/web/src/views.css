@@ -1,0 +1,189 @@
+/* Authoring views in Layers (ADR-0284). Keep the drawing and its controls in one
+   compact row, with room below only for warnings and the open view's fields. */
+.layers.views {
+  margin-top: 18px;
+}
+
+.view-list {
+  container-type: inline-size;
+}
+
+.view-row {
+  position: relative;
+  scroll-margin-block: 5px;
+  padding: 3px 0;
+}
+
+.view-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(4, var(--h-sm));
+  align-items: center;
+}
+
+.view-name {
+  text-align: left;
+  justify-content: flex-start;
+  border-color: transparent;
+  padding: 5px;
+  user-select: none;
+}
+
+.view-name.shown {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.view-grip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  cursor: grab;
+  touch-action: none;
+}
+
+.view-grip canvas {
+  width: 56px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.view-title {
+  min-width: 0;
+  margin-left: 2px;
+}
+
+.view-title strong,
+.view-title span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.view-title strong {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.view-title span {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.view-rename {
+  min-width: 0;
+}
+
+.view-row[data-dragging='true'] .view-name {
+  cursor: grabbing;
+  opacity: 0.65;
+}
+
+.view-row[data-drop]::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.view-row[data-drop='after']::after {
+  bottom: 0;
+}
+
+.view-row[data-drop='before']::after {
+  top: 0;
+}
+
+.view-warning {
+  margin: 2px 0 2px 6px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.view-fields {
+  display: grid;
+  gap: 6px;
+  margin: 5px 0 8px 6px;
+  border-left: 2px solid var(--accent-soft);
+  padding: 3px 2px 3px 10px;
+}
+
+.view-writing > div,
+.view-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.view-writing label {
+  font-weight: 600;
+}
+
+.view-writing .muted {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+.view-writing textarea {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+  resize: vertical;
+}
+
+.view-layers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+  column-gap: 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 4px;
+}
+
+.view-switch {
+  min-height: var(--h-sm);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.view-switch span {
+  font-family: var(--mono);
+}
+
+.view-actions {
+  gap: 5px;
+}
+
+.view-actions button {
+  flex: auto;
+  min-height: var(--h-sm);
+  padding: 4px 7px;
+}
+
+.view-save {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.view-save input {
+  flex: 1;
+  min-width: 0;
+}
+
+@container (max-width: 310px) {
+  .view-summary {
+    grid-template-columns: minmax(0, 1fr) repeat(2, var(--h-sm));
+  }
+  .view-name,
+  .view-rename {
+    grid-row: span 2;
+  }
+}

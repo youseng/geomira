@@ -1,9 +1,10 @@
 @version 2
-@writeup "## IMO 2017 P4\n\nOn a circle $\\Omega$, pick distinct points $R,S$ that are not diametrically opposite. Draw the tangent $\\ell$ at $R$, and extend $RS$ to $T$ with $RS=ST$.\n\nChoose $J$ on the minor arc $RS$ so that the circle $\\Gamma$ through $J,S,T$ cuts $\\ell$ twice. Of those two intersections let $A$ be the one nearer $R$. The second intersection of $AJ$ with $\\Omega$ is $K$.\n\nShow that $KT$ touches $\\Gamma$.\n"
+@writeup "## IMO 2017 P4\n\nLet $R$ and $S$ be different points on a circle $\\Omega$ such that $RS$ is not a diameter. Let $\\ell$ be the tangent line to $\\Omega$ at $R$. Point $T$ is such that $S$ is the midpoint of the line segment $RT$. Point $J$ is chosen on the shorter arc $RS$ of $\\Omega$ so that the circumcircle $\\Gamma$ of triangle $JST$ intersects $\\ell$ at two distinct points. Let $A$ be the common point of $\\Gamma$ and $\\ell$ that is closer to $R$. Line $AJ$ meets $\\Omega$ again at $K$.\n\nProve that the line $KT$ is tangent to $\\Gamma$.\n"
 @title "IMO 2017 P4"
+# A tangent from a second intersection
 
 O = (0, 0) [hidden]
-Ω = circle(O, 4) [color=blue, label="Ω", label_angle=225]
+Ω = circle(O, 4) [color=blue, label="Ω", label_angle=195, label_dist=9]
 R = on(Ω, 0)
 S = on(Ω, 102)
 l = tangent(R, Ω) [color=gray, label="ℓ"]

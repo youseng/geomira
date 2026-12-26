@@ -1,0 +1,134 @@
+<section
+  id="inversion"
+  data-keywords="inverse invert circle mirror transformation power apply layer"
+>
+  <div class="eyebrow">Maps and layers</div>
+  <h1>Invert a whole figure</h1>
+  <p class="lead">
+    A circle through the centre of inversion becomes a line. Use
+    <strong>Layer from transform</strong> to see that change across an entire construction, then
+    drag either version.
+  </p>
+  <div class="actions">
+    <a href="./#example-guide/inversion" target="_blank" rel="noreferrer">Open starter</a>
+    <a href="./#example-guide/images" target="_blank" rel="noreferrer">Open result</a>
+  </div>
+  <div class="compare" role="group" aria-label="Compare inversion layers">
+    <div class="switch" hidden>
+      <button aria-pressed="false">Source</button>
+      <button aria-pressed="true">Both</button>
+      <button aria-pressed="false">Image</button>
+    </div>
+    <figure>
+      <a href="guide/source.png"
+        ><img
+          src="/guide/source.png"
+          width="1020"
+          height="654"
+          alt="The main layer with circle OBC in blue, line BC in red and the grey inversion circle centred at O."
+      /></a>
+      <figcaption>
+        The red secant meets the blue circle at B and C. The grey circle has radius 3.
+      </figcaption>
+    </figure>
+    <figure>
+      <a href="guide/both.png"
+        ><img
+          src="/guide/both.png"
+          width="1020"
+          height="654"
+          alt="The Layers panel shows both layers. The blue image line and red image circle meet at B* and C*."
+      /></a>
+      <figcaption>
+        Each colour follows one object. The blue line through B* and C* is the image of the blue
+        circle.
+      </figcaption>
+    </figure>
+    <figure>
+      <a href="guide/inverted.png"
+        ><img
+          src="/guide/inverted.png"
+          width="1020"
+          height="654"
+          alt="Only the image layer is visible. The orange midpoint M lies between B* and C*."
+      /></a>
+      <figcaption>
+        The orange midpoint was built in the image layer. The red circle passes through the old
+        position of O.
+      </figcaption>
+    </figure>
+  </div>
+  <h3>Make the transformation first</h3>
+  <ol>
+    <li>
+      In the starter, open <strong>Layers</strong>. The dot beside <b>main</b> sets the source. The
+      checkbox controls visibility.
+    </li>
+    <li>
+      Press <kbd>Ctrl K</kbd> or <kbd>Cmd K</kbd> and choose <strong>Inversion</strong>. Click the
+      grey circle <i>w</i> near its bottom. The new object in <strong>Objects</strong> is a map
+      called <i>f</i>. Nothing on the canvas has moved yet.
+    </li>
+    <li>
+      Choose <strong>Maps → Layer from transform</strong> or press <kbd>Shift J</kbd> on the canvas.
+      In <strong>Objects</strong>, click the name <b>f</b>. The new layer includes images of objects
+      you add to <b>main</b> later.
+    </li>
+  </ol>
+  <figure>
+    <a href="guide/pick.png"
+      ><img
+        src="/guide/pick.png"
+        width="1240"
+        height="764"
+        loading="lazy"
+        alt="Layer from transform selected at the bottom of Maps. In the right panel the last row is f, inversion(w)."
+    /></a>
+    <figcaption>
+      Choose the stacked layers icon on the left, then <i>f</i> on the right. To invert just one
+      object, use <strong>Apply transformation</strong> instead.
+    </figcaption>
+  </figure>
+  <h3>Work on the other side</h3>
+  <p>
+    Set the dot beside <b>image</b> and uncheck <b>main</b>. Use <strong>Midpoint</strong> on B* and
+    C*. In the result this new point is named M. Switch both layers on and drag B* with
+    <strong>Move</strong>. B follows the inverse drag, keeping <i>OB · OB* = 9</i>.
+  </p>
+  <p>
+    Try adding the midpoint of BC on <b>main</b>. Its image usually misses M. Inversion preserves
+    the magnitude of angles, but it can change a ratio of lengths.
+  </p>
+  <details>
+    <summary>Why is O* undefined, and where did w* go?</summary>
+    <p>
+      O has no finite image. The inversion circle maps to itself, so Geomira draws it once when both
+      layers are visible. A segment generally maps to an arc. Use a full line if you need its whole
+      image circle.
+    </p>
+  </details>
+  <details>
+    <summary>Write the layer rule in Text</summary>
+    <p>
+      In the starter, add the layer declaration below the title, and the last two lines after the
+      existing objects. Choose <strong>Apply text</strong>. Names ending in a star are managed by
+      the layer.
+    </p>
+    <pre><code>@layer image = image(f, main)</code></pre>
+    <pre><code>f = inversion(w)
+M = midpoint(B*, C*) [layers=image]</code></pre>
+    <p>
+      To bring a new image-side object back, use <code>apply(inverse(f), M)</code>. For an
+      inversion, <i>f</i> is its own inverse.
+    </p>
+  </details>
+  <details>
+    <summary>How do I interchange B and C in a triangle?</summary>
+    <p>
+      Choose <strong>√(bc) inversion</strong> and pick A, B, C in that order. The map
+      <code>sqrt_bc(A, B, C)</code> combines inversion of power AB · AC with reflection in the
+      A-bisector. It swaps B and C and exchanges line BC with the circumcircle. For inversion alone
+      use <code>inversion(A, dist(A, B) * dist(A, C))</code>.
+    </p>
+  </details>
+</section>

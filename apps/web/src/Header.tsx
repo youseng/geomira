@@ -3,11 +3,14 @@ import { useExampleBrowser } from './ExampleBrowser';
 import { CLAIM_TESTING } from './features';
 import { FORMATS, type ExportFormat } from '@geomira/export/formats';
 import { SINGLE_FILE, SITE_URL } from './build-info';
+import { draftPress } from './draft-press';
+import { usePresent } from './present/Host';
 import { HeaderIcon } from './HeaderIcon';
 import { usePanelCeiling } from './WorkspaceActions';
 import { SrOnly } from './icons';
 import { ClaimBox, type ClaimBoxHost } from './ClaimBox';
 import { Menu, MenuItem } from './Menu';
+import { GuideLink } from './GuideLink';
 
 export interface HeaderProps {
   /** The tool search. A phone has it beside the command bar instead (ADR-0275). */
@@ -73,11 +76,44 @@ function History(p: HeaderProps) {
   );
 }
 
-function ViewMenu(p: HeaderProps) {
+function PresentButton({ close }: { close?: () => void }) {
+  const entry = usePresent();
+  if (!entry || entry.phone !== (close !== undefined)) return null;
   return (
-    <Menu label="View" glyph="view" title="View and workspace">
+    <button
+      type="button"
+      className={close ? 'present-item' : 'tb present-trigger'}
+      title="Present"
+      aria-label="Present"
+      disabled={entry.disabled}
+      {...draftPress(entry.hold)}
+      data-draft-anchor
+      onMouseDown={(event) => {
+        event.preventDefault();
+      }}
+      onClick={() => {
+        close?.();
+        entry.begin();
+      }}
+    >
+      {!close && <HeaderIcon name="present" />}
+      <span>Present</span>
+    </button>
+  );
+}
+
+function ViewMenu(p: HeaderProps) {
+  const entry = usePresent();
+  return (
+    <Menu
+      label="View"
+      glyph="view"
+      title="View and workspace"
+      holdDraft={entry?.phone ? entry.hold : undefined}
+    >
       {(close) => (
         <>
+          <PresentButton close={close} />
           <MenuItem onClick={p.onFit} close={close} kbd="0">
             Fit the figure
           </MenuItem>
@@ -90,11 +126,17 @@ function ViewMenu(p: HeaderProps) {
 }
 
 function ExamplesButton({ browse }: { browse: () => void }) {
+  const entry = usePresent();
   return (
     <button
       type="button"
       className="tb examples-trigger"
-      title="Browse IMO Shortlist, IMO and other examples"
+      {...draftPress(entry?.hold)}
+      data-draft-anchor
+      onMouseDown={(event) => {
+        event.preventDefault();
+      }}
+      title="Browse contest geometry, lessons and other examples"
       aria-haspopup="dialog"
       onClick={(event) => {
         // WebKit need not focus a clicked button. Give Escape a consistent return target.
@@ -158,12 +200,13 @@ function MoreMenu(p: HeaderProps) {
           <MenuItem onClick={p.onHelp} close={close} kbd="?">
             Shortcuts and tools
           </MenuItem>
+          <GuideLink inMenu />
           <a className="menu-link" href={SINGLE_FILE ? `${SITE_URL}about.html` : 'about.html'}>
             About Geomira
           </a>
           <a
             className="menu-link"
-            href="https://github.com/youseng/geomira/blob/main/docs/language.md"
+            href={SINGLE_FILE ? `${SITE_URL}docs/language.html` : 'docs/language.html'}
             target="_blank"
             rel="noreferrer"
           >
@@ -233,6 +276,7 @@ export function Header(p: HeaderProps) {
         <div className="header-actions">
           <ExamplesButton browse={browse} />
           <ViewMenu {...p} />
+          <PresentButton />
           {p.panels && <PanelToggle panels={p.panels} />}
           <span className="bar-divider" />
           <ShareButton onShare={p.onShare} />

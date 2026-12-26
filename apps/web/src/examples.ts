@@ -1,9 +1,16 @@
 /// <reference types="vite/client" />
 /** Built into the web app and the offline file. Browsing never needs a network request. */
 import type { Scene } from '@geomira/scene/types';
+import { nationalDetails } from './national-examples';
+import { regionalDetails } from './regional-examples';
 import { stressText } from './stress';
 
 const files = import.meta.glob<string>('../../../examples/*.geo', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const lessons = import.meta.glob<string>('../../../examples/lessons/*.geo', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -24,11 +31,18 @@ function fileId(path: string) {
   return path.replace(/^.*\/|\.geo$/gu, '');
 }
 
+function documents(files: Record<string, string>): readonly Example[] {
+  return Object.entries(files)
+    .map(([path, text]) => ({ id: fileId(path), text }))
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** Lesson file numbers put the reflection first in both builds. */
+export const LESSONS = documents(lessons);
+
 /** The classic examples sorted by name, then the 300-object stress figure. */
 export const EXAMPLES: readonly Example[] = [
-  ...Object.entries(files)
-    .map(([path, text]) => ({ id: fileId(path), text }))
-    .sort((a, b) => a.id.localeCompare(b.id)),
+  ...documents(files),
   { id: 'stress-300', text: stressText(300) },
 ];
 
@@ -42,21 +56,41 @@ function placements(text: string) {
   return { moved, multiple };
 }
 
+// On the older scans both contest days can share a page, and a single day
+// can span two pages. The entries below are the earlier starts on page two.
+const olderSecondPages = new Set([
+  'imo-1960-p7',
+  'imo-1986-p4',
+  'imo-1988-p5',
+  'imo-1989-p4',
+  'imo-1996-p5',
+  'imo-1998-p5',
+  'imo-1999-p5',
+  'imo-2001-p5',
+]);
+function imoPaper(year: string, number: string, id: string) {
+  const second = year < '2006' ? olderSecondPages.has(id) : Number(number) > 3;
+  const prefix = 'https://www.imo-official.org/';
+  const path =
+    year === '1966' || year === '1997'
+      ? 'problems/' + year + '/eng.pdf'
+      : 'assets/documents/problems/' + year + '/' + year + '_eng.pdf';
+  return prefix + path + (second ? '#page=2' : '#page=1');
+}
+
 function problem([path, text]: [string, string]) {
   const id = fileId(path);
-  const match = /^imo-(\d{4})-p([1-6])$/u.exec(id);
+  const match = /^imo-(\d{4})-p([1-7])$/u.exec(id);
   if (!match?.[1] || !match[2]) throw new Error('Unexpected IMO example name ' + path);
   const [, year, number] = match;
   const title = 'IMO ' + year + ' P' + number;
-  const day = Number(number) <= 3 ? '1' : '2';
-  const paper =
-    'https://www.imo-official.org/assets/documents/problems/' +
-    year +
-    '/' +
-    year +
-    '_eng.pdf#page=' +
-    day;
-  return { id, text, title, paper, ...placements(text), year, number, guide: '' };
+  const paper = imoPaper(year, number, id);
+  // The opening comment block describes the diagram and its controls.
+  // Comments in the construction itself may describe intermediate calculations.
+  const block = text.match(/^# .+(?:\n# .+)*/mu)?.[0] ?? '';
+  const [caption = '', ...notes] = block.split('\n').map((line) => line.slice(2));
+  const guide = notes.join(' ');
+  return { id, text, title, paper, caption, ...placements(text), year, number, guide };
 }
 
 /** Recent contests first, in problem order within the year. */
@@ -118,7 +152,57 @@ export const ISL_EXAMPLES = Object.entries(shortlist)
   .map(shortlisted)
   .sort((a, b) => b.year.localeCompare(a.year) || Number(a.number) - Number(b.number));
 
-export const CONTEST_EXAMPLES = [...IMO_EXAMPLES, ...ISL_EXAMPLES];
+const regional = import.meta.glob<string>('../../../examples/{igo,apmo,rmm,egmo,bmo,jbmo}/*.geo', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const national = import.meta.glob<string>(
+  '../../../examples/{usamo,usatst,tstst,chinatst,cmo,vntst,irantst}/*.geo',
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+);
+
+function archiveEntry([file, text]: [string, string], details: ReturnType<typeof regionalDetails>) {
+  const block = text.match(/^# .+(?:\n+# .+)*/mu)?.[0] ?? '';
+  const [topic, ...notes] = Array.from(block.matchAll(/^# (?!Source: )(.+)$/gmu), (m) => m[1]);
+  if (!topic) throw new Error('Missing caption for ' + file);
+  const held = details.collection === 'cmo' && /held in (?:\w+ )?(\d{4})\./u.exec(block)?.[1];
+  const caption = held ? 'Held in ' + held + ' · ' + topic : topic;
+  const placement = placements(text);
+  const guide = notes.filter((line) => !/^Move \S+ such that /u.test(line ?? '')).join(' ');
+  return { ...details, text, caption, guide, ...placement };
+}
+const levelOrder = ['', 'Elementary', 'Intermediate', 'Advanced'];
+export const REGIONAL_EXAMPLES = Object.entries(regional)
+  .map((entry) => archiveEntry(entry, regionalDetails(fileId(entry[0]))))
+  .sort(
+    (a, b) =>
+      a.collection.localeCompare(b.collection) ||
+      b.year.localeCompare(a.year) ||
+      levelOrder.indexOf(a.level) - levelOrder.indexOf(b.level) ||
+      Number(a.number) - Number(b.number),
+  );
+
+export const NATIONAL_EXAMPLES = Object.entries(national)
+  .map((entry) => archiveEntry(entry, nationalDetails(fileId(entry[0]), entry[1])))
+  .sort(
+    (a, b) =>
+      a.collection.localeCompare(b.collection) ||
+      b.year.localeCompare(a.year) ||
+      Number(a.number) - Number(b.number),
+  );
+
+export const CONTEST_EXAMPLES = [
+  ...IMO_EXAMPLES,
+  ...ISL_EXAMPLES,
+  ...REGIONAL_EXAMPLES,
+  ...NATIONAL_EXAMPLES,
+];
 
 /** A trusted link from the catalogue. Never activate a link from the note itself. */
 export function problemForWriteUp(source: string) {

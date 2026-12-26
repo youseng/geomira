@@ -1,0 +1,43 @@
+# Export a write-up to PDF
+
+Choose **Export → PDF handout…** to compose a printable solution from the open figure and its [Write-up](writeup.html). Geomira lays out the pages. The browser’s print dialog saves the PDF.
+
+## Make a one-page solution
+
+[Open the Nagel line](example:manual/nagel) and compare your result with the [finished one-page PDF](../manual/nagel.pdf). The file includes four [Kimberling centers](kimberling.html), two checks and a worked argument.
+
+1. Choose **Write-up → Live** to check the mathematics. Check the labels on the canvas at the scale you want to use.
+2. Open **Export → PDF handout…**. Under **Title block**, keep the document title. Clear **Include author** and **Include date** for the anonymous version shown here.
+3. Choose **A4**, **Portrait**, **20 mm** margins, **Classic serif**, **11 pt** type and **1.4** line spacing. Leave page numbers on. Select the diagram and set **Figure width** to **85%**.
+4. Read the page count above the preview. Choose **Print / Save PDF…**. In the system dialog select **Save as PDF** or the system’s PDF destination. Use matching paper and orientation at 100% scale. Turn off browser headers and footers if they add a URL or a second page number.
+
+![The PDF handout preview with its own title, page, section and diagram controls](../manual/pdf-dialog.png 'The preview combines a drawing and its mathematical write-up on one A4 page.')
+
+## Put a diagram inside the argument
+
+Click **Pass to the medial triangle** on the preview page. Geomira selects the write-up section and places the caret by the heading in **Section Markdown**. You can also place the caret directly in that field.
+
+![A paragraph selected in the handout and the Insert diagram at cursor control beneath Section Markdown](../manual/pdf-insert.png 'The insertion point belongs to the export copy. The Write-up panel keeps the original text.')
+
+Choose **Insert diagram at cursor**. The text is split around a new diagram. Add a **Figure caption**, then select the relevant layers. A good place for the second picture is just before the first line that refers to it. Insert between paragraphs to keep equations, lists and headings together.
+
+## Give each figure its own framing
+
+- Click the diagram, drag inside it to pan or focus it and use the arrow keys. Use **Zoom in**, **Zoom out** or **Fit layers**. **Reset framing** restores the starting frame.
+- Drag the lower-right corner or use **Figure width** to change the printed size. Zoom changes what is visible within the frame.
+- Choose **Diagram layers** or **Apply saved view** when available. For an inversion handout, show the source in Figure 1 and the image layer in Figure 2. [Try the two-view inversion](example:guide/lesson).
+- Set **Freehand drawing**, **Diagram text boxes** and **Claim marks** for each diagram. Check **Diagram warnings** if a drawing is incomplete.
+
+## Arrange several sections
+
+Choose **Edit section** or click the corresponding section on a page. Use **Add diagram**, **Add write-up** or **Add all views** when the file has saved views. Reorder with **Move up** and **Move down**. Clear **Include diagram** or **Include write-up** to omit a section temporarily. **Remove section** deletes it from this layout.
+
+**Add all views** uses the framing and layers from [Present](present.html). Consecutive views with identical drawings and framing share a diagram, with their questions together in its editable caption. The views replace an untouched starting diagram if it is selected. Otherwise they follow the selected section. Saved drawing and claim marks start off. Private view notes stay out of the handout.
+
+For a student version, keep the problem and starting figure. Remove the solution from the **export copy**, check every remaining page and save. Keep the editable original for a teacher’s version.
+
+## Keep a copy you can revise
+
+Section edits belong to the handout in this tab while its source stays the same. Save important revisions in **Write-up** and [save a .geo file](files.html) before leaving. The hosted and downloaded editions can both compose a handout offline. To deliver a diagram by itself, choose [SVG, PNG or drawing code](exports.html). To deliver just the text, use **Download .md**.
+
+If the viewer adds a blank page, first match the paper size, scale and margins in the print dialog. For a tall diagram, reduce its figure width or try a landscape page. If printing is disabled, read the message at the top of the preview and resolve any pending editor changes.

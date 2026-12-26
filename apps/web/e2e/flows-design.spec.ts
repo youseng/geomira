@@ -21,6 +21,10 @@ test('screenshot baseline: the main screen (nine-point circle)', async ({ page }
   const errors = await openApp(page);
   await example(page, 'nine-point-circle');
   await page.mouse.move(0, 0);
+  await test.info().attach('actual native internal workspace', {
+    body: await page.screenshot({ animations: 'disabled' }),
+    contentType: 'image/png',
+  });
   await expect(page).toHaveScreenshot('main-desktop.png', PAGE_DIFF);
   expect(errors).toEqual([]);
 });
@@ -35,6 +39,13 @@ test('screenshot baseline: the Claims panel after a local test (seed masked)', a
     { timeout: 60_000 },
   );
   await page.mouse.move(0, 0);
+  await test.info().attach('actual native internal claims', {
+    body: await page.screenshot({
+      animations: 'disabled',
+      mask: [page.locator('.verdict-detail')],
+    }),
+    contentType: 'image/png',
+  });
   await expect(page).toHaveScreenshot('claims-desktop.png', {
     ...PAGE_DIFF,
     mask: [page.locator('.verdict-detail')],
@@ -95,6 +106,28 @@ test('icon buttons are named by their old labels; keyboard focus is visible', as
   expect(outline).toBe('solid2px');
 });
 
+test('Present and the claim field keep a single toolbar row at laptop widths', async ({ page }) => {
+  await openApp(page);
+  await example(page, 'nine-point-circle');
+  const bar = page.getByRole('banner');
+  const claim = bar.getByLabel('Claim to test');
+  const present = bar.getByRole('button', { name: 'Present', exact: true });
+  const title = bar.locator('.document-name');
+  await expect(title).toHaveText('Nine-point circle');
+  for (const width of [1280, 1241, 1301, 1366, 1380, 1381, 1440, 1481, 1541, 1601]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect(bar).toHaveCSS('height', '60px');
+    expect(
+      await title.evaluate((el) => el.scrollWidth - el.clientWidth),
+      'document title at ' + String(width),
+    ).toBeLessThanOrEqual(1);
+    await expect(claim).toBeInViewport({ ratio: 1 });
+    await expect(present).toBeInViewport({ ratio: 1 });
+    expect(await bar.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await claim.evaluate((el) => el.clientWidth)).toBeGreaterThan(90);
+  }
+});
+
 /** The WCAG contrast of each element's text with the first opaque background under it. */
 async function contrasts(page: Page, selectors: readonly string[]) {
   return page.evaluate((sels) => {
@@ -134,6 +167,7 @@ for (const scheme of ['light', 'dark'] as const)
     await expect(page.locator('.claim-notices [data-result="true"]')).toBeVisible();
     const found = await contrasts(page, [
       '.brand',
+      '.topbar .claim-form button',
       '.tabs [role="tab"]:not([aria-selected="true"])',
       '.pgroup h4',
       '.tool .k',

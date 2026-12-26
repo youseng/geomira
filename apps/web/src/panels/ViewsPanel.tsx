@@ -1,24 +1,44 @@
-import { useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import type { EditorState } from '@geomira/editor/state';
+import { presentScene } from '@geomira/editor/present';
 import {
-  currentView,
   deleteView,
+  openView,
   renameView,
   saveView,
+  selectedPreview,
   suggestedViewName,
-  switchView,
+  viewPreviews,
+  type ViewPreview,
 } from '@geomira/editor/views';
 import type { View } from '@geomira/kernel/document';
+import { sceneBounds } from '@geomira/scene/bounds';
+import { plainBoxText } from '@geomira/scene/text-box';
+import { fitViewport, type Size, type Viewport } from '@geomira/scene/viewport';
 import { HeaderIcon } from '../HeaderIcon';
-import { SrOnly } from '../icons';
 import type { EditorStore } from '../store';
+import { ViewFields } from './ViewFields';
+import { SAMPLE, ViewThumbnail } from './ViewThumbnail';
+import { useViewOrder } from './use-view-order';
 
 export interface ViewsPanelProps {
   readonly store: EditorStore;
   readonly state: EditorState;
+  readonly size: Size | null;
 }
 
-/** A view's name being edited in place: Enter renames (one edit), Escape keeps the name. */
+interface Row extends ViewsPanelProps {
+  readonly view: View;
+  readonly index: number;
+  readonly preview: ViewPreview;
+  readonly fit: Viewport;
+  readonly shown: boolean;
+  readonly opened: boolean;
+  readonly setEditing: (editing: boolean) => void;
+  readonly order: ReturnType<typeof useViewOrder>;
+}
+
+/** A view's name being edited in place. Enter renames, Escape keeps the name. */
 function RenameField({ store, view, done }: { store: EditorStore; view: View; done: () => void }) {
   const [name, setName] = useState(view.name);
   return (
@@ -26,12 +46,13 @@ function RenameField({ store, view, done }: { store: EditorStore; view: View; do
       className="view-rename"
       aria-label={`New name of view ${view.name}`}
       value={name}
-      // The field appears on the user's own click on Rename: it takes the focus.
       autoFocus
+      spellCheck={false}
       onChange={(e) => {
         setName(e.target.value);
       }}
       onKeyDown={(e) => {
+        if (e.nativeEvent.isComposing) return;
         if (e.key === 'Enter') {
           if (store.run((s, env) => renameView(s, view.name, name, env)).ok) done();
         } else if (e.key === 'Escape') done();
@@ -41,101 +62,233 @@ function RenameField({ store, view, done }: { store: EditorStore; view: View; do
   );
 }
 
-function ViewRow({ store, view, shown }: { store: EditorStore; view: View; shown: boolean }) {
-  const [renaming, setRenaming] = useState(false);
+function RowButton({
+  store,
+  state,
+  size,
+  view,
+  index,
+  preview,
+  fit,
+  shown,
+  opened,
+  setEditing,
+  order,
+}: Row) {
+  const id = useId();
+  const question = plainBoxText(preview.question);
   return (
-    <li className="view-row">
-      {renaming ? (
-        <RenameField
-          store={store}
-          view={view}
-          done={() => {
-            setRenaming(false);
-          }}
+    <button
+      type="button"
+      className={shown ? 'view-name shown' : 'view-name'}
+      aria-label={`Show view ${view.name}`}
+      aria-pressed={shown}
+      aria-expanded={opened}
+      aria-describedby={id}
+      title={opened ? 'Close this view' : 'Show this view'}
+      {...order.handlers(index)}
+      onClick={() => {
+        if (opened) setEditing(false);
+        else if (store.run((s, env) => openView(s, view.name, env)).ok) {
+          order.follow(index);
+          setEditing(true);
+        }
+      }}
+    >
+      <span className="view-grip" title="Drag to reorder">
+        <span>{index + 1}</span>
+        <ViewThumbnail
+          scene={preview.scene}
+          viewport={view.viewport ?? fit}
+          frame={view.viewport ? (view.frame ?? size ?? undefined) : undefined}
         />
-      ) : (
-        <button
-          type="button"
-          className={shown ? 'view-name shown' : 'view-name'}
-          aria-pressed={shown}
-          title={shown ? 'The figure shows this view' : 'Show this view'}
-          onClick={() => {
-            store.run((s, env) => switchView(s, view.name, env));
-          }}
-        >
-          <SrOnly>Show view </SrOnly>
-          {view.name}
-        </button>
-      )}
+      </span>
+      <span className="view-title">
+        <strong>{view.name}</strong>
+        {question && <span>{question}</span>}
+      </span>
+      <span className="sr-only" id={id}>
+        View {index + 1} of {state.doc.views.length}. {question}
+      </span>
+    </button>
+  );
+}
+
+function RowActions({ store, state, view, index, order, rename }: Row & { rename: () => void }) {
+  const { name } = view;
+  return (
+    <>
+      {(['up', 'down'] as const).map((direction) => {
+        const to = index + (direction === 'up' ? -1 : 1);
+        return (
+          <button
+            key={direction}
+            type="button"
+            className="btn-ghost btn-icon"
+            aria-label={`Move view ${name} ${direction}`}
+            title={`Move ${direction}`}
+            disabled={to < 0 || to >= state.doc.views.length}
+            onClick={(e) => {
+              if (store.apply({ kind: 'moveView', name, index: to }).ok)
+                order.follow(to, e.currentTarget);
+            }}
+          >
+            <HeaderIcon name={direction} />
+          </button>
+        );
+      })}
       <button
         type="button"
         className="btn-ghost btn-icon"
         title="Rename"
-        onClick={() => {
-          setRenaming(true);
-        }}
+        aria-label={`Rename view ${name}`}
+        onClick={rename}
       >
         <HeaderIcon name="edit" />
-        <SrOnly>Rename view {view.name}</SrOnly>
       </button>
       <button
         type="button"
         className="btn-ghost btn-icon btn-danger"
         title="Delete"
+        aria-label={`Delete view ${name}`}
         onClick={() => {
-          store.run((s, env) => deleteView(s, view.name, env));
+          if (store.run((s, env) => deleteView(s, name, env)).ok) order.follow(index);
         }}
       >
-        <HeaderIcon name="close" />
-        <SrOnly>Delete view {view.name}</SrOnly>
+        <HeaderIcon name="trash" />
       </button>
+    </>
+  );
+}
+
+function ViewRow(p: Row) {
+  const { store, view, index, order, opened, state, size, preview } = p;
+  const [renaming, setRenaming] = useState(false);
+  const { marker } = order;
+  const drop =
+    marker?.to === index && marker.from !== index
+      ? marker.from < index
+        ? 'after'
+        : 'before'
+      : undefined;
+  return (
+    <li className="view-row" data-drop={drop} data-dragging={marker?.from === index}>
+      <div className="view-summary">
+        {renaming ? (
+          <RenameField
+            store={store}
+            view={view}
+            done={() => {
+              setRenaming(false);
+            }}
+          />
+        ) : (
+          <RowButton {...p} />
+        )}
+        <RowActions
+          {...p}
+          rename={() => {
+            setRenaming(true);
+          }}
+        />
+      </div>
+      {preview.warnings.map((warning) => (
+        <p key={warning} className="view-warning muted">
+          {warning}
+        </p>
+      ))}
+      {opened && (
+        <ViewFields
+          store={store}
+          view={view}
+          index={index}
+          follow={order.follow}
+          layers={state.doc.layers}
+          size={size}
+          question={preview.question}
+        />
+      )}
     </li>
   );
 }
 
-/**
- * Views (SPEC §8.3, v1.1): named layer visibilities and viewports. Saving, showing, renaming
- * and deleting a view are each one document edit (@geomira/editor/views): in the text,
- * undoable. ] and [ switch to the next and previous view.
- */
-export function ViewsPanel({ store, state }: ViewsPanelProps) {
+function SaveView({ store, state, size }: ViewsPanelProps) {
   const [name, setName] = useState('');
-  const shown = currentView(state.doc);
   const suggested = suggestedViewName(state.doc);
-  const save = () => {
-    const r = store.run((s, env) => saveView(s, name.trim() === '' ? suggested : name, env));
-    if (r.ok) setName('');
-  };
+  return (
+    <form
+      className="view-save"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const next = name.trim() || suggested;
+        if (store.run((s, env) => saveView(s, next, env, size ?? undefined)).ok) setName('');
+      }}
+    >
+      <input
+        aria-label="New view name"
+        placeholder={suggested}
+        value={name}
+        spellCheck={false}
+        onChange={(e) => {
+          setName(e.target.value);
+        }}
+      />
+      <button type="submit">Save view</button>
+    </form>
+  );
+}
+
+/** One open view. Keep it through a rename, duplicate or Ask first, including a
+ * second question on exactly the same drawing. Ordinary layer edits can end a preview. */
+function ViewList(p: ViewsPanelProps) {
+  const { state } = p;
+  const { doc } = state;
+  const [editing, setEditing] = useState(false);
+  const selected = selectedPreview(state);
+  const order = useViewOrder(p.store);
+  const previews = useMemo(() => viewPreviews(state), [doc, state.values]);
+  const fit = useMemo(
+    () => fitViewport(sceneBounds(presentScene(state, 'unframed')), SAMPLE, 18),
+    [doc, state.values],
+  );
+  return (
+    <ul className="view-list" ref={order.list}>
+      {previews.map((preview, index) => {
+        const view = doc.views[index];
+        if (!view) return null;
+        const shown = selected === view.name;
+        const opened = editing && shown && state.activeView === view.name;
+        return (
+          <ViewRow
+            key={view.name}
+            {...p}
+            view={view}
+            index={index}
+            preview={preview}
+            fit={fit}
+            shown={shown}
+            opened={opened}
+            setEditing={setEditing}
+            order={order}
+          />
+        );
+      })}
+    </ul>
+  );
+}
+
+export function ViewsPanel(p: ViewsPanelProps) {
   return (
     <fieldset className="layers views">
       <legend>Views</legend>
-      {state.doc.views.length === 0 ? (
+      {p.state.doc.views.length === 0 ? (
         <p className="muted layer-note">
-          No views yet. A view keeps which layers are shown and where the canvas looks.
+          Save a view for each moment of the lesson. <strong>Present</strong> shows them in order.
         </p>
       ) : (
-        <ul className="view-list">
-          {state.doc.views.map((v) => (
-            <ViewRow key={v.name} store={store} view={v} shown={v.name === shown} />
-          ))}
-        </ul>
+        <ViewList {...p} />
       )}
-      <div className="view-save">
-        <input
-          aria-label="New view name"
-          placeholder={suggested}
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') save();
-          }}
-        />
-        <button type="button" onClick={save}>
-          Save view
-        </button>
-      </div>
+      <SaveView {...p} />
       <p className="muted layer-note">] and [ switch to the next and previous view.</p>
     </fieldset>
   );

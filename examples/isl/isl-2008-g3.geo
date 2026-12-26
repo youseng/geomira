@@ -10,8 +10,9 @@ A = (-3, 4)
 B = (-3.5, -3)
 u = circumcircle(P, Q, A) [color=blue]
 v = circumcircle(Q, P, B) [color=teal]
-D on u such that angle QDE = angle PAE, closest to Q
-C on v such that angle QCE = angle PBE, closest to Q
+# The orders PQDA and QPBC put D on the arc through A and C on the arc through B.
+D on arc(P, A, Q) such that angle QDE = angle PAE, closest to Q
+C on arc(Q, B, P) such that angle QCE = angle PBE, closest to Q
 q = polygon(A, B, C, D)
 s_1 = segment(A, P) [color=gray]
 s_2 = segment(D, Q) [color=gray]

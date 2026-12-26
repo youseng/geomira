@@ -1,6 +1,7 @@
 @version 2
-@writeup "## IMO 2018 P6\n\nLet $ABCD$ be a convex quadrilateral with $AB\\cdot CD=BC\\cdot DA$. A point $X$ in its interior satisfies both $\\angle XAB=\\angle XCD$ and $\\angle XBC=\\angle XDA$.\n\nShow that $\\angle BXA+\\angle DXC=180^\\circ$.\n"
+@writeup "## IMO 2018 P6\n\nA convex quadrilateral $ABCD$ satisfies $AB\\cdot CD = BC\\cdot DA$. Point $X$ lies inside $ABCD$ so that\n\n$$\n\\angle XAB = \\angle XCD \\quad\\text{and}\\quad \\angle XBC = \\angle XDA.\n$$\n\nProve that $\\angle BXA + \\angle DXC = 180^\\circ$.\n"
 @title "IMO 2018 P6"
+# A quadrilateral and two angle conditions
 
 A = (-2, 4)
 B = (-4, 0)

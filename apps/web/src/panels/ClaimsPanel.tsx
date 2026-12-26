@@ -8,6 +8,7 @@ import {
 } from '@geomira/editor/panels';
 import type { EditorState } from '@geomira/editor/state';
 import { ClaimBox, type ClaimBoxHost } from '../ClaimBox';
+import { placementIssue } from '../contest-placement';
 import { MathText } from '../MathText';
 import { claimStatement } from '../Stage';
 import type { EditorStore } from '../store';
@@ -158,6 +159,15 @@ function Claim(props: ClaimProps) {
   );
 }
 
+function judgedRows(state: EditorState, store: EditorStore) {
+  const issue = placementIssue(state.doc, store.env.registry, state.values);
+  return claimRows(state, store.env).map((row): ClaimRow =>
+    issue?.goals.has(row.id)
+      ? { ...row, badge: { value: 'undefined', status: 'undefined', reason: issue.reason } }
+      : row,
+  );
+}
+
 /**
  * Claims (SPEC §15, §10; Geomdraw's claim cards): a claim to add and test; the assume lines
  * with the current figure's status (note B: a violated hypothesis is said plainly at its
@@ -174,7 +184,7 @@ export function ClaimsPanel({
   showDiscovery,
 }: ClaimsPanelProps) {
   const deferred = useDeferredValue(state);
-  const claims = useMemo(() => claimRows(deferred, store.env), [deferred, store]);
+  const claims = useMemo(() => judgedRows(deferred, store), [deferred, store]);
   const hyps = useMemo(() => hypothesisRows(deferred, store.env), [deferred, store]);
   const snapshot = useSyncExternalStore(runs.subscribe, runs.getSnapshot, runs.getSnapshot);
   const explains = hyps.some((h) => h.status !== 'holds');

@@ -1,0 +1,44 @@
+# Contest archive
+
+Use the contest code to preview the original question, open its construction and experiment with the assumptions. Every problem in the [index below](#browse-the-index) opens a preview in a separate tab. Your current drawing stays open.
+
+## Look up a problem
+
+1. Choose **ISL Examples** beside the Geomira logo. The browser starts on **IMO Shortlist**. Choose another collection, **Lessons**, **Others** or **All examples**.
+2. Filter by year and number or type a topic such as `excentre`. An exact code like `EGMO2025P3` can switch collections and clear conflicting filters. Use the arrow keys to move through the list.
+3. Switch between **Diagram** and **Statement** to inspect the givens before opening the file. Close the preview to keep working on your current figure. To load the problem, choose **Open example**, press Enter on the row or double-click it.
+4. Read the question in **Write-up**. Check any notes below it for choices in the construction. Before projecting a linked paper, check whether the source also contains solutions.
+
+![The Examples dialog with the 2025 Elementary paper filtered to the tilework problem](../guide/catalogue.png 'The two marked angles are part of the question. Use the diagram preview alongside the statement.')
+
+## Read a contest code
+
+| Try this                                             | What it opens                                                                                                                         |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [IMO 1960 P7](../#examples/imo-1960-p7)              | All three parts of a historical question. Choose **Official IMO paper** in the write-up to compare the wording.                       |
+| [ISL 2008 G3](../#examples/isl-2008-g3)              | Geometry problem 3 from the 2008 shortlist. A shortlist number differs from the question number on an IMO paper.                      |
+| [IGO 2025 E1](../#examples/igo-2025-e1)              | Elementary problem 1. Use **I** for [Intermediate](../#examples/igo-i) or **A** for Advanced. The Free group uses the Advanced paper. |
+| [China TST 2017 P28](../#examples/chinatst-2017-p28) | The 28th question in the complete selection series, from the second day of Test 5.                                                    |
+| [CMO](../#examples/cmo)                              | China Mathematical Olympiad. The archive year can be later than the competition date. CMO 2027 took place in November 2026.           |
+
+For the US selections, distinguish **USA TST** from **USA TSTST**, which selects participants for the TST. **Balkan MO** and **JBMO** are the senior and junior papers. The index covers selected plane geometry questions. Some years have no qualifying problem.
+
+## Test the hypotheses before the goal
+
+In [ISL 2008 G3](../#examples/isl-2008-g3), open **Text** and find the definitions of D and C. The order PQDA requires D on the arc PQ through A. The other quadrilateral puts C on the arc QP through B. Each angle equation can admit a point on the wrong side of the chord. Restricting the search to the specified arc comes first. **Closest to Q** chooses among the remaining solutions.
+
+Move E along PQ and watch **Objects → Claims**. Try a small drag of A as well. The two positions update with their angle conditions. Check that the quadrilateral stays convex and P and Q stay inside it.
+
+Now try [ISL 2014 G5](../#examples/isl-2014-g5). Here S and T were placed with [Move such that](conditions.html). Drag S off its line. **See conditions** lists the failed requirements. **Snap back** restores the affected inputs in one undoable edit. The [claims guide](claims.html) explains how a paused goal differs from a false one.
+
+![A phone showing the failed line and angle requirements and the Snap back button](../manual/move-multiple.png 'A placement may have more than one requirement. Read them together before judging the goal.')
+
+## Prepare a session
+
+- For an existence or construction question, work from the givens. A displayed instance of an arbitrary family only illustrates the question.
+- In [ISL 2015 G8](../#examples/isl-2015-g8), toggle **Layers** to compare the triangulations. In [ISL 2023 G8](../#examples/isl-2023-g8), use **Fit** to reveal the supporting circles beyond the initial view.
+- Keep a clean starting version. Use [Save As / Duplicate](files.html) before adding auxiliary lines and analysis. Make a [PDF handout](pdf.html) for the group or use [Present](present.html) to reveal your construction in stages.
+
+## Browse the index
+
+Expand a competition to see the newest papers first. Press **/** to jump straight to a code or topic across all collections. Each link below opens the selected problem in Geomira.

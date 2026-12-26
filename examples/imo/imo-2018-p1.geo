@@ -1,6 +1,7 @@
 @version 2
-@writeup "## IMO 2018 P1\n\nAn acute triangle $ABC$ is inscribed in $\\Gamma$. Choose $D$ on the side $AB$ and $E$ on the side $AC$ with $AD=AE$.\n\nThe perpendicular bisector of $BD$ cuts the shorter arc $AB$ at $F$. The perpendicular bisector of $CE$ cuts the shorter arc $AC$ at $G$.\n\nShow that either $DE\\parallel FG$ or the two lines coincide.\n"
+@writeup "## IMO 2018 P1\n\nLet $\\Gamma$ be the circumcircle of acute-angled triangle $ABC$. Points $D$ and $E$ lie on segments $AB$ and $AC$, respectively, such that $AD = AE$. The perpendicular bisectors of $BD$ and $CE$ intersect the minor arcs $AB$ and $AC$ of $\\Gamma$ at points $F$ and $G$, respectively.\n\nProve that the lines $DE$ and $FG$ are parallel (or are the same line).\n"
 @title "IMO 2018 P1"
+# Parallel or coincident lines
 
 A = (-6/5, 11/2)
 B = (-4, 0)

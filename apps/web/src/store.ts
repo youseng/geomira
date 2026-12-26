@@ -22,6 +22,7 @@ import { createEditor, envFor, type EditorEnv, type EditorState } from '@geomira
 import { emptyDocument } from '@geomira/kernel/document';
 import type { Diagnostic } from '@geomira/lang/diagnostic';
 import { parsePortable, printPortable, type PortableDocument } from '@geomira/lang/portable';
+import { partialNotice } from './recovery-open';
 import { Autosave } from './persist';
 import type { RevisionStorage } from './revision-storage';
 
@@ -29,6 +30,8 @@ export interface Notice {
   readonly tone: 'refusal' | 'info' | 'error';
   readonly text: string;
   readonly diagnostics?: readonly Diagnostic[];
+  /** A partial recovery keeps its original available for a private download. */
+  readonly originalText?: string;
   /** Answered like a refusal by the next document edit or tool action (ADR-0029). */
   readonly transient?: boolean;
   /** Stays until closed, whatever its tone: a recipe's steps, a persistent refusal (ADR-0091). */
@@ -107,8 +110,15 @@ export class EditorStore {
     return this.snap.writeUp === '' ? geometry : { ...geometry, writeUp: this.snap.writeUp };
   }
 
+  /** Invalidate pending switches before detaching the authoring surface (ADR-0283). */
+  holdForPresent(): () => void {
+    this.switchIntent++;
+    return this.textDraft.hold('present');
+  }
+
   canReplace(before: Snapshot): boolean {
     return (
+      !this.textDraft.presenting &&
       !this.writeUpComposing &&
       before.state.doc === this.current().doc &&
       before.openCount === this.snap.openCount &&
@@ -117,7 +127,7 @@ export class EditorStore {
   }
 
   setWriteUp(source: string): void {
-    if (source === this.snap.writeUp) return;
+    if (this.textDraft.presenting || source === this.snap.writeUp) return;
     this.autosave.edited();
     this.publish({ writeUp: source, writeUpRevision: this.snap.writeUpRevision + 1 });
     // Register before returning from native input, including a pagehide before React effects.
@@ -133,6 +143,7 @@ export class EditorStore {
 
   /** Examples and incoming links preserve the current write-up before replacing it. */
   beforeBrowse(open: () => void): void {
+    if (this.textDraft.presenting) return;
     const intent = ++this.switchIntent;
     const before = this.snap;
     if (
@@ -238,6 +249,7 @@ export class EditorStore {
 
   private guarded(f: () => EditResult): EditResult {
     const s = this.current();
+    if (this.textDraft.presenting) return { ok: false, state: s, reason: 'Present is open.' };
     try {
       return this.commit(f(), s);
     } catch (e) {
@@ -261,6 +273,7 @@ export class EditorStore {
 
   /** Runs a command-bar line; its errors are returned (shown under the bar), not noticed. */
   command(line: string, size?: Size): CommandResult | undefined {
+    if (this.textDraft.presenting) return undefined;
     const s = this.current();
     if (
       (!CLAIM_TESTING &&
@@ -280,6 +293,7 @@ export class EditorStore {
 
   /** Runs the claim box's text (ADR-0051); its errors are returned, with columns of the box. */
   claim(text: string): CommandResult | undefined {
+    if (this.textDraft.presenting) return undefined;
     if (!CLAIM_TESTING) return { kind: 'error', reason: CLAIMS_UNAVAILABLE, diagnostics: [] };
     const s = this.current();
     try {
@@ -297,7 +311,9 @@ export class EditorStore {
     origin: Origin,
     notice: Notice | null = null,
     preserveCurrent = true,
+    recoveredSource: string | null = null,
   ): void {
+    if (this.textDraft.presenting) return;
     // Capture the settled document before changing the saving session.
     const before = this.current();
     const prior = this.document(this.beforeDrag ?? before.doc);
@@ -310,7 +326,7 @@ export class EditorStore {
         void this.autosave.save(() => printPortable(prior));
       }, 0);
     void this.autosave.flush();
-    this.autosave.opened(origin, printPortable(doc));
+    this.autosave.opened(origin, printPortable(doc), recoveredSource);
     this.switchIntent++;
     this.writeUpComposing = false;
     this.beforeDrag = null;
@@ -342,8 +358,9 @@ export class EditorStore {
     resolve = false,
     observation?: RecoveryObservation,
   ): Promise<boolean> {
-    if (this.writeUpComposing) return false;
+    if (this.textDraft.presenting || this.writeUpComposing) return false;
     const before = this.snap;
+    const intent = this.switchIntent;
     const text = await this.autosave.restore(
       printPortable(this.document()),
       id,
@@ -351,7 +368,7 @@ export class EditorStore {
       observation,
     );
     if (text === undefined) return false;
-    if (!this.canReplace(before)) {
+    if (intent !== this.switchIntent || !this.canReplace(before)) {
       this.setNotice({
         tone: 'info',
         text: 'Recovery was saved, but the figure changed while restoring. Choose the recovery version again to open it.',
@@ -364,18 +381,15 @@ export class EditorStore {
 
   /** Asks for the view to fit the figure once it is drawn (useFitOnOpen). */
   requestFit(): void {
+    if (this.textDraft.presenting) return;
     this.publish({ fits: this.snap.fits + 1 });
   }
 
   /** Opens a text (parse is total: lines with errors are left out and listed). */
   openText(text: string, origin: Origin, preserveCurrent = true): void {
     const r = parsePortable(text, this.env.registry);
-    const errors = r.diagnostics.filter((d) => d.severity === 'error');
-    const notice: Notice | null =
-      errors.length === 0
-        ? null
-        : { tone: 'error', text: 'Some lines had errors and were left out.', diagnostics: errors };
-    this.open(r.doc, origin, notice, preserveCurrent);
+    const notice = partialNotice(text, r.diagnostics);
+    this.open(r.doc, origin, notice, preserveCurrent, notice === null ? text : null);
   }
 }
 
