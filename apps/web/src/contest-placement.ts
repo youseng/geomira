@@ -5,7 +5,7 @@ import type { Document, Meta } from '@geomira/kernel/document';
 import type { Registry } from '@geomira/kernel/registry';
 import { parsePortable } from '@geomira/lang/portable';
 import { printClaim } from '@geomira/lang/print-claim';
-import { CONTEST_EXAMPLES } from './examples';
+import { CONTEST_EXAMPLES, WALKTHROUGHS } from './examples';
 
 // A downloaded, renamed or shared example can have different object ids and no
 // write-up. Its caption and placement notes travel with the geometry. Read the
@@ -36,6 +36,15 @@ interface Placement {
 
 const recognised = new WeakMap<Meta, Placement | null>();
 
+// An edited lesson may have lost its title and notes. Its proof checks,
+// like the goals of the exercise, must still come from a trusted file.
+function includeLessonGoals(id: string, registry: Registry, goals: Set<string>) {
+  const lesson = WALKTHROUGHS.find((entry) => entry.id === 'walk-' + id && entry.moved);
+  if (!lesson) return;
+  const { doc } = parsePortable(lesson.text, registry);
+  for (const claim of doc.claims) goals.add(printClaim(doc, claim.kind, claim.args));
+}
+
 export function recordedPlacement(meta: Meta, registry: Registry) {
   if (!meta.comments?.length) return null;
   const cached = recognised.get(meta);
@@ -52,6 +61,8 @@ export function recordedPlacement(meta: Meta, registry: Registry) {
   }
   const { doc } = parsePortable(source.example.text, registry);
   const goals = new Set(doc.claims.map((c) => printClaim(doc, c.kind, c.args)));
+  if (comments.has('Guided lesson for ' + source.example.id))
+    includeLessonGoals(source.example.id, registry, goals);
   const result = { example: source.example, original: doc, goals, lines: source.lines };
   recognised.set(meta, result);
   return result;

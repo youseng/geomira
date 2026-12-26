@@ -36,6 +36,7 @@ V_31 = intersect(h_3, γ_1, near(B)) [label=""]
 V_32 = intersect(h_3, γ_2, near(B)) [label=""]
 V_33 = intersect(h_3, γ_3, near(B)) [label=""]
 # The three centres are numerical placements. Recheck the contacts after dragging.
+# Guided lesson for isl-2010-g7
 # Move O_1 such that dist(O_1, h_1) = dist(O_1, h_2) and dist(O_1, center(γ_1)) = radius(γ_1) + radius(w_1) and dist(O_1, center(γ_2)) = radius(γ_2) - radius(w_1)
 O_1 = (-1.62543324760171, 2.10214075285549) [hidden]
 w_1 = circle(O_1, dist(O_1, h_1)) [color=teal, layers=left]

@@ -50,11 +50,25 @@ and projector boundary all continue to work. Generated proof text or a
 fixed set of generic hints would do little to explain the choice of a
 particular construction.
 
+For a teaching file that still uses a numerical placement, retain every
+[placement check](0296-contest-placements.md). Add a `Guided lesson for`
+comment with the matching paper id to distinguish an edited lesson even
+after a rename. After matching the paper caption and all its placement
+commands, include the paired lesson's own checks in the set that pause
+when the hypotheses break. Neither comments nor a user's added claims
+supply checks. The trusted paper remains the source for **Snap back**.
+
 The frozen tests in `apps/web/test/present-example-browser.test.ts` and
 `regional-index.test.ts` check the original six lessons within the
 expanded collection. In `apps/web/e2e`, `present-lessons-cross.spec.ts`
 and `documentation-pages-smoke.spec.ts` select Foundations before checking
 the original materials. `shortlist.spec.ts` still counts the 725 prior
-entries and distinguishes the new teaching files. Additional tests
+entries and distinguishes the new teaching files. The placement audit
+in `apps/web/test/placement-notes.test.ts` keeps all 31 original checks.
+It also reopens each lesson with a recorded numerical placement and
+requires its notes to resolve to the corresponding problem. A lesson
+cannot substitute a worked solution for the trusted inputs.
+`contest-placement.test.ts` runs the entire drag, restore, undo and reopen
+sequence for both types of file. Additional tests
 exercise the pairing, all views, serialization, live claims, privacy
 and a return to an unsaved drawing.
