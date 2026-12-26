@@ -7,10 +7,16 @@ export it for an AoPS post or a handout.
 **Open it:** <https://youseng.github.io/geomira/> · about page:
 <https://youseng.github.io/geomira/about.html>
 
-[**Olympiad guide**](https://youseng.github.io/geomira/guide.html) ·
-[From GeoGebra](https://youseng.github.io/geomira/guide.html#geogebra) ·
-[Invert a whole figure](https://youseng.github.io/geomira/guide.html#inversion) ·
-[Prepare a reveal](https://youseng.github.io/geomira/guide.html#present)
+[**Documentation**](https://youseng.github.io/geomira/docs/) ·
+[From GeoGebra](https://youseng.github.io/geomira/docs/geogebra.html) ·
+[Invert a whole figure](https://youseng.github.io/geomira/docs/inversion.html) ·
+[Export a write-up to PDF](https://youseng.github.io/geomira/docs/pdf.html) ·
+[Teach with Present](https://youseng.github.io/geomira/docs/present.html)
+
+Press `/` in the documentation to look up a tool, center, function or contest code.
+Follow the [nine illustrated walkthroughs](https://youseng.github.io/geomira/guide.html) for a practice session.
+If an older installation opens the editor at a documentation address, save your work and use
+**Reload to update** to open the article.
 
 **Upgrading an older running tab:** back up unfinished Text and Command input before its
 first reload. The new update guard cannot retrofit already-running older JavaScript.
@@ -30,7 +36,7 @@ for **Properties**. See the [workspace guide](docs/workspace.md) for keyboard an
 - **Portable documents.** File offers named New/Open/Save/Save As using `.geo` files.
   [Document and sharing guide](docs/document-files.md) explains drafts, local recovery and link limits.
 
-- **Kimberling triangle centers.** In **Centers → Kimberling center**, enter a number from 1 to 200 and pick three vertices. For example, `X_200 = kimberling(A, B, C, 200)` follows the triangle as you drag. Each selected center is computed locally and works offline.
+- **Kimberling triangle centers.** In **Triangle → Kimberling center**, enter a number from 1 to 200 and pick three vertices. For example, `X_200 = kimberling(A, B, C, 200)` follows the triangle as you drag. Each selected center is computed locally and works offline. [Open any of the 200 centers on a live triangle](https://youseng.github.io/geomira/docs/kimberling.html#number-index).
 
 - **Edit and share a construction.** Enter commands such as `M_a = midpoint(B, C)` in the Text panel or command line.
   Choose **Export → Share .geo file** to send the construction and its ink. You can include the write-up and private notes separately.

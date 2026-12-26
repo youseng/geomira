@@ -673,8 +673,13 @@ example's TikZ and standalone Asymptote and checks Asymptote's `write()` coordin
 against the kernel (≤ 1e-6·scale).
 
 ## 15. Web app
-Olympiad guide (ADR-0294). Publish `guide.html` with the site. More actions and Help keep
-the active editor open when visiting it. Cover transfer from GeoGebra by construction,
+User manual (ADR-0297). Publish static pages in `docs/` with an offline search index.
+More actions and Help open the manual alongside the current draft. Generate reference
+entries from the public tool and keyboard catalogs, registered functions, numbered
+centers and contest examples. Include real interface captures and editable figures.
+Link between the manual and the walkthroughs. The single file opens the hosted manual.
+
+Olympiad guide (ADR-0294). Publish `guide.html` with the site. Cover transfer from GeoGebra by construction,
 inversion of a layer, branch choices, constraints, traces, tools, claims and teaching.
 Use screenshots of the public editor, editable examples and a link into the contest
 archive. Keep prose, commands and images available without scripts. The installed site

@@ -5,10 +5,16 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
-### Olympiad guide (ADR-0294)
+### Documentation and walkthroughs (ADR-0294, ADR-0297)
 
-- Open **More actions → Olympiad guide** to follow nine illustrated chapters. Compare a whole construction before and after inversion, then build in the image layer.
-- Use the [GeoGebra section](https://youseng.github.io/geomira/guide.html#geogebra) to match familiar tools to Geomira commands. Open six editable examples or trace a locus in IMO 2018 P1. Try dragging a point while keeping the 480° sum in IMO 2023 P6.
+- Open **More actions → Documentation**. The [manual](https://youseng.github.io/geomira/docs/) covers the workspace, constructions, tools, commands, discovery, lessons and publishing. Press `/` to search for a name, a function or a contest code. Choose a screenshot to enlarge it.
+- [Switch from GeoGebra](https://youseng.github.io/geomira/docs/geogebra.html), try any of the 200 indexed triangle centers on a live figure or take the Nagel line from a construction to a printable solution with **Export → PDF handout…**.
+- Use the [nine walkthroughs](https://youseng.github.io/geomira/guide.html) to practice. Invert a whole construction and build in the image layer, trace a locus in IMO 2018 P1 or keep the 480° sum in IMO 2023 P6 as you drag.
+
+### Dragging contest figures (ADR-0295, ADR-0296)
+
+- **ISL 2008 G3** keeps both live angle searches on the arcs specified by the vertex order in the question. Dragging a free vertex no longer selects a solution across PQ.
+- When a recorded **Move such that** condition fails, see which premise changed and choose **Snap back** to restore the affected inputs. The example’s goal pauses until the premises hold again. You can undo the restoration.
 
 ### National contests and selection tests (ADR-0293)
 

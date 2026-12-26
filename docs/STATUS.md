@@ -1,5 +1,40 @@
 # STATUS
 
+## Geomira documentation (ADR-0294, ADR-0297) • NOT ACCEPTED, integrated checks in progress
+
+### Done
+
+- [Documentation](https://youseng.github.io/geomira/docs/) links from the editor, Help, About and the [nine illustrated walkthroughs](https://youseng.github.io/geomira/guide.html). The 33 pages include one Basics page, a GeoGebra migration path, whole-layer inversion, every public palette group, commands and files, plus worked construction, investigation, teaching and publishing workflows.
+- `apps/web/test/public-manual-catalogue.test.ts` checks public coverage and destinations. The index covers 77 tools, 10 recipes, 96 registered functions, 200 live triangle centers and 679 contest previews. In X(30), the line through A and the ideal center has the direction of the Euler line.
+- `apps/web/test/manual-examples.test.ts`, `manual-snippets.test.ts` and `guide-examples.test.ts` exercise the files, public share path, worked geometry and every fenced construction in the authored pages. The Nagel example includes a [one-page handout](../apps/web/public/manual/nagel.pdf).
+- `apps/web/e2e/manual-about-page.spec.ts`, `guide-about-page.spec.ts`, `guide-pwa.spec.ts` and `apps/web/test/manual-routing.test.ts` cover navigation from drafts, search, previews, images, phone and desktop layouts, reading without scripts, and the installed app offline.
+
+### Not done
+
+Full integration and publication checks remain.
+
+### Known bugs
+
+An installed older build can open the editor at a new documentation address until the update is activated. In an existing Firefox installation the update banner appeared, and **Reload to update** loaded the requested article at the same address. The offline chapter and README cover this upgrade.
+
+### Uncertain
+
+A screenshot records a particular viewport and theme. Compare against the controls in the article when reproducing a step on a different display. The single HTML file opens the hosted documentation. The installed app caches it.
+
+### Changed frozen tests
+
+[ADR-0297](adr/0297-documentation-site.md) → `packages/editor/test/exports.test.ts` includes the three read-only catalogues exposed through `./tool-search` in its exact export set. All former names and checks remain.
+
+### Acceptance command output
+
+- Vitest, the five guide and manual suites plus the editor public interface. 51/51 passed.
+- Chromium, built public site. 27/27 targeted desktop, phone, About, guide, manual and PWA cases. A separate width sweep exercised all 33 pages at 19 widths from 320 to 1920 px.
+- Firefox and WebKitGTK on Linux. Both read every chapter at 1320 and 347 px, jumped to X(30), X(8), ISL 2008 G3, a function and a palette tool, enlarged a screen capture and opened the Nagel line and Euler direction in separate editor tabs.
+
+### Requests
+
+No new packages or services.
+
 ## Live contest goals (ADR-0295, ADR-0296) • NOT ACCEPTED, integration in progress
 
 ### Done

@@ -36,7 +36,7 @@ Four combinatorial problems are outside this collection. They concern counts for
 - For problems about arbitrary polygons or collections, the figure shows one example. Try the two regular heptagons in **2017 G6** or the seven disjoint disks in **2020 G4**. In **2006 G10** and **2015 G8**, use **Layers** to compare the triangles or triangulations. In **2012 G7** and **2015 G7**, turn on the **centres** layer to adjust the incircles.
 - **2016 G3** keeps the two specified coordinates on a locked base layer. Drag a vertex of the input triangle to see an instance of the similarity condition. **2019 G8** shows one triple of lines and its assigned points. The sets and function in these questions are left for the reader.
 - In **2010 G7**, the opening view frames the three arcs and rays. **2023 G8** opens on the equilateral triangle. Use **Fit** to see the entire supporting circles.
-- Numerical placements have a note below the question. The **Text** comments include **Move such that** commands for those points. Copy a command without the leading `#` into the command bar. Check the order of points, angle conditions and tangent branches again after a drag. Reopen the example to get the original configuration.
+- Numerical placements have a note below the question. The **Text** comments include **Move such that** commands for those points. Copy a command without the leading `#` into the command bar. After a drag, **See conditions** identifies failed numerical premises and **Snap back** restores their inputs. Check any additional order, angle and tangency assumptions yourself. Reopen the example for a completely fresh drawing.
 - The [catalogue checks](../apps/web/test/shortlist-coverage.test.ts) cover the 20 years, shared IMO constructions and numerical placements. Each year has [geometric checks](../apps/web/test/shortlist-2025.test.ts) for the starting figures.
 
 ### Claims in the examples
@@ -45,7 +45,7 @@ In 2025 G1, open **Objects → Claims** to see whether A, P and Q are collinear.
 
 109 Shortlist diagrams and 55 of the 104 main IMO diagrams have checks. Some have two, for example the two parts of 2016 G7. In 2006 G7 you can check similarity while working out the requested ratio yourself. The [catalogue tests](../apps/web/test/contest-claims.ts) list the checked relations.
 
-In 2007 G3, 2009 G2, 2014 G6 and 2020 G1, the starting coordinates satisfy the conditions exactly. **Move such that** finds a numerical approximation. After a new snap, even a small rounding error can make an exact claim read False. Reopen the example to recover the original figure.
+In 2007 G3, 2009 G2, 2014 G6 and 2020 G1, the starting coordinates satisfy the conditions exactly. **Move such that** finds a numerical approximation. For a failed condition use **Snap back** to recover an earlier valid position. Manually rerunning the command can produce slightly different coordinates. The original figure is always available in the archive.
 
 The following table covers the Shortlist and the 2015–2026 IMO diagrams without a pre-entered claim. The codes refer to the Shortlist unless marked IMO.
 
@@ -139,7 +139,7 @@ The year links go to the [official English papers](https://www.imo-official.org/
 - In **1967 P4**, slide the orange point to vary the circumscribed triangle. In **1986 P4**, move U along the guide to carry the triangle around a regular pentagon.
 - In **2006 P6**, switch between sides in **Layers**. The maximizing vertices can change if you move the polygon. In **2013 P3**, switch on the excircles and use the command in **Text** to restore the condition after dragging.
 - In **2023 P6**, drag $A_1$ or $B_1$ along its median. The third angle is determined by the required sum. Opening the example or its saved file frames the triangle. **Fit** shows all three circles in full.
-- In **2018 P6** and **2026 P2**, **Move such that** supplied numerical positions for $X$ and $K$, respectively. Dragging can invalidate the angle conditions. Reopen the example to reset it or use the command in its **Text** comments to find a fresh position.
+- In **2018 P6** and **2026 P2**, **Move such that** supplied numerical positions for $X$ and $K$, respectively. Dragging can invalidate the angle conditions. Choose **Snap back** to restore the affected inputs or use the command in its **Text** comments to find a fresh position.
 - In any example, moving a point too far can change an assumed order or take a point outside the required region. The [geometry checks](../apps/web/test/imo-constructions.test.ts) cover the supplied configurations.
 
 ## Regional contests, 2015–2026
@@ -215,7 +215,7 @@ Each competition has 12 positions. BMO here means Balkan Mathematical Olympiad, 
 
 ### Trying a diagram
 
-The starting figures are checked when first loaded and after saving and reopening. A live claim describes the displayed configuration. Dragging can change point order, incidence, tangency or an angle assumption. To reproduce a numerical placement, use the Move command in the document text for IGO 2023 Advanced P2, APMO 2018 P1, APMO 2023 P3, BMO 2018 P1 or BMO 2023 P2. Reopen the example to start again.
+The starting figures are checked when first loaded and after saving and reopening. A live claim describes the displayed configuration. Dragging can change point order, incidence, tangency or an angle assumption. Use **Snap back** to restore a numerical placement. To explore another position, use the Move command in the document text for IGO 2023 Advanced P2, APMO 2018 P1, APMO 2023 P3, BMO 2018 P1 or BMO 2023 P2. Reopen the example to start again.
 
 See the [position checks](../apps/web/test/regional-index.test.ts), [document checks](../apps/web/test/regional-archive.test.ts) and [construction checks](../apps/web/test/regional-geometry.ts).
 
