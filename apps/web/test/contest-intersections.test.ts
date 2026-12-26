@@ -16,10 +16,14 @@ const crossings = [
   ['igo-2026-a5', 'X', 'C', 4, 0, 4.02, 0],
   ['imo-1989-p4', 'W', 'J', -3.507, 2.506, -3.505, 2.506],
   ['imo-1999-p5', 'A', 'U', -2.33, -1.32, -2.31, -1.32],
+  ['imo-2002-p2', 'E', 'A', -5, 0.002, -5, -0.002],
+  ['imo-2002-p2', 'F', 'A', -5, 0.002, -5, -0.002],
   ['isl-2010-g1', 'P', 'B', -2.51, 0.62, -2.49, 0.62],
   ['isl-2017-g4', 'P', 'B', 0.89, 0, 0.91, 0],
   ['isl-2019-g6', 'P', 'C', 1.38, 2.61, 1.4, 2.61],
   ['tstst-2018-p3', 'X', 'A', -3.49, -0.88, -3.49, -0.86],
+  ['tstst-2018-p5', 'P', 'C', -3.998, 0, -4.002, 0],
+  ['tstst-2018-p5', 'Q', 'C', -3.998, 0, -4.002, 0],
   ['tstst-2026-p6', 'X', 'T', -1.94, 2.75, -1.92, 2.75],
   ['usamo-2017-p3', 'L_1', 'B', 2.78, 2.81, 2.8, 2.81],
   ['vntst-2023-p5', 'H', 'A', -4.01, -7.8, -3.99, -7.8],
@@ -79,4 +83,21 @@ it('a clipped root cannot silently take the name of its missing partner', () => 
   }
   expect(kind('igo-2021-e3', 'Q', ['P', 2, 0])).toBe('point');
   expect(kind('igo-2021-e3', 'Q', ['P', -2, 0])).toBe('undefined');
+});
+
+it('IGO 2023 A5 retains the internal bisector and the second ratio point on both sides', () => {
+  for (const drag of [
+    ['A', -1.7, 7.6],
+    ['A', 2, 8],
+    ['C', 5, 1],
+  ] as const) {
+    const { d, goals } = moved('igo-2023-a5', drag);
+    d.ordered('B', 'D', 'C');
+    d.ordered('P', 'D', 'K');
+    expect(d.angle('B', 'P', 'K')).toBeCloseTo(d.angle('K', 'P', 'C'), 7);
+    d.onCircle('w', 'A', 'R', 'T');
+    d.onCircle('z', 'P', 'E', 'F');
+    expect(d.length('P', 'D')).toBeGreaterThan(1);
+    expect(goals).toEqual(['true']);
+  }
 });

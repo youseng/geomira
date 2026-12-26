@@ -34,3 +34,22 @@ circles, the branch sides, the two lines through K and KA = KT after
 deserialization and a drag. A collinear base triangle remains undefined.
 The archive audit and additional drag tests record the other choices.
 Copies already saved on a user's device keep their authored constructions.
+
+## Wider drag audit
+
+The scan started at every available drag handle in the 102 catalogue
+entries with distance preferences. It recorded the positions on each side
+of a rapid displacement. The same checks after the edits used the original
+181 target names even if a selector had changed.
+
+- In IMO 2002 P2, moving A across B swapped E and F. In USA TSTST 2018 P5,
+  moving C across B exchanged P and Q. Both pairs have arbitrary labels, so
+  use the order on the perpendicular bisector. The triangle itself can
+  still become degenerate.
+- In IGO 2024 Intermediate P3, D reaches A, collapsing the line AD. In
+  Iran TST 2016 P7, a tie occurs when A is a right angle or B reaches C.
+  The problem requires an acute triangle. These transitions do not support
+  imposing a fixed sign on valid reflected copies.
+- A name can also move rapidly because an earlier intersection goes to
+  infinity or because a ray or arc loses a candidate. The tests cover
+  representative crossings. Sampling cannot establish every drag path.
