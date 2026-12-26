@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { closeBoard, showBoard } from './present-helpers';
+import { boardButton, closeBoard, prepareBoard, showBoard } from './present-helpers';
 import { openProjector } from './projector-helpers';
 
 // The drawing layer of a multi-layer object is its highest visible layer.
@@ -38,4 +38,18 @@ test('a transparent answer stays out of both boards until its visible layer take
     board: { dom: false, accessible: false },
     projected: { dom: false, accessible: false },
   });
+});
+
+test('a handout omits a transparent answer until the reveal diagram', async ({ page }) => {
+  const errors = await prepareBoard(page, lesson);
+  await boardButton(page, 'Export').click();
+  await boardButton(page, 'PDF handout…').click();
+  const dialog = page.getByRole('dialog', { name: 'PDF handout' });
+  await dialog.getByRole('button', { name: 'Add all views', exact: true }).click();
+  const figures = dialog.locator('.pdf-pages figure');
+  await expect(figures).toHaveCount(2);
+  await expect(figures.last()).toContainText('The perpendicular bisector.');
+  await expect(figures.first()).not.toContainText('The perpendicular bisector.');
+  await expect(figures.first().locator('[data-name="answer"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
