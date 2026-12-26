@@ -22,9 +22,9 @@ A = (-1, 6)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-ω = circumcircle(A, B, C) [color=blue, label="ω"]
+ω = circumcircle(A, B, C) [color=blue, label="ω", label_angle=195, label_dist=9]
 T = on(ω, 44)
-t = tangent(T, ω) [color=gray, label="t"]
+t = tangent(T, ω) [color=gray, label="t", label_dist=10]
 t_a = reflect(t, line(B, C)) [color=teal]
 t_b = reflect(t, line(C, A)) [color=teal]
 t_c = reflect(t, line(A, B)) [color=teal]
@@ -33,7 +33,7 @@ Y = intersect(t_c, t_a)
 Z = intersect(t_a, t_b)
 w = circumcircle(X, Y, Z) [color=purple, layers=finish]
 
-O = center(ω) [layers=originPt]
+O = center(ω) [label_angle=300, label_dist=8, layers=originPt]
 
 ot = segment(O, T) [color=orange, layers=normal]
 ab = segment(A, B) [color=orange, layers=normal]

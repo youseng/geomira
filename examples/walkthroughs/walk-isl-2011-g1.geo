@@ -18,7 +18,7 @@
 B = (-4, 0)
 C = (4, 0)
 # The given arc condition is realised numerically in this drawing.
-A = (-2, 8.48384904562071)
+A = (-2.5, 8.101406560319209)
 abc = polygon(A, B, C)
 L = intersect(bisector(B, A, C), line(B, C))
 B' = foot(L, A, B)
@@ -49,7 +49,5 @@ cc1 = segment(O, C') [color=orange, layers=angles]
 bo = segment(O, B) [color=purple, layers=angles]
 co = segment(O, C) [color=purple, layers=angles]
 
-X = intersect(g, ω, orient(+)) [layers=hits]
-Y = intersect(g, ω, other(X)) [layers=hits]
-ox = segment(O, X) [color=blue, layers=hits]
-oy = segment(O, Y) [color=blue, layers=hits]
+ox = segment(O, intersect(g, ω, orient(+))) [color=blue, layers=hits]
+oy = segment(O, intersect(g, ω, orient(-))) [color=blue, layers=hits]

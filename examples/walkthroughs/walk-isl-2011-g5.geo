@@ -19,12 +19,12 @@ B = (4, 0)
 C = (-1, 6)
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
-ω = circumcircle(A, B, C) [color=blue, label="ω"]
+ω = circumcircle(A, B, C) [color=blue, label="ω", label_dist=10]
 D = intersect(line(A, I), ω, other(A))
 E = intersect(line(B, I), ω, other(B))
 F = intersect(line(D, E), line(A, C))
 G = intersect(line(D, E), line(B, C))
-P = intersect(parallel(F, line(A, D)), parallel(G, line(B, E)))
+P = intersect(parallel(F, line(A, D)), parallel(G, line(B, E))) [label_angle=30, label_dist=11]
 K = intersect(tangent(A, ω), tangent(B, ω))
 s_1 = segment(A, D) [color=gray]
 s_2 = segment(B, E) [color=gray]

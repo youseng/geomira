@@ -20,18 +20,18 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 Ω = circumcircle(A, B, C) [color=blue, label="Ω"]
-B_0 = midpoint(A, C)
+B_0 = midpoint(A, C) [label_angle=0, label_dist=20]
 C_0 = midpoint(A, B)
 D = foot(A, B, C)
 G = centroid(A, B, C)
 L = intersect(line(B_0, C_0), radical_axis(Ω, diameter_circle(B_0, C_0))) [hidden]
 X = tangent_point(L, Ω, far_from(A))
-ω = circumcircle(B_0, C_0, X) [color=teal, label="ω"]
+ω = circumcircle(B_0, C_0, X) [color=teal, label="ω", label_angle=285, label_dist=9]
 s_1 = segment(A, D) [color=gray]
 s_2 = segment(B_0, C_0) [color=gray]
 
-M = midpoint(B, C) [layers=median]
-Q = foot(M, B_0, C_0) [layers=median]
+M = midpoint(B, C) [label_angle=270, label_dist=8, layers=median]
+Q = foot(M, B_0, C_0) [label_angle=150, label_dist=7, layers=median]
 mq = segment(M, Q) [color=orange, layers=median]
 am = segment(A, M) [color=gray, layers=median]
 dq = segment(D, Q) [color=orange, layers=median]
@@ -41,7 +41,7 @@ aq = segment(A, Q) [color=purple, layers=half]
 qx = segment(Q, X) [color=purple, layers=half]
 
 W = intersect(tangent(A, Ω), line(B_0, C_0)) [layers=tangents]
-O = center(Ω) [layers=tangents]
+O = center(Ω) [label_angle=338, label_dist=8, layers=tangents]
 wa = segment(W, A) [color=orange, layers=tangents]
 wx = segment(W, X) [color=orange, layers=tangents]
 wo = segment(W, O) [color=gray, dash=dashed, layers=tangents]

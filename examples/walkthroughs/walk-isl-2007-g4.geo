@@ -22,7 +22,7 @@ q = polygon(A, B, C, D)
 w = circumcircle(B, C, D) [color=blue]
 # The given incidences hold in the numerical placement shown.
 F = (5.77200187265876, 4)
-l = line(A, F) [color=teal, label="ℓ"]
+l = line(A, F) [color=teal, label="ℓ", label_angle=300, label_dist=17]
 G = intersect(l, line(B, C))
 E = circumcenter(F, G, C)
 s_1 = segment(C, G) [color=gray]
