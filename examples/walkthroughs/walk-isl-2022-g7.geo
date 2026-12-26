@@ -17,7 +17,7 @@
 @view finish [layers=main,-nine,-feet,-mids,-sides,-switch,axis] [ask="Since N is the midpoint of OH, K lies on OH. Which step converted a statement about centres into a statement about chords?"] [note="The nine-point circle supplied a second centre on the desired line. For exceptional parallel or coincident auxiliaries, perturb ABC and A′ slightly on the original circle. Reconstruct B′C′ from its midpoint (H − A′)/2, still strictly inside. Take limits of O,H,K for the nondegenerate target triangle. If O = H the claim is immediate."]
 # Two triangles with a shared orthocentre
 
-A = (-2, 3)
+A = (-2, 3) [label_angle=165, label_dist=7]
 B = (-5, 0)
 C = (5, 0)
 abc = polygon(A, B, C)
@@ -28,35 +28,35 @@ A' = on(ω, 178)
 M = translate(O, A', midpoint(A', H)) [hidden]
 u = perp(M, line(A', H)) [hidden]
 B' = intersect(u, ω, along(+)) [label_angle=0]
-C' = intersect(u, ω, other(B'))
+C' = intersect(u, ω, other(B')) [label_angle=0, label_dist=14]
 q = polygon(A', B', C') [color=teal]
 a = line(A, A') [color=gray]
 b = line(B, B') [color=gray]
 c = line(C, C') [color=gray]
 X = intersect(b, c)
 Y = intersect(c, a)
-Z = intersect(a, b)
-Ω = circumcircle(X, Y, Z) [color=purple, label="Ω"]
+Z = intersect(a, b) [label_angle=195, label_dist=14]
+Ω = circumcircle(X, Y, Z) [color=purple, label="Ω", label_angle=0, label_dist=9]
 K = center(Ω)
 
 N = midpoint(O, H) [label_angle=325, layers=nine]
 rho = circle(N, midpoint(B, C)) [color=orange, dash=dashed, layers=nine]
 
 F = foot(A, B, C) [layers=feet]
-F' = foot(A', B', C') [layers=feet]
+F' = foot(A', B', C') [label_angle=120, label_dist=9, layers=feet]
 af = segment(A, F) [color=orange, layers=feet]
 afp = segment(A', F') [color=orange, layers=feet]
 ff = line(F, F') [color=purple, layers=feet]
-P = intersect(a, ff) [color=purple, label_angle=175, layers=feet]
+P = intersect(a, ff) [color=purple, label_angle=150, label_dist=12, layers=feet]
 
-U = midpoint(B, C) [layers=mids]
+U = midpoint(B, C) [label_angle=292.5, label_dist=9, layers=mids]
 V = midpoint(B', C') [layers=mids]
 uv = segment(U, V) [color=orange, layers=mids]
 
 d = line(B, C) [color=blue, layers=sides]
 dp = line(B', C') [color=teal, layers=sides]
 D = intersect(a, d) [layers=sides]
-D' = intersect(a, dp) [label_angle=45, layers=sides]
+D' = intersect(a, dp) [label_angle=30, label_dist=12, layers=sides]
 
 yz = segment(Y, Z) [color=red, layers=switch]
 py = segment(P, Y) [color=red, dash=dashed, layers=switch]
