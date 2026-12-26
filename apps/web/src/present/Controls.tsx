@@ -1,4 +1,4 @@
-import type { MouseEventHandler } from 'react';
+import type { MouseEventHandler, ReactNode } from 'react';
 import {
   canReset,
   stepCount,
@@ -20,6 +20,7 @@ interface Actions {
 }
 
 interface Props extends Actions {
+  readonly projector: ReactNode;
   readonly options: Preferences;
   readonly tools: TeachingTools;
   readonly needsFit: boolean;
@@ -191,6 +192,7 @@ function Menu(p: Props) {
         </button>
       )}
       {screen.refused && <p role="status">Full screen is unavailable in this window.</p>}
+      {p.projector}
       <Help />
       <button
         type="button"

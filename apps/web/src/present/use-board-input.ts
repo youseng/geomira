@@ -11,6 +11,7 @@ import { stepCount, type PresentAction } from '@geomira/editor/present';
 import { assertNever } from '@geomira/num/assert';
 import type { DisplayList } from '@geomira/scene/display';
 import { Gestures } from '../gestures';
+import { modalOwnsInteraction } from '../Modal';
 import type { Theme } from '../render';
 import { logicalPoint } from '../surface-coordinates';
 import { boardKey, type BoardCommand } from './keymap';
@@ -121,6 +122,7 @@ function useKeys(onKey: (command: BoardCommand) => void, activity: () => void) {
   });
   useLayoutEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (e.key !== 'F5' && modalOwnsInteraction()) return;
       e.stopImmediatePropagation();
       handle.current.activity();
       if (e.defaultPrevented || e.isComposing) return;

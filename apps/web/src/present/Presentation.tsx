@@ -14,11 +14,12 @@ import { PHONE_MAX } from '../workspace';
 import { fitDrawing } from './camera';
 import { Blank, Controls } from './Controls';
 import { Frame, type BoardFrame } from './Frame';
-import { useBoardPreferences, type Preferences } from './preferences';
+import { useBoardPreferences } from './preferences';
+import { useProjector, ProjectorButton, ProjectorPanel } from './projector/Projector';
 import type { PresentStore } from './store';
 import { useTeachingTools, useBoardToolsFrame, type TeachingTools } from './teaching';
 import { boardEvents, useBoardInput, useIdle } from './use-board-input';
-import { useBoardDisplay, usePaperSize } from './use-display';
+import { useArrival, useBoardDisplay, usePaperSize } from './use-display';
 import { useMotion } from './use-motion';
 
 interface FigureProps {
@@ -70,11 +71,13 @@ function LiveFigure(p: FigureProps) {
 }
 
 /** The measured view is shared by painting, picking and the store's live gestures. */
-function useFigure(store: PresentStore, paper: RefObject<HTMLElement | null>, prefs: Preferences) {
+function useFigure(store: PresentStore, paper: RefObject<HTMLElement | null>) {
+  const prefs = useBoardPreferences();
   const session = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   const tools = useTeachingTools(store);
   const css = usePaperSize(paper);
-  const drawing = useBoardDisplay(session, css, prefs.text);
+  const arrival = useArrival(session);
+  const drawing = useBoardDisplay(session, css, prefs.text, arrival);
   const { scale, viewport } = drawing;
   const [fits, countFit] = useState(0);
   // Navigation and Reset install a fresh editor viewport, even between views sharing a fit.
@@ -94,6 +97,8 @@ function useFigure(store: PresentStore, paper: RefObject<HTMLElement | null>, pr
     countFit((n) => n + 1);
   };
   return {
+    source: { session, arrival, fits, text: prefs.text, frame },
+    options: prefs,
     session,
     frame,
     tools,
@@ -105,17 +110,7 @@ function useFigure(store: PresentStore, paper: RefObject<HTMLElement | null>, pr
   };
 }
 
-interface Props {
-  readonly store: PresentStore;
-  readonly exit: () => void;
-}
-
-/** The board is a separate surface even if the browser declines full screen. */
-export function Presentation({ store, exit }: Props) {
-  const root = useRef<HTMLElement>(null);
-  const options = useBoardPreferences();
-  const figure = useFigure(store, root, options);
-  const { session, frame, finish, fit, needsFit, target, phone, tools } = figure;
+function usePills(finish: () => void, projector: ReturnType<typeof useProjector>) {
   const [menu, setMenu] = useState(false);
   const dismiss = () => {
     setMenu(false);
@@ -124,8 +119,26 @@ export function Presentation({ store, exit }: Props) {
   const press = () => {
     active();
     finish();
+    projector.interrupt.current?.();
   };
+  return { menu, setMenu, dismiss, idle, active, press };
+}
+
+interface Props {
+  readonly store: PresentStore;
+  readonly exit: () => void;
+}
+
+/** The board is a separate surface even if the browser declines full screen. */
+export function Presentation({ store, exit }: Props) {
+  const root = useRef<HTMLElement>(null);
+  const paper = useRef<HTMLDivElement>(null);
+  const projector = useProjector();
+  const figure = useFigure(store, paper);
+  const { session, frame, fit, needsFit, target, phone, tools, options } = figure;
+  const { menu, setMenu, dismiss, idle, active, press } = usePills(figure.finish, projector);
   const { act, focus, gestures } = useBoardInput(store, root, press, dismiss, tools.input);
+  const panel = { projector, dismiss, focus };
   return (
     <main
       ref={root}
@@ -141,20 +154,25 @@ export function Presentation({ store, exit }: Props) {
       onPointerDownCapture={press}
       onWheelCapture={press}
     >
-      {session.blank ? (
-        <Blank
-          resume={() => {
-            act({ kind: 'blank' });
-          }}
-          exit={exit}
-        />
-      ) : (
-        <>
-          <LiveFigure
-            {...{ frame, target, gestures, store, focus, tools }}
-            dismiss={menu ? dismiss : null}
+      <div className="present-surface" data-split={projector.split && !session.blank}>
+        <div className="present-paper" ref={paper}>
+          {!session.blank && !projector.covered && (
+            <LiveFigure
+              {...{ frame, target, gestures, store, focus, tools }}
+              dismiss={menu ? dismiss : null}
+            />
+          )}
+        </div>
+        {session.blank ? (
+          <Blank
+            resume={() => {
+              act({ kind: 'blank' });
+            }}
+            exit={exit}
           />
+        ) : projector.covered ? null : (
           <Controls
+            projector={<ProjectorButton {...panel} />}
             {...{ session, act, options, needsFit, menu, phone, idle, tools }}
             toggle={(event) => {
               setMenu(!menu);
@@ -166,8 +184,9 @@ export function Presentation({ store, exit }: Props) {
               focus();
             }}
           />
-        </>
-      )}
+        )}
+      </div>
+      <ProjectorPanel {...panel} act={act} source={figure.source} />
     </main>
   );
 }
