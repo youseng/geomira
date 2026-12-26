@@ -1,0 +1,76 @@
+@version 2
+@writeup "## China TST 2021 P23\n\nFind the smallest positive real number $\\alpha$ such that, for any convex polygon $P$ of area $1$, there exists a point $M$ in the plane such that the area of the convex hull of $P\\cup Q$ does not exceed $\\alpha$. Here $Q$ is the image of $P$ under central symmetry about $M$.\n"
+@title "China TST 2021 P23 · A rectangle for the upper bound and six triangles below"
+@layer base [visible=true]
+@layer trial [visible=true]
+@layer longest [visible=false]
+@layer bounds [visible=false]
+@layer fit [visible=false]
+@layer sharp [visible=false]
+@layer fan [visible=false]
+@layer hull [visible=false]
+@view step_1 [layers=main,base,trial,-longest,-bounds,-fit,-sharp,-fan,-hull] [ask="Instead of tuning M directly, what kind of larger region would automatically contain both the polygon and its reflection?"] [note="A centrally symmetric convex region containing the polygon also contains its reflection in the region’s centre and the entire convex hull. A bounding rectangle is particularly easy to estimate using a diameter of the polygon."]
+@view step_2 [layers=main,base,-trial,longest,-bounds,-fit,-sharp,-fan,-hull] [ask="Take a longest segment in P, shown in orange. Why must the whole polygon lie between the perpendiculars at its endpoints?"] [note="Let the length be d. Beyond either perpendicular a point would project more than d away from the opposite endpoint, contradicting maximality. A longest segment exists by compactness, and its ends can be chosen at vertices by convexity of distance along any side."]
+@view step_3 [layers=main,base,-trial,longest,bounds,-fit,-sharp,-fan,-hull] [ask="Draw the parallel supports at distances h₁,h₂ from this segment. Which two triangles compare the rectangle with area 1?"] [note="The diameter and the two farthest points give triangles on opposite sides inside P. Their total area is d(h₁+h₂)/2 ≤ 1. Thus the rectangle has area at most 2."]
+@view step_4 [layers=main,base,-trial,-longest,bounds,fit,-sharp,-fan,-hull] [ask="Why does using the centre of this rectangle give a universal upper bound, even if the reflected polygon crosses P many times?"] [note="The entire reflected polygon remains in the rectangle by its half-turn symmetry. Convexity then contains every connecting segment and thus the hull. This gives α ≤ 2. A triangle is the natural test for sharpness because the two inscribed triangles could already exhaust its area."]
+@view step_5 [layers=main,-base,-trial,-longest,-bounds,-fit,sharp,-fan,-hull] [ask="Now take a unit-area triangle and any M. Write p,q,r for the three vertex vectors from M. What six points must the hull contain?"] [note="It contains ±p, ±q, ±r and the origin. Sort the three lines through these opposite pairs by direction modulo 180°. Consecutive endpoints around M use each unordered pair of lines twice."]
+@view step_6 [layers=main,-base,-trial,-longest,-bounds,-fit,sharp,fan,-hull] [ask="What total area comes from joining consecutive points to M? Compare it with twice the original triangle area."] [note="The six triangular sectors have disjoint interiors and lie inside the hull. Their total area is |p×q|+|q×r|+|r×p|. By the triangle inequality this is at least |p×q+q×r+r×p| = |(q−p)×(r−p)| = 2. This holds even if some marked points lie inside the hull."]
+@view step_7 [layers=main,-base,-trial,-longest,-bounds,-fit,sharp,fan,hull] [ask="What changes when M lies on a sideline? Which value of α survives every possible M?"] [note="If p,q are collinear, take the longer of them, say p. The hull of ±p,±r alone has area 2|p×r| ≥ |p×r|+|q×r|, which still bounds twice the triangle area. This covers a zero vector as well. Every centre for the unit-area triangle forces area at least 2, and the rectangle construction attains the universal bound α = 2."]
+# An example of a unit-area pentagon, its central reflection and their convex hull
+# Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=81
+# Test 4, Day 2, Problem 5. English translation from Chinese.
+
+A = (0, 0) [color=blue, label="", layers=base]
+U = translate(A, (0, 0), (1, 0)) [hidden]
+V = translate(A, (0, 0), (0.94, 0.56)) [hidden]
+W = translate(A, (0, 0), (0.45, 1.14)) [hidden]
+X = translate(A, (0, 0), (-0.14, 0.88)) [hidden]
+k = 1/sqrt(area(A, U, V, W, X))
+B = homothety(U, A, k) [color=blue, label="", layers=base]
+C = homothety(V, A, k) [color=blue, label="", layers=base]
+Y = homothety(W, A, k) [hidden]
+E = homothety(X, A, k) [color=blue, label="P", label_angle=144, label_dist=19, layers=base]
+D = divide(translate(Y, E, divide(E, C, 0.11)), translate(Y, C, divide(C, E, 0.18)), 0.46) [color=blue, label="", layers=base]
+P = polygon(A, B, C, D, E) [color=blue, width=2, layers=base]
+M = divide(translate(A, (0, 0), (0.51, 0.43)), translate(A, (0, 0), (0.79, 0.49)), 0.38) [color=purple, layers=trial]
+A' = reflect(A, M) [color=teal, label="", layers=trial]
+B' = reflect(B, M) [color=teal, label="", layers=trial]
+C' = reflect(C, M) [color=teal, label="", layers=trial]
+D' = reflect(D, M) [color=teal, label="", layers=trial]
+E' = reflect(E, M) [color=teal, label="Q", label_angle=324, label_dist=19, layers=trial]
+Q = polygon(A', B', C', D', E') [color=teal, width=2, layers=trial]
+u = segment(A, D') [color=purple, dash=dashed, layers=trial]
+v = segment(D, A') [color=purple, dash=dashed, layers=trial]
+
+diam = segment(B, E) [color=orange, width=3, layers=longest]
+left = perp(B, line(B, E)) [color=orange, dash=dashed, layers=longest]
+rightEdge = perp(E, line(B, E)) [color=orange, dash=dashed, layers=longest]
+
+U_1 = foot(A, B, E) [label="", layers=bounds]
+U_2 = foot(D, B, E) [label="", layers=bounds]
+R_1 = translate(B, U_1, A) [label="", layers=bounds]
+R_2 = translate(E, U_1, A) [label="", layers=bounds]
+R_3 = translate(E, U_2, D) [label="", layers=bounds]
+R_4 = translate(B, U_2, D) [label="", layers=bounds]
+box = polygon(R_1, R_2, R_3, R_4) [color=orange, layers=bounds]
+tri1 = polygon(B, E, A) [color=gray, layers=bounds]
+tri2 = polygon(B, E, D) [color=gray, layers=bounds]
+
+Z = midpoint(R_1, R_3) [label="M", color=purple, layers=fit]
+copy = reflect(P, Z) [color=teal, width=2, layers=fit]
+
+J = (-1, -0.4) [label="", color=blue, layers=sharp]
+K = (1, -0.4) [label="", color=blue, layers=sharp]
+L = (0.2, 0.6) [label="", color=blue, layers=sharp]
+T = (0, 0) [label="M", color=purple, layers=sharp]
+J_1 = reflect(J, T) [label="", color=teal, layers=sharp]
+K_1 = reflect(K, T) [label="", color=teal, layers=sharp]
+L_1 = reflect(L, T) [label="", color=teal, layers=sharp]
+lower = polygon(J, K, L) [color=blue, width=2, layers=sharp]
+other = polygon(J_1, K_1, L_1) [color=teal, width=2, layers=sharp]
+
+ray_JJ_1 = segment(J, J_1) [color=purple, layers=fan]
+ray_KK_1 = segment(K, K_1) [color=purple, layers=fan]
+ray_LL_1 = segment(L, L_1) [color=purple, layers=fan]
+
+edge = polygon(J, L_1, K, J_1, L, K_1) [color=orange, width=2, layers=hull]
