@@ -39,6 +39,10 @@ visible drawing order, opacity, framing and effective question. Report empty vie
 and name unlisted layers. For a movable point on a hidden line or circle, warn that
 dragging can disclose it. Follow the curve through derived layers for movable images.
 
+Draw a 56 × 36 thumbnail at twice its displayed size. At three times the size,
+a horizontal segment through its centre can fall between sampled rows and disappear.
+Check the displayed pixels in both themes on a screen with one device pixel per CSS pixel.
+
 ## Consequences
 
 Each action passes through the editor and takes at most one undo. A refused action
