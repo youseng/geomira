@@ -1,4 +1,4 @@
-import { igoPaper, papers } from './regional-sources';
+import { igoPaper, includesSolutions, papers } from './regional-sources';
 
 export const collections = [
   ['igo', 'IGO · All'],
@@ -37,7 +37,7 @@ function source(id: string, contest: string, year: string, kind: string, number:
   if (contest === 'igo') return igoPaper(year, kind);
   const ref = papers[id];
   if (!ref) throw new Error('Missing source for ' + id);
-  return ref.startsWith('https://') ? ref : 'https://artofproblemsolving.com/community/' + ref;
+  return ref;
 }
 
 export function regionalDetails(id: string) {
@@ -62,6 +62,6 @@ export function paperLabel(id: string) {
   if (id.startsWith('imo-')) return 'Official IMO paper';
   if (id.startsWith('igo-2026-')) return 'IGO paper (Portuguese)';
   if (id.startsWith('igo-')) return 'IGO booklet (includes solutions)';
-  if (papers[id]?.startsWith('c')) return 'AoPS discussion (includes solutions)';
+  if (includesSolutions.has(id)) return 'Contest paper (includes solutions)';
   return 'Contest paper';
 }
