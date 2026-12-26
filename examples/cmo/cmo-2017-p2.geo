@@ -1,0 +1,33 @@
+@version 2
+@writeup "## CMO 2017 P2\n\nAs shown in the figure, in acute triangle $ABC$, $AB>AC$. Circles $O$ and $I$ are the circumcircle and incircle of $\\triangle ABC$, respectively. Circle $I$ is tangent to side $BC$ at $D$. Line $AO$ meets side $BC$ at $X$, and $AY$ is the altitude to side $BC$. The tangents to circle $O$ at $B$ and $C$ meet at $L$. The segment $PQ$ is a diameter of circle $O$ passing through $I$. Prove that $A,D,L$ are collinear if and only if $P,X,Y,Q$ are concyclic.\n"
+@title "CMO 2017 P2"
+# A diameter through the incenter and two tangents
+# Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=59
+# 32nd CMO, held in 2016. English translation from Chinese.
+
+# This instance satisfies both conditions of the equivalence.
+A = (2.35, 3.5)
+B = (-3.7, -2.4)
+b = 6
+c = dist(A, B)
+a = (b*b + c*c)/(b + c)
+C = intersect(circle(A, b), circle(B, a), same_side(rotate(B, A, 90), line(A, B)))
+abc = polygon(A, B, C)
+O = circumcenter(A, B, C)
+I = incenter(A, B, C)
+ω = circumcircle(A, B, C) [color=blue]
+u = incircle(A, B, C) [color=teal]
+D = foot(I, B, C) [color=teal]
+X = intersect(line(A, O), line(B, C))
+Y = foot(A, B, C)
+L = intersect(tangent(B, ω), tangent(C, ω))
+P = intersect(line(O, I), ω, near(I))
+Q = reflect(P, O)
+ax = segment(A, X) [color=gray]
+ay = segment(A, Y) [color=gray]
+h = mark_right(A, Y, C) [color=gray]
+lb = segment(L, B)
+lc = segment(L, C)
+pq = segment(P, Q) [color=blue, width=1.6]
+al = segment(A, L) [color=purple]
+k = circumcircle(P, X, Y) [color=purple, dash=dashed]
