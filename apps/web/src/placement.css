@@ -76,3 +76,18 @@
     bottom: 52px;
   }
 }
+
+.placement-note {
+  margin-top: 14px;
+  padding: 8px 10px;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--panel2);
+  color: var(--text);
+  font:
+    13px/1.55 system-ui,
+    sans-serif;
+}
+.placement-note span,
+.placement-note b {
+  white-space: nowrap;
+}

@@ -116,3 +116,23 @@ test('successful claim submission and Escape dismiss suggestions without losing 
   await expect(box).toHaveValue('colli');
   await expect(page.getByRole('listbox', { name: 'Suggestions' })).toBeVisible();
 });
+
+test('the Claim tool reads a factor and a degree offset for two angles sharing vertices', async ({
+  page,
+}) => {
+  await openApp(page);
+  for (const line of [...FIGURE.slice(0, 3), 'I = incenter(ABC)']) await command(page, line);
+  await tool(page, 'Claim');
+  await page.getByLabel('Claim kind').selectOption('angle_linear');
+  const k = page.getByLabel('k in ∠ABC = k·∠DEF + θ');
+  const t = page.getByLabel('θ (degrees)', { exact: true });
+  await expect(k).toHaveValue('1/2');
+  await expect(t).toHaveValue('90');
+  await k.fill('2');
+  await pick(page, 'B', 'A', 'C', 'B');
+  await t.fill('-180°');
+  await clickWorld(page, 0, 0.5);
+  await pick(page, 'C');
+  await tab(page, 'Text');
+  await expectLines(page, 'claim ∠BAC = -180° + 2·∠BIC');
+});

@@ -96,8 +96,8 @@ gm_dot((1, 3), 0.0807107, gmc2, 1);
 // claim on
 draw(arc((1.5, -0.5), 3.5355339, 0, 360), gmc2 + linewidth(1.275) + linetype(new real[] {7.05, 5.55}, false));
 label("$A$", (0.87159, 4.12841), (-1, 1), gmc0); // label of A
-label("$B$", (-1.87159, 0.12841), (1, 1), gmc0); // label of B
-label("$C$", (5.12841, 0.12841), (1, 1), gmc0); // label of C
+label("$B/B'$", (-1.87159, 0.12841), (1, 1), gmc0); // label of B
+label("$C/C'$", (5.12841, 0.12841), (1, 1), gmc0); // label of C
 label("$H$", (0.87159, 3.12841), (-1, 1), gmc0); // label of H
 label("$A^{*}$", (1.12841, -3.87159), (1, 1), gmc1 + opacity(0.6)); // label of A*
 label("$H^{*}$", (1.12841, -2.87159), (1, 1), gmc0 + opacity(0.6)); // label of H*

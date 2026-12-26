@@ -10,6 +10,8 @@ Use the command bar for the next object in a drawing. Open **Text** to see the f
 M = midpoint(B, C); h = line(A, M); G = centroid(A, B, C)
 ```
 
+Use parentheses for calls. If you enter `orthocenter ABC`, the suggested repair is `H = orthocenter(ABC)`. Here `ABC` supplies the three points together. You can also write `H = orthocenter(A, B, C)`.
+
 The three definitions share one entry. Move B. Both M and G follow it. Enter `claim collinear(A, M, G)` and open **Objects** to check it. See [Claims](claims.html) for why a result can change.
 
 While typing, use the arrow keys to highlight a completion and **Tab** to insert it. **Enter** runs the bar and **Escape** clears it. A diagnostic leaves the entry available to correct. For a construction without a supplied name, Geomira can choose one. Give important objects explicit names so that later steps can refer to them.
@@ -30,6 +32,8 @@ While typing, use the arrow keys to highlight a completion and **Tab** to insert
 | `# midpoint of BC`                           | Leave a comment on its own line or after a statement      |
 
 These are examples of syntax. Use a fresh file when starting with free points. For shorter input, try `midpoint(BC)` or `line AB`. When a name could be read in more than one way, supply each argument separately. Use [Intersections](intersections.html) for two-output assignments and selectors.
+
+For contest notation, try [three live relations](claims.html#check-three-relations-on-one-triangle). Type `\cap` for `∩`, `||` for `∥` or `angle ABC` for `∠ABC`. Use `intersect(AB, CD)` when writing the full call.
 
 ## Edit a definition
 

@@ -150,6 +150,29 @@ function group(c: Cursor): Attr[] | undefined {
   return expect(c, ']', 'close the attribute group with ]') === undefined ? undefined : out;
 }
 
+/** A run such as A_1B'C is one unit of shorthand. Keep the original
+ * spelling in the repair, and stop at a style, comment or operator. */
+function pointCall(c: Cursor, index: number): string | undefined {
+  const name = c.tokens[index];
+  const first = c.tokens[index + 1];
+  if (name?.kind !== 'name' || first?.kind !== 'point') return undefined;
+  const pieces = [first.text];
+  for (let i = index + 2; i < c.tokens.length; ++i) {
+    const p = c.tokens[i];
+    if (p?.kind !== 'point') break;
+    if (p.spaceBefore) pieces.push(', ');
+    pieces.push(p.text);
+  }
+  return name.text + '(' + pieces.join('') + ')';
+}
+
+export function statementHint(c: Cursor): string {
+  const call = pointCall(c, c.i);
+  return call
+    ? 'write H = ' + call
+    : 'write name = expression, points A B C, claim …, assume …, or a directive such as @version 1';
+}
+
 /**
  * The hint for a token after a complete expression: `2a`, `2 a`, `2(…)` and `(…)(…)` are
  * products, `sqrt 2` a call without parentheses, `1,5` a decimal comma; otherwise the token
@@ -165,6 +188,8 @@ function strayHint(c: Cursor, t: Token): string {
     return `write ${prev.text}.${after.text}: decimals use a point`;
   if (prev?.kind === 'number' && (t.text === 'deg' || t.text === 'degrees'))
     return `angles are in degrees: write ${prev.text} or ${prev.text}°`;
+  const call = pointCall(c, c.i - 1);
+  if (call) return 'write ' + call;
   if (operand && !attr && prev?.kind === 'name')
     return `write ${prev.text}(${right}) to call ${prev.text}, or ${prev.text} * ${right} for a product`;
   if (operand && !attr && (prev?.kind === 'number' || prev?.value === ')'))

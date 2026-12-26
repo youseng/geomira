@@ -2,6 +2,7 @@
  * The claim kinds of v1 (SPEC §10.1) and the POLYNOMIAL KINDS whitelist of the mod-p rung,
  * as data. Nothing outside this module enumerates claim kinds.
  */
+import { LINEAR_ANGLE } from './kinds-linear-angle';
 import { ANGLE_KINDS } from './kinds-angles';
 import { CONIC_KINDS } from './kinds-conics';
 import { CURVE_KINDS } from './kinds-curves';
@@ -19,6 +20,7 @@ export const CLAIM_KINDS: readonly ClaimKindSpec[] = Object.freeze(
     ...CURVE_KINDS,
     ...METRIC_KINDS,
     ...ANGLE_KINDS,
+    LINEAR_ANGLE,
     ...PROJECTIVE_KINDS,
     ...CONIC_KINDS,
     ...TRIANGLE_KINDS,

@@ -56,6 +56,12 @@ function placements(text: string) {
   return { moved, multiple };
 }
 
+/** Classic drawings and lessons need no contest guidance. */
+export interface PlacementInfo {
+  readonly moved?: string | undefined;
+  readonly multiple?: boolean;
+}
+
 // On the older scans both contest days can share a page, and a single day
 // can span two pages. The entries below are the earlier starts on page two.
 const olderSecondPages = new Set([

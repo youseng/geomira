@@ -13,6 +13,7 @@ import { keyCap } from '@geomira/editor/tool-groups';
 import { activeTool, ownNumbers } from '@geomira/editor/own-tool';
 import type { ToolUI } from '@geomira/editor/tools';
 import { OwnNumbers } from './OwnNumbers';
+import { ToolValueFields } from './ToolValueFields';
 import { ToolIcon } from './icons';
 import { roveFocus } from './roving';
 import type { EditorStore } from './store';
@@ -285,32 +286,6 @@ function ClaimKind({ store, state }: ToolBarProps) {
 }
 
 /**
- * The number a tool asks for (rotate's angle, homothety's ratio, a radius), Geomdraw's prompt
- * as a field: it can be typed before or between the picks; the editor reads it at the last.
- */
-function ToolValueField({ store, state, tool }: ToolBarProps & { tool: ToolUI }) {
-  const value = toolValue(tool, state.toolState);
-  if (value === undefined) return null;
-  return (
-    <label className="tool-value">
-      {value.label}
-      <input
-        type={value.integerRange ? 'number' : 'text'}
-        inputMode={value.integerRange ? 'numeric' : 'decimal'}
-        min={value.integerRange?.[0]}
-        max={value.integerRange?.[1]}
-        step={value.integerRange ? 1 : undefined}
-        size={6}
-        value={state.toolState.value}
-        onChange={(e) => {
-          store.apply({ kind: 'toolValue', value: e.target.value });
-        }}
-      />
-    </label>
-  );
-}
-
-/**
  * A map tool's switch (Run 13, ADR-0031): build the transformation itself (`f = reflect(l)`),
  * to apply it later or to make a layer from it, instead of one object's image.
  */
@@ -350,7 +325,7 @@ export function ToolHint({ store, state }: ToolBarProps) {
       {state.tool === 'claim' && <ClaimKind store={store} state={state} />}
       {text && <TextInput store={store} />}
       {tool !== undefined && <MapOnlyField store={store} state={state} tool={tool} />}
-      {tool !== undefined && <ToolValueField store={store} state={state} tool={tool} />}
+      {tool !== undefined && <ToolValueFields store={store} ts={ts} tool={tool} />}
       <OwnNumbers numbers={numbers} store={store} />
       {hasRest && (
         <button

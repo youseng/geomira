@@ -12,7 +12,7 @@ abc = polygon(A, B, C)
 O = center(ω) [hidden]
 H = foot(A, B, C)
 ah = segment(A, H) [color=gray]
-P = intersect(ω, perp_bisector(A, H), near(C))
+P = intersect(ω, perp_bisector(A, H), along(+))
 Q = intersect(ω, perp_bisector(A, H), other(P)) [label_angle=205, label_dist=10]
 pq = segment(P, Q) [color=gray, dash=dashed]
 u_1 = tangent(P, ω) [color=teal]

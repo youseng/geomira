@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { pngFigureText } from '@geomira/export/png';
 import { expect, test, type Page } from '@playwright/test';
 import {
+  expectSavedFigure,
   selectExample,
   viewAction,
   command,
@@ -203,10 +204,13 @@ test('release: claim-bearing shares and exports preserve data; measurements and 
     } else await expect(dialog.getByLabel('Export content')).not.toHaveValue('');
     await page.keyboard.press('Escape');
   }
+  await expectSavedFigure(page, 'Compatibility');
   const file = await downloadSharedGeo(page);
   const other = await context.newPage();
   const otherErrors = await prepare(other, hostedRecipient());
-  await openSharedGeo(other, file);
+  // A hosted sender shares its recovery store. The offline sender belongs to another origin.
+  const sharedStore = new URL(page.url()).origin === new URL(other.url()).origin;
+  await openSharedGeo(other, file, sharedStore ? 'Compatibility' : undefined);
   await expect(await textArea(other)).toHaveValue(before);
   await idle(other);
   await idle(page);

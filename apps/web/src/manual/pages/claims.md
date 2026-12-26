@@ -51,6 +51,26 @@ If input names or definitions have changed, read the diagnostic in **Objects** o
 
 Try [lengths and cross ratios](example:benchmarks/manual-ratios). Change `AB/AE = 3` to `AB/AE = 4`. Then try [similarity and congruence](example:benchmarks/manual-triangles) and swap H and J in `similar_opposite(ABC, GHJ)`. Use the [full list of claim forms](language.html#claims) for tangencies, harmonic ranges, conics and other relations.
 
+## Check three relations on one triangle
+
+[Open a fresh triangle](example:manual/triangle). Append this block in **Text** and choose **Apply text**. Drag A and check the midline, Euler line and incenter relations.
+
+```geo
+M = midpoint(AB)
+N = midpoint(AC)
+G = CM ∩ BN
+O = circumcenter(ABC)
+H = orthocenter(ABC)
+I = incenter(ABC)
+claim MN || BC
+claim OH = 3OG
+claim ∠BIC = 90° + ∠BAC/2
+```
+
+The medians CM and BN meet at G. The symbol `∩` takes the intersection of the two lines. For two possible answers, name both points or [choose a branch](intersections.html). Type `||` for parallel. In a length equality, `3OG` means three times the distance OG. In a calculation you can use `k = 3OG` for `k = 3 * dist(O, G)`.
+
+The last line uses ordinary angles between 0° and 180°. You can also type `claim angle BIC = 90 + angle BAC/2` or `claim 2∠BIC = 180° + ∠BAC`. The two sides may each have up to two terms. Use two angles in total with nonzero numerical factors. A collapsed arm makes the result undefined. For equality modulo 180°, use the directed symbol `∡`.
+
 ## Record a hypothesis
 
 Write an open condition such as `assume acute(A, B, C)`, `assume H inside polygon(A, B, C)` or `assume AB < AC`. Other choices include scalene, convex, in order, greater than and unequal. See [Assumptions](language.html#assumptions) for syntax.

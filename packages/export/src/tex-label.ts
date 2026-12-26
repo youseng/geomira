@@ -69,6 +69,11 @@ function mathLabel(runs: readonly LabelRun[], star: string): string | undefined 
     switch (r.pos) {
       case 'base':
         for (const c of r.text) {
+          // A shared point label such as B/C′ is one math label (ADR-0305).
+          if (c === '/') {
+            b.atom('/');
+            continue;
+          }
           const m = nameChar(c);
           if (m === undefined) return undefined;
           if (m.kind === 'atom') b.atom(m.tex);

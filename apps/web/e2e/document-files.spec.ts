@@ -49,7 +49,7 @@ test('files: named duplicate downloads canonical data and reopens as an independ
   await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(await textArea(page)).not.toHaveValue(/claim/u);
   await upload(page, canonical);
-  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
   await expect(await textArea(page)).toHaveValue(/claim A = A/u);
   await expect(page.getByRole('tab', { name: 'Claims', exact: true })).toHaveCount(
     process.env['GEOMIRA_ENGINE_E2E'] === '1' ? 1 : 0,
@@ -293,14 +293,15 @@ test('a file at the warning threshold can be saved, then reopened with its full 
   page,
 }) => {
   await openApp(page, './index.html');
+  await saved(page);
   // Inspect the downloaded bytes without also laying out a 2 MiB line in the script editor.
   await page.getByRole('tab', { name: 'Objects', exact: true }).click();
   const limit = 2 * 1024 * 1024;
-  const prefix = 'A=(0,0)\n# ';
+  const prefix = '@title "At limit"\nA=(0,0)\n# ';
   const source = prefix + 'x'.repeat(limit - Buffer.byteLength(prefix) - 1) + '\n';
   const dialog = page.getByRole('dialog', { name: 'Document files' });
   await upload(page, source);
-  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'File: At limit', exact: true })).toBeVisible();
   await expect(dialog).toHaveCount(0);
 
   async function downloadedFigure() {
@@ -322,4 +323,23 @@ test('a file at the warning threshold can be saved, then reopened with its full 
   await dialog.getByRole('button', { name: 'Open anyway' }).click();
   await expect(dialog).toHaveCount(0);
   expect((await downloadedFigure()) === canonical).toBe(true);
+});
+
+test('files: open a lesson immediately on a blank canvas and protect it on the next open', async ({
+  page,
+}) => {
+  const errors = await openApp(page, './index.html');
+  await saved(page);
+  const dialog = page.getByRole('dialog', { name: 'Document files' });
+  await upload(page, '@version 1\n@title "Lesson"\nP=(3,4)');
+  await expect(page.getByRole('button', { name: 'File: Lesson', exact: true })).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await expect(await textArea(page)).toHaveValue(/P = \(3, 4\)/u);
+  await upload(page, 'Q=(5,6)');
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(await textArea(page)).toHaveValue(/P = \(3, 4\)/u);
+  await upload(page, 'Q=(5,6)');
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(await textArea(page)).toHaveValue(/Q = \(5, 6\)/u);
+  expect(errors).toEqual([]);
 });

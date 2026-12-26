@@ -57,8 +57,9 @@ const PUNCT: Readonly<Record<string, string>> = {
   '⟂': '⟂',
   '⊥': '⟂',
   '∥': '∥',
+  '∩': '∩',
 };
-const TWO_CHAR: Readonly<Record<string, string>> = { '!=': '≠', '<=': '≤', '>=': '≥' };
+const TWO_CHAR: Readonly<Record<string, string>> = { '!=': '≠', '<=': '≤', '>=': '≥', '||': '∥' };
 
 /** Mutable cursor state of one line (local to lexLine). */
 interface Cursor {

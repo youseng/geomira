@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openApp, textArea } from './helpers';
+import { expectSavedFigure, openApp, textArea } from './helpers';
 import { canvas, closeBoard, present } from './present-helpers';
 import { pinSceneFont } from './scene-font';
 
@@ -28,14 +28,15 @@ const privateSource = [
   '@stroke "#ff0000" 8 -3 0 0 2 3 0',
 ].join('\n');
 
-async function openFile(page: Page, source: string, name: string) {
+async function openFile(page: Page, source: string, name: string, replace = false) {
+  if (!replace) await expectSavedFigure(page);
   await page.getByLabel('Open .geo file', { exact: true }).setInputFiles({
     name,
     mimeType: 'text/plain',
     buffer: Buffer.from(source),
   });
   const dialog = page.getByRole('dialog', { name: 'Document files' });
-  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  if (replace) await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(dialog).not.toBeVisible();
   await expect(await textArea(page)).toHaveValue(
     source === clean ? /@view plainRowMarker/u : /note="PrivateReminder"/u,
@@ -77,7 +78,7 @@ test('author metadata, a future layer, claim, invalid line and saved ink change 
   await openFile(page, clean, 'Plain.geo');
   const visible = await capture(page, ready);
   await closeBoard(page);
-  await openFile(page, privateSource, 'PrivateFile.geo');
+  await openFile(page, privateSource, 'PrivateFile.geo', true);
   const actual = await capture(page, ready);
   if (!visible.equals(actual)) {
     await test.info().attach('Plain board', { body: visible, contentType: 'image/png' });

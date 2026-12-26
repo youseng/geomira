@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { openApp } from './helpers';
+import { expectSavedFigure, openApp } from './helpers';
 
 test('phone file warnings fit and only tapping the notes option grants consent', async ({
   page,
@@ -8,18 +8,22 @@ test('phone file warnings fit and only tapping the notes option grants consent',
   const errors = await openApp(page, './index.html');
   const source = [
     '@version 2',
+    '@title "Mobile lesson"',
     '@writeup "WRITING"',
     '@view first [layers=main] [ask="QUESTION"] [note="PRIVATE"]',
     'P = (1, 2)',
     '',
   ].join('\n');
+  await expectSavedFigure(page);
   await page.getByLabel('Open .geo file', { exact: true }).setInputFiles({
     name: 'lesson.geo',
     mimeType: 'text/plain',
     buffer: Buffer.from(source),
   });
   const dialog = page.getByRole('dialog', { name: 'Document files' });
-  await dialog.getByRole('button', { name: 'Continue', exact: true }).tap();
+  await expect(
+    page.getByRole('button', { name: 'File: Mobile lesson', exact: true }),
+  ).toBeVisible();
   await expect(dialog).toHaveCount(0);
   const file = page.getByRole('button', { name: /^File: /u });
   await file.tap();

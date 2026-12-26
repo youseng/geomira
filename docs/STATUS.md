@@ -1,5 +1,57 @@
 # STATUS
 
+## Geometry, notation, Discovery, files, shared labels and placement notes (ADR-0298–0305) • ACCEPTED
+
+### Done
+
+- [ISL 2013 G2](https://youseng.github.io/geomira/#examples/isl-2013-g2) uses `near(T)` on both bisectors. In `apps/web/test/shortlist-2013-drag.test.ts`, A passes the two old switches. The test follows the labeled intersections, the lines through K and the original goal KA = KT.
+- [ISL 2008 G3](https://youseng.github.io/geomira/#examples/isl-2008-g3) follows the moving arcs through A and B. A known excluded common endpoint can round back into the candidate list on a shallow arc. Reflecting that exact endpoint in the line of centers recovers the other root. `packages/kernel/test/condition-arc-endpoint.test.ts` and `apps/web/test/shortlist-2008-wide.test.ts` cover both orientations, near-flat angles and collapsed inputs. The live equations, cyclicity claim and tolerances are unchanged.
+- `apps/web/test/contest-intersections.test.ts` checks ordering and branch changes beyond the two reproducers. The [audit notes](adr/0298-contest-branches.md) describe the scan of 181 targets in 102 examples and how to reproduce the remaining boundary cases. The intersection audit changed 26 archive files including ISL 2013 G2.
+- `packages/lang/test/call-repair.test.ts` and `contest-notation.test.ts` cover `orthocenter(ABC)`, `∩`, `||`, `3OG` and two-angle equations. `packages/claims/test/angle-linear.test.ts` checks ordinary angles and degeneracies. `apps/web/e2e/notation-visible-claims.spec.ts` enters the incenter identity and a false variant in the public editor. `packages/editor/test/claim-tool-angle.test.ts` and `apps/web/e2e/flows-claimtool.spec.ts` check both numerical inputs and repeated vertices in the internal editor.
+- `apps/web/test/shortlist-discovery-incidence.test.ts` shows [ISL 2022 G4](https://youseng.github.io/geomira/#examples/isl-2022-g4) once as `on(O, s_5)`, with `collinear(O, D, Z)` expandable as a consequence. A point on the opposite ray keeps the collinear result on its own.
+- `apps/web/test/file-open-empty.test.ts` and `apps/web/e2e/document-files.spec.ts` open a validated file directly on an untouched page. They protect drafts, notes, history, recovery, ink, large-file warnings and the second open.
+- [IGO 2023 Elementary P1](https://youseng.github.io/geomira/#examples/igo-2023-e1) matches the [printed diagram on page 6](https://matematickitalent.mk/uploads/books/-8CaoM3RmEWz9oe_vxWVoA.pdf#page=6). The short base is BC. The two squares carry A and D. The first saved view presents the six polygons alone. The next adds ABCD. This resolves the earlier uncertainty about the reconstruction. The statement is unchanged.
+- The [placement note](../apps/web/public/manual/placement-note.png) names the points in **Statement** and **Write-up** and shows the group and shortcut from the tool palette. It covers all 35 placements in 31 problems, including IMO 2013 P3, 2018 P6, 2026 P2 and 19 Shortlist examples. It is separate from the statement, source download and handouts. `apps/web/test/placement-notes.test.ts` compares all previews against the Move commands and checks reopened files. `apps/web/e2e/placement-notes.spec.ts` also presses **+** and selects X in the actual tool.
+- The [manual exercise](https://youseng.github.io/geomira/docs/claims.html#check-three-relations-on-one-triangle) checks all four short forms on one triangle. The [Discovery guide](discovery.md) lists the kinds that require input.
+- [Shared point labels](adr/0305-shared-point-labels.md) join visible names in drawing order. At a fixed point there is still only one dot. The [three-view exercise](https://youseng.github.io/geomira/docs/inversion.html#read-shared-point-labels) swaps B and C twice. `packages/scene/test/layer-labels.test.ts` covers selection, offsets, caption conflicts and the existing coincidence band. `apps/web/test/present-layer-labels.test.ts` checks dragging, narrow boards and reveal privacy. `packages/export/test/shared-labels.test.ts` and `apps/web/e2e/layer-labels.spec.ts` check the printed names.
+
+### Not done
+
+Existing saved copies keep the constructions the author saved. Open a fresh copy from Examples to use the new intersection choices. The two-angle notation accepts two ordinary angles in total and up to two terms on each side. Discovery does not try to invent arbitrary factors or offsets.
+
+### Known bugs
+
+No remaining instance of the six reports was found within the tested hypotheses. A large drag can still collapse a carrier or take a point off the required arc or segment. In IGO 2024 Intermediate P3 move D to A to collapse AD. In Iran TST 2016 P7 a right angle leaves the stated acute case. These boundaries remain visible.
+
+### Uncertain
+
+Sampling cannot cover every drag path. The stress runs include positions beyond the stated hypotheses. They check numerical behavior, while the original statements still determine admissibility.
+
+### Changed frozen tests
+
+- [ADR-0296](adr/0296-contest-placements.md) → `apps/web/test/contest-placement.test.ts` exercises the original IMO comment format with both the original and renamed title. All checks of current saved placements remain.
+
+- [ADR-0301](adr/0301-angle-equations.md) → `packages/claims/test/kinds.test.ts` and `packages/lang/test/notation.test.ts` include the new kind. `packages/discovery/test/find.test.ts` and `scan-rounds.test.ts` check its exact position in the list of skipped kinds. The previous 12 omissions remain, as do the searched kinds and budgets. `packages/editor/test/claim-tool-kinds.test.ts` requires exactly two numeric inputs here and retains the single-input limit for all prior kinds. `apps/web/test/manual-snippets.test.ts` supplies the triangle for the new worked example. `apps/web/e2e/flows-claimtool.spec.ts` adds one case.
+- [ADR-0302](adr/0302-position-consequences.md) → `packages/discovery/test/join-order.test.ts` adds an ordering check. No prior assertion changed.
+- [ADR-0303](adr/0303-opening-empty.md) → `apps/web/e2e/document-files.spec.ts`, `handout.spec.ts`, `lecture-ink.spec.ts`, `move-such-that.spec.ts`, `present-disclosure.spec.ts`, `present-privacy-mobile.spec.ts`, `present-privacy.spec.ts`, `public-release.spec.ts`, `share-recipient.ts` and `helpers.ts` now check the initial open directly after startup. A hosted recipient from an offline sender starts blank. A tab that recovered the sender's work and later replacements still require confirmation. The 2 MiB boundary fixture has an identifying title and keeps its exact byte count.
+- [ADR-0304](adr/0304-igo-mosaic.md) → `apps/web/test/regional-igo-2023-e1.test.ts` relabels every check according to the published diagram, locates all four vertices and checks the hidden and revealed outline.
+- [ADR-0305](adr/0305-shared-point-labels.md) → `packages/export/test/__snapshots__/{fixture-display,reflection-layer}` now record joined names in each of `figure.svg`, `snippet.tikz.tex`, `standalone.tex`, `standalone.asy` and `aops.asy`. The two formerly separate labels at H and at its reflection each have a single placement. The ten references keep the original geometry and comparison thresholds. `packages/scene/test/opacity.test.ts` found the old lookup by the single caption B with both layers visible. Check B/B′ by source id with both layers, then hide the reflection and require the original B. Both labels must still have exactly 0.25 opacity.
+
+### Acceptance command output
+
+- Local `pnpm install --frozen-lockfile --offline` and `pnpm verify` passed on `d4860e5a`. All 971 files passed with 9,954 tests. Coverage was 95.50% statements, 90.26% branches, 99.12% functions and 98.09% lines.
+- [Branch validation](https://github.com/youseng/geomira/actions/runs/51961340739) on the same revision passed verify, exports, 1,885 public browser checks, 1,691 internal checks and release packaging. [GUI review images](https://github.com/youseng/geomira/actions/runs/51961340684) passed too.
+
+- Local Chromium, public build. All 35 recorded placements in 31 examples reopened out of position, displayed the warning and restored with a single click, Undo and Redo. The same checks passed after actual canvas drags of 15 inputs across the 13 original examples with claims. No affected goal flashed False.
+- Independent drag trials after serializing and reopening both Shortlist files. Of 20,000 small and wide trials, 20,000 returned True and followed the expected sides. Of these, 11,824 also passed additional position checks. The rest are stress trials only. On a 2,480-position grid in ISL 2013 G2, false verdicts fell from 279 to zero.
+- Chromium, public Discovery. Both the completed and time-limited lists displayed one card for membership in DZ. Expanding it showed one collinearity consequence. Both had 200/200 checks.
+- Read [the example](../examples/manual/swapped.geo) after a portable round trip. All 1,920 steps in 640 randomized triangles had the expected labels. For each even width from 216 to 1,280 at four heights, all three views kept the estimated boxes on screen and disjoint (6,396 layouts). The exercise checks the default fitted framing. A hand-set offset can still place a label outside the canvas.
+- Loaded archived files from before the archive expansion. All 25 recorded placements in 21 originals show the correct notice on reopening, including the older comment format and the renamed IMO 2026 P2.
+
+### Requests
+
+No new dependencies or decisions.
+
 ## Geomira documentation (ADR-0294, ADR-0297) • ACCEPTED
 
 ### Done

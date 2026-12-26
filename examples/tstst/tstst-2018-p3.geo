@@ -17,7 +17,7 @@ ad = segment(A, D) [color=gray]
 ω = circumcircle(B, I, C) [color=blue, label="ω"]
 γ = circumcircle(B, A, D) [color=teal]
 name = text(rotate(A, center(γ), 93), "γ") [color=teal, label_angle=230, label_dist=13]
-X = intersect(line(M, O), ω, near(C))
+X = intersect(line(M, O), ω, along(+))
 Y = intersect(line(M, O), ω, other(X)) [label_angle=170, label_dist=8]
 Q = intersect(line(C, O), ω, other(C)) [label_angle=345, label_dist=9]
 mx = segment(M, X) [color=gray, dash=dashed]

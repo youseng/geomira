@@ -32,7 +32,7 @@ bh = segment(B, H) [color=purple, width=2]
 M = midpoint(B, H) [color=purple, label=""]
 u = circumcircle(P, Q, R) [color=blue]
 v = circumcircle(X, Y, Z) [color=teal]
-U = intersect(u, v, near(A)) [label=""]
+U = intersect(u, v, orient(+)) [label=""]
 V = intersect(u, v, other(U)) [label=""]
 uv = segment(U, V) [color=purple, width=2]
 

@@ -1,9 +1,34 @@
 /** File operations coordinate the shared draft and transactional recovery, never the filesystem. */
 import { type PortableDocument, printPortable } from '@geomira/lang/portable';
+import { emptyDocument } from '@geomira/kernel/document';
 import { hasEdits, isStale } from '@geomira/editor/text-draft';
 import { downloadGeo, downloadText } from './backup';
 import { namedDocument } from './document-file';
 import type { EditorStore } from './store';
+
+/** An apparently empty canvas can still carry text, ink, notes, custom
+ * commands, collapsed layers, recoverable input or an undoable edit.
+ * Comparing portable forms also protects new persisted fields by default. */
+export function blankFigure(store: EditorStore): boolean {
+  const { state, notice, writeUpRevision } = store.getSnapshot();
+  const { doc, history } = state;
+  if (
+    store.autosave.restoring ||
+    doc.objects.length ||
+    state.drag ||
+    history.past.length ||
+    history.future.length ||
+    notice?.originalText !== undefined ||
+    writeUpRevision ||
+    store.writeUpComposing ||
+    store.textDraft.presenting ||
+    store.textDraft.unappliedText() !== null
+  )
+    return false;
+  const blank = emptyDocument();
+  const initial = doc.meta.title === 'Untitled' ? namedDocument(blank, 'Untitled') : blank;
+  return printPortable(store.document()) === printPortable(initial);
+}
 
 export function draftIssue(store: EditorStore): string | null {
   const draft = store.textDraft;

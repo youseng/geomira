@@ -184,14 +184,14 @@ gm_dot(P1s, 0.0875, gmc0, 0.5);
 // t2*
 // t3*
 label("$\nu$-circle", (1.813173, 2.063173), (1, 1), gmc0); // label of ν
-label("$A$", (-0.225, 0), (-1, 0), gmc0); // label of A
-label("$B$", (6.225, 0), (1, 0), gmc0); // label of B
+label("$A/A'$", (-0.225, 0), (-1, 0), gmc0); // label of A
+label("$B/B'$", (6.225, 0), (1, 0), gmc0); // label of B
 label("$C$", (0.840901, 4.159099), (-1, 1), gmc0); // label of C
-label("$H$", (0.840901, 1.409099), (-1, 1), gmc0); // label of H
-label("$F$", (1.159099, 0.159099), (1, 1), gmc0); // label of F
+label("$H/H''$", (0.840901, 1.409099), (-1, 1), gmc0); // label of H
+label("$F/F'$", (1.159099, 0.159099), (1, 1), gmc0); // label of F
 label("$M_{a}$", (3.5, 1.775), (0, -1), gmc0); // label of M_a
-label("$M_{ab}$", (3, -0.35), (0, -1), gmc0); // label of M_{ab}
-label("$H'$", (1.159099, -1.090901), (1, 1), gmc0); // label of H'
+label("$M_{ab}/M_{ab}'$", (3, -0.35), (0, -1), gmc0); // label of M_{ab}
+label("$H'/H^{*}$", (0.840901, -1.409099), (-1, -1), gmc0); // label of H'
 label("$A_{1}''$", (0.659099, 0.784099), (1, 1), gmc0); // label of A_1''
 label("$P1$", (0.340901, 2.159099), (-1, 1), gmc0); // label of P1
 label("Let $\omega$ be the circle; $\angle$ACB $\ne$ 90$^{\circ}$, AB $\le$ AC \& 50\% \#1 \{x\} \textasciitilde{}y", (1, 5), (0, 0), gmc0); // label of t1
@@ -199,9 +199,7 @@ label("$\ell_{1}$ $\parallel$ $\ell_{2}$ $\perp$ m, $\sqrt{\mbox{3}}$/2 --- done
 label("caf? ?", (5, -1), (0, 0), gmc0); // label of t3
 label("$\nu$-circle\textsuperscript{*}", (1.813173, -0.436827), (1, 1), gmc0 + opacity(0.5)); // label of ν*
 label("$C^{*}$", (0.840901, -4.159099), (-1, -1), gmc0 + opacity(0.5)); // label of C*
-label("$H^{*}$", (0.840901, -1.409099), (-1, -1), gmc0 + opacity(0.5)); // label of H*
 label("$M_{a}^{*}$", (3.5, -1.775), (0, 1), gmc0 + opacity(0.5)); // label of M_a*
-label("$H^{\prime *}$", (0.840901, 1.409099), (-1, 1), gmc0 + opacity(0.5)); // label of H'*
 label("$A_{1}^{\prime \prime *}$", (0.659099, -0.465901), (1, 1), gmc0 + opacity(0.5)); // label of A_1''*
 label("$P1^{*}$", (0.340901, -2.159099), (-1, -1), gmc0 + opacity(0.5)); // label of P1*
 label("Let $\omega$ be the circle; $\angle$ACB $\ne$ 90$^{\circ}$, AB $\le$ AC \& 50\% \#1 \{x\} \textasciitilde{}y", (1, -5), (0, 0), gmc0 + opacity(0.5)); // label of t1*

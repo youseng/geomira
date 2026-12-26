@@ -247,7 +247,21 @@ function placeAuto(
 ): PlacedLabel | undefined {
   const anchor = anchorOf(view, item);
   if (anchor === undefined) return undefined;
-  const ranked = autoAngles(anchor, curves, item.id);
+  let ranked = autoAngles(anchor, curves, item.id);
+  // The additional names may extend beyond the usual fit margin. Prefer an
+  // on-screen placement when there is one, keeping the usual order within it.
+  if (p.sharedLabel) {
+    const fits = ranked.filter(({ deg }) => {
+      const box = labelBox(placedAt(p, item, anchor, deg));
+      return (
+        box.minX >= 0 &&
+        box.minY >= 0 &&
+        box.maxX <= view.size.width &&
+        box.maxY <= view.size.height
+      );
+    });
+    if (fits.length) ranked = fits;
+  }
   const best = ranked[0]?.score ?? 45;
   const first = placedAt(p, item, anchor, ranked[0]?.deg ?? 45);
   let crossed: PlacedLabel | undefined;
@@ -272,7 +286,13 @@ export function placeLabels(
   items: readonly DisplayItem[],
   view: View,
 ): PlacedLabel[] {
-  const byId = new Map(scene.primitives.map((p) => [p.id, p]));
+  // Layout, collision checks, label hits and exporters must all see the same text.
+  const byId = new Map(
+    scene.primitives.map((p) => [
+      p.id,
+      p.sharedLabel === undefined ? p : { ...p, label: p.sharedLabel },
+    ]),
+  );
   const placed = new Map<number, PlacedLabel>();
   for (const item of items) {
     const p = byId.get(item.id);

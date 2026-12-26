@@ -124,6 +124,21 @@ function angleFormBody(kind: 'angle_sum' | 'angle_diff', a: readonly Expr[], nam
   return first + ' ' + op + ' ' + second + ' = ' + litText(t);
 }
 
+/** Keep a non-canonical literal spelling intact via the call form. */
+function linearBody(a: readonly Expr[], names: Names): string | undefined {
+  const k = lit(a[6]),
+    t = lit(a[7]);
+  if (a.length !== 8 || !k || !t || k.text !== undefined || t.text !== undefined || !k.value.num)
+    return undefined;
+  const x = angle(a.slice(0, 3), names);
+  const y = angle(a.slice(3, 6), names);
+  const sign = k.value.num < 0n ? ' - ' : ' + ';
+  const m = k.value.num < 0n ? -k.value.num : k.value.num;
+  const factor = m === 1n ? '' : String(m) + '·';
+  const quotient = k.value.den === 1n ? '' : '/' + String(k.value.den);
+  return x + ' = ' + litText(t) + '°' + sign + factor + y + quotient;
+}
+
 /** `claim …` body (without attributes). */
 export function printClaimBody(
   kind: string,
@@ -165,6 +180,8 @@ export function printClaimBody(
         ? `∡(${list(a.slice(0, 2), names)}) = ${litText(t)}`
         : fallback;
     }
+    case 'angle_linear':
+      return linearBody(a, names) ?? fallback;
     case 'angle_eq':
       return n === 6 ? `${angle(a.slice(0, 3), names)} = ${angle(a.slice(3, 6), names)}` : fallback;
     case 'harmonic':
@@ -183,6 +200,11 @@ function measure(e: Expr | undefined, names: Names): string | undefined {
   if (e?.kind === 'lit') return litText(e);
   if (e?.kind !== 'call' || e.selectors.length > 0) return undefined;
   if (e.tool === 'dist' && e.args.length === 2) return seg(e.args[0], e.args[1], names);
+  if (e.tool === 'mul' && e.args.length === 2 && e.args[0]?.kind === 'lit') {
+    const d = e.args[1];
+    if (d?.kind === 'call' && d.tool === 'dist' && d.args.length === 2 && !d.selectors.length)
+      return litText(e.args[0]) + '·' + seg(d.args[0], d.args[1], names);
+  }
   if (e.tool === 'angle' && e.args.length === 3)
     return glued(e.args, names) === undefined
       ? `angle(${list(e.args, names)})`

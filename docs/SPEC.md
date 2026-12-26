@@ -655,6 +655,11 @@ the inversion circle) WHILE THE SOURCE IS DRAWN. If the source is hidden (for ex
 "image only" view), the image is drawn, so fixed points never disappear. Stateless, no
 document change; tested.
 
+When labelled points coincide across visible drawing layers, place their visible names
+together in drawing order (ADR-0305). Keep the individual targets and offsets. A fixed
+image can add its name even when its redundant dot is suppressed. A layer change or
+drag recomputes the label. Present and exports use the same placement as the canvas.
+
 The canvas follows the system's dark scheme, or the reader's choice of light or dark (ADR-0276,
 ADR-0277): dark paper, light ink, and every colour
 of the figure mapped to a contrast of at least 4.5 : 1 with its hue kept. The document's colours

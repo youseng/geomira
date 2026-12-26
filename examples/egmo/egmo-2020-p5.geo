@@ -13,6 +13,6 @@ C = reflect(B, line(O, P))
 abc = polygon(A, B, C)
 s = segment(P, C) [color=teal]
 h = perp_bisector(P, B) [color=gray]
-D = intersect(Γ, h, near(C))
+D = intersect(Γ, h, along(-))
 E = intersect(Γ, h, other(D))
 cde = polygon(C, D, E) [color=purple]

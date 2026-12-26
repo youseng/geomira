@@ -13,7 +13,7 @@ D = foot(I, B, C)
 E = foot(I, C, A)
 F = foot(I, A, B)
 u = circumcircle(A, B, C) [color=blue]
-P = intersect(line(E, F), u, near(F))
+P = intersect(line(E, F), u, along(+))
 Q = intersect(line(E, F), u, other(P))
 s_1 = segment(P, Q) [color=gray]
 s_2 = segment(D, P) [color=blue]

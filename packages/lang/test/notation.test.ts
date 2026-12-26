@@ -31,6 +31,7 @@ describe('claim notation (note B: every ADR-0008 kind has a notation and round-t
       angle_eq: 'angle_eq(A, B, H, A, C, H)',
       angle_sum: 'angle_sum(B, H, C, B, A, C, 180°)',
       angle_diff: 'angle_diff(A, B, H, A, C, H, 0)',
+      angle_linear: 'angle_linear(B, I, C, B, A, C, 1/2, 90)',
       equal: 'equal(reflect(H, M_a), reflect(A, O))',
     };
     for (const n of CLAIM_NOTATION) {

@@ -50,6 +50,11 @@ function measureDim(e: Expr): MeasureDim | undefined {
   if (e.kind !== 'call') return undefined;
   if (e.tool === 'angle' && e.args.length === 3 && e.selectors.length === 0) return 'angle';
   if (e.tool === 'dist' && e.args.length === 2 && e.selectors.length === 0) return 'length';
+  if (e.tool === 'mul' && e.args.length === 2 && !e.selectors.length && e.args[0]?.kind === 'lit') {
+    const d = e.args[1];
+    if (d?.kind === 'call' && d.tool === 'dist' && d.args.length === 2 && !d.selectors.length)
+      return 'length';
+  }
   return undefined;
 }
 

@@ -6,6 +6,7 @@ import {
   NATIONAL_EXAMPLES,
   REGIONAL_EXAMPLES,
   type Example,
+  type PlacementInfo,
 } from './examples';
 
 import { collections } from './regional-examples';
@@ -38,7 +39,7 @@ function normalize(s: string) {
 }
 
 function entry(
-  e: Example,
+  e: Example & PlacementInfo,
   collection: string,
   title: string,
   caption: string,

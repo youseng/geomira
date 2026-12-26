@@ -13,6 +13,14 @@ export async function openApp(page: Page, url = './'): Promise<string[]> {
   return errors;
 }
 
+/** Let recovery finish before testing an immediate open. A held startup has its own tests. */
+export async function expectSavedFigure(page: Page, title = 'Untitled') {
+  await expect(page.getByRole('status', { name: 'Local save status' })).toContainText(
+    'Saved locally',
+  );
+  await expect(page.getByRole('button', { name: 'File: ' + title, exact: true })).toBeVisible();
+}
+
 /** Open a bundled example through the same preview and selection flow used in class. */
 export async function selectExample(page: Page, id: string) {
   await page.getByRole('button', { name: 'ISL Examples', exact: true }).click();

@@ -11,7 +11,7 @@ bc = segment(B, C)
 A = on(ω, 140)
 ao = segment(A, O) [color=gray]
 m = perp_bisector(A, O) [hidden]
-E = intersect(m, ω, near(B))
+E = intersect(m, ω, along(-))
 F = intersect(m, ω, other(E))
 cef = polygon(C, E, F) [color=blue]
 D = intersect(perp_bisector(A, B), ω, opposite_side(C, line(A, B)))

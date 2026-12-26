@@ -2,7 +2,8 @@ import { memo, useState } from 'react';
 import { HeaderIcon } from '../HeaderIcon';
 import { downloadText } from '../backup';
 import { documentFileName } from '../document-file';
-import { problemForWriteUp } from '../examples';
+import { problemForWriteUp, type PlacementInfo } from '../examples';
+import { PlacementNote } from '../PlacementNote';
 import { paperLabel } from '../regional-examples';
 import type { EditorStore } from '../store';
 import { useWriteUpEditor } from '../use-writeup-editor';
@@ -12,6 +13,7 @@ interface WriteUpProps {
   readonly store: EditorStore;
   readonly source: string;
   readonly active: boolean;
+  readonly placement: PlacementInfo | undefined;
 }
 
 function MarkdownDownload({ store }: { store: EditorStore }) {
@@ -38,32 +40,28 @@ function MarkdownDownload({ store }: { store: EditorStore }) {
   );
 }
 
-function ProblemSource({ store, source }: Pick<WriteUpProps, 'store' | 'source'>) {
+function ProblemSource({ store, source, placement }: Omit<WriteUpProps, 'active'>) {
   const problem = problemForWriteUp(source);
-  if (!problem) return null;
-  const browsing = store.autosave.origin() === 'example';
-  const moved = browsing ? problem.moved : undefined;
-  const guide = browsing && problem.guide;
+  const guide = store.autosave.origin() === 'example' && problem?.guide;
   return (
     <>
       {guide && <p className="writeup-message">{guide}</p>}
-      {moved && (
-        <p className="writeup-message">
-          {problem.multiple
-            ? moved + ' were placed numerically.'
-            : moved + ' was placed numerically.'}{' '}
-          Dragging can change the given conditions. See Text for the Move{' '}
-          {problem.multiple ? 'commands.' : 'command.'}
-        </p>
+      {placement && <PlacementNote problem={placement} />}
+      {problem && (
+        <a className="writeup-paper" href={problem.paper} target="_blank" rel="noopener noreferrer">
+          {paperLabel(problem.id)} <span aria-hidden="true">↗</span>
+        </a>
       )}
-      <a className="writeup-paper" href={problem.paper} target="_blank" rel="noopener noreferrer">
-        {paperLabel(problem.id)} <span aria-hidden="true">↗</span>
-      </a>
     </>
   );
 }
 
-export const WriteUpPanel = memo(function WriteUpPanel({ store, source, active }: WriteUpProps) {
+export const WriteUpPanel = memo(function WriteUpPanel({
+  store,
+  source,
+  active,
+  placement,
+}: WriteUpProps) {
   const editor = useWriteUpEditor(store, source, active);
   return (
     <div aria-hidden={!active} className="writeup">
@@ -104,7 +102,7 @@ export const WriteUpPanel = memo(function WriteUpPanel({ store, source, active }
           }}
         />
       )}
-      <ProblemSource store={store} source={source} />
+      <ProblemSource store={store} source={source} placement={placement} />
       {editor.message && (
         <p className="writeup-message" role="status">
           {editor.message}

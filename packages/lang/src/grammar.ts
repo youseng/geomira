@@ -24,7 +24,7 @@ float         = [ "-" ] , digit , { digit } , [ "." , digit , { digit } ] ,
                 [ ( "e" | "E" ) , [ "+" | "-" ] , digit , { digit } ] ;   (* attributes, @viewport *)
 string        = '"' , { character | "\\\\" , ( '"' | "\\\\" | "n" | "t" | "r" | "u{" , hex , "}" ) } , '"' ;
 symbol escapes: "\\angle" = "∠", "\\measuredangle" = "∡", "\\cdot" = "·", "\\neq" = "\\ne" = "≠";
-                "−" = "-", "⋅" = "·", "!=" = "≠", "<=" = "≤", ">=" = "≥".
+                "−" = "-", "⋅" = "·", "!=" = "≠", "<=" = "≤", ">=" = "≥", "||" = "∥", "\\cap" = "∩".
 
 (* ---- statements: one per line ---- *)
 statement     = definition | claimStmt | assumeStmt | triangleStmt | styleStmt | labelStmt
@@ -73,8 +73,10 @@ style keys    : color=word|string, width=float, dash=solid|dashed|dotted, hidden
                 box_width=float (pixels, 40 to 2000).
 
 (* ---- expressions ---- *)
-expr          = product , { ( "+" | "-" ) , product } ;
-product       = unary , { ( "*" | "·" | "/" ) , unary } ;
+expr          = sum , [ "∩" , sum ] ;                    (* intersect with normal selector checks *)
+sum           = product , { ( "+" | "-" ) , product } ;
+product       = factor , { ( "*" | "·" | "/" ) , factor } ;
+factor        = unary | number , pointName , pointName ;    (* glued: 3OG = 3 * dist(O, G) *)
 unary         = "-" , number                                (* glued: a negative literal *)
               | "-" , unary | primary ;
 primary       = number | name | call | "angle" , pointName , pointName , pointName
@@ -97,7 +99,7 @@ selector      = ( "same_side" | "opposite_side" ) , "(" , expr , "," , expr , ")
 
 (* ---- claims (kinds of ADR-0008) ---- *)
 claim         = kind , "(" , expr , { "," , expr } , ")"    (* every kind by name *)
-              | segment , "=" , [ number , ( "·" | "*" ) ] , segment          (* length *)
+              | scaledLength , "=" , scaledLength                             (* length *)
               | segment , "/" , segment , "=" , segment , "/" , segment      (* ratio *)
               | segment , "/" , segment , "=" , number                       (* ratio_value *)
               | segment , ( "·" | "*" ) , segment , "=" , segment , ( "·" | "*" ) , segment
@@ -109,11 +111,17 @@ claim         = kind , "(" , expr , { "," , expr } , ")"    (* every kind by nam
               | angle , "=" , number                                         (* ordinary angle, ADR-0105 *)
               | angle , "=" , angle                                          (* angle_eq *)
               | angle , ( "+" | "-" ) , angle , "=" , number                 (* angle_sum, angle_diff *)
+              | angleSide , "=" , angleSide                         (* two angles in all, ADR-0301 *)
               | "harmonic" , "(" , expr , "," , expr , ";" , expr , "," , expr , ")"
                                     (* harmonic, or harmonic_lines on four lines (ADR-0040) *)
               | "cross_ratio" , "(" , expr , "," , expr , [ "," | ";" ] , expr , "," , expr , ")" ,
                 "=" , number        (* cross_ratio, or cross_ratio_lines on four lines *)
               | expr , "=" , expr ;                                          (* equal *)
+scaledLength  = [ number , ( "·" | "*" ) ] , segment | number , pointName , pointName ;
+                                                                  (* adjacent: 3OG *)
+angleSide     = [ "-" ] , angleTerm , [ ( "+" | "-" ) , angleTerm ] ;
+angleTerm     = number | [ number , [ "·" | "*" ] ] , angle , [ "/" , number ] ;
+                                                                  (* nonzero factors and divisors *)
 segment       = pointName , pointName                       (* glued: AB *)
               | "dist" , "(" , expr , "," , expr , ")" ;
 angle         = ( "∠" | "angle" ) , pointName , pointName , pointName  (* ∠ABC or angle ABC *)
@@ -127,4 +135,4 @@ condition     = kind , "(" , expr , { "," , expr } , ")"
               | measure , ( "<" | ">" | "≠" ) , measure
               | expr , "inside" , expr
               | expr , { "," , expr } , "in" , "order" , "on" , expr ;
-measure       = segment | angle | number | expr ;`;
+measure       = scaledLength | angle | number | expr ;`;

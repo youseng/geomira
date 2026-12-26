@@ -40,12 +40,13 @@ Look under **Configuration** for names such as **Nine-point circle**, **Miquel p
 
 ## Other claims you can write
 
-The general search skips these 12 kinds. Geomira can check a statement you supply in **Text** or the command bar. A rule used internally for explanations can involve one of these relations even when the general search skips it.
+The general search skips these 13 kinds. Geomira can check a statement you supply in **Text** or the command bar. A rule used internally for explanations can involve one of these relations even when the general search skips it.
 
 | Kind                 | Example                            |
 | -------------------- | ---------------------------------- |
 | `ratio`              | `AB/CD = EF/GH`                    |
 | `ratio_value`        | `AB/CD = 3`                        |
+| `angle_linear`       | `∠BMC = 90° + ∠BAC/2`              |
 | `cross_ratio`        | `cross_ratio(A, B, C, D) = 2`      |
 | `cross_ratio_lines`  | `cross_ratio_lines(l, m, n, r, 2)` |
 | `similar`            | `similar(ABC, DEF)`                |
@@ -56,6 +57,8 @@ The general search skips these 12 kinds. Geomira can check a statement you suppl
 | `congruent_opposite` | `congruent_opposite(ABC, DEF)`     |
 | `length_product`     | `AB·CD = EF·GH`                    |
 | `length_sum`         | `AB + CD = EF`                     |
+
+For the `angle_linear` example, construct `M = incenter(ABC)` first. Enter `claim ∠BMC = 90° + ∠BAC/2` and move a vertex. The equation compares ordinary angles, so adding 180° to the offset changes the answer.
 
 Try [lengths and cross ratios](benchmarks/manual-ratios.geo) or [similarity and congruence](benchmarks/manual-triangles.geo). Open either file and check **Objects → Claims**. Each has six editable examples. In the first, change `AB/AE = 3` to `AB/AE = 4`. In the second, swap H and J in `similar_opposite(ABC, GHJ)`. Apply the text to see which check changes, then undo.
 

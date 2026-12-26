@@ -25,6 +25,8 @@ A figure can have an empty claim list. Turning the setting off cancels both sear
 
 The finder puts relations it could not explain near the top. A configuration groups facts such as the nine-point circle, a Miquel point, Reim’s theorem or a radical axis. Expand a class of equal lengths or angles to inspect all its members. Adding a class saves those claims together.
 
+In [ISL 2022 G4](../#examples/isl-2022-g4), O lies on the segment DZ. When the finder confirms this position and the collinearity of O, D and Z, it shows the segment result once. The weaker collinearity appears under that result. O on the extension of DZ would satisfy only collinearity.
+
 For an angle chase, check the direction of the reasoning. A new **Circle from angles** can be useful. Angles that follow directly from an existing circle often appear among the hidden entries. Look under **Filter hidden entries** and expand the group to inspect those steps.
 
 ## Positions

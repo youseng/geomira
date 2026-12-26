@@ -61,6 +61,7 @@ describe('the find job (ADR-0035)', () => {
   it('states its caps and what it did not search', () => {
     expect(r.notSearched.map((x) => x.kind)).toEqual([
       ...['ratio', 'ratio_value'],
+      'angle_linear',
       ...['cross_ratio', 'cross_ratio_lines'],
       ...['similar', 'similar_direct', 'similar_opposite'],
       ...['congruent', 'congruent_direct', 'congruent_opposite'],

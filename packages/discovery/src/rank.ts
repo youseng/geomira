@@ -6,6 +6,7 @@ import { discoveredAxis } from './inline-rules';
 import { centralConic } from './central-conic';
 import { attribute, displayOrder } from './standard-attribution';
 import { commonJoins, knownCarrier, orderOf } from './priority';
+import { positionReason, positionsForTriples } from './position-order';
 import {
   claimsOf,
   structureFromAngles,
@@ -49,9 +50,11 @@ export function preliminary(
   kinds: ClaimKinds,
   order: ReadonlyMap<number, number>,
   closure?: Closure,
+  positions: ReadonlySet<string> = new Set(),
 ): FoundFact[] {
   const shared = commonJoins(facts);
-  const level = (f: FoundFact) => (shared.has(f.key) ? -1 : orderOf(f.kind, f, closure));
+  const level = (f: FoundFact) =>
+    positions.has(f.key) ? -2 : shared.has(f.key) ? -1 : orderOf(f.kind, f, closure);
   const kindIndex = (k: string) => kinds.kinds.findIndex((x) => x.name === k);
   const latest = (f: FoundFact) => Math.max(-1, ...f.objects.map((id) => order.get(id) ?? -1));
   // A group counts as one fact of its kind: an n-ary group its kind's arity, a class its link.
@@ -173,6 +176,7 @@ class Display {
     private readonly env: RankEnv,
     initial: Knowledge,
     private readonly stopped: () => boolean,
+    private readonly positions: ReadonlyMap<string, string>,
   ) {
     this.snaps = new Snapshots(initial, env);
   }
@@ -249,7 +253,7 @@ class Display {
       const group = parallelChords(c, f, this.shown) ?? centralConic(c, f, this.shown);
       if (group) return yield* this.show(group);
     }
-    const d = yield* this.derive(f);
+    const d = positionReason(f.key, this.positions, this.shown) ?? (yield* this.derive(f));
     const axis = !this.stopped() && discoveredAxis(this.snaps.last.closure, f, d, this.shown);
     if (axis && d) return yield* this.show({ ...f, tier: 4, standard: axis, derivation: d });
     if (d === undefined) {
@@ -308,8 +312,10 @@ export function* rankFacts(
   for (const f of facts) {
     if (!units.has(f.key) || f.identification || f.standard) units.set(f.key, f);
   }
-  const pre = preliminary([...units.values()], env.kinds, env.order, k0.closure);
-  const d = new Display(env, k0, stopped);
+  const checked = [...units.values()];
+  const positions = positionsForTriples(checked, env.doc);
+  const pre = preliminary(checked, env.kinds, env.order, k0.closure, new Set(positions.values()));
+  const d = new Display(env, k0, stopped, positions);
   for (const f of pre) if (f.identification) yield* d.show({ ...f, tier: 3 });
   const standards = pre.filter((f) => f.standard).sort((a, b) => Number(!a.tag) - Number(!b.tag));
   for (const f of standards) yield* d.show(theorem(f));

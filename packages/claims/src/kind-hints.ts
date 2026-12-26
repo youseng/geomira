@@ -175,6 +175,10 @@ const HINTS: Readonly<Record<string, Pick<ClaimKindSpec, 'symmetry' | 'finder'>>
       },
     },
   },
+  angle_linear: {
+    symmetry: [{ perm: [2, 1, 0, 3, 4, 5, 6, 7] }, { perm: [0, 1, 2, 5, 4, 3, 6, 7] }],
+    finder: { notSearched: 'specify the angle factor and degree offset in a claim' },
+  },
   angle_diff: {
     symmetry: [{ perm: [2, 1, 0, 3, 4, 5, 6] }, { perm: [0, 1, 2, 5, 4, 3, 6] }],
     finder: {

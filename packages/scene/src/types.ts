@@ -110,6 +110,8 @@ export interface Primitive {
   /** The layer the object is drawn in (its highest visible layer). */
   readonly layer: string;
   readonly label: Label | null;
+  /** Overlay across visible layers. null when another point carries the shared label. */
+  readonly sharedLabel?: Label | null;
   /** A text box (ADR-0085): its drawing fields; its label is its plain text at its corner. */
   readonly box?: TextBoxStyle;
 }

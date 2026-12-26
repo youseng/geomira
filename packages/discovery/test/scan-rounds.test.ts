@@ -95,6 +95,7 @@ describe('the first look (ADR-0052)', () => {
     expect(l.notSearched.map((n) => n.kind)).toEqual([
       'ratio',
       'ratio_value',
+      'angle_linear', // ADR-0301 requires a user-supplied factor and offset.
       'cross_ratio',
       'cross_ratio_lines',
       // ADR-0051's kinds, not searched until the closure knows similar triangles.
@@ -107,7 +108,7 @@ describe('the first look (ADR-0052)', () => {
       'length_product',
       'length_sum',
     ]);
-    expect(l.looks).toHaveLength(KINDS.kinds.length - 12);
+    expect(l.looks).toHaveLength(KINDS.kinds.length - 13);
     for (const x of l.looks) {
       expect(x.report.checked, x.kind.name).toBeLessThanOrEqual(10);
       const covered = x.report.checked < 10;

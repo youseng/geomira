@@ -82,7 +82,7 @@ concurrent`, `AB ⟂ CD` (or `⊥`, `perp`, `perpendicular`, `\perp`), `AB ∥ C
 statement    += pointsStmt | branchesStmt ;
 pointsStmt    = ( "point" | "points" ) , pointName , { pointName } , { attr } ;
                                     (* free points at places drawn from the names *)
-branchesStmt  = name , "," , name , "=" , call , { attr } ;
+branchesStmt  = name , "," , name , "=" , ( call | sum , "∩" , sum ) , { attr } ;
                                     (* a two-candidate call without selectors: the first name
                                        takes along(+) or orient(+), the second along(-) or orient(-) *)
 definition   += name , "=" , "point" , "(" , ")" , { attr } ;           (* a free point *)
@@ -101,7 +101,7 @@ tool         += alias ;                                     (* see "Other names"
                                        name with "centre" for "center": circumcentre (ADR-0061) *)
 attr         += "@" , styleWord ;                           (* @red is [color=red] *)
 claim        += expr , { "," , expr } , ( "collinear" | "concyclic" | "cyclic" | "concurrent" )
-              | expr , ( "⟂" | "⊥" | "perp" | "perpendicular" | "∥" | "parallel"
+              | expr , ( "⟂" | "⊥" | "perp" | "perpendicular" | "∥" | "||" | "parallel"
                        | "on" | "tangent" ) , expr ;
 symbol escapes += "\perp" = "⟂", "\parallel" = "∥".
 keywords: Triangle, Point, Points, Claim, Assume, Style, Label start a line as in lowercase.

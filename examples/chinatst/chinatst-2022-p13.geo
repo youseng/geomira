@@ -12,7 +12,7 @@ O_2 = (0.65, 0.66) [hidden]
 C = on(Γ_2, 197)
 D = on(Γ_2, 343)
 g = line(C, D)
-A = intersect(Γ_1, g, near(C))
+A = intersect(Γ_1, g, along(-))
 B = intersect(Γ_1, g, other(A))
 name = text(midpoint(A, C), "ℓ") [label_angle=90, label_dist=14]
 name_2 = text(rotate(D, O_2, 142), "Γ_2") [color=teal, label_angle=125, label_dist=18]
