@@ -6,19 +6,19 @@ check('igo-2016-e1', (d) => {
   const point = (name: string, x: number, y: number) => {
     expect(d.point(name)).toEqual({ kind: 'point', x, y });
   };
-  point('A', 12, 8);
-  point('B', 1, 4);
+  point('A', 12, 7);
+  point('B', 1, 3);
   for (const [a, x, bottom, top] of [
-    [1, 2, 1, 4],
-    [2, 5, 1, 8],
-    [3, 9, 4, 11],
+    [1, 1, 1, 3],
+    [2, 4, 1, 7],
+    [3, 8, 4, 11],
   ] as const) {
     point('P_' + String(a), x, bottom);
     point('Q_' + String(a), x + 1, bottom);
     point('R_' + String(a), x + 1, top);
-    point('S_' + String(a), x, top);
+    point(a === 1 ? 'B' : 'S_' + String(a), x, top);
   }
-  for (const x of Array.from({ length: 15 }, (_, i) => i)) {
+  for (const x of Array.from({ length: 14 }, (_, i) => i)) {
     const line = d.line('v_' + String(x));
     expect(line.p.x).toBe(x);
     expect(line.p.y).toBe(0);
@@ -29,7 +29,7 @@ check('igo-2016-e1', (d) => {
     const line = d.line('h_' + String(y));
     expect(line.p.x).toBe(0);
     expect(line.p.y).toBe(y);
-    expect(line.d.x).toBe(14);
+    expect(line.d.x).toBe(13);
     expect(line.d.y).toBe(0);
   }
 });
