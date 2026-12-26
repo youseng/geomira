@@ -15,7 +15,7 @@ cells too. A group must fit inside the band in both dimensions. This keeps
 a chain of individually close points from connecting distant ends.
 
 Join the visible captions in drawing order with a slash when at least two
-drawing layers contribute. Use the first drawn label's color and offset.
+drawing layers contribute. Use the first drawn label's color, opacity and offset.
 Keep every individual label for editing. An object in multiple layers
 contributes once. Hidden, transparent, unlabelled and undefined points
 contribute nothing. A fixed managed image can supply a name without a
@@ -56,3 +56,9 @@ Asymptote outputs. In the display fixture, H′ is already a name, so its
 coincident image partner retains the star. The geometry and the original
 assertions remain intact. The label change follows [ADR-0010](0010-scene.md)
 for visibility, individual styles and offsets.
+
+In `packages/scene/test/opacity.test.ts`, the mirror fixes B. The original
+lookup by the single name B no longer found the label with both layers
+visible. Check the shared caption B/B′ by the source id and the single
+caption B after hiding the reflected layer. Both must have the same exact
+opacity of 0.25 required by [ADR-0029](0029-style-card-and-repeated-constructions.md).
