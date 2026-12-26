@@ -16,7 +16,7 @@
 @view check [layers=main,mark,-radius,-diameter,chord,-mid,scale,later] [ask="If AD is perpendicular to BC, what happens to the dilation? How can we still locate the center?"] [note="In this case AD contains J and T, and the perpendicular bisector of PQ is AD itself. The perpendicular bisector of MT is parallel to BC, so these bisectors still meet uniquely. The triangle in the dilation has collapsed, but the midpoint of MT lies on AD. The two circles again have collinear centers with T."]
 # Three excontacts and two circles
 
-A = (-2.4, 6)
+A = (-2, 4.6)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
