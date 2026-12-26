@@ -1,0 +1,66 @@
+@version 2
+@writeup "## IMO 2023 P6\n\nLet $ABC$ be an equilateral triangle. Let $A_1$, $B_1$, $C_1$ be interior points of $ABC$ such that $BA_1=A_1C$, $CB_1=B_1A$, $AC_1=C_1B$, and $\\angle BA_1C + \\angle CB_1A + \\angle AC_1B = 480^\\circ$.\n\nLet $BC_1$ and $CB_1$ meet at $A_2$, let $CA_1$ and $AC_1$ meet at $B_2$, and let $AB_1$ and $BA_1$ meet at $C_2$.\n\nProve that if triangle $A_1B_1C_1$ is scalene, then the three circumcircles of triangles $AA_1A_2$, $BB_1B_2$ and $CC_1C_2$ all pass through two common points.\n\n(Note: a scalene triangle is one where no two sides have equal length.)\n"
+@title "IMO 2023 P6 · Comparing three circle equations"
+@layer medians [visible=false]
+@layer bases [visible=false]
+@layer diagonals [visible=false]
+@layer outer [visible=false]
+@layer first [visible=false]
+@layer rest [visible=false]
+@layer roots [visible=false]
+@view angles [layers=main,-medians,-bases,-diagonals,-outer,-first,-rest,-roots] [ask="Set α = ∠A₁BC, β = ∠B₁CA and γ = ∠C₁AB. What does 480° tell us about their sum?"] [note="The three isosceles triangles have apex angles 180° − 2α, 180° − 2β and 180° − 2γ. Adding gives α + β + γ = 30°. All three base angles are positive, hence individually smaller than 30°."]
+@view weights [layers=main,medians,bases,-diagonals,-outer,-first,-rest,-roots] [ask="Their sum is 30°. Write A₁ = (x : 1 : 1) in barycentric coordinates. How does α determine x?"] [note="The weights mean A₁ = (xA + B + C)/(x + 2) in position vectors. Equal weights of B and C express the median condition. Take BC = 2, so A has height √3 and A₁ has height √3 x/(x + 2). The horizontal run from B is 1, giving tan α = √3 x/(x + 2), with 0 < x < 1."]
+@view sum [layers=main,-medians,bases,-diagonals,-outer,-first,-rest,-roots] [ask="Write tan α = √3 x/(x + 2), and use y, z cyclically. Which symmetric identity follows by taking tan 30°?"] [note="Put p = tan α, q = tan β and t = tan γ. Expand √3(p + q + t − pqt) = 1 − pq − qt − tp. Clearing (x + 2)(y + 2)(z + 2) gives 8 times xyz + 16 times (xy + yz + zx) + 8 times (x + y + z) = 8."]
+@view intersection [layers=main,-medians,-bases,diagonals,-outer,-first,-rest,-roots] [ask="Keep xyz + 2(xy + yz + zx) + x + y + z = 1. If B₁ = (1 : y : 1) and C₁ = (1 : 1 : z), what is A₂?"] [note="On BC₁ the first and third weights stay in ratio 1 to z. On CB₁ the first and second stay in ratio 1 to y. Thus A₂ = (1 : y : z). Also x, y, z are distinct. For instance y = z would make the median from A a symmetry of A₁B₁C₁, contrary to scaleneness."]
+@view circle [layers=main,-medians,-bases,-diagonals,outer,-first,-rest,-roots] [ask="For P = (u,v,w) with u + v + w = 1, put F = uv + vw + wu. Why can a circle equation look like F plus a linear term?"] [note="With O the centre and s the side of ABC, expand OP² using P = uA + vB + wC. Since all vertex radii are equal, OA² − OP² = uv·AB² + vw·BC² + wu·CA² = s²F. Thus F plus an affine expression gives a circle by completing the square, provided it has distinct real zeros."]
+@view test [layers=main,-medians,-bases,diagonals,-outer,first,-rest,-roots] [ask="Set f_A = (F + xu)/(1 + x + x²) and cycle. Why do A and A₂ = (1 : y : z) both satisfy f_B = f_C?"] [note="At A both sides vanish. At A₂ normalize by h = 1 + y + z. Then h²(F + yv) = y + z + yz + y²h = (y + z)(1 + y + y²). This explains the denominator. Both f_B and f_C equal (y + z)/h². Since y ≠ z, the coefficient of F in their difference is nonzero."]
+@view identify [layers=main,-medians,-bases,-diagonals,-outer,first,rest,-roots] [ask="Why does A₁ also satisfy f_B = f_C? What does cyclic repetition tell us about any intersection of two target circles?"] [note="At A₁, multiply by (x + 2)². The equality becomes (1 + 2x + y(x + 2))/(1 + y + y²) and its z analogue being equal. After cancelling y − z this is (1 + 2x)(1 + y + z) = (x + 2)(1 − yz), the identity from 30°. Thus the three circles express the three pairwise equalities. Any two imply the third."]
+@view crossings [layers=main,-medians,-bases,-diagonals,-outer,first,rest,roots] [ask="On circle AA₁A₂, f_A − f_B is positive at A and negative at A₁. Why must there be two distinct common points?"] [note="At A the difference is x/(1 + x + x²). At A₁ it is (y − 1)(xy + x + y)/((x + 2)²(1 + y + y²)), negative since 0 < y < 1. Continuity gives a zero on each open arc between A and A₁. Both zeros satisfy all three equations. The circles are distinct since A satisfies only the first equation."]
+# Three points on the medians
+
+B = (-4, 0) [label_angle=270]
+C = (4, 0)
+A = rotate(C, B, 60)
+abc = polygon(A, B, C)
+
+A_1 = on(segment(midpoint(B, C), A), 7/100) [label_angle=225, label_dist=5]
+B_1 = on(segment(midpoint(C, A), B), 39/200) [label_angle=45, label_dist=12]
+m = perp_bisector(A, B) [hidden]
+γ = 480 - angle(B, A_1, C) - angle(C, B_1, A)
+C_1 on line m such that angle(A, C_1, B) = γ, closest to C
+style C_1 [label_angle=155, label_dist=30]
+
+A_2 = intersect(line(B, C_1), line(C, B_1)) [label_angle=155, label_dist=17]
+B_2 = intersect(line(C, A_1), line(A, C_1))
+C_2 = intersect(line(A, B_1), line(B, A_1)) [label_angle=270, label_dist=24]
+u = segment(B, A_2) [color=gray]
+v = segment(C, A_2) [color=gray]
+w = segment(C, B_2) [color=gray]
+x = segment(A, B_2) [color=gray]
+y = segment(A, C_2) [color=gray]
+z = segment(B, C_2) [color=gray]
+
+a = circumcircle(A, A_1, A_2) [color=blue, layers=first]
+b = circumcircle(B, B_1, B_2) [color=teal, layers=rest]
+c = circumcircle(C, C_1, C_2) [color=purple, layers=rest]
+
+ma = segment(A, midpoint(B, C)) [color=orange, layers=medians]
+mb = segment(B, midpoint(C, A)) [color=orange, layers=medians]
+mc = segment(C, midpoint(A, B)) [color=orange, layers=medians]
+
+ba = segment(B, A_1) [color=blue, layers=bases]
+cb = segment(C, B_1) [color=teal, layers=bases]
+ac = segment(A, C_1) [color=purple, layers=bases]
+alpha = mark_angle(A_1, B, C) [color=blue, layers=bases]
+beta = mark_angle(B_1, C, A) [color=teal, layers=bases]
+gamma = mark_angle(C_1, A, B) [color=purple, layers=bases]
+
+bc = segment(B, C_1) [color=orange, layers=diagonals]
+cbx = segment(C, B_1) [color=orange, layers=diagonals]
+
+O = circumcenter(A, B, C) [layers=outer]
+outerc = circle(O, A) [color=orange, layers=outer]
+oa = segment(O, A) [color=orange, layers=outer]
+
+U = intersect(a, b, orient(+)) [color=orange, label="", layers=roots]
+V = intersect(a, b, other(U)) [color=orange, label="", layers=roots]
