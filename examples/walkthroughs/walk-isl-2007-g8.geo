@@ -1,0 +1,69 @@
+@version 2
+@writeup "## ISL 2007 G8\n\nPoint $P$ lies on side $AB$ of a convex quadrilateral $ABCD$. Let $\\omega$ be the incircle of triangle $CPD$, and let $I$ be its incenter. Suppose that $\\omega$ is tangent to the incircles of triangles $APD$ and $BPC$ at points $K$ and $L$, respectively. Let lines $AC$ and $BD$ meet at $E$, and let lines $AK$ and $BL$ meet at $F$.\n\nProve that points $E$, $I$, and $F$ are collinear.\n"
+@title "ISL 2007 G8 · Locating two centres of similarity"
+@layer centres [visible=false]
+@layer outer [visible=false]
+@layer path [visible=false]
+@layer tangent [visible=false]
+@layer first [visible=false]
+@layer second [visible=false]
+@layer result [visible=false]
+@view large [layers=main,-centres,-outer,-path,-tangent,-first,-second,-result] [ask="Let X and Y be the two outer incentres. If AX and BY meet at J, which three lines are equidistant from J?"] [note="The two internal bisectors at A and B meet above AB in the two angle regions, so J has equal distances to AB, AD and BC. Draw the circle Ω with this centre and radius its distance to AB. The circles centred at X and J are related by positive scaling about A, and those at Y and J about B."]
+@view negative [layers=main,centres,outer,-path,-tangent,-first,-second,-result] [ask="A negative homothety at K takes ω to the circle at X. Follow it by the positive map at A to Ω. Where is the new centre?"] [note="A composition of homotheties of product ratio different from 1 has its centre on the line joining the two centres. Indeed the composition scales by the product and preserves that line. Here the product is negative, so its unique fixed point lies on AK."]
+@view second [layers=main,centres,outer,path,-tangent,-first,-second,-result] [ask="The negative homothety from ω to Ω has centre on AK. What does the path through the circle at Y tell us?"] [note="The negative map about L and positive map about B have the same product ratio, minus the radius of Ω divided by that of ω. The ratio and image of I determine the map. Thus the centre is also on BL, so it is F. Since I maps to J, F lies on IJ. If I = J then F = I and the result is immediate."]
+@view balance [layers=main,-centres,-outer,-path,tangent,-first,-second,-result] [ask="To find a positive path from ω to Ω, examine APCD. Using the common contact K on PD, why is AP + CD = AD + PC?"] [note="In APD the tangent pieces at P and D have lengths PK and DK, so AP − AD = PK − DK. In CPD the same contact gives PC − CD = PK − DK. Subtraction gives the claim. Similarly the contact L gives BP + CD = BC + PD."]
+@view pitot [layers=main,-centres,outer,-path,-tangent,first,-second,-result] [ask="By the converse of Pitot’s theorem, APCD and BCDP have incircles. Through the first one, what positive maps take ω to Ω?"] [note="Convexity permits the converse. The incircle of APCD shares rays CP, CD with ω, so a positive homothety about C takes ω to it. It shares the angle at A with Ω, so the next positive map is about A. Their composition must either have centre on AC or be a translation parallel to AC."]
+@view parallel [layers=main,-centres,outer,-path,-tangent,-first,second,-result] [ask="The path through BCDP uses centres D and B. Why is a translation impossible when I ≠ J?"] [note="Both paths have the same positive scale and send I to J. A unit product would give the same nonzero translation parallel to both AC and BD. These diagonals cross, so that is impossible. The positive map therefore has a unique centre, lying on both AC and BD, namely E."]
+@view check [layers=main,-centres,outer,-path,-tangent,-first,-second,result] [ask="The positive and negative maps both send I to J. Why do their centres E and F lie on the same line?"] [note="For a homothety with nonunit factor the source point, its image and the centre are collinear. Thus E and F both lie on IJ, giving E, I, F collinear. The different signs distinguish the two paths."]
+# Three incircles meeting on two sides of a triangle
+
+P = (0, 0)
+D = (-2.5, 5.5)
+C = (3, 2)
+U = (-1, 0) [hidden]
+V = reflect(U, P) [hidden]
+ω = incircle(C, P, D) [color=blue, label="ω"]
+I = incenter(C, P, D)
+K = foot(I, P, D)
+L = foot(I, P, C)
+X = intersect(perp(K, line(P, D)), bisector(D, P, U)) [layers=centres]
+Y = intersect(perp(L, line(P, C)), bisector(C, P, V)) [layers=centres]
+u = circle(X, K) [color=teal]
+v = circle(Y, L) [color=teal]
+A = intersect(line(P, U), reflect(line(D, P), line(D, X)))
+B = intersect(line(P, V), reflect(line(C, P), line(C, Y)))
+q = polygon(A, B, C, D)
+s_1 = segment(P, D) [color=gray]
+s_2 = segment(P, C) [color=gray]
+E = intersect(line(A, C), line(B, D))
+F = intersect(line(A, K), line(B, L))
+s_3 = segment(A, C) [color=gray, dash=dashed]
+s_4 = segment(B, D) [color=gray, dash=dashed]
+l = line(A, K) [color=purple]
+m = line(B, L) [color=purple]
+
+J = intersect(line(A, X), line(B, Y)) [layers=outer]
+Ω = circle(J, foot(J, A, B)) [color=orange, label="Ω", layers=outer]
+aj = segment(A, J) [color=orange, layers=outer]
+bj = segment(B, J) [color=orange, layers=outer]
+
+ix = segment(I, X) [color=purple, layers=path]
+iy = segment(I, Y) [color=purple, layers=path]
+ij = line(I, J) [color=gray, dash=dashed, layers=path]
+
+pk = segment(P, K) [color=orange, layers=tangent]
+kd = segment(K, D) [color=purple, layers=tangent]
+t1 = mark_segment(P, K) [layers=tangent]
+t2 = mark_segment(K, D, 2) [layers=tangent]
+
+J_A = intersect(line(A, X), line(C, I)) [layers=first]
+g = circle(J_A, foot(J_A, A, P)) [color=orange, layers=first]
+ci = line(C, I) [color=gray, layers=first]
+ax = line(A, X) [color=purple, layers=first]
+
+J_B = intersect(line(B, Y), line(D, I)) [layers=second]
+h = circle(J_B, foot(J_B, B, P)) [color=orange, layers=second]
+di = line(D, I) [color=gray, layers=second]
+by = line(B, Y) [color=purple, layers=second]
+
+ef = line(E, F) [color=orange, layers=result]
