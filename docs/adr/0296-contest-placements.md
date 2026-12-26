@@ -14,6 +14,16 @@ on a portable round trip. Look up the conditions and canonical claim texts in th
 Never execute a comment. Do not require the original file name, the write-up, a particular open
 route or the original object ids. Removing the identifying comments opts a copy out.
 
+Before the 1959–2026 archive, the first comment of IMO 2018 P6 and IMO 2026 P2
+was the numerical placement warning. Recognise those two exact opening comments
+together with all the original Move commands. Prefer a current caption, since
+ISL 2018 G6 and IMO 2018 P6 share a placement but express their goals differently.
+
+List the recorded points beside the Statement preview and in Write-up, including
+when a saved figure is reopened. The guidance uses the tool palette's current
+group, name and shortcut. Display it separately so that the original question,
+downloaded Markdown and printable handout stay unchanged.
+
 Add `checkMove` to the editor’s Move module. It checks the existing evaluation with the same
 measurement probes, hypothesis checks and acceptance band as the final check in Move. It does no
 search and needs no permission to drag a point. The export test in

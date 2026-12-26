@@ -22,6 +22,7 @@ it('names precisely the recorded Move points in every preview and reopened diagr
     const saved = printPortable(doc);
     const { meta } = parsePortable(saved, registry).doc;
     const match = recordedPlacement(meta, registry);
+    expect(match?.example.id, entry.id).toBe(entry.id);
     expect(match?.example.moved, entry.id).toBe(where);
     expect(match?.example.multiple, entry.id).toBe(names.length > 1);
   }
@@ -45,7 +46,8 @@ it('a copied problem heading or an arbitrary Move comment alone cannot identify 
   if (!example) throw new Error('IMO 2018 P6 missing');
   for (const text of [
     example.text.replace(/^# Move .+\n/mu, ''),
-    example.text.replace(/^# A quadrilateral .+\n/mu, ''),
+    example.text.replace(/^# (?!Move ).+\n/gmu, ''),
+    example.text.replace(/^# A quadrilateral .+\n/mu, '# An unrelated figure\n'),
   ]) {
     const { doc } = parsePortable(text, registry);
     expect(recordedPlacement(doc.meta, registry)).toBeNull();

@@ -199,3 +199,24 @@ it('recovers a saved glider by name when other objects changed the ids', () => {
   expect(paused(saved)).toBeDefined();
   expect(printPortable(restore(saved).doc)).toBe(printPortable(base.doc));
 });
+
+it.each([
+  ['imo-2018-p6', 'X'],
+  ['imo-2026-p2', 'K'],
+] as const)('restores the original %s saved before archive captions were added', (id, name) => {
+  const source = cases.find((c) => c.id === id)?.text;
+  if (!source) throw new Error(id);
+  // These files began their comments with the numerical placement warning.
+  // Sharing can also strip the write-up, and the file can be renamed.
+  const old = source
+    .replace(/^# .+\n/mu, '')
+    .replace(/^@writeup .+\n/mu, '@writeup ""\n')
+    .replace(/^@title .+\n/mu, '@title "Copy"\n');
+  const valid = open(old);
+  const reopened = open(printPortable(drag(valid, name).doc));
+  const issue = paused(reopened);
+  expect(issue?.placement.example.id).toBe(id);
+  expect(issue?.goals.size).toBe(1);
+  expect(issue?.reason).toBe('Conditions no longer hold');
+  expect(printPortable(restore(reopened).doc)).toBe(printPortable(valid.doc));
+});
