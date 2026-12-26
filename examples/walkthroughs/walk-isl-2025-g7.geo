@@ -14,21 +14,21 @@
 @view distance [layers=main,axes,feet,distance,-fixed,-answer,-touch] [ask="With uw = d/c, find the signed distance h = m·(A−X) from A to ℓ. Why is kh/b = 1 − w/u?"] [note="A−X has vertical component b and is perpendicular to n, so A−X = (−bv/u,b). Hence kh/b = kz−(w/u)kv = (1−pw)−(w/u)(1−pu) = 1−w/u. Now w/u = cw²/d = (2pw−d)/d using the quadratic. Substituting pw = 1−kz gives kh/b = 2k(z−k)/d."]
 @view candidate [layers=main,axes,-feet,distance,fixed,-answer,-touch] [ask="Thus h = s(z−k) with fixed s = 2b/(1−k²). Where should we move A to give constant distance from every ℓ?"] [note="The vertical component of m is z, so shifting A vertically by −s subtracts sz from its signed distance. The fixed point Z = (a,b−s) now has signed distance −sk from every coastal line. Draw the circle centered at Z with radius |sk|. It remains to establish tangency to Ω."]
 @view contact [layers=main,axes,-feet,-distance,fixed,answer,-touch] [ask="The circle at Z with radius |sk| touches every coastal line. How does OA = r determine OZ²?"] [note="The vertical component of OA is b−kr. Thus OZ² = r²−2s(b−kr)+s² = (r+sk)², using 2b = s(1−k²). Also b ≥ kr−r gives r+sk ≥ r(1−k)/(1+k) > 0. Therefore OZ = r+sk. The radius |sk| is positive since b and k are nonzero."]
-@view check [layers=main,axes,-feet,-distance,fixed,answer,touch] [ask="OZ = r+sk. How does the side of SD containing A decide whether the tangency is internal or external?"] [note="When b > 0, the center distance is the sum r+|sk|, giving external tangency. When b < 0 it is r−|sk|, giving internal tangency. The contact is on ray OZ in either case. Z and the radius depend only on A, Ω and SD. The moving circle has disappeared from both formulas."]
+@view check [layers=main,axes,-feet,-distance,fixed,answer,touch] [ask="OZ = r+sk. Which sign of b gives internal tangency? What does CD > BD tell us about the sign here?"] [note="When b > 0, the center distance is the sum r+|sk|, giving external tangency. When b < 0 it is r−|sk|, giving internal tangency. Here CD > BD puts D on B’s side of SO, the perpendicular bisector of BC. Thus ray SD lies between SO and SB. The arc from D to B containing A never crosses SD again, so A and B are on the side opposite O. Hence b < 0. The contact is on ray OZ. The center and radius depend only on A, Ω and SD."]
 # A coastal line and its tangent circle
 
 O = (0, 0) [color=blue, layers=axes]
 Ω = circle(O, 5) [color=blue, label="Ω"]
-A = on(Ω, 75)
-B = on(Ω, 42)
-C = on(Ω, -42)
-D = on(Ω, 155)
+A = on(Ω, 52)
+B = on(Ω, 30)
+C = on(Ω, -30)
+D = on(Ω, 141)
 q = polygon(A, B, C, D)
 S = intersect(tangent(B, Ω), tangent(C, Ω))
 s_1 = segment(S, B) [color=teal]
 s_2 = segment(S, C) [color=teal]
 baseRay = ray(S, D) [color=gray]
-X = on(baseRay, 7/5) [color=purple, label="X_ℓ"]
+X = on(baseRay, 6/5) [color=purple, label="X_ℓ"]
 
 a = line(A, X) [color=gray]
 L = intersect(a, line(S, B)) [hidden]

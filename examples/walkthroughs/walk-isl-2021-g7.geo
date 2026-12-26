@@ -21,10 +21,10 @@
 
 A = (1.9, 5)
 B = (-4, 0)
-C = (4, 0)
+C = (4, 0) [label_angle=278, label_dist=9]
 abc = polygon(A, B, C)
 bis = segment(A, intersect(bisector(B, A, C), line(B, C))) [color=gray]
-D = on(bis, 0.63) [label_angle=248, label_dist=10]
+D = on(bis, 0.63) [label_angle=314, label_dist=9]
 
 bd = segment(B, D) [color=gray]
 cd = segment(C, D) [color=gray]

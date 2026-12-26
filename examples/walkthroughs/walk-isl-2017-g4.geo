@@ -22,7 +22,7 @@ C = (4, 0)
 abc = polygon(A, B, C)
 ω = excircle(A, B, C) [color=blue, label="ω"]
 J = center(ω) [layers=mark]
-D = foot(J, B, C)
+D = foot(J, B, C) [label_angle=40, label_dist=9]
 E = foot(J, C, A)
 F = foot(J, A, B)
 s_1 = segment(A, D) [color=gray]
@@ -45,8 +45,8 @@ N = foot(J, D, A) [layers=chord]
 jn = segment(J, N) [color=purple, layers=chord]
 dt = segment(D, T) [color=purple, layers=chord]
 
-O = midpoint(A, J) [layers=mid]
-X = midpoint(P, Q) [layers=mid]
+O = midpoint(A, J) [label_angle=218, label_dist=9, layers=mid]
+X = midpoint(P, Q) [label_angle=138, label_dist=9, layers=mid]
 mx = line(M, X) [color=orange, dash=dashed, layers=mid]
 
 K = center(v) [color=teal, layers=scale]

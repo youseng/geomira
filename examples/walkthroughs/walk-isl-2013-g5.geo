@@ -56,5 +56,5 @@ pr = segment(P, R) [color=purple, layers=links]
 
 tri = polygon(P, Q, R) [color=orange, layers=middle]
 
-O = circumcenter(P, Q, R) [color=orange, layers=center]
+O = circumcenter(P, Q, R) [color=orange, label_angle=287, label_dist=9, layers=center]
 ring = circle(O, P) [color=orange, dash=dashed, layers=center]

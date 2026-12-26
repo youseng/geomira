@@ -40,7 +40,7 @@ al = segment(A, L) [color=orange, layers=perp]
 small = circle(midpoint(B, H), B) [color=orange, dash=dashed, layers=next]
 
 aw = segment(A, W) [color=purple, layers=drop]
-Z = foot(H, A, W) [color=purple, layers=drop]
+Z = foot(H, A, W) [color=purple, label_angle=0, label_dist=9, layers=drop]
 hz = segment(H, Z) [color=purple, layers=drop]
 
 finish = perp(Z, line(A, W)) [color=purple, width=2, layers=answer]

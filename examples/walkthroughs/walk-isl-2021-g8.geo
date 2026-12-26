@@ -19,14 +19,14 @@
 @view check [layers=main,original,axis,-candidate,-secants,-chord,-foot,-radius,finish] [ask="R = (a,−1) gives AR ⟂ BC. What additional location for R has the calculation established?"] [note="It also lies on the other tangent to the excircle parallel to BC. This is why the trial point was useful. Its coordinates depend only on A and the excircle with the chosen horizontal tangent, so the two checks had a common target."]
 # Projections onto the tangents of an excircle
 
-A = (-1.3, 6)
+A = (-0.85, 9)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
 Ω_A = excircle(A, B, C) [color=teal, label="Ω_A"]
 X = intersect(ω, Ω_A, orient(+))
-Y = intersect(ω, Ω_A, other(X))
+Y = intersect(ω, Ω_A, other(X)) [label_angle=307, label_dist=9]
 x = tangent(X, Ω_A) [color=gray]
 y = tangent(Y, Ω_A) [color=gray]
 P = foot(A, x)
@@ -37,7 +37,7 @@ u = circumcircle(A, P, X) [color=blue]
 v = circumcircle(A, Q, Y) [color=teal]
 p = tangent(P, u) [color=purple, layers=original]
 q = tangent(Q, v) [color=purple, layers=original]
-R = intersect(p, q) [layers=original]
+R = intersect(p, q) [label_angle=221, label_dist=9, layers=original]
 s_3 = segment(A, R) [color=purple, layers=finish]
 
 J = center(Ω_A) [color=teal, layers=axis]
@@ -46,7 +46,7 @@ H_1 = reflect(H, J) [color=teal, layers=axis]
 vertical = segment(H, H_1) [color=teal, dash=dashed, layers=axis]
 otherBase = parallel(H_1, line(B, C)) [color=orange, layers=axis]
 
-W = foot(A, otherBase) [color=orange, layers=candidate]
+W = foot(A, otherBase) [color=orange, label_angle=221, label_dist=9, layers=candidate]
 aw = segment(A, W) [color=orange, dash=dashed, layers=candidate]
 
 jb = segment(J, foot(J, A, B)) [color=orange, layers=secants]

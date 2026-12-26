@@ -19,7 +19,7 @@
 
 # Two regular heptagons.
 U = (-1.5, 0) [layers=blue]
-V = (2, 1) [layers=centers]
+V = (2, 1) [label_angle=326, label_dist=10, layers=centers]
 A_1 = (-1, 4)
 A_2 = rotate(A_1, U, 360/7)
 A_3 = rotate(A_1, U, 720/7)
@@ -32,7 +32,7 @@ B_1 = (6.3, 1.8)
 B_2 = rotate(B_1, V, 360/7)
 B_3 = rotate(B_1, V, 720/7)
 B_4 = rotate(B_1, V, 1080/7)
-B_5 = rotate(B_1, V, 1440/7)
+B_5 = rotate(B_1, V, 1440/7) [label_angle=313, label_dist=9]
 B_6 = rotate(B_1, V, 1800/7)
 B_7 = rotate(B_1, V, 2160/7)
 b = polygon(B_1, B_2, B_3, B_4, B_5, B_6, B_7) [color=teal]

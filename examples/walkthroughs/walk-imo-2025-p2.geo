@@ -32,7 +32,7 @@ P = circumcenter(A, C, D)
 p = line(A, P) [color=gray]
 E = intersect(p, Ω, other(A)) [label_angle=150, label_dist=14]
 F = intersect(p, Γ, other(A))
-H = orthocenter(P, M, N) [label_angle=45, label_dist=8]
+H = orthocenter(P, M, N) [label_angle=346, label_dist=9]
 pm = segment(P, M) [color=gray, dash=dashed]
 pn = segment(P, N) [color=gray, dash=dashed]
 h = parallel(H, p) [color=purple, layers=finish]
