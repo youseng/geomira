@@ -1,5 +1,43 @@
 # STATUS
 
+## Guided contest lessons for the IMO and Shortlist (ADR-0309) • ACCEPTED
+
+### Done
+
+- Open [IMO 2022 P4](https://youseng.github.io/geomira/#examples/imo-2022-p4) to set a problem. Choose **Guided lesson → Present** for a sequence of questions. **Problem** brings the original statement back. The first teaching preview draws only the opening scene. Private notes stay off the board and out of search.
+- [Lessons](https://youseng.github.io/geomira/#examples/lesson) contains 33 IMO and 151 Shortlist entries from 2006–25, in addition to the six Foundations lessons. A problem appearing in both contests is accessible under both codes. An [illustrated example](https://youseng.github.io/geomira/docs/present.html) shows the workflow. The contest files are unchanged.
+- Across 1,274 steps, the notes explain why to choose a construction and how to justify the next step. The six lessons that retain recorded **Move such that** placements pause their dependent checks and support **Snap back** even after export and reopen.
+
+### Not done
+
+ISL 2015 G8 counts triangulations. It remains a problem in the archive. The four discrete geometry exclusions in the source catalogue are unchanged.
+
+### Known bugs
+
+At a large text size on a narrow screen, neighbouring labels can overlap. In particular check ISL 2009 G3, 2017 G7 and 2021 G8 at 150%. The standard text setting passed the checks below.
+
+### Uncertain
+
+- [Configuration notes](lesson-configurations.md) give explicit examples for four questions where a diagram or solution uses extra point order or ray information. The lessons identify the relevant hypotheses and keep the printed questions intact.
+- Dragging a point can reveal a hidden supporting line in 32 lessons. The rehearsed steps do not require such a drag. The mathematical checks below sample configurations and complement the arguments in the notes.
+
+### Changed frozen tests
+
+[ADR-0309](adr/0309-contest-lessons.md) covers these changes.
+
+- `apps/web/test/present-example-browser.test.ts` and `regional-index.test.ts` check the six original lessons within the expanded collection. `placement-notes.test.ts` retains all 31 problem placements and checks that the corresponding lesson resolves to its source. `contest-placement.test.ts` runs the same drag, restore, undo and reopen assertions on the lessons and checks an independent claim after a rename.
+- `apps/web/e2e/{documentation-pages-smoke,present-lessons-cross}.spec.ts` select Foundations to check the original material. `shortlist.spec.ts` distinguishes the 725 previous entries from the new lessons.
+
+### Acceptance command output
+
+- `pnpm install --frozen-lockfile --offline && pnpm verify` passed 10,362 tests in 985 files. Coverage was 95.55% statements, 90.32% branches, 99.12% functions and 98.13% lines.
+- The lesson audit read and round-tripped 184 files. It found 1,228 different stage drawings summed within lessons. All 167 embedded claims held. All 5,520 standard-size layout cases passed across 15 screen sizes and two camera settings, including 320 × 514 and 720 × 405.
+- Targeted checks passed 242 placement and lesson tests in three files. The desktop and mobile lesson, manual and shortlist run passed 29 cases. The configuration notes show how to reproduce four order-sensitive checks.
+
+### Requests
+
+No dependencies or decisions requested.
+
 ## Focal conics, circular arc midpoints and Malaysia contests (ADR-0306–0308) • ACCEPTED
 
 ### Done
