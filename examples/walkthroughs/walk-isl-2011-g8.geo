@@ -22,7 +22,7 @@ A = (-1, 6)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-ω = circumcircle(A, B, C) [color=blue, label="ω", label_angle=228, label_dist=13]
+ω = circumcircle(A, B, C) [color=blue, label="ω", label_angle=195, label_dist=9]
 T = on(ω, 44)
 t = tangent(T, ω) [color=gray, label="t", label_dist=10]
 t_a = reflect(t, line(B, C)) [color=teal]

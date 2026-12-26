@@ -47,7 +47,7 @@ md = polygon(midpoint(K, B), midpoint(B, L), midpoint(L, K)) [color=gray, dash=d
 
 M = midpoint(A, C) [label_angle=259, label_dist=8, layers=caseB]
 D_2 = divide(B, M, 1.17) [label="D", layers=caseB]
-C_2 = divide(C, D_2, 0.85) [label="C₁", layers=caseB]
+C_2 = divide(C, D_2, 0.85) [label="C₁", label_angle=30, label_dist=9, layers=caseB]
 D_3 = divide(D_2, A, 0.15) [label="D₁", layers=caseB]
 quad = polygon(A, B, C, D_2) [layers=caseB]
 inner = polygon(A_1, B_1, C_2, D_3) [color=teal, layers=caseB]

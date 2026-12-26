@@ -19,7 +19,7 @@
 @view crossings [layers=main,details,-medians,-bases,-diagonals,-outer,first,rest,roots] [ask="On circle AA₁A₂, f_A − f_B is positive at A and negative at A₁. Why must there be two distinct common points?"] [note="At A the difference is x/(1 + x + x²). At A₁ it is (y − 1)(xy + x + y)/((x + 2)²(1 + y + y²)), negative since 0 < y < 1. Continuity gives a zero on each open arc between A and A₁. Both zeros satisfy all three equations. The circles are distinct since A satisfies only the first equation."]
 # Three points on the medians
 
-B = (-4, 0) [label_angle=213, label_dist=9]
+B = (-4, 0) [label_dist=10]
 C = (4, 0)
 A = rotate(C, B, 60)
 abc = polygon(A, B, C)
@@ -31,7 +31,7 @@ C_1 = divide(midpoint(A, B), C, tan((180 - apex)/2)/sqrt(3)) [label_angle=175, l
 
 A_2 = intersect(line(B, C_1), line(C, B_1)) [label_angle=130, label_dist=10, layers=details]
 B_2 = intersect(line(C, A_1), line(A, C_1)) [label_angle=180, label_dist=17, layers=details]
-C_2 = intersect(line(A, B_1), line(B, A_1)) [label_angle=291, label_dist=10, layers=details]
+C_2 = intersect(line(A, B_1), line(B, A_1)) [label_angle=270, label_dist=20, layers=details]
 u = segment(B, A_2) [color=gray, layers=details]
 v = segment(C, A_2) [color=gray, layers=details]
 w = segment(C, B_2) [color=gray, layers=details]

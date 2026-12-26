@@ -26,12 +26,12 @@ D = foot(A, B, C)
 G = centroid(A, B, C)
 L = intersect(line(B_0, C_0), radical_axis(Ω, diameter_circle(B_0, C_0))) [hidden]
 X = tangent_point(L, Ω, far_from(A))
-ω = circumcircle(B_0, C_0, X) [color=teal, label="ω"]
+ω = circumcircle(B_0, C_0, X) [color=teal, label="ω", label_angle=285, label_dist=9]
 s_1 = segment(A, D) [color=gray]
 s_2 = segment(B_0, C_0) [color=gray]
 
 M = midpoint(B, C) [label_angle=270, label_dist=8, layers=median]
-Q = foot(M, B_0, C_0) [label_angle=113, label_dist=7, layers=median]
+Q = foot(M, B_0, C_0) [label_angle=150, label_dist=7, layers=median]
 mq = segment(M, Q) [color=orange, layers=median]
 am = segment(A, M) [color=gray, layers=median]
 dq = segment(D, Q) [color=orange, layers=median]

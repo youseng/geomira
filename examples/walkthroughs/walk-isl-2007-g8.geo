@@ -22,10 +22,10 @@ D = (-2.5, 5.5)
 C = (3, 2)
 U = (-1, 0) [hidden]
 V = reflect(U, P) [hidden]
-ω = incircle(C, P, D) [color=blue, label="ω"]
+ω = incircle(C, P, D) [color=blue, label="ω", label_angle=105, label_dist=9]
 I = incenter(C, P, D)
 K = foot(I, P, D)
-L = foot(I, P, C)
+L = foot(I, P, C) [label_angle=60, label_dist=14]
 X = intersect(perp(K, line(P, D)), bisector(D, P, U)) [layers=centres]
 Y = intersect(perp(L, line(P, C)), bisector(C, P, V)) [layers=centres]
 u = circle(X, K) [color=teal]
