@@ -27,11 +27,26 @@ export function diagramFrame(
     strokes: block.ink ? (state.doc.strokes ?? []) : [],
     claims: block.marks ? state.doc.claims : [],
   };
-  return exportFrame(doc, state.values.values, {
+  const result = exportFrame(doc, state.values.values, {
     standings,
     view: { size, viewport: block.viewport },
     theme: { ...EXPORT_THEME, paper: '#ffffff' },
   });
+  if (!result.ok) return result;
+  // Keep a masked answer out of the SVG and HTML, including accessible text.
+  const { scene, display } = result.frame;
+  return {
+    ok: true as const,
+    frame: {
+      ...result.frame,
+      scene: { ...scene, primitives: scene.primitives.filter((p) => p.style.opacity > 0) },
+      display: {
+        ...display,
+        items: display.items.filter((p) => p.style.opacity > 0),
+        labels: display.labels.filter((l) => l.opacity > 0),
+      },
+    },
+  };
 }
 
 function figureContent(state: EditorState, size: Size, block: Diagram, standings: Standings) {

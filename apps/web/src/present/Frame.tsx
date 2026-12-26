@@ -128,7 +128,13 @@ function sizeQuestion(el: HTMLElement, px: number): void {
   for (let pass = 0; pass < 10; pass++) {
     const font = pass === 0 ? px : (low + high) / 2;
     el.style.fontSize = String(font) + 'px';
-    if (el.scrollHeight <= Math.ceil(2.5 * font) && el.scrollWidth <= el.clientWidth) {
+    // A fraction can extend the line box well past the prose line height.
+    // Count the inline fragments on each baseline, including wrapped prose.
+    const rows = new Set<number>();
+    for (const span of el.children) {
+      for (const rect of span.getClientRects()) if (rect.width > 0) rows.add(rect.top);
+    }
+    if (rows.size <= 2 && el.scrollWidth <= el.clientWidth) {
       low = font;
       if (font === px) return;
     } else high = font;

@@ -55,5 +55,11 @@ export function presentDocument(doc: Document, target: Projection, showSaved = f
 export function presentScene(state: EditorState, target: Projection, showSaved = false): Scene {
   const doc = presentDocument(state.doc, target, showSaved);
   const scene = buildScene(doc, state.values.values);
-  return { ...scene, unavailable: [], coincident: [] };
+  // Pick the drawing layer first. Removing a transparent layer earlier would
+  // unmask a multi-layer answer. Unions reserve space for later reveals only.
+  const primitives =
+    typeof target === 'number'
+      ? scene.primitives.filter((p) => p.style.opacity > 0)
+      : scene.primitives;
+  return { ...scene, primitives, unavailable: [], coincident: [] };
 }

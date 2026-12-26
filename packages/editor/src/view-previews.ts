@@ -107,7 +107,7 @@ export function viewPreviews(s: EditorState): readonly ViewPreview[] {
   let lastQuestion = '';
   return s.doc.views.map((view, i) => {
     const scene = presentScene(s, i);
-    const drawn = scene.primitives.filter((p) => p.style.opacity > 0);
+    const drawn = scene.primitives;
     const visible = new Set(drawn.map((p) => p.id));
     const question = questionAt(s.doc, i);
     const warnings = unlistedLayers(s.doc, view);

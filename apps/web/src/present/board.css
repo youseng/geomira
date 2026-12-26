@@ -355,3 +355,13 @@
     animation: none;
   }
 }
+
+/* Browser Print can be invoked outside the PDF handout. A private laptop
+   may be several steps ahead of the audience, including the drawing itself. */
+@media print {
+  .presentation:has(.private-panel),
+  .editor-slot .text-panel,
+  .editor-slot .view-fields {
+    display: none;
+  }
+}
