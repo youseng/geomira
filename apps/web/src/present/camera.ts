@@ -28,19 +28,29 @@ export function paperSize(css: Size, scale: number): Size {
 }
 
 /** Reserve space for labels, the question and the floating pills on the same sheet. */
-export function fitDrawing(scene: Scene, size: Size): Viewport {
-  return fitBounds(sceneBounds(scene), size);
+export function fitDrawing(scene: Scene, size: Size, controls = 0): Viewport {
+  return fitBounds(sceneBounds(scene), size, controls);
 }
 
-export function fitBounds(bounds: Rect | null, size: Size): Viewport {
+export function fitBounds(bounds: Rect | null, size: Size, controls = 0): Viewport {
   const width = size.width - 2 * Math.min(size.width / 8, 40);
-  const height = size.height - 2 * Math.min(size.height / 5, 80);
+  // The live pills are CSS-sized even at 200% zoom. Keep a label's height
+  // between them and a fitted vertex, capped on an unusually short screen.
+  const inset = controls
+    ? Math.min(size.height / 3, Math.max(80, controls + 28))
+    : Math.min(size.height / 5, 80);
+  const height = size.height - 2 * inset;
   return fitViewport(bounds, { width, height }, 0);
 }
 
 /** Always fit the prepared figure, never the last frame of a drag. */
-export function sharedFraming(baseline: EditorState, size: Size, showSaved = false): Viewport {
-  return fitDrawing(presentScene(baseline, 'unframed', showSaved), size);
+export function sharedFraming(
+  baseline: EditorState,
+  size: Size,
+  showSaved = false,
+  controls = 0,
+): Viewport {
+  return fitDrawing(presentScene(baseline, 'unframed', showSaved), size, controls);
 }
 
 /** Keep the whole saved world rectangle on the board or in a handout diagram. */

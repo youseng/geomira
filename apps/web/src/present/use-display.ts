@@ -57,12 +57,16 @@ export function useBoardScene(
   css: Size,
   text: TextSize,
   arrival: PresentSession['live'],
+  interactive = false,
 ) {
   const scale = boardScale(css, text);
+  // The navigation pill is 52 CSS px high plus --present-edge (board.css).
+  const edge = Math.min(48, Math.max(14, Math.min(css.width, css.height) * 0.028));
+  const controls = interactive ? (52 + edge) / scale : 0;
   const size = useMemo(() => paperSize(css, scale), [css, scale]);
   const shared = useMemo(
-    () => sharedFraming(s.baseline, size, s.showSaved),
-    [s.baseline, size, s.showSaved],
+    () => sharedFraming(s.baseline, size, s.showSaved, controls),
+    [s.baseline, size, s.showSaved, controls],
   );
   const frame = useMemo(
     () => stepFraming(arrival, s.step, size, shared),
@@ -71,8 +75,10 @@ export function useBoardScene(
   const { camera } = s;
   const viewport = useMemo(
     () =>
-      camera && 'bounds' in camera ? fitBounds(camera.bounds, size) : (camera ?? frame.viewport),
-    [camera, size, frame.viewport],
+      camera && 'bounds' in camera
+        ? fitBounds(camera.bounds, size, controls)
+        : (camera ?? frame.viewport),
+    [camera, size, frame.viewport, controls],
   );
   const { doc, values } = s.live;
   const visible = useMemo(
@@ -88,8 +94,9 @@ export function useBoardDisplay(
   css: Size,
   text: TextSize,
   arrival: PresentSession['live'],
+  interactive = false,
 ) {
-  const scene = useBoardScene(s, css, text, arrival);
+  const scene = useBoardScene(s, css, text, arrival, interactive);
   const { viewport, size, visible } = scene;
   const view = useMemo(() => ({ viewport, size }), [viewport, size]);
   const { doc, values } = s.live;

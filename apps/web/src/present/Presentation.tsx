@@ -85,7 +85,7 @@ function useFigure(store: PresentStore, paper: RefObject<HTMLElement | null>) {
   const tools = useTeachingTools(store);
   const css = usePaperSize(paper);
   const arrival = useArrival(session);
-  const drawing = useBoardDisplay(session, css, prefs.text, arrival);
+  const drawing = useBoardDisplay(session, css, prefs.text, arrival, true);
   const { scale, viewport } = drawing;
   const [fits, countFit] = useState(0);
   // Navigation and Reset install a fresh editor viewport, even between views sharing a fit.
