@@ -104,6 +104,7 @@ function PanelView({ app }: { app: AppState }) {
       <Boundary part="panel" onError={app.page.onInternal}>
         <SidePanel
           store={store}
+          size={app.size}
           workspace={app.workspace}
           state={snap.state}
           scene={app.page.scene}
