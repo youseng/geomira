@@ -14,13 +14,13 @@
 # A tangent from a second intersection
 
 O = (0, 0) [hidden]
-Ω = circle(O, 4) [color=blue, label="Ω", label_angle=290, label_dist=7]
-R = on(Ω, 0)
+Ω = circle(O, 4) [color=blue, label="Ω", label_angle=250, label_dist=8]
+R = on(Ω, 0) [label_angle=315, label_dist=9]
 S = on(Ω, 102)
 l = tangent(R, Ω) [color=gray, label="ℓ"]
 T = reflect(R, S)
 rt = segment(R, T) [color=gray]
-J = on(Ω, 68)
+J = on(Ω, 68) [label_angle=110, label_dist=6]
 Γ = circumcircle(J, S, T) [color=teal, label="Γ"]
 A = intersect(Γ, l, near(R))
 a = line(A, J) [color=gray]

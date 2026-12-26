@@ -20,7 +20,7 @@
 # Projections onto the tangents of an excircle
 
 A = (-0.85, 9)
-B = (-4, 0) [label_angle=90, label_dist=6]
+B = (-4, 0) [label_angle=100, label_dist=4]
 C = (4, 0) [label_angle=75, label_dist=7]
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]

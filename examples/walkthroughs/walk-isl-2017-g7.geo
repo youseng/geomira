@@ -25,7 +25,7 @@
 @view check [layers=main,blue,green,xpoints,ypoints,-xt,-yt,-pivot,-touch,-contact,-locate,-compare,first,second,-spokes] [ask="Could we finish using just the fact that IX and IY are angle bisectors, without specifying which ones?"] [note="No. Exchanging exactly one internal bisector for an external one changes the angle between the two lines by 90°. The two external tangent constructions guarantee we have made the same choice for both opposite pairs."]
 # Common external tangents and four incentres
 
-I = (0, 0) [label_angle=260, label_dist=6]
+I = (0, 0) [label_angle=270, label_dist=5]
 w = circle(I, 3) [color=gray, dash=dashed]
 A = (-3.05, 1.54)
 C = (3.31, -5.14)
@@ -37,9 +37,9 @@ B = intersect(a, b)
 D = intersect(c, d)
 q = polygon(A, B, C, D)
 I_a = incenter(D, A, B) [label_angle=30, label_dist=13, layers=green]
-I_b = incenter(A, B, C) [label_angle=115, label_dist=10]
+I_b = incenter(A, B, C) [label_angle=115, label_dist=8]
 I_c = incenter(B, C, D) [layers=green]
-I_d = incenter(C, D, A)
+I_d = incenter(C, D, A) [label_angle=25, label_dist=11]
 u = circumcircle(A, I_b, I_d) [color=blue, layers=blue]
 v = circumcircle(C, I_b, I_d) [color=blue, layers=blue]
 s = circumcircle(B, I_a, I_c) [color=teal, layers=green]
@@ -65,7 +65,7 @@ aw = segment(A, I_d) [color=orange, layers=contact]
 at = segment(A, T) [color=orange, layers=contact]
 bd1 = segment(I_b, I_d) [color=orange, layers=contact]
 
-P = center(u) [label_angle=140, label_dist=7, layers=locate]
+P = center(u) [label_angle=65, label_dist=16, layers=locate]
 Q = center(v) [layers=locate]
 pq = segment(P, Q) [color=blue, layers=locate]
 ai = segment(A, I) [color=orange, layers=locate]
