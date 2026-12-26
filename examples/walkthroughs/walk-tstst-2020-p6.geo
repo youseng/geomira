@@ -11,7 +11,7 @@
 @view vectors [layers=main,joins,first,others,-project,-circle] [ask="Write P=xA, Q=yB, R=zC with T as origin. In the basis A,B what determinant expresses the dependence just found?"] [note="A and B are independent because the lines are distinct. The columns (−1,y) and (x,−1) represent Q−A and P−B. Their determinant gives xy=1. The same reasoning using DA and DB gives yz=zx=1."]
 @view turn [layers=main,joins,-first,-others,-project,-circle] [ask="Thus xy=yz=zx=1. Which common sign is possible? How are A,B,C related to P,Q,R?"] [note="All three scalars agree and are ±1. The positive choice would give P=A,Q=B,R=C and make D the orthocentre of ABC. Thus all are −1. The concurrency point T is the common midpoint."]
 @view centre [layers=main,joins,-first,-others,project,-circle] [ask="Put O=(A+B+C+D)/2 in our coordinates. If M is the midpoint of BC, why is OM perpendicular to BC?"] [note="We have O−M=(A+D)/2=(D−P)/2, perpendicular to BC by the orthocentre condition on P. Thus OB=OC, also if O=M. Similarly O lies on the perpendicular bisectors of CA and AB."]
-@view finish [layers=main,-joins,-first,-others,project,circle] [ask="We have OA=OB=OC. Which other altitude through P shows OD=OC?"] [note="The vector from the midpoint of CD to O is (A+B)/2=(B−P)/2, perpendicular to CD. Hence OD=OC and O is a common circumcentre."]
+@view finish [layers=main,-joins,-first,-others,project,circle] [ask="We have OA=OB=OC. Which other altitude through P shows OD=OC and completes the cyclicity proof?"] [note="The vector from the midpoint of CD to O is (A+B)/2=(B−P)/2, perpendicular to CD. Hence OD=OC and O is a common circumcentre."]
 # Three concurrent lines through orthocenters
 # Source: https://web.evanchen.cc/exams/TSTST-2020.pdf
 
