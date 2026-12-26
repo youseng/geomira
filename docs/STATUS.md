@@ -1,5 +1,41 @@
 # STATUS
 
+## IGO at all three levels (ADR-0313) • ACCEPTED
+
+### Done
+
+- [All 148 IGO lesson links](https://youseng.github.io/geomira/#examples/lesson-igo) now pair to their own statements. There are 40 Elementary, 51 Intermediate and 57 Advanced lessons. Use `IGO 2019 P2` in Lessons for all three papers or the letter E, I or A for just one. The [teaching notes](igo-lesson-notes.md) give six ways to lead a discussion and eight cases to check before class.
+- The [Isfahan panel](https://youseng.github.io/geomira/#examples/walk-igo-2025-e1) starts whole before isolating four tiles. A search for Isfahan in All examples used to return the same problem twice after adding the lesson. The original archive-only search test caught this and now passes without edits.
+- `apps/web/test/igo-lessons.test.ts` checks the full list in catalogue order, class-specific searches, direct links and switching levels. `apps/web/e2e/igo-lessons.spec.ts` changes the 2019 P2 selection across three levels, opens the matching statement and projects a public prompt on desktop and phone.
+
+### Not done
+
+- This change covers the existing IGO archive. It adds no other contest papers. The physical projector rehearsal remains deferred.
+
+### Known bugs
+
+- At least one stage in 85 of the 607 contest lessons can show a normally hidden support while dragging. Advancing a lesson requires no dragging. On dense figures enlarged text may still overlap.
+
+### Uncertain
+
+- The [classroom notes](igo-lesson-notes.md) document the signs in 2020 Intermediate P4 and a parallel configuration in 2023 Intermediate P4. The teaching copies keep the stated questions intact and explain which assumptions yield the indicated conclusions.
+
+### Changed frozen tests
+
+- [ADR-0313](adr/0313-igo-levels.md) → `apps/web/test/regional-lessons.test.ts` and `apps/web/e2e/regional-walkthroughs.spec.ts`. Keep the 57-paper Advanced check under its level filter, check the new E1 and I1 companions, and use the absent 2018 E1 to test a missing entry.
+
+### Acceptance command output
+
+- `pnpm exec vitest run` with eleven lesson, archive, manual and placement suites and one worker
+  `Test Files 11 passed (11)`, `Tests 729 passed (729)`. One USA TST 2025 P3 case had timed out under parallel load. The rerun used the original limit.
+- `pnpm exec playwright test` on the public build, desktop and phone, lesson, archive, presentation and manual suites
+  `37 passed (5.0m)`.
+- The read-back and framing audit covers 4,111 steps, 4,039 distinct drawings summed per lesson, 1,060 claims and 18,210 size and control combinations at standard text size. The final 91 IGO files alone cover 557 steps, 550 distinct drawings and 172 claims. Independent checks covered ten mathematical identities at 250 positions each, the six pocket counts in the 2019 billiard problem and the counterexample in 2020 Intermediate P4.
+
+### Requests
+
+None.
+
 ## National contest lessons and classroom review (ADR-0312) • ACCEPTED
 
 ### Done
