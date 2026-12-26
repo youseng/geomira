@@ -244,6 +244,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
       'suggestedViewName',
       'switchView',
       'viewOf',
+      'viewPreviews',
       'viewShown',
     ],
   },

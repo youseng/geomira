@@ -323,3 +323,5 @@ export function showFromView(s: EditorState, name: string, env: EditorEnv): Edit
   if (!edits.length) return refuse(s, `The selection already appears from ${name} on.`);
   return applyEdit(s, { kind: 'batch', label: 'show from view', edits }, env);
 }
+
+export { viewPreviews, type ViewPreview } from './view-previews';

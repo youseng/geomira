@@ -33,6 +33,12 @@ or source layer is ineligible as a destination. Refuse a selection with any memb
 on a derived layer or its source, including objects on multiple layers. The normal
 lock checks still apply to the entire batch.
 
+Thumbnails and warnings share Present's projection, including its treatment of
+questions, omitted layers, annotations and saved ink. Compare adjacent views by the
+visible drawing order, opacity, framing and effective question. Report empty views
+and name unlisted layers. For a movable point on a hidden line or circle, warn that
+dragging can disclose it. Follow the curve through derived layers for movable images.
+
 ## Consequences
 
 Each action passes through the editor and takes at most one undo. A refused action
