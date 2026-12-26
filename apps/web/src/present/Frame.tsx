@@ -1,0 +1,140 @@
+import { memo, useLayoutEffect, useRef, type CanvasHTMLAttributes, type RefObject } from 'react';
+import type { DisplayList } from '@geomira/scene/display';
+import type { PlacedLabel } from '@geomira/scene/types';
+import { useLabelFace } from '../Board';
+import { drawDisplay, NO_UI, type Theme } from '../render';
+import { boxCss, BoxContent } from '../TextBoxes';
+import { contrast, screenColour } from '../theme';
+import { watchPixelRatio } from '../surface';
+
+/** Only audience-facing content. No editor, document, diagnostics or navigation state. */
+export interface BoardFrame {
+  readonly question: string;
+  readonly display: DisplayList;
+  readonly theme: Theme;
+  readonly scale: number;
+}
+
+/** A lightly coloured label may read poorly on paper. Keep the stroke and use ink for the text. */
+function readable(label: PlacedLabel, theme: Theme): PlacedLabel {
+  if (!label.color || label.box?.style.fill) return label;
+  const colour = screenColour(theme, label.color);
+  if (contrast(colour, theme.background) >= 4.5) return label;
+  return { ...label, color: null };
+}
+
+function paint(canvas: HTMLCanvasElement, frame: BoardFrame): void {
+  const owner = canvas.ownerDocument.defaultView;
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !owner) return;
+  const { display, theme, scale } = frame;
+  const { width, height } = display.view.size;
+  const raster = scale * owner.devicePixelRatio;
+  const w = Math.max(1, Math.round(width * raster));
+  const h = Math.max(1, Math.round(height * raster));
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
+  const labels = display.labels.map((l) => readable(l, theme));
+  drawDisplay(ctx, { ...display, labels }, NO_UI, theme, { x: w / width, y: h / height }, 'dom');
+}
+
+interface FigureProps {
+  readonly frame: BoardFrame;
+  readonly canvas?: RefObject<HTMLCanvasElement | null>;
+  readonly input?: CanvasHTMLAttributes<HTMLCanvasElement>;
+}
+
+/** A read-only projection by default. Only the interactive copy receives gesture handlers. */
+function Figure({ frame, canvas, input }: FigureProps) {
+  const local = useRef<HTMLCanvasElement>(null);
+  const ref = canvas ?? local;
+  const fonts = useLabelFace(ref.current?.ownerDocument);
+  const last = useRef(frame);
+  useLayoutEffect(() => {
+    last.current = frame;
+    if (ref.current) paint(ref.current, frame);
+  }, [frame, fonts, ref]);
+  useLayoutEffect(() => {
+    const c = ref.current;
+    const owner = c?.ownerDocument.defaultView;
+    if (!c || !owner) return;
+    return watchPixelRatio(owner, () => {
+      paint(c, last.current);
+    });
+  }, [ref]);
+  const { cx, cy, zoom } = frame.display.view.viewport;
+  return (
+    <canvas
+      ref={ref}
+      className="present-figure"
+      aria-label="Presentation figure"
+      data-cx={cx}
+      data-cy={cy}
+      data-zoom={zoom * frame.scale}
+      data-scale={frame.scale}
+      {...input}
+    />
+  );
+}
+
+function textBox(l: PlacedLabel, frame: BoardFrame) {
+  if (!l.box) return null;
+  const { theme, scale } = frame;
+  const style = boxCss(l.at, l.box.style, readable(l, theme).color, scale, theme);
+  return (
+    <div key={l.id} className="present-text" style={{ ...style, opacity: l.opacity }}>
+      <BoxContent text={l.text} />
+    </div>
+  );
+}
+
+/** Keep the largest size that fits in two lines. Measure the actual prose and MathML. */
+function sizeQuestion(el: HTMLElement, px: number): void {
+  let low = 1;
+  let high = px;
+  for (let pass = 0; pass < 10; pass++) {
+    const font = pass === 0 ? px : (low + high) / 2;
+    el.style.fontSize = String(font) + 'px';
+    if (el.scrollHeight <= Math.ceil(2.5 * font) && el.scrollWidth <= el.clientWidth) {
+      low = font;
+      if (font === px) return;
+    } else high = font;
+  }
+  el.style.fontSize = String(low) + 'px';
+}
+
+const Question = memo(function Question({ text, scale }: { text: string; scale: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const fonts = useLabelFace(ref.current?.ownerDocument);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !text) return;
+    const fit = () => {
+      sizeQuestion(el, 20 * scale);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    if (el.parentElement) observer.observe(el.parentElement);
+    return () => {
+      observer.disconnect();
+    };
+  }, [text, scale, fonts]);
+  // More than two hard lines cannot ever fit on two lines by shrinking alone.
+  const shown = text.split('\n').length > 2 ? text.replaceAll('\n', ' ') : text;
+  return (
+    <div className="present-question" ref={ref} role="status" aria-live="polite" aria-atomic="true">
+      <BoxContent text={shown} />
+    </div>
+  );
+});
+
+export const Frame = memo(function Frame(p: FigureProps) {
+  const { frame } = p;
+  return (
+    <>
+      <Figure {...p} />
+      {frame.display.labels.map((l) => textBox(l, frame))}
+      <Question text={frame.question} scale={frame.scale} />
+    </>
+  );
+});

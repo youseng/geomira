@@ -298,6 +298,13 @@ export class Gestures {
     else if (!m.moved && m.click) this.click(q, display, extend);
   }
 
+  /** Release every contact at once on Escape, tool changes or a window losing focus. */
+  cancelAll(): boolean {
+    const active = this.pointers.size > 0;
+    for (const id of this.pointers.keys()) this.cancel(id);
+    return active;
+  }
+
   cancel(id: number): void {
     if (!this.pointers.delete(id)) return;
     this.stopHold();

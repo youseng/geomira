@@ -63,6 +63,8 @@ export function useSurface(
     const canvas = canvasRef.current;
     if (canvas === null) return undefined;
     const resize = () => {
+      // Present temporarily detaches the editor, whose measured view must survive.
+      if (!canvas.isConnected) return;
       const s = {
         width: Math.max(1, canvas.clientWidth),
         height: Math.max(1, canvas.clientHeight),
