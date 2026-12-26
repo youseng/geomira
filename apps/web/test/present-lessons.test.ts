@@ -248,6 +248,18 @@ it('keeps the second intersection on all three Miquel circles when D, E or F mov
   }
 });
 
+it('starts with a common chord for the first two circles and X outside all three', () => {
+  const { line, point, power, from } = exact(5);
+  const { p, d } = line('r12');
+  // The foot lies inside both circles. Equal power on this perpendicular
+  // gives two common intersections, one on each side of PQ.
+  expect(vCross(Q, from('P', 'Q'), vSub(Q, p, point('P')))).toEqual(ZERO);
+  expect(vDot(Q, d, from('P', 'Q'))).toEqual(ZERO);
+  expect(power('c1', p)).toEqual(power('c2', p));
+  expect(sign(power('c1', p))).toBe(-1);
+  for (const circle of ['c1', 'c2', 'c3']) expect(sign(power(circle, point('X')))).toBe(1);
+});
+
 it('checks perpendicular axes and a common equal-power point over Q', () => {
   for (const r of [null, '(1, 5)', '(4, 6)', '(5, -4)']) {
     const { line, power, point, from, value } = exact(5, r ? { R: r } : {});
