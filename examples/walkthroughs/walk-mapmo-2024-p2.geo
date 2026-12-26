@@ -1,0 +1,83 @@
+@version 2
+@writeup "## Malaysian APMO Camp Selection Test 2024 P2\n\nLet $k>1$. Fix a circle $\\omega$ with center $O$ and radius $r$, and fix a point $A$ with $OA=kr$.\n\nLet $AB$, $AC$ be tangents to $\\omega$. Choose a variable point $P$ on the minor arc $BC$ in $\\omega$. Lines $AB$ and $CP$ intersect at $X$ and lines $AC$ and $BP$ intersect at $Y$. The circles $(BPX)$ and $(CPY)$ meet at another point $Z$.\n\nProve that the line $PZ$ always passes through a fixed point except for one value of $k>1$, and determine this value.\n"
+@title "Malaysian APMO Camp Selection Test 2024 P2 · Where two moving powers agree"
+@layer normal [visible=true]
+@layer frame [visible=false]
+@layer chords [visible=false]
+@layer tangent [visible=false]
+@layer other [visible=false]
+@layer point [visible=false]
+@layer special [visible=false]
+@layer proofCase [visible=false]
+@view start [layers=main,normal,-frame,-chords,-tangent,-other,-point,-special,-proofCase] [ask="The common chord PZ is where two powers agree. Symmetry suggests trying points on OA. How could we simplify the coordinates?"] [note="Use the midpoint H of BC as origin. Choose HA as the positive horizontal axis and HB as the positive vertical one. Scale so B = (0,1), C = (0,−1), O = (−u,0) for u > 0. The circle power is then f = x²+y²+2ux−1."]
+@view frame [layers=main,normal,frame,-chords,-tangent,-other,-point,-special,-proofCase] [ask="With O = (−u,0), B = (0,1), C = (0,−1), what are the tangent equations and k²? Write P = (p,q)."] [note="The two tangents are ux+y = 1 and ux−y = 1, so A = (1/u,0). Since the squared radius is 1+u², we have k² = 1+1/u². Put s = p/(1−q), t = p/(1+q). The chord equations through B and C now have convenient coefficients."]
+@view slopes [layers=main,normal,frame,chords,-tangent,-other,-point,-special,-proofCase] [ask="Let s = p/(1−q), t = p/(1+q). Verify BP has equation x+sy = s and CP has x−ty = t. Why is st+u(s+t) = 1?"] [note="Substitution verifies both lines. Since p²+2up = 1−q², we obtain st+u(s+t) = (p²+2up)/(1−q²) = 1. Both parameters are positive for a point strictly inside the minor arc. In particular us and ut are less than one."]
+@view power [layers=main,normal,frame,chords,tangent,-other,-point,-special,-proofCase] [ask="For f = x²+y²+2ux−1, why is blue power f−λ(x+sy−s)? Use X on ux+y = 1 and on CP to determine λ."] [note="The difference of two powers is affine and vanishes along BP. At X its blue power is zero and f(X) = BX² = (1+u²)x_X² by tangency. Also x_X = 2t/(1+ut) and x_X+s y_X−s = (1−us)x_X. Hence λ = 2(1+u²)t/[(1+ut)(1−us)]. Use 1−us = t(s+u) and (1+ut)(s+u) = 2u+(1−u²)s."]
+@view axis [layers=main,normal,frame,-chords,-tangent,other,-point,-special,-proofCase] [ask="Put d = 1−u². Blue power is f−2(1+u²)(x+sy−s)/(2u+ds). What is the teal power? Can we force them equal at y = 0?"] [note="Reflection exchanges B,C and the same calculation uses t instead of s, giving f−2(1+u²)(x−ty−t)/(2u+dt). Thus a fixed x on the axis would need (x−s)/(2u+ds) = (x−t)/(2u+dt). Cross-multiplication leaves (t−s)(2u+dx) = 0."]
+@view fixed [layers=main,normal,frame,-chords,-tangent,-other,point,-special,-proofCase] [ask="If d ≠ 0, then W = (−2u/d,0) works for all P. Which k makes d vanish? Why must we test points off OA as well?"] [note="For u ≠ 1 equal powers put W on PZ for every allowed P, including s = t. The exceptional candidate u = 1 gives k = √2. Merely losing the formula for W does not rule out some other common point. Return to the full equation of PZ."]
+@view special [layers=main,-normal,-frame,-chords,-tangent,-other,-point,special,-proofCase] [ask="Now k = √2. Why does equality of the two powers reduce to (s+t)y = s−t? How does that give the direction of PZ?"] [note="For u = 1 both denominators become 2. Equating numerators gives y = (s−t)/(s+t) = q. So the lines are parallel to OA at varying heights. In these coordinates the centres of the two moving circles both lie on BC, since the x terms in each power cancel."]
+@view finish [layers=main,-normal,-frame,-chords,-tangent,-other,-point,special,proofCase] [ask="The common chords are parallel for k = √2. Are there really different chords with second points Z distinct from P?"] [note="Each circle is symmetric in BC. Since p > 0, the reflected point (−p,q) is distinct from (p,q) and lies on both. As q varies these horizontal chords are distinct, with no finite common point. This establishes that √2 is the sole exception. The arc endpoints are excluded by the required triangles."]
+# Tangents and a variable point on the minor arc
+# Source: https://artofproblemsolving.com/community/c6h3262788p29991267
+
+O = (0, 0) [label_angle=310, label_dist=10, layers=normal]
+r = 4
+k = 11/5
+ω = circle(O, r) [color=gray, layers=normal]
+A = rotate(divide(O, (4, 0), k), O, 30) [layers=normal]
+B = tangent_point(A, ω, orient(+)) [layers=normal]
+C = tangent_point(A, ω, other(B)) [layers=normal]
+name = text(rotate(C, O, 80), "ω") [color=gray, label_angle=174, label_dist=16, layers=normal]
+ab = segment(A, B) [layers=normal]
+ac = segment(A, C) [layers=normal]
+S = intersect(ray(O, A), ω, along(+)) [hidden]
+P = rotate(S, O, 16) [label_angle=180, label_dist=18, layers=normal]
+X = intersect(line(A, B), line(C, P)) [layers=normal]
+Y = intersect(line(A, C), line(B, P)) [layers=normal]
+cx = segment(C, X) [color=teal, layers=normal]
+by = segment(B, Y) [color=blue, layers=normal]
+u = circumcircle(B, P, X) [color=blue, layers=normal]
+v = circumcircle(C, P, Y) [color=teal, layers=normal]
+Z = intersect(u, v, other(P)) [label_angle=145, label_dist=10, layers=normal]
+pz = line(P, Z) [color=purple, layers=normal]
+
+H = midpoint(B, C) [color=purple, label_angle=275, label_dist=10, layers=frame]
+bc = line(B, C) [color=purple, dash=dashed, layers=frame]
+oa = line(O, A) [color=orange, dash=dashed, layers=frame]
+ob = segment(O, B) [color=orange, layers=frame]
+
+bp = segment(B, P) [color=blue, width=2, layers=chords]
+cp = segment(C, P) [color=teal, width=2, layers=chords]
+
+bx = segment(B, X) [color=orange, width=2, layers=tangent]
+rb = mark_right(O, B, X) [color=orange, layers=tangent]
+
+cy = segment(C, Y) [color=orange, width=2, layers=other]
+oc = segment(O, C) [color=orange, layers=other]
+
+W = intersect(pz, oa) [color=purple, layers=point]
+pw = segment(P, W) [color=purple, width=2, layers=point]
+
+B_1 = (0, 3) [label="B", layers=special]
+C_1 = (0, -3) [label="C", layers=special]
+O_1 = (-3, 0) [label="O", layers=special]
+A_1 = (3, 0) [label="A", layers=special]
+w_1 = circle(O_1, B_1) [color=gray, layers=special]
+P_1 = rotate(B_1, O_1, -34) [label="P", label_angle=325, label_dist=10, layers=special]
+X_1 = intersect(line(A_1, B_1), line(C_1, P_1)) [label="X", label_angle=40, label_dist=10, layers=special]
+Y_1 = intersect(line(A_1, C_1), line(B_1, P_1)) [label="Y", layers=special]
+u_1 = circumcircle(B_1, P_1, X_1) [color=blue, layers=special]
+v_1 = circumcircle(C_1, P_1, Y_1) [color=teal, layers=special]
+Z_1 = intersect(u_1, v_1, other(P_1)) [label="Z", label_angle=205, label_dist=10, layers=special]
+xy_1 = line(P_1, Z_1) [color=purple, width=2, layers=special]
+a_1 = segment(A_1, B_1) [layers=special]
+a_2 = segment(A_1, C_1) [layers=special]
+b_1 = segment(B_1, Y_1) [color=blue, layers=special]
+c_1 = segment(C_1, X_1) [color=teal, layers=special]
+l_1 = line(B_1, C_1) [color=orange, dash=dashed, layers=special]
+h_1 = line(O_1, A_1) [color=orange, dash=dashed, layers=special]
+
+U = center(u_1) [color=blue, label_angle=135, label_dist=10, layers=proofCase]
+V = center(v_1) [color=teal, label_angle=235, label_dist=10, layers=proofCase]
+up = segment(U, P_1) [color=blue, layers=proofCase]
+uz = segment(U, Z_1) [color=blue, layers=proofCase]
