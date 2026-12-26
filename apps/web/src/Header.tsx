@@ -135,7 +135,7 @@ function ExamplesButton({ browse }: { browse: () => void }) {
       onMouseDown={(event) => {
         event.preventDefault();
       }}
-      title="Browse IMO Shortlist, IMO and other examples"
+      title="Browse contest geometry, lessons and other examples"
       aria-haspopup="dialog"
       onClick={(event) => {
         // WebKit need not focus a clicked button. Give Escape a consistent return target.

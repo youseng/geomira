@@ -1,4 +1,13 @@
-import { EXAMPLES, IMO_EXAMPLES, ISL_EXAMPLES, LESSONS, type Example } from './examples';
+import {
+  EXAMPLES,
+  IMO_EXAMPLES,
+  ISL_EXAMPLES,
+  LESSONS,
+  REGIONAL_EXAMPLES,
+  type Example,
+} from './examples';
+
+import { collections } from './regional-examples';
 
 export interface Filters {
   readonly collection: string;
@@ -30,10 +39,14 @@ const titles: Readonly<Record<string, string>> = {
 function normalize(s: string) {
   return s
     .toLowerCase()
-    .replace(/imo\s*shortlist/gu, 'isl')
+    .replace(/\bimo\s*shortlist/gu, 'isl')
+    .replace(/\bjunior balkan (?:mo|(?:mathematical )?olympiad)\b/gu, 'jbmo')
+    .replace(/\bbalkan (?:mo|(?:mathematical )?olympiad)\b/gu, 'bmo')
     .replace(/cent(re|er)s?/gu, 'center')
-    .replace(/([gp])\s*(\d+)/gu, '$1$2')
     .replace(/[^a-z0-9\p{L}]+/gu, ' ')
+    .replace(/\b([a-z]+)(?=\d{4})/gu, '$1 ')
+    .replace(/(\d{4})(?=[gpeia]\d)/gu, '$1 ')
+    .replace(/\b([gpeia]) +(\d{1,2})\b/gu, '$1$2')
     .trim();
 }
 
@@ -44,12 +57,13 @@ function entry(
   caption: string,
   year = '',
   problem = '',
+  keywords = '',
 ) {
   const note = /^@writeup (.*)$/mu.exec(e.text)?.[1];
   const value: unknown = note ? JSON.parse(note) : '';
   const question = typeof value === 'string' ? value : '';
   const index = normalize(
-    [title, caption, question, collection === 'isl' ? 'shortlist' : ''].join(' '),
+    [title, caption, question, keywords, collection === 'isl' ? 'shortlist' : ''].join(' '),
   );
   return { ...e, collection, title, caption, year, problem, index, question };
 }
@@ -63,30 +77,80 @@ export function catalogue() {
   return [
     ...ISL_EXAMPLES.map((e) => entry(e, 'isl', e.title, e.caption, e.year, e.number)),
     ...IMO_EXAMPLES.map((e) => entry(e, 'imo', e.title, titles[e.id] ?? '', e.year, e.number)),
+    ...REGIONAL_EXAMPLES.map((e) =>
+      entry(e, e.collection, e.title, e.caption, e.year, e.number, e.keywords),
+    ),
     ...LESSONS.map((e) => entry(e, 'lesson', documentTitle(e), 'Lesson')),
     ...EXAMPLES.map((e) => entry(e, 'other', documentTitle(e), '')),
   ];
 }
 export type Entry = ReturnType<typeof catalogue>[number];
 
+const contests = new Set<string>(['isl', 'imo', ...collections.map(([id]) => id)]);
+
+export function inCollection(e: Entry, key: string) {
+  if (!key || e.collection === key) return true;
+  return (
+    key.startsWith('igo-') &&
+    e.collection === 'igo' &&
+    e.id.endsWith('-' + key.slice(4) + e.problem)
+  );
+}
+
+/** An explicit contest code also works from the initial Shortlist selection. */
+export function searchChange(q: string, filters: Filters): Partial<Filters> {
+  const terms = normalize(q).split(' ');
+  const code = terms[0];
+  if (!code || !contests.has(code)) return { q };
+  const { collection, year, problem } = filters;
+  const conflict = terms.some(
+    (word) =>
+      (year && /^\d{4}$/u.test(word) && year !== word) ||
+      (problem && /^[gpeia]\d+$/u.test(word) && problem !== word.slice(1)) ||
+      (collection.startsWith('igo-') &&
+        /^(?:[eia]\d+|elementary|intermediate|advanced)$/u.test(word) &&
+        word[0] !== collection.slice(-1)),
+  );
+  if (!conflict && (!collection || collection.split('-')[0] === code)) return { q };
+  return { q, collection: code, year: '', problem: '' };
+}
+
+/** Keep a topic search while changing papers. Discard an incompatible explicit code. */
+export function collectionChange(
+  collection: string,
+  filters: Filters,
+  all: readonly Entry[],
+): Filters {
+  const { year, problem, q } = filters;
+  const code = normalize(q).split(' ')[0];
+  const keep = all.some(
+    (e) =>
+      inCollection(e, collection) &&
+      (!year || e.year === year) &&
+      (!problem || e.problem === problem),
+  );
+  const conflict = code && contests.has(code) && collection && collection.split('-')[0] !== code;
+  return { collection, year: keep ? year : '', problem: keep ? problem : '', q: conflict ? '' : q };
+}
+
+function match(e: Entry, term: string) {
+  if (contests.has(term)) return e.collection === term;
+  if (/^\d{4}$/u.test(term)) return e.year === term;
+  if (/^[gpeia]\d+$/u.test(term)) {
+    if (e.problem !== term.slice(1)) return false;
+    if (term.startsWith('p')) return e.collection !== 'isl';
+    return e.id.endsWith('-' + term);
+  }
+  return e.index.includes(term);
+}
+
 export function browse(all: readonly Entry[], f: Filters) {
-  const terms = normalize(f.q)
-    .replace(/(isl|imo)(?=\d)/gu, '$1 ')
-    .replace(/(\d{4})(?=[gp]\d)/gu, '$1 ')
-    .split(/\s+/u);
+  const terms = normalize(f.q).split(/\s+/u);
   return all.filter(
     (e) =>
-      (!f.collection || e.collection === f.collection) &&
+      inCollection(e, f.collection) &&
       (!f.year || e.year === f.year) &&
       (!f.problem || e.problem === f.problem) &&
-      terms.every((term) => {
-        if (/^[gp]\d+$/u.test(term))
-          return (
-            e.problem === term.slice(1) && e.collection === (term.startsWith('g') ? 'isl' : 'imo')
-          );
-        if (/^\d{4}$/u.test(term)) return e.year === term;
-        if (term === 'imo' || term === 'isl') return e.collection === term;
-        return e.index.includes(term);
-      }),
+      terms.every((term) => match(e, term)),
   );
 }

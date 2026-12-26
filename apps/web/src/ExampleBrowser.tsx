@@ -2,12 +2,20 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEve
 import { flushSync } from 'react-dom';
 import { CloseButton } from './CloseButton';
 import { ExampleFooter, Preview, Statement } from './ExamplePreview';
-import { catalogue, browse, type Entry, type Filters } from './example-index';
+import {
+  catalogue,
+  browse,
+  collectionChange,
+  inCollection,
+  searchChange,
+  type Entry,
+  type Filters,
+} from './example-index';
+import { exampleLink, initial, shortlist } from './example-links';
+import { collections } from './regional-examples';
 import { usePresent } from './present/Host';
 import { Modal } from './Modal';
 import './example-browser.css';
-
-const initial: Filters = { q: '', collection: '', year: '', problem: '' };
 
 interface ControlProps {
   filters: Filters;
@@ -31,29 +39,27 @@ function Controls({
         type="search"
         aria-label="Search examples"
         value={filters.q}
-        placeholder="Topic or code, e.g. 2022 G5"
+        placeholder="Topic or code (IGO 2025 E1)"
         onKeyDown={navigate}
         onChange={(e) => {
-          change({ q: e.target.value });
+          change(searchChange(e.target.value, filters));
         }}
       />
       <select
         aria-label="Collection"
         value={filters.collection}
         onChange={(e) => {
-          const collection = e.target.value;
-          const keep = all.some(
-            (item) =>
-              (!collection || item.collection === collection) &&
-              (!filters.year || item.year === filters.year) &&
-              (!filters.problem || item.problem === filters.problem),
-          );
-          change(keep ? { collection } : { collection, year: '', problem: '' });
+          change(collectionChange(e.target.value, filters, all));
         }}
       >
         <option value="">All examples</option>
         <option value="isl">IMO Shortlist</option>
         <option value="imo">IMO</option>
+        {collections.map(([id, label]) => (
+          <option key={id} value={id}>
+            {label}
+          </option>
+        ))}
         <option value="lesson">Lessons</option>
         <option value="other">Others</option>
       </select>
@@ -62,13 +68,13 @@ function Controls({
   );
 }
 function numberLabel(collection: string, n: string) {
-  if (collection === 'imo') return 'P' + n;
+  if (collection && collection !== 'isl') return 'P' + n;
   if (collection === 'isl' || Number(n) > 6) return 'G' + n;
   return 'No. ' + n;
 }
 
 function NumberFilters({ filters, change, all }: ControlProps) {
-  const collection = all.filter((e) => !filters.collection || e.collection === filters.collection);
+  const collection = all.filter((e) => inCollection(e, filters.collection));
   const years = Array.from(new Set(collection.map((e) => e.year).filter(Boolean)))
     .sort()
     .reverse();
@@ -187,6 +193,7 @@ function Results({ items, current, select, open }: ResultsProps) {
         <div
           role="option"
           id={entry.id}
+          data-collection={entry.collection}
           key={entry.id}
           aria-selected={i === current}
           onClick={() => {
@@ -256,19 +263,19 @@ function Summary({ count, contest, reading, toggle, reset }: SummaryProps) {
 }
 
 function linked() {
-  return typeof location !== 'undefined' && location.hash === '#shortlist';
+  return typeof location === 'undefined' ? undefined : exampleLink(location.hash);
 }
-const shortlist = { ...initial, collection: 'isl' };
 
 /** The link opens a catalogue, leaving the student's autosaved work on the canvas. */
 export function useExampleBrowser(onExample: (id: string) => void) {
-  const [shown, setShown] = useState(linked);
-  const [filters, setFilters] = useState(shortlist);
+  const [shown, setShown] = useState(() => Boolean(linked()));
+  const [filters, setFilters] = useState(() => linked() ?? shortlist);
   const [current, select] = useState(0);
   useEffect(() => {
     const navigate = () => {
-      if (linked()) {
-        setFilters(shortlist);
+      const destination = linked();
+      if (destination) {
+        setFilters(destination);
         select(0);
         setShown(true);
       } else setShown(false);

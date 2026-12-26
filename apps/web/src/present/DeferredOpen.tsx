@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { SHARE_PREFIX } from '@geomira/editor/share';
 import { FileDialog } from '../FileDialog';
+import { exampleLink } from '../example-links';
 import { FileSession } from '../file-session';
 import { Modal } from '../Modal';
 import type { EditorStore } from '../store';
@@ -22,7 +23,7 @@ function useIncoming(held: boolean) {
       if (original === null) return;
       e.stopImmediatePropagation();
       const hash = new URL(e.newURL || location.href).hash;
-      if (!hash.startsWith(SHARE_PREFIX) && hash !== '#shortlist') return;
+      if (!hash.startsWith(SHARE_PREFIX) && !exampleLink(hash)) return;
       // Avoid reopening an unreviewed link on a later refresh.
       history.replaceState(history.state, '', original);
       setQueue((items) => [...items, { hash }]);
