@@ -1,5 +1,61 @@
 # STATUS
 
+## Present (ADR-0282–0289) • NOT ACCEPTED, integration in progress
+
+Base: `9a75f34`. The maintainer accepted the three Commands stages before this work started.
+
+### Done
+
+- Lane 0. The incidence law retains every random call and adds a carrier for both exact fields and floats. Reproduction and sampling comparison in [ADR-0289](adr/0289-incidence-sampling.md) → `packages/kernel/test/fuzz-incidence.test.ts` and `packages/kernel/test/laws/l13-incidence.test.ts`.
+- Lane A. Optional version 1 view fields, validation, one-edit changes and live typing → `packages/lang/test/laws/present.test.ts` and `packages/editor/test/present-views.test.ts`. Disposable presentation state, S1–S4 and navigation through identical views → `packages/editor/test/present-{session,selection}.test.ts` and `apps/web/test/present-store.test.ts`.
+
+### Not done
+
+The board, authoring UI, output privacy, recovery, tools, lessons, projector and independent review are pending. This intermediate state must stay off the deployment branch.
+
+### Known bugs
+
+The baseline can direct subsequent edits into another document if partially parsed recovery text happens to match that document. Store one valid figure and a different document with the same figure plus a malformed view. Open the damaged one, then make ten separately saved edits. The other document can lose its original revision. Lane D must protect both.
+
+### Uncertain
+
+Physical projector use and a lesson with students are outside this environment. The maintainer agreed to use a virtual rehearsal for this run.
+
+### Changed frozen tests
+
+- [ADR-0289](adr/0289-incidence-sampling.md) → additions only in `packages/kernel/test/helpers/fuzz.ts` and `packages/kernel/test/laws/l13-incidence.test.ts`.
+- [ADR-0282](adr/0282-present-views-session.md) → additions only in `packages/editor/test/exports.test.ts` for Present and explicit row selection.
+
+### Acceptance command output
+
+Unmodified main, Node 24.22.3, pnpm 10.28.0, frozen lockfile. `pnpm verify`:
+
+```
+Test Files  860 passed (860)
+     Tests  7436 passed (7436)
+Branches     : 90.12% ( 28019/31089 )
+Lines        : 98.07% ( 27653/28197 )
+```
+
+The separate mutation configuration reproduced `expected 74 to be greater than 75`. Lane 0, `pnpm exec vitest run --config vitest.kernel.config.ts --maxWorkers=2`:
+
+```
+L13 incidence ModPField: 234 incident and 414 apart pairs preserved
+Test Files  138 passed (138)
+     Tests  2008 passed (2008)
+```
+
+The ordinary L13 and generator tests passed (5 tests, 988 incident and 1727 apart pairs over ModPField). Lane A, `pnpm exec vitest run packages/editor/test/present-*.test.ts apps/web/test/present-store.test.ts packages/lang/test/laws/present.test.ts packages/editor/test/views-ui.test.ts`:
+
+```
+Test Files  6 passed (6)
+     Tests  44 passed (44)
+```
+
+### Requests
+
+No dependency changes.
+
 ## Commands, stage 3: otherwise, repeat, files and examples (ADR-0281) • ACCEPTED
 
 Base: stage 2 below. This completes the approved plan for custom commands.
