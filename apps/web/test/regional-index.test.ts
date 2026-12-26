@@ -10,7 +10,7 @@ import { paperLabel } from '../src/regional-examples';
 const positions = [
   ['igo', 'e', '234 12345 235 234 124 234 234 1234 124 235 1245 235'],
   ['igo', 'i', '1234 1245 1245 1235 12345 1234 12345 1235 1234 1235 12345 1235'],
-  ['igo', 'a', '12345 12345 1234 1245 1345 12345 1235 12345 1245 12345 12345 12345'],
+  ['igo', 'a', '12345 12345 1234 1245 12345 12345 1235 12345 12345 12345 12345 12345'],
   ['apmo', 'p', '1 13 2 14 3 1 3 2 3 15 1 4'],
   ['egmo', 'p', '16 24 16 15 34 35 34 16 26 2 34 5'],
   ['rmm', 'p', '4 15 6 16 2 1 1 - 4 5 5 5'],
@@ -32,7 +32,7 @@ function find(q: string, collection = '', year = '', problem = '') {
 }
 
 it('indexes every listed paper position exactly once with independent coordinate checks', () => {
-  expect(ids).toHaveLength(220);
+  expect(ids).toHaveLength(222);
   expect(REGIONAL_EXAMPLES.map((e) => e.id).sort()).toEqual(ids);
   const here = new URL('./', import.meta.url);
   const checks = readdirSync(here)
@@ -74,10 +74,10 @@ it('searches by short code, stage, aliases, paper, and words in a question', () 
 });
 
 it('filters all levels and each individual IGO paper by year and number', () => {
-  expect(find('', 'igo')).toHaveLength(146);
+  expect(find('', 'igo')).toHaveLength(148);
   expect(find('', 'igo-e')).toHaveLength(40);
   expect(find('', 'igo-i')).toHaveLength(51);
-  expect(find('', 'igo-a')).toHaveLength(55);
+  expect(find('', 'igo-a')).toHaveLength(57);
   expect(find('', 'igo', '2025', '1')).toEqual(['igo-2025-e1', 'igo-2025-i1', 'igo-2025-a1']);
   expect(find('', 'igo-a', '2025', '1')).toEqual(['igo-2025-a1']);
   expect(find('', 'igo-i', '2026', '4')).toEqual([]);

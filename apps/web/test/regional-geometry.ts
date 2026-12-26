@@ -46,10 +46,11 @@ function measures(d: ReturnType<typeof diagram>) {
   return { tangent, contacts, equal, lengthIs: length, smaller, degrees, equalAngles, cyclic };
 }
 
-function measurements(id: string) {
+export function measurements(id: string, move?: (source: string) => string) {
   const example = REGIONAL_EXAMPLES.find((e) => e.id === id);
   if (!example) throw new Error('Missing example ' + id);
-  const saved = printPortable(parsePortable(example.text, registry).doc);
+  const source = move ? move(example.text) : example.text;
+  const saved = printPortable(parsePortable(source, registry).doc);
   const f = figureOf(parsePortable(saved, registry).doc, registry);
   const d = diagram(example.title, f);
   function segmentDistance(p: string, a: string, b: string) {

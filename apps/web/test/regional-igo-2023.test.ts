@@ -1,5 +1,5 @@
-import { expect } from 'vitest';
-import { check } from './regional-geometry';
+import { expect, it } from 'vitest';
+import { check, measurements } from './regional-geometry';
 
 check('igo-2023-e2', (d) => {
   d.equal('A', 'B', 'A', 'C');
@@ -159,4 +159,59 @@ check('igo-2023-a5', (d) => {
   d.onCircle('w', 'A', 'R', 'T');
   d.onCircle('z', 'P', 'E', 'F');
   d.contacts('w', 'z', true);
+});
+
+function checkDisks(d: ReturnType<typeof measurements>) {
+  d.ordered('X', 'A_1', 'A_2', 'A_3', 'A_4', 'Y');
+  const disks = ['1', '2', '3', '4'].map((i) => {
+    const c = d.circle('c_' + i);
+    const a = d.point('A_' + i);
+    expect(c.center.x).toBeCloseTo(a.x, 8);
+    expect(c.center.y).toBeCloseTo(a.y, 8);
+    expect(c.radius).toBeGreaterThan(0);
+    expect(c.radius).toBeLessThanOrEqual(1);
+    return c;
+  });
+  // Every exposed part of a circle has one highlighted stroke. Covered parts have none.
+  const arcs = d.figure.scene.primitives.flatMap(({ shape }) =>
+    shape.kind === 'circle' && shape.arc
+      ? [{ center: shape.c, radius: shape.r, ...shape.arc }]
+      : [],
+  );
+  expect(arcs).toHaveLength(6);
+  const tau = Math.PI * 2;
+  for (const disk of disks) {
+    const edges = arcs.filter(
+      (e) => Math.hypot(e.center.x - disk.center.x, e.center.y - disk.center.y) < 1e-7,
+    );
+    for (const e of edges) expect(e.radius).toBeCloseTo(disk.radius, 7);
+    for (let i = 0; i < 120; i++) {
+      const t = ((i + 0.5) * tau) / 120;
+      const x = disk.center.x + Math.cos(t) * disk.radius;
+      const y = disk.center.y + Math.sin(t) * disk.radius;
+      const covered = disks.some(
+        (c) => c !== disk && Math.hypot(x - c.center.x, y - c.center.y) < c.radius,
+      );
+      const strokes = edges.filter(
+        (e) => (t - e.from + 2 * tau) % tau < (e.to - e.from + tau) % tau,
+      );
+      expect(strokes).toHaveLength(covered ? 0 : 1);
+    }
+  }
+  const perimeter = arcs.reduce((sum, e) => sum + ((e.to - e.from + tau) % tau) * e.radius, 0);
+  expect(perimeter).toBeGreaterThan(0);
+  expect(perimeter).toBeLessThan(4 * d.length('X', 'Y') + 8);
+}
+
+check('igo-2023-a3', checkDisks);
+
+it('keeps the outline on the union at all 16 extremes of the four sliders', () => {
+  for (let ends = 0; ends < 16; ends++) {
+    let i = 0;
+    const d = measurements('igo-2023-a3', (s) =>
+      s.replaceAll(/, 1\/2\) \[label_angle/gu, () => `, ${(ends >> i++) & 1}) [label_angle`),
+    );
+    expect(i).toBe(4);
+    checkDisks(d);
+  }
 });
