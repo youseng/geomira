@@ -1,6 +1,7 @@
 @version 2
 @writeup "## IMO 2019 P6\n\nLet $I$ be the incentre of acute triangle $ABC$ with $AB \\ne AC$. The incircle $\\omega$ of $ABC$ is tangent to sides $BC$, $CA$, and $AB$ at $D$, $E$, and $F$, respectively. The line through $D$ perpendicular to $EF$ meets $\\omega$ again at $R$. Line $AR$ meets $\\omega$ again at $P$. The circumcircles of triangles $PCE$ and $PBF$ meet again at $Q$.\n\nProve that lines $DI$ and $PQ$ meet on the line through $A$ perpendicular to $AI$.\n"
 @title "IMO 2019 P6"
+# The incentre and a perpendicular
 
 A = (11/5, 9/2)
 B = (-4, 0)

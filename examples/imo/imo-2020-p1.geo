@@ -1,6 +1,7 @@
 @version 2
 @writeup "## IMO 2020 P1\n\nConsider the convex quadrilateral $ABCD$. The point $P$ is in the interior of $ABCD$. The following ratio equalities hold:\n\n$$\n\\begin{aligned}\n\\angle PAD : \\angle PBA : \\angle DPA &= 1 : 2 : 3 \\\\\n&= \\angle CBP : \\angle BAP : \\angle BPC.\n\\end{aligned}\n$$\n\nProve that the following three lines meet in a point: the internal bisectors of angles $\\angle ADP$ and $\\angle PCB$ and the perpendicular bisector of segment $AB$.\n"
 @title "IMO 2020 P1"
+# Bisectors in a quadrilateral
 
 A = (-4, 0)
 B = (4, 0)

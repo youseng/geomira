@@ -85,6 +85,15 @@ it('uses the PDF page where the problem starts even if both days share a page', 
   }
 });
 
+it('keeps the search caption with every downloaded question and commands in Text', () => {
+  for (const e of IMO_EXAMPLES) {
+    expect(e.caption.length, e.id).toBeGreaterThan(5);
+    expect(e.text.split('\n')[3]).toBe('# ' + e.caption);
+    expect(e.caption).not.toContain('numerical position');
+    expect(e.guide).not.toMatch(/Move \S+ such that/u);
+  }
+});
+
 it('explains selected instances and hidden layers without leaking construction comments', () => {
   const entry = (id: string) => old.find((e) => e.id === 'imo-' + id);
   expect(entry('1960-p3')?.guide).toContain('five equal parts');

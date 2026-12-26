@@ -694,7 +694,8 @@ figure carries those it uses. Ready-made ones are offered as examples (ADR-0281)
 best-effort browser state, never geometry history or evidence of a saved document.
 First-use guidance cannot replace existing geometry or unapplied text. See docs/workspace.md.
 
-The contest browser (ADR-0290) opens on the IMO Shortlist. Include the plane geometry
+The contest browser (ADR-0290, ADR-0291) opens on the IMO Shortlist. Include the main IMO
+plane geometry problems from 1959, keeping the original problem numbers. Include the plane geometry
 positions from IGO, APMO, RMM, EGMO, Balkan MO and Junior Balkan MO in both builds.
 The source register in [examples-source.md](examples-source.md) identifies the papers
 and exclusions. Search by topic or paper code, and filter by contest, level, year and number.
