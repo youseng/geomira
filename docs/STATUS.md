@@ -6,7 +6,7 @@
 
 - `apps/web/test/asia-lessons.test.ts` and `apps/web/test/contest-lessons.test.ts` pair 52 China TST, 17 CMO, 23 Vietnam TST and 50 Iran TST entries with their original problem files. Each teaching copy retains the exact Write-up. The 142 new lessons bring the contest total to 516.
 - `apps/web/e2e/asia-walkthroughs.spec.ts` switches between China, Iran and Vietnam, opens the statement and then presents the first question with the private note withheld. It runs on desktop and phone.
-- The [coach notes](asia-lesson-notes.md) give 28 reproducible checks. The [Shortlist notes](lesson-configurations.md) now include the distinct-point convention in 2022 G4. The review of all 184 IMO and Shortlist entries led to changes in 57 teaching files. Students see symbols defined in the question and have time to predict the largest triangle in IMO 2006 P6 before the reveal.
+- The [coach notes](asia-lesson-notes.md) give 28 reproducible checks. The [Shortlist notes](lesson-configurations.md) now include the distinct-point convention in 2022 G4. The review of all 184 IMO and Shortlist entries led to changes in 60 teaching files. Students see symbols defined in the question and have time to predict the largest triangle in IMO 2006 P6 before the reveal.
 - `apps/web/test/lesson-parameters.test.ts` checks opposite slices in that lesson and ISL 2006 G10. It also checks two angle sliders with both archive and teaching files, including the Shortlist aliases. These ranges apply to the starting vertices. Seven of the eight slider tests failed with the former ranges. The three affected paper files change only their slider bounds.
 
 ### Not done
