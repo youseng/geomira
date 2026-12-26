@@ -200,3 +200,12 @@ check('igo-2019-a5', (d) => {
   d.orthocenter('H', 'A', 'B', 'C');
   d.tangentSides(d.circle('w'), ['A', 'B', 'C']);
 });
+
+check('igo-2019-a2', (d) => {
+  d.convex(['A', 'B', 'C', 'D', 'E', 'F', 'G']);
+  // The optional fan includes a diagonal with both prescribed angles.
+  for (const p of ['B', 'G']) {
+    expect(d.angle(p, 'A', 'D')).toBeGreaterThan(0);
+    expect(d.angle(p, 'A', 'D')).toBeLessThan(90);
+  }
+});

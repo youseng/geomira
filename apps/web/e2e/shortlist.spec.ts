@@ -204,7 +204,7 @@ test('ISL Examples opens the Shortlist first and the whole catalogue is still av
   await expect(entries.first()).toContainText('ISL 2025 G1');
   await browser.getByRole('button', { name: 'Clear filters' }).click();
   // ADR-0288, ADR-0290 and ADR-0291. Retain each earlier collection independently.
-  await expect(entries).toHaveCount(491);
+  await expect(entries).toHaveCount(493);
   const original = page.locator(
     '[data-collection="imo"], [data-collection="isl"], [data-collection="other"]',
   );
@@ -214,7 +214,7 @@ test('ISL Examples opens the Shortlist first and the whole catalogue is still av
   const regional = page.locator(
     '[data-collection="igo"], [data-collection="apmo"], [data-collection="rmm"], [data-collection="egmo"], [data-collection="bmo"], [data-collection="jbmo"]',
   );
-  await expect(entries.and(regional)).toHaveCount(220);
+  await expect(entries.and(regional)).toHaveCount(222);
   await expect(entries.and(page.locator('[id^="lesson-"]'))).toHaveCount(6);
   await expect(browser.getByLabel('Collection', { exact: true })).toHaveValue('');
   await page.keyboard.press('Escape');
