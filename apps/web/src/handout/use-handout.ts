@@ -1,17 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Viewport } from '@geomira/scene/viewport';
-import type { EditorStore, Snapshot } from '../store';
-import { newDiagram, splitWriting, type Section } from './model';
+import type { Size, Viewport } from '@geomira/scene/viewport';
+import type { EditorStore } from '../store';
+import { viewDiagrams, type HandoutSnapshot } from './views';
+import { newDiagram, splitWriting, type Diagram, type Section } from './model';
 import type { PageOptions } from './PageControls';
 interface Draft {
+  /** The reference canvas fixes the aspect ratio of every figure in the draft. */
+  size: Size;
+  /** An edit produces a new object, so identity distinguishes the untouched starter. */
+  starter: Diagram;
   sections: Section[];
   page: PageOptions;
 }
-interface Saved extends Draft {
-  snapshot: Snapshot;
+interface Saved {
+  snapshot: HandoutSnapshot;
+  draft: Draft;
 }
 const drafts = new WeakMap<EditorStore, Saved>();
-function initial(store: EditorStore, snap: Snapshot): Draft {
+function initial(store: EditorStore, snap: HandoutSnapshot, size: Size): Draft {
   const cached = drafts.get(store);
   if (
     cached &&
@@ -19,13 +25,13 @@ function initial(store: EditorStore, snap: Snapshot): Draft {
     cached.snapshot.state.doc === snap.state.doc &&
     cached.snapshot.writeUp === snap.writeUp
   )
-    return { sections: cached.sections, page: cached.page };
+    return cached.draft;
   const { doc, viewport } = snap.state;
+  const starter = newDiagram(1, doc, viewport);
   return {
-    sections: [
-      newDiagram(1, doc, viewport),
-      { kind: 'writing', id: 2, visible: true, source: snap.writeUp },
-    ],
+    size,
+    starter,
+    sections: [starter, { kind: 'writing', id: 2, visible: true, source: snap.writeUp }],
     page: {
       title: doc.meta.title ?? 'Untitled figure',
       author: doc.meta.author ?? '',
@@ -48,21 +54,14 @@ function initial(store: EditorStore, snap: Snapshot): Draft {
   };
 }
 
-export function useHandout(store: EditorStore, snap: Snapshot) {
-  const [draft, setDraft] = useState(() => initial(store, snap));
+function useSections(draft: Draft, snap: HandoutSnapshot, replace: (items: Section[]) => void) {
   const { sections } = draft;
   const [selected, select] = useState(sections[0]?.id ?? 0);
   const next = useRef(Math.max(0, ...sections.map((s) => s.id)) + 1);
-  const replace = (sections: Section[]) => {
-    setDraft((d) => ({ ...d, sections }));
-  };
   const change = (section: Section) => {
     replace(sections.map((s) => (s.id === section.id ? section : s)));
   };
   const index = sections.findIndex((s) => s.id === selected);
-  useEffect(() => {
-    drafts.set(store, { snapshot: snap, ...draft });
-  }, [store, snap, draft]);
   function add(kind: Section['kind'], at?: number) {
     const id = next.current++,
       items = sections.slice(),
@@ -74,6 +73,16 @@ export function useHandout(store: EditorStore, snap: Snapshot) {
     insertSection(items, index, current, section, at, () => next.current++);
     replace(items);
     select(id);
+  }
+  function addViews() {
+    const views = viewDiagrams(snap.state, draft.size, next.current);
+    if (!views[0]) return;
+    next.current += views.length;
+    const items = sections.slice();
+    if (items[index] === draft.starter) items.splice(index, 1, ...views);
+    else items.splice(index + 1, 0, ...views);
+    replace(items);
+    select(views[0].id);
   }
   function move(offset: number) {
     const items = sections.slice(),
@@ -88,6 +97,17 @@ export function useHandout(store: EditorStore, snap: Snapshot) {
     replace(items);
     select((items[index] ?? items[index - 1])?.id ?? 0);
   }
+  return { selected, select, change, add, addViews, move, remove };
+}
+
+export function useHandout(store: EditorStore, snap: HandoutSnapshot, size: Size) {
+  const [draft, setDraft] = useState(() => initial(store, snap, size));
+  useEffect(() => {
+    drafts.set(store, { snapshot: snap, draft });
+  }, [store, snap, draft]);
+  const actions = useSections(draft, snap, (sections) => {
+    setDraft((d) => ({ ...d, sections }));
+  });
   const pageChange = (page: PageOptions) => {
     setDraft((d) => ({ ...d, page }));
   };
@@ -105,7 +125,7 @@ export function useHandout(store: EditorStore, snap: Snapshot) {
   const resize = (id: number, width: number) => {
     updateFigure(id, { width });
   };
-  return { draft, selected, select, change, add, move, remove, pageChange, pan, resize };
+  return { draft, ...actions, pageChange, pan, resize };
 }
 
 function insertSection(

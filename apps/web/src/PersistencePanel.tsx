@@ -1,6 +1,10 @@
 import { assertNever } from '@geomira/num/assert';
-import { useState, useSyncExternalStore } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
+import { parsePortable } from '@geomira/lang/portable';
+import { OriginalDownload } from './OriginalDownload';
+import { hasPrivateNotes } from './private-copies';
+import { partialNotice } from './recovery-open';
 import { HeaderIcon } from './HeaderIcon';
 import { downloadGeo, downloadText } from './backup';
 import type { RecoveryEntry, SaveStatus } from './persist';
@@ -35,12 +39,11 @@ function VersionHeading({ entry }: { entry: RecoveryEntry }) {
   );
 }
 function Version({ entry, store, onRestore }: PanelProps & { entry: RecoveryEntry }) {
-  const [error, setError] = useState<string | null>(null);
-  const restore = (resolve: boolean) => {
-    void store.restoreRevision(entry.id, resolve, entry.observation).then((ok) => {
-      if (ok) onRestore();
-    });
-  };
+  // Inspect only while the list is open. Invalid versions are kept as exact text for repair.
+  const issue = useMemo(
+    () => partialNotice(entry.text, parsePortable(entry.text, store.registry).diagnostics),
+    [entry.text, store.registry],
+  );
   return (
     <li>
       <VersionHeading entry={entry} />
@@ -48,6 +51,26 @@ function Version({ entry, store, onRestore }: PanelProps & { entry: RecoveryEntr
         <summary>Inspect figure text</summary>
         <pre>{entry.text}</pre>
       </details>
+      {issue === null ? (
+        <VersionActions entry={entry} store={store} onRestore={onRestore} />
+      ) : (
+        <>
+          <p>{issue.text}</p>
+          <OriginalDownload text={entry.text} />
+        </>
+      )}
+    </li>
+  );
+}
+function VersionActions({ entry, store, onRestore }: PanelProps & { entry: RecoveryEntry }) {
+  const [error, setError] = useState<string | null>(null);
+  const restore = (resolve: boolean) => {
+    void store.restoreRevision(entry.id, resolve, entry.observation).then((ok) => {
+      if (ok) onRestore();
+    });
+  };
+  return (
+    <>
       <div className="actions">
         <button
           type="button"
@@ -81,7 +104,7 @@ function Version({ entry, store, onRestore }: PanelProps & { entry: RecoveryEntr
         </button>
       </div>
       {error !== null && <p role="alert">Backup could not download: {error}</p>}
-    </li>
+    </>
   );
 }
 function LegacyVersions({ store }: { store: EditorStore }) {
@@ -126,6 +149,7 @@ function BackupActions({ store, status }: { store: EditorStore; status: SaveStat
           conflict.
         </p>
       )}
+      {hasPrivateNotes(store.current().doc) && <p>The backup includes private notes.</p>}
       {backup !== null && <p role="status">{backup}</p>}
       <div className="actions">
         <button
@@ -173,7 +197,8 @@ function RecoveryPanel({
         <>
           <p>
             The latest version of each document and unresolved conflicts are protected. Older
-            ordinary history is bounded. Restoring keeps the figure it replaces.
+            ordinary history is bounded. Restoring keeps the figure it replaces. Downloads include
+            any private notes.
           </p>
           <ol>
             {store.autosave.entries().map((entry) => (

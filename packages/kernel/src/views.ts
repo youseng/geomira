@@ -1,19 +1,14 @@
 /**
- * Views (SPEC §8.3): View = { name, layerVisibility, viewport? }, a named set of layer
+ * Views (SPEC §8.3): a view (ADR-0282), a named set of layer
  * visibilities and optionally a viewport. v1 has the data model, its edits and tests (the
  * UI is v1.1): add a view, apply it (the document's layers take the view's visibility,
  * and its viewport if it has one), remove it. Invariant I7: views reference existing
  * layers and view names are unique; removing a layer drops it from every view (layers.ts).
  */
-import type { Document, View, Viewport } from './document';
+import type { Document, View } from './document';
+import { viewProblem } from './view-fields';
 import { fail, type EditResult } from './edit';
 import { nameProblem } from './names';
-
-function viewportProblem(v: Viewport | undefined): string | undefined {
-  if (v === undefined) return undefined;
-  const finite = [v.cx, v.cy, v.zoom].every((x) => Number.isFinite(x));
-  return finite && v.zoom > 0 ? undefined : 'a viewport needs finite coordinates and a zoom > 0';
-}
 
 /**
  * Adds a view. Degenerate cases: a name that is not grammatical or is already a view's →
@@ -30,10 +25,11 @@ export function addView(doc: Document, view: View): EditResult {
     (id) => !doc.layers.some((l) => l.id === id),
   );
   if (missing !== undefined) return fail(`there is no layer "${missing}"`);
-  const vp = viewportProblem(view.viewport);
+  const vp = viewProblem(view);
   if (vp !== undefined) return fail(vp);
   const copy: View = {
-    name: view.name,
+    ...view,
+    ...(view.frame === undefined ? {} : { frame: { ...view.frame } }),
     layerVisibility: { ...view.layerVisibility },
     ...(view.viewport === undefined ? {} : { viewport: { ...view.viewport } }),
   };
@@ -62,4 +58,14 @@ export function applyView(doc: Document, name: string): EditResult {
 export function removeView(doc: Document, name: string): EditResult {
   if (!doc.views.some((v) => v.name === name)) return fail(`there is no view "${name}"`);
   return { ok: true, doc: { ...doc, views: doc.views.filter((v) => v.name !== name) } };
+}
+
+/** A public copy (ADR-0285). Keep questions, framing, order and any portable document fields. */
+export function withoutNotes(doc: Document): Document {
+  if (!doc.views.some((view) => view.note !== undefined)) return doc;
+  const views = doc.views.map((view) => {
+    const { note, ...rest } = view;
+    return note === undefined ? view : rest;
+  });
+  return { ...doc, views };
 }

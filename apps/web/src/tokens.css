@@ -3,7 +3,8 @@
  * and an attribute: for a device in dark mode, and for a reader who chose Dark (ADR-0277). A
  * test keeps the two equal. The second is for the screen only, so print stays light.
  */
-:root {
+:root,
+[data-board-theme='light'] {
   --bg: #f4f4f2;
   --panel: #ffffff;
   --panel2: #f7f7f5;
@@ -79,6 +80,7 @@
   }
 }
 @media screen {
+  [data-board-theme='dark'],
   :root[data-scheme='dark'] {
     --bg: #111315;
     --panel: #1a1d20;

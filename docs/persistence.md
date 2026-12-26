@@ -8,10 +8,18 @@ clocks, storage, downloads and lifecycle events belong to the web host.
 ## Interface for prompt 03
 
 - Construct once per editor. `initialize(): Promise<string | null>` loads/migrates startup
-  content; even a failed migration returns valid legacy text for the current editor.
-  `EditorStore.open` calls `opened(origin, canonicalText)` to adopt the loaded revision's
-  document ID, with a new editing-session ID. Examples, links and files have new document
-  IDs. IDs are persistence metadata and do not alter the `.geo` language.
+  content. Even a failed migration returns valid legacy text for the current editor.
+  `EditorStore.open` calls `opened(origin, canonicalText, recoveredSource)`. A complete
+  recovery supplies the selected revision's original text and adopts its document ID
+  with a new editing-session ID. Identical text in other revisions cannot change that
+  selection. Examples, links and files have new document IDs. IDs are persistence metadata
+  and do not alter the `.geo` language.
+- When a startup parse omits lines, pass `null` for `recoveredSource`. The working copy
+  starts with a new document ID and no base revision. The startup notice names omitted
+  views, with line numbers, and offers the original text as a verbatim download.
+  The same download remains in Recovery versions. Restoring from that list still
+  requires a complete parse. Local copies, including recovery downloads, keep private
+  notes ([ADR-0285](adr/0285-private-notes-and-recovery.md)).
 - When startup finds no valid link or saved figure, keep the existing new drawing and
   finish initialization. This preserves a file confirmation or Write-up mode selected
   before storage responds. A real document change during confirmation still needs

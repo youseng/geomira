@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { selectExample, openApp, screenOf } from './helpers';
+import { stressText } from '../src/stress';
+import { boardButton, boardPoint, canvas, showBoard } from './present-helpers';
 
 /**
  * Run 9a, note F (SPEC §17: drag frame ≤ 8 ms at 300 objects): a FULL UI drag frame — the
@@ -158,5 +160,80 @@ test('a full UI drag frame at 300 objects (SPEC §17: ≤ 8 ms)', async ({ page,
   await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled();
   await page.getByRole('button', { name: 'Redo', exact: true }).click();
   await expect(source).toHaveValue(after);
+  expect(app.median).toBeLessThanOrEqual(8);
+});
+
+async function tracePresentationDrag(
+  board: ReturnType<typeof canvas>,
+  p: { x: number; y: number },
+) {
+  await board.evaluate(
+    async (c, { x, y, frames }) => {
+      for (let i = 0; i < frames; i++) {
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => {
+            performance.mark(`gm-frame-${String(i)}`);
+            const a = (2 * Math.PI * i) / 60;
+            c.dispatchEvent(
+              new PointerEvent('pointermove', {
+                bubbles: true,
+                pointerId: 1,
+                pointerType: 'mouse',
+                isPrimary: true,
+                buttons: 1,
+                clientX: x + 30 + 20 * Math.cos(a),
+                clientY: y + 20 * Math.sin(a),
+              }),
+            );
+            resolve();
+          }),
+        );
+      }
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50)));
+      performance.mark(`gm-frame-${String(frames)}`);
+    },
+    { ...p, frames: FRAMES + WARMUP },
+  );
+}
+
+// Same trace, same warm-up and same gate as the editor. The presentation uses the
+// 150-object construction and must move the point without changing the camera.
+test('Present drag at 150 objects stays within the editor frame budget', async ({
+  page,
+  browser,
+}, info) => {
+  const errors = await showBoard(page, stressText(150));
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const board = canvas(page);
+  const camera = () =>
+    board.evaluate((c) => ['cx', 'cy', 'zoom'].map((k) => c.getAttribute('data-' + k)));
+  const before = await camera();
+  const reset = boardButton(page, 'Reset');
+  await expect(reset).toBeDisabled();
+  const p = await boardPoint(page, -4.5, -2.5);
+  // M114 overlaps P1's centre. Three CSS pixels left is inside P1 alone at 1280x720.
+  await page.mouse.move(p.x - 3, p.y);
+  await page.mouse.down();
+  await browser.startTracing(page, {
+    categories: ['toplevel', 'devtools.timeline', 'blink.user_timing', 'blink', 'cc'],
+  });
+  await tracePresentationDrag(board, p);
+  const costs = frameCosts(await browser.stopTracing()).slice(WARMUP);
+  await page.mouse.up();
+  const app = stats(costs.map((c) => c.total - c.raster));
+  const json = JSON.stringify({
+    objects: 150,
+    app,
+    raster: stats(costs.map((c) => c.raster)),
+    total: stats(costs.map((c) => c.total)),
+  });
+  console.warn(`Present drag frame (${info.project.name}): ${json}`);
+  info.annotations.push({ type: 'present-frame', description: json });
+  expect(app.frames).toBe(FRAMES);
+  expect(await camera()).toEqual(before);
+  await expect(reset).toBeEnabled();
+  await page.keyboard.press('r');
+  await expect(reset).toBeDisabled();
+  expect(errors).toEqual([]);
   expect(app.median).toBeLessThanOrEqual(8);
 });

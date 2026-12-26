@@ -17,6 +17,14 @@ export interface LiveStyle {
   readonly session: 'start' | 'continue';
 }
 
+export interface LiveView {
+  readonly kind: 'liveView';
+  readonly name: string;
+  readonly field: 'ask' | 'note';
+  readonly value: string | null;
+  readonly session: LiveStyle['session'];
+}
+
 /** The history and document after a live style edit turned `before` into `doc`. */
 export interface LiveCommit {
   readonly doc: Document;
@@ -35,7 +43,7 @@ export function liveCommit(
   label: string,
   before: Document,
   doc: Document,
-  id: number,
+  id: number | string,
   session: LiveStyle['session'],
 ): LiveCommit {
   // The kernel's style edit makes a new document even for the same style: compared by content.

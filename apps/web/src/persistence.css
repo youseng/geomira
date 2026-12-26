@@ -23,3 +23,13 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.original-download {
+  margin-block: 6px;
+}
+
+.workspace-notices .notice-text:has(.original-download) {
+  max-height: min(180px, 35dvh);
+  overflow: auto;
+  padding: 3px;
+}

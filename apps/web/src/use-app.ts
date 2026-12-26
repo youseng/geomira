@@ -115,7 +115,7 @@ export function useApp() {
   const style = useStyleCard(store);
   const { claims, highlight } = useCanvasScene(page, style);
   return {
-    ...{ page, canvasRef, commandRef, setSize, panels, dialog, setDialog, header, size },
+    ...{ ready, page, canvasRef, commandRef, setSize, panels, dialog, setDialog, header, size },
     phone: workspace.view.width <= PHONE_MAX,
     ...{ workspace, searchRef, choose: tools.choose, discover, tools, own, pen, setPen },
     ...useUndrawable(),

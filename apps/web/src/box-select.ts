@@ -6,7 +6,7 @@
 import { inBox } from '@geomira/scene/box';
 import type { Scene } from '@geomira/scene/types';
 import { toWorld, type Rect, type Vec2, type View } from '@geomira/scene/viewport';
-import type { EditorStore } from './store';
+import type { BoardHost } from './board-host';
 
 /** The world rectangle of a box drawn between two canvas points (in any order). */
 export function boxRect(view: View, a: Vec2, b: Vec2): Rect {
@@ -21,7 +21,7 @@ export function boxRect(view: View, a: Vec2, b: Vec2): Rect {
 
 /** Selects what the box holds; an empty box clears the selection (keeps it when `extend`). */
 export function selectBox(
-  store: EditorStore,
+  store: BoardHost,
   scene: Scene,
   view: View,
   a: Vec2,

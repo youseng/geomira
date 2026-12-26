@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useEffect, useRef, useState, type ReactNode } from 'react';
+import { draftPress } from './draft-press';
 import { HeaderIcon, type HeaderIconName } from './HeaderIcon';
 
 export interface MenuProps {
@@ -8,6 +9,8 @@ export interface MenuProps {
   readonly title: string;
   /** Display only the icon while keeping the label accessible. */
   readonly iconOnly?: boolean;
+  /** Pause automatic source applies while choosing Present on a phone. */
+  readonly holdDraft?: (() => () => void) | undefined;
   /** Entries close the disclosure before invoking their action. */
   readonly children: (close: () => void) => ReactNode;
 }
@@ -17,8 +20,9 @@ export interface MenuProps {
  * with aria-expanded and a popover of ordinary buttons and checkboxes, so every entry keeps
  * its role and accessible name. Escape, a click outside or an entry's action closes it.
  */
-export function Menu({ label, glyph, title, iconOnly = false, children }: MenuProps) {
+export function Menu({ label, glyph, title, iconOnly = false, holdDraft, children }: MenuProps) {
   const [open, setOpen] = useState(false);
+  useLayoutEffect(() => (open ? holdDraft?.() : undefined), [open, holdDraft]);
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -47,6 +51,7 @@ export function Menu({ label, glyph, title, iconOnly = false, children }: MenuPr
   return (
     <div
       className={`menu-wrap menu-${glyph}`}
+      data-draft-anchor={holdDraft ? true : undefined}
       ref={box}
       onBlur={(e) => {
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
@@ -54,6 +59,7 @@ export function Menu({ label, glyph, title, iconOnly = false, children }: MenuPr
     >
       <button
         ref={trigger}
+        {...draftPress(holdDraft)}
         type="button"
         className={iconOnly ? 'tb icon' : 'tb'}
         title={title}

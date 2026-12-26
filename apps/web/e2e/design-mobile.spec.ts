@@ -31,6 +31,10 @@ async function inside(page: Page, selector: string): Promise<void> {
 test('screenshot baseline: the phone layout', async ({ page }) => {
   const errors = await openApp(page);
   await nine(page);
+  await test.info().attach('actual native internal phone', {
+    body: await page.screenshot({ animations: 'disabled' }),
+    contentType: 'image/png',
+  });
   await expect(page).toHaveScreenshot('main-phone.png', { maxDiffPixelRatio: 0.01 });
   expect(errors).toEqual([]);
 });

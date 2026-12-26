@@ -21,6 +21,10 @@ test('screenshot baseline: the main screen (nine-point circle)', async ({ page }
   const errors = await openApp(page);
   await example(page, 'nine-point-circle');
   await page.mouse.move(0, 0);
+  await test.info().attach('actual native internal workspace', {
+    body: await page.screenshot({ animations: 'disabled' }),
+    contentType: 'image/png',
+  });
   await expect(page).toHaveScreenshot('main-desktop.png', PAGE_DIFF);
   expect(errors).toEqual([]);
 });
@@ -35,6 +39,13 @@ test('screenshot baseline: the Claims panel after a local test (seed masked)', a
     { timeout: 60_000 },
   );
   await page.mouse.move(0, 0);
+  await test.info().attach('actual native internal claims', {
+    body: await page.screenshot({
+      animations: 'disabled',
+      mask: [page.locator('.verdict-detail')],
+    }),
+    contentType: 'image/png',
+  });
   await expect(page).toHaveScreenshot('claims-desktop.png', {
     ...PAGE_DIFF,
     mask: [page.locator('.verdict-detail')],

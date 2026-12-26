@@ -68,6 +68,8 @@ export interface EditorState {
   readonly viewport: Viewport;
   /** The layer new objects are built in. */
   readonly activeLayer: string;
+  /** Last explicitly chosen view. Resolve against the document before using it. */
+  readonly activeView?: string;
   readonly drag: DragState | null;
   /**
    * Recent edits, oldest first, for the debug report: at most LOG_LENGTH, and when full a UI

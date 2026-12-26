@@ -37,6 +37,7 @@ import * as restoreMod from '../src/restore';
 import * as toolGroupsMod from '../src/tool-groups';
 import * as promptMod from '../src/prompt';
 import * as previewMod from '../src/preview';
+import * as presentMod from '../src/present';
 import * as viewsMod from '../src/views';
 import * as discoveryMod from '../src/discovery';
 import * as styleCardMod from '../src/style-card';
@@ -213,17 +214,38 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
       'selectionSummary',
     ],
   },
+  './present': {
+    module: presentMod,
+    names: [
+      'canReset',
+      'presentAction',
+      'presentDocument',
+      'presentScene',
+      'questionAt',
+      'startPresent',
+      'stepCount',
+    ],
+  },
   './views': {
     module: viewsMod,
     names: [
+      'askFirst',
       'currentView',
       'cycleView',
       'deleteView',
+      'duplicateOpenedView',
+      'openView',
       'renameView',
       'saveView',
+      'selectedPreview',
+      'selectedView',
+      'setViewLayer',
+      'showFromView',
       'suggestedViewName',
       'switchView',
+      'useViewFraming',
       'viewOf',
+      'viewPreviews',
       'viewShown',
     ],
   },

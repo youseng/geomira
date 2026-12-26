@@ -1,5 +1,5 @@
 /**
- * The export job of tex.yml (SPEC §14, Run 9a): for every example (examples/*.geo) and every
+ * The export job of tex.yml (SPEC §14, Run 9a): for every classic example and lesson and every
  * export fixture (tests/fixtures/export/*.geo, and the text boxes of tests/fixtures/export-boxes,
  * ADR-0085, kept apart from the figure baselines of Runs 16a/16b) it writes the standalone TikZ document, the
  * TikZ snippet inside a minimal document, and the standalone Asymptote file with its
@@ -135,6 +135,7 @@ function main(): void {
   mkdirSync(out, { recursive: true });
   const inputs = [
     ...geoFiles('examples', ''),
+    ...geoFiles('examples/lessons', ''),
     ...geoFiles('tests/fixtures/export', 'fixture-'),
     ...geoFiles('tests/fixtures/export-boxes', 'fixture-'),
     ...geoFiles('tests/fixtures/export-conditions', 'fixture-'),

@@ -7,7 +7,7 @@ import { logicalPoint } from './surface-coordinates';
  */
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { zoomViewport, type Size } from '@geomira/scene/viewport';
-import type { EditorStore } from './store';
+import type { BoardHost } from './board-host';
 
 /** Wheel steps of 100 px (one notch) zoom by this factor. */
 const WHEEL_ZOOM = 1.15;
@@ -63,6 +63,8 @@ export function useSurface(
     const canvas = canvasRef.current;
     if (canvas === null) return undefined;
     const resize = () => {
+      // Present temporarily detaches the editor, whose measured view must survive.
+      if (!canvas.isConnected) return;
       const s = {
         width: Math.max(1, canvas.clientWidth),
         height: Math.max(1, canvas.clientHeight),
@@ -89,7 +91,7 @@ export function useSurface(
 /** The wheel zooms about the cursor; a native non-passive listener, so the page does not zoom. */
 export function useWheelZoom(
   canvasRef: RefObject<HTMLCanvasElement | SVGSVGElement | null>,
-  store: EditorStore,
+  store: BoardHost,
   size: Size | null,
 ): void {
   const sizeRef = useRef(size);
