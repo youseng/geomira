@@ -25,7 +25,7 @@ import {
 } from './cursor';
 import { lexLine } from './lexer';
 import { floatLiteral } from './lex-literals';
-import { parseAttrs } from './parse-attrs';
+import { parseAttrs, statementHint } from './parse-attrs';
 import { parseStroke } from './parse-stroke';
 import { parseExpr } from './parse-expr';
 import { parseCommandHead, repeat } from './parse-command';
@@ -129,11 +129,7 @@ function statement(c: Cursor): Statement | undefined {
   if ((t?.kind === 'name' || t?.kind === 'point') && isPunct(c, '=', 1)) return definition(c);
   if ((t?.kind === 'name' || t?.kind === 'point') && isPunct(c, ',', 1)) return branches(c);
   if (t?.kind === 'point') return gluedTarget(c);
-  fail(
-    c,
-    `expected a statement, found ${describe(t)}`,
-    'write name = expression, points A B C, claim …, assume …, or a directive such as @version 1',
-  );
+  fail(c, `expected a statement, found ${describe(t)}`, statementHint(c));
   return undefined;
 }
 
