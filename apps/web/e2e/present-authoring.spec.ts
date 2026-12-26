@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { tab, text } from './helpers';
+import { tab, text, openApp, selectExample } from './helpers';
 import { boardButton, closeBoard, prepareBoard, present } from './present-helpers';
 
 test('Present starts on the chosen question when two views share the same drawing', async ({
@@ -39,5 +39,22 @@ test('Present starts on the chosen question when two views share the same drawin
   expect(after).toContain('[note="PRIVATE_askReflection"]');
   expect(after).toContain('[ask="' + ask + '"]');
   expect(after).not.toContain('ReadThisOnlyOnMyScreen');
+  expect(errors).toEqual([]);
+});
+
+test('adding Present keeps a typical document title readable on a classroom laptop', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const errors = await openApp(page);
+  await selectExample(page, 'nine-point-circle');
+  const bar = page.getByRole('banner');
+  await expect(bar.getByRole('button', { name: 'Present', exact: true })).toBeInViewport();
+  const title = bar.locator('.document-name');
+  await expect(title).toHaveText('Nine-point circle');
+  await page.evaluate(() => document.fonts.ready);
+  expect(await title.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(
+    1,
+  );
   expect(errors).toEqual([]);
 });
