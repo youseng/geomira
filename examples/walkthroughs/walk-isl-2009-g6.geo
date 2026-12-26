@@ -15,7 +15,7 @@
 # Two Euler lines and their midpoints
 
 A = (-4, 0)
-B = (4, 0)
+B = (4, 0) [label_angle=301, label_dist=9]
 P = (3.15, 5.6)
 pa = segment(A, P) [color=gray]
 D = on(pa, 0.14)
@@ -42,7 +42,7 @@ T = translate(D, A, B) [color=orange, layers=translate]
 dt = segment(D, T) [color=orange, layers=translate]
 ct = segment(C, T) [color=purple, width=2, layers=translate]
 
-M = midpoint(H_1, H_2) [color=purple, layers=midpoint]
+M = midpoint(H_1, H_2) [color=purple, label_angle=80, label_dist=9, layers=midpoint]
 S = intersect(u, v) [color=teal, layers=midpoint]
 
 ms = segment(M, S) [color=purple, layers=direction]

@@ -21,7 +21,7 @@ abc = polygon(A, B, C)
 w = incircle(A, B, C) [color=gray]
 Z = foot(center(w), line(A, B))
 Y = foot(center(w), line(A, C))
-G = intersect(line(B, Y), line(C, Z))
+G = intersect(line(B, Y), line(C, Z)) [label_angle=175, label_dist=8]
 R = translate(Y, C, B)
 S = translate(Z, B, C)
 s_1 = segment(B, Y) [color=gray]
@@ -33,13 +33,13 @@ s_6 = segment(S, C) [color=teal]
 s_7 = segment(G, R) [color=purple, layers=result]
 s_8 = segment(G, S) [color=purple, layers=result]
 
-X = foot(center(w), B, C) [color=orange, layers=local]
+X = foot(center(w), B, C) [color=orange, label_angle=217, label_dist=9, layers=local]
 
 ex = excircle(A, B, C) [color=orange, dash=dashed, layers=outer]
 J = center(ex) [color=orange, layers=outer]
 P = foot(J, A, B) [layers=outer]
 Q = foot(J, A, C) [layers=outer]
-T = foot(J, B, C) [layers=outer]
+T = foot(J, B, C) [label_angle=316, label_dist=9, layers=outer]
 bp = segment(B, P) [color=orange, layers=outer]
 cq = segment(C, Q) [color=orange, layers=outer]
 

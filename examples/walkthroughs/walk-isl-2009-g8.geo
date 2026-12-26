@@ -49,7 +49,7 @@ f3 = segment(I_3, foot(I_3, g)) [color=purple, width=2, layers=ends]
 j = perp(I_1, line(I_2, I_3)) [color=blue, layers=heights]
 l = perp(I_3, line(I_1, I_2)) [color=purple, layers=heights]
 
-H = orthocenter(I_1, I_2, I_3) [color=orange, layers=good]
+H = orthocenter(I_1, I_2, I_3) [color=orange, label_angle=137, label_dist=9, layers=good]
 
 C_2 = (20, 24) [label="C", layers=other]
 D_2 = (0, 9) [label="D", layers=other]
@@ -64,5 +64,5 @@ tri2 = polygon(I_1, I_4, I_5) [color=gray, dash=dashed, layers=other]
 
 j2 = perp(I_1, line(I_4, I_5)) [color=blue, layers=alternate]
 l2 = perp(I_5, line(I_1, I_4)) [color=purple, layers=alternate]
-H_2 = orthocenter(I_1, I_4, I_5) [label="H", color=orange, label_angle=175, label_dist=11, layers=alternate]
+H_2 = orthocenter(I_1, I_4, I_5) [label="H", color=orange, label_angle=135, label_dist=9, layers=alternate]
 gap = segment(H_2, foot(H_2, g)) [color=orange, width=2, layers=alternate]

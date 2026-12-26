@@ -40,7 +40,7 @@ as = segment(A, S) [color=purple, layers=tangent]
 so = segment(S, O) [color=purple, layers=tangent]
 sb = segment(S, B) [color=gray, layers=tangent]
 
-M = midpoint(B, C) [layers=base]
+M = midpoint(B, C) [label_angle=270, label_dist=9, layers=base]
 om = segment(O, M) [color=teal, layers=base]
 
 am = segment(A, M) [color=teal, width=2, layers=answer]

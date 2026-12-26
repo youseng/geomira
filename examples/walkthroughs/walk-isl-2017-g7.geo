@@ -53,7 +53,7 @@ Y = intersect(y_1, y_2) [layers=ypoints]
 s_1 = segment(X, I) [color=purple, layers=first]
 s_2 = segment(I, Y) [color=purple, layers=second]
 
-T = foot(I_b, A, C) [color=orange, layers=pivot]
+T = foot(I_b, A, C) [color=orange, label_angle=300, label_dist=8, layers=pivot]
 
 tri1 = circle(I_b, foot(I_b, A, C)) [color=orange, dash=dashed, layers=touch]
 tri2 = circle(I_d, foot(I_d, A, C)) [color=orange, dash=dashed, layers=touch]
