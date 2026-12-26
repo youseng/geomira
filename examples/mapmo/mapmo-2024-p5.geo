@@ -14,7 +14,7 @@ d = mark_right(A, D, B) [color=gray]
 I_1 = incenter(A, B, D) [label_angle=260, label_dist=6]
 I_2 = incenter(A, C, D) [label_angle=25, label_dist=16]
 H_1 = orthocenter(A, B, I_1)
-H_2 = orthocenter(A, C, I_2) [label_angle=110, label_dist=21]
+H_2 = orthocenter(A, C, I_2) [label_angle=203, label_dist=11]
 u = circumcircle(A, I_1, H_1) [color=blue, dash=dashed]
 v = circumcircle(A, I_2, H_2) [color=teal, dash=dashed]
 X = intersect(u, v, other(A))

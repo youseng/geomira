@@ -7,10 +7,10 @@
 
 w = circle((0, 0), 4) [color=gray]
 P_1 = on(w, 5)
-P_2 = on(w, 82)
-P_3 = on(w, 125)
-P_4 = on(w, 189)
-P_5 = on(w, 236)
+P_2 = on(w, 90)
+P_3 = on(w, 180)
+P_4 = on(w, 218)
+P_5 = on(w, 267)
 P_6 = on(w, 318)
 q = polygon(P_1, P_2, P_3, P_4, P_5, P_6)
 X = (1.25, 0.75)

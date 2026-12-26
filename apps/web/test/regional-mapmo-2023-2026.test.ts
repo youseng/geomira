@@ -99,10 +99,15 @@ check('mapmo-2025-p5', (d) => {
   const vertices = ['P_1', 'P_2', 'P_3', 'P_4', 'P_5', 'P_6'];
   const trial = moved('mapmo-2025-p5', ['X', -1, 1]).d;
   expect(trial.point('X')).not.toEqual(d.point('X'));
-  for (const p of vertices) expect(trial.point(p)).toEqual(d.point(p));
-  for (const figure of [d, trial]) {
+  d.convex(vertices, 'X');
+  trial.convex(vertices, 'X');
+  const a = d.point('P_2');
+  const b = d.point('P_3');
+  const edge = moved('mapmo-2025-p5', ['X', (a.x + b.x) / 2, (a.y + b.y) / 2]).d;
+  edge.midpoint('X', 'P_2', 'P_3');
+  for (const figure of [d, trial, edge]) {
+    for (const p of vertices) expect(figure.point(p)).toEqual(d.point(p));
     figure.cyclicOrder('w', ...vertices);
-    figure.convex(vertices, 'X');
     for (const [arm, p] of [
       ['a', 'P_1'],
       ['b', 'P_2'],
