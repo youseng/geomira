@@ -8,7 +8,7 @@
 @layer track [visible=false]
 @layer next [visible=false]
 @layer point [visible=false]
-@view start [layers=main,-centres,-base,-power,-feet,-track,-next,-point] [ask="How can the two circles tell us whether any test point W lies on XY? Try subtracting their powers at W."] [note="Let F(W) be the power of W to the blue circle minus its power to the teal circle. Since each power is the squared distance to a centre minus a squared radius, their difference has no quadratic term. It is affine in W, meaning a linear expression plus a constant. Its zero line is XY because the circles are distinct and share X and Y."]
+@view start [layers=main,-centres,-base,-power,-feet,-track,-next,-point] [ask="How can the two circles tell us whether any test point W lies on XY? Call the blue power minus the teal one F(W)."] [note="Let F(W) be the power of W to the blue circle minus its power to the teal circle. Since each power is the squared distance to a centre minus a squared radius, their difference has no quadratic term. It is affine in W, meaning a linear expression plus a constant. Its zero line is XY because the circles are distinct and share X and Y."]
 @view base [layers=main,centres,base,-power,-feet,-track,-next,-point] [ask="Take C = (0,0), D = (1,0), X = (x,0). For W = (w,0) what is F(W) by the two secant products?"] [note="Use signed lengths along CD. The two products are w(w−x) and (w−1)(w−x), so F(W) = w−x. In particular F increases by exactly h under a horizontal shift by h. Affineness makes this true at every height."]
 @view other [layers=main,-centres,base,power,-feet,-track,-next,-point] [ask="F increases by one per horizontal unit. To find XY at the height of A, what is F(A) along the other secant AX?"] [note="The products on AX give F(A) = (AK−AL)·AX. Use the intended second intersections K and L, distinct from A. These lengths can be replaced by projections because B and E are equidistant from the endpoints of the respective chords."]
 @view feet [layers=main,-centres,-base,power,feet,-track,-next,-point] [ask="Let H,J bisect AK,AL. Why is AK·AX = 2(B−A)·(X−A) in vector notation? Find the matching expression for AL·AX."] [note="BH is perpendicular to AX and H bisects AK. The dot product of B−A with X−A is AH times AX, hence half the required product. Similarly AL·AX = 2(E−A)·(X−A). Subtracting gives F(A) = 2(B−E)·(X−A)."]
@@ -24,8 +24,8 @@ C = (-3, 0)
 D = (3, 0)
 E = (4.5, 4.2)
 pentagon = polygon(A, B, C, D, E)
-cd = segment(C, D)
-X = on(cd, 7/10) [label_angle=290, label_dist=19]
+t = param(68, 74, 70)
+X = divide(C, D, t / 100) [label_angle=290, label_dist=19]
 ax = segment(A, X)
 K = intersect(ax, circle(B, A), other(A))
 L = intersect(ax, circle(E, A), other(A))
