@@ -18,6 +18,15 @@ const archive = new Map(CONTEST_EXAMPLES.map((e) => [e.id, e]));
 const find = (q: string, f = lessons) =>
   browse(all, { ...f, ...searchChange(q, f) }).map((e) => e.id);
 
+it('covers each 2006–25 plane geometry paper entry, excluding the triangulation count', () => {
+  const core = (id: string) => /^(?:imo|isl)-(?:200[6-9]|201\d|202[0-5])-/u.test(id);
+  const expected = [...archive.keys()].filter((id) => core(id) && id !== 'isl-2015-g8');
+  const included = walks.map((e) => e.id.slice('walk-'.length)).filter(core);
+  expect(expected.filter((id) => id.startsWith('imo-'))).toHaveLength(33);
+  expect(expected.filter((id) => id.startsWith('isl-'))).toHaveLength(151);
+  expect(included.sort()).toEqual(expected.sort());
+});
+
 it('opens a paired lesson from Lessons, a contest code from the archive, and a direct link', () => {
   expect(walks.length).toBeGreaterThan(0);
   expect(browse(all, lessons)).toHaveLength(walks.length + 6);
