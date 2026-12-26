@@ -22,7 +22,7 @@ D = (-5, 0)
 C = (5, 0)
 A = (1, 6)
 ab = parallel(A, line(D, C)) [color=gray, dash=dashed]
-B = on(ab, 1/2)
+B = on(ab, 3/8)
 q = polygon(A, B, C, D)
 P = intersect(line(A, D), line(B, C))
 s_1 = segment(P, D) [color=gray]
@@ -47,7 +47,7 @@ po = segment(P, O) [color=orange, layers=one]
 cx = segment(C, X) [color=orange, layers=one]
 
 N = circumcenter(A, B, D) [color=teal, layers=two]
-J = circumcenter(P, D, Y) [color=purple, layers=two]
+J = circumcenter(P, D, Y) [color=purple, label_angle=330, label_dist=9, layers=two]
 j = circle(J, P) [color=purple, layers=two]
 pn = segment(P, N) [color=purple, layers=two]
 dy = segment(D, Y) [color=purple, layers=two]
