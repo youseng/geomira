@@ -269,7 +269,9 @@ const frameWithout: Readonly<Record<string, readonly string[]>> = {
   'ISL 2010 G7': ['γ_1', 'γ_2', 'γ_3'],
 };
 export function openingScene(title: string | undefined, scene: Scene): Scene {
-  const circles = title && Object.hasOwn(frameWithout, title) ? frameWithout[title] : undefined;
+  // The companion's title appends its teaching question after the same paper code.
+  const code = title?.split(' · ', 1)[0];
+  const circles = code && Object.hasOwn(frameWithout, code) ? frameWithout[code] : undefined;
   if (!circles) return scene;
   const primitives = scene.primitives.filter(
     (p) => p.shape.kind !== 'circle' || !circles.includes(p.name),
