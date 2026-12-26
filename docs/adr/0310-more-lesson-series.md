@@ -35,6 +35,11 @@ another level gets walkthroughs, split the teaching series by level
 before adding those files. Direct links and the round-trip tests must
 still select exactly one file.
 
+The original mobile lesson test now selects the exact accessible name
+“Miquel point Lesson”. A substring would also match USA TSTST 2019 P5.
+Both titles should stay discoverable. The test still starts with the full
+list and checks the touch targets, presentation and editable copy.
+
 The additional teaching files increase the offline download. The files
 use the same portable format as the editor, remain available without a
 network and can be edited or presented locally. No migration, dependency

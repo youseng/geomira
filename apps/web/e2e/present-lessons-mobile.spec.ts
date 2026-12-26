@@ -9,7 +9,7 @@ test('the phone can start a lesson and still open it for editing', async ({ page
   await examples.tap();
   const dialog = page.getByRole('dialog', { name: 'Examples' });
   await dialog.getByLabel('Collection', { exact: true }).selectOption({ label: 'Lessons' });
-  const choice = dialog.getByRole('option', { name: /Miquel point.*Lesson/u });
+  const choice = dialog.getByRole('option', { name: 'Miquel point Lesson', exact: true });
   await choice.tap();
   const present = dialog.getByRole('button', { name: 'Present', exact: true });
   const open = dialog.getByRole('button', { name: 'Open example' });
