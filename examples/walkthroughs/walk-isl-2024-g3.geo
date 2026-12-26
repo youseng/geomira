@@ -21,8 +21,8 @@
 # A circle tangent at a side midpoint
 
 A = (-4, 0)
-B = (4, 0)
-M = midpoint(A, B)
+B = (4, 0) [label_angle=210, label_dist=8]
+M = midpoint(A, B) [label_angle=245, label_dist=11]
 w = circle(homothety(rotate(B, M, 90), M, 7/4), M) [color=gray]
 C = on(w, 0)
 E = on(w, 170)
@@ -30,10 +30,10 @@ u = circumcircle(A, M, E) [color=blue, layers=given]
 v = circumcircle(B, M, C) [color=teal, layers=given]
 D = intersect(u, v, other(M))
 q = polygon(A, B, C, D, E)
-K = intersect(line(A, D), line(M, E))
-L = intersect(line(B, D), line(M, C))
-P = intersect(line(E, C), line(D, rotate(C, D, -angle(A, D, B))))
-Q = intersect(line(E, C), line(D, rotate(E, D, angle(A, D, B))))
+K = intersect(line(A, D), line(M, E)) [label_angle=200, label_dist=11]
+L = intersect(line(B, D), line(M, C)) [label_angle=85, label_dist=11]
+P = intersect(line(E, C), line(D, rotate(C, D, -angle(A, D, B)))) [label_angle=70, label_dist=6]
+Q = intersect(line(E, C), line(D, rotate(E, D, angle(A, D, B)))) [label_angle=205, label_dist=8]
 s_1 = segment(A, D) [color=blue]
 s_2 = segment(M, E) [color=blue]
 s_3 = segment(D, P) [color=blue]
@@ -65,6 +65,6 @@ ext_BS = segment(B, S) [color=gray, layers=cross]
 ext_RM = segment(R, M) [color=gray, layers=cross]
 ext_SM = segment(S, M) [color=gray, layers=cross]
 
-T = intersect(z, y) [color=orange, layers=finish]
+T = intersect(z, y) [color=orange, label_angle=340, label_dist=6, layers=finish]
 kl = segment(K, L) [color=orange, layers=finish]
 mt = segment(M, T) [color=orange, layers=finish]

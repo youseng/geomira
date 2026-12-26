@@ -11,7 +11,7 @@
 @layer second [visible=false]
 @layer result [visible=false]
 @view step_1 [layers=main,cross,rings,-pairs,-polar,-angle,-match,-first,-second,-result] [ask="Here N = M_A, U = M_C and V = M_B. What would equal ratios SP/SQ, IP/IQ and DP/DQ say about the center?"] [note="The locus ZP/ZQ = k for a positive k ≠ 1 is a circle centered on PQ. Look for a common ratio by comparing the three circles through S and X. For example SP/SQ = |sin ∠SXP / sin ∠SXQ| by the chord formula. The lines XP, XB, XU coincide and so do XQ, XC, XV. Hence SP/SQ = SB/SC = SU/SV."]
-@view step_2 [layers=main,cross,rings,pairs,-polar,-angle,-match,-first,-second,-result] [ask="SP/SQ = SB/SC = SU/SV by the chord formula at X. Can we replace the distances from S by two chords of ABC?"] [note="Use directed angles modulo 180°. We have ∠BSC = ∠BXC = ∠UXV = ∠USV, so ∠BSU = ∠CSV. With SB/SC = SU/SV, this gives directly similar triangles SBU and SCV. We obtain SP/SQ = BU/CV. For the other two ratios we need to locate P on BU and Q on CV. Look for an angle involving N, since the circle through N determines both points."]
+@view step_2 [layers=main,cross,rings,pairs,-polar,-angle,-match,-first,-second,-result] [ask="SP/SQ = SB/SC = SU/SV by the chord formula at X. Can we replace the distances from S by two chords of ABC?"] [note="Use directed angles modulo 180°. We have ∠BSC = ∠BXC = ∠UXV = ∠USV, so ∠BSU = ∠CSV. Also ∠BUS = ∠XUS = ∠XVS = ∠CVS by the circle through X,U,V,S. Thus triangles SBU and SCV are directly similar by AA. We obtain SP/SQ = BU/CV. For the other two ratios we need to locate P on BU and Q on CV. Look for an angle involving N, since the circle through N determines both points."]
 @view step_3 [layers=main,cross,rings,-pairs,polar,-angle,-match,-first,-second,-result] [ask="SP/SQ = BU/CV. Let H be the center of ABC and Y = UV ∩ BC. Why is S the foot from H to XY?"] [note="Use vectors from H and radius R. The diagonal triangle IXY of the cyclic quadrilateral BCVU is self-polar, so I·X = I·Y = X·Y = R². To see this, use origin I temporarily and basis IB, IC. By power, V = (−p/IB², 0), U = (0, −p/IC²) with p = R² − IH². Adding the equations of BU and CV or those of BC and UV gives x(1 − IB²/p) + y(1 − IC²/p) = 2. Since 2 IH·IB = IB² − p and likewise for C, this means IH·IZ = −p for Z = X,Y. Returning to H gives I·Z = R². Repeat at X with signed p for X·Y. Inversion about X with squared radius XB·XU = XH² − R² swaps B,U and C,V. It sends the circles XBC, XUV to UV, BC, so sends S to Y. Now XS·XY = XH² − R² = vector XH·XY, hence HS ⟂ XY."]
 @view step_4 [layers=main,cross,-rings,-pairs,polar,angle,-match,-first,-second,-result] [ask="S is the foot on XY. Why does HS·HI = HN², and how does that give ∠NPB = ∠CDA?"] [note="The equations I·X = I·Y = R² show HI ⟂ XY, so H,S,I are collinear and HS·HI = R² = HN². Thus triangles HSN and HNI are mirror similar. On the purple circle ∠NPB = ∠NPX = ∠NSX = ∠NSH + 90° = ∠HNI + 90° = ∠CDA, since HN ⟂ BC and A,I,D,N are collinear. Likewise ∠NQC = ∠BDA."]
 @view step_5 [layers=main,-cross,-rings,-pairs,-polar,-angle,match,-first,-second,-result] [ask="We have ∠NPB = ∠CDA. In the similarity from UPN to ADC, which point corresponds to B?"] [note="We also have ∠PUN = ∠BUN = ∠BAN = ∠DAC, so the similarity is direct. Since ∠UNB = ∠UCB = ∠ICD = ∠ACI, the image of B is I on AD. Thus B lies between U and P, and BP/BU = ID/IA = t. Interchanging B,C and U,V gives C between V and Q with CQ/CV = t. These equal extensions let us transfer similarities to P and Q."]
@@ -20,26 +20,26 @@
 @view step_8 [layers=main,-cross,-rings,-pairs,-polar,-angle,-match,-first,-second,result] [ask="The three ratios equal k = IB/IC. Why is k ≠ 1, and where does the ratio equation place the center?"] [note="If IB = IC then the base angles B/2 and C/2 in IBC agree, contradicting AB < AC. Expanding |Z − P|² = k²|Z − Q|² and completing the square gives center O = (P − k²Q)/(1 − k²) on PQ. This circle contains S, I and D, so O is their circumcenter. For comparison, k = 1 would give the perpendicular bisector of PQ."]
 # Three angle bisectors extended to the circumcircle
 
-A = (-1.6, 4.7)
-B = (-4, 0) [label_angle=180, label_dist=8]
-C = (4, 0) [label_angle=31, label_dist=8]
+A = (-2.5, 2.6)
+B = (-4, 0) [label_angle=150, label_dist=6]
+C = (4, 0)
 abc = polygon(A, B, C)
-I = incenter(A, B, C) [label_angle=209, label_dist=8]
+I = incenter(A, B, C) [label_angle=15, label_dist=8]
 w = circumcircle(A, B, C) [color=gray]
 M_A = intersect(line(A, I), w, other(A)) [label="N"]
 M_B = intersect(line(B, I), w, other(B)) [label="V"]
-M_C = intersect(line(C, I), w, other(C)) [label="U", label_angle=121, label_dist=8]
-D = intersect(line(A, I), line(B, C)) [label_angle=334, label_dist=8]
-X = intersect(line(B, M_C), line(C, M_B))
+M_C = intersect(line(C, I), w, other(C)) [label="U", label_angle=110, label_dist=6]
+D = intersect(line(A, I), line(B, C)) [label_angle=250, label_dist=7]
+X = intersect(line(B, M_C), line(C, M_B)) [layers=cross]
 s_1 = segment(A, M_A) [color=gray, dash=dashed]
 s_2 = segment(B, M_B) [color=gray, dash=dashed]
 s_3 = segment(C, M_C) [color=gray, dash=dashed]
 u = circumcircle(X, M_B, M_C) [color=blue, layers=rings]
 v = circumcircle(X, B, C) [color=teal, layers=rings]
-S = intersect(u, v, other(X))
+S = intersect(u, v, other(X)) [layers=cross,result]
 z = circumcircle(S, X, M_A) [color=purple, layers=cross]
-P = intersect(line(B, X), z, other(X)) [label_angle=260, label_dist=8]
-Q = intersect(line(C, X), z, other(X)) [label_angle=320, label_dist=8]
+P = intersect(line(B, X), z, other(X)) [label_angle=210, label_dist=8]
+Q = intersect(line(C, X), z, other(X))
 b = line(B, X) [color=blue, layers=cross]
 j = line(C, X) [color=teal, layers=cross]
 O = circumcenter(S, I, D) [color=orange, layers=result]
@@ -52,7 +52,7 @@ c_SM_B = segment(S, M_B) [color=teal, layers=pairs]
 c_SP = segment(S, P) [color=orange, layers=pairs]
 c_SQ = segment(S, Q) [color=orange, layers=pairs]
 
-H = circumcenter(A, B, C) [color=orange, label_angle=20, label_dist=8, layers=polar]
+H = circumcenter(A, B, C) [color=orange, layers=polar]
 Y = intersect(line(B, C), line(M_C, M_B)) [color=orange, layers=polar]
 xy = segment(X, Y) [color=orange, layers=polar]
 yc = segment(Y, C) [color=teal, dash=dashed, layers=polar]

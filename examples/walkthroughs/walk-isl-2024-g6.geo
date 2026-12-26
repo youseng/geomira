@@ -18,14 +18,14 @@
 @view step_8 [layers=main,bisect,-tangents,pole,axis,-radii,-result,limit] [ask="If TX and TY mean full lines, let T approach F from outside Γ along DT. Where do the two cuts U,V on BC go?"] [note="Here F is the point of Γ on DT above BC. As T approaches F the two tangents tend to the tangent at F. Because F is on the polar of L, that tangent passes through L. Thus U and V both approach L, to the left of B. The T-excenter projects between U and V, but below BC the internal bisector has x greater than that of K. So the flanking condition matters. For an explicit example take A=(−3,7), B=(−4,0), C=(4,0). Then O=(0,3), R=5 and the internal and external bisectors meet BC at x=−2/3 and x=−24. Take T=(−49/30,116/15). We have OT² = 25 + 65/900 and vector OL·OT = 25, so XY goes through L. A tangent slope s satisfies (142 + 49s)² = 22500(1 + s²) by distance from O. Both roots are positive with sum 13916/20099 < 1, so both intercepts −49/30 − 116/(15s) are left of B. The pictured argument requires the rays TU,TV to enclose Γ."]
 # Two tangents through a point above the base
 
-A = (-3.5, 6.2)
-B = (-4, 0) [label_angle=299, label_dist=8]
+A = (-3.5, 7.1)
+B = (-4, 0) [label_angle=265, label_dist=7]
 C = (4, 0)
 abc = polygon(A, B, C)
 Γ = circumcircle(A, B, C) [color=blue, label="Γ"]
 L = intersect(ext_bisector(B, A, C), line(B, C))
-X = on(Γ, 40)
-Y = intersect(line(L, X), Γ, other(X)) [label_angle=154, label_dist=8]
+X = on(Γ, 38) [label_angle=340, label_dist=8]
+Y = intersect(line(L, X), Γ, other(X)) [label_angle=160, label_dist=9]
 T = intersect(tangent(X, Γ), tangent(Y, Γ))
 U = intersect(line(T, X), line(B, C))
 V = intersect(line(T, Y), line(B, C)) [label_angle=213, label_dist=8]
@@ -39,16 +39,16 @@ x = line(T, X) [color=teal]
 y = line(T, Y) [color=teal]
 s_4 = segment(A, J) [color=purple, layers=result]
 
-M = arc_midpoint(Γ, B, C) [color=blue, label_angle=328, label_dist=8, layers=bisect]
-K = intersect(line(A, M), m) [color=orange, label_angle=21, label_dist=8, layers=bisect]
+M = arc_midpoint(Γ, B, C) [color=blue, label_angle=200, label_dist=7, layers=bisect]
+K = intersect(line(A, M), m) [color=orange, label_angle=140, label_dist=6, layers=bisect]
 am = segment(A, M) [color=orange, layers=bisect]
 mb = segment(M, B) [color=blue, layers=bisect]
 mc = segment(M, C) [color=blue, layers=bisect]
 
-db = tangent(B, Γ) [color=gray, layers=tangents]
-dc = tangent(C, Γ) [color=gray, layers=tangents]
+db = segment(D, B) [color=gray, layers=tangents]
+dc = segment(D, C) [color=gray, layers=tangents]
 
-O = circumcenter(A, B, C) [color=blue, label_angle=31, label_dist=8, layers=pole]
+O = circumcenter(A, B, C) [color=blue, label_angle=20, label_dist=11, layers=pole,radii]
 ol = segment(O, L) [color=blue, dash=dashed, layers=pole]
 ox = segment(O, X) [color=blue, layers=pole]
 ob = segment(O, B) [color=blue, layers=pole]
