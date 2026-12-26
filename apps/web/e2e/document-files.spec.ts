@@ -293,6 +293,7 @@ test('a file at the warning threshold can be saved, then reopened with its full 
   page,
 }) => {
   await openApp(page, './index.html');
+  await saved(page);
   // Inspect the downloaded bytes without also laying out a 2 MiB line in the script editor.
   await page.getByRole('tab', { name: 'Objects', exact: true }).click();
   const limit = 2 * 1024 * 1024;

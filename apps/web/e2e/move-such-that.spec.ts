@@ -1,6 +1,15 @@
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import { command, openApp, tool, text, clickWorld, dragWorld, selectExample } from './helpers';
+import {
+  expectSavedFigure,
+  command,
+  openApp,
+  tool,
+  text,
+  clickWorld,
+  dragWorld,
+  selectExample,
+} from './helpers';
 test('plots both loci, snaps the selected intersection and reopens the same figure', async ({
   page,
 }) => {
@@ -63,6 +72,7 @@ test('opens the tangent-circle diagram and snaps A at the ratio and concurrency 
   page,
 }) => {
   const errors = await openApp(page);
+  await expectSavedFigure(page);
   const fixture = fileURLToPath(
     new URL('../../../packages/editor/test/fixtures/move-tangent-circles.geo', import.meta.url),
   );

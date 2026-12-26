@@ -31,6 +31,11 @@ empty page can block opening altogether when local storage is unavailable.
 
 The browser tests for a new page, a received file and a first lesson use
 the loaded title, data or drawing to check that the file arrived directly.
+They wait for startup recovery to settle and verify the starting title.
+A second hosted tab restores the sender's saved document and must ask
+before replacing it. A hosted page receiving an offline file starts empty.
+The delayed startup tests continue to hold storage open to check both
+outcomes when recovery is still pending.
 The threshold test adds an identifying title while constructing exactly the
 same byte count. The lecture-ink round trip still confirms **New document**
 before the first drawing is cleared. It waits for the text on the new blank

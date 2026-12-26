@@ -1,3 +1,4 @@
+import { expectSavedFigure } from './helpers';
 import { readFile } from 'node:fs/promises';
 import { expect, type Page } from '@playwright/test';
 
@@ -30,10 +31,11 @@ export async function downloadSharedGeo(page: Page) {
 export async function openSharedGeo(
   page: Page,
   file: Awaited<ReturnType<typeof downloadSharedGeo>>,
-  replace = false,
+  existingTitle?: string,
 ) {
+  await expectSavedFigure(page, existingTitle);
   await page.getByLabel('Open .geo file', { exact: true }).setInputFiles(file);
-  if (replace)
+  if (existingTitle !== undefined)
     await page
       .getByRole('dialog', { name: 'Document files' })
       .getByRole('button', { name: 'Continue' })

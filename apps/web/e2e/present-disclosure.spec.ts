@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openApp, textArea } from './helpers';
+import { expectSavedFigure, openApp, textArea } from './helpers';
 import { canvas, closeBoard, present } from './present-helpers';
 import { pinSceneFont } from './scene-font';
 
@@ -29,6 +29,7 @@ const privateSource = [
 ].join('\n');
 
 async function openFile(page: Page, source: string, name: string, replace = false) {
+  if (!replace) await expectSavedFigure(page);
   await page.getByLabel('Open .geo file', { exact: true }).setInputFiles({
     name,
     mimeType: 'text/plain',

@@ -5,7 +5,7 @@ import { createRegistry } from '@geomira/kernel/registry';
 import { parsePortable, printPortable } from '@geomira/lang/portable';
 import { decodeShare, encodeShare, encodeShareChecked } from '@geomira/editor/share';
 import type { RecoveryState, Revision } from '@geomira/editor/persistence';
-import { openApp, textArea } from './helpers';
+import { expectSavedFigure, openApp, textArea } from './helpers';
 import { openOffline } from './present-offline';
 import { currentText, readRecovery } from './recovery-helpers';
 
@@ -63,6 +63,7 @@ async function download(page: Page, trigger: Locator) {
 }
 
 async function load(page: Page, content: Buffer = Buffer.from(lesson), replace = false) {
+  if (!replace) await expectSavedFigure(page);
   await page.getByLabel('Open .geo file', { exact: true }).setInputFiles({
     name: 'lesson.geo',
     mimeType: 'text/plain',
