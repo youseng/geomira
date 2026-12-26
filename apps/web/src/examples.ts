@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 /** Built into the web app and the offline file. Browsing never needs a network request. */
 import type { Scene } from '@geomira/scene/types';
+import { nationalDetails } from './national-examples';
 import { regionalDetails } from './regional-examples';
 import { stressText } from './stress';
 
@@ -126,9 +127,17 @@ const regional = import.meta.glob<string>('../../../examples/{igo,apmo,rmm,egmo,
   eager: true,
 });
 
-function regionalExample([file, text]: [string, string]) {
-  const details = regionalDetails(fileId(file));
-  const [caption, ...notes] = Array.from(text.matchAll(/^# (.+)$/gmu), (m) => m[1]);
+const national = import.meta.glob<string>(
+  '../../../examples/{usamo,usatst,tstst,chinatst,cmo,vntst,irantst}/*.geo',
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+);
+
+function archiveEntry([file, text]: [string, string], details: ReturnType<typeof regionalDetails>) {
+  const [caption, ...notes] = Array.from(text.matchAll(/^# (?!Source: )(.+)$/gmu), (m) => m[1]);
   if (!caption) throw new Error('Missing caption for ' + file);
   const placement = placements(text);
   const guide = placement.moved ? '' : notes.join(' ');
@@ -136,7 +145,7 @@ function regionalExample([file, text]: [string, string]) {
 }
 const levelOrder = ['', 'Elementary', 'Intermediate', 'Advanced'];
 export const REGIONAL_EXAMPLES = Object.entries(regional)
-  .map(regionalExample)
+  .map((entry) => archiveEntry(entry, regionalDetails(fileId(entry[0]))))
   .sort(
     (a, b) =>
       a.collection.localeCompare(b.collection) ||
@@ -145,7 +154,21 @@ export const REGIONAL_EXAMPLES = Object.entries(regional)
       Number(a.number) - Number(b.number),
   );
 
-export const CONTEST_EXAMPLES = [...IMO_EXAMPLES, ...ISL_EXAMPLES, ...REGIONAL_EXAMPLES];
+export const NATIONAL_EXAMPLES = Object.entries(national)
+  .map((entry) => archiveEntry(entry, nationalDetails(fileId(entry[0]), entry[1])))
+  .sort(
+    (a, b) =>
+      a.collection.localeCompare(b.collection) ||
+      b.year.localeCompare(a.year) ||
+      Number(a.number) - Number(b.number),
+  );
+
+export const CONTEST_EXAMPLES = [
+  ...IMO_EXAMPLES,
+  ...ISL_EXAMPLES,
+  ...REGIONAL_EXAMPLES,
+  ...NATIONAL_EXAMPLES,
+];
 
 /** A trusted link from the catalogue. Never activate a link from the note itself. */
 export function problemForWriteUp(source: string) {

@@ -5,13 +5,22 @@ import { runCommand } from '@geomira/editor/command';
 import { prepareMove, applyMove, refineMove } from '@geomira/editor/move-such-that';
 import { parsePortable, printPortable } from '@geomira/lang/portable';
 import { currentClaims } from '../src/claim-current';
-import { IMO_EXAMPLES, REGIONAL_EXAMPLES, problemForWriteUp } from '../src/examples';
+import {
+  IMO_EXAMPLES,
+  NATIONAL_EXAMPLES,
+  REGIONAL_EXAMPLES,
+  problemForWriteUp,
+} from '../src/examples';
 import { figureOf } from '../src/figure';
 import { createWriteUpFormatter } from '../src/writeup-layout';
 import { registry } from './helpers';
 
 const format = createWriteUpFormatter();
-const editions = [...REGIONAL_EXAMPLES, ...IMO_EXAMPLES.filter(({ year }) => year < '2015')];
+const editions = [
+  ...REGIONAL_EXAMPLES,
+  ...NATIONAL_EXAMPLES,
+  ...IMO_EXAMPLES.filter(({ year }) => year < '2015'),
+];
 
 it('registers a single source per contest, year, level and position', () => {
   const titles = editions.map((e) => e.title);
