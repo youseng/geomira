@@ -1,0 +1,36 @@
+@version 2
+@writeup "## Vietnam TST 2023 P3\n\nLet $ABC$ be an acute, non-isosceles triangle with circumcircle $(O)$. $BE, CF$ are the heights of $\\triangle ABC$, and $BE, CF$ intersect at $H$. Let $M$ be the midpoint of $AH$, and $K$ be the point on $EF$ such that $HK \\perp EF$. A line not going through $A$ and parallel to $BC$ intersects the minor arc $AB$ and $AC$ of $(O)$ at $P$, $Q$, respectively.\n\nShow that the tangent line of $(CQE)$ at $E$, the tangent line of $(BPF)$ at $F$, and $MK$ concur.\n"
+@title "Vietnam TST 2023 P3"
+# A parallel chord and tangents at two altitude feet
+# Source: https://artofproblemsolving.com/community/c6h3051855p27497504
+
+B = (-4, 0)
+C = (4, 0)
+A = (-1.5, 6.75)
+abc = polygon(A, B, C)
+
+O = circumcenter(A, B, C)
+w = circle(O, A) [color=gray]
+E = foot(B, line(C, A))
+F = foot(C, line(A, B))
+be = segment(B, E) [color=gray]
+cf = segment(C, F) [color=gray]
+H = intersect(be, cf)
+M = midpoint(A, H)
+ah = segment(A, H) [color=gray]
+K = foot(H, line(E, F))
+ef = segment(E, F)
+hk = segment(H, K)
+# Slide the chord using its height along the median.
+L = on(segment(midpoint(B, C), A), 7/10) [label="", color=gray]
+l = parallel(L, line(B, C)) [color=gray, dash=dashed]
+P = intersect(l, w, opposite_side(C, line(A, B)))
+Q = intersect(l, w, opposite_side(B, line(A, C)))
+u = circumcircle(C, Q, E) [color=blue]
+v = circumcircle(B, P, F) [color=teal]
+e = tangent(E, u) [color=blue]
+f = tangent(F, v) [color=teal]
+mk = line(M, K) [color=purple]
+T = intersect(e, f) [hidden]
+
+claim concurrent(e, f, mk)
