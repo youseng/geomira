@@ -5,6 +5,11 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### IMO geometry since 1959 (ADR-0291)
+
+- Browse [104 IMO questions](docs/examples-source.md#imo-geometry-19592026) with editable figures. The 87 additions cover 1959 through 2014. The 17 later diagrams now carry the wording of the English papers.
+- Open **IMO 1960 P7** to see a problem with three parts. For **IMO 2006 P6**, use **Layers** to compare the five sides of a pentagon.
+
 ### Regional geometry problems (ADR-0290)
 
 - Open **ISL Examples** for all three IGO levels, APMO, RMM, EGMO, Balkan MO and JBMO from 2015 through 2026. Search for `IGO2025E1` to preview the Isfahan tilework. All 222 [statements and figures](docs/examples-source.md#regional-contests-20152026) are included in the offline file.

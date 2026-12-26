@@ -1,4 +1,4 @@
-# IMO and Shortlist geometry
+# Contest geometry sources
 
 [Browse the Shortlist in Geomira](https://youseng.github.io/geomira/#shortlist) or choose **ISL Examples** in the top bar. Switch collections for IMO or other examples. Search by year, code or topic. Select a row to preview its **Diagram** or **Statement**. **Open example** loads an editable construction in **Text** with the problem in **Write-up**. The diagrams and questions work offline.
 
@@ -43,11 +43,11 @@ Four combinatorial problems are outside this collection. They concern counts for
 
 In 2025 G1, open **Objects → Claims** to see whether A, P and Q are collinear. Try editing Q and undoing the edit. Geomira recalculates the result for the current drawing. The editable `claim` line is in **Text**. The statement stays in **Write-up**.
 
-109 Shortlist and 16 IMO diagrams have checks. Some have two, for example the two parts of 2016 G7. In 2006 G7 you can check similarity while working out the requested ratio yourself. The [catalogue tests](../apps/web/test/contest-claims.ts) list the checked relations.
+109 Shortlist diagrams and 55 of the 104 main IMO diagrams have checks. Some have two, for example the two parts of 2016 G7. In 2006 G7 you can check similarity while working out the requested ratio yourself. The [catalogue tests](../apps/web/test/contest-claims.ts) list the checked relations.
 
 In 2007 G3, 2009 G2, 2014 G6 and 2020 G1, the starting coordinates satisfy the conditions exactly. **Move such that** finds a numerical approximation. After a new snap, even a small rounding error can make an exact claim read False. Reopen the example to recover the original figure.
 
-The following problems have diagrams without a pre-entered claim. The codes refer to the Shortlist unless marked IMO.
+The following table covers the Shortlist and the 2015–2026 IMO diagrams without a pre-entered claim. The codes refer to the Shortlist unless marked IMO.
 
 | Why a single drawing or the available relations fall short                                      | Problems                                                                                              |
 | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -57,29 +57,87 @@ The following problems have diagrams without a pre-entered claim. The codes refe
 | A construction, existence, uniqueness or invariance as the figure varies                        | 2007 G2, G5, 2010 G7, 2011 G1, 2014 G4, 2015 G8, 2016 G3, 2019 G8, 2022 G6, 2025 G7                   |
 | A sum of reciprocal powers, a sum of two angles equal to a third, or equality of two perimeters | 2011 G2, 2019 G6, 2021 G2, IMO 2021 P4                                                                |
 
-## IMO geometry, 2015–2026
+## IMO geometry, 1959–2026
 
-Each IMO file includes a complete English restatement of the problem. **Official IMO paper** opens the original wording on the corresponding day of the contest.
+These 104 editable diagrams cover the English main papers from the first IMO in 1959. The 1971 and 1972 papers have no position within the plane geometry scope used here. There was no IMO in 1980. The list excludes solid geometry and combinatorial questions such as dissecting a figure into a specified number of parts. A construction problem gives you the initial data. A diagram of a family may show a particular number of points or sides.
 
-The year links below point to papers in the [International Mathematical Olympiad archive](https://www.imo-official.org/problems/). Problem numbers link to the editable Geomira files. The files contain no solutions.
+The year links go to the [official English papers](https://www.imo-official.org/problems/). Each problem number opens a Geomira file. The statement in **Write-up** follows the paper, with Geomira math formatting and repairs to obvious printing errors. The 1967 P4 contact on AB is C₀, the lines in 1982 P2 include M₁S₁, and the second triangle in 1985 P5 is KBN. In the last case the printed EBN refers to an undefined E. In 1977 P1 the list separates AK and BK. Source links in the app open the page where the problem starts.
 
-| English paper                                                                    | IMO geometry                                                                 |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| [2026](https://www.imo-official.org/assets/documents/problems/2026/2026_eng.pdf) | [P2](../examples/imo/imo-2026-p2.geo)                                        |
-| [2025](https://www.imo-official.org/assets/documents/problems/2025/2025_eng.pdf) | [P2](../examples/imo/imo-2025-p2.geo)                                        |
-| [2024](https://www.imo-official.org/assets/documents/problems/2024/2024_eng.pdf) | [P4](../examples/imo/imo-2024-p4.geo)                                        |
-| [2023](https://www.imo-official.org/assets/documents/problems/2023/2023_eng.pdf) | [P2](../examples/imo/imo-2023-p2.geo), [P6](../examples/imo/imo-2023-p6.geo) |
-| [2022](https://www.imo-official.org/assets/documents/problems/2022/2022_eng.pdf) | [P4](../examples/imo/imo-2022-p4.geo)                                        |
-| [2021](https://www.imo-official.org/assets/documents/problems/2021/2021_eng.pdf) | [P3](../examples/imo/imo-2021-p3.geo), [P4](../examples/imo/imo-2021-p4.geo) |
-| [2020](https://www.imo-official.org/assets/documents/problems/2020/2020_eng.pdf) | [P1](../examples/imo/imo-2020-p1.geo)                                        |
-| [2019](https://www.imo-official.org/assets/documents/problems/2019/2019_eng.pdf) | [P2](../examples/imo/imo-2019-p2.geo), [P6](../examples/imo/imo-2019-p6.geo) |
-| [2018](https://www.imo-official.org/assets/documents/problems/2018/2018_eng.pdf) | [P1](../examples/imo/imo-2018-p1.geo), [P6](../examples/imo/imo-2018-p6.geo) |
-| [2017](https://www.imo-official.org/assets/documents/problems/2017/2017_eng.pdf) | [P4](../examples/imo/imo-2017-p4.geo)                                        |
-| [2016](https://www.imo-official.org/assets/documents/problems/2016/2016_eng.pdf) | [P1](../examples/imo/imo-2016-p1.geo)                                        |
-| [2015](https://www.imo-official.org/assets/documents/problems/2015/2015_eng.pdf) | [P3](../examples/imo/imo-2015-p3.geo), [P4](../examples/imo/imo-2015-p4.geo) |
+| English paper                                                                    | IMO geometry                                                                                                        |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [2026](https://www.imo-official.org/assets/documents/problems/2026/2026_eng.pdf) | [P2](../examples/imo/imo-2026-p2.geo)                                                                               |
+| [2025](https://www.imo-official.org/assets/documents/problems/2025/2025_eng.pdf) | [P2](../examples/imo/imo-2025-p2.geo)                                                                               |
+| [2024](https://www.imo-official.org/assets/documents/problems/2024/2024_eng.pdf) | [P4](../examples/imo/imo-2024-p4.geo)                                                                               |
+| [2023](https://www.imo-official.org/assets/documents/problems/2023/2023_eng.pdf) | [P2](../examples/imo/imo-2023-p2.geo), [P6](../examples/imo/imo-2023-p6.geo)                                        |
+| [2022](https://www.imo-official.org/assets/documents/problems/2022/2022_eng.pdf) | [P4](../examples/imo/imo-2022-p4.geo)                                                                               |
+| [2021](https://www.imo-official.org/assets/documents/problems/2021/2021_eng.pdf) | [P3](../examples/imo/imo-2021-p3.geo), [P4](../examples/imo/imo-2021-p4.geo)                                        |
+| [2020](https://www.imo-official.org/assets/documents/problems/2020/2020_eng.pdf) | [P1](../examples/imo/imo-2020-p1.geo)                                                                               |
+| [2019](https://www.imo-official.org/assets/documents/problems/2019/2019_eng.pdf) | [P2](../examples/imo/imo-2019-p2.geo), [P6](../examples/imo/imo-2019-p6.geo)                                        |
+| [2018](https://www.imo-official.org/assets/documents/problems/2018/2018_eng.pdf) | [P1](../examples/imo/imo-2018-p1.geo), [P6](../examples/imo/imo-2018-p6.geo)                                        |
+| [2017](https://www.imo-official.org/assets/documents/problems/2017/2017_eng.pdf) | [P4](../examples/imo/imo-2017-p4.geo)                                                                               |
+| [2016](https://www.imo-official.org/assets/documents/problems/2016/2016_eng.pdf) | [P1](../examples/imo/imo-2016-p1.geo)                                                                               |
+| [2015](https://www.imo-official.org/assets/documents/problems/2015/2015_eng.pdf) | [P3](../examples/imo/imo-2015-p3.geo), [P4](../examples/imo/imo-2015-p4.geo)                                        |
+| [2014](https://www.imo-official.org/assets/documents/problems/2014/2014_eng.pdf) | [P3](../examples/imo/imo-2014-p3.geo), [P4](../examples/imo/imo-2014-p4.geo)                                        |
+| [2013](https://www.imo-official.org/assets/documents/problems/2013/2013_eng.pdf) | [P3](../examples/imo/imo-2013-p3.geo), [P4](../examples/imo/imo-2013-p4.geo)                                        |
+| [2012](https://www.imo-official.org/assets/documents/problems/2012/2012_eng.pdf) | [P1](../examples/imo/imo-2012-p1.geo), [P5](../examples/imo/imo-2012-p5.geo)                                        |
+| [2011](https://www.imo-official.org/assets/documents/problems/2011/2011_eng.pdf) | [P6](../examples/imo/imo-2011-p6.geo)                                                                               |
+| [2010](https://www.imo-official.org/assets/documents/problems/2010/2010_eng.pdf) | [P2](../examples/imo/imo-2010-p2.geo), [P4](../examples/imo/imo-2010-p4.geo)                                        |
+| [2009](https://www.imo-official.org/assets/documents/problems/2009/2009_eng.pdf) | [P2](../examples/imo/imo-2009-p2.geo), [P4](../examples/imo/imo-2009-p4.geo)                                        |
+| [2008](https://www.imo-official.org/assets/documents/problems/2008/2008_eng.pdf) | [P1](../examples/imo/imo-2008-p1.geo), [P6](../examples/imo/imo-2008-p6.geo)                                        |
+| [2007](https://www.imo-official.org/assets/documents/problems/2007/2007_eng.pdf) | [P2](../examples/imo/imo-2007-p2.geo), [P4](../examples/imo/imo-2007-p4.geo)                                        |
+| [2006](https://www.imo-official.org/assets/documents/problems/2006/2006_eng.pdf) | [P1](../examples/imo/imo-2006-p1.geo), [P6](../examples/imo/imo-2006-p6.geo)                                        |
+| [2005](https://www.imo-official.org/assets/documents/problems/2005/2005_eng.pdf) | [P1](../examples/imo/imo-2005-p1.geo), [P5](../examples/imo/imo-2005-p5.geo)                                        |
+| [2004](https://www.imo-official.org/assets/documents/problems/2004/2004_eng.pdf) | [P1](../examples/imo/imo-2004-p1.geo), [P5](../examples/imo/imo-2004-p5.geo)                                        |
+| [2003](https://www.imo-official.org/assets/documents/problems/2003/2003_eng.pdf) | [P3](../examples/imo/imo-2003-p3.geo), [P4](../examples/imo/imo-2003-p4.geo)                                        |
+| [2002](https://www.imo-official.org/assets/documents/problems/2002/2002_eng.pdf) | [P2](../examples/imo/imo-2002-p2.geo)                                                                               |
+| [2001](https://www.imo-official.org/assets/documents/problems/2001/2001_eng.pdf) | [P1](../examples/imo/imo-2001-p1.geo), [P5](../examples/imo/imo-2001-p5.geo)                                        |
+| [2000](https://www.imo-official.org/assets/documents/problems/2000/2000_eng.pdf) | [P1](../examples/imo/imo-2000-p1.geo), [P6](../examples/imo/imo-2000-p6.geo)                                        |
+| [1999](https://www.imo-official.org/assets/documents/problems/1999/1999_eng.pdf) | [P5](../examples/imo/imo-1999-p5.geo)                                                                               |
+| [1998](https://www.imo-official.org/assets/documents/problems/1998/1998_eng.pdf) | [P1](../examples/imo/imo-1998-p1.geo), [P5](../examples/imo/imo-1998-p5.geo)                                        |
+| [1997](https://www.imo-official.org/problems/1997/eng.pdf)                       | [P2](../examples/imo/imo-1997-p2.geo)                                                                               |
+| [1996](https://www.imo-official.org/assets/documents/problems/1996/1996_eng.pdf) | [P2](../examples/imo/imo-1996-p2.geo), [P5](../examples/imo/imo-1996-p5.geo)                                        |
+| [1995](https://www.imo-official.org/assets/documents/problems/1995/1995_eng.pdf) | [P1](../examples/imo/imo-1995-p1.geo), [P5](../examples/imo/imo-1995-p5.geo)                                        |
+| [1994](https://www.imo-official.org/assets/documents/problems/1994/1994_eng.pdf) | [P2](../examples/imo/imo-1994-p2.geo)                                                                               |
+| [1993](https://www.imo-official.org/assets/documents/problems/1993/1993_eng.pdf) | [P2](../examples/imo/imo-1993-p2.geo), [P4](../examples/imo/imo-1993-p4.geo)                                        |
+| [1992](https://www.imo-official.org/assets/documents/problems/1992/1992_eng.pdf) | [P4](../examples/imo/imo-1992-p4.geo)                                                                               |
+| [1991](https://www.imo-official.org/assets/documents/problems/1991/1991_eng.pdf) | [P1](../examples/imo/imo-1991-p1.geo), [P5](../examples/imo/imo-1991-p5.geo)                                        |
+| [1990](https://www.imo-official.org/assets/documents/problems/1990/1990_eng.pdf) | [P1](../examples/imo/imo-1990-p1.geo)                                                                               |
+| [1989](https://www.imo-official.org/assets/documents/problems/1989/1989_eng.pdf) | [P2](../examples/imo/imo-1989-p2.geo), [P4](../examples/imo/imo-1989-p4.geo)                                        |
+| [1988](https://www.imo-official.org/assets/documents/problems/1988/1988_eng.pdf) | [P1](../examples/imo/imo-1988-p1.geo), [P5](../examples/imo/imo-1988-p5.geo)                                        |
+| [1987](https://www.imo-official.org/assets/documents/problems/1987/1987_eng.pdf) | [P2](../examples/imo/imo-1987-p2.geo)                                                                               |
+| [1986](https://www.imo-official.org/assets/documents/problems/1986/1986_eng.pdf) | [P2](../examples/imo/imo-1986-p2.geo), [P4](../examples/imo/imo-1986-p4.geo)                                        |
+| [1985](https://www.imo-official.org/assets/documents/problems/1985/1985_eng.pdf) | [P1](../examples/imo/imo-1985-p1.geo), [P5](../examples/imo/imo-1985-p5.geo)                                        |
+| [1984](https://www.imo-official.org/assets/documents/problems/1984/1984_eng.pdf) | [P4](../examples/imo/imo-1984-p4.geo), [P5](../examples/imo/imo-1984-p5.geo)                                        |
+| [1983](https://www.imo-official.org/assets/documents/problems/1983/1983_eng.pdf) | [P2](../examples/imo/imo-1983-p2.geo)                                                                               |
+| [1982](https://www.imo-official.org/assets/documents/problems/1982/1982_eng.pdf) | [P2](../examples/imo/imo-1982-p2.geo), [P5](../examples/imo/imo-1982-p5.geo)                                        |
+| [1981](https://www.imo-official.org/assets/documents/problems/1981/1981_eng.pdf) | [P1](../examples/imo/imo-1981-p1.geo), [P5](../examples/imo/imo-1981-p5.geo)                                        |
+| 1980                                                                             | No contest                                                                                                          |
+| [1979](https://www.imo-official.org/assets/documents/problems/1979/1979_eng.pdf) | [P3](../examples/imo/imo-1979-p3.geo)                                                                               |
+| [1978](https://www.imo-official.org/assets/documents/problems/1978/1978_eng.pdf) | [P4](../examples/imo/imo-1978-p4.geo)                                                                               |
+| [1977](https://www.imo-official.org/assets/documents/problems/1977/1977_eng.pdf) | [P1](../examples/imo/imo-1977-p1.geo)                                                                               |
+| [1976](https://www.imo-official.org/assets/documents/problems/1976/1976_eng.pdf) | [P1](../examples/imo/imo-1976-p1.geo)                                                                               |
+| [1975](https://www.imo-official.org/assets/documents/problems/1975/1975_eng.pdf) | [P3](../examples/imo/imo-1975-p3.geo)                                                                               |
+| [1974](https://www.imo-official.org/assets/documents/problems/1974/1974_eng.pdf) | [P2](../examples/imo/imo-1974-p2.geo)                                                                               |
+| [1973](https://www.imo-official.org/assets/documents/problems/1973/1973_eng.pdf) | [P1](../examples/imo/imo-1973-p1.geo), [P4](../examples/imo/imo-1973-p4.geo)                                        |
+| [1972](https://www.imo-official.org/assets/documents/problems/1972/1972_eng.pdf) | No eligible problems                                                                                                |
+| [1971](https://www.imo-official.org/assets/documents/problems/1971/1971_eng.pdf) | No eligible problems                                                                                                |
+| [1970](https://www.imo-official.org/assets/documents/problems/1970/1970_eng.pdf) | [P1](../examples/imo/imo-1970-p1.geo)                                                                               |
+| [1969](https://www.imo-official.org/assets/documents/problems/1969/1969_eng.pdf) | [P4](../examples/imo/imo-1969-p4.geo)                                                                               |
+| [1968](https://www.imo-official.org/assets/documents/problems/1968/1968_eng.pdf) | [P1](../examples/imo/imo-1968-p1.geo)                                                                               |
+| [1967](https://www.imo-official.org/assets/documents/problems/1967/1967_eng.pdf) | [P1](../examples/imo/imo-1967-p1.geo), [P4](../examples/imo/imo-1967-p4.geo)                                        |
+| [1966](https://www.imo-official.org/problems/1966/eng.pdf)                       | [P2](../examples/imo/imo-1966-p2.geo), [P6](../examples/imo/imo-1966-p6.geo)                                        |
+| [1965](https://www.imo-official.org/assets/documents/problems/1965/1965_eng.pdf) | [P5](../examples/imo/imo-1965-p5.geo)                                                                               |
+| [1964](https://www.imo-official.org/assets/documents/problems/1964/1964_eng.pdf) | [P3](../examples/imo/imo-1964-p3.geo)                                                                               |
+| [1963](https://www.imo-official.org/assets/documents/problems/1963/1963_eng.pdf) | [P3](../examples/imo/imo-1963-p3.geo)                                                                               |
+| [1962](https://www.imo-official.org/assets/documents/problems/1962/1962_eng.pdf) | [P5](../examples/imo/imo-1962-p5.geo), [P6](../examples/imo/imo-1962-p6.geo)                                        |
+| [1961](https://www.imo-official.org/assets/documents/problems/1961/1961_eng.pdf) | [P2](../examples/imo/imo-1961-p2.geo), [P4](../examples/imo/imo-1961-p4.geo), [P5](../examples/imo/imo-1961-p5.geo) |
+| [1960](https://www.imo-official.org/assets/documents/problems/1960/1960_eng.pdf) | [P3](../examples/imo/imo-1960-p3.geo), [P4](../examples/imo/imo-1960-p4.geo), [P7](../examples/imo/imo-1960-p7.geo) |
+| [1959](https://www.imo-official.org/assets/documents/problems/1959/1959_eng.pdf) | [P4](../examples/imo/imo-1959-p4.geo), [P5](../examples/imo/imo-1959-p5.geo)                                        |
 
 ### Moving the points
 
+- In **1967 P4**, slide the orange point to vary the circumscribed triangle. In **1986 P4**, move U along the guide to carry the triangle around a regular pentagon.
+- In **2006 P6**, switch between sides in **Layers**. The maximizing vertices can change if you move the polygon. In **2013 P3**, switch on the excircles and use the command in **Text** to restore the condition after dragging.
 - In **2023 P6**, drag $A_1$ or $B_1$ along its median. The third angle is determined by the required sum. Opening the example or its saved file frames the triangle. **Fit** shows all three circles in full.
 - In **2018 P6** and **2026 P2**, **Move such that** supplied numerical positions for $X$ and $K$, respectively. Dragging can invalidate the angle conditions. Reopen the example to reset it or use the command in its **Text** comments to find a fresh position.
 - In any example, moving a point too far can change an assumed order or take a point outside the required region. The [geometry checks](../apps/web/test/imo-constructions.test.ts) cover the supplied configurations.

@@ -14,7 +14,12 @@ conditions and requests. Exclude solid and combinatorial geometry. For a constru
 diagram gives the inputs. A problem about an arbitrary polygon or an unbounded family can show an
 explicit representative. State that choice with the construction.
 
-Keep all 17 original 2015–2026 positions, links, drawings and claim tests. The maintainer asked
+Keep all 17 original 2015–2026 positions, links, drawings and claim tests.
+Put the existing captions into their portable files, as for the earlier positions. Keep
+instructions about numerical placement in Text. Ensure the dots remain distinguishable at
+phone and desktop scale even after Fit includes all supporting circles. For 2023 P6 and
+the same configuration at ISL 2023 G8 this changes the initial position of B₁ along its
+median. The 480° sum and scalene condition still hold. The maintainer asked
 for the questions as printed. This supersedes the restatement choice in ADR-0098. The English
 papers for all 17 say “Prove that”. In `imo-examples.test.ts`, require that exact instruction
 and check distinguishing wording from the paper. The earlier “Show that” assertion described
