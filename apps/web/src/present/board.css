@@ -55,6 +55,7 @@
   overflow-wrap: anywhere;
 }
 .present-text {
+  width: max-content;
   max-width: 100%;
 }
 .present-question {
@@ -111,6 +112,8 @@
   min-width: 44px;
   min-height: 44px;
   touch-action: manipulation;
+  /* Switch the ink and panel together when changing theme. */
+  transition: none;
 }
 .present-controls button {
   border-color: transparent;
@@ -208,6 +211,9 @@
 }
 .present-help summary {
   cursor: pointer;
+}
+.present-help summary::before {
+  content: none;
 }
 .present-help summary::after {
   content: '';
