@@ -1,3 +1,4 @@
+import { nationalCollections } from './national-examples';
 import { igoPaper, includesSolutions, papers } from './regional-sources';
 
 export const collections = [
@@ -10,6 +11,7 @@ export const collections = [
   ['egmo', 'EGMO'],
   ['bmo', 'Balkan MO'],
   ['jbmo', 'JBMO'],
+  ...nationalCollections,
 ] as const;
 
 const aliases: Readonly<Record<string, string>> = {
@@ -62,6 +64,8 @@ export function paperLabel(id: string) {
   if (id.startsWith('imo-')) return 'Official IMO paper';
   if (id.startsWith('igo-2026-')) return 'IGO paper (Portuguese)';
   if (id.startsWith('igo-')) return 'IGO booklet (includes solutions)';
+  if (nationalCollections.some(([code]) => id.startsWith(code + '-')))
+    return 'Contest source (may include solutions)';
   if (includesSolutions.has(id)) return 'Contest paper (includes solutions)';
   return 'Contest paper';
 }

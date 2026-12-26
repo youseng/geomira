@@ -3,6 +3,7 @@ import {
   IMO_EXAMPLES,
   ISL_EXAMPLES,
   LESSONS,
+  NATIONAL_EXAMPLES,
   REGIONAL_EXAMPLES,
   type Example,
 } from './examples';
@@ -46,6 +47,12 @@ function normalize(s: string) {
     .replace(/[^a-z0-9\p{L}]+/gu, ' ')
     .replace(/\b([a-z]+)(?=\d{4})/gu, '$1 ')
     .replace(/(\d{4})(?=[gpeia]\d)/gu, '$1 ')
+    .replace(/\busa? ?tstst\b/gu, 'tstst')
+    .replace(/\busa? ?tst\b/gu, 'usatst')
+    .replace(/\b(?:ctst|china ?tst)\b/gu, 'chinatst')
+    .replace(/\b(?:vn|vietnam) ?tst\b/gu, 'vntst')
+    .replace(/\bir(?:an)? ?tst\b/gu, 'irantst')
+    .replace(/\busomo\b/gu, 'usamo 2020')
     .replace(/\b([gpeia]) +(\d{1,2})\b/gu, '$1$2')
     .trim();
 }
@@ -79,7 +86,7 @@ export function catalogue() {
     ...IMO_EXAMPLES.map((e) =>
       entry(e, 'imo', e.title, titles[e.id] ?? e.caption, e.year, e.number),
     ),
-    ...REGIONAL_EXAMPLES.map((e) =>
+    ...[...REGIONAL_EXAMPLES, ...NATIONAL_EXAMPLES].map((e) =>
       entry(e, e.collection, e.title, e.caption, e.year, e.number, e.keywords),
     ),
     ...LESSONS.map((e) => entry(e, 'lesson', documentTitle(e), 'Lesson')),

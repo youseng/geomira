@@ -20,7 +20,15 @@ Bundle local, editable constructions and coordinate checks as in ADR-0290. A nat
 example cites its reference directly in a source comment after the caption, which also
 keeps attribution on downloads. Resolve the link only from the bundled catalogue. An
 imported diagram cannot change where a problem's paper link goes. Keep checks for previous
-collections, count this group separately, and extend number selection beyond single digits.
+collections, count this group separately in `apps/web/e2e/shortlist.spec.ts`, and extend number
+selection beyond single digits. A general number filter reads “No. 10” because P10 and G10
+can both exist. Recognise “USA TST” separately from “USA TSTST”, and understand the compact
+codes used on a narrow screen. Keep the full competition name on the File control.
+
+The Chinese Mathematical Olympiad has an archive year and an earlier sitting date.
+Show the year of sitting beside the caption and give the details with the source.
+In particular, CMO 2027 is the 42nd edition, held in November 2026. Preserve its official
+tie-break as day three. Short titles cannot express this distinction on their own.
 
 ## Consequences and alternatives
 

@@ -168,10 +168,13 @@ const national = import.meta.glob<string>(
 );
 
 function archiveEntry([file, text]: [string, string], details: ReturnType<typeof regionalDetails>) {
-  const [caption, ...notes] = Array.from(text.matchAll(/^# (?!Source: )(.+)$/gmu), (m) => m[1]);
-  if (!caption) throw new Error('Missing caption for ' + file);
+  const block = text.match(/^# .+(?:\n+# .+)*/mu)?.[0] ?? '';
+  const [topic, ...notes] = Array.from(block.matchAll(/^# (?!Source: )(.+)$/gmu), (m) => m[1]);
+  if (!topic) throw new Error('Missing caption for ' + file);
+  const held = details.collection === 'cmo' && /held in (?:\w+ )?(\d{4})\./u.exec(block)?.[1];
+  const caption = held ? 'Held in ' + held + ' · ' + topic : topic;
   const placement = placements(text);
-  const guide = placement.moved ? '' : notes.join(' ');
+  const guide = notes.filter((line) => !/^Move \S+ such that /u.test(line ?? '')).join(' ');
   return { ...details, text, caption, guide, ...placement };
 }
 const levelOrder = ['', 'Elementary', 'Intermediate', 'Advanced'];

@@ -69,7 +69,7 @@ function Controls({
 }
 function numberLabel(collection: string, n: string) {
   if (collection && collection !== 'isl') return 'P' + n;
-  if (collection === 'isl' || Number(n) > 7) return 'G' + n;
+  if (collection === 'isl') return 'G' + n;
   return 'No. ' + n;
 }
 

@@ -72,8 +72,17 @@ function DocumentTrigger({
   open: boolean;
   title: string;
 }) {
-  const compact = title.replace(/^IGO (\d{4}) ([EIA])[a-z]+ P(\d)$/u, 'IGO $1 $2$3');
-  const contest = /^(ISL|IMO|IGO|APMO|RMM|EGMO|BMO|JBMO) (\d{4} [GPEIA]\d{1,2})$/u.exec(compact);
+  const compact = title
+    .replace(/^IGO (\d{4}) ([EIA])[a-z]+ P(\d)$/u, 'IGO $1 $2$3')
+    .replace(/^USA TSTST /u, 'TSTST ')
+    .replace(/^USA TST /u, 'USTST ')
+    .replace(/^China TST /u, 'CTST ')
+    .replace(/^Vietnam TST /u, 'VNTST ')
+    .replace(/^Iran TST /u, 'IRTST ');
+  const contest =
+    /^(ISL|IMO|IGO|APMO|RMM|EGMO|BMO|JBMO|USAMO|USOMO|USTST|TSTST|CTST|VNTST|IRTST|CMO) (\d{4} [GPEIA]\d{1,2})$/u.exec(
+      compact,
+    );
   return (
     <button
       type="button"
