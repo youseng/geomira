@@ -11,6 +11,7 @@ A = (0, 10.9)
 B = tangent_point(A, ω, same_side(rotate(A, O, 90), line(A, O)))
 C = reflect(B, line(A, O))
 P = on(ω, 56) [color=teal]
+name = text(rotate(B, O, 93), "ω") [color=blue, label_angle=245, label_dist=15]
 ab = segment(A, B)
 ac = segment(A, C)
 ao = segment(A, O)
