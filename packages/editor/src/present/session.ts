@@ -60,7 +60,11 @@ function fresh(baseline: EditorState, step: number): EditorState {
 }
 
 export function startPresent(baseline: EditorState, index?: number): PresentSession {
-  const name = selectedView(baseline);
+  // Pan and zoom live outside document history. Match what is on the canvas on entry.
+  const name = selectedView({
+    ...baseline,
+    doc: { ...baseline.doc, viewport: baseline.viewport },
+  });
   const i = index ?? baseline.doc.views.findIndex((v) => v.name === name);
   const step = Number.isInteger(i) && i >= 0 && i < stepCount(baseline.doc) ? i : 0;
   return {
