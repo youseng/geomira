@@ -1,5 +1,41 @@
 # STATUS
 
+## Malaysian classroom walkthroughs (ADR-0314) • ACCEPTED
+
+### Done
+
+- [Malaysia contests in Lessons](https://youseng.github.io/geomira/#examples/lesson-malaysia) has 30 guided diagrams. These pair with 12 IMO TST, 5 Squad Selection, 7 JOM and 6 APMO Camp problems. The original 31 problem files are unchanged. The [manual](https://youseng.github.io/geomira/docs/archive.html) explains how to select between two 2025 P5s.
+- Ask for a pairing before revealing D in [TST 2026 P12](https://youseng.github.io/geomira/#examples/walk-mytst-2026-p12). The final angle slider illustrates a family of quadrilaterals. New tests also check that all four tangent segments in TST 2025 P12 contain the required vertices and that both positions of Squad 2025 P2 meet the givens.
+
+### Not done
+
+- Squad 2025 P7 has only the original question and the supplied points. No solution or lesson accompanies it. The unpublished 2026 Squad paper and withdrawn 2022 TST P3 remain outside the catalogue.
+
+### Known bugs
+
+- Dragging X in the 2026 TST P2 lesson may temporarily show its supporting line. No board step requires a drag. As with other series, enlarged text on crowded diagrams may overlap.
+
+### Uncertain
+
+- [Malaysian classroom notes](malaysia-lesson-notes.md) discuss the distinction between lines and rays in Squad 2025 P2 and the equal-radius case in TST 2025 P12. Both lessons keep the original wording. The second Squad diagram meets the givens but has angles 45° and 135°.
+
+### Changed frozen tests
+
+- [ADR-0314](adr/0314-malaysia-lessons.md) → `apps/web/test/contest-lessons.test.ts` and `apps/web/test/regional-lessons.test.ts`. Check specific new companions and preserve negative cases with absent years, a withdrawn problem and the compass question.
+
+### Acceptance command output
+
+- `pnpm --filter @geomira/web typecheck`, ESLint with zero warnings on the changed files, and `git diff --check` passed.
+- `pnpm exec vitest run` with fourteen suites for lessons, geometry, archive search, placements and the public manual
+  `Test Files 14 passed (14)`, `Tests 795 passed (795)`.
+- The thirty Malaysian files matched the original Write-ups after a round trip. The separate audit covered 224 prompts, 220 distinct drawings summed per lesson, 80 numerical claims and 900 combinations of size and board controls at standard text size.
+- `pnpm exec playwright test` on the public build, desktop and phone, lesson, archive, presentation and manual suites
+  `51 passed (4.9m)`.
+
+### Requests
+
+None.
+
 ## IGO at all three levels (ADR-0313) • ACCEPTED
 
 ### Done
