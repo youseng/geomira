@@ -6,7 +6,7 @@ import { parse } from '@geomira/lang/parse';
 import { layout } from '@geomira/scene/display';
 import { toScreen, toWorld } from '@geomira/scene/viewport';
 import { registry } from './helpers';
-import { projectGhost, withTeaching } from '../src/present/teaching-paint';
+import { FOCUS_OPACITY, projectGhost, withTeaching } from '../src/present/teaching-paint';
 import { laserFrame, nextSample, type LaserSample } from '../src/present/laser';
 import { boardScale, paperSize } from '../src/present/camera';
 import { focusObject } from '../src/present/teaching-input';
@@ -72,23 +72,27 @@ describe('Temporary board marks', () => {
     const ghost = projectGhost(state, 0, view);
     const raw = JSON.stringify({ display, ghost });
     const focus = [a.id, p.id];
-    const dimmed = withTeaching(display, [sample], focus, ghost);
-    expect(
-      dimmed.items
-        .slice(ghost.length, ghost.length + display.items.length)
-        .map((i) => i.style.opacity),
-    ).toEqual(display.items.map((i) => i.style.opacity * (focus.includes(i.id) ? 1 : 0.2)));
-    expect(dimmed.labels.map((l) => l.opacity)).toEqual(
-      display.labels.map((l) => l.opacity * (focus.includes(l.id) ? 1 : 0.2)),
+    const picture = withTeaching(display, [sample], focus, ghost);
+    const dimmed = picture.display;
+    // Dim the whole layer once, so overlapping objects never accumulate opacity.
+    expect(FOCUS_OPACITY).toBe(0.2);
+    expect(dimmed.items.slice(0, ghost.length)).toEqual(ghost);
+    expect(dimmed.items.slice(ghost.length, -1)).toEqual(
+      display.items.filter((i) => !focus.includes(i.id)),
     );
-    expect(dimmed.items.slice(0, ghost.length).map((i) => i.style.opacity)).toEqual(
-      ghost.map((i) => i.style.opacity * 0.2),
+    expect(dimmed.items.at(-1)?.style).toMatchObject({ opacity: 1, color: sample.color });
+    expect(dimmed.labels).toEqual(display.labels.filter((l) => !focus.includes(l.id)));
+    expect(picture.foreground?.items).toEqual(display.items.filter((i) => focus.includes(i.id)));
+    expect(picture.foreground?.labels).toEqual(display.labels.filter((l) => focus.includes(l.id)));
+    expect(picture.boxes.map((l) => l.opacity)).toEqual(
+      display.labels.filter((l) => l.box).map((l) => l.opacity * 0.2),
     );
-    expect(dimmed.items.at(-1)?.style).toMatchObject({ opacity: 0.2, color: sample.color });
-    expect(dimmed.items).toContain(a);
-    expect(dimmed.items).toContain(p);
+    expect(picture.foreground?.items).toContain(a);
+    expect(picture.foreground?.items).toContain(p);
     expect(JSON.stringify({ display, ghost })).toBe(raw);
-    expect(withTeaching(display, [], [], [])).toBe(display);
+    const clean = withTeaching(display, [], [], []);
+    expect(clean.display).toBe(display);
+    expect(clean.foreground).toBeNull();
   });
 
   it('anchors each pen sample through any pan, aspect ratio and board enlargement with a single logical width', () => {
@@ -104,9 +108,12 @@ describe('Temporary board marks', () => {
           const current = { size: paperSize(css, scale), viewport: { cx, cy: -cx, zoom } };
           const point = toWorld(view, { x: 400, y: 225 });
           const stroke = { ...sample, points: [point] };
-          const painted = withTeaching({ ...display, view: current }, [stroke], [], []).items.at(
-            -1,
-          );
+          const painted = withTeaching(
+            { ...display, view: current },
+            [stroke],
+            [],
+            [],
+          ).display.items.at(-1);
           expect(painted?.style.width).toBe(3);
           expect(painted?.paths).toEqual([{ kind: 'dot', c: toScreen(current, point), r: 1.5 }]);
         },

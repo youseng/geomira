@@ -11,45 +11,60 @@ import { stepCount, type PresentAction } from '@geomira/editor/present';
 import { assertNever } from '@geomira/num/assert';
 import type { DisplayList } from '@geomira/scene/display';
 import { Gestures } from '../gestures';
+import type { Theme } from '../render';
 import { logicalPoint } from '../surface-coordinates';
 import { boardKey, type BoardCommand } from './keymap';
 import type { PresentStore } from './store';
+import type { TeachingTools } from './teaching';
+import type { TeachingInput } from './teaching-input';
 
 type CanvasPress = PointerEvent<HTMLCanvasElement>;
 
 /** Hit the final picture even if the press itself finished a transition. */
-export function moveEvents(gestures: Gestures, display: DisplayList) {
+export function boardEvents(
+  gestures: Gestures,
+  display: DisplayList,
+  tools: TeachingTools,
+  theme: Theme,
+) {
+  const { input, tool, color } = tools;
   const at = (e: CanvasPress) =>
     logicalPoint(
       { x: e.clientX, y: e.clientY },
       e.currentTarget.getBoundingClientRect(),
       display.view.size,
     );
+  const cancel = (e: CanvasPress) => {
+    gestures.cancel(e.pointerId);
+    input.lost(e.pointerId);
+  };
   return {
     onPointerDown: (e: CanvasPress) => {
       const q = at(e);
       if (!q) return;
       e.preventDefault();
       if (e.nativeEvent.isTrusted) e.currentTarget.setPointerCapture(e.pointerId);
-      gestures.down(e.pointerId, q, display, false, e.button === 0 ? 'present' : 'pan');
+      if (tool === 'move')
+        gestures.down(e.pointerId, q, display, false, e.button === 0 ? 'present' : 'pan');
+      else input.down(e, q, display.view, tool, color);
     },
     onPointerMove: (e: CanvasPress) => {
       const q = at(e);
-      if (q) gestures.move(e.pointerId, q, display);
+      if (!q) return;
+      if (tool === 'move') gestures.move(e.pointerId, q, display);
+      else input.move(e, q, display.view);
     },
     onPointerUp: (e: CanvasPress) => {
       const q = at(e);
-      if (q) gestures.up(e.pointerId, q, display);
-      else gestures.cancel(e.pointerId);
+      if (!q) cancel(e);
+      else if (tool === 'move') gestures.up(e.pointerId, q, display);
+      else input.up(e, q, display, theme);
     },
-    onPointerCancel: (e: CanvasPress) => {
-      gestures.cancel(e.pointerId);
-    },
-    onLostPointerCapture: (e: CanvasPress) => {
-      gestures.cancel(e.pointerId);
-    },
+    onPointerCancel: cancel,
+    onLostPointerCapture: cancel,
     onPointerLeave: () => {
-      gestures.leave();
+      if (tool === 'move') gestures.leave();
+      else input.leave();
     },
   };
 }
@@ -129,6 +144,7 @@ export function useBoardInput(
   root: RefObject<HTMLElement | null>,
   activity: () => void,
   closeMenu: () => void,
+  teaching: TeachingInput,
 ) {
   const gestures = useMemo(() => new Gestures(store), [store]);
   const focus = useCallback(() => {
@@ -138,6 +154,7 @@ export function useBoardInput(
   useLayoutEffect(() => {
     const cancel = () => {
       gestures.cancelAll();
+      teaching.cancel();
     };
     focus();
     window.addEventListener('blur', cancel);
@@ -145,8 +162,9 @@ export function useBoardInput(
       window.removeEventListener('blur', cancel);
       cancel();
     };
-  }, [gestures, focus, blank, step, tool]);
+  }, [gestures, teaching, focus, blank, step, tool]);
   const act = (action: PresentAction) => {
+    teaching.cancel();
     store.dispatch(action);
     if (action.kind === 'showSaved' || action.kind === 'showGhost') return;
     closeMenu();
@@ -156,6 +174,7 @@ export function useBoardInput(
   };
   useKeys((command) => {
     if (blank && command !== 'blank') return;
+    if (command === 'cancel' && teaching.cancel()) return;
     const a = commandAction(command, store, gestures);
     if (a) act(a);
   }, activity);

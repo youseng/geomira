@@ -70,8 +70,13 @@ B=(2,0)`,
   await expect(canvas(page)).toBeVisible();
   await dragBoard(page, [0, 0], [0.5, 0.6]);
   await expect(boardButton(page, 'Reset')).toBeEnabled();
+  const paper = await boardPixel(page, 1, 1.25);
+  await page.keyboard.press('p');
+  await dragBoard(page, [0.4, 1.25], [1.6, 1.25]);
+  await expect.poll(() => boardPixel(page, 1, 1.25)).toEqual([199, 37, 55]);
   await page.keyboard.press('ArrowRight');
   await expect(page.getByText('What changed?')).toBeVisible();
+  await expect.poll(() => boardPixel(page, 1, 1.25)).toEqual(paper);
   await page.keyboard.press('Control+z');
   await page.keyboard.press('Delete');
   await page.keyboard.press('Control+k');

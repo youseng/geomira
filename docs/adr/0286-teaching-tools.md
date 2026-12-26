@@ -21,8 +21,9 @@ size and camera, and may hold an earlier frame.
   leaving the board with a mouse, or interrupting the tool removes the pointer.
 - **Focus** toggles one visible object per tap. Pick on the final display, including
   the measured labels and actual text box bounds. Preserve the selected objects
-  and their labels at the authored opacity. Multiply the rest of the drawing,
-  including ink and the comparison, by 0.2. Keep the question readable.
+  and their labels at the authored opacity. Dim the remaining drawing, including ink
+  and the comparison, to 20% as a single layer so intersections have the same
+  brightness as isolated objects. Keep the question readable.
 - **Ghost** uses the positions immediately before the last drag. Project those
   positions through the current view on each surface. Paint thin grey outlines
   behind the live objects and rings at earlier points. Exclude text, fills, labels,

@@ -7,9 +7,11 @@ import {
 } from '@geomira/editor/present';
 import { HeaderIcon } from '../HeaderIcon';
 import { ToolIcon, ZoomIcon } from '../icons';
+import { screenColour } from '../theme';
 import { TEXT_SIZES } from './camera';
-import { BOARD_KEYS, shortcut } from './keymap';
+import { BOARD_KEYS, BOARD_TOOLS, shortcut } from './keymap';
 import { useFullScreen, type Preferences } from './preferences';
+import { PENS, type TeachingTools } from './teaching';
 
 interface Actions {
   readonly session: PresentSession;
@@ -19,6 +21,7 @@ interface Actions {
 
 interface Props extends Actions {
   readonly options: Preferences;
+  readonly tools: TeachingTools;
   readonly needsFit: boolean;
   readonly menu: boolean;
   readonly toggle: MouseEventHandler<HTMLButtonElement>;
@@ -26,20 +29,77 @@ interface Props extends Actions {
   readonly idle: boolean;
 }
 
-function Tools({ session, act }: Actions) {
+function Pen({ tools, options, act, session }: Props) {
   return (
-    <div className="present-tools" role="group" aria-label="Tools">
+    <div className="present-pen" role="group" aria-label="Pen settings">
+      {PENS.map(({ name, color }) => (
+        <button
+          type="button"
+          key={color}
+          title={name + ' pen'}
+          aria-label={name + ' pen'}
+          aria-pressed={tools.color === color}
+          onClick={() => {
+            tools.choose(color);
+            act({ kind: 'tool', tool: 'pen' });
+          }}
+        >
+          <span style={{ backgroundColor: screenColour(options.theme, color) }} />
+        </button>
+      ))}
       <button
         type="button"
-        aria-pressed={session.tool === 'move'}
-        aria-label="Move"
-        title="Move (V)"
+        aria-label="Undo drawing"
+        title="Undo drawing (Ctrl+Z)"
+        disabled={!session.ink.length}
         onClick={() => {
-          act({ kind: 'tool', tool: 'move' });
+          act({ kind: 'undoInk' });
         }}
       >
-        <ToolIcon tool="move" />
+        <HeaderIcon name="undo" />
       </button>
+    </div>
+  );
+}
+
+const SYMBOLS = {
+  move: <ToolIcon tool="move" />,
+  pen: <ToolIcon tool="draw" />,
+  laser: <HeaderIcon name="laser" />,
+  focus: <HeaderIcon name="focus" />,
+};
+
+function Tools(p: Props) {
+  const { session, act } = p;
+  return (
+    <div className="present-tools" role="group" aria-label="Tools">
+      {BOARD_TOOLS.map((b) => (
+        <button
+          type="button"
+          key={b.action}
+          aria-pressed={session.tool === b.action}
+          aria-label={b.help}
+          title={b.help + ' (' + shortcut(b) + ')'}
+          onClick={() => {
+            act({ kind: 'tool', tool: b.action });
+          }}
+        >
+          {SYMBOLS[b.action]}
+        </button>
+      ))}
+      {session.tool === 'pen' && <Pen {...p} />}
+      {session.tool === 'focus' && session.focus.length > 0 && (
+        <button
+          type="button"
+          title="Clear focus"
+          aria-label="Clear focus"
+          onClick={() => {
+            act({ kind: 'clearFocus' });
+          }}
+        >
+          <HeaderIcon name="close" />
+        </button>
+      )}
     </div>
   );
 }
@@ -101,6 +161,16 @@ function Menu(p: Props) {
     <div className="present-menu" role="group" aria-label="Board options">
       {p.phone && <Tools {...p} />}
       <Settings options={p.options} />
+      <label title="Show the figure before the last drag">
+        Ghost
+        <input
+          type="checkbox"
+          checked={p.session.showGhost}
+          onChange={(e) => {
+            p.act({ kind: 'showGhost', value: e.target.checked });
+          }}
+        />
+      </label>
       <label>
         Show saved drawing
         <input
@@ -184,6 +254,11 @@ export function Controls(p: Props) {
   const reset = canReset(p.session);
   return (
     <div className="present-controls" data-dim={p.idle && !p.menu && !reset && !p.needsFit}>
+      {p.tools.warning && (
+        <p className="present-warning" role="status">
+          {p.tools.warning}
+        </p>
+      )}
       {!p.phone && <Tools {...p} />}
       {p.needsFit && !p.menu && (
         <button type="button" className="present-fit" onClick={p.fit}>

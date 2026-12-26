@@ -22,6 +22,13 @@ interface Binding {
   readonly shift?: boolean;
 }
 
+export const BOARD_TOOLS = [
+  { action: 'move', keys: ['V'], help: 'Move' },
+  { action: 'pen', keys: ['P'], help: 'Pen' },
+  { action: 'laser', keys: ['L'], help: 'Laser' },
+  { action: 'focus', keys: ['F'], help: 'Focus' },
+] as const;
+
 /** One source for clickers, keyboard dispatch and the board's own help. */
 export const BOARD_KEYS: readonly Binding[] = [
   { action: 'next', keys: ['ArrowRight', 'PageDown', ' ', 'Enter'], help: 'Next view' },
@@ -30,7 +37,7 @@ export const BOARD_KEYS: readonly Binding[] = [
   { action: 'first', keys: ['Home'], help: 'First view' },
   { action: 'last', keys: ['End'], help: 'Last view' },
   { action: 'reset', keys: ['R'], help: 'Reset' },
-  { action: 'move', keys: ['V'], help: 'Move' },
+  ...BOARD_TOOLS,
   { action: 'blank', keys: ['B', '.'], help: 'Blank or return' },
   { action: 'homeCamera', keys: ['0'], help: 'Restore framing' },
   { action: 'undoInk', keys: ['Z'], ctrl: true, help: 'Undo drawing' },

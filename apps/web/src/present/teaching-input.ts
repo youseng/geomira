@@ -101,7 +101,11 @@ export class TeachingInput {
   }
 
   private drawLaser(): void {
+    // A motion preference can change mid-fade, with no further pointer movement.
+    if (this.trail.length > 1 && matchMedia('(prefers-reduced-motion: reduce)').matches)
+      this.trail = this.trail.slice(-1);
     const laser = laserFrame(this.trail, performance.now());
+    if (laser.length < this.trail.length) this.trail = this.trail.slice(-laser.length);
     this.publish({ laser });
     if (laser.length > 1 && this.request === null)
       this.request = requestAnimationFrame(() => {
@@ -113,8 +117,7 @@ export class TeachingInput {
   private point(view: View, at: Vec2): void {
     const p = toWorld(view, at);
     if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.trail = nextSample(reduced ? [] : this.trail, p, performance.now());
+    this.trail = nextSample(this.trail, p, performance.now());
     this.drawLaser();
   }
 

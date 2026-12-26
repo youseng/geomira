@@ -2,6 +2,7 @@ import { presentScene } from '@geomira/editor/present';
 import type { EditorState } from '@geomira/editor/state';
 import type { InkStroke } from '@geomira/kernel/ink';
 import { layout, type DisplayItem, type DisplayList, type Path } from '@geomira/scene/display';
+import type { PlacedLabel } from '@geomira/scene/types';
 import type { View } from '@geomira/scene/viewport';
 
 function outline(path: Path): Path {
@@ -28,8 +29,12 @@ export function projectGhost(state: EditorState, step: number, view: View): read
   }));
 }
 
-function dim(item: DisplayItem): DisplayItem {
-  return { ...item, style: { ...item.style, opacity: item.style.opacity * 0.2 } };
+export const FOCUS_OPACITY = 0.2;
+
+export interface TeachingPicture {
+  readonly display: DisplayList;
+  readonly foreground: DisplayList | null;
+  readonly boxes: readonly PlacedLabel[];
 }
 
 /** Keep picks and motion on the unmodified live list. Saved strokes already belong to that
@@ -39,8 +44,9 @@ export function withTeaching(
   ink: readonly InkStroke[],
   focus: readonly number[],
   ghost: readonly DisplayItem[],
-): DisplayList {
-  if (!ink.length && !focus.length && !ghost.length) return display;
+): TeachingPicture {
+  const boxes = display.labels.filter((l) => l.box);
+  if (!ink.length && !focus.length && !ghost.length) return { display, foreground: null, boxes };
   const strokes = ink.length
     ? layout(
         {
@@ -53,11 +59,23 @@ export function withTeaching(
         display.view,
       ).items
     : [];
-  if (!focus.length) return { ...display, items: [...ghost, ...display.items, ...strokes] };
+  if (!focus.length)
+    return {
+      display: { ...display, items: [...ghost, ...display.items, ...strokes] },
+      foreground: null,
+      boxes,
+    };
   const targets = new Set(focus);
-  const items = display.items.map((item) => (targets.has(item.id) ? item : dim(item)));
-  const labels = display.labels.map((l) =>
-    targets.has(l.id) ? l : { ...l, opacity: l.opacity * 0.2 },
-  );
-  return { ...display, items: [...ghost.map(dim), ...items, ...strokes.map(dim)], labels };
+  const items = display.items.filter((i) => !targets.has(i.id));
+  const labels = display.labels.filter((l) => !targets.has(l.id));
+  // Wash the complete background once. Dimming each path would darken intersections.
+  return {
+    display: { ...display, items: [...ghost, ...items, ...strokes], labels },
+    foreground: {
+      ...display,
+      items: display.items.filter((i) => targets.has(i.id)),
+      labels: display.labels.filter((l) => targets.has(l.id)),
+    },
+    boxes: boxes.map((l) => (targets.has(l.id) ? l : { ...l, opacity: l.opacity * FOCUS_OPACITY })),
+  };
 }
