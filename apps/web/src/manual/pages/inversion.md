@@ -56,6 +56,18 @@ Geomira manages the starred names. To take the new point M back, use `P = apply(
 
 The two **√(bc)** tools include a reflection in the angle bisector at A. For plain inversion of power AB × AC use `inversion(A, dist(A, B) * dist(A, C))`. For radius 3, supply power 9. A negative power includes a half-turn. Zero power is invalid.
 
+## Read shared point labels
+
+[Open the three-layer example](example:manual/swapped). Choose **Layers** and try the three saved views.
+
+1. **source** shows the triangle and its circumcircle.
+2. **swap** adds the image under `sqrt_bc(A, B, C)`. Read **B/C′** as “B is also the image of C”. The other label is **C/B′**. Drag A and watch the two names stay together.
+3. **repeat** applies the same map again. At B you now see **B/C′/B″**. Uncheck **image** to see **B/B″**. The construction still uses the hidden layer.
+
+![The three visible layers give the labels B/C′/B″ and C/B′/C″ on the base of the triangle](../manual/inversion-labels.png 'One point, three names. In Layers, alternate between swap and repeat to compare the first and second images.')
+
+A slash joins point labels only while they coincide across visible layers. In **Objects** and **Text**, keep using `C*` for the first image of C and `B**` for the second image of B. If C′ already names a visible point, the label keeps the star to avoid ambiguity. Each point keeps its own definition and style.
+
 ## If something disappears
 
 The center O has no finite image. Seeing O\* listed as unavailable is expected. The line through B\* and C\* still exists. A segment may become an arc or a ray. Use the full line for its entire image circle. Check **Objects** for a reason, **Layers** for hidden coincident images, and **Properties → More** for the **No image** setting. If your configuration spans multiple source layers, each rule acts on its named source. See [Layers and views](layers.html) for exclusions and chaining.

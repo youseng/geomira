@@ -21,6 +21,7 @@ import { solutionFamilies, trackOf } from '@geomira/kernel/condition';
 import { undef, type Value } from '@geomira/kernel/value';
 import type { ToleranceContext } from '@geomira/num/tolerance';
 import { coincides } from './coincide';
+import { drawPrimitives } from './layer-labels';
 import { claimMarks } from './claim-marks';
 import type { Registry } from '@geomira/kernel/registry';
 import { indexDocument, type DocIndex } from './doc-index';
@@ -187,7 +188,7 @@ export function buildScene(
   return {
     ...(doc.strokes ? { strokes: doc.strokes } : {}),
     ...(doc.claims.length ? { claimMarks: claimMarks(doc, values, ctx, registry) } : {}),
-    primitives: sorted.filter((c) => !coincident.has(c.o.id)).map((c) => c.primitive),
+    primitives: drawPrimitives(index, sorted, coincident, ctx),
     unavailable: unavailable.sort((a, b) => compare(unavailableKey(a), unavailableKey(b))),
     coincident: sorted.filter((c) => coincident.has(c.o.id)).map((c) => c.o.id),
     scale: ctx.scale,

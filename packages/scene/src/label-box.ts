@@ -3,8 +3,8 @@
  * does not know the renderer's font metrics (ADR-0010 decision 13), so the box is computed
  * from the character counts of the label's runs at the renderer's default size
  * (LABEL_FONT_PX, sub- and superscripts at SMALL_SCALE of it) with an average advance of
- * CHAR_EM em per character. The estimate is used for one decision only: whether two labels
- * would overlap (labels.ts tries other directions when they do, note C of Run 8b). It is a
+ * CHAR_EM em per character. The estimate checks overlap and whether a shared point label
+ * would overflow (labels.ts tries other directions, note C of Run 8b and ADR-0305). It is a
  * pure function of the placed label, so placement stays deterministic.
  *
  * The box follows the label's alignment: `left` starts at the reference point, `right` ends
