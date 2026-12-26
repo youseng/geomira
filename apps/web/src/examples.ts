@@ -45,7 +45,7 @@ function placements(text: string) {
 
 function problem([path, text]: [string, string]) {
   const id = fileId(path);
-  const match = /^imo-(\d{4})-p([1-6])$/u.exec(id);
+  const match = /^imo-(\d{4})-p([1-7])$/u.exec(id);
   if (!match?.[1] || !match[2]) throw new Error('Unexpected IMO example name ' + path);
   const [, year, number] = match;
   const title = 'IMO ' + year + ' P' + number;
@@ -57,7 +57,8 @@ function problem([path, text]: [string, string]) {
     year +
     '_eng.pdf#page=' +
     day;
-  return { id, text, title, paper, ...placements(text), year, number, guide: '' };
+  const caption = text.match(/^# (.+)$/mu)?.[1] ?? '';
+  return { id, text, title, paper, caption, ...placements(text), year, number, guide: '' };
 }
 
 /** Recent contests first, in problem order within the year. */

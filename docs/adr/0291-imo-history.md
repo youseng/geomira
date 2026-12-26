@@ -1,0 +1,26 @@
+# ADR-0291 • Earlier IMO papers
+
+## Context
+
+The maintainer requested the original main-paper Euclidean geometry archive back to the first IMO
+in 1959. Main-paper records began at 2015. The competition did not take place in 1980. Early
+papers can have seven problems, and a PDF page need not correspond to a competition day.
+
+## Decision
+
+Keep one IMO collection ordered by year and position. Use the official English papers indexed in
+[the catalogue](../examples-source.md). Compare transcriptions with the papers, preserving their
+conditions and requests. Exclude solid and combinatorial geometry. For a construction problem the
+diagram gives the inputs. A problem about an arbitrary polygon or an unbounded family can show an
+explicit representative. State that choice with the construction.
+
+Keep all the original assertions about 2015–2026 including claims, wording and positions. Check
+earlier statements and diagrams against their own inventory. Use the same independent coordinate
+and portable-file tests as [the other competitions](0290-regional-contests.md). Date, problem
+number, paper link and search caption follow the same conventions as the later papers.
+
+## Consequences and alternatives
+
+No network access is needed to work with the earlier papers. This adds to the size of both
+builds. A separate list of historical links would require a connection and would lose the
+geometry. Reusing the newer constraints on wording would force changes to the questions.

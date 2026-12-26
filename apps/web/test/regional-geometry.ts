@@ -1,7 +1,7 @@
 /** Read the saved, reopened coordinates. No dependence on the choice of constructor. */
 import { expect, it } from 'vitest';
 import { parsePortable, printPortable } from '@geomira/lang/portable';
-import { REGIONAL_EXAMPLES } from '../src/examples';
+import { CONTEST_EXAMPLES } from '../src/examples';
 import { figureOf } from '../src/figure';
 import { diagram } from './imo-geometry';
 import { registry } from './helpers';
@@ -47,7 +47,7 @@ function measures(d: ReturnType<typeof diagram>) {
 }
 
 function measurements(id: string) {
-  const example = REGIONAL_EXAMPLES.find((e) => e.id === id);
+  const example = CONTEST_EXAMPLES.find((e) => e.id === id);
   if (!example) throw new Error('Missing example ' + id);
   const saved = printPortable(parsePortable(example.text, registry).doc);
   const f = figureOf(parsePortable(saved, registry).doc, registry);

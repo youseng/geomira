@@ -5,21 +5,22 @@ import { runCommand } from '@geomira/editor/command';
 import { prepareMove, applyMove, refineMove } from '@geomira/editor/move-such-that';
 import { parsePortable, printPortable } from '@geomira/lang/portable';
 import { currentClaims } from '../src/claim-current';
-import { REGIONAL_EXAMPLES, problemForWriteUp } from '../src/examples';
+import { IMO_EXAMPLES, REGIONAL_EXAMPLES, problemForWriteUp } from '../src/examples';
 import { figureOf } from '../src/figure';
 import { createWriteUpFormatter } from '../src/writeup-layout';
 import { registry } from './helpers';
 
 const format = createWriteUpFormatter();
+const editions = [...REGIONAL_EXAMPLES, ...IMO_EXAMPLES.filter(({ year }) => year < '2015')];
 
 it('registers a single source per contest, year, level and position', () => {
-  const titles = REGIONAL_EXAMPLES.map((e) => e.title);
+  const titles = editions.map((e) => e.title);
   expect(titles).toContain('APMO 2015 P1');
   expect(new Set(titles).size).toEqual(titles.length);
-  expect(new Set(REGIONAL_EXAMPLES.map((e) => e.id)).size).toEqual(titles.length);
+  expect(new Set(editions.map((e) => e.id)).size).toEqual(titles.length);
 });
 
-describe.each(REGIONAL_EXAMPLES)('$title', ({ text, title, caption, paper }) => {
+describe.each(editions)('$title', ({ text, title, caption, paper }) => {
   it('has a readable statement in Write-up and a matching external reference', () => {
     const body = parsePortable(text, registry).doc.writeUp ?? '';
     expect(body.startsWith('## ' + title + '\n\n')).toBe(true);
@@ -65,7 +66,7 @@ describe.each(REGIONAL_EXAMPLES)('$title', ({ text, title, caption, paper }) => 
   });
 });
 
-const moves = REGIONAL_EXAMPLES.flatMap(({ text, title }) =>
+const moves = editions.flatMap(({ text, title }) =>
   Array.from(text.matchAll(/^# (Move \S+ such that .+)$/gmu), (m) => ({
     cmd: m[1] ?? '',
     title,
