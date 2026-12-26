@@ -1,0 +1,27 @@
+@version 2
+@writeup "## BMO 2025 P2\n\nLet $\\triangle ABC$ be an acute-angled triangle with orthocentre $H$ and let $D$ be an arbitrary interior point on side $BC$. Suppose $E$ and $F$ are points on the segments $AB$ and $AC$ respectively such that the quadrilaterals $ABDF$ and $ACDE$ are cyclic, and let $BF$ and $CE$ intersect at $P$. Let $L$ be the point of line $HA$ such that $LC$ is tangent to the circumcircle of triangle $\\triangle PBC$ at point $C$. Let lines $BH$ and $CP$ intersect at $X$. Prove that $D, L$ and $X$ are collinear.\n"
+@title "BMO 2025 P2"
+# A variable point on the base and the tangent at C
+
+A = (-2.7, 6.9)
+B = (-4, 0)
+C = (4, 0)
+abc = polygon(A, B, C)
+H = orthocenter(A, B, C)
+D = on(segment(B, C), 43/100)
+u = circumcircle(A, B, D) [color=gray]
+v = circumcircle(A, C, D) [color=gray]
+E = intersect(v, line(A, B), other(A))
+F = intersect(u, line(A, C), other(A))
+b = segment(B, F)
+c = segment(C, E)
+P = intersect(b, c)
+ω = circumcircle(P, B, C) [color=blue]
+O = circumcenter(P, B, C) [hidden]
+L = intersect(line(H, A), perp(C, line(O, C)))
+t = segment(C, L) [color=teal]
+a = segment(H, L) [color=purple]
+X = intersect(line(B, H), line(C, P))
+x = segment(B, X) [color=purple]
+
+claim DLX collinear
