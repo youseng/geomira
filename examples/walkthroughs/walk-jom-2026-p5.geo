@@ -48,3 +48,4 @@ a1 = mark_angle(M_c, P, B) [color=teal, layers=angles]
 a2 = mark_angle(M_b, P, L) [color=orange, layers=angles]
 
 claim ∠M_cPB = ∠M_bPL
+claim dist(P, M_c) * dist(P, L) = dist(P, M_b) * dist(P, B)

@@ -40,7 +40,7 @@ ay = segment(A, Y) [color=teal]
 Z = intersect(parallel(O, line(A, B)), line(C, Y)) [color=teal]
 cz = segment(C, Z) [color=teal]
 oz = segment(O, Z) [color=teal]
-T = intersect(line(F, X), line(B, Z)) [color=purple, label_angle=155, label_dist=13, layers=candidate]
+T = intersect(line(F, X), parallel(M, line(A, B))) [color=purple, label_angle=155, label_dist=13, layers=candidate]
 ft = segment(F, T) [color=purple, width=2, layers=candidate]
 bz = segment(B, Z) [color=purple, width=2, layers=goal]
 
@@ -60,3 +60,4 @@ xy = segment(X, Y) [color=purple, width=2, layers=other]
 oz1 = segment(O, Z) [color=orange, width=2, layers=cross]
 
 claim T on ω
+claim B, Z, T collinear
