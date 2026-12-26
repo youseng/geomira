@@ -7,15 +7,15 @@
 # Day 2, August 25, 2024.
 
 A = (-9.5, 16) [label_angle=177, label_dist=9]
-B = (-3, -0.5) [label_angle=285, label_dist=17]
+B = (-3, -0.5) [label_angle=270, label_dist=17]
 C = (3, 0.5) [label_angle=336, label_dist=6]
 abc = polygon(A, B, C)
-I = incenter(A, B, C) [label_angle=24, label_dist=6]
+I = incenter(A, B, C) [label_angle=69, label_dist=6]
 J = excenter(A, B, C) [label_angle=3, label_dist=9]
-l = perpendicular(A, line(B, C)) [label="ℓ", color=purple, label_angle=193, label_dist=11]
+l = perpendicular(A, line(B, C)) [label="ℓ", color=purple, label_angle=111, label_dist=70]
 P = intersect(l, line(B, I)) [label_angle=336, label_dist=8]
-Q = intersect(l, line(C, I)) [label_angle=60, label_dist=7]
-R = intersect(l, line(B, J)) [label_angle=20, label_dist=8]
+Q = intersect(l, line(C, I)) [label_angle=57, label_dist=5]
+R = intersect(l, line(B, J)) [label_angle=222, label_dist=11]
 S = intersect(l, line(C, J)) [label_angle=246, label_dist=8]
 pi = segment(P, I) [color=blue]
 cq = segment(C, Q) [color=blue]
