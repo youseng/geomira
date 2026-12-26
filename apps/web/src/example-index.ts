@@ -3,6 +3,7 @@ import {
   IMO_EXAMPLES,
   ISL_EXAMPLES,
   LESSONS,
+  LESSON_SERIES,
   MALAYSIA_EXAMPLES,
   NATIONAL_EXAMPLES,
   REGIONAL_EXAMPLES,
@@ -102,13 +103,13 @@ export function lessonCollection(key: string) {
   return key === 'lesson' || key.startsWith('lesson-');
 }
 
-const lessonFamilies = new Set(WALKTHROUGHS.map((e) => e.family));
-
 export function inCollection(e: Entry, key: string) {
   if (!key || e.collection === key) return true;
   if (key === 'lesson') return lessonCollection(e.collection);
   if (key === 'lesson-core') return e.collection === 'lesson';
   if (key === 'malaysia') return malaysiaEvent(e.collection);
+  if (key === 'lesson-malaysia')
+    return lessonCollection(e.collection) && malaysiaEvent(e.collection.slice('lesson-'.length));
   return (
     /^(?:lesson-)?igo-[eia]$/u.test(key) &&
     e.collection === key.slice(0, -2) &&
@@ -134,9 +135,9 @@ function wrongLevel(collection: string, level: string) {
 
 /** A family name stays meaningful inside one of its subcollections. */
 function compatible(collection: string, code: string) {
-  if (lessonCollection(collection))
-    return collection === 'lesson' || collection.split('-')[1] === code;
-  return collection.split('-')[0] === code || (code === 'malaysia' && malaysiaEvent(collection));
+  if (collection === 'lesson') return true;
+  const series = collection.replace(/^lesson-/u, '');
+  return series.split('-')[0] === code || (code === 'malaysia' && malaysiaEvent(series));
 }
 
 /** An explicit contest code also works from the initial Shortlist selection. */
@@ -152,7 +153,7 @@ export function searchChange(q: string, filters: Filters): Partial<Filters> {
   }
   const inLessons = explicit || lessonCollection(collection);
   // A missing lesson must never turn a request for teaching material into a problem file.
-  if (inLessons && !lessonFamilies.has(code))
+  if (inLessons && !LESSON_SERIES.has('lesson-' + code))
     return { q, collection: 'lesson', year: '', problem: '' };
   const level = code === 'igo' ? igoLevel(terms) : '';
   const target = inLessons ? 'lesson-' + code + (level ? '-' + level : '') : code;
@@ -195,7 +196,7 @@ export function collectionChange(
 
 function match(e: Entry, term: string) {
   if (term === 'lesson') return lessonCollection(e.collection);
-  if (contests.has(term)) return inCollection(e, term) || e.collection === 'lesson-' + term;
+  if (contests.has(term)) return inCollection(e, term) || inCollection(e, 'lesson-' + term);
   if (/^\d{4}$/u.test(term)) return e.year === term;
   if (/^[gpeia]\d+$/u.test(term)) {
     if (e.problem !== term.slice(1)) return false;

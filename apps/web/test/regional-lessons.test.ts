@@ -68,8 +68,10 @@ it('keeps the three IGO levels separate when moving between an exercise and a le
 it('searches regional paper names and neither exposes notes nor invents a companion', () => {
   expect(ids('European Girls Mathematical Olympiad 2026 P5')).toEqual(['walk-egmo-2026-p5']);
   expect(ids('Asian Pacific Mathematics Olympiad 2026 P4')).toEqual(['walk-apmo-2026-p4']);
-  expect(ids('Malaysian APMO Camp 2026')).toEqual([]);
-  expect(ids('Lesson SST 2025', shortlist)).toEqual([]);
+  expect(ids('Malaysian APMO Camp 2026')).toEqual(['walk-mapmo-2026-p1']);
+  expect(ids('Lesson SST 2025', shortlist)).toEqual(['walk-msst-2025-p2']);
+  expect(ids('Malaysian APMO Camp 2022')).toEqual([]);
+  expect(ids('Lesson SST 2025 P7', shortlist)).toEqual([]);
   expect(ids('The perpendicular bisector of KC passes through B')).toEqual([]);
   for (const e of WALKTHROUGHS) {
     const link = exampleLink('#examples/' + e.id.slice(5));

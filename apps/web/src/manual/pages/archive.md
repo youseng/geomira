@@ -46,7 +46,11 @@ Choose [Malaysia contests](../#examples/malaysia) for all four papers or select 
 | [JOM](../#examples/jom)     | Junior Olympiad of Mathematics     | [JOM 2026 P2](../#examples/jom-2026-p2)     |
 | [MAPMO](../#examples/mapmo) | Malaysian APMO Camp Selection Test | [MAPMO 2025 P3](../#examples/mapmo-2025-p3) |
 
-When the problem asks you to construct the answer, the diagram leaves that work to you. The special compass problem opens with A and G.
+Open [Malaysia contests in Lessons](../#examples/lesson-malaysia) for the 30 walkthroughs. Try `Malaysia 2025 P5` and switch **Lesson series** between [JOM](../#examples/lesson-jom) and [APMO Camp](../#examples/lesson-mapmo). Both papers have a P5. Use **Problem** to see the original and **Guided lesson** to return.
+
+To present the [IMO TST](../#examples/lesson-mytst) construction with two isogonal pairings, search for [MYTST 2026 P12](../#examples/walk-mytst-2026-p12). Give the group time to suggest a pairing before showing D. Near the end, vary the angle slider to test whether the midpoint line moves. In the [Squad Selection lessons](../#examples/lesson-msst), try [SST 2025 P2](../#examples/walk-msst-2025-p2) to compare two positions of the same diagram.
+
+When the problem asks you to construct the answer, the problem diagram leaves that work to you. The special compass question opens with A and G and has no lesson.
 
 ## Other selections
 

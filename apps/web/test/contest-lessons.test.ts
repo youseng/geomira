@@ -36,9 +36,15 @@ it('opens a paired lesson from Lessons, a contest code from the archive, and a d
   expect(find('lesson IMO 2022 P4', shortlist)).toEqual(['walk-imo-2022-p4']);
   expect(find('IMO 2022 P4')).toEqual(['walk-imo-2022-p4']);
   expect(find('IMO 2022 P4', initial)).toEqual(['imo-2022-p4']);
-  expect(find('JOM 2025')).toEqual([]);
-  expect(find('lesson MYTST 2026', shortlist)).toEqual([]);
-  expect(searchChange('MYTST 2026', lessons).collection).toBe('lesson');
+  expect(find('JOM 2025')).toEqual(['walk-jom-2025-p1', 'walk-jom-2025-p5']);
+  expect(find('lesson MYTST 2026', shortlist)).toEqual([
+    'walk-mytst-2026-p2',
+    'walk-mytst-2026-p7',
+    'walk-mytst-2026-p12',
+  ]);
+  expect(searchChange('MYTST 2026', lessons).collection).toBe('lesson-mytst');
+  expect(find('JOM 2022')).toEqual([]);
+  expect(find('lesson MYTST 2022 P3', shortlist)).toEqual([]);
   expect(find('IMO 1997 P1')).toEqual([]);
   expect(exampleLink('#examples/lesson')).toEqual(lessons);
   expect(exampleLink('#examples/walk-isl-1998-g1')).toBeUndefined();
