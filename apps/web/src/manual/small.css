@@ -1,0 +1,304 @@
+@media (max-width: 1120px) {
+  .frame,
+  .frame.home {
+    grid-template-columns: 194px minmax(0, 780px);
+    gap: 3.8vw;
+  }
+  .on-page {
+    display: none;
+  }
+  .bar .lookup {
+    width: 29vw;
+  }
+}
+@media (max-width: 945px) {
+  .bar .lookup {
+    font-size: 13px;
+    width: 240px;
+  }
+  .bar .lookup kbd {
+    display: none;
+  }
+  .brand span {
+    display: none;
+  }
+  .route {
+    grid-template-columns: 1fr 0.8fr;
+    gap: 15px;
+  }
+  .route h2 {
+    font-size: 31px;
+  }
+}
+@media (max-width: 840px) {
+  :root {
+    --bar: 105px;
+  }
+  header {
+    position: sticky;
+  }
+  .bar {
+    min-height: 59px;
+    gap: 12px;
+  }
+  .brand span {
+    display: block;
+  }
+  .workshops {
+    display: none;
+  }
+  .bar .lookup {
+    width: min(36vw, 265px);
+  }
+  .compact {
+    display: flex;
+    align-items: center;
+    background: var(--base);
+    gap: 10px;
+    justify-content: space-between;
+    min-height: 46px;
+    font-size: 13px;
+    padding: 0 var(--pad);
+    border-top: 1px solid var(--line);
+  }
+  .compact button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 8px;
+    background: var(--white);
+    font-size: 13px;
+  }
+  .compact button::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg) translateY(-2px);
+  }
+  .compact [aria-expanded='true']::after {
+    transform: rotate(225deg);
+  }
+  .frame,
+  .frame.home {
+    display: block;
+  }
+  main {
+    padding-top: 28px;
+  }
+  #directory {
+    position: relative;
+    top: auto;
+    max-height: 48dvh;
+    background: var(--white);
+    border: 1px solid var(--line);
+    padding: 12px;
+    border-radius: 0 0 12px 12px;
+  }
+  body:has(.compact:not([hidden])) #directory {
+    position: fixed;
+    left: var(--pad);
+    top: calc(var(--bar) + 1px);
+    width: min(340px, calc(100% - var(--pad) * 2));
+    max-height: calc(100dvh - var(--bar) - 25px);
+    box-shadow: 0 8px 36px #17243b28;
+    z-index: 5;
+  }
+  #directory a {
+    padding: 9px;
+  }
+}
+@media (max-width: 640px) {
+  .brand {
+    font-size: 23px;
+  }
+  .brand svg {
+    width: 26px;
+    margin-right: 6px;
+  }
+  .brand span {
+    display: none;
+  }
+  .bar {
+    gap: 9px;
+  }
+  .bar .lookup {
+    flex: 0 0 37px;
+    height: 37px;
+    padding: 7px;
+  }
+  .lookup span,
+  .open span {
+    display: none;
+  }
+  .bar .lookup svg {
+    width: 20px;
+  }
+  .open {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  .start,
+  .route {
+    grid-template-columns: 1fr;
+  }
+  .start {
+    gap: 9px;
+  }
+  .start a {
+    padding: 12px 16px;
+  }
+  .route svg {
+    max-width: 375px;
+    margin: auto;
+  }
+  .route h2 {
+    font-size: 34px;
+  }
+  .intro {
+    font-size: 17px;
+  }
+  h1 {
+    font-size: 40px;
+    margin-top: 13px;
+  }
+  h2 {
+    font-size: 30px;
+    margin-top: 32px;
+  }
+  .tool-entry,
+  .function-entry {
+    padding: 16px;
+  }
+  td,
+  th {
+    padding: 10px;
+  }
+  table {
+    font-size: 14px;
+  }
+  table.centers {
+    font-size: 13px;
+  }
+  table.centers :is(td, th) {
+    padding: 8px 6px;
+  }
+  table.centers td:last-child {
+    width: 41%;
+  }
+  pre {
+    font-size: 13px;
+    padding: 12px;
+  }
+  figcaption {
+    font-size: 13px;
+  }
+  .matches a {
+    padding: 10px 7px;
+    font-size: 14px;
+  }
+  .matches span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  :root {
+    --pad: 13px;
+  }
+  .brand {
+    font-size: 22px;
+  }
+  .brand svg {
+    display: none;
+  }
+  h1 {
+    font-size: 35px;
+  }
+  h2 {
+    font-size: 28px;
+  }
+  .compact a {
+    font-size: 12px;
+  }
+}
+@media print {
+  @page {
+    margin: 17mm 17mm 18mm;
+  }
+  :root {
+    --bar: 0px;
+  }
+  body {
+    background: white;
+    font-size: 11pt;
+  }
+  .skip,
+  header,
+  #directory,
+  .on-page,
+  footer,
+  .paging,
+  dialog,
+  .copy {
+    display: none !important;
+  }
+  .frame,
+  .frame.home {
+    display: block;
+    padding: 0;
+  }
+  main {
+    padding: 0;
+  }
+  h1 {
+    font-size: 29pt;
+  }
+  h2 {
+    font-size: 21pt;
+    margin-top: 21pt;
+  }
+  h3 {
+    font-size: 16pt;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  dt {
+    break-after: avoid;
+  }
+  tr,
+  figure,
+  pre,
+  .tool-entry,
+  .function-entry,
+  .route,
+  .start {
+    break-inside: avoid;
+  }
+  .table-scroll {
+    overflow: visible;
+  }
+  figure img {
+    max-width: 100%;
+    max-height: 95mm;
+    box-shadow: none;
+  }
+  table {
+    font-size: 10pt;
+  }
+  th,
+  td {
+    padding: 6pt;
+  }
+  pre code {
+    font-size: 9pt;
+  }
+  .intro {
+    font-size: 13pt;
+  }
+  a {
+    color: inherit;
+  }
+}

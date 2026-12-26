@@ -18,9 +18,11 @@ test('reach the olympiad guide from a draft or About without navigating away fro
   const draft = (await area.inputValue()) + '\nX = midpoint(T,';
   await area.fill(draft);
   await page.getByRole('button', { name: 'More actions', exact: true }).click();
-  const link = page.getByRole('link', { name: 'Olympiad guide', exact: true });
-  await expect(link).toHaveAttribute('href', 'guide.html');
+  const link = page.getByRole('link', { name: 'Documentation', exact: true });
+  await expect(link).toHaveAttribute('href', 'docs/index.html');
   const [reader] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+  await expect(reader.getByRole('heading', { level: 1 })).toHaveText('Geomira documentation');
+  await reader.getByRole('link', { name: 'Olympiad walkthroughs', exact: true }).first().click();
   await expect(
     reader.getByRole('heading', { name: 'Invert a whole figure', exact: true }),
   ).toBeVisible();
@@ -30,10 +32,12 @@ test('reach the olympiad guide from a draft or About without navigating away fro
   await expect(area).toHaveValue(draft);
   await tab(page, 'Help');
   await expect(
-    page.getByRole('tabpanel').getByRole('link', { name: 'Olympiad guide' }),
-  ).toHaveAttribute('href', 'guide.html');
+    page.getByRole('tabpanel').getByRole('link', { name: 'Documentation' }),
+  ).toHaveAttribute('href', 'docs/index.html');
   await page.goto('./about.html');
-  await page.getByRole('link', { name: 'Guide', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Docs', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/docs\/index\.html$/u);
+  await page.getByRole('link', { name: 'Olympiad walkthroughs', exact: true }).first().click();
   await expect(page).toHaveURL(/\/guide\.html$/u);
   expect(errors).toEqual([]);
 });

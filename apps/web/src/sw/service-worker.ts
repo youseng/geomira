@@ -48,6 +48,8 @@ export function planFetch(
   // These public release files are assembled after the app's precache list. A navigation
   // must receive their network bytes, never the hosted app shell (ADR-0076).
   if (path === 'geomira.html' || path === 'release.json') return null;
+  if (path === 'docs/' && precache.has('docs/index.html'))
+    return { kind: 'cache', key: 'docs/index.html' };
   if (precache.has(path)) return { kind: 'cache', key: path };
   if (req.mode === 'navigate' && precache.has('index.html'))
     return { kind: 'cache', key: 'index.html' };

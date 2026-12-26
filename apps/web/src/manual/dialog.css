@@ -1,0 +1,121 @@
+dialog {
+  border: 0;
+  padding: 0;
+  background: var(--white);
+  color: var(--text);
+  border-radius: 15px;
+  box-shadow: 0 12px 60px #09122a44;
+}
+dialog::backdrop {
+  background: #0e1b35a1;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 15px;
+}
+dialog button,
+.compact button {
+  font:
+    550 14px/1.5 system-ui,
+    sans-serif;
+  background: var(--code);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 13px;
+}
+#finder {
+  width: min(650px, 95vw);
+  max-height: min(78dvh, 770px);
+  margin: clamp(16px, 10dvh, 110px) auto 0;
+}
+#finder[open] {
+  display: flex;
+  flex-direction: column;
+}
+#finder form {
+  border-bottom: 1px solid var(--line);
+}
+#finder input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  padding: 6px 8px;
+  border: none;
+  font-size: 17px;
+  line-height: 1.5;
+}
+#finder p {
+  margin: 12px 20px 6px;
+  color: var(--mute);
+  font-size: 13px;
+}
+.matches {
+  padding: 6px 12px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.matches a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 12px;
+  font-size: 15px;
+  border-radius: 7px;
+  text-decoration: none;
+  line-height: 1.41;
+  overflow-wrap: anywhere;
+}
+.matches span {
+  color: var(--mute);
+  max-width: 42%;
+  text-align: right;
+  font-size: 13px;
+}
+.matches a:hover {
+  background: var(--code);
+}
+.matches [data-current] {
+  background: var(--lilac);
+}
+.matches [data-current] strong {
+  color: var(--blue);
+}
+#zoom {
+  width: fit-content;
+  max-width: 96vw;
+  max-height: 96dvh;
+}
+#zoom form {
+  justify-content: end;
+  padding: 7px;
+}
+#zoom div {
+  overflow: auto;
+  max-height: calc(96dvh - 60px);
+}
+#zoom img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(96dvh - 60px);
+  cursor: zoom-in;
+}
+#zoom .natural {
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+[data-suggestion] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

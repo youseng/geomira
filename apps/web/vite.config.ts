@@ -5,6 +5,7 @@ import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { aboutExamples } from './build/about';
 import { guideChapters } from './build/guide';
+import { manualSite } from './build/manual';
 import { pwaPlugin } from './build/pwa';
 import { singleFileHtmlPlugin } from './build/singlefile';
 
@@ -50,6 +51,7 @@ export default defineConfig(({ mode }) => {
           react(),
           guideChapters(path('src/guide')),
           aboutExamples(path('../../examples')),
+          manualSite(path('.')),
           pwaPlugin({ template: path('src/sw/service-worker.ts'), build }),
         ],
     ...(single
@@ -62,7 +64,14 @@ export default defineConfig(({ mode }) => {
       : {}),
     build: {
       ...(!single && {
-        rollupOptions: { input: [path('index.html'), path('about.html'), path('guide.html')] },
+        rollupOptions: {
+          input: [
+            path('index.html'),
+            path('about.html'),
+            path('guide.html'),
+            path('docs/index.html'),
+          ],
+        },
       }),
       outDir: claims
         ? single

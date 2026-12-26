@@ -14,6 +14,13 @@ test('the installed editor includes the guide, screenshots and worked examples o
     await site.stop();
     await context.setOffline(true);
     const reader = await context.newPage();
+    await reader.goto(site.url + 'docs/index.html');
+    await reader.getByRole('button', { name: 'Search documentation' }).click();
+    await reader.getByRole('searchbox').fill('Nagel');
+    await reader.getByRole('dialog').locator('a[href="kimberling.html#x-8"]').click();
+    await expect(reader.locator('#x-8')).toBeInViewport();
+    await reader.goto(site.url + 'docs/pdf.html');
+    await expect(reader.locator('main')).toContainText('Print / Save PDF');
     await reader.goto(site.url + 'guide.html#trace');
     await expect(reader.getByRole('heading', { name: 'Trace a locus' })).toBeInViewport();
     const shot = reader.locator('#trace img');

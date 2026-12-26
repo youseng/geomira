@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DOCUMENT_TITLE</title>
+    <meta
+      name="description"
+      content="Learn Geomira with worked figures and screenshots. Look up tools, commands, triangle centers, transformations, write-ups and classroom controls."
+    />
+    <script>
+      try {
+        const scheme = localStorage.getItem('geomira.scheme');
+        if (scheme === 'light' || scheme === 'dark')
+          document.documentElement.dataset.scheme = scheme;
+      } catch {}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/manual/manual.css" />
+    <link rel="stylesheet" href="/src/manual/article.css" />
+    <link rel="stylesheet" href="/src/manual/dialog.css" />
+    <link rel="stylesheet" href="/src/manual/small.css" />
+    <script type="module" src="/src/manual/reader.ts"></script>
+  </head>
+  <body>
+    <!-- manual -->
+  </body>
+</html>

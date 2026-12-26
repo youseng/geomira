@@ -5,11 +5,11 @@ export function GuideLink({ inMenu }: { inMenu?: boolean }) {
   return (
     <a
       className={inMenu ? 'menu-link' : undefined}
-      href={SINGLE_FILE ? `${SITE_URL}guide.html` : 'guide.html'}
+      href={SINGLE_FILE ? `${SITE_URL}docs/index.html` : 'docs/index.html'}
       target="_blank"
       rel="noreferrer"
     >
-      Olympiad guide
+      Documentation
     </a>
   );
 }

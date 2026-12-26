@@ -206,7 +206,7 @@ function MoreMenu(p: HeaderProps) {
           </a>
           <a
             className="menu-link"
-            href="https://github.com/youseng/geomira/blob/main/docs/language.md"
+            href={SINGLE_FILE ? `${SITE_URL}docs/language.html` : 'docs/language.html'}
             target="_blank"
             rel="noreferrer"
           >

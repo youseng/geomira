@@ -1,0 +1,338 @@
+:root {
+  --ink: #172537;
+  --text: #334356;
+  --mute: #596879;
+  --blue: #204eac;
+  --lilac: #eaf0ff;
+  --base: #fcfbf8;
+  --white: #fff;
+  --code: #eff1f4;
+  --line: #dadddf;
+  --serif: 'Times New Roman', 'Liberation Serif', Georgia, serif;
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --bar: 70px;
+  --pad: clamp(20px, 3.4vw, 54px);
+  color-scheme: light;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-scheme='light']) {
+    --ink: #f8fafc;
+    --text: #dae3ee;
+    --mute: #aab8ca;
+    --blue: #a7c5ff;
+    --lilac: #243859;
+    --base: #101827;
+    --white: #172336;
+    --line: #36445a;
+    --code: #1d2b41;
+    color-scheme: dark;
+  }
+}
+@media screen {
+  :root[data-scheme='dark'] {
+    --ink: #f8fafc;
+    --text: #dae3ee;
+    --mute: #aab8ca;
+    --blue: #a7c5ff;
+    --lilac: #243859;
+    --base: #101827;
+    --white: #172336;
+    --line: #36445a;
+    --code: #1d2b41;
+    color-scheme: dark;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  scroll-padding-top: calc(var(--bar) + 20px);
+}
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--base);
+  font:
+    16px/1.68 system-ui,
+    sans-serif;
+  text-rendering: optimizeLegibility;
+}
+a {
+  color: var(--blue);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+.skip {
+  position: fixed;
+  top: -100px;
+  left: 10px;
+  z-index: 20;
+  background: var(--white);
+  padding: 10px;
+}
+.skip:focus {
+  top: 8px;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+.bar,
+.frame {
+  max-width: 1460px;
+  margin: auto;
+  padding: 0 var(--pad);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  min-height: var(--bar);
+  gap: clamp(18px, 2vw, 40px);
+  font-size: 14px;
+}
+.bar a,
+.compact a {
+  text-decoration: none;
+}
+.brand {
+  font: 600 26px/1 var(--serif);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  letter-spacing: -0.04em;
+  margin-right: auto;
+}
+.brand svg,
+.lookup svg {
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 32px;
+  fill: none;
+  margin-right: 9px;
+  color: var(--blue);
+}
+.brand em {
+  font-weight: 400;
+}
+.brand span {
+  font:
+    520 15px/1.4 system-ui,
+    sans-serif;
+  border-left: 1px solid var(--line);
+  color: var(--mute);
+  letter-spacing: 0;
+  padding-left: 16px;
+  margin-left: 16px;
+}
+.bar .lookup {
+  border: 1px solid var(--line);
+  color: var(--mute);
+  background: var(--base);
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  border-radius: 9px;
+  padding: 0 10px;
+  height: 39px;
+  width: min(32vw, 408px);
+}
+.lookup svg {
+  width: 18px;
+  color: var(--mute);
+  margin: 0;
+}
+.lookup kbd {
+  margin-left: auto;
+  min-width: 23px;
+  font-size: 13px;
+}
+.bar .lookup:hover {
+  border-color: var(--blue);
+}
+.workshops {
+  color: var(--text);
+  font-weight: 550;
+}
+.workshops:hover {
+  color: var(--blue);
+}
+.open {
+  padding: 9px 16px;
+  background: #204eae;
+  color: white;
+  font-weight: 570;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+.open:hover {
+  background: #173f91;
+}
+.open span {
+  margin-left: 4px;
+}
+.frame {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 202px minmax(0, 780px) 178px;
+  gap: clamp(28px, 4.1vw, 72px);
+  justify-content: space-between;
+}
+.frame.home {
+  grid-template-columns: 202px minmax(0, 1000px);
+  justify-content: start;
+}
+#directory,
+.on-page {
+  position: sticky;
+  top: calc(var(--bar) + 1px);
+  max-height: calc(100dvh - var(--bar) - 2px);
+  padding: 36px 8px 40px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.kicker {
+  display: block;
+  color: var(--mute);
+  font:
+    670 11px/1.45 system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.115em;
+}
+#directory .kicker {
+  padding: 3px 9px 8px;
+}
+#directory a + .kicker {
+  margin-top: 19px;
+}
+#directory a,
+.on-page a {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+  padding: 6px 9px;
+  border-radius: 6px;
+}
+#directory a:hover,
+.on-page a:hover {
+  color: var(--blue);
+  background: var(--code);
+}
+#directory a[aria-current] {
+  color: var(--blue);
+  background: var(--lilac);
+  font-weight: 620;
+}
+.on-page {
+  font-size: 13px;
+  padding-top: 49px;
+}
+.on-page .kicker {
+  margin-bottom: 11px;
+}
+.on-page a {
+  border-left: 2px solid var(--line);
+  border-radius: 0;
+  padding-left: 12px;
+  color: var(--mute);
+}
+.on-page a[aria-current] {
+  color: var(--blue);
+  border-color: var(--blue);
+}
+main {
+  min-width: 0;
+  padding: 48px 0;
+  overflow-wrap: anywhere;
+}
+.crumb,
+.crumb a {
+  color: var(--blue);
+  text-decoration: none;
+}
+.crumb a:hover {
+  text-decoration: underline;
+}
+.paging,
+footer {
+  padding-top: 22px;
+  margin-top: 44px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 15px;
+  justify-content: space-between;
+  font-size: 15px;
+}
+.paging span {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mute);
+}
+.paging a {
+  text-decoration: none;
+  font-weight: 620;
+}
+.paging a:hover {
+  text-decoration: underline;
+}
+.paging a[rel='next'] {
+  margin-left: auto;
+  text-align: right;
+}
+footer,
+footer a {
+  font-size: 13px;
+  color: var(--mute);
+}
+footer {
+  margin-top: 26px;
+}
+
+.new-tab {
+  display: inline-block;
+  position: relative;
+  width: 0.59em;
+  height: 0.59em;
+  margin: 0 0.16em 0.11em 0.22em;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+}
+.new-tab::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 130%;
+  height: 1.5px;
+  background: currentColor;
+  transform: rotate(-45deg);
+  transform-origin: top right;
+}
