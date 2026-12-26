@@ -5,6 +5,11 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### Regional geometry problems (ADR-0290)
+
+- Open **ISL Examples** for all three IGO levels, APMO, RMM, EGMO, Balkan MO and JBMO from 2015 through 2026. Search for `IGO2025E1` to preview the Isfahan tilework. All 220 [statements and figures](docs/examples-source.md#regional-contests-20152026) are included in the offline file.
+- Look under **Write-up** for the paper link, a warning if the source includes solutions and, where needed, instructions for adjusting the figure.
+
 ### Present a figure (ADR-0282 to ADR-0288)
 
 - Choose **Present** in the top bar or **View → Present** on a phone. Try a suggestion by dragging a point, then press **R** to restore the original points in that view. [Try the two-view example](docs/present.md#try-a-two-view-lesson).

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { flushSync } from 'react-dom';
 import css from './audience.css?inline';
-import type { Outlet } from './connection';
+import type { Opening, Outlet } from './connection';
 
 function safeClose(win: Window) {
   try {
@@ -12,8 +12,6 @@ function safeClose(win: Window) {
 }
 
 function mountPoint(win: Window): HTMLElement {
-  // Keep the handle in this page. Links back from the audience window are unnecessary.
-  win.opener = null;
   const doc = win.document;
   doc.title = 'Geomira · Present';
   doc.documentElement.lang = 'en';
@@ -92,13 +90,65 @@ function monitor(win: Window, mount: HTMLElement, lost: (target: Outlet) => void
   return outlet;
 }
 
-/** Run synchronously in the user's click. No URL, script, shared state or network. */
-export function openWindow(lost: (target: Outlet) => void): Outlet | null {
+/**
+ * An initial empty popup can have zero history entries. In Firefox a reload
+ * then leaves the old document alive, including the coach's connection to it.
+ * Commit a real blank document before we mount anything. It is local, has no
+ * opener, and can be reloaded without opening the coach's app or document.
+ */
+function prepare(win: Window, lost: (target: Outlet) => void): Opening {
+  win.opener = null;
+  const first = win.document;
+  win.location.replace('about:blank');
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  let timer: number | undefined;
+  const stop = () => {
+    listeners.abort();
+    clearInterval(timer);
+  };
+  const close = () => {
+    if (signal.aborted) return;
+    stop();
+    try {
+      if (!win.closed && win.location.href === 'about:blank') safeClose(win);
+    } catch {
+      // A navigated window no longer belongs to the lesson.
+    }
+  };
+  window.addEventListener('pagehide', close, { signal });
+  return {
+    close,
+    ready(done) {
+      if (signal.aborted) return;
+      let checks = 0;
+      timer = window.setInterval(() => {
+        let target: Outlet | null = null;
+        try {
+          if (!win.closed && win.location.href === 'about:blank') {
+            const doc = win.document;
+            if (doc !== first && doc.readyState === 'complete') {
+              target = monitor(win, mountPoint(win), lost);
+            } else if (++checks < 250) return;
+          }
+        } catch {
+          // A denied, closed or replaced popup must never reveal notes.
+        }
+        if (target) stop();
+        else close();
+        done(target);
+      }, 20);
+    },
+  };
+}
+
+/** The actual popup must open synchronously in the user's click. */
+export function openWindow(lost: (target: Outlet) => void): Opening | null {
   let win: Window | null = null;
   try {
     win = window.open('', '_blank', 'popup,width=1024,height=720');
     if (!win || win === window || win.closed) return null;
-    return monitor(win, mountPoint(win), lost);
+    return prepare(win, lost);
   } catch {
     if (win && win !== window) safeClose(win);
     return null;

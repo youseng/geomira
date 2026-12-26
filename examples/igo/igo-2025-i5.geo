@@ -1,5 +1,5 @@
 @version 2
-@writeup "## IGO 2025 Intermediate P5\n\nLet $ABC$ be a triangle with $AB<AC$, and let $\\omega$ be an arbitrary circle passing through $B$ and $C$. Denote by $F$ and $E$ the intersections of $\\omega$ with $AB$ and $AC$, respectively. Let $M$ and $N$ be the intersections of the perpendicular bisectors of segments $BF$ and $CE$ with side $BC$, respectively. Let $P$ be the intersection of the perpendicular bisector of $MN$ and $EF$. Prove that as $\\omega$ varies, the point $P$ lies on a fixed line.\n"
+@writeup "## IGO 2025 Intermediate P5\n\nLet $ABC$ be a triangle with $AB<AC$, and let $\\omega$ be an arbitrary circle passing through $B$ and $C$. Denote by $F$ and $E$ the intersections of $\\omega$ with $AB$ and $AC$, respectively. Let $M$ and $N$ be the intersections of the perpendicular bisectors of segments $BF$ and $CE$ with side $BC$, respectively. Let $P$ be the intersection of the perpendicular bisector of $MN$ with $EF$. Prove that as $\\omega$ varies, the point $P$ lies on a fixed line.\n"
 @title "IGO 2025 Intermediate P5"
 # A variable circle and three perpendicular bisectors
 

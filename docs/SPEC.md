@@ -694,6 +694,17 @@ figure carries those it uses. Ready-made ones are offered as examples (ADR-0281)
 best-effort browser state, never geometry history or evidence of a saved document.
 First-use guidance cannot replace existing geometry or unapplied text. See docs/workspace.md.
 
+The contest browser (ADR-0290) opens on the IMO Shortlist. Include the plane geometry
+positions from IGO, APMO, RMM, EGMO, Balkan MO and Junior Balkan MO in both builds.
+The source register in [examples-source.md](examples-source.md) identifies the papers
+and exclusions. Search by topic or paper code, and filter by contest, level, year and number.
+Preview a question or diagram before opening it. A link to a bundled paper or position follows
+the same preview and document recovery rules. Defer navigation while Present is active.
+Only an explicit click opens an external paper, using a URL from the bundled index.
+The editable document contains the statement and the givens. A diagram for a construction
+problem provides inputs to work with. Explain numerical placements and mark sources that
+contain solutions.
+
 Property cards (ADR-0070) commit a valid pending name before close/switch, including
 Escape; invalid or locked drafts leave a persistent refusal. Fields follow undo/redo and
 external document changes while preserving local partial input. Object visibility controls

@@ -145,3 +145,29 @@ it('switches paper codes without stale year, number or level filters and preserv
     expect(browse(entries, f).map((e) => e.id)).toEqual([id]);
   }
 });
+
+it('preserves paper qualifications that shorter archive transcriptions omitted', () => {
+  const prompt = (id: string) => entries.find((e) => e.id === id)?.question ?? '';
+  expect(prompt('egmo-2025-p3')).toContain('Suppose triangle $ADE$ is acute');
+  expect(prompt('egmo-2025-p3').match(/concyclic and pairwise different/gu)).toHaveLength(2);
+  expect(prompt('egmo-2023-p2')).toContain('the point of intersection of its altitudes');
+  expect(prompt('rmm-2023-p4')).toContain('Given an acute triangle');
+  expect(prompt('rmm-2019-p2')).toContain('is isosceles if');
+  expect(prompt('jbmo-2015-p3')).toContain('to the lines $AC$ and $BC$');
+  expect(prompt('igo-2025-i5')).toContain('$F$ and $E$ the intersections');
+  expect(prompt('igo-2026-i1')).toContain('Let a circle passing through');
+});
+
+it('links straight to the regional papers and warns about solutions before opening', () => {
+  const ref = (id: string) => REGIONAL_EXAMPLES.find((e) => e.id === id)?.paper;
+  for (const e of REGIONAL_EXAMPLES) {
+    const url = new URL(e.paper);
+    expect(url.protocol).toBe('https:');
+    expect(url.pathname).toMatch(/\.pdf$/iu);
+  }
+  expect(ref('bmo-2021-p1')).toContain('bmo_2021.pdf');
+  expect(ref('jbmo-2019-p3')).toContain('JBMO_2019_Problems_English');
+  expect(ref('rmm-2018-p6')).toContain('RMM2018-Day2-English.pdf#page=5');
+  expect(paperLabel('rmm-2018-p6')).toContain('includes solutions');
+  expect(paperLabel('jbmo-2019-p3')).toBe('Contest paper');
+});

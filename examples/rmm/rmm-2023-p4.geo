@@ -1,5 +1,5 @@
 @version 2
-@writeup "## RMM 2023 P4\n\nGiven a triangle $ABC$, let $H$ and $O$ be its orthocentre and circumcentre, respectively. Let $K$ be the midpoint of the line segment $AH$. Let further $\\ell$ be a line through $O$, and let $P$ and $Q$ be the orthogonal projections of $B$ and $C$ onto $\\ell$, respectively. Prove that $KP+KQ \\geq BC$.\n"
+@writeup "## RMM 2023 P4\n\nGiven an acute triangle $ABC$, let $H$ and $O$ be its orthocentre and circumcentre, respectively. Let $K$ be the midpoint of the line segment $AH$. Also let $\\ell$ be a line through $O$, and let $P$ and $Q$ be the orthogonal projections of $B$ and $C$ onto $\\ell$, respectively. Prove that $KP+KQ \\geq BC$.\n"
 @title "RMM 2023 P4"
 # The two projections onto a line through the circumcentre
 

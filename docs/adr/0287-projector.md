@@ -9,9 +9,13 @@ window closes or reloads during a lesson. The same interaction has to work offli
 
 ## Decision
 
-- Open a fresh blank window from the menu click and clear its opener. Install the
-  board CSS from the app bundle, including the local label face. A React portal
-  renders into its original document. The presenting page owns the only session.
+- Open a fresh blank window from the menu click and clear its opener. Explicitly
+  navigate it to `about:blank`. An empty popup can start with zero history entries.
+  In Firefox, reload then left the old audience on screen without disconnecting.
+  Wait for the blank page to be ready before installing the board CSS from the
+  app bundle, including the local label face. Mount the React portal only in this
+  initialised blank document. A cancelled opening cannot authorise a later connection.
+  The presenting page owns the only session.
   A double-click inside the new window requests or leaves full screen.
 - Initially show only a placement instruction there and a confirmation dialog here.
   Check the identity and liveness of the window again on confirmation. Only this

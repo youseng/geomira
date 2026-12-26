@@ -1,44 +1,63 @@
 /** Source references by position. Only trusted catalogue IDs are resolved here. */
 export const papers: Readonly<Record<string, string>> = {
-  'bmo-2015-p2': 'c6h1085434p4794927',
-  'bmo-2016-p2': 'c6h1239090p6316969',
-  'bmo-2017-p2': 'c6h1441717p8209926',
-  'bmo-2018-p1': 'c6h1640635p10335954',
-  'bmo-2019-p3': 'c6h1832236p12271234',
-  'bmo-2020-p1': 'c6h2326457p18624198',
-  'bmo-2021-p1': 'c6h2667345p23111627',
-  'bmo-2022-p1': 'c6h2839582p25148246',
-  'bmo-2023-p2': 'c6h3069479p27703480',
-  'bmo-2024-p1': 'c6h3310556p30571859',
-  'bmo-2025-p2': 'c6h3556973',
-  'bmo-2026-p3': 'https://hms.gr/43bmo2026/pdf/BMO2026_Problems_All_Languages_Country_Order.pdf',
-  'jbmo-2015-p3': 'c6h1106922p5018856',
-  'jbmo-2016-p1': 'c6h1263179p6565532',
-  'jbmo-2017-p3': 'c6h1468198p8509971',
-  'jbmo-2018-p4': 'c6h1661568p10549187',
-  'jbmo-2019-p3': 'c6h1861269p12590054',
-  'jbmo-2020-p2': 'c6h2266861p17600304',
-  'jbmo-2021-p3': 'c6h2607273p22511423',
-  'jbmo-2022-p2': 'c6h2874608p25539681',
-  'jbmo-2023-p4': 'c6h3098582p28014405',
-  'jbmo-2024-p2': 'c6h3347152p31030319',
-  'jbmo-2025-p3':
-    'https://pregatirematematicaolimpiadejuniori.wordpress.com/wp-content/uploads/2025/07/bulgaria-2025_1-statements.pdf',
+  'bmo-2015-p2': 'https://www.hms.gr/32bmo2015/probl.pdf',
+  'bmo-2016-p2': 'https://www.toomates.net/biblioteca/CompendiumBalkanMO.pdf#page=96',
+  'bmo-2017-p2': 'https://www.imo-register.org.uk/2017-balkan-report.pdf#page=2',
+  'bmo-2018-p1': 'https://bmo2018.dms.rs/wp-content/uploads/2018/05/BMOproblems2018_English.pdf',
+  'bmo-2019-p3': 'https://imomath.com/srb/zadaci/2019_bmo_e.pdf',
+  'bmo-2020-p1': 'https://bmo2020.ssmr.ro/sites/bmo2020.ssmr.ro/files/BMO_2020_paper_ENG.pdf',
+  'bmo-2021-p1': 'https://files.k12mathcontests.com/bmo_2021.pdf',
+  'bmo-2022-p1': 'https://www.imo-register.org.uk/2022-balkan-report.pdf#page=6',
+  'bmo-2023-p2': 'https://bmo2023.tubitak.gov.tr/assets/files/BMO_2023_English.pdf',
+  'bmo-2024-p1': 'https://bmo2024.org/wp-content/uploads/2024/05/BOM_english.pdf',
+  'bmo-2025-p2': 'https://bmo2025.pmf.unsa.ba/wp-content/uploads/2025/04/BMO2025-Problems.pdf',
+  'bmo-2026-p3':
+    'https://www.hms.gr/43bmo2026/pdf/BMO2026_Problems_All_Languages_Country_Order.pdf',
+  'jbmo-2015-p3':
+    'https://pregatirematematicaolimpiadejuniori.wordpress.com/wp-content/uploads/2016/07/problems-english-jbmo2015.pdf',
+  'jbmo-2016-p1':
+    'https://pregatirematematicaolimpiadejuniori.wordpress.com/wp-content/uploads/2016/07/jbmo_2016_paper_eng1.pdf',
+  'jbmo-2017-p3':
+    'https://pregatirematematicaolimpiadejuniori.wordpress.com/wp-content/uploads/2017/06/jbmo_english.pdf',
+  'jbmo-2018-p4':
+    'https://pregatirematematicaolimpiadejuniori.wordpress.com/wp-content/uploads/2018/06/problems_template.pdf',
+  'jbmo-2019-p3':
+    'https://cdn.b3web.xyz/web/cms/optimizedJBMO_2019_Problems_English.pdf1561380920.pdf',
+  'jbmo-2020-p2': 'https://armaganka.org.mk/uploads/books/G5zTTdXtq06vKsmMoKhaZg.pdf',
+  'jbmo-2021-p3': 'https://jbmo2021.ance.gov.md/problems.pdf#page=3',
+  'jbmo-2022-p2':
+    'https://pregatirematematicaolimpiadejuniori.wordpress.com/wp-content/uploads/2022/06/jbmo-2022-problems.pdf',
+  'jbmo-2023-p4': 'https://files.k12mathcontests.com/jbmo_2023.pdf',
+  'jbmo-2024-p2': 'https://jbmo2024.tubitak.gov.tr/assets/files/JBMO_2024_English.pdf',
+  'jbmo-2025-p3': 'https://jbmo2025.1c.mk/sites/template/docs/0c27280bc9d65f05f7291770acb62786.pdf',
   'jbmo-2026-p4': 'https://jbmo2026.ssmr.ro/wp-content/uploads/2026/06/English_JBMO2026.pdf',
-  'rmm-2015-p4': 'c6h1058212p4575366',
-  'rmm-2016-p1': 'c6h1204356p5938850',
-  'rmm-2016-p5': 'c6h1204711p5942512',
-  'rmm-2017-p6': 'c6h1389640p7743085',
-  'rmm-2018-p1': 'c6h1597669p9926981',
-  'rmm-2018-p6': 'c6h1598147p9931685',
-  'rmm-2019-p2': 'c6h1789909p11836144',
-  'rmm-2020-p1': 'c6h2019173p14186357',
-  'rmm-2021-p1': 'c6h2692527p23374851',
-  'rmm-2023-p4': 'c6h3025643p27211182',
-  'rmm-2024-p5': 'c6h3266702p30041431',
-  'rmm-2025-p5': 'c6h3499860p33997554',
+  'rmm-2015-p4': 'https://www.zyymat.com/wp-content/uploads/2015/03/rmm-2015-day2.pdf',
+  'rmm-2016-p1': 'https://rmms.lbi.ro/rmm2016/pr/RMM2016-Day1-English.pdf',
+  'rmm-2016-p5': 'https://rmms.lbi.ro/rmm2016/pr2/RMM2016-Day2-English.pdf',
+  'rmm-2017-p6': 'https://rmms.lbi.ro/rmm2017/pr2/RMM2017-Day2-English.pdf',
+  'rmm-2018-p1': 'https://rmms.lbi.ro/rmm2018/pr/RMM2018-Day1-English.pdf',
+  'rmm-2018-p6': 'https://rmms.lbi.ro/rmm2018/pr2/RMM2018-Day2-English.pdf#page=5',
+  'rmm-2019-p2': 'https://imomath.com/srb/zadaci/2019_rmm_e.pdf',
+  'rmm-2020-p1': 'https://bmos.ukmt.org.uk/home/rmm-2020-day1.pdf',
+  'rmm-2021-p1': 'https://rmms.lbi.ro/rmm2021/pr1/RMM2021-Day1-English.pdf',
+  'rmm-2023-p4': 'https://rmms.lbi.ro/rmm2023/pr2/RMM2023-Day2-English.pdf',
+  'rmm-2024-p5': 'https://rmms.lbi.ro/rmm2024/pr2/RMM2024-Day2-English.pdf',
+  'rmm-2025-p5': 'https://rmms.lbi.ro/rmm2025/pr2/RMM2025-Day2-English.pdf',
   'rmm-2026-p5': 'https://rmms.lbi.ro/rmm2026/pr2/RMM2026-Day2-English.pdf',
 };
+
+// Some organisers publish a combined problem and solution booklet.
+// The UK team reports also discuss solutions next to the competition paper.
+export const includesSolutions: ReadonlySet<string> = new Set([
+  'bmo-2016-p2',
+  'bmo-2017-p2',
+  'bmo-2020-p1',
+  'bmo-2022-p1',
+  'jbmo-2020-p2',
+  'jbmo-2021-p3',
+  'rmm-2018-p1',
+  'rmm-2018-p6',
+]);
 
 // PDF page numbers for the start of each paper. The printed page numbers differ.
 const igo: Readonly<Record<string, readonly [string, number, number, number]>> = {

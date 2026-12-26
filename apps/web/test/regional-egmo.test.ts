@@ -281,6 +281,14 @@ check('egmo-2024-p2', (d) => {
 
 check('egmo-2025-p3', (d) => {
   d.acute('A', 'B', 'C');
+  d.acute('A', 'D', 'E');
+  for (const names of [
+    ['D', 'H', 'M', 'P'],
+    ['E', 'H', 'N', 'Q'],
+  ]) {
+    for (const [i, a] of names.entries())
+      for (const b of names.slice(i + 1)) expect(d.length(a, b)).toBeGreaterThan(1e-7);
+  }
   d.ordered('B', 'D', 'E', 'C');
   d.equal('B', 'D', 'D', 'E');
   d.equal('D', 'E', 'E', 'C');

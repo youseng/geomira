@@ -168,6 +168,15 @@ export function ProjectorPanel(p: Props) {
   switch (s.kind) {
     case 'single':
       return null;
+    case 'opening':
+      return (
+        <Modal title="Opening projector" onClose={cancel} className="projector-dialog">
+          <h2>Opening projector…</h2>
+          <button type="button" onClick={cancel}>
+            Cancel
+          </button>
+        </Modal>
+      );
     case 'waiting':
       return <Confirm target={s.target} link={link} held={s.held !== null} cancel={cancel} />;
     case 'showing':

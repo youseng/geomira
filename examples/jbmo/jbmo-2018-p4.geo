@@ -1,5 +1,5 @@
 @version 2
-@writeup "## JBMO 2018 P4\n\nLet $ABC$ be an acute triangle, $A^{\\prime}, B^{\\prime}$ and $C^{\\prime}$ be the reflections of the vertices $A, B$ and $C$ with respect to $BC, CA$, and $AB$, respectively, and let the circumcircles of triangles $ABB^{\\prime}$ and $ACC^{\\prime}$ meet again at $A_{1}$. Points $B_{1}$ and $C_{1}$ are defined similarly. Prove that the lines $AA_{1}, BB_{1}$ and $CC_{1}$ have a common point.\n"
+@writeup "## JBMO 2018 P4\n\nLet $ABC$ be an acute triangle, $A^{\\prime}, B^{\\prime}, C^{\\prime}$ the reflexions of the vertices $A, B$ and $C$ with respect to $BC, CA$, and $AB$, respectively, and let the circumcircles of triangles $ABB^{\\prime}$ and $ACC^{\\prime}$ meet again at $A_{1}$. Points $B_{1}$ and $C_{1}$ are defined similarly. Prove that the lines $AA_{1}, BB_{1}$ and $CC_{1}$ have a common point.\n"
 @title "JBMO 2018 P4"
 # Six circles through the reflected vertices
 
