@@ -27,7 +27,9 @@ Use the contest code to preview the original question, open its construction and
 
 For a class, open [Lessons](../#examples/lesson), select a series and a year, then choose **Present**. [See a seven-step classroom example](present.html#teach-a-contest-problem). If the same question appeared on the Shortlist and the main paper, either code leads to a lesson with that paper’s wording.
 
-For [IGO Advanced](../#examples/lesson-igo), type `IGO2026A1` or `IGO 2026 Free P1`. The number filter shows **A1**. Choose **Problem** to return to that same level. **E1** and **I1** belong to different papers. Elementary and Intermediate questions are in the contest archive.
+For [all IGO lessons](../#examples/lesson-igo), try `IGO 2019 P2`. Three papers use that number. Choose [Elementary](../#examples/walk-igo-2019-e2) to compare equal areas, [Intermediate](../#examples/walk-igo-2019-i2) to classify quadrilaterals or [Advanced](../#examples/walk-igo-2019-a2) to study diagonals of convex polygons. The number filter shows **E2**, **I2** or **A2**. Choose **Problem** to return to the same class, year and number.
+
+You can also type the letter directly. `IGO2025E1` opens the Isfahan tilework problem in the archive or its guided sequence in **Lessons**. `IGO2026A1` and `IGO 2026 Free P1` both select [IGO Advanced](../#examples/lesson-igo-a).
 
 Try the [EGMO](../#examples/lesson-egmo), [APMO](../#examples/lesson-apmo), [RMM](../#examples/lesson-rmm), [Balkan MO](../#examples/lesson-bmo) and [JBMO](../#examples/lesson-jbmo) series. For the US papers, select [USAMO](../#examples/lesson-usamo), [USA TST](../#examples/lesson-usatst) or [USA TSTST](../#examples/lesson-tstst). Give the full test name when searching. `USA TSTST 2021 P1` and `USA TST 2021 P2` are different rounds.
 

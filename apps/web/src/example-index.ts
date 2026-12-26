@@ -26,6 +26,7 @@ function normalize(s: string) {
     .toLowerCase()
     .replace(/\b(?:walkthroughs?|lessons?)\b/gu, 'lesson')
     .replace(/\bimo\s*shortlist/gu, 'isl')
+    .replace(/\biranian geometry olympiad\b/gu, 'igo')
     .replace(/\bjunior balkan (?:mo|(?:mathematical )?olympiad)\b/gu, 'jbmo')
     .replace(/\bbalkan (?:mo|(?:mathematical )?olympiad)\b/gu, 'bmo')
     .replace(/cent(re|er)s?/gu, 'center')
@@ -109,16 +110,32 @@ export function inCollection(e: Entry, key: string) {
   if (key === 'lesson-core') return e.collection === 'lesson';
   if (key === 'malaysia') return malaysiaEvent(e.collection);
   return (
-    key.startsWith('igo-') &&
-    e.collection === 'igo' &&
-    e.id.endsWith('-' + key.slice(4) + e.problem)
+    /^(?:lesson-)?igo-[eia]$/u.test(key) &&
+    e.collection === key.slice(0, -2) &&
+    e.id.endsWith('-' + key.slice(-1) + e.problem)
+  );
+}
+
+/** The paper letter is part of the problem number, including the historical aliases. */
+function igoLevel(terms: readonly string[]) {
+  for (const term of terms) {
+    if (/^(?:elementary|e\d+)$/u.test(term)) return 'e';
+    if (/^(?:intermediate|medium|i\d+)$/u.test(term)) return 'i';
+    if (/^(?:advanced|open|free|a\d+)$/u.test(term)) return 'a';
+  }
+  return '';
+}
+
+function wrongLevel(collection: string, level: string) {
+  return Boolean(
+    level && /^(?:lesson-)?igo-[eia]$/u.test(collection) && !collection.endsWith(level),
   );
 }
 
 /** A family name stays meaningful inside one of its subcollections. */
 function compatible(collection: string, code: string) {
   if (lessonCollection(collection))
-    return collection === 'lesson' || collection === 'lesson-' + code;
+    return collection === 'lesson' || collection.split('-')[1] === code;
   return collection.split('-')[0] === code || (code === 'malaysia' && malaysiaEvent(collection));
 }
 
@@ -137,15 +154,15 @@ export function searchChange(q: string, filters: Filters): Partial<Filters> {
   // A missing lesson must never turn a request for teaching material into a problem file.
   if (inLessons && !lessonFamilies.has(code))
     return { q, collection: 'lesson', year: '', problem: '' };
-  const target = inLessons ? 'lesson-' + code : code;
-  const conflict = terms.some(
-    (word) =>
-      (year && /^\d{4}$/u.test(word) && year !== word) ||
-      (problem && /^[gpeia]\d+$/u.test(word) && problem !== word.slice(1)) ||
-      (collection.startsWith('igo-') &&
-        /^(?:[eia]\d+|elementary|intermediate|advanced)$/u.test(word) &&
-        word[0] !== collection.slice(-1)),
-  );
+  const level = code === 'igo' ? igoLevel(terms) : '';
+  const target = inLessons ? 'lesson-' + code + (level ? '-' + level : '') : code;
+  const conflict =
+    wrongLevel(collection, level) ||
+    terms.some(
+      (word) =>
+        (year && /^\d{4}$/u.test(word) && year !== word) ||
+        (problem && /^[gpeia]\d+$/u.test(word) && problem !== word.slice(1)),
+    );
   if (
     !conflict &&
     (collection === target || (!inLessons && (!collection || compatible(collection, code))))
@@ -171,6 +188,7 @@ export function collectionChange(
   );
   const conflict =
     (terms.includes('lesson') && !lessonCollection(collection)) ||
+    wrongLevel(collection, igoLevel(terms)) ||
     (code && contests.has(code) && collection && !compatible(collection, code));
   return { collection, year: keep ? year : '', problem: keep ? problem : '', q: conflict ? '' : q };
 }
@@ -194,7 +212,7 @@ export function browse(all: readonly Entry[], f: Filters) {
     !f.collection &&
     !terms.includes('lesson') &&
     terms.some((t) => contests.has(t) || /^[gpeia]\d+$/u.test(t));
-  return all.filter(
+  const hits = all.filter(
     (e) =>
       (!archiveOnly || !lessonCollection(e.collection)) &&
       inCollection(e, f.collection) &&
@@ -202,4 +220,8 @@ export function browse(all: readonly Entry[], f: Filters) {
       (!f.problem || e.problem === f.problem) &&
       terms.every((term) => match(e, term)),
   );
+  // Both copies carry the statement. Prefer the paper when a topic matches both.
+  if (f.collection || archiveOnly || !f.q.trim() || terms.includes('lesson')) return hits;
+  const ids = new Set(hits.map((e) => e.id));
+  return hits.filter((e) => !e.id.startsWith('walk-') || !ids.has(e.id.slice(5)));
 }

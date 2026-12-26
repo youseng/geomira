@@ -12,7 +12,7 @@ test('open the Advanced lesson, check its paper, then project the opening questi
   await expect(results).toHaveCount(1);
   await expect(results).toHaveAttribute('id', 'walk-igo-2026-a1');
   const series = modal.getByLabel('Lesson series');
-  await expect(series).toHaveValue('lesson-igo');
+  await expect(series).toHaveValue('lesson-igo-a');
   await expect(series.locator('option:checked')).toHaveText('IGO · Advanced');
   const number = modal.getByLabel('Problem number', { exact: true });
   await expect(number.locator('option:checked')).toHaveText('A1');
@@ -47,9 +47,15 @@ test('distinguish a regional series from a different paper in the same year', as
   await expect(results).toHaveAttribute('id', 'walk-apmo-2026-p4');
   await expect(modal.getByLabel('Lesson series')).toHaveValue('lesson-apmo');
   await search.fill('IGO2025E1');
+  await expect(results).toHaveAttribute('id', 'walk-igo-2025-e1');
+  await expect(modal.getByLabel('Lesson series')).toHaveValue('lesson-igo-e');
+  await search.fill('IGO 2025 Intermediate P1');
+  await expect(results).toHaveAttribute('id', 'walk-igo-2025-i1');
+  await expect(modal.getByLabel('Lesson series')).toHaveValue('lesson-igo-i');
+  await search.fill('IGO 2018 E1');
   await expect(results).toHaveCount(0);
   await search.fill('IGO 2025 Free P1');
   await expect(results).toHaveAttribute('id', 'walk-igo-2025-a1');
-  await expect(modal.getByLabel('Lesson series')).toHaveValue('lesson-igo');
+  await expect(modal.getByLabel('Lesson series')).toHaveValue('lesson-igo-a');
   expect(errors).toEqual([]);
 });

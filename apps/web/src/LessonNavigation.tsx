@@ -18,8 +18,8 @@ const seriesOrder = ['imo', 'isl', ...collections.map(([id]) => id)].map((id) =>
 function seriesName(key: string) {
   const code = key.slice('lesson-'.length);
   if (code === 'isl') return 'IMO Shortlist';
-  if (code === 'igo') return 'IGO · Advanced';
-  return collections.find(([id]) => id === code)?.[1] ?? code.toUpperCase();
+  const label = collections.find(([id]) => id === code)?.[1] ?? code.toUpperCase();
+  return code.startsWith('igo-') ? 'IGO · ' + label : label;
 }
 
 export function ExampleHeading({ close, entry, all, filters, change }: Props) {
@@ -43,7 +43,7 @@ export function ExampleHeading({ close, entry, all, filters, change }: Props) {
           <option value="lesson">All lessons</option>
           <option value="lesson-core">Foundations</option>
           {seriesOrder
-            .filter((key) => series.has(key))
+            .filter((key) => series.has(key) || key.startsWith('lesson-igo-'))
             .map((key) => (
               <option value={key} key={key}>
                 {seriesName(key)}

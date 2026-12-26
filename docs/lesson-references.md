@@ -13,6 +13,35 @@ explains the shared numbering and coverage. In particular, the coach can
 use the [four Shortlist checks](lesson-configurations.md) to test the
 order of points in the published arguments.
 
+## IGO Elementary and Intermediate
+
+The [paper catalogue](examples-source.md#iranian-geometry-olympiad) gives
+the source for each statement and supplied drawing. The [classroom notes](igo-lesson-notes.md)
+cover ray choices, a billiard count and several exceptional positions.
+
+- **2015–2017.** See the [2015](https://oma.org.ar/enunciados/IGO2015.pdf),
+  [2016](https://oma.org.ar/enunciados/IGO2016.pdf) and
+  [2017](https://oma.org.ar/enunciados/IGO2017.pdf) OMA papers and the
+  [collected IGO problems](https://www.toomates.net/biblioteca/CompendiumIGO.pdf).
+- **2018.** The [Elementary](https://www.rl.kyiv.ua/wp-content/uploads/2018/09/Problems-and-Solutions-Elementary.pdf)
+  and [Intermediate](https://www.rl.kyiv.ua/wp-content/uploads/2018/09/Problems-and-Solutions-Intermediate.pdf)
+  booklets give the dissection and the angle-bisector argument. The
+  lessons also compare signed areas, projection lengths, powers and
+  determinants.
+- **2019.** See the [contest booklet](https://kms-ks.org/wp-content/uploads/2020/01/IGO_2019_Booklet_en-1.pdf).
+  The billiard lesson counts grid crossings. The last three Intermediate
+  lessons use projections, the orthocentre vector and the normalised
+  difference of two side lengths.
+- **2020.** The [solution booklet](https://matematiikkakilpailut.fi/IGO/sol2020.pdf)
+  motivates the unfolding and the second circle through a median. The
+  last Intermediate lesson derives a projection test and checks the sign
+  of each height separately.
+- **2021–2023.** See the individual [paper and figure sources](examples-source.md#iranian-geometry-olympiad).
+- **2024–2026.** Related references include the
+  [2025 solution booklet](https://www.scribd.com/document/939812682/IGO-2025-Solutions)
+  and [2026 questions](https://www.scribd.com/document/1099676250/IGO-2026-English-pdf).
+  The 2026 explanations were worked out independently.
+
 ## IGO Advanced
 
 For 2015–2020 the following booklets supplied statements, mathematical

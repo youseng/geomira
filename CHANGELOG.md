@@ -5,6 +5,11 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### IGO by level (ADR-0313)
+
+- Teach all 148 geometry entries in the [IGO collection](https://youseng.github.io/geomira/#examples/lesson-igo). The 91 new walkthroughs cover Elementary and Intermediate. Start with the [Isfahan mosaic](https://youseng.github.io/geomira/#examples/walk-igo-2025-e1).
+- Search for `IGO 2019 P2` to compare three different questions. Select a level or type `IGO2019I2` to open one. Switching between **Guided lesson** and **Problem** preserves the level, year and number.
+
 ### China, Vietnam and Iran lessons (ADR-0312)
 
 - Try 142 more guided problems in **Contest Problems → Lessons**. Search for `CTST2026P23`, `CMO 2027 P10`, `Vietnam TST 2018 P1` or `Iran TST 2015 P18`. Each lesson links back to the original statement. The CMO edition labelled 2027 was held in November 2026.
