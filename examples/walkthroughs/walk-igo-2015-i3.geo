@@ -1,15 +1,18 @@
 @version 2
 @writeup "## IGO 2015 Intermediate P3\n\nIn triangle $ABC$, the points $M, N, K$ are the midpoints of $BC, CA, AB$ respectively. Let $\\omega_B$ and $\\omega_C$ be two semicircles with diameter $AC$ and $AB$ respectively, outside the triangle. Suppose that $MK$ and $MN$ intersect $\\omega_C$ and $\\omega_B$ at $X$ and $Y$ respectively. Let the tangents at $X$ and $Y$ to $\\omega_C$ and $\\omega_B$ respectively, intersect at $Z$. Prove that $AZ \\perp BC$.\n"
-@title "IGO 2015 Intermediate P3 · Use the two tangents as projection lines"
+@title "IGO 2015 Intermediate P3 · Follow a ratio through two projections"
 @layer radii [visible=false]
-@layer one [visible=false]
-@layer two [visible=false]
+@layer feet [visible=false]
+@layer wide [visible=false]
+@layer small [visible=false]
 @layer goal [visible=false]
-@view start [layers=main,-radii,-one,-two,-goal] [ask="MK and MN join midpoints. Which two sides are parallel to the radii ending at X and Y?"] [note="MK ∥ AC and MN ∥ AB. Thus KX is parallel to AC and NY to AB. The exterior semicircles fix their directions. Each radius points opposite to its corresponding side directed out of A."]
-@view radii [layers=main,radii,-one,-two,-goal] [ask="Write b=AB, c=AC and α=∠BAC. What is the signed projection of AX on the direction AC?"] [note="Travel first from A to K and then from K to X. The first part projects to (b/2)cos α, and the second projects to −b/2. Thus the total is b(cos α−1)/2. It is negative, so the projection is on the extension past A."]
-@view same [layers=main,radii,one,-two,-goal] [ask="XZ is perpendicular to AC. Why does AZ have exactly the same projection on AC as AX does?"] [note="The extra displacement XZ has zero projection. Thus the signed projection of AZ on AC is b(cos α−1)/2. Multiplication by AC=c gives AZ·AC=bc(cos α−1)/2, where dots denote scalar products of the indicated displacements."]
-@view swap [layers=main,radii,-one,two,-goal] [ask="Now project along AB using NY and the other tangent. Which two dot products agree?"] [note="The projection of AZ along AB is c(cos α−1)/2 because AN=c/2, NY=c/2 in the reverse AB direction, and YZ ⟂ AB. Hence AZ·AB=bc(cos α−1)/2=AZ·AC."]
-@view subtract [layers=main,-radii,one,two,goal] [ask="Why does subtracting these equal dot products give a right angle with BC? What guarantees Z≠A?"] [note="As vectors AC−AB=BC, so AZ·BC=0. Both projections of AZ are strictly negative because 0°<α<180°. Thus AZ is nonzero and its line is perpendicular to BC."]
+@view start [layers=main,-radii,-feet,-wide,-small,-goal] [ask="MK and MN join midpoints. Which directions do the radii KX and NY take, given that the semicircles are exterior?"] [note="MK ∥ AC and MN ∥ AB. From K the exterior radius KX points parallel to CA. From N the exterior radius NY points parallel to BA. This identifies the vertex angles in two isosceles triangles."]
+@view equal [layers=main,radii,-feet,-wide,-small,-goal] [ask="Write α=∠BAC. Why do triangles AKX and ANY each have vertex angle α, and what is AX/AY?"] [note="AK=KX and AN=NY by the two diameters. The parallel directions give ∠AKX=∠ANY=α. The isosceles triangles are similar, so AX/AY=AK/AN=AB/AC. Each base angle is θ=(180°−α)/2."]
+@view straight [layers=main,radii,feet,-wide,-small,-goal] [ask="The base angles θ=(180°−α)/2 flank α, making X,A,Y collinear. Why do the tangents meet AC and AB on their extensions past A?"] [note="The tangents at X and Y are perpendicular to AC and AB respectively. Call the intersections U and V. Since ∠XAC=∠YAB=α+θ>90°, the feet U and V lie beyond A. Thus ∠XAU=∠YAV=θ."]
+@view similar [layers=main,radii,feet,-wide,-small,-goal] [ask="Right triangles AXU and AYV are similar. Which product equality follows from AU/AV=AX/AY=AB/AC?"] [note="We obtain AU·AC=AV·AB. Both products use the opposite rays of a line through A. By the converse of intersecting chords, U,V,B,C lie on one circle."]
+@view twocircles [layers=main,-radii,feet,wide,small,-goal] [ask="We also have a circle with diameter AZ through U and V. How can chord AU move ∠AVU to Z?"] [note="For Z distinct from U and V, use directed angles modulo 180°. Since AU ⟂ UZ and AV ⟂ VZ, we get ∠AVU=∠AZU. The other circle gives ∠BCU=∠BVU=∠AVU."]
+@view finish [layers=main,-radii,feet,wide,small,goal] [ask="We have ∠(BC,CA)=∠(AZ,ZU). How does the right angle between CA and ZU finish the argument?"] [note="Subtract the two directed turns. The turn from BC to AZ is the turn from ZU to CA, a right angle. Hence AZ ⟂ BC. The line AZ exists since U≠A is the projection of Z onto AC."]
+@view endpoint [layers=main,-radii,feet,wide,-small,goal] [ask="If Z happens to be U, how can the larger circle alone give the right angle? What changes if Z=V?"] [note="For Z=U, VU ⟂ AB. Then ∠BVU=90° gives ∠BCU=90° on the circle BCUV, and CU lies along AZ. For Z=V, UV ⟂ AC and ∠CUV=90° similarly gives ∠CBV=90°, with BV along AZ."]
 # Tangents to two exterior semicircles
 
 A = (-1.6, 5.2)
@@ -35,14 +38,18 @@ ny = segment(N, Y) [color=teal, layers=radii]
 ax = segment(A, X) [color=blue, layers=radii]
 ay = segment(A, Y) [color=teal, layers=radii]
 
-U = foot(Z, A, C) [layers=one]
-au = segment(A, U) [color=orange, layers=one]
-zu = segment(Z, U) [color=blue, layers=one]
-ru = mark_right(A, U, Z) [color=orange, layers=one]
+U = foot(X, A, C) [layers=feet]
+V = foot(Y, A, B) [layers=feet]
+au = segment(A, U) [color=orange, layers=feet]
+av = segment(A, V) [color=orange, layers=feet]
+ru = mark_right(A, U, X) [color=orange, layers=feet]
+rv = mark_right(A, V, Y) [color=orange, layers=feet]
 
-V = foot(Z, A, B) [layers=two]
-av = segment(A, V) [color=orange, layers=two]
-zv = segment(Z, V) [color=teal, layers=two]
-rv = mark_right(A, V, Z) [color=orange, layers=two]
+v1 = circumcircle(B, C, U) [color=purple, layers=wide]
+uv = segment(U, V) [color=orange, layers=wide]
 
+v2 = diameter_circle(A, Z) [color=orange, layers=small]
+
+claim collinear(A, X, Y)
+claim V on v1
 claim perpendicular(line(A, Z), line(B, C))
