@@ -13,6 +13,11 @@ it('maps clicker keys, ordinary keyboard alternatives and presentation shortcuts
   expect(key('End')).toBe('last');
   expect(key('R')).toBe('reset');
   expect(key('v')).toBe('move');
+  expect(key('p')).toBe('pen');
+  expect(key('L')).toBe('laser');
+  expect(key('f')).toBe('focus');
+  expect(key('p', false, true)).toBeUndefined();
+  expect(key('f', false, true)).toBeUndefined();
   expect(key('F5')).toBe('ignore');
   expect(key('Escape')).toBe('cancel');
   expect(key('0')).toBe('homeCamera');

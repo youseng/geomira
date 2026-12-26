@@ -47,6 +47,19 @@
 .present-figure:active {
   cursor: grabbing;
 }
+.presentation:is([data-tool='pen'], [data-tool='focus']) .present-figure {
+  cursor: crosshair;
+}
+.presentation[data-tool='laser'] .present-figure {
+  cursor: none;
+}
+.present-laser {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .present-text,
 .present-question {
   position: absolute;
@@ -89,10 +102,42 @@
   pointer-events: auto;
 }
 .present-tools,
+.present-pen,
 .present-navigation {
   display: flex;
   align-items: center;
   gap: 2px;
+}
+.present-tools .icon-accent-line {
+  stroke: currentColor;
+}
+.present-tools .icon-accent {
+  fill: currentColor;
+}
+.present-pen {
+  margin-inline-start: 4px;
+  padding-inline-start: 6px;
+  border-inline-start: 1px solid var(--border);
+}
+.present-pen span {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+.present-pen [aria-pressed='true'] span {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.present-warning {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  max-width: 240px;
+  margin: 0;
+  padding: 8px;
+  border-radius: var(--r);
+  background: var(--panel);
+  box-shadow: var(--shadow);
 }
 .present-controls > .present-tools,
 .present-controls > .present-navigation,
@@ -198,7 +243,21 @@
   font-weight: 600;
 }
 .present-menu .present-tools {
+  flex-wrap: wrap;
+  justify-content: space-evenly;
   margin-bottom: 6px;
+}
+.present-menu .present-pen {
+  flex-basis: 100%;
+  justify-content: space-evenly;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.present-controls:has(.present-pen) .present-fit {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
 }
 .present-menu select {
   width: 108px;
