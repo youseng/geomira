@@ -3,6 +3,7 @@ import { useExampleBrowser } from './ExampleBrowser';
 import { CLAIM_TESTING } from './features';
 import { FORMATS, type ExportFormat } from '@geomira/export/formats';
 import { SINGLE_FILE, SITE_URL } from './build-info';
+import { draftPress } from './draft-press';
 import { usePresent } from './present/Host';
 import { HeaderIcon } from './HeaderIcon';
 import { usePanelCeiling } from './WorkspaceActions';
@@ -84,6 +85,7 @@ function PresentButton({ close }: { close?: () => void }) {
       title="Present"
       aria-label="Present"
       disabled={entry.disabled}
+      {...draftPress(entry.hold)}
       data-draft-anchor
       onMouseDown={(event) => {
         event.preventDefault();
@@ -123,10 +125,16 @@ function ViewMenu(p: HeaderProps) {
 }
 
 function ExamplesButton({ browse }: { browse: () => void }) {
+  const entry = usePresent();
   return (
     <button
       type="button"
       className="tb examples-trigger"
+      {...draftPress(entry?.hold)}
+      data-draft-anchor
+      onMouseDown={(event) => {
+        event.preventDefault();
+      }}
       title="Browse IMO Shortlist, IMO and other examples"
       aria-haspopup="dialog"
       onClick={(event) => {

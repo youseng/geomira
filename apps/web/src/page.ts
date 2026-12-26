@@ -326,6 +326,8 @@ export function openExample(
   const problem = CONTEST_EXAMPLES.find((x) => x.id === id);
   const e = problem ?? EXAMPLES.find((x) => x.id === id) ?? LESSONS.find((x) => x.id === id);
   if (e === undefined) return false;
+  // The lesson chooser holds the blur apply until Open (not Present) is chosen.
+  if (store.textDraft.pending()) store.textDraft.leave();
   store.beforeBrowse(() => {
     runs.clear();
     store.openText(e.text, 'example');

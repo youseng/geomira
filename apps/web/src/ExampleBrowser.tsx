@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { CloseButton } from './CloseButton';
 import { ExampleFooter, Preview, Statement } from './ExamplePreview';
 import { catalogue, browse, type Entry, type Filters } from './example-index';
+import { usePresent } from './present/Host';
 import { Modal } from './Modal';
 import './example-browser.css';
 
@@ -319,6 +320,8 @@ function ExampleBrowser({
   filters,
   change,
 }: BrowserProps) {
+  const hold = usePresent()?.hold;
+  useLayoutEffect(() => (shown ? hold?.() : undefined), [shown, hold]);
   const all = useMemo(() => (shown ? catalogue() : []), [shown]);
   const [reading, setReading] = useState(false);
   const items = useMemo(() => browse(all, filters), [filters, all]);

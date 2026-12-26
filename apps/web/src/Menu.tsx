@@ -1,4 +1,5 @@
 import { useLayoutEffect, useEffect, useRef, useState, type ReactNode } from 'react';
+import { draftPress } from './draft-press';
 import { HeaderIcon, type HeaderIconName } from './HeaderIcon';
 
 export interface MenuProps {
@@ -58,6 +59,7 @@ export function Menu({ label, glyph, title, iconOnly = false, holdDraft, childre
     >
       <button
         ref={trigger}
+        {...draftPress(holdDraft)}
         type="button"
         className={iconOnly ? 'tb icon' : 'tb'}
         title={title}
