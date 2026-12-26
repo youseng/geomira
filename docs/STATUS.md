@@ -1,6 +1,6 @@
 # STATUS
 
-## Commands, stage 3: otherwise, repeat, files and examples (ADR-0281) • NOT ACCEPTED, awaiting maintainer review
+## Commands, stage 3: otherwise, repeat, files and examples (ADR-0281) • ACCEPTED
 
 Base: stage 2 below. This completes the approved plan for custom commands.
 
@@ -59,7 +59,7 @@ Unit tests in four parts: 2777, 2597, 698 and 1194 passed. Chromium on both buil
 
 None.
 
-## Commands, stage 2: My tools (ADR-0280) • NOT ACCEPTED, awaiting maintainer review
+## Commands, stage 2: My tools (ADR-0280) • ACCEPTED
 
 Base: stage 1 below. Making, keeping and using commands without typing.
 
@@ -108,7 +108,7 @@ Unit tests in four parts: 2750, 2581, 698 and 1194 passed. Chromium on both buil
 
 None.
 
-## Commands, stage 1: define, use, save and share (ADR-0279) • NOT ACCEPTED, awaiting maintainer review
+## Commands, stage 1: define, use, save and share (ADR-0279) • ACCEPTED
 
 Base `c4b69dd3`. The maintainer asked for custom commands, in three stages. This is the first: the language, the figure and everything that reads a figure. Making a command from a drawing or a form is stage 2.
 
