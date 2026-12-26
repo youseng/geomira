@@ -5,6 +5,7 @@ import {
   boardPoint,
   canvas,
   closeBoard,
+  dragBoard,
   showBoard,
 } from './present-helpers';
 import { openProjector, startProjector } from './projector-helpers';
@@ -167,6 +168,48 @@ s=segment(A,B) [layers=answer]`,
   }, png.toString('base64'));
   expect(weakest).toBeGreaterThan(40);
   expect(await boardPixel(audience, 0, 0)).toEqual(await boardPixel(audience, 0, 0.2));
+  await closeBoard(page);
+  expect(errors).toEqual([]);
+});
+
+test('blank and reconnect preserve the frozen camera after dragging beyond the frame', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+  const errors = await showBoard(page);
+  const first = await openProjector(page);
+  const camera = await canvas(first).getAttribute('data-zoom');
+  if (!camera) throw new Error('Missing audience camera');
+  const local = await canvas(page).getAttribute('data-zoom');
+  await page.mouse.move(448, 360);
+  await page.mouse.wheel(0, 1000);
+  await expect
+    .poll(async () => Number(await canvas(page).getAttribute('data-zoom')))
+    .toBeLessThan(Number(local) / 2);
+  await dragBoard(page, [-3.7, 13.8], [-3.7, 28]);
+  await page.keyboard.press('0');
+  await expect(canvas(first)).toHaveAttribute('data-zoom', camera);
+  expect((await boardPoint(first, -3.7, 28)).y).toBeLessThan(0);
+  expect(await boardPixel(first, -3.7, 13.8)).not.toEqual([31, 111, 209]);
+  await boardButton(page, 'Freeze').click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('b');
+  await expect(canvas(first)).toHaveCount(0);
+  await page.keyboard.press('b');
+  await expect(canvas(first)).toHaveAttribute('data-zoom', camera);
+  await first.close();
+  await expect(page.getByRole('status', { name: 'Projector' })).toHaveText('Disconnected');
+  const pending = page.context().waitForEvent('page');
+  await boardButton(page, 'Reconnect').click();
+  const second = await pending;
+  await expect(second.getByText('Move this window to the projector')).toBeVisible();
+  await boardButton(page, 'Show on projector').click();
+  await expect(page.getByRole('status', { name: 'Projector' })).toHaveText('Frozen');
+  await expect(canvas(second)).toHaveAttribute('data-zoom', camera);
+  await expect(second.getByText('Where does H′ lie as A moves?')).toBeVisible();
+  await boardButton(page, 'Unfreeze').click();
+  await expect(second.getByText('How is ∠BHC related to ∠BAC?')).toBeVisible();
+  await expect.poll(() => boardPixel(second, -3.7, 28)).toEqual([31, 111, 209]);
   await closeBoard(page);
   expect(errors).toEqual([]);
 });

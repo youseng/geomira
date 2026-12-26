@@ -11,6 +11,8 @@ import { useMotion } from '../use-motion';
 /** Private, held in the presenting page. Used for layout at the destination size. */
 export interface Source {
   readonly session: PresentSession;
+  readonly arrival: PresentSession['live'];
+  readonly fits: number;
   readonly text: TextSize;
   readonly frame: BoardFrame;
 }
@@ -35,8 +37,8 @@ interface Props {
 /** Lay out before the portal. Never enter or leave a freeze via a transition. */
 export function Projection({ source, size, held, mount, interrupt }: Props) {
   const { session, text, frame } = source;
-  const drawing = useBoardDisplay(session, size, text);
-  const motion = useMotion(drawing.display, session, 0);
+  const drawing = useBoardDisplay(session, size, text, source.arrival);
+  const motion = useMotion(drawing.display, session, source.fits);
   const frozen = useRef(held);
   const instant = held || frozen.current !== held;
   useLayoutEffect(() => {

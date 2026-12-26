@@ -36,7 +36,7 @@ export function usePaperSize(ref: RefObject<HTMLElement | null>): Size {
 }
 
 /** Snapshot the geometry at a view change. A drag or even its release must never reframe. */
-function useArrival(s: PresentSession) {
+export function useArrival(s: PresentSession) {
   const [arrival, set] = useState({ step: s.step, live: s.live });
   if (
     s.step !== arrival.step ||
@@ -49,31 +49,49 @@ function useArrival(s: PresentSession) {
   return arrival.live;
 }
 
-/** One projection per geometry, viewport and drawing surface. Hover and ink do not relayout. */
-export function useBoardDisplay(s: PresentSession, css: Size, text: TextSize) {
+/** Share the step arrival between screens, including a reconnected or resized projector.
+ * A preview instead arrives on the next step with the currently dragged figure. */
+export function useBoardScene(
+  s: PresentSession,
+  css: Size,
+  text: TextSize,
+  arrival: PresentSession['live'],
+) {
   const scale = boardScale(css, text);
   const size = useMemo(() => paperSize(css, scale), [css, scale]);
   const shared = useMemo(
     () => sharedFraming(s.baseline, size, s.showSaved),
     [s.baseline, size, s.showSaved],
   );
-  const arrival = useArrival(s);
   const frame = useMemo(
     () => stepFraming(arrival, s.step, size, shared),
     [arrival, s.step, size, shared],
   );
   const viewport = s.camera ?? frame.viewport;
-  const view = useMemo(() => ({ viewport, size }), [viewport, size]);
   const { doc, values } = s.live;
   const visible = useMemo(
     () => presentScene(s.live, s.step, s.showSaved),
     [doc, values, s.step, s.showSaved],
   );
+  return { scale, size, viewport, visible, needsFit: s.camera === null && frame.needsFit };
+}
+
+/** One projection per geometry, viewport and drawing surface. Hover and ink do not relayout. */
+export function useBoardDisplay(
+  s: PresentSession,
+  css: Size,
+  text: TextSize,
+  arrival: PresentSession['live'],
+) {
+  const scene = useBoardScene(s, css, text, arrival);
+  const { viewport, size, visible } = scene;
+  const view = useMemo(() => ({ viewport, size }), [viewport, size]);
+  const { doc, values } = s.live;
   const union = useMemo(
     () => (doc.views.length < 2 ? null : presentScene(s.live, 'all')),
     [doc, values],
   );
   const places = useMemo(() => (union ? layout(union, view) : null), [union, view]);
   const display = useMemo(() => stableDisplay(visible, places, view), [visible, places, view]);
-  return { scale, size, viewport, display, visible, needsFit: s.camera === null && frame.needsFit };
+  return { ...scene, display };
 }

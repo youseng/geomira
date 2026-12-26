@@ -5,7 +5,7 @@ import { layout } from '@geomira/scene/display';
 import { HeaderIcon } from '../../HeaderIcon';
 import { BoxContent } from '../../TextBoxes';
 import { drawDisplay, NO_UI } from '../../render';
-import { useBoardDisplay, usePaperSize } from '../use-display';
+import { useBoardScene, usePaperSize } from '../use-display';
 import { elapsedTime } from './elapsed-time';
 import type { Source } from './Projection';
 
@@ -48,7 +48,7 @@ function NextView({ source, size }: Pick<Props, 'source' | 'size'>) {
   const ref = useRef<HTMLCanvasElement>(null);
   const { session, text, frame } = source;
   const next = { ...session, camera: null, step: session.step + 1 };
-  const { viewport, visible, size: paper } = useBoardDisplay(next, size, text);
+  const { viewport, visible, size: paper } = useBoardScene(next, size, text, session.live);
   const preview = usePaperSize(ref);
   useLayoutEffect(() => {
     const canvas = ref.current;

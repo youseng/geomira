@@ -18,7 +18,7 @@ import { useBoardPreferences, type Preferences } from './preferences';
 import { useProjector, ProjectorButton, ProjectorPanel } from './projector/Projector';
 import type { PresentStore } from './store';
 import { moveEvents, useBoardInput, useIdle } from './use-board-input';
-import { useBoardDisplay, usePaperSize } from './use-display';
+import { useArrival, useBoardDisplay, usePaperSize } from './use-display';
 import { useMotion } from './use-motion';
 
 interface FigureProps {
@@ -52,7 +52,8 @@ function LiveFigure(p: FigureProps) {
 function useFigure(store: PresentStore, paper: RefObject<HTMLElement | null>, prefs: Preferences) {
   const session = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   const css = usePaperSize(paper);
-  const drawing = useBoardDisplay(session, css, prefs.text);
+  const arrival = useArrival(session);
+  const drawing = useBoardDisplay(session, css, prefs.text, arrival);
   const { scale, viewport } = drawing;
   const [fits, countFit] = useState(0);
   // Navigation and Reset install a fresh editor viewport, even between views sharing a fit.
@@ -71,6 +72,7 @@ function useFigure(store: PresentStore, paper: RefObject<HTMLElement | null>, pr
     countFit((n) => n + 1);
   };
   return {
+    source: { session, arrival, fits, text: prefs.text, frame },
     session,
     frame,
     finish,
@@ -106,7 +108,8 @@ export function Presentation({ store, exit }: Props) {
   const paper = useRef<HTMLDivElement>(null);
   const projector = useProjector();
   const options = useBoardPreferences();
-  const { session, frame, finish, fit, needsFit, target, phone } = useFigure(store, paper, options);
+  const figure = useFigure(store, paper, options);
+  const { session, frame, finish, fit, needsFit, target, phone } = figure;
   const { menu, setMenu, dismiss, idle, active, press } = usePills(finish, projector);
   const { act, focus, gestures } = useBoardInput(store, root, press, dismiss);
   const panel = { projector, dismiss, focus };
@@ -156,7 +159,7 @@ export function Presentation({ store, exit }: Props) {
           />
         )}
       </div>
-      <ProjectorPanel {...panel} act={act} source={{ session, frame, text: options.text }} />
+      <ProjectorPanel {...panel} act={act} source={figure.source} />
     </main>
   );
 }

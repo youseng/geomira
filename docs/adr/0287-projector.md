@@ -25,8 +25,9 @@ window closes or reloads during a lesson. The same interaction has to work offli
   a filled dot, an elapsed clock and Freeze available above the scrollable notes,
   next drawing and view list. Show the next drawing at two samples per CSS pixel
   (ADR-0284). Stack the private panel below the board on narrow screens.
-- Freeze retains one immutable input on the presenting side. This permits resizing
-  the projected display without using subsequent changes. Unfreeze takes the current
+- Freeze retains one immutable input on the presenting side. Include the position
+  on arrival at the step, so resizing, resuming from blank or reconnecting after
+  a drag preserves the same framing rule (ADR-0283). Unfreeze takes the current
   input immediately, bypassing transitions. Blanking takes precedence over both.
 - Observe page exits, focus changes and a periodic window and document check. On
   loss remove the private material, including any read-ahead, and offer reconnection
