@@ -1,5 +1,5 @@
 @version 2
-@writeup "## IMO 2021 P4\n\nA circle $\\Gamma$ with centre $I$ touches all four sides of a convex quadrilateral $ABCD$. Draw the circumcircle $\\Omega$ of $AIC$.\n\nExtend $BA$ past $A$ to meet $\\Omega$ at $X$, and $BC$ past $C$ to meet it at $Z$. Extend $AD$ and $CD$ past $D$ to meet $\\Omega$ at $Y$ and $T$, respectively.\n\nShow that\n\n$$\n\\begin{aligned}\n&AD+DT+TX+XA\\\\\n&\\quad=CD+DY+YZ+ZC.\n\\end{aligned}\n$$\n"
+@writeup "## IMO 2021 P4\n\nLet $\\Gamma$ be a circle with centre $I$, and $ABCD$ a convex quadrilateral such that each of the segments $AB$, $BC$, $CD$ and $DA$ is tangent to $\\Gamma$. Let $\\Omega$ be the circumcircle of the triangle $AIC$. The extension of $BA$ beyond $A$ meets $\\Omega$ at $X$, and the extension of $BC$ beyond $C$ meets $\\Omega$ at $Z$. The extensions of $AD$ and $CD$ beyond $D$ meet $\\Omega$ at $Y$ and $T$, respectively.\n\nProve that\n\n$$\n\\begin{aligned}\n&AD+DT+TX+XA\\\\\n&\\quad=CD+DY+YZ+ZC.\n\\end{aligned}\n$$\n"
 @title "IMO 2021 P4"
 
 I = (0, 0)

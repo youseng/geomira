@@ -76,7 +76,9 @@ function documentTitle(e: Example) {
 export function catalogue() {
   return [
     ...ISL_EXAMPLES.map((e) => entry(e, 'isl', e.title, e.caption, e.year, e.number)),
-    ...IMO_EXAMPLES.map((e) => entry(e, 'imo', e.title, titles[e.id] ?? '', e.year, e.number)),
+    ...IMO_EXAMPLES.map((e) =>
+      entry(e, 'imo', e.title, titles[e.id] ?? e.caption, e.year, e.number),
+    ),
     ...REGIONAL_EXAMPLES.map((e) =>
       entry(e, e.collection, e.title, e.caption, e.year, e.number, e.keywords),
     ),

@@ -2,8 +2,8 @@
 @writeup "## IMO 1984 P5\n\nLet $d$ be the sum of the lengths of all the diagonals of a plane convex polygon with $n$ vertices ($n>3$), and let $p$ be its perimeter. Prove that\n\n$$n-3<\\frac{2d}{p}<\\left[\\frac{n}{2}\\right]\\left[\\frac{n+1}{2}\\right]-2,$$\n\nwhere $[x]$ denotes the greatest integer not exceeding $x$.\n"
 @title "IMO 1984 P5"
 # The perimeter and the sum of a polygon’s diagonals
-
 # This example uses n = 6 and shows all nine diagonals.
+
 A = (-4.1, 0.4)
 B = (-1.8, -2.4)
 C = (1.8, -2.1)

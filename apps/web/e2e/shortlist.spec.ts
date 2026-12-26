@@ -203,12 +203,14 @@ test('ISL Examples opens the Shortlist first and the whole catalogue is still av
   await expect(entries).toHaveCount(152);
   await expect(entries.first()).toContainText('ISL 2025 G1');
   await browser.getByRole('button', { name: 'Clear filters' }).click();
-  // ADR-0288, ADR-0290. Keep the earlier choices and the six lessons independently.
-  await expect(entries).toHaveCount(404);
+  // ADR-0288, ADR-0290 and ADR-0291. Retain each earlier collection independently.
+  await expect(entries).toHaveCount(491);
   const original = page.locator(
     '[data-collection="imo"], [data-collection="isl"], [data-collection="other"]',
   );
-  await expect(entries.and(original)).toHaveCount(178);
+  const older = /^IMO (?:19\d\d|200\d|201[0-4]) /u;
+  await expect(entries.and(original).filter({ hasNotText: older })).toHaveCount(178);
+  await expect(entries.and(original).filter({ hasText: older })).toHaveCount(87);
   const regional = page.locator(
     '[data-collection="igo"], [data-collection="apmo"], [data-collection="rmm"], [data-collection="egmo"], [data-collection="bmo"], [data-collection="jbmo"]',
   );

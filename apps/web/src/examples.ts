@@ -55,22 +55,41 @@ function placements(text: string) {
   return { moved, multiple };
 }
 
+// On the older scans both contest days can share a page, and a single day
+// can span two pages. The entries below are the earlier starts on page two.
+const olderSecondPages = new Set([
+  'imo-1960-p7',
+  'imo-1986-p4',
+  'imo-1988-p5',
+  'imo-1989-p4',
+  'imo-1996-p5',
+  'imo-1998-p5',
+  'imo-1999-p5',
+  'imo-2001-p5',
+]);
+function imoPaper(year: string, number: string, id: string) {
+  const second = year < '2006' ? olderSecondPages.has(id) : Number(number) > 3;
+  const prefix = 'https://www.imo-official.org/';
+  const path =
+    year === '1966' || year === '1997'
+      ? 'problems/' + year + '/eng.pdf'
+      : 'assets/documents/problems/' + year + '/' + year + '_eng.pdf';
+  return prefix + path + (second ? '#page=2' : '#page=1');
+}
+
 function problem([path, text]: [string, string]) {
   const id = fileId(path);
   const match = /^imo-(\d{4})-p([1-7])$/u.exec(id);
   if (!match?.[1] || !match[2]) throw new Error('Unexpected IMO example name ' + path);
   const [, year, number] = match;
   const title = 'IMO ' + year + ' P' + number;
-  const day = Number(number) <= 3 ? '1' : '2';
-  const paper =
-    'https://www.imo-official.org/assets/documents/problems/' +
-    year +
-    '/' +
-    year +
-    '_eng.pdf#page=' +
-    day;
-  const caption = text.match(/^# (.+)$/mu)?.[1] ?? '';
-  return { id, text, title, paper, caption, ...placements(text), year, number, guide: '' };
+  const paper = imoPaper(year, number, id);
+  // The opening comment block describes the diagram and its controls.
+  // Comments in the construction itself may describe intermediate calculations.
+  const block = text.match(/^# .+(?:\n# .+)*/mu)?.[0] ?? '';
+  const [caption = '', ...notes] = block.split('\n').map((line) => line.slice(2));
+  const guide = notes.join(' ');
+  return { id, text, title, paper, caption, ...placements(text), year, number, guide };
 }
 
 /** Recent contests first, in problem order within the year. */

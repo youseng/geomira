@@ -2,13 +2,13 @@
 @writeup "## IMO 1996 P2\n\nLet $P$ be a point inside triangle $ABC$ such that\n\n$$\\angle APB-\\angle ACB=\\angle APC-\\angle ABC.$$\n\nLet $D$, $E$ be the incenters of triangles $APB$, $APC$, respectively. Show that $AP$, $BD$, $CE$ meet at a point.\n"
 @title "IMO 1996 P2"
 # Two incenters in triangles with a common side
+# Drag the gray point along the perpendicular bisector of AB.
+# The two circumcenters U and V move together so that P stays inside ABC.
 
 B = (-4, 0)
 C = (4, 0)
 A = (-1.2, 5)
 abc = polygon(A, B, C)
-# Drag the gray point along the perpendicular bisector of AB.
-# The two circumcenters U and V move together so that P stays inside ABC.
 b = angle(A, B, C)
 c = angle(A, C, B)
 t = b * c / (b + c)

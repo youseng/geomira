@@ -2,8 +2,8 @@
 @writeup "## IMO 1985 P5\n\nA circle with center $O$ passes through the vertices $A$ and $C$ of triangle $ABC$ and intersects the segments $AB$ and $BC$ again at distinct points $K$ and $N$, respectively. The circumscribed circles of the triangles $ABC$ and $KBN$ intersect at exactly two distinct points $B$ and $M$. Prove that angle $OMB$ is a right angle.\n"
 @title "IMO 1985 P5"
 # Two circumcircles through a vertex and a second intersection
-
 # The English paper prints EBN. The defined point K gives the triangle KBN.
+
 A = (-4, 0)
 C = (4, 0)
 B = (-2.4, 9)

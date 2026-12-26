@@ -2,8 +2,8 @@
 @writeup "## IMO 1961 P5\n\nConstruct triangle $ABC$ if $AC=b$, $AB=c$ and $\\angle AMB=\\omega$, where $M$ is the midpoint of segment $BC$ and $\\omega<90^\\circ$. Prove that a solution exists if and only if\n\n$$b\\tan\\frac{\\omega}{2}\\le c<b.$$\n\nIn what case does the equality hold?\n"
 @title "IMO 1961 P5"
 # Two sides and an angle at the midpoint of the third side
-
 # Drag the tip of the upper arm to vary ω.
+
 B = (-4.5, 1.2) [label=""]
 E = (0, 1.2) [label=""]
 C = (-4.5, -1.2) [label=""]

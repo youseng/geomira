@@ -2,8 +2,8 @@
 @writeup "## IMO 1986 P4\n\nLet $A$, $B$ be adjacent vertices of a regular $n$-gon ($n\\geq 5$) in the plane having center at $O$. A triangle $XYZ$, which is congruent to and initially coincides with $OAB$, moves in the plane in such a way that $Y$ and $Z$ each trace out the whole boundary of the polygon, $X$ remaining inside the polygon. Find the locus of $X$.\n"
 @title "IMO 1986 P4"
 # A rigid triangle moving along a regular polygon
-
 # This example uses n = 5. Slide U around the guide to move Y and Z along all five sides.
+
 O = (0, 0) [label_angle=115, label_dist=8]
 A = on(circle(O, 4), 234)
 B = rotate(A, O, 72)

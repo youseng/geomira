@@ -2,8 +2,8 @@
 @writeup "## IMO 1965 P5\n\nConsider $\\triangle OAB$ with acute angle $AOB$. Through a point $M\\ne O$ perpendiculars are drawn to $OA$ and $OB$, the feet of which are $P$ and $Q$ respectively. The point of intersection of the altitudes of $\\triangle OPQ$ is $H$. What is the locus of $H$ if $M$ is permitted to range over\n\n(a) the side $AB$,\n\n(b) the interior of $\\triangle OAB$?\n"
 @title "IMO 1965 P5"
 # The orthocenter of a triangle formed by two projections
-
 # Drag M along AB. To explore the interior, show control in Layers and drag λ toward O.
+
 @layer control [visible=false]
 O = (-4, -3.5)
 A = (5, -3.5)

@@ -2,8 +2,8 @@
 @writeup "## IMO 1960 P3\n\nIn a given right triangle $ABC$, the hypotenuse $BC$, of length $a$, is divided into $n$ equal parts ($n$ an odd integer). Let $\\alpha$ be the acute angle subtending, from $A$, that segment which contains the midpoint of the hypotenuse. Let $h$ be the length of the altitude to the hypotenuse of the triangle. Prove:\n\n$$\\tan\\alpha=\\frac{4nh}{(n^2-1)a}.$$\n"
 @title "IMO 1960 P3"
 # An odd subdivision of a hypotenuse
-
 # The hypotenuse is shown divided into five equal parts.
+
 n = 5
 B = (-5, 0)
 C = (5, 0)

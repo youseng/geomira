@@ -2,6 +2,7 @@
 @writeup "## IMO 1998 P1\n\nIn the convex quadrilateral $ABCD$, the diagonals $AC$ and $BD$ are perpendicular and the opposite sides $AB$ and $DC$ are not parallel. Suppose that the point $P$, where the perpendicular bisectors of $AB$ and $DC$ meet, is inside $ABCD$. Prove that $ABCD$ is a cyclic quadrilateral if and only if the triangles $ABP$ and $CDP$ have equal areas.\n"
 @title "IMO 1998 P1"
 # Perpendicular diagonals and two perpendicular bisectors
+# Slide D along the perpendicular to compare the areas as D moves off the circle.
 
 A = (-4, 0)
 C = (6, 0)
@@ -23,4 +24,3 @@ s = mark_right(P, N, D)
 abp = polygon(A, B, P) [color=blue]
 cdp = polygon(C, D, P) [color=teal]
 w = circumcircle(A, B, C) [color=purple]
-# Slide D along the perpendicular to compare the areas as D moves off the circle.

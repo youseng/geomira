@@ -2,8 +2,8 @@
 @writeup "## IMO 1992 P4\n\nIn the plane let $C$ be a circle, $L$ a line tangent to the circle $C$, and $M$ a point on $L$. Find the locus of all points $P$ with the following property: there exists two points $Q$, $R$ on $L$ such that $M$ is the midpoint of $QR$ and $C$ is the inscribed circle of triangle $PQR$.\n"
 @title "IMO 1992 P4"
 # An incircle with a fixed tangent and a fixed side midpoint
-
 # Slide Q along L to vary the triangle with C and M fixed.
+
 O = (0, 1.5)
 T = (0, 0) [label=""]
 C = circle(O, T) [label="C", color=teal, label_angle=180, label_dist=30]

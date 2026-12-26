@@ -2,8 +2,8 @@
 @writeup "## IMO 2013 P3\n\nLet the excircle of triangle $ABC$ opposite the vertex $A$ be tangent to the side $BC$ at the point $A_1$. Define the points $B_1$ on $CA$ and $C_1$ on $AB$ analogously, using the excircles opposite $B$ and $C$, respectively. Suppose that the circumcentre of triangle $A_1B_1C_1$ lies on the circumcircle of triangle $ABC$. Prove that triangle $ABC$ is right-angled.\n\nThe excircle of triangle $ABC$ opposite the vertex $A$ is the circle that is tangent to the line segment $BC$, to the ray $AB$ beyond $B$, and to the ray $AC$ beyond $C$. The excircles opposite $B$ and $C$ are similarly defined.\n"
 @title "IMO 2013 P3"
 # The circumcentre of the three points of tangency
-
 # Switch on the excircles in Layers to see all three contacts.
+
 @layer excircles [visible=false]
 B = (-4, 0)
 C = (4, 0)

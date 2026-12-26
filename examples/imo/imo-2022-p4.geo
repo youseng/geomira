@@ -1,5 +1,5 @@
 @version 2
-@writeup "## IMO 2022 P4\n\nIn a convex pentagon $ABCDE$, the sides $BC$ and $DE$ are equal. An interior point $T$ satisfies $TB=TD$, $TC=TE$ and $\\angle ABT=\\angle TEA$.\n\nOn $AB$, let $P=AB\\cap CD$ and $Q=AB\\cap CT$. The order along this line is $P,B,A,Q$.\n\nOn $AE$, let $R=AE\\cap CD$ and $S=AE\\cap DT$. The order along this line is $R,E,A,S$.\n\nShow that $P,S,Q,R$ belong to one circle.\n"
+@writeup "## IMO 2022 P4\n\nLet $ABCDE$ be a convex pentagon such that $BC = DE$. Assume that there is a point $T$ inside $ABCDE$ with $TB = TD$, $TC = TE$ and $\\angle ABT = \\angle TEA$. Let line $AB$ intersect lines $CD$ and $CT$ at points $P$ and $Q$, respectively. Assume that the points $P$, $B$, $A$, $Q$ occur on their line in that order. Let line $AE$ intersect lines $CD$ and $DT$ at points $R$ and $S$, respectively. Assume that the points $R$, $E$, $A$, $S$ occur on their line in that order.\n\nProve that the points $P$, $S$, $Q$, $R$ lie on a circle.\n"
 @title "IMO 2022 P4"
 
 T = (0, 0)

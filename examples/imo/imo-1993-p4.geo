@@ -2,6 +2,8 @@
 @writeup "## IMO 1993 P4\n\nFor three points $P$, $Q$, $R$ in the plane, we define $m(PQR)$ as the minimum length of the three altitudes of $\\triangle PQR$. (If the points are collinear, we set $m(PQR)=0$.)\n\nProve that for points $A$, $B$, $C$, $X$ in the plane,\n\n$$m(ABC)\\leq m(ABX)+m(AXC)+m(XBC).$$\n"
 @title "IMO 1993 P4"
 # The shortest altitudes of four triangles
+# Each colored altitude follows a longest side of its triangle.
+# For three collinear points the line is shown and the length drops to zero.
 
 B = (-4, 0)
 C = (4, 0)
@@ -11,8 +13,6 @@ abc = polygon(A, B, C)
 ax = segment(A, X) [color=gray, dash=dashed]
 bx = segment(B, X) [color=gray, dash=dashed]
 cx = segment(C, X) [color=gray, dash=dashed]
-# Each colored altitude follows a longest side of its triangle.
-# For three collinear points the line is shown and the length drops to zero.
 
 # m(ABC)
 l_1 = otherwise(line(intersect(segment(A, B), circle(A, C), near(B)), intersect(segment(A, B), circle(B, C), near(A))), otherwise(line(intersect(segment(B, C), circle(B, A), near(C)), intersect(segment(B, C), circle(C, A), near(B))), line(C, A))) [hidden]

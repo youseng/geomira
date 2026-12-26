@@ -2,8 +2,10 @@
 @writeup "## IMO 1989 P4\n\nLet $ABCD$ be a convex quadrilateral such that the sides $AB$, $AD$, $BC$ satisfy $AB=AD+BC$. There exists a point $P$ inside the quadrilateral at a distance $h$ from the line $CD$ such that $AP=h+AD$ and $BP=h+BC$. Show that:\n\n$$\\frac{1}{\\sqrt{h}}\\geq\\frac{1}{\\sqrt{AD}}+\\frac{1}{\\sqrt{BC}}.$$\n"
 @title "IMO 1989 P4"
 # A point at height h in a convex quadrilateral
-
 # The parameters layer lets you adjust AD with J and the height with U.
+# Sliding H between the limiting tangencies keeps both upper vertices on their circles.
+# Limit the motion so CD also stays above the two base vertices.
+
 @layer parameters [visible=false]
 A = (-4, 0)
 B = (4, 0)
@@ -13,10 +15,8 @@ a = dist(A, J)
 b = dist(B, J)
 h = dist(J, U)
 P = intersect(circle(A, a + h), circle(B, b + h), orient(+)) [label_angle=25, label_dist=11]
-# Sliding H between the limiting tangencies keeps both upper vertices on their circles.
 g = circle(P, h) [hidden]
 T = reflect(foot(P, line(A, B)), P) [hidden]
-# Limit the motion so CD also stays above the two base vertices.
 V = tangent_point(reflect(J, B), g, near(T)) [hidden]
 W = tangent_point(reflect(J, A), g, near(T)) [hidden]
 guard = arc(V, intersect(g, ray(P, T), near(T)), W) [hidden]

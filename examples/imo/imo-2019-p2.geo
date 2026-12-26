@@ -1,5 +1,5 @@
 @version 2
-@writeup "## IMO 2019 P2\n\nIn a triangle $ABC$, choose $A_1$ on $BC$ and $B_1$ on $AC$. Take $P$ on the segment $AA_1$ and $Q$ on the segment $BB_1$ with $PQ\\parallel AB$.\n\nExtend $PB_1$ past $B_1$ to $P_1$ so that $\\angle PP_1C=\\angle BAC$. Likewise, extend $QA_1$ past $A_1$ to $Q_1$ so that $\\angle CQ_1Q=\\angle CBA$.\n\nShow that a single circle contains $P,Q,P_1,Q_1$.\n"
+@writeup "## IMO 2019 P2\n\nIn triangle $ABC$, point $A_1$ lies on side $BC$ and point $B_1$ lies on side $AC$. Let $P$ and $Q$ be points on segments $AA_1$ and $BB_1$, respectively, such that $PQ$ is parallel to $AB$. Let $P_1$ be a point on line $PB_1$, such that $B_1$ lies strictly between $P$ and $P_1$, and $\\angle PP_1C = \\angle BAC$. Similarly, let $Q_1$ be a point on line $QA_1$, such that $A_1$ lies strictly between $Q$ and $Q_1$, and $\\angle CQ_1Q = \\angle CBA$.\n\nProve that points $P$, $Q$, $P_1$, and $Q_1$ are concyclic.\n"
 @title "IMO 2019 P2"
 
 A = (-3, 0)

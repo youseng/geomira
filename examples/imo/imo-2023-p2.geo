@@ -1,5 +1,5 @@
 @version 2
-@writeup "## IMO 2023 P2\n\nTake an acute triangle $ABC$ with $AB<AC$ and circumcircle $\\Omega$. Mark $S$ halfway along the arc from $C$ to $B$ that passes through $A$.\n\nDraw the perpendicular to $BC$ through $A$. It cuts $BS$ at $D$ and returns to $\\Omega$ at $E\\ne A$. Through $D$, draw a parallel to $BC$ and call its intersection with $BE$ the point $L$.\n\nThe circle $\\omega$ through $B,D,L$ meets $\\Omega$ a second time at $P\\ne B$.\n\nShow that the tangent at $P$ to $\\omega$ intersects $BS$ at a point on the internal bisector of $\\angle BAC$.\n"
+@writeup "## IMO 2023 P2\n\nLet $ABC$ be an acute-angled triangle with $AB < AC$. Let $\\Omega$ be the circumcircle of $ABC$. Let $S$ be the midpoint of the arc $CB$ of $\\Omega$ containing $A$. The perpendicular from $A$ to $BC$ meets $BS$ at $D$ and meets $\\Omega$ again at $E \\ne A$. The line through $D$ parallel to $BC$ meets line $BE$ at $L$. Denote the circumcircle of triangle $BDL$ by $\\omega$. Let $\\omega$ meet $\\Omega$ again at $P \\ne B$.\n\nProve that the line tangent to $\\omega$ at $P$ meets line $BS$ on the internal angle bisector of $\\angle BAC$.\n"
 @title "IMO 2023 P2"
 
 A = (-11/5, 11/2)

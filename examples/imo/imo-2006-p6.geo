@@ -2,9 +2,9 @@
 @writeup "## IMO 2006 P6\n\nAssign to each side $b$ of a convex polygon $P$ the maximum area of a triangle that has $b$ as a side and is contained in $P$. Show that the sum of the areas assigned to the sides of $P$ is at least twice the area of $P$.\n"
 @title "IMO 2006 P6"
 # Triangles based on the sides of a convex polygon
-
 # One triangle per side of this pentagon. Switch sides in Layers.
 # After changing the polygon, the maximizing vertices may change.
+
 @layer side_AB
 @layer side_BC [visible=false]
 @layer side_CD [visible=false]

@@ -2,8 +2,8 @@
 @writeup "## IMO 1967 P4\n\nLet $A_0B_0C_0$ and $A_1B_1C_1$ be any two acute-angled triangles. Consider all triangles $ABC$ that are similar to $\\triangle A_1B_1C_1$ (so that vertices $A_1,B_1,C_1$ correspond to vertices $A,B,C$, respectively) and circumscribed about triangle $A_0B_0C_0$ (where $A_0$ lies on $BC$, $B_0$ on $CA$, and $C_0$ on $AB$). Of all such possible triangles, determine the one with maximum area, and construct it.\n"
 @title "IMO 1967 P4"
 # A family of similar triangles circumscribed about a triangle
-
 # Slide the orange dot along B₁C₁ to vary ABC. Hide family to see only the given triangles.
+
 @layer family
 A_0 = (-3, -2)
 B_0 = (-1, 1)

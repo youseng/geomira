@@ -2,6 +2,7 @@
 @writeup "## IMO 2003 P4\n\n$ABCD$ is cyclic. The feet of the perpendicular from $D$ to the lines $AB$, $BC$, $CA$ are $P$, $Q$, $R$ respectively. Show that the angle bisectors of $ABC$ and $CDA$ meet on the line $AC$ iff $RP = RQ$.\n"
 @title "IMO 2003 P4"
 # Three perpendicular feet and two opposite angle bisectors
+# Vary δ to move D along the circle and compare the two conditions.
 
 O = (0, 0) [hidden]
 ω = circle(O, 5) [color=gray]
@@ -10,7 +11,6 @@ B = on(ω, 200)
 C = on(ω, 270)
 T = intersect(tangent(A, ω), tangent(C, ω)) [hidden]
 D_0 = intersect(line(B, T), ω, other(B)) [hidden]
-# Vary δ to move D along the circle and compare the two conditions.
 δ = param(-25, 25, 0)
 D = rotate(D_0, O, δ)
 q = polygon(A, B, C, D)
