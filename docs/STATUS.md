@@ -1,5 +1,147 @@
 # STATUS
 
+## Present (ADR-0282–0289) • NOT ACCEPTED, integration in progress
+
+Base: `9a75f34`. The maintainer accepted the three Commands stages before this work started.
+
+### Done
+
+- Lane 0. The incidence law retains every random call and adds a carrier for both exact fields and floats. Reproduction and sampling comparison in [ADR-0289](adr/0289-incidence-sampling.md) → `packages/kernel/test/fuzz-incidence.test.ts` and `packages/kernel/test/laws/l13-incidence.test.ts`.
+- Lane A. Optional version 1 view fields, validation, one-edit changes and live typing → `packages/lang/test/laws/present.test.ts` and `packages/editor/test/present-views.test.ts`. Disposable presentation state, S1–S4 and navigation through identical views → `packages/editor/test/present-{session,selection}.test.ts` and `apps/web/test/present-store.test.ts`.
+- Lane B. Present on an isolated board, hold drafts and incoming files, apply the board's own scale and colours, maintain common camera and labels between reveals, and blank before returning to the editor → `apps/web/test/present-{entry,camera,gestures,keymap,motion}.test.ts` and `apps/web/e2e/present-board*.spec.ts`.
+- Lane C. Author questions, notes, framing and the order of views in Layers. A selection can first appear in a chosen view. Preview warnings include missing layers and motion on hidden curves → `packages/editor/test/{view-authoring,view-previews}.test.ts` and `apps/web/e2e/present-views{,-cross,-mobile}.spec.ts`.
+- Lane D. `withoutNotes` removes notes from public copies and exports. The shared file requires fresh consent. Debug reports filter earlier edits too. Author files, drafts and backups retain notes and warn authors → `packages/{kernel,editor}/test/present-privacy.test.ts` and `apps/web/e2e/present-privacy{,-cross,-mobile}.spec.ts`.
+- Lane D. Resume the selected revision only on a whole parse. Partial recovery names omitted views, offers the raw text and edits a new copy. Checked 200 distinct saved heads, a matching unrelated drawing, BOM and CRLF, then reloaded and downloaded both originals → `apps/web/test/present-recovery.test.ts` and `apps/web/e2e/present-privacy.spec.ts`.
+- Lane E. Pen, Laser, Focus and Ghost → `apps/web/test/present-{tools,contacts}.test.ts` and `apps/web/e2e/present-tools*.spec.ts`. The checks include a darkened crossing, a fast swipe followed by a tap, and enabling reduced motion during a fade.
+- Lane F. Confirm the second window before showing a private note. Hold the audience frame through movement, blanking and reconnection. Hide private controls and discard stale contacts on a lost window → `apps/web/test/present-projector.test.ts` and `apps/web/e2e/present-projector*.spec.ts`.
+- Lane G. The six editable lessons have 30 views, 15 distinct questions and 30 private notes. Direct presentation preserves unsaved edits, selection and undo. Handouts join adjacent matching drawings, retain their framing and questions and omit notes → `apps/web/test/present-{lessons,handout,example-browser}.test.ts`, `apps/web/e2e/present-{lessons-cross,lessons-mobile,handout,print}.spec.ts`. Rational tests check sample positions and moves, including obtuse angles at B and C in the first lesson.
+- Integration. An infinite line no longer runs through the letters of a question. Transparent space outside the text still shows the drawing → `apps/web/e2e/present-reading.spec.ts`. The screenshot tests cover the board and private screen in `apps/web/e2e/present-visual*.spec.ts`.
+
+### Independent review
+
+A fresh reviewer committed a failing regression for each finding before its correction. The browser cases are in `apps/web/e2e/present-review-*.spec.ts`. The matching cases run in `packages/editor/test/present-review-entry.test.ts`.
+
+| Case and first failing commit | Steps and observed result                                                                                                                                        | Change                                                                                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| R1 · `7f84fd66`               | Use a two-line question with a fraction at 1280 × 720. It shrank to 1.85 px.                                                                                     | Count inline rows. The short question stays at 32 px.                                                                                  |
+| R2 · `fe71720b`               | Type the answer over a question. Press Present after 420 ms, release after 570 ms. The timer applied the answer.                                                 | Hold the timer from the initial press, including View on phones and the lesson chooser. Cancelling outside the button resumes editing. |
+| R3 · `73d795c1`               | Give the answer box two layers, main and a higher transparent mask. Show both, then hide the mask. Both boards exposed the answer to screen readers on step one. | Omit transparent primitives after picking the drawing layer. Check the handout HTML too.                                               |
+| R4 · `54123037`               | Leave a clue visible. Omit its layer in a later solution view. An inferred partial match opened that solution ahead of an exact match or the first question.     | Match every layer for previews and the starting step. Keep explicit choices and old view shortcuts.                                    |
+| R5 · `6da6915f`               | Freeze the projector, read ahead, then use the browser's Print on the laptop. Its PDF included the private note.                                                 | Suppress the private screen and the editor's source and view fields in print. Return them on screen.                                   |
+| R6 · `1b547632`               | Show the six-view reflection lesson on two 1280 × 720 screens. Choose Fit. Both A and H′ left the projected sheet.                                               | Keep the world's fitted bounds and lay them out separately for each screen.                                                            |
+| R7 · `2478c310`               | Zoom a 1280 × 720 browser to 200%. The controls covered H′. At 150% board text the question also covered A.                                                      | Include the controls and a label in the interactive fit.                                                                               |
+| R8 · `cc5e49ab`               | Add a transparent helper at x = 10000 and a point at x = 8 revealed later. A segment from 0 to 4 shrank to less than a pixel.                                    | Reserve space for a masked object only if it appears in an eligible view.                                                              |
+| R9 · `30455053`               | Use a 1024 × 768 laptop and 1280 × 720 projector. Zoom out one wheel tick at the centre. The projector zoomed in and lost A.                                     | Share a world centre and zoom ratio relative to each screen's own framing.                                                             |
+
+In an additional integration run, drag a view by its thumbnail on a phone and immediately tap it. Chromium delivered the second touch without a click in two of six repetitions. Cancelling native movement on the grip preserved six of six clicks. Ordinary taps and scrolling by the title stay available. All 15 repeated browser cases for the grip, phone entry and zoom passed.
+
+### Not done
+
+Final integrated validation remains.
+
+### Known bugs
+
+The round-two public run caught a missed Reset tap after a swipe and an offline check after Chromium switched renderer. Lane E prevents the native fling on the board. The offline test now checks connectivity before the switch and again in the receiving renderer. It also asserts that the supplied HTML is the only HTTP request. Three local repeats of both checks passed. Awaiting integrated CI.
+
+### Uncertain
+
+Physical projector use and a lesson with students are outside this environment. The maintainer agreed to use a virtual rehearsal for this run.
+
+### Changed frozen tests
+
+- [ADR-0289](adr/0289-incidence-sampling.md) → additions only in `packages/kernel/test/helpers/fuzz.ts` and `packages/kernel/test/laws/l13-incidence.test.ts`.
+- [ADR-0282](adr/0282-present-views-session.md) → additions only in `packages/editor/test/exports.test.ts` for Present and explicit row selection.
+- [ADR-0283](adr/0283-presentation-board.md) → added the same median budget to a 150-object presentation in `apps/web/e2e/drag-frame.spec.ts` and CI image attachments to `flows-design.spec.ts` and `design-mobile.spec.ts`. Replaced the desktop `main-desktop`, `claims-desktop` and `public-workspace` screenshots to include Present. Existing phone references and tolerances are unchanged.
+- [ADR-0284](adr/0284-view-authoring.md) → added `selectedPreview` and authoring helpers to the exact editor export list. The anchored save assertion in `apps/web/e2e/flows-views.spec.ts` also checks the measured canvas frame.
+- [ADR-0285](adr/0285-private-notes-and-recovery.md) → added `withoutNotes` to the existing exact `./views` list in `packages/kernel/test/exports.test.ts`. Every previous name remains required.
+- [ADR-0288](adr/0288-lessons-and-handouts.md) → `apps/web/e2e/shortlist.spec.ts` requires the 178 earlier entries and the six new lessons separately.
+
+### Acceptance command output
+
+Unmodified main, Node 24.22.3, pnpm 10.28.0, frozen lockfile. `pnpm verify`:
+
+```
+Test Files  860 passed (860)
+     Tests  7436 passed (7436)
+Branches     : 90.12% ( 28019/31089 )
+Lines        : 98.07% ( 27653/28197 )
+```
+
+The separate mutation configuration reproduced `expected 74 to be greater than 75`. Lane 0, `pnpm exec vitest run --config vitest.kernel.config.ts --maxWorkers=2`:
+
+```
+L13 incidence ModPField: 234 incident and 414 apart pairs preserved
+Test Files  138 passed (138)
+     Tests  2008 passed (2008)
+```
+
+The ordinary L13 and generator tests passed (5 tests, 988 incident and 1727 apart pairs over ModPField). Lane A, `pnpm exec vitest run packages/editor/test/present-*.test.ts apps/web/test/present-store.test.ts packages/lang/test/laws/present.test.ts packages/editor/test/views-ui.test.ts`:
+
+```
+Test Files  6 passed (6)
+     Tests  44 passed (44)
+```
+
+An additional case that enters from a manually panned canvas reproduced a wrong starting view. After the correction, all 26 selection, views and session checks passed.
+
+A second cancelled drag now preserves the earlier comparison. The 12 session checks passed. The initial push found a circular import through the editor log. After narrowing the guard, the integrated dependency check passed (1,615 modules, 9,960 dependencies).
+
+Lane B (`903ef10b`). Targeted Vitest runs passed 90/90 and 19/19 with three overlapping checks. Hosted Chromium passed 21/21, then 6/6 on the last focused run. Both portable cases passed on the single-file build served over localhost. A 640 × 360 CSS viewport at double density exercised the layout equivalent of 200% zoom. A later review reproduced and checked the controls at 200% (R7).
+
+Lane C (`43e7fb52`). The targeted run passed 51 tests in nine files. Integrated Chromium passed 26 existing layout checks, seven single-file authoring checks over localhost and three more cases covering the documented example, the active question and private markers across pixels, DOM and accessibility.
+
+Lane D (`e50d9387`), targeted Vitest and public desktop and phone flows in Chromium 156.0.8078.79. The single-file HTML was also served on a local origin with the browser offline. Host policy blocked direct file navigation here.
+
+```
+Test Files  26 passed (26)
+     Tests  184 passed (184)
+24 passed (5.0m)
+1 passed (21.6s)
+```
+
+Lane D `pnpm build` completed both builds with the large chunk warning. The packaged HTML equalled the single-file build byte for byte. The printed handout contained `PUBLICPOINT` and `PUBLICWRITING` and neither private marker.
+
+The separate [round-two CI](https://github.com/youseng/geomira/actions/runs/51891016077) passed verification and export compilation. Before reference images the public report recorded 1,636 passes, 2 skips and six failures, including four missing images and the two issues above. The internal report recorded 1,455 passes, five cases that did not run and the same two functional failures.
+
+Targeted lane runs, Chromium 156.0.8078.79 on Linux, one worker. The single-file column used the release HTML through localhost, as managed Chromium blocked disk navigation here.
+
+```text
+        Vitest             Hosted                  Served single file
+E       43/43              public 30/30              9/9
+                           internal 9/9             9/9
+F       36/36              desktop, phone, PWA 24/24  6/6
+G       445/445            public 14/14              5/5
+```
+
+The updated radical axis tests passed 10/10. Across 1280×720 light and 320×664 dark, 76 drag and Reset trials passed. Each layout's six printed handouts yielded 21 diagrams, all 15 questions and zero private notes in `pdftotext`. The two TikZ variants compiled with `pdflatex` for each of the six lessons. Local Asymptote compilation was unavailable.
+
+The installed standalone Chromium app relaunched offline with a controlling service worker. Full screen, Freeze, End, Unfreeze and disconnect worked. The popup had zero scripts and no opener. Integrated build `65e1481e` passed two virtual-display rehearsals using hosted and single-file bytes. Separate laptop and projector windows used 1280×720 at 1× and 1920×1080 at 2×. The captured projector raster was 3840×2160. It remained byte-identical through dragging, drawing and reading ahead, after blank and resume, and again after reconnecting to a held view. The audience observer recorded placement instructions, public questions and blank text only. The editor contents survived exit.
+
+After independent review, 77 targeted tests passed in 18 files. The public build completed in 19.57s and the single file in 14.82s. The hosted board, projector, review, pending-draft and mobile Views cases passed 52/52 in 2.1m.
+
+The integrated code at `ba87b533` passed local `pnpm verify` and [CI verification](https://github.com/youseng/geomira/actions/runs/51900078310/job/160461263713). Both runs reported the same counts. CI export compilation passed.
+
+```text
+✔ no dependency violations found (1630 modules, 10047 dependencies cruised)
+ Test Files  885 passed (885)
+      Tests  7552 passed (7552)
+```
+
+Local coverage and build output after review:
+
+```text
+Branches     : 90.17% ( 28429/31526 )
+Lines        : 98.07% ( 27959/28508 )
+```
+
+At `1440640e`, `pnpm build` for the Pages path completed in 21.37s and 18.56s, including the large chunk warning. Both virtual-display runs passed again, with 15 observations each, on the hosted build and single file served over localhost.
+
+[CI GUI review](https://github.com/youseng/geomira/actions/runs/51900078315), `ba87b533`, artifact `17893376403`. Reviewed all five new images, both internal desktop differences and the existing public header. Each reference is byte-identical to its native CI attachment. The internal header wraps the claim field below the controls at 1280 px. WebKit focus diagnostics passed on both hosted and file URLs in each build.
+
+### Requests
+
+No dependency changes.
+
 ## Commands, stage 3: otherwise, repeat, files and examples (ADR-0281) • ACCEPTED
 
 Base: stage 2 below. This completes the approved plan for custom commands.

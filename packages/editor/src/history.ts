@@ -30,10 +30,10 @@ export interface History {
   readonly typing?: true;
   /**
    * The last entry is a live style session's that is still open (ADR-0063): the object id whose
-   * style the style card is changing. Every function here returns a history without it, so
+   * style the style card is changing, or a view name and field (ADR-0282). Every function here returns a history without it, so
    * any other action ends the session (live-style.ts opens it).
    */
-  readonly live?: number;
+  readonly live?: number | string;
 }
 
 export const EMPTY_HISTORY: History = Object.freeze({ past: [], future: [] });

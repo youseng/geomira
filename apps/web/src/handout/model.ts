@@ -6,6 +6,8 @@ export interface Diagram {
   visible: boolean;
   layers: string[];
   viewport: Viewport;
+  /** The prepared view for Reset framing, independent of the editor's current camera. */
+  prepared?: Viewport;
   width: number;
   ink: boolean;
   labels: boolean;

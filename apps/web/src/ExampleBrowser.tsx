@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { CloseButton } from './CloseButton';
-import { Preview, Statement } from './ExamplePreview';
+import { ExampleFooter, Preview, Statement } from './ExamplePreview';
 import { catalogue, browse, type Entry, type Filters } from './example-index';
+import { usePresent } from './present/Host';
 import { Modal } from './Modal';
 import './example-browser.css';
 
@@ -53,6 +54,7 @@ function Controls({
         <option value="">All examples</option>
         <option value="isl">IMO Shortlist</option>
         <option value="imo">IMO</option>
+        <option value="lesson">Lessons</option>
         <option value="other">Others</option>
       </select>
       <NumberFilters all={all} filters={filters} change={change} />
@@ -253,24 +255,6 @@ function Summary({ count, contest, reading, toggle, reset }: SummaryProps) {
   );
 }
 
-function Footer({ entry, open }: { entry: Entry | undefined; open: (e: Entry) => void }) {
-  return (
-    <div className="example-footer">
-      <span>{entry?.year ? 'The problem opens in Write-up.' : ''}</span>
-      <button
-        className="btn-primary"
-        type="button"
-        disabled={!entry}
-        onClick={() => {
-          if (entry) open(entry);
-        }}
-      >
-        Open example
-      </button>
-    </div>
-  );
-}
-
 function linked() {
   return typeof location !== 'undefined' && location.hash === '#shortlist';
 }
@@ -336,6 +320,8 @@ function ExampleBrowser({
   filters,
   change,
 }: BrowserProps) {
+  const hold = usePresent()?.hold;
+  useLayoutEffect(() => (shown ? hold?.() : undefined), [shown, hold]);
   const all = useMemo(() => (shown ? catalogue() : []), [shown]);
   const [reading, setReading] = useState(false);
   const items = useMemo(() => browse(all, filters), [filters, all]);
@@ -376,7 +362,7 @@ function ExampleBrowser({
           No matches. Try a year, a topic or a code such as 2025 G1.
         </div>
       )}
-      <Footer entry={entry} open={open} />
+      <ExampleFooter entry={entry} open={open} close={close} />
     </Modal>
   );
 }

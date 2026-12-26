@@ -9,6 +9,11 @@ const files = import.meta.glob<string>('../../../examples/*.geo', {
   import: 'default',
   eager: true,
 });
+const lessons = import.meta.glob<string>('../../../examples/lessons/*.geo', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 const problems = import.meta.glob<string>('../../../examples/imo/*.geo', {
   query: '?raw',
   import: 'default',
@@ -25,11 +30,18 @@ function fileId(path: string) {
   return path.replace(/^.*\/|\.geo$/gu, '');
 }
 
+function documents(files: Record<string, string>): readonly Example[] {
+  return Object.entries(files)
+    .map(([path, text]) => ({ id: fileId(path), text }))
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** Lesson file numbers put the reflection first in both builds. */
+export const LESSONS = documents(lessons);
+
 /** The classic examples sorted by name, then the 300-object stress figure. */
 export const EXAMPLES: readonly Example[] = [
-  ...Object.entries(files)
-    .map(([path, text]) => ({ id: fileId(path), text }))
-    .sort((a, b) => a.id.localeCompare(b.id)),
+  ...documents(files),
   { id: 'stress-300', text: stressText(300) },
 ];
 

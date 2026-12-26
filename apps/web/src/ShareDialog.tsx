@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { hasEdits } from '@geomira/editor/text-draft';
+import type { Document } from '@geomira/kernel/document';
+import { withoutNotes } from '@geomira/kernel/views';
 import { downloadGeo } from './backup';
 import { downloadDraft } from './file-actions';
 import { Modal } from './Modal';
+import { hasPrivateNotes } from './private-copies';
 import type { EditorStore } from './store';
 
 interface ShareDialogProps {
@@ -11,14 +14,41 @@ interface ShareDialogProps {
   readonly onClose: () => void;
 }
 
+function IncludeOption(p: { what: string; checked: boolean; change: (checked: boolean) => void }) {
+  return (
+    <div className="share-option">
+      <label>
+        <input
+          type="checkbox"
+          checked={p.checked}
+          onChange={(event) => {
+            p.change(event.target.checked);
+          }}
+        />
+        Include {p.what}
+      </label>
+      <p aria-live="polite">
+        This copy {p.checked ? 'includes' : 'omits'} your {p.what}.
+      </p>
+    </div>
+  );
+}
+
 export function ShareDialog({ problem, store, onClose }: ShareDialogProps) {
+  const doc = store.current().doc;
   const [include, setInclude] = useState(false);
+  const [notesFor, setNotesFor] = useState<Document | null>(null);
   const [error, setError] = useState<string | null>(null);
   function download(kind: 'figure' | 'draft') {
     return () => {
       try {
         if (kind === 'draft') downloadDraft(store);
-        else downloadGeo(include ? store.document() : store.current().doc);
+        else {
+          // Consent to share notes belongs only to the figure the author reviewed.
+          const current = store.current().doc;
+          const figure = include ? store.document() : current;
+          downloadGeo(notesFor === current ? figure : withoutNotes(figure));
+        }
         setError(null);
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
@@ -30,27 +60,23 @@ export function ShareDialog({ problem, store, onClose }: ShareDialogProps) {
       <h2>Share .geo file</h2>
       <p>Anyone with the downloaded file can open and edit the figure in Geomira.</p>
       {store.getSnapshot().writeUp !== '' && (
-        <div className="share-option">
-          <label>
-            <input
-              type="checkbox"
-              checked={include}
-              onChange={(event) => {
-                setInclude(event.target.checked);
-              }}
-            />
-            Include write-up
-          </label>
-          <p aria-live="polite">
-            {include ? 'This copy includes your write-up.' : 'This copy omits your write-up.'}
-          </p>
-        </div>
+        <IncludeOption what="write-up" checked={include} change={setInclude} />
+      )}
+      {hasPrivateNotes(doc) && (
+        <IncludeOption
+          what="private notes"
+          checked={notesFor === doc}
+          change={(checked) => {
+            setNotesFor(checked ? doc : null);
+          }}
+        />
       )}
       {problem !== undefined && <p role="alert">{problem}</p>}
       {hasEdits(store.textDraft.getSnapshot()) && (
         <>
           <p>
-            The .geo file contains the current valid figure. You can save your draft separately.
+            The .geo file contains the current valid figure. A separate draft download keeps all
+            text, including any private notes.
           </p>
           <button type="button" onClick={download('draft')}>
             Download draft text

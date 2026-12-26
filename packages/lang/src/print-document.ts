@@ -129,11 +129,17 @@ function viewLine(doc: Document, v: View): string {
     .filter((l) => v.layerVisibility[l.id] !== undefined)
     .map((l) => `${v.layerVisibility[l.id] === true ? '' : '-'}${l.name}`);
   const vp = v.viewport;
+  const frame = v.frame;
   const items = [
     ...(ls.length === 0 ? [] : [`[layers=${ls.join(',')}]`]),
     ...(vp === undefined
       ? []
       : [`[viewport=${[vp.cx, vp.cy, vp.zoom].map(formatFloat).join(',')}]`]),
+    ...(frame === undefined
+      ? []
+      : [`[frame=${formatFloat(frame.width)},${formatFloat(frame.height)}]`]),
+    ...(v.ask === undefined ? [] : [`[ask=${quote(v.ask)}]`]),
+    ...(v.note === undefined ? [] : [`[note=${quote(v.note)}]`]),
   ];
   return `@view ${v.name}${items.map((x) => ` ${x}`).join('')}`;
 }

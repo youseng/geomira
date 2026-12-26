@@ -1,4 +1,4 @@
-import { EXAMPLES, IMO_EXAMPLES, ISL_EXAMPLES, type Example } from './examples';
+import { EXAMPLES, IMO_EXAMPLES, ISL_EXAMPLES, LESSONS, type Example } from './examples';
 
 export interface Filters {
   readonly collection: string;
@@ -54,14 +54,17 @@ function entry(
   return { ...e, collection, title, caption, year, problem, index, question };
 }
 
+function documentTitle(e: Example) {
+  return /^@title "(.+)"$/mu.exec(e.text)?.[1] ?? e.id.replaceAll('-', ' ');
+}
+
 /** Build an index on opening the browser, without evaluating any constructions. */
 export function catalogue() {
   return [
     ...ISL_EXAMPLES.map((e) => entry(e, 'isl', e.title, e.caption, e.year, e.number)),
     ...IMO_EXAMPLES.map((e) => entry(e, 'imo', e.title, titles[e.id] ?? '', e.year, e.number)),
-    ...EXAMPLES.map((e) =>
-      entry(e, 'other', /^@title "(.+)"$/mu.exec(e.text)?.[1] ?? e.id.replaceAll('-', ' '), ''),
-    ),
+    ...LESSONS.map((e) => entry(e, 'lesson', documentTitle(e), 'Lesson')),
+    ...EXAMPLES.map((e) => entry(e, 'other', documentTitle(e), '')),
   ];
 }
 export type Entry = ReturnType<typeof catalogue>[number];

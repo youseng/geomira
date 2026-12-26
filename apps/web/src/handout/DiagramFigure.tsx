@@ -21,15 +21,32 @@ export function diagramFrame(
   const doc = {
     ...state.doc,
     meta: {},
+    // The section already carries its camera, layers and public caption.
+    views: [],
     layers: state.doc.layers.map((l) => ({ ...l, visible: block.layers.includes(l.id) })),
     strokes: block.ink ? (state.doc.strokes ?? []) : [],
     claims: block.marks ? state.doc.claims : [],
   };
-  return exportFrame(doc, state.values.values, {
+  const result = exportFrame(doc, state.values.values, {
     standings,
     view: { size, viewport: block.viewport },
     theme: { ...EXPORT_THEME, paper: '#ffffff' },
   });
+  if (!result.ok) return result;
+  // Keep a masked answer out of the SVG and HTML, including accessible text.
+  const { scene, display } = result.frame;
+  return {
+    ok: true as const,
+    frame: {
+      ...result.frame,
+      scene: { ...scene, primitives: scene.primitives.filter((p) => p.style.opacity > 0) },
+      display: {
+        ...display,
+        items: display.items.filter((p) => p.style.opacity > 0),
+        labels: display.labels.filter((l) => l.opacity > 0),
+      },
+    },
+  };
 }
 
 function figureContent(state: EditorState, size: Size, block: Diagram, standings: Standings) {
@@ -150,7 +167,7 @@ export function DiagramFigure({
       </div>
       {block.caption.trim() && (
         <figcaption>
-          Figure {number}. {block.caption}
+          Figure {number}. <BoxContent text={block.caption} />
         </figcaption>
       )}
       {result.warnings.length > 0 && <span hidden data-warning={result.warnings.join('\n')} />}

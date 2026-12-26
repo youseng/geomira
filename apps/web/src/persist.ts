@@ -11,6 +11,7 @@ import {
   type Revision,
 } from '@geomira/editor/persistence';
 import { createRegistry, type Registry } from '@geomira/kernel/registry';
+import { recoveryEntries } from './recovery-open';
 import { BrowserRevisions, type RevisionStorage } from './revision-storage';
 import {
   cleanLegacy,
@@ -47,6 +48,8 @@ export class Autosave {
   } | null = null;
   private queue: Promise<unknown> = Promise.resolve();
   private ready: Promise<string | null> | null = null;
+  // Keep the exact selection across list refreshes until the caller opens the text.
+  private opening: Revision | undefined;
   private initialized = false;
   private startupError: string | null = null;
   private legacy: readonly LegacyEntry[] = [];
@@ -100,18 +103,17 @@ export class Autosave {
         /* A denied legacy getter must not blank the editor. */
       }
     }
+    const selected = this.state.revisions.find((r) => r.id === this.state.currentId);
+    this.opening = selected;
     this.publish();
-    return (
-      this.state.revisions.find((r) => r.id === this.state.currentId)?.text ??
-      legacyStartup(this.legacy, this.registry)
-    );
+    return selected?.text ?? legacyStartup(this.legacy, this.registry);
   }
 
-  opened(origin: Origin, text: string | null = null): void {
+  /** Only the exact selected revision is eligible. A partial parse supplies no source. */
+  opened(origin: Origin, text: string | null = null, source: string | null = text): void {
     const revision =
-      origin === 'autosave'
-        ? [...this.state.revisions].reverse().find((r) => r.text === text)
-        : undefined;
+      origin === 'autosave' && this.opening?.text === source ? this.opening : undefined;
+    this.opening = undefined;
     this.editing = {
       documentId: revision?.documentId ?? id(),
       sessionId: id(),
@@ -290,34 +292,29 @@ export class Autosave {
   }
 
   entries(): readonly RecoveryEntry[] {
-    const durable = this.state.revisions.map((r) => ({
-      ...r,
-      pending: false,
-      conflict: this.state.conflicts.includes(r.id),
-      observation: {
-        headId: documentHead(this.state, r.documentId)?.id ?? null,
-        conflicts: this.state.conflicts,
-      },
-    }));
     const pending = [...this.pendingSaves.values()]
       .filter((p) => p.text !== null)
-      .map((p) => ({
-        ...this.revision(p),
-        id: `pending:${p.editing.sessionId}`,
-        pending: true,
-        conflict: false,
-        observation: {
-          headId: documentHead(this.state, p.editing.documentId)?.id ?? null,
-          conflicts: this.state.conflicts,
-        },
-      }));
-    return [...durable, ...pending].reverse();
+      .map((p) => this.revision(p));
+    return recoveryEntries(this.state, pending);
   }
   legacyEntries(): readonly LegacyEntry[] {
     return this.legacy;
   }
   canRestore(openText: string): boolean {
     return this.entries().some((r) => r.text !== openText);
+  }
+
+  /** Keep the replaced figure in memory if the selected recovery copy is itself pending. */
+  private keepInMemory(editing: Editing, text: string): void {
+    this.pendingSaves.set(editing.sessionId, {
+      editing,
+      id: id(),
+      savedAt: Date.now(),
+      producer: text,
+      text,
+      error: 'This recovery version is only in memory. Retry saving or download a backup.',
+    });
+    this.publish();
   }
 
   /** Preserve the replaced document and target contents together. No editor change on failure. */
@@ -335,19 +332,10 @@ export class Autosave {
     );
     if (target === undefined) return undefined;
     try {
+      this.opening = undefined;
       validatedText(target.text, this.registry);
       if (target.pending) {
-        // Keep the figure being replaced in memory even when storage is still unavailable.
-        const p: Pending = {
-          editing,
-          id: id(),
-          savedAt: Date.now(),
-          producer: openText,
-          text: openText,
-          error: 'This recovery version is only in memory. Retry saving or download a backup.',
-        };
-        this.pendingSaves.set(editing.sessionId, p);
-        this.publish();
+        this.keepInMemory(editing, openText);
         return target.text;
       }
       const replacing: Revision = {
@@ -359,12 +347,13 @@ export class Autosave {
         savedAt: Date.now(),
         source: 'edit',
       };
+      const restoredId = id();
       this.state = await this.storage.update((s) =>
         recoverRevision(
           s,
           replacing,
           target.id,
-          id(),
+          restoredId,
           Date.now(),
           resolve,
           observation ?? {
@@ -373,6 +362,7 @@ export class Autosave {
           },
         ),
       );
+      this.opening = this.state.revisions.find((r) => r.id === restoredId);
       this.bases.set(editing.sessionId, replacing.id);
       this.publish();
       return target.text;

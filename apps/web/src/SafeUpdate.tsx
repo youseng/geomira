@@ -1,6 +1,7 @@
 import { useRef, useState, type RefObject } from 'react';
 import { UpdateBanner } from './about';
 import { downloadGeo, downloadText } from './backup';
+import { hasPrivateNotes } from './private-copies';
 import { prepareUpdate, type UpdateRefusal } from './update-readiness';
 import type { EditorStore } from './store';
 import type { Pwa } from './pwa';
@@ -16,6 +17,9 @@ function Backup({ refusal, store, command }: Props & { refusal: UpdateRefusal })
   const source = refusal.kind === 'text' || refusal.kind === 'command';
   return (
     <>
+      {(source || hasPrivateNotes(store.current().doc)) && (
+        <p>Backup downloads include any private notes.</p>
+      )}
       <button
         type="button"
         onClick={() => {
@@ -54,11 +58,11 @@ export function SafeUpdate(props: Props) {
     const generation = ++attempt.current;
     try {
       const issue = await prepareUpdate(props.store, () => props.command.current?.value ?? '');
-      if (generation !== attempt.current) return;
+      if (generation !== attempt.current || props.store.textDraft.presenting) return;
       setRefusal(issue);
       if (issue === null) props.pwa.applyUpdate(() => undefined);
     } catch (e) {
-      if (generation !== attempt.current) return;
+      if (generation !== attempt.current || props.store.textDraft.presenting) return;
       setRefusal({
         kind: 'save',
         message: `Saving could not finish: ${String(e)}. Keep this page open and download a backup.`,

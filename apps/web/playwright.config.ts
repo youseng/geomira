@@ -19,6 +19,10 @@ const OWN =
 const INTERNAL =
   'flows-claimtool|flows-geomdraw|flows-claims|flows-review|flows-discovery|flows-design|design-mobile|drawer-notice-mobile';
 const internalOnly = engine ? '|public-release|visible-claims|public-layout' : `|${INTERNAL}`;
+// Present's cross-browser flows exercise both hosted and disk builds in every engine.
+// Phone-specific tests run in the touch project alongside the shared visual reference.
+const presentCross = /[/\\]present-[a-z-]+-cross\.spec/u;
+const presentDesktop = /[/\\]present-(?!visual\.spec|[a-z-]+-mobile\.spec)[a-z-]+\.spec/u;
 const fileSpecs = engine
   ? /(move-conditions|trace|object-claims|imo-examples|shortlist|file-url|lecture-ink|handout|writeup|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u
   : /(move-conditions|trace|object-claims|imo-examples|shortlist|public-release|visible-claims|lecture-ink|handout|writeup|persistence|modal-safety|release-download|document-files|script-editor|workspace-composed|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u;
@@ -60,13 +64,18 @@ export default defineConfig({
           viewport: { width: 390, height: 664 },
           hasTouch: true,
         },
-        testIgnore: new RegExp(`(flows-[a-z]+|${OWN}${internalOnly})\\.spec`, 'u'),
+        testIgnore: [
+          presentDesktop,
+          new RegExp(`(flows-[a-z]+|${OWN}${internalOnly})\\.spec`, 'u'),
+        ],
       },
       ...(['firefox', 'webkit'] as const).map((browserName) => ({
         name: `desktop-${browserName}`,
         use: { browserName, viewport: { width: 1280, height: 720 } },
-        testMatch:
+        testMatch: [
+          presentCross,
           /(move-conditions|trace|object-claims|imo-examples|shortlist|about-page|lecture-ink|handout|writeup|flows-build|flows-persist|flows-keyboard|public-release|visible-claims|modal-safety|controls|script-editor|theme|workspace|workspace-composed|document-files|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u,
+        ],
       })),
       // Run 9b: the static site's smoke test (locally built, or the deployed Pages site).
       {
@@ -79,17 +88,17 @@ export default defineConfig({
       {
         name: 'file-chromium',
         use: { ...devices['Desktop Chrome'], baseURL: singleFile },
-        testMatch: fileSpecs,
+        testMatch: [fileSpecs, presentCross],
       },
       {
         name: 'file-firefox',
         use: { ...devices['Desktop Firefox'], baseURL: singleFile },
-        testMatch: fileSpecs,
+        testMatch: [fileSpecs, presentCross],
       },
       {
         name: 'file-webkit',
         use: { ...devices['Desktop Safari'], baseURL: singleFile },
-        testMatch: fileSpecs,
+        testMatch: [fileSpecs, presentCross],
       },
       {
         name: 'pwa',

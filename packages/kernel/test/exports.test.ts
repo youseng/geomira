@@ -213,7 +213,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
     ],
   },
   './doc-edit': { module: docEdit, names: ['applyDocEdit', 'moveObject', 'reservedName'] },
-  './views': { module: views, names: ['addView', 'applyView', 'removeView'] },
+  './views': { module: views, names: ['addView', 'applyView', 'removeView', 'withoutNotes'] },
   './drag': { module: drag, names: ['dragThrough'] },
   './geom': {
     module: geom,

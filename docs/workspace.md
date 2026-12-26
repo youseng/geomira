@@ -23,6 +23,10 @@ Escape closes the list. Selection-first inputs work just as they do in the palet
 tools reuse the same catalog. Turn on **View → Settings → Discovery (beta)** to add
 **Find facts** and **Find positions** to the **Discover** group. Search for either action by its full name.
 
+## Present a figure
+
+Open **Layers → Views** to add questions and private notes. Choose **Present** in the top bar or in the phone's **View** menu. Drag a point to try an idea, press **→** for the next view or **R** to restore the prepared drawing. [Try a lesson and see the board controls](present.md).
+
 ## Make your own tool
 
 Draw the construction once. Select what the tool should make, then choose **Make a tool** in the bar beside it, or **+ Make a tool** above the palette.

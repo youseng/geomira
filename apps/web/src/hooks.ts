@@ -84,7 +84,14 @@ export function useStartup(store: EditorStore, runs: { clear(): void }, onReady:
         // The store already has a new drawing. Opening it again invalidates a pending
         // file confirmation and remounts the Write-up editor (ADR-0269).
         if (text !== null) store.openText(text, 'autosave');
-        if (link.notice !== null) store.setNotice(link.notice);
+        if (link.notice !== null) {
+          const recovered = store.getSnapshot().notice;
+          store.setNotice(
+            recovered?.originalText === undefined
+              ? link.notice
+              : { ...recovered, text: `${link.notice.text} ${recovered.text}` },
+          );
+        }
       }
       onReady();
     });

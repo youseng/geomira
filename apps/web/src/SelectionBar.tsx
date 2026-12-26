@@ -4,6 +4,7 @@ import {
   selectionSummary,
   type SelectionAction,
 } from '@geomira/editor/selection-actions';
+import { showFromView } from '@geomira/editor/views';
 import { usesCommand } from '@geomira/kernel/command-expand';
 import { refsOf } from '@geomira/kernel/expr';
 import { CloseButton } from './CloseButton';
@@ -104,6 +105,29 @@ function LayerSelect({ state, run }: { state: EditorState; run: Run }) {
       {layers.map((l) => (
         <option key={l.id} value={l.id}>
           {l.name}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function ShowFromView({ store, state }: Pick<SelectionBarProps, 'store' | 'state'>) {
+  if (!state.doc.views.length) return null;
+  return (
+    <select
+      className="sel-from-view"
+      aria-label="Show from view…"
+      title="Show the selection from this view onwards"
+      value=""
+      onChange={(e) => {
+        const name = e.target.value;
+        if (name) store.run((s, env) => showFromView(s, name, env));
+      }}
+    >
+      <option value="">Show from view…</option>
+      {state.doc.views.map((view, i) => (
+        <option key={view.name} value={view.name}>
+          {`${String(i + 1)}. ${view.name}`}
         </option>
       ))}
     </select>
@@ -230,6 +254,7 @@ export function SelectionBar(props: SelectionBarProps) {
       {sum.canShowLabels &&
         action('Label on', 'Show the labels of the selected objects', { kind: 'showLabels' })}
       <LayerSelect state={state} run={run} />
+      <ShowFromView state={state} store={store} />
       {props.onMakeTool !== undefined && allBuilt(state) && (
         <button
           type="button"

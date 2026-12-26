@@ -9,7 +9,7 @@ import { MAIN_LAYER_ID } from '@geomira/kernel/document';
 import { isImageSuffix, nameProblem } from '@geomira/kernel/names';
 import { addView } from '@geomira/kernel/views';
 import type { Attr, Line, Statement } from './ast';
-import { boolAttr, byKey, namesAttr, numberAttr, type Checked } from './attr-values';
+import { boolAttr, byKey, namesAttr, numberAttr, textAttr, type Checked } from './attr-values';
 import { error } from './diagnostic';
 import { floatLiteral } from './lex-literals';
 import type { State } from './build-state';
@@ -149,9 +149,28 @@ function rule(st: State, s: LayerStmt, m: ReadonlyMap<string, Attr>): void {
   });
 }
 
+/** Read all optional fields as a unit. A malformed field must not produce a partial view. */
+function viewFields(st: State, m: ReadonlyMap<string, Attr>): Partial<View> {
+  const f = m.get('frame');
+  const [width, height] = (f?.values ?? []).map((v) =>
+    v.kind === 'number' ? floatLiteral(v.text) : undefined,
+  );
+  if (f && (f.values?.length !== 2 || width === undefined || height === undefined))
+    st.diags.push(error(f.span, 'frame takes a width and height', 'write [frame=836,616]'));
+  const a = m.get('ask'),
+    n = m.get('note');
+  const ask = a === undefined ? undefined : textAttr(a, false, report(st));
+  const note = n === undefined ? undefined : textAttr(n, false, report(st));
+  return {
+    ...(width === undefined || height === undefined ? {} : { frame: { width, height } }),
+    ...(ask === undefined ? {} : { ask }),
+    ...(note === undefined ? {} : { note }),
+  };
+}
+
 function viewLine(st: State, s: ViewStmt): CommentAnchor | undefined {
   const n = st.diags.length;
-  const m = byKey(s.attrs, ['layers', 'viewport'], 'a view', report(st));
+  const m = byKey(s.attrs, ['layers', 'viewport', 'frame', 'ask', 'note'], 'a view', report(st));
   const vis: Record<string, boolean> = {};
   const ls = m.get('layers');
   for (const v of ls === undefined ? [] : namesAttr(ls, true, report(st))) {
@@ -183,7 +202,9 @@ function viewLine(st: State, s: ViewStmt): CommentAnchor | undefined {
       ? { name: s.target.name, layerVisibility: vis }
       : { name: s.target.name, layerVisibility: vis, viewport: { cx, cy, zoom } };
   if (st.diags.length > n) return undefined;
-  const r = addView(st.doc, view);
+  const fields = viewFields(st, m);
+  if (st.diags.length > n) return undefined;
+  const r = addView(st.doc, { ...view, ...fields });
   if (!r.ok) {
     st.diags.push(error(s.target.span, r.error, 'fix the view'));
     return undefined;

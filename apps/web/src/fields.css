@@ -121,7 +121,7 @@ input[type='color']::-moz-color-swatch {
 }
 
 /* A setting that is on or off at once: a switch. */
-.menu input[type='checkbox'] {
+:is(.menu, .view-fields) input[type='checkbox'] {
   order: 1;
   justify-content: start;
   width: 32px;
@@ -131,7 +131,7 @@ input[type='color']::-moz-color-swatch {
   border-radius: 9px;
 }
 
-.menu input[type='checkbox']::before {
+:is(.menu, .view-fields) input[type='checkbox']::before {
   width: 12px;
   height: 12px;
   border-radius: 50%;
@@ -141,7 +141,7 @@ input[type='color']::-moz-color-swatch {
   transition: transform 0.12s;
 }
 
-.menu input[type='checkbox']:checked::before {
+:is(.menu, .view-fields) input[type='checkbox']:checked::before {
   background: var(--accent-ink);
   transform: translateX(14px);
 }
@@ -222,7 +222,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu input[type='checkbox']::before {
+  :is(.menu, .view-fields) input[type='checkbox']::before {
     transition: none;
   }
 }

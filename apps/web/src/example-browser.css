@@ -22,6 +22,9 @@
   justify-content: space-between;
   gap: 10px;
 }
+.example-footer .lesson-hint {
+  margin-inline-end: auto;
+}
 .example-browser .example-heading h2 {
   font-size: 20px;
   letter-spacing: -0.4px;
@@ -159,6 +162,9 @@
   }
   .example-browser .example-count button {
     padding-inline: 6px;
+  }
+  .example-footer .lesson-hint {
+    display: none;
   }
   .example-footer button {
     flex: none;
