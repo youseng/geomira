@@ -6,6 +6,7 @@ import { parsePortable, printPortable } from '@geomira/lang/portable';
 import { decodeShare, encodeShare, encodeShareChecked } from '@geomira/editor/share';
 import type { RecoveryState, Revision } from '@geomira/editor/persistence';
 import { openApp, textArea } from './helpers';
+import { openOffline } from './present-offline';
 import { currentText, readRecovery } from './recovery-helpers';
 
 const registry = createRegistry();
@@ -187,7 +188,6 @@ test('debug report omits current and deleted notes, including earlier source edi
 
 test('author saves, recovery, reopen, Save As, reload and offline open preserve every field', async ({
   page,
-  context,
 }) => {
   const errors = await openApp(page, './index.html');
   await load(page);
@@ -210,18 +210,12 @@ test('author saves, recovery, reopen, Save As, reload and offline open preserve 
   await page.getByRole('button', { name: 'Recovery versions' }).click();
   const backup = await download(page, page.getByRole('button', { name: 'Download .geo backup' }));
   expect(backup.equals(copy)).toBe(true);
-  await context.setOffline(true);
-  const folder = process.env['GEOMIRA_ENGINE_E2E'] === '1' ? 'dist-single-claims' : 'dist-single';
-  // Use only the offline build bytes, on a separate origin with no recovery state or network.
-  const local = 'http://127.0.0.1/geomira.html';
-  const body = await readFile(new URL(`../${folder}/index.html`, import.meta.url));
-  await page.route(local, (route) => route.fulfill({ body, contentType: 'text/html' }));
-  await openApp(page, local);
-  expect(await page.evaluate(() => navigator.onLine)).toBe(false);
+  const verifyOffline = await openOffline(page);
   await load(page, copy);
   await file.click();
   const offline = await download(page, menu.getByRole('button', { name: 'Save / Download .geo' }));
   expect(offline.equals(copy)).toBe(true);
+  verifyOffline();
   expect(errors).toEqual([]);
 });
 
