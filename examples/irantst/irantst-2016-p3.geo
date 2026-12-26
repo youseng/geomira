@@ -10,8 +10,8 @@
 O = (0, 0) [label_angle=45, label_dist=15]
 P = (4, 0)
 Q = (-2.25, 5.875)
-k = param(1/4, 3/4, 7/16)
-h = param(1/4, 3/4, 1/2)
+k = param(1/3, 1/2, 7/16)
+h = param(1/3, 2/3, 1/2)
 t_1 = k * dist(O, P)
 t_2 = dist(O, Q) - t_1
 t_3 = h * dist(O, P)
