@@ -23,7 +23,7 @@
 # Source: https://nghia71.github.io/contests/malaysia-tst-2026#p12
 # Day 4, Problem 3.
 
-A = (1.6, 6.1)
+A = (1.6, 6.1) [label_angle=150, label_dist=9]
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
