@@ -3,6 +3,8 @@ import { expect, it } from 'vitest';
 import { IMO_EXAMPLES } from '../src/examples';
 import { browse, catalogue } from '../src/example-index';
 import { exampleLink } from '../src/example-links';
+import { viewportFor } from '../src/figure';
+import { reopen } from './imo-geometry';
 
 // Published plane-geometry positions by year. A dash denotes no eligible
 // problem in 1971 and 1972, and no competition in 1980.
@@ -98,6 +100,23 @@ it('explains selected instances and hidden layers without leaking construction c
   expect(excircles?.guide).not.toContain('Move A');
   expect(excircles?.moved).toBe('A');
   expect(excircles?.multiple).toBe(false);
+});
+
+it.each(IMO_EXAMPLES)('$title keeps distinct dots apart even when all circles fit', ({ title }) => {
+  const f = reopen(title);
+  const zoom = Math.min(
+    viewportFor(f, { width: 390, height: 664 }, 40).zoom,
+    viewportFor(f, { width: 720, height: 480 }, 40).zoom,
+  );
+  const points = f.scene.primitives.flatMap(({ name, shape, style }) =>
+    shape.kind === 'point' ? [{ name, ...shape.at, radius: style.width }] : [],
+  );
+  for (const [i, a] of points.entries()) {
+    for (const b of points.slice(0, i)) {
+      const gap = zoom * Math.hypot(a.x - b.x, a.y - b.y) - a.radius - b.radius;
+      expect(gap, a.name + ' and ' + b.name).toBeGreaterThan(2);
+    }
+  }
 });
 
 it('keeps the original qualifications in the 2015–26 English papers', () => {
