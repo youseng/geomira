@@ -194,6 +194,23 @@ describe('Present • pure session laws', () => {
     expect(run(next, { kind: 'reset' }).ghost).toBeNull();
   });
 
+  it('canceling a later drag keeps the earlier comparison until another move or Reset', () => {
+    const start = run(startPresent(figure(), 0), { kind: 'showGhost', value: true });
+    const first = move(start, 4, 4);
+    expect(first.ghost?.doc).toBe(start.live.doc);
+    const second = run(
+      first,
+      { kind: 'edit', edit: { kind: 'dragStart', id: idOf(first.live, 'A') } },
+      { kind: 'edit', edit: { kind: 'dragMove', to: { x: 5, y: 5 } } },
+    );
+    expect(second.ghost?.doc).toBe(first.live.doc);
+    const back = run(second, { kind: 'edit', edit: { kind: 'dragCancel' } });
+    expect(back.live.doc).toBe(first.live.doc);
+    expect(back.ghost?.doc).toBe(start.live.doc);
+    expect(move(back, 7, 8).ghost?.doc).toBe(first.live.doc);
+    expect(run(back, { kind: 'reset' }).ghost).toBeNull();
+  });
+
   it('clears temporary tools on jumps and resists commands while the board is blank', () => {
     const s = startPresent(figure(), 0);
     const id = idOf(s.live, 'A');
