@@ -14,10 +14,11 @@ import { PHONE_MAX } from '../workspace';
 import { fitDrawing } from './camera';
 import { Blank, Controls } from './Controls';
 import { Frame, type BoardFrame } from './Frame';
-import { useBoardPreferences, type Preferences } from './preferences';
+import { useBoardPreferences } from './preferences';
 import { useProjector, ProjectorButton, ProjectorPanel } from './projector/Projector';
 import type { PresentStore } from './store';
-import { moveEvents, useBoardInput, useIdle } from './use-board-input';
+import { useTeachingTools, useBoardToolsFrame, type TeachingTools } from './teaching';
+import { boardEvents, useBoardInput, useIdle } from './use-board-input';
 import { useArrival, useBoardDisplay, usePaperSize } from './use-display';
 import { useMotion } from './use-motion';
 
@@ -25,6 +26,7 @@ interface FigureProps {
   readonly frame: BoardFrame;
   readonly target: DisplayList;
   readonly gestures: Gestures;
+  readonly tools: TeachingTools;
   readonly store: PresentStore;
   readonly focus: () => void;
   readonly dismiss: (() => void) | null;
@@ -33,24 +35,46 @@ interface FigureProps {
 function LiveFigure(p: FigureProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useWheelZoom(canvas, p.store, p.target.view.size);
-  const move = moveEvents(p.gestures, p.target);
-  const input: typeof move = {
-    ...move,
+  useLayoutEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    // Pointer events own the canvas. A fast swipe can otherwise start a native
+    // fling in Chromium and swallow the very next tap on a board control.
+    const prevent = (e: TouchEvent) => {
+      if (e.cancelable) e.preventDefault();
+    };
+    el.addEventListener('touchstart', prevent, { passive: false });
+    return () => {
+      el.removeEventListener('touchstart', prevent);
+    };
+  }, []);
+  const contact = p.tools.input;
+  useLayoutEffect(
+    () => () => {
+      contact.cancel();
+    },
+    [contact, p.target.view],
+  );
+  const events = boardEvents(p.gestures, p.target, p.tools, p.frame.theme);
+  const input: typeof events = {
+    ...events,
     onPointerDown: (e) => {
       p.focus();
       if (p.dismiss) {
         p.dismiss();
         return;
       }
-      move.onPointerDown(e);
+      events.onPointerDown(e);
     },
   };
   return <Frame frame={p.frame} canvas={canvas} input={input} />;
 }
 
 /** The measured view is shared by painting, picking and the store's live gestures. */
-function useFigure(store: PresentStore, paper: RefObject<HTMLElement | null>, prefs: Preferences) {
+function useFigure(store: PresentStore, paper: RefObject<HTMLElement | null>) {
+  const prefs = useBoardPreferences();
   const session = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  const tools = useTeachingTools(store);
   const css = usePaperSize(paper);
   const arrival = useArrival(session);
   const drawing = useBoardDisplay(session, css, prefs.text, arrival);
@@ -62,9 +86,10 @@ function useFigure(store: PresentStore, paper: RefObject<HTMLElement | null>, pr
   }, [store, viewport, session.live.viewport, session.blank]);
   const { display, finish } = useMotion(drawing.display, session, fits);
   const question = questionAt(session.baseline.doc, session.step);
+  const overlays = useBoardToolsFrame(session, display, tools);
   const frame = useMemo(
-    () => ({ question, display, theme: prefs.theme, scale }),
-    [question, display, prefs.theme, scale],
+    () => ({ question, display, theme: prefs.theme, scale, ...overlays }),
+    [question, display, prefs.theme, scale, overlays],
   );
   const fit = () => {
     const next = fitDrawing(drawing.visible, drawing.size);
@@ -73,8 +98,10 @@ function useFigure(store: PresentStore, paper: RefObject<HTMLElement | null>, pr
   };
   return {
     source: { session, arrival, fits, text: prefs.text, frame },
+    options: prefs,
     session,
     frame,
+    tools,
     finish,
     fit,
     needsFit: drawing.needsFit,
@@ -107,11 +134,10 @@ export function Presentation({ store, exit }: Props) {
   const root = useRef<HTMLElement>(null);
   const paper = useRef<HTMLDivElement>(null);
   const projector = useProjector();
-  const options = useBoardPreferences();
-  const figure = useFigure(store, paper, options);
-  const { session, frame, finish, fit, needsFit, target, phone } = figure;
-  const { menu, setMenu, dismiss, idle, active, press } = usePills(finish, projector);
-  const { act, focus, gestures } = useBoardInput(store, root, press, dismiss);
+  const figure = useFigure(store, paper);
+  const { session, frame, fit, needsFit, target, phone, tools, options } = figure;
+  const { menu, setMenu, dismiss, idle, active, press } = usePills(figure.finish, projector);
+  const { act, focus, gestures } = useBoardInput(store, root, press, dismiss, tools.input);
   const panel = { projector, dismiss, focus };
   return (
     <main
@@ -120,6 +146,7 @@ export function Presentation({ store, exit }: Props) {
       aria-label="Presentation board"
       tabIndex={-1}
       data-board-theme={options.scheme}
+      data-tool={session.tool}
       onContextMenu={(e) => {
         e.preventDefault();
       }}
@@ -131,7 +158,7 @@ export function Presentation({ store, exit }: Props) {
         <div className="present-paper" ref={paper}>
           {!session.blank && !projector.covered && (
             <LiveFigure
-              {...{ frame, target, gestures, store, focus }}
+              {...{ frame, target, gestures, store, focus, tools }}
               dismiss={menu ? dismiss : null}
             />
           )}
@@ -146,7 +173,7 @@ export function Presentation({ store, exit }: Props) {
         ) : projector.covered ? null : (
           <Controls
             projector={<ProjectorButton {...panel} />}
-            {...{ session, act, options, needsFit, menu, phone, idle }}
+            {...{ session, act, options, needsFit, menu, phone, idle, tools }}
             toggle={(event) => {
               setMenu(!menu);
               if (menu || event.detail > 0) focus();

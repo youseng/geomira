@@ -1,4 +1,11 @@
-import { memo, useLayoutEffect, useRef, type CanvasHTMLAttributes, type RefObject } from 'react';
+import {
+  memo,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type CanvasHTMLAttributes,
+  type RefObject,
+} from 'react';
 import { paletteColour } from '@geomira/scene/palette';
 import type { DisplayList } from '@geomira/scene/display';
 import type { PlacedLabel } from '@geomira/scene/types';
@@ -7,14 +14,19 @@ import { drawDisplay, LIGHT_THEME, NO_UI, type Theme } from '../render';
 import { boxCss, BoxContent } from '../TextBoxes';
 import { contrast, resolved, screenColour } from '../theme';
 import { watchPixelRatio } from '../surface';
+import { Laser } from './laser';
+import type { TeachingMarks } from './teaching';
+import { FOCUS_OPACITY, withTeaching, type TeachingPicture } from './teaching-paint';
 
 /** Only audience-facing content. No editor, document, diagnostics or navigation state. */
-export interface BoardFrame {
+export interface BoardFrame extends TeachingMarks {
   readonly question: string;
   readonly display: DisplayList;
   readonly theme: Theme;
   readonly scale: number;
 }
+
+type Picture = TeachingPicture & Pick<BoardFrame, 'theme' | 'scale'>;
 
 /** A lightly coloured label may read poorly on paper. Keep the stroke and use ink for the text. */
 function readable(label: PlacedLabel, theme: Theme): PlacedLabel {
@@ -28,7 +40,7 @@ function readable(label: PlacedLabel, theme: Theme): PlacedLabel {
   return { ...label, color };
 }
 
-function paint(canvas: HTMLCanvasElement, frame: BoardFrame): void {
+function paint(canvas: HTMLCanvasElement, frame: Picture): void {
   const owner = canvas.ownerDocument.defaultView;
   const ctx = canvas.getContext('2d');
   if (!ctx || !owner) return;
@@ -39,12 +51,17 @@ function paint(canvas: HTMLCanvasElement, frame: BoardFrame): void {
   const h = Math.max(1, Math.round(height * raster));
   if (canvas.width !== w) canvas.width = w;
   if (canvas.height !== h) canvas.height = h;
-  const labels = display.labels.map((l) => readable(l, theme));
-  drawDisplay(ctx, { ...display, labels }, NO_UI, theme, { x: w / width, y: h / height }, 'dom');
+  const dpr = { x: w / width, y: h / height };
+  const layer = (list: DisplayList, paperOpacity: number) => {
+    const labels = list.labels.map((l) => readable(l, theme));
+    drawDisplay(ctx, { ...list, labels }, NO_UI, theme, dpr, 'dom', paperOpacity);
+  };
+  layer(display, 1);
+  if (frame.foreground) layer(frame.foreground, 1 - FOCUS_OPACITY);
 }
 
-interface FigureProps {
-  readonly frame: BoardFrame;
+interface FigureProps<T = Picture> {
+  readonly frame: T;
   readonly canvas?: RefObject<HTMLCanvasElement | null>;
   readonly input?: CanvasHTMLAttributes<HTMLCanvasElement>;
 }
@@ -82,7 +99,7 @@ function Figure({ frame, canvas, input }: FigureProps) {
   );
 }
 
-function textBox(l: PlacedLabel, frame: BoardFrame) {
+function textBox(l: PlacedLabel, frame: Picture) {
   if (!l.box) return null;
   const { theme, scale } = frame;
   const style = boxCss(l.at, l.box.style, readable(l, theme).color, scale, theme);
@@ -93,7 +110,12 @@ function textBox(l: PlacedLabel, frame: BoardFrame) {
     at < 0 || at >= limit ? '0px' : `min(0px, ${String((limit - at) * scale)}px - 100%)`;
   const transform = `translate(${shift(l.at.x, width)}, ${shift(l.at.y, height)})`;
   return (
-    <div key={l.id} className="present-text" style={{ ...style, transform, opacity: l.opacity }}>
+    <div
+      key={l.id}
+      className="present-text"
+      data-object={l.id}
+      style={{ ...style, transform, opacity: l.opacity }}
+    >
       <BoxContent text={l.text} />
     </div>
   );
@@ -139,13 +161,23 @@ const Question = memo(function Question({ text, scale }: { text: string; scale: 
   );
 });
 
-export const Frame = memo(function Frame(p: FigureProps) {
-  const { frame } = p;
+export const Frame = memo(function Frame(p: FigureProps<BoardFrame>) {
+  const { display, theme, scale, ink, focus, ghost, laser, question } = p.frame;
+  // A fading laser must not repaint the geometry on every animation frame.
+  const picture = useMemo(
+    () => ({
+      ...withTeaching(display, ink, focus, ghost),
+      theme,
+      scale,
+    }),
+    [display, ink, focus, ghost, theme, scale],
+  );
   return (
     <>
-      <Figure {...p} />
-      {frame.display.labels.map((l) => textBox(l, frame))}
-      <Question text={frame.question} scale={frame.scale} />
+      <Figure {...p} frame={picture} />
+      {picture.boxes.map((l) => textBox(l, picture))}
+      <Question text={question} scale={scale} />
+      {laser.length > 0 && <Laser laser={laser} view={display.view} />}
     </>
   );
 });

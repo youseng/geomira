@@ -5,6 +5,7 @@ import type { Size } from '@geomira/scene/viewport';
 import { DARK_THEME } from '../../theme';
 import { Frame, type BoardFrame } from '../Frame';
 import type { TextSize } from '../camera';
+import { useBoardToolsFrame } from '../teaching';
 import { useBoardDisplay } from '../use-display';
 import { useMotion } from '../use-motion';
 
@@ -50,6 +51,7 @@ export function Projection({ source, size, held, mount, interrupt }: Props) {
     };
   }, [held, motion.finish, interrupt]);
   const display = instant ? drawing.display : motion.display;
+  const marks = useBoardToolsFrame(session, display, frame);
   const projected: BoardFrame = useMemo(
     () =>
       Object.freeze({
@@ -57,8 +59,12 @@ export function Projection({ source, size, held, mount, interrupt }: Props) {
         scale: drawing.scale,
         question: frame.question,
         theme: frame.theme,
+        ink: marks.ink,
+        laser: marks.laser,
+        focus: marks.focus,
+        ghost: marks.ghost,
       }),
-    [display, drawing.scale, frame.question, frame.theme],
+    [display, drawing.scale, frame.question, frame.theme, marks],
   );
   return createPortal(<Audience frame={projected} />, mount);
 }
