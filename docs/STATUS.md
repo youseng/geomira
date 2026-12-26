@@ -42,8 +42,9 @@ Final integrated validation remains.
 ### Known bugs
 
 The round-two public run caught a missed Reset tap after a swipe. Lane E prevents the native fling on the board.
-In round three Firefox left a frozen projector connected on reload. The projector now commits a blank
-page before mounting. In Chromium a change of renderer invalidated the offline test's connectivity
+In round three Firefox left a frozen projector connected on reload. The projector now checks that
+the blank window has a history entry before mounting. The fourth GUI review caught WebKit losing
+access to an already reloadable window during a second navigation. It now keeps that window. In Chromium a change of renderer invalidated the offline test's connectivity
 check. The test now starts on an empty page supplied locally at the target origin, disconnects and
 checks offline status before loading the single file, after loading it and again after saving.
 The app still makes just one request for the locally supplied HTML. Awaiting integrated CI.
@@ -161,6 +162,18 @@ reload failures. The remaining 458 of its 1,542 cases have no result from that r
 The two browser suites now run as separate required jobs ([ADR-0292](adr/0292-parallel-browser-validation.md)).
 The workflow passed SchemaStore's GitHub workflow schema and a comparison against `ba87b533`
 of the build and test steps, read permissions, byte checks and packaging dependencies.
+
+[Round-four GUI review](https://github.com/youseng/geomira/actions/runs/51909593107) passed all ten screen
+comparisons and the four WebKit focus checks. Four WebKit projector tests failed. After reproducing
+the failure on WebKitGTK 2.52.6, I checked the fix on that engine and Firefox ESR 153.5.1. On both the
+hosted build and a real offline file, refreshing before confirmation or during Freeze ended the session
+without revealing the notes. The blank audience page had one history entry and no opener. Seven
+projector unit tests and all 14 targeted Chromium privacy and projector cases passed. The public builds
+took 71s and 50.77s. The large chunk warning remains.
+
+A local verification of `1d60b86e` during parallel archive work passed 7,550 of 7,553 tests. Three
+exceeded the existing time budgets for the Euler line in the worker host, the canvas laws and the
+nine-point circle derivation. The rerun limits CPU affinity without changing any budget.
 
 ### Requests
 
