@@ -47,7 +47,7 @@ the blank window has a history entry before mounting. The fourth GUI review caug
 access to an already reloadable window during a second navigation. It now keeps that window. In Chromium a change of renderer invalidated the offline test's connectivity
 check. The test now starts on an empty page supplied locally at the target origin, disconnects and
 checks offline status before loading the single file, after loading it and again after saving.
-The app still makes just one request for the locally supplied HTML. Awaiting integrated CI.
+The app still makes just one request for the locally supplied HTML. The local-file projector and internal header fixes below await another integrated run.
 
 ### Uncertain
 
@@ -57,7 +57,7 @@ Physical projector use and a lesson with students are outside this environment. 
 
 - [ADR-0289](adr/0289-incidence-sampling.md) → additions only in `packages/kernel/test/helpers/fuzz.ts` and `packages/kernel/test/laws/l13-incidence.test.ts`.
 - [ADR-0282](adr/0282-present-views-session.md) → additions only in `packages/editor/test/exports.test.ts` for Present and explicit row selection.
-- [ADR-0283](adr/0283-presentation-board.md) → added the same median budget to a 150-object presentation in `apps/web/e2e/drag-frame.spec.ts` and CI image attachments to `flows-design.spec.ts` and `design-mobile.spec.ts`. Replaced the desktop `main-desktop`, `claims-desktop` and `public-workspace` screenshots to include Present. Existing phone references and tolerances are unchanged.
+- [ADR-0283](adr/0283-presentation-board.md) → added the same median budget to a 150-object presentation in `apps/web/e2e/drag-frame.spec.ts` and CI image attachments to `flows-design.spec.ts` and `design-mobile.spec.ts`. The former also checks the internal header height and Test button contrast in both themes. Replaced the desktop `main-desktop`, `claims-desktop` and `public-workspace` screenshots to include Present. Existing phone references and tolerances are unchanged.
 - [ADR-0284](adr/0284-view-authoring.md) → added `selectedPreview` and authoring helpers to the exact editor export list. The anchored save assertion in `apps/web/e2e/flows-views.spec.ts` also checks the measured canvas frame.
 - [ADR-0285](adr/0285-private-notes-and-recovery.md) → added `withoutNotes` to the existing exact `./views` list in `packages/kernel/test/exports.test.ts`. Every previous name remains required.
 - [ADR-0288](adr/0288-lessons-and-handouts.md) → `apps/web/e2e/shortlist.spec.ts` requires the 178 earlier entries and the six new lessons separately.
@@ -173,7 +173,34 @@ took 71s and 50.77s. The large chunk warning remains.
 
 A local verification of `1d60b86e` during parallel archive work passed 7,550 of 7,553 tests. Three
 exceeded the existing time budgets for the Euler line in the worker host, the canvas laws and the
-nine-point circle derivation. The rerun limits CPU affinity without changing any budget.
+nine-point circle derivation. The rerun on `a1778b41` passed 7,553 of 7,555. The nine-point discovery
+test took 133s against 120s and twice the median Lehmer time was 326.64ms against Euclid's 312.50ms.
+The next run uses one test worker without changing any budget.
+
+[Round four](https://github.com/youseng/geomira/actions/runs/51909593152) passed verification and
+export checks. The public and internal browser suites found eight WebKit and four file-Chromium
+failures each in the projector flows. The internal build also failed eight export and three canvas
+comparisons. These are the run summaries in that order.
+
+```
+Test Files  885 passed (885)
+     Tests  7553 passed (7553)
+pnpm build                         9.32s + 7.13s
+pnpm e2e                           12 failed, 2 did not run, 1717 passed (34.1m)
+pnpm --filter @geomira/web build:claims   9.44s + 6.89s
+pnpm --filter @geomira/web e2e:claims     23 failed, 5 did not run, 1520 passed (26.9m)
+```
+
+A local file keeps the inherited blank window. Replacing its history state in place lets Firefox
+reload it without separating the Chromium window from the editor. The regression test failed
+before the fix, then all eight unit cases passed. The public builds took 61s and 45.06s. Hosted
+Chromium passed all five projector cases in 56s. On the local file, both Firefox ESR and WebKitGTK
+passed reload before confirmation and during Freeze. This host blocks file URLs in Chromium.
+
+The extra header row in the internal build shortened the canvas by 29 pixels at 1280 px. Three
+new cases caught the height and the poor contrast of the Test button in both themes. Compact
+spacing restored the 60 px header and the full height of the drawing. All 14 targeted internal
+cases passed in 2.0m, including the same 11 exported and rendered image comparisons.
 
 ### Requests
 
