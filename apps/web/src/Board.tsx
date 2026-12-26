@@ -29,7 +29,7 @@ import { selectBox } from './box-select';
 import { timeout } from './long-press';
 import { useTheme } from './theme';
 import { drawDisplay, drawPreview, LIGHT_THEME, measuredWidth, type UiState } from './render';
-import type { EditorStore } from './store';
+import type { BoardHost } from './board-host';
 import { useSurface, useWheelZoom } from './surface';
 import { TextBoxes, type Typing } from './TextBoxes';
 
@@ -37,7 +37,7 @@ export interface BoardProps {
   readonly pan?: boolean;
   readonly pen?: Pen;
   readonly canvasRef: RefObject<HTMLCanvasElement | null>;
-  readonly store: EditorStore;
+  readonly store: BoardHost;
   readonly scene: Scene;
   readonly viewport: Viewport;
   readonly hover: number | null;
@@ -103,7 +103,7 @@ function useDisplay(
  * when the tool previews nothing there or the cursor is off the canvas.
  */
 function usePreview(
-  store: EditorStore,
+  store: BoardHost,
   display: DisplayList | null,
   cursor: Vec2 | null,
   toolState: ToolState,
@@ -329,7 +329,7 @@ interface TypingState {
  * The text box being typed (ADR-0085): choosing Add Text opens a draft near the centre of the
  * view at once; another tool closes a draft that made nothing.
  */
-function useTyping(store: EditorStore, size: Size | null): TypingState {
+function useTyping(store: BoardHost, size: Size | null): TypingState {
   const [value, set] = useState<Typing | null>(null);
   const [seen, setSeen] = useState<{ tool: string; size: Size | null } | null>(null);
   const tool = store.current().tool;

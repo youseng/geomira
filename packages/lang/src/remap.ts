@@ -73,6 +73,8 @@ export function remapIds(doc: Document, m: IdMaps): Document {
           },
         };
   });
+  // Only layer ids are references. Frame sizes and question/note text (even formulas
+  // containing object or layer names) are literal author input and pass through unchanged.
   const views = doc.views.map((v) => ({
     ...v,
     layerVisibility: Object.fromEntries(
