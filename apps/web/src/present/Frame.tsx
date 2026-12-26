@@ -1,10 +1,11 @@
 import { memo, useLayoutEffect, useRef, type CanvasHTMLAttributes, type RefObject } from 'react';
+import { paletteColour } from '@geomira/scene/palette';
 import type { DisplayList } from '@geomira/scene/display';
 import type { PlacedLabel } from '@geomira/scene/types';
 import { useLabelFace } from '../Board';
-import { drawDisplay, NO_UI, type Theme } from '../render';
+import { drawDisplay, LIGHT_THEME, NO_UI, type Theme } from '../render';
 import { boxCss, BoxContent } from '../TextBoxes';
-import { contrast, screenColour } from '../theme';
+import { contrast, resolved, screenColour } from '../theme';
 import { watchPixelRatio } from '../surface';
 
 /** Only audience-facing content. No editor, document, diagnostics or navigation state. */
@@ -17,10 +18,14 @@ export interface BoardFrame {
 
 /** A lightly coloured label may read poorly on paper. Keep the stroke and use ink for the text. */
 function readable(label: PlacedLabel, theme: Theme): PlacedLabel {
-  if (!label.color || label.box?.style.fill) return label;
-  const colour = screenColour(theme, label.color);
-  if (contrast(colour, theme.background) >= 4.5) return label;
-  return { ...label, color: null };
+  const fill = paletteColour(label.box?.style.fill ?? null);
+  if (!fill && !label.color) return label;
+  const paper = fill ? resolved(fill) : theme.background;
+  const colour = screenColour(fill ? LIGHT_THEME : theme, label.color);
+  if (contrast(resolved(colour), paper) >= 4.5) return label;
+  // A filled box keeps its own background even in Dark. Use the more legible ink.
+  const color = fill ? (contrast('#000', paper) >= 4.5 ? '#000' : '#fff') : null;
+  return { ...label, color };
 }
 
 function paint(canvas: HTMLCanvasElement, frame: BoardFrame): void {
@@ -81,8 +86,14 @@ function textBox(l: PlacedLabel, frame: BoardFrame) {
   if (!l.box) return null;
   const { theme, scale } = frame;
   const style = boxCss(l.at, l.box.style, readable(l, theme).color, scale, theme);
+  // A box is measured by the browser, including any MathML. If its corner is
+  // on the sheet, keep its far edge on the sheet too. Off-camera boxes pan away.
+  const { width, height } = frame.display.view.size;
+  const shift = (at: number, limit: number) =>
+    at < 0 || at >= limit ? '0px' : `min(0px, ${String((limit - at) * scale)}px - 100%)`;
+  const transform = `translate(${shift(l.at.x, width)}, ${shift(l.at.y, height)})`;
   return (
-    <div key={l.id} className="present-text" style={{ ...style, opacity: l.opacity }}>
+    <div key={l.id} className="present-text" style={{ ...style, transform, opacity: l.opacity }}>
       <BoxContent text={l.text} />
     </div>
   );
