@@ -23,12 +23,12 @@ A = (2, 7)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-ω = circumcircle(A, B, C) [color=blue, label="ω"]
+ω = circumcircle(A, B, C) [color=blue, label="ω", label_angle=45, label_dist=10]
 O = center(ω) [hidden]
 T = intersect(perp(O, line(B, C)), ω, opposite_side(A, line(B, C))) [hidden]
 D = intersect(line(A, T), line(B, C))
 L = intersect(line(A, O), perp(D, line(B, C))) [hidden]
-Γ = circle(L, D) [color=teal, label="Γ"]
+Γ = circle(L, D) [color=teal, label="Γ", label_angle=225, label_dist=10]
 P = intersect(line(A, B), Γ, other(A))
 Q = intersect(line(A, C), Γ, other(A))
 M = reflect(D, B)

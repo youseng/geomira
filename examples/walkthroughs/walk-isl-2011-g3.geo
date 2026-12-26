@@ -21,10 +21,10 @@
 @view axis [layers=main,-feet,-extra,-cross,-first,-second,both,final,vertices,justS,justT] [ask="The radical axis ST cuts the two circles at common points P and Q. Why is M, the midpoint of EF, on PQ?"] [note="Equal powers along ST mean the two crossings with one circle are also on the other. S and T are distinct because the two normal directions are independent and E ≠ F. The parallelogram gives M as the midpoint of ST, so M lies on the common chord line."]
 # Two diameter circles and six projections
 
-A = (-4, 0)
+A = (-4, 0) [label_angle=219, label_dist=8]
 B = (4, 0)
-C = (5.8, 6.8)
-D = (-5.5, 7.3)
+C = (5.7, 7.0)
+D = (-5.4, 7.2)
 q = polygon(A, B, C, D)
 u = diameter_circle(A, B) [color=gray]
 v = diameter_circle(C, D) [color=gray]
@@ -46,13 +46,13 @@ s_6 = segment(F, Y_3) [color=teal, dash=dashed, layers=feet]
 ω_F = circumcircle(Y_1, Y_2, Y_3) [color=teal]
 P = intersect(ω_E, ω_F, orient(+)) [layers=final]
 Q = intersect(ω_E, ω_F, other(P)) [layers=final]
-M = midpoint(E, F) [layers=final]
+M = midpoint(E, F) [label_angle=0, label_dist=9, layers=final]
 l = line(P, Q) [color=purple, layers=final]
 
-U = foot(E, A, D) [layers=vertices]
+U = foot(E, A, D) [label_angle=161, label_dist=8, layers=vertices]
 Z = foot(F, B, C) [layers=vertices]
-S = intersect(line(E, U), line(F, Z)) [layers=justS]
-T = intersect(line(E, X_2), line(F, Y_2)) [layers=justT]
+S = intersect(line(E, U), line(F, Z)) [label_angle=225, label_dist=7, layers=justS]
+T = intersect(line(E, X_2), line(F, Y_2)) [label_angle=123, label_dist=7, layers=justT]
 
 au = segment(A, E) [color=orange, layers=extra]
 bu = segment(B, E) [color=orange, layers=extra]

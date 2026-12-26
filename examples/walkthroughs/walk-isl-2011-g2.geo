@@ -18,7 +18,7 @@
 A_1 = (-4, -2)
 A_2 = (3, -2)
 A_3 = (5, 2)
-A_4 = (-2, 6)
+A_4 = (-1, 4.5)
 q = polygon(A_1, A_2, A_3, A_4)
 w_1 = circumcircle(A_2, A_3, A_4) [color=teal, layers=one]
 O_1 = center(w_1) [layers=one]

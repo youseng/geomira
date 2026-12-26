@@ -19,7 +19,7 @@
 
 A = (-4, 0)
 B = (4, 0)
-C = (1.5, 6)
+C = (2.6, 6.65)
 abc = polygon(A, B, C)
 D = midpoint(A, B)
 F = midpoint(A, C)
@@ -28,9 +28,9 @@ G = midpoint(B, C)
 H = intersect(line(A, C), Γ, other(C))
 I = intersect(line(B, C), Γ, other(C))
 H' = reflect(H, F)
-I' = reflect(I, G)
+I' = reflect(I, G) [label_angle=210, label_dist=7]
 u = line(H', I') [color=teal]
-Q = intersect(u, line(C, D))
+Q = intersect(u, line(C, D)) [label_angle=15, label_dist=17]
 M = intersect(u, line(F, G))
 P = intersect(line(C, M), Γ, other(C))
 m = line(F, G) [color=gray]

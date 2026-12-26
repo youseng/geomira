@@ -24,7 +24,7 @@ u = circumcircle(D, B, C) [color=blue]
 E = intersect(bisector(B, A, C), u, same_side(A, line(B, C)))
 w = circumcircle(A, E, B) [color=teal]
 F = intersect(line(B, D), w, other(B))
-I = intersect(line(A, F), line(B, E))
+I = intersect(line(A, F), line(B, E)) [label_angle=195, label_dist=9]
 K = intersect(line(C, I), line(B, D))
 s_1 = segment(A, E) [color=gray, dash=dashed]
 b = line(B, D) [color=blue]

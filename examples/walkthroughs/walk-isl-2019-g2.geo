@@ -14,7 +14,7 @@
 @view check [layers=main,-diameters,-centres,-half,-shape,chords] [ask="The half-chords match, hence MP = NQ. If the feet came in a different order along MN, what would change?"] [note="No ordering entered the calculation. Perpendicular projection gives unsigned lengths and supplementary angles have equal sines. The same method applies to any two circles touching rays DM, DN with radii in the ratio DM/DN."]
 # Incircles between altitude feet
 
-A = (1, 6)
+A = (1.1, 4.55)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
@@ -29,10 +29,10 @@ s_5 = segment(D, E) [color=gray]
 ω_B = incircle(B, D, F) [color=blue]
 ω_C = incircle(C, D, E) [color=teal]
 M = foot(center(ω_B), line(D, F))
-N = foot(center(ω_C), line(D, E))
+N = foot(center(ω_C), line(D, E)) [label_angle=30, label_dist=9]
 m = line(M, N) [color=purple]
 P = intersect(m, ω_B, other(M))
-Q = intersect(m, ω_C, other(N))
+Q = intersect(m, ω_C, other(N)) [label_angle=60, label_dist=7]
 
 ac = circumcircle(A, F, C) [color=orange, layers=diameters]
 ab = circumcircle(A, E, B) [color=purple, layers=diameters]

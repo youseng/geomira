@@ -17,7 +17,7 @@
 @view check [layers=main,axis,chords,-kite,-images,-left,-both] [ask="The two parts sum to ∠QIP. If AB = AC, what simplifies and which argument still works?"] [note="Then N = A and L = D. The two replacements are identities, no finite Z is needed and the direct similarity is a dilation. Both diameter circles for the final angle transfer still work."]
 # Three contact points and a secant
 
-A = (-1, 6)
+A = (-3, 7.8)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)

@@ -35,7 +35,7 @@ B = intersect(line(P, V), reflect(line(C, P), line(C, Y)))
 q = polygon(A, B, C, D)
 s_1 = segment(P, D) [color=gray]
 s_2 = segment(P, C) [color=gray]
-E = intersect(line(A, C), line(B, D))
+E = intersect(line(A, C), line(B, D)) [label_angle=165, label_dist=9]
 F = intersect(line(A, K), line(B, L))
 s_3 = segment(A, C) [color=gray, dash=dashed]
 s_4 = segment(B, D) [color=gray, dash=dashed]
@@ -61,7 +61,7 @@ g = circle(J_A, foot(J_A, A, P)) [color=orange, layers=first]
 ci = line(C, I) [color=gray, layers=first]
 ax = line(A, X) [color=purple, layers=first]
 
-J_B = intersect(line(B, Y), line(D, I)) [layers=second]
+J_B = intersect(line(B, Y), line(D, I)) [label_dist=10, layers=second]
 h = circle(J_B, foot(J_B, B, P)) [color=orange, layers=second]
 di = line(D, I) [color=gray, layers=second]
 by = line(B, Y) [color=purple, layers=second]

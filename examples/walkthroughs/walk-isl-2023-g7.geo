@@ -20,7 +20,7 @@
 @view exception [layers=main,all,vertex,-local,-pairs,-join,-circle,centres,radii,final] [ask="What if λ = 1? How does the assumption that XYZ is a triangle settle that case?"] [note="If H and K were distinct, X, Y, Z would all lie on their perpendicular bisector, which is impossible. Hence K = H and the collinearity is automatic."]
 # A triangle formed by six reflections
 
-A = (-1.5, 6)
+A = (-0.85, 5)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)

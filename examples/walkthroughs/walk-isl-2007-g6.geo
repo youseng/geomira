@@ -45,7 +45,7 @@ ch = segment(C_1, foot(C_1, A, B)) [color=orange, layers=compare]
 
 md = polygon(midpoint(K, B), midpoint(B, L), midpoint(L, K)) [color=gray, dash=dashed, layers=middle]
 
-M = midpoint(A, C) [layers=caseB]
+M = midpoint(A, C) [label_angle=259, label_dist=8, layers=caseB]
 D_2 = divide(B, M, 1.17) [label="D", layers=caseB]
 C_2 = divide(C, D_2, 0.85) [label="C₁", layers=caseB]
 D_3 = divide(D_2, A, 0.15) [label="D₁", layers=caseB]
