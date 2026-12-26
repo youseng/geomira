@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 /** Built into the web app and the offline file. Browsing never needs a network request. */
 import type { Scene } from '@geomira/scene/types';
+import { regionalDetails } from './regional-examples';
 import { stressText } from './stress';
 
 const files = import.meta.glob<string>('../../../examples/*.geo', {
@@ -118,7 +119,32 @@ export const ISL_EXAMPLES = Object.entries(shortlist)
   .map(shortlisted)
   .sort((a, b) => b.year.localeCompare(a.year) || Number(a.number) - Number(b.number));
 
-export const CONTEST_EXAMPLES = [...IMO_EXAMPLES, ...ISL_EXAMPLES];
+const regional = import.meta.glob<string>('../../../examples/{igo,apmo,rmm,egmo,bmo,jbmo}/*.geo', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+function regionalExample([file, text]: [string, string]) {
+  const details = regionalDetails(fileId(file));
+  const [caption, ...notes] = Array.from(text.matchAll(/^# (.+)$/gmu), (m) => m[1]);
+  if (!caption) throw new Error('Missing caption for ' + file);
+  const placement = placements(text);
+  const guide = placement.moved ? '' : notes.join(' ');
+  return { ...details, text, caption, guide, ...placement };
+}
+const levelOrder = ['', 'Elementary', 'Intermediate', 'Advanced'];
+export const REGIONAL_EXAMPLES = Object.entries(regional)
+  .map(regionalExample)
+  .sort(
+    (a, b) =>
+      a.collection.localeCompare(b.collection) ||
+      b.year.localeCompare(a.year) ||
+      levelOrder.indexOf(a.level) - levelOrder.indexOf(b.level) ||
+      Number(a.number) - Number(b.number),
+  );
+
+export const CONTEST_EXAMPLES = [...IMO_EXAMPLES, ...ISL_EXAMPLES, ...REGIONAL_EXAMPLES];
 
 /** A trusted link from the catalogue. Never activate a link from the note itself. */
 export function problemForWriteUp(source: string) {
