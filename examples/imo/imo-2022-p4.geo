@@ -1,6 +1,7 @@
 @version 2
 @writeup "## IMO 2022 P4\n\nLet $ABCDE$ be a convex pentagon such that $BC = DE$. Assume that there is a point $T$ inside $ABCDE$ with $TB = TD$, $TC = TE$ and $\\angle ABT = \\angle TEA$. Let line $AB$ intersect lines $CD$ and $CT$ at points $P$ and $Q$, respectively. Assume that the points $P$, $B$, $A$, $Q$ occur on their line in that order. Let line $AE$ intersect lines $CD$ and $DT$ at points $R$ and $S$, respectively. Assume that the points $R$, $E$, $A$, $S$ occur on their line in that order.\n\nProve that the points $P$, $S$, $Q$, $R$ lie on a circle.\n"
 @title "IMO 2022 P4"
+# A convex pentagon
 
 T = (0, 0)
 B = (-3, 1)

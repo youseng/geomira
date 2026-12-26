@@ -1,6 +1,7 @@
 @version 2
 @writeup "## IMO 2026 P2\n\nLet $ABC$ be a triangle and let points $M$ and $N$ be the midpoints of sides $AB$ and $AC$, respectively. Let points $K$ and $L$ be chosen strictly inside triangles $BMC$ and $BNC$, respectively, such that $K$ lies strictly inside triangle $ABL$ and $L$ lies strictly inside triangle $AKC$. Suppose that\n\n$$\n\\begin{aligned}\n\\angle KBA &= \\angle ACL,\\\\\n\\angle LBK &= \\angle LNC,\\\\\n\\text{and}\\quad\\angle LCK &= \\angle BMK.\n\\end{aligned}\n$$\n\nLet $O$ be the circumcentre of triangle $AKL$. Prove that $OM = ON$.\n"
 @title "IMO 2026 P2"
+# Two interior points and a circumcentre
 
 A = (-1, 6)
 B = (-4, 0)

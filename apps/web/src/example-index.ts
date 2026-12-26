@@ -16,26 +16,6 @@ export interface Filters {
   readonly q: string;
 }
 
-const titles: Readonly<Record<string, string>> = {
-  'imo-2026-p2': 'Two interior points and a circumcentre',
-  'imo-2025-p2': 'Two intersecting circles and an orthocentre',
-  'imo-2024-p4': 'Midpoints and the incentre',
-  'imo-2023-p6': 'Three points on the medians',
-  'imo-2023-p2': 'A point on the circumcircle',
-  'imo-2022-p4': 'A convex pentagon',
-  'imo-2021-p4': 'Two equal perimeters',
-  'imo-2021-p3': 'Two circumcentres and a common point',
-  'imo-2020-p1': 'Bisectors in a quadrilateral',
-  'imo-2019-p6': 'The incentre and a perpendicular',
-  'imo-2019-p2': 'Four points on one circle',
-  'imo-2018-p6': 'A quadrilateral and two angle conditions',
-  'imo-2018-p1': 'Parallel or coincident lines',
-  'imo-2017-p4': 'A tangent from a second intersection',
-  'imo-2016-p1': 'Three lines in a right triangle',
-  'imo-2015-p4': 'An intersection on the line of centres',
-  'imo-2015-p3': 'Two circles through K',
-};
-
 function normalize(s: string) {
   return s
     .toLowerCase()
@@ -76,9 +56,7 @@ function documentTitle(e: Example) {
 export function catalogue() {
   return [
     ...ISL_EXAMPLES.map((e) => entry(e, 'isl', e.title, e.caption, e.year, e.number)),
-    ...IMO_EXAMPLES.map((e) =>
-      entry(e, 'imo', e.title, titles[e.id] ?? e.caption, e.year, e.number),
-    ),
+    ...IMO_EXAMPLES.map((e) => entry(e, 'imo', e.title, e.caption, e.year, e.number)),
     ...REGIONAL_EXAMPLES.map((e) =>
       entry(e, e.collection, e.title, e.caption, e.year, e.number, e.keywords),
     ),
