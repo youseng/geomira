@@ -20,7 +20,7 @@ abc = polygon(A, B, C)
 Ω = circumcircle(A, B, C) [color=blue, label="Ω"]
 O = center(Ω)
 M = intersect(bisector(A, B, C), Ω, other(B))
-Γ = diameter_circle(B, M) [color=teal, label="Γ"]
+Γ = diameter_circle(B, M) [color=teal, label="Γ", label_angle=135, label_dist=9]
 P = intersect(bisector(A, O, B), Γ, near(B))
 Q = intersect(bisector(B, O, C), Γ, near(B))
 R = intersect(line(P, Q), perp_bisector(B, M))
