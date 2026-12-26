@@ -691,6 +691,36 @@ Kimberling triangle center X(n) of ABC, for integer n from 1 to 200. A center at
   - `kimberling((0, 0), (4, 0), (1, 3), 2)` → point (5/3, 1)
   - `kimberling((0, 0), (4, 0), (1, 3), 200)` → point (2.27127853669, 0.847486128686)
 
+### arc_midpoint
+
+arc_midpoint(a) bisects a circular arc, including a major arc. arc_midpoint(c, A, B) takes the shorter arc of circle c. Add P as a fourth argument to take the arc through P, including a semicircle. arc_midpoint(A, P, B) abbreviates arc_midpoint(arc(A, P, B)).
+
+- Signatures: `arc_midpoint(round)`, `arc_midpoint(point, point, point)`, `arc_midpoint(round, point, point)`, `arc_midpoint(round, point, point, point)`
+- Result: point
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry:
+  - `arc_midpoint(point, point, point)`: arguments 1, 3 in any order (the same value)
+  - `arc_midpoint(round, point, point)`: arguments 2, 3 in any order (the same value)
+  - `arc_midpoint(round, point, point, point)`: arguments 2, 3 in any order (the same value)
+- By construction:
+  - `arc_midpoint(round)`: on(result, #1)
+  - `arc_midpoint(point, point, point)`: on(result, arc(#1, #2, #3)); length(#1, result, result, #3, 1)
+  - `arc_midpoint(round, point, point)`: on(result, #1); length(#2, result, result, #3, 1)
+  - `arc_midpoint(round, point, point, point)`: on(result, #1); length(#2, result, result, #3, 1)
+- Degenerate cases:
+  - a full circle without two endpoints → Undefined
+  - coincident endpoints or a point off the circle → Undefined
+  - a diameter without a point choosing the semicircle → Undefined
+  - a witness at an endpoint → Undefined
+  - three collinear points → Undefined
+  - an unavailable square root or order → Inexact
+- Examples:
+  - `arc_midpoint(arc((3, -4), (-4, 3), (3, 4)))` → point (-5, 0)
+  - `arc_midpoint(circle((0, 0), (5, 0)), (3, -4), (3, 4))` → point (5, 0)
+  - `arc_midpoint(circle((0, 0), (5, 0)), (5, 0), (-5, 0), (3, 4))` → point (0, 5)
+  - `arc_midpoint((3, -4), (-4, 3), (3, 4))` → point (-5, 0)
+
 ## Lines
 
 ### line
@@ -1167,6 +1197,63 @@ conic(A, B, C, D, E): the conic through five points (no three collinear), in the
 - Examples:
   - `conic((1, 1), (2, 1/2), (-1, -1), (4, 1/4), (1/2, 2))` → conic (a, b, c, d, e, f) = (0, 1, 0, 0, 0, -2), anchor (1, 1)
   - `conic((2, 0), (0, 1), (-2, 0), (0, -1), (6/5, 4/5))` → conic (a, b, c, d, e, f) = (-17/16, 0, -17/4, 0, 0, 17/4), anchor (2, 0)
+
+### ellipse
+
+ellipse(F, G, P) constructs the ellipse through P with foci F and G. Every point X satisfies XF + XG = PF + PG. Coincident foci give a circular conic. P is its anchor.
+
+- Signatures: `ellipse(point, point, point)`
+- Result: conic
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry:
+  - `ellipse(point, point, point)`: arguments 1, 2 in any order (the same value)
+- By construction:
+  - `ellipse(point, point, point)`: on(#3, result); equal(#3, on(result, 1, 0)); equal(conic_center(result), midpoint(#1, #2))
+- Degenerate cases:
+  - P on the closed focal segment → Undefined
+  - an unavailable square root → Inexact
+- Examples:
+  - `ellipse((-4, 0), (4, 0), (0, 3))` → conic (a, b, c, d, e, f) = (-706/5625, 0, -706/2025, 0, 0, 706/225), anchor (0, 3)
+  - `ellipse((0, -3), (0, 3), (0, 5))` → conic (a, b, c, d, e, f) = (-881/6400, 0, -881/10000, 0, 0, 881/400), anchor (0, 5)
+
+### hyperbola
+
+hyperbola(F, G, P) constructs both branches through the distance condition |XF − XG| = |PF − PG|, with foci F and G. P is its anchor.
+
+- Signatures: `hyperbola(point, point, point)`
+- Result: conic
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry:
+  - `hyperbola(point, point, point)`: arguments 1, 2 in any order (the same value)
+- By construction:
+  - `hyperbola(point, point, point)`: on(#3, result); equal(#3, on(result, 1, 0)); equal(conic_center(result), midpoint(#1, #2))
+- Degenerate cases:
+  - equal focal distances → Undefined
+  - P at a focus or on an exterior focal ray → Undefined
+  - an unavailable square root → Inexact
+- Examples:
+  - `hyperbola((-5, 0), (5, 0), (3, 0))` → conic (a, b, c, d, e, f) = (337/1296, 0, -337/2304, 0, 0, -337/144), anchor (3, 0)
+  - `hyperbola((0, -5), (0, 5), (3, -15/4))` → conic (a, b, c, d, e, f) = (-337/2304, 0, 337/1296, 0, 0, -337/144), anchor (3, -15/4)
+
+### parabola
+
+parabola(F, l) constructs the points equidistant from focus F and directrix l. A segment or ray supplies its entire supporting line. The vertex is the anchor.
+
+- Signatures: `parabola(point, linear)`
+- Result: conic
+- Exact run (RationalField): can succeed
+- Export: numeric
+- Symmetry: none
+- By construction:
+  - `parabola(point, linear)`: equal(on(result, 1, 0), midpoint(#1, foot(#1, #2)))
+- Degenerate cases:
+  - a directrix without a direction → Undefined
+  - the focus on the directrix → Undefined
+- Examples:
+  - `parabola((0, 1), line((-2, -1), (2, -1)))` → conic (a, b, c, d, e, f) = (-1/4, 0, 0, 0, 1/2, 0), anchor (0, 0)
+  - `parabola((2, 0), line((-2, 0), (-2, 1)))` → conic (a, b, c, d, e, f) = (0, 0, -1/16, 1/4, 0, 0), anchor (0, 0)
 
 ## Transformations
 

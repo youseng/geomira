@@ -45,6 +45,7 @@ for **Properties**. See the [workspace guide](docs/workspace.md) for keyboard an
   incenter I, orthocenter H, centroid G, nine-point center N, excenter I_a, or the
   circumcircle and incircle ω, the excircle and the nine-point circle; intersections and tangents ask which of two points you mean
   and write a selector that keeps that choice when the figure moves.
+- **Focal conics and circular arcs.** Choose two foci and a point for an ellipse or both branches of a hyperbola. Select a focus and a directrix for a parabola. Find the foci of a five-point conic, bisect an arc, or try the [worked examples](https://youseng.github.io/geomira/docs/circles.html).
 - **Honest about degeneracy.** An object that cannot be constructed is shown as undefined with
   its reason (“the circles are apart”), never drawn as garbage, and a point never jumps.
 - **Measurements.** Display distances and angles as the figure changes. Exploring a figure

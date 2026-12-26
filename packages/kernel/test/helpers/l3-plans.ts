@@ -129,6 +129,14 @@ export function planArgs(
   tool: string,
   caps: readonly Capability[],
 ): Expr[] | undefined {
+  if (tool === 'arc_midpoint' && caps[0] === 'round' && rng.nextFloat() < 0.5) {
+    // Independent points almost never land on an independent circle. Include
+    // rational chords on both arcs as well as the unconstrained draws.
+    const [a, p, c] = heronian(b, rng);
+    if (!a || !p || !c) return undefined;
+    if (caps.length === 1) return [call('arc', [a, p, c])];
+    return [call('circle', [a, p, c]), a, c, p].slice(0, caps.length);
+  }
   if (tool === 'kimberling') return [...heronian(b, rng), num(1 + rng.nextInt(6))];
   if (tool === 'otherwise')
     return otherwisePlan(rng, caps, () => pointAt(b, [dyadic(rng), dyadic(rng)]));

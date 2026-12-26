@@ -190,6 +190,14 @@ groups are remembered. Tab enters the palette's last focused tool or heading onc
 leaves the palette. Up/Down move within the desktop toolbar; Left/Right follow the phone
 strip; Home/End go to its ends. Native text-field arrows continue to edit text.
 
+In **Circles**, use **Ellipse** (`)`) or **Hyperbola** (`>`) with two foci and a through point.
+**Parabola** (`<`) takes a focus and the supporting line of its directrix in either order.
+**Focus** (`&`) selects the defining points or constructs the finite foci in one edit.
+For **Arc midpoint** (`|`), pick one circular arc or pick a circle with two endpoints for the
+shorter arc. For a diameter or to choose the longer arc, use **Arc (3 points)** first or
+enter `arc_midpoint(c,A,B,P)` to specify the arc through P. See the
+[curve examples](https://youseng.github.io/geomira/docs/circles.html).
+
 Messages about the figure (a refused pick, information) float over the top of the canvas
 and close by themselves after about 3 seconds, longer for a long message. Move the pointer
 over one, or focus it, to keep it open. Errors, messages that list lines of text, recipe
