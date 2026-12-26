@@ -12,8 +12,11 @@
  * never moves the canvas). Saving a view records the canvas's viewport, which is what the
  * user sees.
  */
-import type { Document, View } from '@geomira/kernel/document';
-import { applyEdit } from './edit';
+import type { DocObject, Document, View } from '@geomira/kernel/document';
+import { addLayer } from '@geomira/kernel/layers';
+import type { Size } from '@geomira/scene/viewport';
+import { nextLayerName, selectionEdit } from './selection-actions';
+import { applyEdit, type DocumentEdit } from './edit';
 import { done, refuse, type EditResult } from './result';
 import type { EditorEnv, EditorState } from './state';
 
@@ -87,9 +90,13 @@ export function switchView(state: EditorState, name: string, env: EditorEnv): Ed
   const r = viewShown(state.doc, view)
     ? done(state)
     : applyEdit(state, { kind: 'applyView', name }, env);
-  if (!r.ok || view.viewport === undefined) return choose(r, name);
+  return position(state, r, view, env);
+}
+
+function position(state: EditorState, r: EditResult, view: View, env: EditorEnv): EditResult {
+  if (!r.ok || view.viewport === undefined) return choose(r, view.name);
   const moved = applyEdit(r.state, { kind: 'viewport', viewport: view.viewport }, env);
-  return moved.ok ? choose({ ...r, state: moved.state }, name) : refuse(state, moved.reason);
+  return moved.ok ? choose({ ...r, state: moved.state }, view.name) : refuse(state, moved.reason);
 }
 
 /**
@@ -124,4 +131,195 @@ export function renameView(
 /** Deletes a view (one removeView edit; the layers are untouched). */
 export function deleteView(state: EditorState, name: string, env: EditorEnv): EditResult {
   return applyEdit(state, { kind: 'removeView', name }, env);
+}
+
+/**
+ * Explicitly opening a row previews Present's layer choices (ADR-0284). applyView and
+ * the old shortcuts still leave unlisted layers alone. Any additional visibility
+ * changes belong to the same history entry as the action that opened the row.
+ */
+function preview(
+  s: EditorState,
+  view: View,
+  edits: DocumentEdit[],
+  label: string,
+  env: EditorEnv,
+): EditResult {
+  if (!viewShown(s.doc, view)) edits.push({ kind: 'applyView', name: view.name });
+  for (const layer of s.doc.layers) {
+    if (layer.visible && view.layerVisibility[layer.id] === undefined)
+      edits.push({ kind: 'updateLayer', id: layer.id, patch: { visible: false } });
+  }
+  const r = edits.length ? applyEdit(s, { kind: 'batch', label, edits }, env) : done(s);
+  return position(s, r, view, env);
+}
+
+export function openView(s: EditorState, name: string, env: EditorEnv): EditResult {
+  const view = s.doc.views.find((v) => v.name === name);
+  return view ? preview(s, view, [], 'show view', env) : refuse(s, `there is no view "${name}"`);
+}
+
+/** Insert after the original. Even identical figures have separate questions. */
+export function duplicateOpenedView(s: EditorState, name: string, env: EditorEnv): EditResult {
+  const view = s.doc.views.find((v) => v.name === name);
+  if (!view) return refuse(s, `there is no view "${name}"`);
+  const to = suggestedViewName(s.doc);
+  return preview(
+    s,
+    { ...view, name: to },
+    [{ kind: 'duplicateView', name, to }],
+    'duplicate view',
+    env,
+  );
+}
+
+/** Move this view's own question to a new copy of the preceding drawing. Notes stay put. */
+export function askFirst(s: EditorState, name: string, env: EditorEnv): EditResult {
+  const i = s.doc.views.findIndex((v) => v.name === name);
+  const before = s.doc.views[i - 1];
+  const answer = s.doc.views[i];
+  if (!before || !answer) return refuse(s, 'Choose a view with a drawing before it.');
+  if (!answer.ask?.trim()) return refuse(s, 'Write a question for this view first.');
+  const to = suggestedViewName(s.doc);
+  const question: View = {
+    name: to,
+    layerVisibility: before.layerVisibility,
+    ask: answer.ask,
+    ...(before.viewport ? { viewport: before.viewport } : {}),
+    ...(before.frame ? { frame: before.frame } : {}),
+  };
+  return preview(
+    s,
+    question,
+    [
+      { kind: 'addView', view: question },
+      { kind: 'moveView', name: to, index: i },
+      { kind: 'updateView', name, patch: { ask: null } },
+    ],
+    'ask first',
+    env,
+  );
+}
+
+/** Change just one switch in the view and in the drawing. Keep any unsaved zoom. */
+export function setViewLayer(
+  s: EditorState,
+  name: string,
+  id: string,
+  visible: boolean,
+  env: EditorEnv,
+): EditResult {
+  const view = s.doc.views.find((v) => v.name === name);
+  if (!view) return refuse(s, `there is no view "${name}"`);
+  if (view.layerVisibility[id] === visible) return done(s);
+  const edits: DocumentEdit[] = [
+    { kind: 'updateView', name, patch: { layerVisibility: { [id]: visible } } },
+    { kind: 'updateLayer', id, patch: { visible } },
+  ];
+  return choose(applyEdit(s, { kind: 'batch', label: 'change view layer', edits }, env), name);
+}
+
+/** The opened view and the document now share the canvas's saved framing. */
+export function useViewFraming(
+  s: EditorState,
+  name: string,
+  frame: Size,
+  env: EditorEnv,
+): EditResult {
+  const v = s.doc.views.find((x) => x.name === name);
+  if (!v) return refuse(s, `there is no view "${name}"`);
+  const { viewport } = s;
+  if (
+    v.viewport?.cx === viewport.cx &&
+    v.viewport.cy === viewport.cy &&
+    v.viewport.zoom === viewport.zoom &&
+    v.frame?.width === frame.width &&
+    v.frame.height === frame.height
+  )
+    return done(s);
+  const edits: DocumentEdit[] = [
+    { kind: 'updateView', name, patch: { viewport, frame } },
+    { kind: 'docViewport', viewport },
+  ];
+  return choose(applyEdit(s, { kind: 'batch', label: 'use this framing', edits }, env), name);
+}
+
+/** No object enters or leaves the membership of an image rule, including ordinary
+ * objects on derived layers. A multi-layer object must pass on every layer. */
+function movementProblem(doc: Document, objects: readonly DocObject[]): string | undefined {
+  for (const o of objects) {
+    for (const id of o.layers) {
+      const layer = doc.layers.find((l) => l.id === id);
+      if (layer?.rule)
+        return `${o.name} belongs to the derived layer ${layer.name} and cannot be moved.`;
+      const image = doc.layers.find((l) => l.rule?.source === id);
+      if (image)
+        return `${o.name} belongs to the source layer for ${image.name}. Moving it could remove its image.`;
+    }
+  }
+  return undefined;
+}
+
+/** A layer can be reused only if every view explicitly records the requested pattern. */
+function revealLayer(
+  doc: Document,
+  first: number,
+  current: number,
+  edits: DocumentEdit[],
+): string | undefined {
+  const visible = (index: number) => index >= first;
+  const existing = doc.layers.find(
+    (l) =>
+      !l.locked &&
+      l.opacity > 0 &&
+      !l.rule &&
+      !doc.layers.some((x) => x.rule?.source === l.id) &&
+      doc.views.every((v, i) => v.layerVisibility[l.id] === visible(i)),
+  );
+  if (existing) return existing.id;
+  const name = nextLayerName(doc);
+  // Ask the kernel for the id it will allocate in the first edit. Never guess an id.
+  const added = addLayer(doc, name);
+  if (!added.ok) return undefined;
+  const id = added.layerId;
+  edits.push({ kind: 'addLayer', name, options: { visible: current < 0 || visible(current) } });
+  doc.views.forEach((v, i) => {
+    edits.push({
+      kind: 'updateView',
+      name: v.name,
+      patch: { layerVisibility: { [id]: visible(i) } },
+    });
+  });
+  return id;
+}
+
+/** Assign the whole selection a common first appearance. The batch keeps the ordinary
+ * locks, hidden-style inheritance, document validation and one-step undo. */
+export function showFromView(s: EditorState, name: string, env: EditorEnv): EditResult {
+  const { doc, selection } = s;
+  const first = doc.views.findIndex((v) => v.name === name);
+  if (first < 0) return refuse(s, `there is no view "${name}"`);
+  const ids = new Set(selection);
+  const objects = doc.objects.filter((o) => ids.has(o.id));
+  if (!objects.length || objects.length !== ids.size)
+    return refuse(s, 'Select objects in this drawing first.');
+  const reason = movementProblem(doc, objects);
+  if (reason) return refuse(s, reason);
+  const shown = selectedView(s);
+  const edits: DocumentEdit[] = [];
+  const id = revealLayer(
+    doc,
+    first,
+    doc.views.findIndex((v) => v.name === shown),
+    edits,
+  );
+  if (!id) return refuse(s, 'Cannot make a layer for the selection.');
+  for (const o of objects) {
+    if (o.layers.length !== 1 || o.layers[0] !== id)
+      edits.push({ kind: 'setLayers', id: o.id, layers: [id] });
+  }
+  const show = selectionEdit(s, { kind: 'show' });
+  if (show.ok && show.edit.kind === 'batch') edits.push(...show.edit.edits);
+  if (!edits.length) return refuse(s, `The selection already appears from ${name} on.`);
+  return applyEdit(s, { kind: 'batch', label: 'show from view', edits }, env);
 }

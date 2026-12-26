@@ -229,6 +229,12 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   './views': {
     module: viewsMod,
     names: [
+      'askFirst',
+      'duplicateOpenedView',
+      'openView',
+      'setViewLayer',
+      'showFromView',
+      'useViewFraming',
       'currentView',
       'cycleView',
       'deleteView',
