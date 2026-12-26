@@ -33,7 +33,7 @@ test('walk from an archive preview into a lesson without overwriting the working
   await expect(canvas(page)).toBeVisible();
   const prompt = page.getByRole('status');
   const checks = [
-    'Which three equal lengths',
+    'Which three pairs of lengths',
     'SSS gives',
     'The equal angles',
     'TB/TQ',
