@@ -1,0 +1,24 @@
+@version 2
+@writeup "## IGO 2026 Intermediate P2\n\nLet $ABC$ be a triangle with circumcircle $\\omega$. Let $P$ be a point on $BC$ such that $PA = PB$, and let $Q$ be the intersection of the tangents to $\\omega$ at $A$ and $C$. If $AP$ meets $\\omega$ again at $R$, and $S$ is the intersection of $PQ$ and $AC$, prove that the intersection of $RS$ and $BQ$ lies on $\\omega$.\n"
+@title "IGO 2026 Intermediate P2"
+# The tangents at A and C and two secants
+
+A = (-0.1, 5.1)
+B = (-4, 0)
+C = (4, 0)
+abc = polygon(A, B, C)
+ω = circumcircle(A, B, C) [color=blue, label="ω"]
+O = circumcenter(A, B, C) [hidden]
+P = intersect(perp_bisector(A, B), line(B, C))
+Q = intersect(perp(A, line(A, O)), perp(C, line(C, O)))
+a = segment(A, Q) [color=gray]
+c = segment(C, Q) [color=gray]
+R = intersect(ω, line(A, P), other(A))
+r = segment(A, R)
+p = segment(P, Q) [color=teal]
+S = intersect(line(P, Q), line(A, C))
+s = line(R, S) [color=purple]
+b = segment(B, Q) [color=purple]
+X = intersect(s, line(B, Q)) [hidden]
+
+claim X on ω
