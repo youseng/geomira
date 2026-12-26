@@ -8,17 +8,18 @@ Base: `9a75f34`. The maintainer accepted the three Commands stages before this w
 
 - Lane 0. The incidence law retains every random call and adds a carrier for both exact fields and floats. Reproduction and sampling comparison in [ADR-0289](adr/0289-incidence-sampling.md) → `packages/kernel/test/fuzz-incidence.test.ts` and `packages/kernel/test/laws/l13-incidence.test.ts`.
 - Lane A. Optional version 1 view fields, validation, one-edit changes and live typing → `packages/lang/test/laws/present.test.ts` and `packages/editor/test/present-views.test.ts`. Disposable presentation state, S1–S4 and navigation through identical views → `packages/editor/test/present-{session,selection}.test.ts` and `apps/web/test/present-store.test.ts`.
+- Lane B. Present on an isolated board, hold drafts and incoming files, apply the board's own scale and colours, maintain common camera and labels between reveals, and blank before returning to the editor → `apps/web/test/present-{entry,camera,gestures,keymap,motion}.test.ts` and `apps/web/e2e/present-board*.spec.ts`.
 - Lane C. Author questions, notes, framing and the order of views in Layers. A selection can first appear in a chosen view. Preview warnings include missing layers and motion on hidden curves → `packages/editor/test/{view-authoring,view-previews}.test.ts` and `apps/web/e2e/present-views{,-cross,-mobile}.spec.ts`.
 - Lane D. `withoutNotes` removes notes from public copies and exports. The shared file requires fresh consent. Debug reports filter earlier edits too. Author files, drafts and backups retain notes and warn authors → `packages/{kernel,editor}/test/present-privacy.test.ts` and `apps/web/e2e/present-privacy{,-cross,-mobile}.spec.ts`.
 - Lane D. Resume the selected revision only on a whole parse. Partial recovery names omitted views, offers the raw text and edits a new copy. Checked 200 distinct saved heads, a matching unrelated drawing, BOM and CRLF, then reloaded and downloaded both originals → `apps/web/test/present-recovery.test.ts` and `apps/web/e2e/present-privacy.spec.ts`.
 
 ### Not done
 
-The board, teaching tools, lessons, projector and independent review are pending integration. This intermediate state must stay off the deployment branch.
+Teaching tools, lessons, projector and independent review are pending integration. This intermediate state must stay off the deployment branch.
 
 ### Known bugs
 
-At 1× pixel density a horizontal segment can disappear in a thumbnail. Open the two-view midpoint example in Layers and inspect the line joining A and B at the displayed size.
+None outstanding from the first two rounds. The authoring regression covers adjacent questions with the same drawing. The thumbnail regression checks a horizontal segment at 1× pixel density.
 
 ### Uncertain
 
@@ -28,6 +29,7 @@ Physical projector use and a lesson with students are outside this environment. 
 
 - [ADR-0289](adr/0289-incidence-sampling.md) → additions only in `packages/kernel/test/helpers/fuzz.ts` and `packages/kernel/test/laws/l13-incidence.test.ts`.
 - [ADR-0282](adr/0282-present-views-session.md) → additions only in `packages/editor/test/exports.test.ts` for Present and explicit row selection.
+- [ADR-0283](adr/0283-presentation-board.md) → added the same median budget to a 150-object presentation in `apps/web/e2e/drag-frame.spec.ts` and CI image attachments to `flows-design.spec.ts` and `design-mobile.spec.ts`.
 - [ADR-0284](adr/0284-view-authoring.md) → added authoring helpers to the exact editor export list. The anchored save assertion in `apps/web/e2e/flows-views.spec.ts` also checks the measured canvas frame.
 - [ADR-0285](adr/0285-private-notes-and-recovery.md) → added `withoutNotes` to the existing exact `./views` list in `packages/kernel/test/exports.test.ts`. Every previous name remains required.
 
@@ -58,6 +60,12 @@ Test Files  6 passed (6)
 ```
 
 An additional case that enters from a manually panned canvas reproduced a wrong starting view. After the correction, all 26 selection, views and session checks passed.
+
+A second cancelled drag now preserves the earlier comparison. The 12 session checks passed. The initial push found a circular import through the editor log. After narrowing the guard, the integrated dependency check passed (1,615 modules, 9,960 dependencies).
+
+Lane B (`903ef10b`). Targeted Vitest runs passed 90/90 and 19/19 with three overlapping checks. Hosted Chromium passed 21/21, then 6/6 on the last focused run. Both portable cases passed on the single-file build served over localhost. A 640 × 360 CSS viewport at double density exercised the layout equivalent of 200% zoom. Native browser zoom was not run.
+
+Lane C (`43e7fb52`). The targeted run passed 51 tests in nine files. Integrated Chromium passed 26 existing layout checks, seven single-file authoring checks over localhost and three more cases covering the documented example, the active question and private markers across pixels, DOM and accessibility.
 
 Lane D (`e50d9387`), targeted Vitest and public desktop and phone flows in Chromium 156.0.8078.79. The single-file HTML was also served on a local origin with the browser offline. Host policy blocked direct file navigation here.
 
