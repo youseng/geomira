@@ -15,7 +15,7 @@ g = bisector(B, A, C) [hidden]
 l = line(B, C) [hidden]
 E = intersect(parallel(O, g), l)
 D = intersect(g, perp(E, l))
-K = intersect(l, circle(E, A), near(B))
+K = intersect(ray(B, reflect(C, B)), circle(E, A), along(+))
 u = circumcircle(A, D, K) [color=teal]
 P = intersect(l, u, other(K))
 Q = intersect(u, ω, other(A))

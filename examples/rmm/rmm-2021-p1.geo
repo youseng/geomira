@@ -19,12 +19,12 @@ U_4 = intersect(line(T_3, U_3), perp_bisector(T_3, T_4)) [hidden]
 L = (-5, -2) [hidden]
 K = (5, -1.4) [hidden]
 l = line(L, K)
-P = intersect(l, ω_1, near(L))
-Q = intersect(l, ω_2, near(L))
+P = intersect(l, ω_1, along(-))
+Q = intersect(l, ω_2, along(-))
 R = intersect(l, ω_2, other(Q))
-S = intersect(l, ω_3, near(L))
+S = intersect(l, ω_3, along(-))
 T = intersect(l, ω_3, other(S))
-U = intersect(l, ω_4, near(L))
+U = intersect(l, ω_4, along(-))
 V = intersect(l, ω_4, other(U))
 W = intersect(l, ω_1, other(P))
 s_1 = segment(P, Q) [color=orange, width=3]

@@ -15,8 +15,9 @@ u = circumcircle(A, M, T) [color=blue]
 v = circumcircle(A, N, T) [color=teal]
 x = perp_bisector(A, C) [color=blue, dash=dashed]
 y = perp_bisector(A, B) [color=teal, dash=dashed]
-X = intersect(x, u, near(N))
-Y = intersect(y, v, near(M))
+# Follow the intersections toward T. N and M can cross their chords' midpoints.
+X = intersect(x, u, near(T))
+Y = intersect(y, v, near(T))
 K = intersect(line(M, N), line(X, Y))
 s_1 = segment(K, M) [color=gray]
 s_2 = segment(K, N) [color=gray]

@@ -12,7 +12,7 @@ O = circumcenter(A, B, C)
 H = orthocenter(A, B, C)
 o = segment(A, O) [color=teal]
 l = parallel(H, line(A, O)) [hidden]
-X = intersect(ω, l, near(B))
+X = intersect(ω, l, along(-))
 Y = intersect(ω, l, other(X))
 h = segment(X, Y) [color=teal]
 P = intersect(line(A, X), line(B, C)) [label_angle=180]

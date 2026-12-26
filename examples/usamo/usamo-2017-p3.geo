@@ -22,5 +22,5 @@ si = segment(S, I) [color=gray]
 N = midpoint(I, S)
 u = circumcircle(K, I, D) [color=teal]
 v = circumcircle(M, A, N) [color=purple]
-L_1 = intersect(u, v, near(A))
+L_1 = intersect(u, v, orient(+))
 L_2 = intersect(u, v, other(L_1))

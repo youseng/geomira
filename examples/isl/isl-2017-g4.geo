@@ -17,7 +17,7 @@ s_2 = segment(A, E) [color=gray]
 s_3 = segment(A, F) [color=gray]
 u = circumcircle(A, E, F) [color=gray]
 m = line(B, C) [color=gray]
-P = intersect(m, u, near(B))
+P = intersect(m, u, along(-))
 Q = intersect(m, u, other(P))
 M = midpoint(A, D)
 v = circumcircle(M, P, Q) [color=teal]

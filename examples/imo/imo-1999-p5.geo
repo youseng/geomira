@@ -14,7 +14,7 @@ G_2 = circle(V, N) [color=teal, label="G_2", label_angle=210, label_dist=29]
 X = intersect(G_1, G_2, orient(+)) [label=""]
 Y = intersect(G_1, G_2, other(X)) [label=""]
 xy = line(X, Y) [color=gray]
-A = intersect(xy, G, near(X))
+A = intersect(xy, G, along(-))
 B = intersect(xy, G, other(A))
 ma = segment(M, A)
 mb = segment(M, B)

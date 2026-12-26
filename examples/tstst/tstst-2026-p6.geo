@@ -22,5 +22,5 @@ R = intersect(g, w, other(A))
 ω = circumcircle(P, Q, R) [color=teal]
 name = text(on(ω, 67), "ω") [color=teal, label_angle=67, label_dist=15]
 l = line(S, T) [color=purple]
-X = intersect(l, ω, near(T)) [color=purple, label=""]
+X = intersect(l, ω, along(+)) [color=purple, label=""]
 Y = intersect(l, ω, other(X)) [color=purple, label=""]

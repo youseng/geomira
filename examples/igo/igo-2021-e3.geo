@@ -13,7 +13,7 @@ u = arc(A, rotate(B, D, 90), B) [color=purple, width=2]
 v = arc(B, rotate(C, E, 90), C) [color=purple, width=2]
 ω = arc(A, rotate(C, B, -90), C) [color=purple, width=2, label="ω"]
 P = on(ω, 335)
-Q = intersect(ω, circle(P, sqrt(3) * dist(A, B)), near(A))
+Q = intersect(ω, circle(P, sqrt(3) * dist(A, B)), orient(-))
 P' = intersect(u, line(P, B), other(B)) [label_angle=295, label_dist=11]
 Q' = intersect(v, line(Q, B), other(B))
 p = segment(P, P') [color=teal]

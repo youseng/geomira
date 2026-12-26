@@ -15,7 +15,7 @@ s_2 = segment(B, E) [color=gray, dash=dashed]
 s_3 = segment(C, F) [color=gray, dash=dashed]
 w = circumcircle(A, B, C) [color=blue]
 l = line(E, F) [color=teal]
-P = intersect(l, w, near(E))
+P = intersect(l, w, along(-))
 Q = intersect(line(B, P), line(D, F))
 s_4 = segment(B, P) [color=teal]
 s_5 = segment(D, F) [color=teal]

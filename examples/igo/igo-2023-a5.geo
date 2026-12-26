@@ -14,7 +14,7 @@ ad = segment(A, D) [color=gray, dash=dashed]
 O = circumcenter(A, B, C)
 u = circumcircle(B, O, C) [color=gray]
 v = circumcircle(D, M, N) [color=gray]
-R = intersect(u, v, near(B))
+R = intersect(u, v, orient(+))
 T = intersect(u, v, other(R)) [label_angle=285, label_dist=11]
 E = intersect(line(D, T), line(M, N))
 F = intersect(line(D, R), line(M, N))
@@ -25,7 +25,8 @@ K = intersect(line(C, T), line(B, R))
 ck = segment(C, K) [color=blue]
 bk = segment(B, K) [color=blue]
 k = line(K, D) [hidden]
-P on line k such that PB/PC = BD/DC, along(+)
+# D already has the required distance ratio. Take its other intersection with the ratio circle.
+P = intersect(k, diameter_circle(D, harmonic_conjugate(B, C, D)), other(D))
 pk = segment(P, K) [color=purple]
 pb = segment(P, B) [color=gray, dash=dashed]
 pc = segment(P, C) [color=gray, dash=dashed]

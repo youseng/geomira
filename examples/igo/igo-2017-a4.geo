@@ -16,8 +16,8 @@ O_3 = homothety(translate(C, B, O_2), C, dist(C, B) * dist(C, B) / k) [hidden]
 ω_1 = circle(O_1, A) [color=blue, label="ω_1"]
 ω_3 = circle(O_3, C) [color=blue, label="ω_3"]
 t = tangent(ω_1, ω_3, along(-), far_from(A)) [color=gray]
-X = intersect(t, ω_2, near(A))
-Y = intersect(t, ω_2, near(C))
+X = intersect(t, ω_2, along(+))
+Y = intersect(t, ω_2, other(X))
 Z = intersect(perp(B, l), ω_2, other(B))
 s = segment(B, Z) [color=teal]
 m = mark_right(Z, B, A)

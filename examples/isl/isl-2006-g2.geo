@@ -6,7 +6,7 @@
 A = (-5, 0)
 B = (5, 0)
 D = (-4, 11)
-C = on(parallel(D, line(A, B)), 3/4)
+C = on(segment(D, translate(B, A, D)), 3/4)
 q = polygon(A, B, C, D)
 K = on(segment(A, B), 7/20)
 L = on(segment(D, C), dist(A, K)/dist(A, B))
