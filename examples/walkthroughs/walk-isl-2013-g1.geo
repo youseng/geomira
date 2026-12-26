@@ -18,7 +18,7 @@ A = (-1.7, 5.8)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-H = orthocenter(A, B, C)
+H = orthocenter(A, B, C) [label_angle=290, label_dist=11]
 base = segment(B, C) [color=gray]
 W = on(base, 3/5)
 M = foot(B, C, A)
@@ -27,7 +27,7 @@ s_1 = segment(B, M) [color=gray]
 s_2 = segment(C, N) [color=gray]
 ω_1 = circumcircle(B, W, N) [color=blue]
 ω_2 = circumcircle(C, W, M) [color=teal]
-X = reflect(W, center(ω_1))
+X = reflect(W, center(ω_1)) [label_angle=110, label_dist=6]
 Y = reflect(W, center(ω_2))
 s_3 = segment(W, X) [color=blue]
 s_4 = segment(W, Y) [color=teal]

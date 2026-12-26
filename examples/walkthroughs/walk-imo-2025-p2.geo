@@ -30,9 +30,9 @@ C = intersect(m, Ω, far_from(N))
 D = intersect(m, Γ, far_from(M))
 P = circumcenter(A, C, D)
 p = line(A, P) [color=gray]
-E = intersect(p, Ω, other(A)) [label_angle=150, label_dist=14]
+E = intersect(p, Ω, other(A)) [label_angle=20, label_dist=9]
 F = intersect(p, Γ, other(A))
-H = orthocenter(P, M, N) [label_angle=346, label_dist=9]
+H = orthocenter(P, M, N) [label_angle=140, label_dist=8]
 pm = segment(P, M) [color=gray, dash=dashed]
 pn = segment(P, N) [color=gray, dash=dashed]
 h = parallel(H, p) [color=purple, layers=finish]
@@ -58,7 +58,7 @@ bf = segment(B, F) [color=teal, layers=chords]
 bd = segment(B, D) [color=teal, dash=dashed, layers=chords]
 adLink = segment(A, D) [color=teal, layers=chords]
 
-Q = intersect(p, m) [color=orange, layers=anchor]
+Q = intersect(p, m) [color=orange, label_angle=30, label_dist=6, layers=anchor]
 
 powerM = circle(A, M, D) [color=blue, dash=dashed, layers=powers]
 powerN = circle(A, N, C) [color=teal, dash=dashed, layers=powers]

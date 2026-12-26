@@ -15,7 +15,7 @@
 @view check [layers=main,-cross,-circle,-alignment,radii,result] [ask="XC/BY = AU/AV as well. Would two pairs of perpendicular sides alone force the last right angle?"] [note="No. Keeping one ray and changing the length along it preserves the two perpendicularities but changes the third side’s direction. Here the equal radii and the parallels at E and F supplied exactly the missing scale condition."]
 # Two excentres and perpendiculars
 
-A = (1, 6)
+A = (1, 6) [label_angle=150, label_dist=10]
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)

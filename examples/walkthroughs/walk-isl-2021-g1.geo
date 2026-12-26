@@ -29,9 +29,9 @@ s_2 = segment(P, C) [color=gray]
 s_3 = segment(P, D) [color=gray]
 s_4 = segment(A, C) [color=gray]
 u = circumcircle(A, C, D) [color=blue]
-Q = intersect(segment(P, D), u, other(D))
+Q = intersect(segment(P, D), u, other(D)) [label_angle=290, label_dist=6]
 w = circumcircle(A, P, Q) [color=teal]
-R = intersect(segment(P, C), w, other(P))
+R = intersect(segment(P, C), w, other(P)) [label_angle=20, label_dist=12]
 x = line(C, D) [color=gray, layers=corner]
 y = line(A, Q) [color=purple, layers=corner]
 z = line(B, R) [color=purple, layers=result]

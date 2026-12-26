@@ -17,12 +17,12 @@
 # Three excontacts and two circles
 
 A = (-2, 4.6)
-B = (-4, 0)
+B = (-4, 0) [label_angle=30, label_dist=9]
 C = (4, 0)
 abc = polygon(A, B, C)
 ω = excircle(A, B, C) [color=blue, label="ω"]
 J = center(ω) [layers=mark]
-D = foot(J, B, C) [label_angle=40, label_dist=9]
+D = foot(J, B, C) [label_angle=100, label_dist=9]
 E = foot(J, C, A)
 F = foot(J, A, B)
 s_1 = segment(A, D) [color=gray]
@@ -32,7 +32,7 @@ u = circumcircle(A, E, F) [color=gray]
 m = line(B, C) [color=gray]
 P = intersect(m, u, along(-))
 Q = intersect(m, u, other(P))
-M = midpoint(A, D)
+M = midpoint(A, D) [label_angle=50, label_dist=13]
 v = circumcircle(M, P, Q) [color=teal, layers=later]
 
 je = segment(J, E) [color=orange, layers=radius]

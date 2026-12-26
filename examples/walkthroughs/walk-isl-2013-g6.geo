@@ -23,8 +23,8 @@ A = (2.4, 3.2)
 abc = polygon(A, B, C)
 w = circumcircle(A, B, C) [color=blue]
 A_1 = foot(excenter(A, B, C), line(B, C))
-B_1 = foot(excenter(B, C, A), line(C, A))
-C_1 = foot(excenter(C, A, B), line(A, B)) [label_angle=110, label_dist=10]
+B_1 = foot(excenter(B, C, A), line(C, A)) [label_angle=10, label_dist=13]
+C_1 = foot(excenter(C, A, B), line(A, B)) [label_angle=100, label_dist=9]
 u = polygon(A_1, B_1, C_1) [color=teal]
 K = circumcenter(A_1, B_1, C_1) [color=purple, layers=known]
 

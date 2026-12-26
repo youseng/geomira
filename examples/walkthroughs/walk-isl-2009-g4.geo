@@ -38,7 +38,7 @@ ax = segment(A, X) [color=orange, layers=first]
 bx = segment(B, X) [color=orange, layers=first]
 ex = segment(E, X) [color=orange, layers=first]
 
-Y = reflect(E, H) [color=purple, layers=second]
+Y = reflect(E, H) [color=purple, label_angle=100, label_dist=9, layers=second]
 cy = segment(C, Y) [color=purple, layers=second]
 dy = segment(D, Y) [color=purple, layers=second]
 ey = segment(E, Y) [color=purple, layers=second]

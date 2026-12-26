@@ -22,7 +22,7 @@ O = (0, 0) [color=blue, layers=axes]
 A = on(Ω, 52)
 B = on(Ω, 30)
 C = on(Ω, -30)
-D = on(Ω, 141)
+D = on(Ω, 141) [label_angle=250, label_dist=10]
 q = polygon(A, B, C, D)
 S = intersect(tangent(B, Ω), tangent(C, Ω))
 s_1 = segment(S, B) [color=teal]

@@ -20,7 +20,7 @@
 # Projections onto the tangents of an excircle
 
 A = (-0.85, 9)
-B = (-4, 0)
+B = (-4, 0) [label_angle=90, label_dist=10]
 C = (4, 0)
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
@@ -41,7 +41,7 @@ R = intersect(p, q) [label_angle=221, label_dist=9, layers=original]
 s_3 = segment(A, R) [color=purple, layers=finish]
 
 J = center(Ω_A) [color=teal, layers=axis]
-H = foot(J, B, C) [color=teal, layers=axis]
+H = foot(J, B, C) [color=teal, label_angle=30, label_dist=13, layers=axis]
 H_1 = reflect(H, J) [color=teal, layers=axis]
 vertical = segment(H, H_1) [color=teal, dash=dashed, layers=axis]
 otherBase = parallel(H_1, line(B, C)) [color=orange, layers=axis]
