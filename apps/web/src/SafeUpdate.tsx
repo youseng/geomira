@@ -1,6 +1,7 @@
 import { useRef, useState, type RefObject } from 'react';
 import { UpdateBanner } from './about';
 import { downloadGeo, downloadText } from './backup';
+import { hasPrivateNotes } from './private-copies';
 import { prepareUpdate, type UpdateRefusal } from './update-readiness';
 import type { EditorStore } from './store';
 import type { Pwa } from './pwa';
@@ -16,6 +17,9 @@ function Backup({ refusal, store, command }: Props & { refusal: UpdateRefusal })
   const source = refusal.kind === 'text' || refusal.kind === 'command';
   return (
     <>
+      {(source || hasPrivateNotes(store.current().doc)) && (
+        <p>Backup downloads include any private notes.</p>
+      )}
       <button
         type="button"
         onClick={() => {

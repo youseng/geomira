@@ -70,6 +70,15 @@
   margin: 8px 0;
 }
 
+.file-privacy {
+  margin: 6px 10px;
+  max-width: 24ch;
+  color: var(--muted);
+  white-space: normal;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 .share-option {
   margin-top: 12px;
   border-block: 1px solid var(--border);
