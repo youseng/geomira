@@ -77,9 +77,13 @@
   text-wrap: balance;
   font-family: var(--math);
   line-height: 1.25;
-  text-shadow:
-    0 0 6px var(--canvas),
-    0 0 2px var(--canvas);
+}
+/* An infinite line can cross the question. Keep paper under the words alone. */
+.present-question > span {
+  background: var(--canvas);
+  box-shadow: 0 0 0.16em var(--canvas);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .present-controls,
