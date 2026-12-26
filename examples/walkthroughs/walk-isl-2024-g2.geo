@@ -35,7 +35,7 @@ s_3 = segment(I, L) [color=purple, layers=double]
 s_4 = segment(P, X) [color=purple, layers=first]
 s_5 = segment(P, Y) [color=purple, layers=second]
 
-Z = reflect(A, I) [color=orange, layers=double]
+Z = reflect(A, I) [color=orange, label_angle=224, label_dist=9, layers=double]
 c_BZ = segment(B, Z) [color=orange, layers=double]
 c_CZ = segment(C, Z) [color=orange, layers=double]
 
