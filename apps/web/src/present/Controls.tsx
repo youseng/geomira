@@ -1,3 +1,4 @@
+import type { MouseEventHandler } from 'react';
 import {
   canReset,
   stepCount,
@@ -20,7 +21,7 @@ interface Props extends Actions {
   readonly options: Preferences;
   readonly needsFit: boolean;
   readonly menu: boolean;
-  readonly toggle: () => void;
+  readonly toggle: MouseEventHandler<HTMLButtonElement>;
   readonly phone: boolean;
   readonly idle: boolean;
 }
