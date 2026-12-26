@@ -76,6 +76,10 @@ A document with a write-up downloads as version 2 with one JSON-quoted `@writeup
 
 Choose **Export → PDF handout…** to lay out the current figure and write-up on printable pages. The title, author and date have separate switches. Change paper, orientation, margins, type size, spacing and page numbers in the settings. Click a heading or paragraph on a page to edit that section’s Markdown. These edits belong to the handout. Reopening the preview restores the layout in the same tab while the source document is unchanged.
 
+Choose **Add all views** under **Sections** to make a diagram for each view. Consecutive views with the same drawing and framing share a diagram. Their questions appear together in the editable caption, including formulas. The diagrams use the layers and framing from Present. Saved drawing and claim marks start off, and private notes stay out of the handout. **Reset framing** returns a diagram to its prepared view.
+
+If the selected diagram is the untouched one Geomira started with, the views take its place. Otherwise they follow the selected section. Your writing and edited diagrams stay in place.
+
 For an inversion argument, click the claim that needs the second diagram, then choose **Insert diagram at cursor**. This splits the write-up there. In the new diagram, select the inversion layer or apply a saved view. Drag to frame a detail, zoom or use **Fit layers**. Each diagram has its own width, caption, layers, labels, drawing, text boxes and claim marks. Use **Move up** and **Move down** to reorder sections.
 
 **Print / Save PDF…** opens the browser’s print dialog. Choose **Save as PDF**, use the preview’s paper size and 100% scale, and turn off browser headers and footers. Both the hosted app and the downloaded HTML can compose handouts offline.
