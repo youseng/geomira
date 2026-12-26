@@ -1,0 +1,337 @@
+main {
+  min-width: 0;
+  padding: 43px 0 40px;
+  overflow-wrap: anywhere;
+}
+section + section {
+  margin-top: 62px;
+  border-top: 1px solid var(--line);
+  padding-top: 45px;
+}
+main .eyebrow {
+  color: var(--blue);
+  margin-bottom: 8px;
+}
+main p,
+li,
+figcaption {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3,
+strong,
+b,
+summary,
+th {
+  color: var(--ink);
+}
+h1,
+h2,
+h3 {
+  font: normal clamp(36px, 4.5vw, 57px)/1.1 var(--serif);
+  letter-spacing: -0.038em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(33px, 3.4vw, 47px);
+}
+h3 {
+  font-size: clamp(26px, 2.5vw, 33px);
+  margin: 32px 0 10px;
+  letter-spacing: -0.027em;
+}
+p,
+ol {
+  margin-top: 14px;
+}
+strong,
+b {
+  font-weight: 610;
+}
+.lead {
+  font-size: clamp(17px, 1.42vw, 19px);
+  line-height: 1.57;
+}
+i {
+  font: italic 1.13em var(--serif);
+}
+.actions {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-top: 21px;
+}
+.actions a:first-child {
+  gap: 11px;
+}
+.actions a:hover:not(:first-child),
+.try:hover {
+  text-decoration: underline;
+}
+.try {
+  display: inline-block;
+  margin-right: 0.38em;
+  text-decoration: underline;
+}
+ol {
+  padding: 0 0 0 1.45rem;
+}
+li::marker {
+  font-weight: 650;
+  color: var(--blue);
+}
+li {
+  padding-left: 7px;
+  margin: 10px 0;
+}
+details {
+  margin-top: 19px;
+  border-block: 1px solid var(--line);
+}
+details + details {
+  margin: 0;
+  border-top: none;
+}
+details[open] {
+  padding-bottom: 16px;
+}
+summary {
+  cursor: pointer;
+  padding: 15px 0;
+  font-weight: 600;
+}
+summary::marker {
+  color: var(--blue);
+}
+summary + p {
+  margin: 0;
+}
+figure {
+  margin: 24px 0;
+}
+figure a {
+  display: block;
+  border-radius: 9px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid var(--line);
+  cursor: zoom-in;
+  background: white;
+}
+figure a::after {
+  content: '+' / '';
+  font: 22px/26px var(--mono);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  text-align: center;
+  opacity: 0;
+}
+@media (hover: none) {
+  figure a::after {
+    opacity: 1;
+    bottom: 4px;
+    right: 4px;
+    width: 23px;
+    height: 23px;
+    line-height: 20px;
+  }
+}
+figure a:is(:focus-visible, :hover)::after {
+  opacity: 1;
+}
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+figcaption {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.compare {
+  margin: 26px 0 34px;
+  position: relative;
+}
+.compare figure {
+  margin: 0;
+}
+.switch {
+  display: flex;
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 7px #202d5119;
+  padding: 3px;
+}
+.switch button {
+  padding: 7px 13px;
+  line-height: 1.4;
+  font-size: 13px;
+  border-radius: 5px;
+}
+.switch button:hover {
+  background: var(--soft);
+}
+.switch button[aria-pressed='true'] {
+  background: var(--action);
+  color: white;
+}
+#archive .switch {
+  position: static;
+  width: max-content;
+  margin-bottom: 10px;
+  box-shadow: none;
+}
+#geogebra figure {
+  max-width: 435px;
+}
+#conditions figure {
+  max-width: 650px;
+  margin-inline: auto;
+}
+table {
+  border-collapse: collapse;
+  margin: 22px 0;
+  width: 100%;
+  font-size: 15px;
+}
+td,
+th {
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  padding: 12px;
+  vertical-align: top;
+}
+th {
+  background: var(--code);
+  font-weight: 620;
+}
+td:first-child,
+th:first-child {
+  width: 28%;
+  color: var(--ink);
+  font-weight: 550;
+}
+code,
+kbd {
+  font: 0.91em var(--mono);
+  color: var(--ink);
+  background: var(--code);
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+kbd {
+  font-size: 0.82em;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  background: var(--surface);
+}
+pre {
+  background: var(--code);
+  border: 1px solid var(--line);
+  padding: 17px 92px 17px 17px;
+  position: relative;
+  border-radius: 7px;
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+pre code {
+  font-size: 14.5px;
+  background: none;
+  padding: 0;
+}
+pre input {
+  display: block;
+  width: 100%;
+  padding: 9px;
+  margin-top: 12px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 6px;
+  font: 16px var(--mono);
+}
+pre button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  border-radius: 6px;
+  color: var(--blue);
+  padding: 7px 12px;
+}
+pre button:hover {
+  border-color: var(--blue);
+}
+footer {
+  margin-top: 48px;
+  padding-top: 21px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  font-size: 14px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  padding: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  max-width: 94vw;
+  max-height: 94dvh;
+}
+dialog::backdrop {
+  background: #061325ba;
+}
+.viewer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.viewer button {
+  padding: 7px 13px;
+  border-radius: 6px;
+}
+.viewer button:hover {
+  color: var(--blue);
+  background: var(--soft);
+}
+.scroll {
+  max-height: calc(94dvh - 60px);
+  overflow: auto;
+}
+.scroll img {
+  display: block;
+  cursor: zoom-in;
+  max-width: 100%;
+  max-height: calc(94dvh - 60px);
+  width: auto;
+  height: auto;
+}
+.scroll .full {
+  max-height: none;
+  max-width: none;
+  cursor: zoom-out;
+}

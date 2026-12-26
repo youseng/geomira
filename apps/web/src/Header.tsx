@@ -10,6 +10,7 @@ import { usePanelCeiling } from './WorkspaceActions';
 import { SrOnly } from './icons';
 import { ClaimBox, type ClaimBoxHost } from './ClaimBox';
 import { Menu, MenuItem } from './Menu';
+import { GuideLink } from './GuideLink';
 
 export interface HeaderProps {
   /** The tool search. A phone has it beside the command bar instead (ADR-0275). */
@@ -199,6 +200,7 @@ function MoreMenu(p: HeaderProps) {
           <MenuItem onClick={p.onHelp} close={close} kbd="?">
             Shortcuts and tools
           </MenuItem>
+          <GuideLink inMenu />
           <a className="menu-link" href={SINGLE_FILE ? `${SITE_URL}about.html` : 'about.html'}>
             About Geomira
           </a>

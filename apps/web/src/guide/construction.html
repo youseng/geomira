@@ -1,0 +1,195 @@
+<section
+  id="geogebra"
+  data-keywords="ggb input algebra view geometry calculator migrate macro import keyboard find tool lemoine drag"
+>
+  <div class="eyebrow">Moving your work</div>
+  <h2>From GeoGebra</h2>
+  <p>
+    Geomira opens <code>.geo</code> files. A <code>.ggb</code> file needs to be rebuilt. In
+    GeoGebra, use the Construction Protocol to identify the free points, the dependencies and the
+    chosen intersections. Recreate those in order. Leave the styles until the figure passes a drag
+    test.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>In GeoGebra</th>
+        <th>In Geomira</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Input bar</td>
+        <td>
+          Press <kbd>/</kbd> on the canvas. Enter one construction or several separated by
+          semicolons.
+        </td>
+      </tr>
+      <tr>
+        <td>Algebra View</td>
+        <td>
+          <strong>Objects</strong> lists definitions. Click a name to give it to a tool. This works
+          for maps, even without a visible object.
+        </td>
+      </tr>
+      <tr>
+        <td>Construction Protocol</td>
+        <td>
+          <strong>Text</strong> is the editable construction. Put each definition above the lines
+          that use it. Use <strong>Views</strong> to show selected stages.
+        </td>
+      </tr>
+      <tr>
+        <td>Intersect</td>
+        <td>Use <code>other(A)</code> to <a href="#intersection">exclude a known crossing</a>.</td>
+      </tr>
+      <tr>
+        <td>Point on Object</td>
+        <td>
+          Place a glider with <code>D = on(segment(A, B), 1/3)</code>. Use
+          <a href="#conditions">a condition</a> to determine D from other objects.
+        </td>
+      </tr>
+      <tr>
+        <td>Reflect about Circle</td>
+        <td>
+          Build <code>f = inversion(w)</code>, then <code>Q = apply(f, P)</code> for one point or a
+          <a href="#inversion">derived layer</a> for the whole figure.
+        </td>
+      </tr>
+      <tr>
+        <td>Locus</td>
+        <td>In <a href="#trace">Trace</a>, choose the target first and the moving point second.</td>
+      </tr>
+      <tr>
+        <td>Create New Tool</td>
+        <td>Select the outputs and choose <a href="#tools">Make a tool</a>.</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3>Rebuild a triangle by its data</h3>
+  <p>
+    In a fresh drawing, use <strong>Copy</strong> below to join these lines for the command bar. If
+    the browser blocks copying, copy the selected line manually. Paste it in the command bar and
+    press Enter. Drag A and check that the angle bisector still passes through I.
+  </p>
+  <pre data-run="arc"><code>A = (-1, 4)
+B = (-4, 0)
+C = (3, 0)
+abc = polygon(A, B, C)
+g = circumcircle(A, B, C)
+I = incenter(A, B, C)
+l = line(A, I)</code></pre>
+  <p>
+    If you only need a starting triangle, enter <code>A B C acute</code> instead of the three
+    coordinates. For a less familiar tool, try <strong>Find a tool</strong> with
+    <code>Lemoine</code> or a Kimberling number such as <code>X(8)</code>. The result gives the
+    construction syntax.
+  </p>
+  <figure>
+    <a href="guide/lemoine.png"
+      ><img
+        src="/guide/lemoine.png"
+        width="433"
+        height="167"
+        loading="lazy"
+        alt="Search result for Lemoine. The Symmedian point entry shows its shortcut and the command symmedian_point(A, B, C)."
+    /></a>
+    <figcaption>Searching for a traditional name also finds the command.</figcaption>
+  </figure>
+</section>
+
+<section
+  id="intersection"
+  data-keywords="intersect other second crossing tangent branch near far selector arc"
+>
+  <div class="eyebrow">Branch choices</div>
+  <h2>Keep the second intersection</h2>
+  <p>
+    Let AI meet the circumcircle again at D. As A moves, “the lower crossing” can change. “The
+    crossing other than A” stays meaningful. Continue the triangle above with these two commands.
+  </p>
+  <pre data-run="arc"><code>D = intersect(l, g, other(A))
+k = circle(D, I)</code></pre>
+  <figure>
+    <a href="guide/arc.png"
+      ><img
+        src="/guide/arc.png"
+        width="1012"
+        height="652"
+        loading="lazy"
+        alt="The second intersection D is selected by other(A) in Text. The red circle centred at D passes through B, I and C."
+    /></a>
+    <figcaption>
+      The text panel shows the dependency on A. The red circle suggests DB = DI = DC.
+    </figcaption>
+  </figure>
+  <p>
+    <a class="try" href="./#example-guide/arc" target="_blank" rel="noreferrer">Open arc example</a>
+    Drag B until the triangle becomes obtuse. Does D still bisect the arc BC away from A? Try the
+    <a href="#claims">two length checks</a>.
+  </p>
+  <details>
+    <summary>What if I know the side or the order instead?</summary>
+    <p>
+      <code>near(P)</code> chooses the nearer candidate. Use a reference point independent of the
+      answer. For a line and circle, <code>along(+)</code> chooses the crossing farther along the
+      line’s direction. Reversing the two defining points reverses that order. An intersection on a
+      segment can disappear past an endpoint. Use <code>line(B, C)</code> when the extension is
+      allowed.
+    </p>
+  </details>
+</section>
+
+<section
+  id="conditions"
+  data-keywords="move such that snap locus loci distance glider constraints equal angle"
+>
+  <div class="eyebrow">Placement</div>
+  <h2>Keep a condition or snap once</h2>
+  <p>
+    In the triangle from the previous example, put a point P on BC equidistant from A and B. This
+    definition keeps solving for P as the vertices move.
+  </p>
+  <pre data-run="arc"><code>P lies on segment BC such that PA = PB</code></pre>
+  <p>
+    Drag A far enough that the perpendicular bisector of AB misses segment BC. P becomes undefined.
+    That tells you the requested segment no longer contains a solution. In <strong>Text</strong>,
+    look for <code>condition_member</code> on the line defining P. The preceding lines describe the
+    paths used to find it.
+  </p>
+  <h3>Find a configuration to study</h3>
+  <p>
+    <a class="try" href="./#example-guide/snap" target="_blank" rel="noreferrer"
+      >Open two positions</a
+    >
+    Here M is the midpoint of AB. We want AB = AC and 2AM = 2. Zoom out until there is room for a
+    second triangle below BC. Enter this as one command.
+  </p>
+  <pre data-run="snap"><code>Move A such that AB = AC and 2AM = 2</code></pre>
+  <figure>
+    <a href="guide/snap.png"
+      ><img
+        src="/guide/snap.png"
+        width="740"
+        height="704"
+        loading="lazy"
+        alt="Move such that shows two intersections between the perpendicular bisector of BC and the radius-two circle about B, with the upper one selected."
+    /></a>
+    <figcaption>
+      The solid line represents AB = AC. The dashed circle represents 2AM = 2. Their intersections
+      give A at (0, ±√3).
+    </figcaption>
+  </figure>
+  <p>
+    Select a crossing in <strong>Found positions</strong>, or click near it. Choose
+    <strong>Snap point</strong> and inspect the residuals. This saves coordinates in one undoable
+    edit. A remains free, so a later drag can break both equalities.
+  </p>
+  <p>
+    The search is numerical and covers the visible area. If you see one solution, pan and zoom out
+    before trying again. To edit the conditions individually, choose
+    <strong>Points → Move such that</strong>, select the free point and use
+    <strong>Add condition</strong> and <strong>Plot conditions</strong>.
+  </p>
+</section>

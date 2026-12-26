@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Olympiad guide · Geomira</title>
+    <meta
+      name="description"
+      content="Move from GeoGebra to Geomira. Invert a whole figure, control intersections, snap to conditions, trace a locus and build reusable olympiad constructions."
+    />
+    <script>
+      try {
+        const scheme = localStorage.getItem('geomira.scheme');
+        if (scheme === 'light' || scheme === 'dark')
+          document.documentElement.dataset.scheme = scheme;
+      } catch {}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/guide/guide.css" />
+    <link rel="stylesheet" href="/src/guide/reading.css" />
+    <link rel="stylesheet" href="/src/guide/responsive.css" />
+    <link rel="stylesheet" href="/src/guide/print.css" />
+    <script type="module" src="/src/guide/reader.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#inversion">Skip to the guide</a>
+    <header>
+      <div class="masthead">
+        <a href="./" class="brand" aria-label="Geomira">
+          <svg aria-hidden="true" viewBox="0 0 44 44">
+            <circle cx="22" cy="22" r="18.5" />
+            <path d="M17 4.19 5.5 30.37H38.5Z" />
+            <g fill="currentColor">
+              <circle cx="17" cy="4.19" r="2" />
+              <circle cx="5.5" cy="30.37" r="2" />
+              <circle cx="38.5" cy="30.37" r="2" />
+            </g>
+          </svg>
+          <span>Geom<em>ira</em></span></a
+        >
+        <span class="edition">Olympiad guide</span>
+        <a class="reference" href="https://github.com/youseng/geomira/blob/main/docs/language.md"
+          >Language reference</a
+        >
+        <button id="contents" aria-controls="index" aria-expanded="false" hidden>Contents</button>
+        <a class="editor" href="./" target="_blank" rel="noreferrer"
+          >Open editor <span aria-hidden="true"></span
+        ></a>
+      </div>
+    </header>
+    <div class="layout">
+      <aside id="index">
+        <div class="search" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15.5 15.5 6 6" />
+          </svg>
+          <input
+            type="search"
+            aria-label="Find in the guide"
+            placeholder="Find a topic or tool"
+            autocomplete="off"
+          />
+          <kbd>/</kbd>
+        </div>
+        <div class="eyebrow">In this guide</div>
+        <nav aria-label="Guide chapters">
+          <a href="#inversion">Invert a whole figure</a>
+          <a href="#geogebra">From GeoGebra</a>
+          <a href="#intersection">Second intersections</a>
+          <a href="#conditions">Points and conditions</a>
+          <a href="#trace">Trace a locus</a>
+          <a href="#tools">Reusable tools</a>
+          <a href="#claims">Test a conjecture</a>
+          <a href="#archive">Contest diagrams</a>
+          <a href="#present">Present and share</a>
+        </nav>
+        <p id="empty" role="status" hidden>
+          No chapters match. Try a tool name or clear the search.
+        </p>
+        <div class="references">
+          <div class="eyebrow">Reference</div>
+          <a href="https://github.com/youseng/geomira/blob/main/docs/tools.md">Tool signatures</a>
+          <a href="https://github.com/youseng/geomira/blob/main/docs/workspace.md"
+            >Workspace controls</a
+          >
+          <a href="./#shortlist" target="_blank" rel="noreferrer">Contest archive</a>
+        </div>
+      </aside>
+      <main>
+        <!-- guide chapters -->
+        <footer>
+          <a href="#inversion">Back to the first example</a
+          ><a href="https://github.com/youseng/geomira/blob/main/docs/present.md">Coach controls</a>
+        </footer>
+      </main>
+    </div>
+    <dialog aria-label="Screenshot">
+      <div class="viewer">
+        <button type="button" id="zoom">Actual size</button
+        ><button type="button" id="close">Close</button>
+      </div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Enlarged view"><img alt="" /></div>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,325 @@
+<section
+  id="trace"
+  data-keywords="trace locus slider envelope locus equation points conjecture sweep animation"
+>
+  <div class="eyebrow">IMO 2018 · Problem 1</div>
+  <h2>Trace a locus</h2>
+  <p>
+    <a class="try" href="./#examples/imo-2018-p1" target="_blank" rel="noreferrer"
+      >Preview IMO 2018 P1</a
+    >
+    Choose <strong>Open example</strong> and read <strong>Write-up</strong>. D slides on AB, and E
+    follows so that AD = AE. What path does the midpoint of FG follow?
+  </p>
+  <pre data-run="trace"><code>X = midpoint(F, G)
+O = circumcenter(A, B, C)</code></pre>
+  <ol>
+    <li>
+      Choose <strong>Points → Trace</strong>. Set <strong>Target</strong> to X and
+      <strong>Moving point</strong> to D. D already has a path, so you can choose
+      <strong>Draw trace</strong>.
+    </li>
+    <li>
+      Use <strong>Sweep D</strong> or drag the slider. Click a point on the trace to recover the
+      corresponding position of D. Try predicting the line before reading the fit.
+    </li>
+  </ol>
+  <figure>
+    <a href="guide/trace.png"
+      ><img
+        src="/guide/trace.png"
+        width="1146"
+        height="722"
+        loading="lazy"
+        alt="Trace reports a likely line for X. The sampled path goes through O and is parallel to the angle bisector at A."
+    /></a>
+    <figcaption>
+      The blue trace suggests a line through O parallel to the bisector of ∠BAC. A numerical fit can
+      miss gaps or other branches.
+    </figcaption>
+  </figure>
+  <p>
+    Since X is the midpoint of a chord, OX is perpendicular to FG when O and X are distinct. What
+    does the direction of the fitted line suggest about DE? Pay special attention to the case X = O.
+  </p>
+</section>
+<section
+  id="tools"
+  data-keywords="macro custom construction command reusable tool ratio apollonius"
+>
+  <div class="eyebrow">Repeated constructions</div>
+  <h2>Make a reusable tool</h2>
+  <p>
+    For fixed A and B, construct the locus of X satisfying XA = <i>k</i> · XB. The internal and
+    external division points P and Q give a diameter of the circle of Apollonius. One tool can cover
+    every positive ratio except 1.
+  </p>
+  <p>
+    <a class="try" href="./#example-guide/ratio" target="_blank" rel="noreferrer"
+      >Open ratio tool</a
+    >
+    In <strong>Text</strong>, change the final argument in <code>c = apollonius(A, B, 2)</code> to
+    3. Drag X around the new circle.
+  </p>
+  <figure>
+    <a href="guide/ratio.png"
+      ><img
+        src="/guide/ratio.png"
+        width="1070"
+        height="682"
+        loading="lazy"
+        alt="The Text panel defines apollonius with two points and a number. The diagram shows the two segments XA and XB in ratio two to one."
+    /></a>
+    <figcaption>The call draws the result circle. P and Q stay inside the tool.</figcaption>
+  </figure>
+  <h3>Write the definition once</h3>
+  <p>
+    Insert this block in <strong>Text</strong> above the first call. The default ratio is 2. For
+    <i>k</i> = 1 the denominator for Q vanishes and the locus is the perpendicular bisector of AB.
+  </p>
+  <pre><code>command apollonius(A: point, B: point, k: number = 2) "Points X with XA = k·XB"
+  P = divide(A, B, k / (1 + k))
+  Q = divide(A, B, k / (k - 1))
+  result c = diameter_circle(P, Q)
+end</code></pre>
+  <p>
+    To show a helper, enter <code>Y = apollonius.P(A, B, 2)</code> in the command bar. If you change
+    the ratio, use that same ratio in the helper call.
+  </p>
+  <h3>Start from a drawing instead</h3>
+  <p>
+    Select the outputs of a construction you have already drawn, then choose
+    <strong>Make a tool</strong>. Review the objects it will ask for. Keep
+    <strong>Result</strong> checked only for outputs you want to see. Give the tool a name and test
+    it on another triangle. To use an existing example, open <strong>My tools → Examples</strong>.
+  </p>
+</section>
+<section
+  id="claims"
+  data-keywords="claim numerical angle directed degree discovery beta find hunt special positions"
+>
+  <div class="eyebrow">Checking a diagram</div>
+  <h2>Test a conjecture</h2>
+  <p>
+    Return to the <a href="#intersection">arc example</a>. Run these claims in the command bar. The
+    diagram marks equal lengths and <strong>Objects → Claims</strong> records the current verdicts.
+  </p>
+  <pre data-run="arc"><code>claim DB = DI
+claim DC = DI</code></pre>
+  <figure>
+    <a href="guide/facts.png"
+      ><img
+        src="/guide/facts.png"
+        width="1020"
+        height="694"
+        loading="lazy"
+        alt="The two equalities are both marked True in the Claims section of Objects. Tick marks pair each segment with DI."
+    /></a>
+    <figcaption>
+      “In this figure” describes the position you can see. Drag a vertex and watch the verdicts
+      update.
+    </figcaption>
+  </figure>
+  <p>
+    Move A through acute and obtuse configurations. A true verdict describes this drawing. To
+    justify the observation, compare the angles subtended by the arcs and use the two internal
+    bisectors. If a verdict becomes undefined, inspect the first missing object in
+    <strong>Objects</strong>.
+  </p>
+  <h3>Read angles consistently</h3>
+  <p>
+    <code>angle(A, B, C)</code> is the ordinary angle at B in degrees, between 0 and 180 inclusive.
+    <code>dangle(A, B, C)</code> turns counterclockwise from BA to BC modulo 180°. On a cyclic
+    quadrilateral, directed angles let you compare the same chord from opposite sides.
+  </p>
+  <details>
+    <summary>Search for relations or a special position</summary>
+    <p>
+      Enable <strong>View → Settings → Discovery (beta)</strong>. Enter <code>find</code> for
+      relations or <code>hunt</code> for special positions. Choose <strong>View</strong> to preview
+      a position without replacing the drawing. A search may miss a relation. Check the domain and
+      the chosen intersections before keeping a finding.
+    </p>
+  </details>
+</section>
+<section
+  id="archive"
+  data-keywords="contest archive shortlist ISL IGO statement paper IMO olympiad sum geometry measurement glider motion"
+>
+  <div class="eyebrow">IMO 2023 · Problem 6</div>
+  <h2>Keep an angle sum at 480°</h2>
+  <p>
+    <a class="try" href="./#examples/imo-2023-p6" target="_blank" rel="noreferrer"
+      >Preview IMO 2023 P6</a
+    >
+    Read <strong>Statement</strong>, then choose <strong>Open example</strong>. Two of the three
+    points on the medians can slide. Before moving one, predict how the third point must respond.
+  </p>
+  <ol>
+    <li>
+      In <strong>Text</strong>, find γ. It subtracts the first two angles from 480°. Geomira uses γ
+      to locate C₁ on the perpendicular bisector of AB. Of the two positions giving that angle, it
+      takes the one nearer C.
+    </li>
+    <li>
+      Measure all three angles from their vertices. Enter this in the command bar and open
+      <strong>Objects → Measurements</strong>.
+    </li>
+  </ol>
+  <pre
+    data-run="archive"
+  ><code>total = angle(B, A_1, C) + angle(C, B_1, A) + angle(A, C_1, B)</code></pre>
+  <div class="compare" role="group" aria-label="Compare angle measurements">
+    <div class="switch" hidden>
+      <button aria-pressed="true">Before</button>
+      <button aria-pressed="false">After dragging</button>
+    </div>
+    <figure>
+      <a href="guide/sum.png"
+        ><img
+          src="/guide/sum.png"
+          width="1110"
+          height="767"
+          loading="lazy"
+          alt="The diagram of IMO 2023 P6 with γ at 171.15 degrees and the total at 480.00 in Measurements."
+      /></a>
+      <figcaption>At the start γ is 171.15°. Find A₁ just above the midpoint of BC.</figcaption>
+    </figure>
+    <figure>
+      <a href="guide/moved.png"
+        ><img
+          src="/guide/moved.png"
+          width="1110"
+          height="767"
+          loading="lazy"
+          alt="A₁ has moved up toward A. The three circles have changed and the total is still 480.00."
+      /></a>
+      <figcaption>
+        After a short drag towards A, γ has risen from 171.15° to 178.01°. The sum still reads
+        480.00°.
+      </figcaption>
+    </figure>
+  </div>
+  <p>
+    Drag A₁ a little towards A. Stop before γ reaches 180°. Beyond that limit there is no interior
+    C₁ giving the requested angle. Also check that A₁B₁C₁ stays scalene. A correct angle sum alone
+    cannot guarantee that.
+  </p>
+  <details>
+    <summary>How do I find a different paper?</summary>
+    <p>
+      Open <strong>ISL Examples</strong> and type an exact code, such as
+      <a href="./#examples/igo-2025-e1" target="_blank" rel="noreferrer">IGO 2025 E1</a>. This
+      switches the collection for you. Use <strong>Statement</strong> to read first or
+      <strong>Diagram</strong> to inspect the figure. A preview leaves your drawing in place.
+    </p>
+    <figure>
+      <a href="guide/catalogue.png"
+        ><img
+          src="/guide/catalogue.png"
+          width="870"
+          height="640"
+          loading="lazy"
+          alt="The Examples window showing IGO 2025 Elementary P1 with the two unknown angles marked in the Isfahan tilework."
+      /></a>
+      <figcaption>Use E, I or A for the Elementary, Intermediate or Advanced IGO paper.</figcaption>
+    </figure>
+    <p>
+      After opening a problem, check <strong>Write-up</strong> for the source and any instructions
+      for restoring special positions. A source may include solutions.
+    </p>
+  </details>
+</section>
+<section
+  id="present"
+  data-keywords="export tikz latex asymptote aops pdf file share lesson coach present write-up"
+>
+  <div class="eyebrow">At the board</div>
+  <h2>Present and share</h2>
+  <p>
+    <a class="try" href="./#example-guide/lesson" target="_blank" rel="noreferrer"
+      >Open two-step lesson</a
+    >
+    Choose <strong>Present</strong>. Ask the class which two points determine the image of the blue
+    circle. Drag B, then press <kbd>→</kbd> to see the line through B* and C*. Press <kbd>R</kbd> to
+    restore the prepared positions in this view. Choose
+    <strong>Exit → Return to editor</strong> when you finish. The original construction stays
+    intact.
+  </p>
+  <h3>Prepare your own reveal</h3>
+  <ol>
+    <li>
+      Start with the
+      <a href="./#example-guide/images" target="_blank" rel="noreferrer">finished inversion</a>. At
+      the top of <strong>Layers</strong>, keep <b>main</b> checked and uncheck <b>image</b>. In
+      <strong>Views</strong>, name the view <i>predict</i> and click <strong>Save view</strong>.
+    </li>
+    <li>
+      Click <i>predict</i> to expand it. Enter the class prompt in <strong>Question</strong>. Use
+      <strong>Private note</strong> for a reminder to yourself.
+    </li>
+    <li>
+      Check <b>image</b> at the top of the panel. Leave the switches inside <i>predict</i> alone.
+      Save a second view called <i>reveal</i>. Select <i>predict</i> again before pressing
+      <strong>Present</strong>.
+    </li>
+  </ol>
+  <figure>
+    <a href="guide/lesson.png"
+      ><img
+        src="/guide/lesson.png"
+        width="1020"
+        height="760"
+        loading="lazy"
+        alt="The editor shows the predict view with only main visible, a public question and a private reminder. The reveal thumbnail includes both layers."
+    /></a>
+    <figcaption>
+      A question stays on the board until the next question. The shared example omits the private
+      note shown here.
+    </figcaption>
+  </figure>
+  <h3>Choose what to send</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Destination</th>
+        <th>Choose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Another editor session</td>
+        <td>
+          Click the file name and save a <code>.geo</code> copy. Keep this author copy private if it
+          contains teaching notes.
+        </td>
+      </tr>
+      <tr>
+        <td>Students</td>
+        <td>
+          Use <strong>Share</strong> for a link or <strong>Export → Share .geo file</strong> with
+          private notes off. The drawing can still contain hidden answer layers.
+        </td>
+      </tr>
+      <tr>
+        <td>Handout</td>
+        <td>
+          <strong>Export → PDF handout → Add all views</strong>. Check the reveals before printing.
+          Matching consecutive drawings share a caption.
+        </td>
+      </tr>
+      <tr>
+        <td>LaTeX or AoPS</td>
+        <td>
+          Choose <strong>TikZ → Snippet</strong> inside a LaTeX document, or
+          <strong>Asymptote → AoPS (olympiad.asy)</strong> for a forum post.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    Examples in this guide open in a new tab. Save a copy of work you want to keep before editing a
+    linked example. The file menu offers <strong>Restore previous figure</strong> when a previous
+    autosave is available.
+  </p>
+</section>
