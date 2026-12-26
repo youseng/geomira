@@ -20,10 +20,10 @@ A = (-2, 4.6)
 B = (-4, 0) [label_angle=30, label_dist=9]
 C = (4, 0)
 abc = polygon(A, B, C)
-ω = excircle(A, B, C) [color=blue, label="ω"]
+ω = excircle(A, B, C) [color=blue, label="ω", label_angle=285, label_dist=6]
 J = center(ω) [layers=mark]
-D = foot(J, B, C) [label_angle=100, label_dist=9]
-E = foot(J, C, A)
+D = foot(J, B, C) [label_angle=100, label_dist=6]
+E = foot(J, C, A) [label_angle=200, label_dist=6]
 F = foot(J, A, B)
 s_1 = segment(A, D) [color=gray]
 s_2 = segment(A, E) [color=gray]
@@ -46,7 +46,7 @@ jn = segment(J, N) [color=purple, layers=chord]
 dt = segment(D, T) [color=purple, layers=chord]
 
 O = midpoint(A, J) [label_angle=218, label_dist=9, layers=mid]
-X = midpoint(P, Q) [label_angle=138, label_dist=9, layers=mid]
+X = midpoint(P, Q) [label_angle=155, label_dist=7, layers=mid]
 mx = line(M, X) [color=orange, dash=dashed, layers=mid]
 
 K = center(v) [color=teal, layers=scale]

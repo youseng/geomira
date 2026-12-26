@@ -28,8 +28,8 @@ D = on(bis, 0.63) [label_angle=230, label_dist=9]
 
 bd = segment(B, D) [color=gray]
 cd = segment(C, D) [color=gray]
-E = intersect(line(A, C), rotate(line(D, A), D, -angle(B, C, D))) [label_angle=80, label_dist=8]
-F = intersect(line(A, B), rotate(line(D, A), D, angle(D, B, C))) [label_angle=200, label_dist=13]
+E = intersect(line(A, C), rotate(line(D, A), D, -angle(B, C, D))) [label_angle=70, label_dist=6]
+F = intersect(line(A, B), rotate(line(D, A), D, angle(D, B, C))) [label_angle=105, label_dist=6]
 de = segment(D, E) [color=gray]
 df = segment(D, F) [color=gray]
 X = intersect(line(A, C), perp_bisector(B, C))
