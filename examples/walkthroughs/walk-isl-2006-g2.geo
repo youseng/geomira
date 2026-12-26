@@ -16,10 +16,10 @@
 
 A = (-5, 0)
 B = (5, 0)
-D = (-3, 12)
+D = (-3, 11)
 C = on(segment(D, translate(B, A, D)), 1/2)
 q = polygon(A, B, C, D)
-K = on(segment(A, B), 7/20)
+K = on(segment(A, B), 2/5)
 L = on(segment(D, C), dist(A, K)/dist(A, B))
 s_1 = segment(K, L) [color=gray]
 P on segment KL such that angle APB = angle BCD, closest to K

@@ -20,7 +20,7 @@ E = spiral(D, A, B, A, C)
 q = polygon(A, B, C, D, E)
 s_1 = segment(A, C) [color=gray]
 s_2 = segment(A, D) [color=gray]
-P = intersect(line(B, D), line(C, E))
+P = intersect(line(B, D), line(C, E)) [label_angle=225]
 s_3 = segment(B, D) [color=teal]
 s_4 = segment(C, E) [color=teal]
 m = line(A, P) [color=purple, layers=median]

@@ -24,7 +24,7 @@ w = circumcircle(A, B, C) [color=gray]
 M_a = midpoint(B, C)
 T_a = intersect(perp_bisector(B, C), w, opposite_side(A, line(B, C)))
 ω_a = diameter_circle(M_a, T_a) [color=blue]
-M_b = midpoint(C, A)
+M_b = midpoint(C, A) [label_angle=105]
 T_b = intersect(perp_bisector(C, A), w, opposite_side(B, line(C, A)))
 ω_b = diameter_circle(M_b, T_b) [color=teal]
 M_c = midpoint(A, B)
