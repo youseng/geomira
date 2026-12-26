@@ -44,7 +44,7 @@ smallcase = polygon(B_1, P_1, T_1, Q_1) [color=teal, layers=example]
 b_1 = segment(B_1, T_1) [color=purple, layers=example]
 
 outercase = circumcircle(A_1, B_1, C_1) [color=gray, layers=cases]
-innercase = circumcircle(B_1, P_1, Q_1) [color=blue, label="ω", layers=cases]
+innercase = circumcircle(B_1, P_1, Q_1) [color=blue, label="ω", label_angle=165, label_dist=9, layers=cases]
 O_1 = center(outercase) [label="O", layers=cases]
 V_1 = center(innercase) [label="V", layers=cases]
 
