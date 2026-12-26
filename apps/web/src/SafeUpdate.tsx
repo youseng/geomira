@@ -54,11 +54,11 @@ export function SafeUpdate(props: Props) {
     const generation = ++attempt.current;
     try {
       const issue = await prepareUpdate(props.store, () => props.command.current?.value ?? '');
-      if (generation !== attempt.current) return;
+      if (generation !== attempt.current || props.store.textDraft.presenting) return;
       setRefusal(issue);
       if (issue === null) props.pwa.applyUpdate(() => undefined);
     } catch (e) {
-      if (generation !== attempt.current) return;
+      if (generation !== attempt.current || props.store.textDraft.presenting) return;
       setRefusal({
         kind: 'save',
         message: `Saving could not finish: ${String(e)}. Keep this page open and download a backup.`,

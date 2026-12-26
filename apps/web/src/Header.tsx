@@ -3,6 +3,7 @@ import { useExampleBrowser } from './ExampleBrowser';
 import { CLAIM_TESTING } from './features';
 import { FORMATS, type ExportFormat } from '@geomira/export/formats';
 import { SINGLE_FILE, SITE_URL } from './build-info';
+import { usePresent } from './present/Host';
 import { HeaderIcon } from './HeaderIcon';
 import { usePanelCeiling } from './WorkspaceActions';
 import { SrOnly } from './icons';
@@ -73,11 +74,43 @@ function History(p: HeaderProps) {
   );
 }
 
-function ViewMenu(p: HeaderProps) {
+function PresentButton({ close }: { close?: () => void }) {
+  const entry = usePresent();
+  if (!entry || entry.phone !== (close !== undefined)) return null;
   return (
-    <Menu label="View" glyph="view" title="View and workspace">
+    <button
+      type="button"
+      className={close ? 'present-item' : 'tb present-trigger'}
+      title="Present"
+      aria-label="Present"
+      disabled={entry.disabled}
+      data-draft-anchor
+      onMouseDown={(event) => {
+        event.preventDefault();
+      }}
+      onClick={() => {
+        close?.();
+        entry.begin();
+      }}
+    >
+      {!close && <HeaderIcon name="present" />}
+      <span>Present</span>
+    </button>
+  );
+}
+
+function ViewMenu(p: HeaderProps) {
+  const entry = usePresent();
+  return (
+    <Menu
+      label="View"
+      glyph="view"
+      title="View and workspace"
+      holdDraft={entry?.phone ? entry.hold : undefined}
+    >
       {(close) => (
         <>
+          <PresentButton close={close} />
           <MenuItem onClick={p.onFit} close={close} kbd="0">
             Fit the figure
           </MenuItem>
@@ -233,6 +266,7 @@ export function Header(p: HeaderProps) {
         <div className="header-actions">
           <ExamplesButton browse={browse} />
           <ViewMenu {...p} />
+          <PresentButton />
           {p.panels && <PanelToggle panels={p.panels} />}
           <span className="bar-divider" />
           <ShareButton onShare={p.onShare} />
