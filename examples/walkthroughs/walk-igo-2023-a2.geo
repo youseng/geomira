@@ -17,6 +17,7 @@
 B = (-4, 0)
 C = (4, 0)
 # A is a numerical position. After dragging, M can leave the circle through X, I and Y.
+# Guided lesson for igo-2023-a2
 # Move A such that M lies on circle XIY
 A = (-2, 5.069822272768111)
 abc = polygon(A, B, C)

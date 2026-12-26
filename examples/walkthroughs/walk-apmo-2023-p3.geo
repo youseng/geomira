@@ -24,9 +24,11 @@ q = polygon(A, B, C, D)
 W = on(segment(A, B), 3/10) [label_angle=90]
 X = on(segment(B, C), 3/5) [label_angle=0, label_dist=13]
 # T places Y and Z by parallels. When moving T keep both points inside their sides.
+# Guided lesson for apmo-2023-p3
 # Move T such that dist(U, line(A, B)) = dist(V, line(A, B)) and dist(U, line(A, D)) = dist(V, line(A, D))
-Y = reflect(W, midpoint(A, C)) [label_angle=90]
-Z = reflect(X, midpoint(A, C))
+T = (3/2, 1) [hidden]
+Y = intersect(parallel(T, line(B, C)), segment(C, D)) [label_angle=90]
+Z = intersect(parallel(T, line(A, B)), segment(D, A))
 r = polygon(W, X, Y, Z) [color=purple]
 I_1 = incenter(A, W, Z)
 I_2 = incenter(B, X, W)
