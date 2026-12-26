@@ -13,7 +13,7 @@
 @view step_4 [layers=main,outer,second,links,-half,-other,-ends] [ask="Since YZ bisects the angle between BC and AK, what does that say about triangle OMS?"] [note="Turning the three lines by a right angle preserves the bisector relation. MS makes equal angles with OM and OS. The two base angles at M and S must therefore agree, since they cannot be supplementary in a triangle. Thus OS = OM. As OM is the radius of circle ABC, S lies on that circle."]
 @view step_5 [layers=main,outer,second,links,half,-other,-ends] [ask="S lies on circle ABC. Take an arc midpoint N of YZ on circle APYZ. Why does AN also bisect the lines AP and AM?"] [note="N lies on MS because NY = NZ. Use directed angles modulo 180°. The central angle in circle APYZ gives 2∠PAN = ∠PSN = ∠PSM. On circle ABC the last angle is ∠PAM. This says AN is a bisector of lines AP and AM as well as of AY and AZ."]
 @view step_6 [layers=main,outer,-second,-links,-half,other,-ends] [ask="AY and AZ are symmetric about a bisector of AP and AM. Does the same argument work for AW and AX?"] [note="Yes. The second chord WX uses the other bisector of the lines BC and AK. Its perpendicular still makes equal angles with OM and the line from O to the center of APWX. That center is on circle ABC by the same isosceles triangle argument. Both pairs of lines are therefore exchanged by the same reflection, since the two perpendicular angle bisectors act identically on unoriented lines."]
-@view step_7 [layers=main,outer,-second,-links,-half,-other,ends] [ask="Both line pairs are reflected. How can we make sure the ordinary angles agree, rather than being supplementary?"] [note="Measure each ray at A by its signed angle t from AM. All four values are between −90° and 90° because A is outside Ω and M is its center. Write p for the value of AK. Each chord contains K internally, so its two values straddle p. Their sum is between p − 90° and p + 90°. Reflection makes each sum congruent to p modulo 180°, so both are exactly p."]
+@view step_7 [layers=main,outer,-second,-links,-half,-other,ends] [ask="Both line pairs are reflected. How can we rule out a supplementary angle when we switch back to rays?"] [note="Measure each ray at A by its signed angle t from AM. All four values are between −90° and 90° because A is outside Ω and M is its center. Write p for the value of AK. Each chord contains K internally, so its two values straddle p. Their sum is between p − 90° and p + 90°. Reflection makes each sum congruent to p modulo 180°, so both are exactly p."]
 @view step_8 [layers=main,-outer,-second,-links,-half,-other,ends] [ask="We have t(W) + t(X) = t(Y) + t(Z). Which differences give the requested two angles?"] [note="Rearrange to t(Y) − t(W) = t(X) − t(Z). Both differences have magnitude less than 180°. Taking absolute values gives ∠WAY = ∠ZAX. The useful step was to convert an angle bisector into symmetry of the centers of three circles."]
 # Four ends of two bisecting chords
 
@@ -29,7 +29,7 @@ s_1 = segment(A, K) [color=gray]
 W = intersect(bisector(B, K, A), Ω, same_side(A, line(B, C)))
 X = intersect(bisector(B, K, A), Ω, other(W))
 Y = intersect(bisector(C, K, A), Ω, same_side(A, line(B, C)))
-Z = intersect(bisector(C, K, A), Ω, other(Y))
+Z = intersect(bisector(C, K, A), Ω, other(Y)) [label_angle=215, label_dist=8]
 s_2 = segment(W, X) [color=teal]
 s_3 = segment(Y, Z) [color=teal]
 s_4 = segment(A, W) [color=purple, layers=ends]
@@ -39,11 +39,11 @@ s_7 = segment(A, Z) [color=purple, layers=ends]
 
 outerRing = circumcircle(A, B, C) [color=gray, layers=outer]
 M = circumcenter(B, I, C) [color=blue, layers=outer]
-P = intersect(line(A, K), outerRing, other(A)) [color=orange, layers=outer]
+P = intersect(line(A, K), outerRing, other(A)) [color=orange, label_angle=309, label_dist=8, layers=outer]
 am = segment(A, M) [color=blue, dash=dashed, layers=outer]
 ap = segment(A, P) [color=orange, layers=outer]
 
-O = circumcenter(A, B, C) [color=gray, layers=second]
+O = circumcenter(A, B, C) [color=gray, label_angle=207, label_dist=8, layers=second]
 S = circumcenter(A, P, Y) [color=orange, layers=second]
 secondRing = circle(S, A) [color=orange, layers=second]
 
