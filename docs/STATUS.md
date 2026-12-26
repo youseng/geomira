@@ -1,6 +1,6 @@
 # STATUS
 
-## Geomira documentation (ADR-0294, ADR-0297) • NOT ACCEPTED, integrated checks in progress
+## Geomira documentation (ADR-0294, ADR-0297) • ACCEPTED
 
 ### Done
 
@@ -11,7 +11,7 @@
 
 ### Not done
 
-Full integration and publication checks remain.
+Publication and the live Pages check follow the merge.
 
 ### Known bugs
 
@@ -27,6 +27,7 @@ A screenshot records a particular viewport and theme. Compare against the contro
 
 ### Acceptance command output
 
+- [Combined verification](https://github.com/youseng/geomira/actions/runs/51939096047) at `94189a79`, `pnpm verify`. Test Files 957 passed (957), Tests 9867 passed (9867), Duration 1141.59s. Coverage 98.07% lines, 90.17% branches. No dependency violations (1643 modules, 10093 dependencies). The export checks passed.
 - Vitest, the five guide and manual suites plus the editor public interface. 51/51 passed.
 - The Pages project passed 3/3 checks against the local production build. `apps/web/e2e/documentation-pages-smoke.spec.ts` follows a documentation search to the IGO 2025 tilework statement and starts the reflection lesson. The deployment workflow runs the same check against the live site.
 - Chromium, built public site. 27/27 targeted desktop, phone, About, guide, manual and PWA cases. A separate width sweep exercised all 33 pages at 19 widths from 320 to 1920 px.
