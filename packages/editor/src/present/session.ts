@@ -25,6 +25,8 @@ export interface PresentSession {
   readonly showGhost: boolean;
   /** The drawing immediately before the last drag. Always projected against the current view. */
   readonly ghost: EditorState | null;
+  /** Only retained while dragging, so cancellation restores the previous comparison. */
+  readonly ghostBeforeDrag: EditorState | null;
 }
 
 export type PresentAction =
@@ -79,6 +81,7 @@ export function startPresent(baseline: EditorState, index?: number): PresentSess
     showSaved: false,
     showGhost: false,
     ghost: null,
+    ghostBeforeDrag: null,
   };
 }
 
@@ -121,8 +124,15 @@ function applyBoardEdit(s: PresentSession, e: Edit, env: EditorEnv): PresentSess
   };
   if (e.kind === 'viewport') return { ...s, live, camera: live.viewport };
   if (e.kind === 'dragMove' && !s.live.drag?.moved && live.drag?.moved)
-    return { ...s, live, ghost: { ...s.live, drag: null, history: EMPTY_HISTORY } };
-  if (e.kind === 'dragCancel' && s.live.drag?.moved) return { ...s, live, ghost: null };
+    return {
+      ...s,
+      live,
+      ghost: { ...s.live, drag: null, history: EMPTY_HISTORY },
+      ghostBeforeDrag: s.ghost,
+    };
+  if (e.kind === 'dragCancel' && s.live.drag?.moved)
+    return { ...s, live, ghost: s.ghostBeforeDrag, ghostBeforeDrag: null };
+  if (e.kind === 'dragEnd') return { ...s, live, ghostBeforeDrag: null };
   return { ...s, live };
 }
 
@@ -191,6 +201,7 @@ export function presentAction(s: PresentSession, a: PresentAction, env: EditorEn
             ink: [],
             focus: [],
             ghost: null,
+            ghostBeforeDrag: null,
           }
         : s;
     case 'tool':
