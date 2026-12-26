@@ -8,9 +8,7 @@
  * document edit leave.
  */
 import { LOG_LENGTH } from './state';
-
 import type { UiEdit } from './ui-edit';
-import type { Edit } from './edit';
 
 const UI_KINDS = Object.freeze({
   select: true,
@@ -21,11 +19,6 @@ const UI_KINDS = Object.freeze({
   toolValue: true,
   toolMapOnly: true,
 } satisfies Record<UiEdit['kind'], true>);
-
-/** The dispatcher and the log agree on which edits have no document effect. */
-export function isUiEdit(e: Edit): e is UiEdit {
-  return Object.hasOwn(UI_KINDS, e.kind);
-}
 
 /** Whether a log entry is a UI edit (outside the document and its history). */
 export function isUiEntry(e: unknown): boolean {

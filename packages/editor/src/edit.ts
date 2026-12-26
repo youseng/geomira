@@ -28,7 +28,7 @@ import { textBoxStep, type TextBoxEdit } from './text-box';
 import { dropCreated, liveCommit, type LiveStyle, type LiveView } from './live-style';
 import { lockedChange } from './locked';
 import { textOrder } from './order';
-import { appendLog, isUiEdit } from './log';
+import { appendLog, isUiEntry } from './log';
 import { envFor, withDocument, type EditorEnv, type EditorState } from './state';
 import { refuse, viewportProblem, type EditResult } from './result';
 import { uiEdit, type UiEdit } from './ui-edit';
@@ -318,6 +318,11 @@ function documentEdit(state: EditorState, e: DocumentEdit, env: EditorEnv): Edit
   return state.drag === null
     ? commit(state, guarded(state.doc, docStep(state.doc, e, env)), labelOf(state, e), env)
     : refuse(state, DRAGGING);
+}
+
+/** Use the same exhaustive UI-kind list for dispatch and log retention. */
+function isUiEdit(e: Edit): e is UiEdit {
+  return isUiEntry(e);
 }
 
 function apply(state: EditorState, e: Edit, env: EditorEnv): EditResult {
