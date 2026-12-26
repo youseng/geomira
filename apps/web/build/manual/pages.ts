@@ -50,7 +50,7 @@ export const chapters = [
     [
       'circles',
       'Circles and conics',
-      'common tangent radical axis similitude chord cline arc ellipse hyperbola parabola foci',
+      'common tangent radical axis similitude chord cline arc midpoint arc_midpoint semicircle ellipse hyperbola parabola focus foci directrix confocal',
     ],
     [
       'maps',

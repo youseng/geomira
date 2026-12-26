@@ -4,7 +4,7 @@ Ask a question before showing the construction that answers it. Drag a point whi
 
 ## Try a ready-made lesson
 
-1. Choose **ISL Examples → Collection → Lessons**. Select **Reflection of the orthocentre**. Choose **Present** directly from the preview. Your current work stays in the editor.
+1. Choose **Contest Problems → Collection → Lessons**. Select **Reflection of the orthocentre**. Choose **Present** directly from the preview. Your current work stays in the editor.
 2. Ask where H′ lies as A moves. Move A a little while keeping ABC acute. Press **→** once to reveal the circumcircle.
 3. Press **→** again. Only the prompt changes. Give students time to propose an angle equality before advancing to the marked angles.
 4. At the final view, press **R**. The original positions return while the final reveal stays visible.

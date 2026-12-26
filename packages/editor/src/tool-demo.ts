@@ -39,6 +39,8 @@ d = circle((4.6, 1.6), (5.5, 1.6))
 f = circle((2.6, 3.4), (3.3, 3.4))
 t = polygon((0.4, 0.4), (2, 0.6), (1, 2))
 T = reflect(l)
+k = ellipse((0.6, 1.4), (4.4, 1.4), (2.5, 3))
+s = circle(A, B, C)
 `;
 
 const PICKS: Readonly<Record<PickKind, readonly string[]>> = Object.freeze({
@@ -136,6 +138,8 @@ export function toolDemo(id: ToolId, env: EditorEnv): ToolDemo | undefined {
   if (tool === undefined || tool.steps.length === 0 || WORDS_ONLY.includes(id)) return undefined;
   if (tool.build.kind === 'none') return undefined;
   const state = createEditor(parsePortable(SAMPLE, env.registry).doc, env);
+  if (id === 'arc_midpoint') return attempt(state, tool, ['s', 'A', 'B'], env);
+  if (id === 'foci') return attempt(state, tool, ['k'], env);
   let tries = 0;
   for (const names of choices(demoSteps(tool))) {
     if (tries++ >= TRIES) return undefined;

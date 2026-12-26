@@ -212,7 +212,7 @@ async function keyboardPositions(page: Page) {
 }
 
 async function modal(page: Page, press: (target: Locator) => Promise<void>) {
-  const examples = button(page, 'ISL Examples');
+  const examples = button(page, 'Contest Problems');
   // WebKit pointer activation alone may leave focus on the preceding input.
   await examples.focus();
   await press(examples);

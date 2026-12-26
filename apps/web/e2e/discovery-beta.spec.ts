@@ -29,7 +29,9 @@ test('discovery is off by default and only the workspace setting can opt in', as
   for (const line of ['find', 'HUNT', 'discover']) {
     await input.fill(line);
     await input.press('Enter');
-    await expect(page.locator('.command-error')).toContainText('View → Settings');
+    await expect(page.locator('.command-error')).toContainText(
+      'More actions (⋯) → Discovery (beta)',
+    );
     await expect(input).toHaveValue(line);
   }
   await toggleDiscovery(page, true);
@@ -100,12 +102,19 @@ test('the keyboard setting works for the session even if the browser refuses sto
   const errors = await openApp(page, './index.html');
   const view = page.locator('.menu-view > button');
   await view.press('Enter');
+  await expect(page.getByRole('group', { name: 'Settings', exact: true })).toBeVisible();
   const setting = page.getByRole('checkbox', { name: 'Discovery (beta)' });
+  await expect(setting).toHaveCount(0);
+  await view.press('Escape');
+  const more = page.getByRole('button', { name: 'More actions', exact: true });
+  await more.press('Enter');
+  await expect(setting).toHaveCount(1);
+  await expect(setting).toHaveAccessibleDescription('What is special? · Special positions');
   await expect(setting).not.toBeChecked();
   await setting.press('Space');
   await expect(setting).toBeChecked();
   await setting.press('Escape');
-  await expect(view).toBeFocused();
+  await expect(more).toBeFocused();
   await expectEntryPoints(page, true);
   await expectJobs(page, []);
   await page.reload();

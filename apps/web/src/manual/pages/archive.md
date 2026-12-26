@@ -4,7 +4,7 @@ Use the contest code to preview the original question, open its construction and
 
 ## Look up a problem
 
-1. Choose **ISL Examples** beside the Geomira logo. The browser starts on **IMO Shortlist**. Choose another collection, **Lessons**, **Others** or **All examples**.
+1. Choose **Contest Problems** beside the Geomira logo. The browser starts on **IMO Shortlist**. Choose another collection, **Lessons**, **Others** or **All examples**.
 2. Filter by year and number or type a topic such as `excentre`. An exact code like `EGMO2025P3` can switch collections and clear conflicting filters. Use the arrow keys to move through the list.
 3. Switch between **Diagram** and **Statement** to inspect the givens before opening the file. Close the preview to keep working on your current figure. To load the problem, choose **Open example**, press Enter on the row or double-click it.
 4. Read the question in **Write-up**. Check any notes below it for choices in the construction. Before projecting a linked paper, check whether the source also contains solutions.
@@ -20,6 +20,21 @@ Use the contest code to preview the original question, open its construction and
 | [IGO 2025 E1](../#examples/igo-2025-e1)              | Elementary problem 1. Use **I** for [Intermediate](../#examples/igo-i) or **A** for Advanced. The Free group uses the Advanced paper. |
 | [China TST 2017 P28](../#examples/chinatst-2017-p28) | The 28th question in the complete selection series, from the second day of Test 5.                                                    |
 | [CMO](../#examples/cmo)                              | China Mathematical Olympiad. The archive year can be later than the competition date. CMO 2027 took place in November 2026.           |
+
+## Malaysia contests
+
+Choose [Malaysia contests](../#examples/malaysia) for all four papers or select a single competition. Numbering starts again for each competition and year. A search for `APMO` opens the international olympiad. Include `Camp` to find Malaysia’s selection test.
+
+| Code                        | Paper                              | Example                                     |
+| --------------------------- | ---------------------------------- | ------------------------------------------- |
+| [MYTST](../#examples/mytst) | Malaysian IMO Team Selection Test  | [MYTST 2023 P5](../#examples/mytst-2023-p5) |
+| [MSST](../#examples/msst)   | Malaysian Squad Selection Test     | [MSST 2025 P7](../#examples/msst-2025-p7)   |
+| [JOM](../#examples/jom)     | Junior Olympiad of Mathematics     | [JOM 2026 P2](../#examples/jom-2026-p2)     |
+| [MAPMO](../#examples/mapmo) | Malaysian APMO Camp Selection Test | [MAPMO 2025 P3](../#examples/mapmo-2025-p3) |
+
+When the problem asks you to construct the answer, the diagram leaves that work to you. The special compass problem opens with A and G.
+
+## Other selections
 
 For the US selections, distinguish **USA TST** from **USA TSTST**, which selects participants for the TST. **Balkan MO** and **JBMO** are the senior and junior papers. The index covers selected plane geometry questions. Some years have no qualifying problem.
 

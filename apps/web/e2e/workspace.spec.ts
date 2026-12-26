@@ -21,7 +21,7 @@ for (const width of [320, 390, 760, 761, 768, 820, 1024, 1131, 1440]) {
     await command(page, 'A=(0,0)');
     for (const name of [
       /^File: /u,
-      'ISL Examples',
+      'Contest Problems',
       'Undo',
       'Redo',
       'View',
@@ -31,7 +31,7 @@ for (const width of [320, 390, 760, 761, 768, 820, 1024, 1131, 1440]) {
       await usable(page, page.getByRole('button', { name, exact: true }));
     const header = page.getByRole('banner');
     // ADR-0275: zoom is under the drawing at every width, and a phone's panels have their tabs.
-    for (const name of ['ISL Examples', 'Zoom in', 'Zoom out', 'Fit', 'Figure panels']) {
+    for (const name of ['Contest Problems', 'Zoom in', 'Zoom out', 'Fit', 'Figure panels']) {
       if (name === 'Figure panels' && width <= 760) continue;
       const place = /^(Zoom|Fit)/u.test(name) ? page.getByRole('main') : header;
       const control = place.getByRole('button', { name, exact: true });
@@ -65,7 +65,7 @@ for (const width of [320, 390, 760, 761, 768, 820, 1024, 1131, 1440]) {
     if (width <= 760)
       for (const name of [
         /^File: /u,
-        'ISL Examples',
+        'Contest Problems',
         'Undo',
         'Redo',
         'View',

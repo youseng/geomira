@@ -28,8 +28,9 @@ Use **Find a tool**, **Pan**, **Panels** and **Guide** above the canvas; select 
 for **Properties**. See the [workspace guide](docs/workspace.md) for keyboard and phone controls.
 
 - **[Present a figure](docs/present.md)**. Ask a question, drag a point to try a suggestion, then reveal the next view. Press **R** to restore the figure at that view. [Try one of six lessons](docs/present.md#teach-a-ready-made-lesson) or [project to a second screen](docs/present.md#use-a-second-screen) while keeping notes private.
-- **[IMO Shortlist geometry, 2006–2025](https://youseng.github.io/geomira/#shortlist) and [IMO geometry, 1959–2026](https://youseng.github.io/geomira/#examples/imo).** Choose **ISL Examples** in the top bar. Switch to IMO for 104 main-paper diagrams, including [the three-part 1960 P7](https://youseng.github.io/geomira/#examples/imo-1960-p7). Search by code or topic and preview the diagram or statement. Read the problem in **Write-up** and check the stated goal in [**Objects → Claims**](docs/examples-source.md#claims-in-the-examples) where available. [Diagrams and official sources](docs/examples-source.md).
-- **[Iranian Geometry Olympiad](https://youseng.github.io/geomira/#examples/igo), APMO, RMM, EGMO, Balkan MO and JBMO, 2015–2026.** Find 222 more editable diagrams in **ISL Examples**. Type `IGO 2025 E1` for the Isfahan tilework, or [open its preview](https://youseng.github.io/geomira/#examples/igo-2025-e1). The questions and diagrams work offline.
+- **[IMO Shortlist geometry, 2006–2025](https://youseng.github.io/geomira/#shortlist) and [IMO geometry, 1959–2026](https://youseng.github.io/geomira/#examples/imo).** Choose **Contest Problems** in the top bar. Switch to IMO for 104 main-paper diagrams, including [the three-part 1960 P7](https://youseng.github.io/geomira/#examples/imo-1960-p7). Search by code or topic and preview the diagram or statement. Read the problem in **Write-up** and check the stated goal in [**Objects → Claims**](docs/examples-source.md#claims-in-the-examples) where available. [Diagrams and official sources](docs/examples-source.md).
+- **[Iranian Geometry Olympiad](https://youseng.github.io/geomira/#examples/igo), APMO, RMM, EGMO, Balkan MO and JBMO, 2015–2026.** Find 222 more editable diagrams in **Contest Problems**. Type `IGO 2025 E1` for the Isfahan tilework, or [open its preview](https://youseng.github.io/geomira/#examples/igo-2025-e1). The questions and diagrams work offline.
+- **[Malaysia contests](https://youseng.github.io/geomira/#examples/malaysia).** Search the Malaysian IMO and Squad Selection Tests, Junior Olympiad of Mathematics, and APMO Camp Selection Test by year and problem. See [paper dates and sources](docs/examples-source.md#malaysia-contests).
 - **[National contests and selection tests](docs/examples-source.md#national-contests-and-selection-tests) since 2015.** Browse USAMO, USA TST and TSTST, CMO, China TST, Vietnam TST and Iran TST. Try [USA TST 2020 P6](https://youseng.github.io/geomira/#examples/usatst-2020-p6) to explore the diagonals of a cyclic 100-gon.
 - **Point satisfying a condition.** In Points, enter a location and condition, or type `P lies on segment BC such that ∠APB = 45°`. Add `, closest to B` to select the nearest solution. When the valid locations form a curve, choose **Place P** and click the highlighted locus. [Conditions and examples](docs/adr/0087-point-satisfying-a-condition.md).
 - **Draw during a lecture.** Choose **Draw** from Marks or Find a tool. Pick a pen colour and width, then drag on the canvas or tap for a dot. Undo removes one stroke. Marks follow the figure as you pan or zoom and travel with **File → Save / Download .geo**.
@@ -45,6 +46,7 @@ for **Properties**. See the [workspace guide](docs/workspace.md) for keyboard an
   incenter I, orthocenter H, centroid G, nine-point center N, excenter I_a, or the
   circumcircle and incircle ω, the excircle and the nine-point circle; intersections and tangents ask which of two points you mean
   and write a selector that keeps that choice when the figure moves.
+- **Focal conics and circular arcs.** Choose two foci and a point for an ellipse or both branches of a hyperbola. Select a focus and a directrix for a parabola. Find the foci of a five-point conic, bisect an arc, or try the [worked examples](https://youseng.github.io/geomira/docs/circles.html).
 - **Honest about degeneracy.** An object that cannot be constructed is shown as undefined with
   its reason (“the circles are apart”), never drawn as garbage, and a point never jumps.
 - **Measurements.** Display distances and angles as the figure changes. Exploring a figure
@@ -122,7 +124,7 @@ figure. Entering a claim shows **True**, **False**, or **Undefined** for three s
 The marks stay on the figure. A change in that claim’s result shows it again for three seconds.
 Open **Objects → Claims** at any time to see each statement and its current result, including
 the reason for an undefined value. Claims survive saves, shares and reopening.
-Turn on **View → Settings → Discovery (beta)** to try **What is special?** and
+Turn on **More actions (⋯) → Discovery (beta)** to try **What is special?** and
 **Special positions**. Discovery starts off and can miss useful relations. [The workspace guide](docs/workspace.md#explore-a-drawing) explains the checks,
 limits and claim edits. Local and global Test controls remain internal.
 See [the Olympiad evaluation](docs/benchmarks/discovery-results.md) for the results on

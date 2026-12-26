@@ -3,12 +3,18 @@ import { expect, it } from 'vitest';
 import { parsePortable, printPortable } from '@geomira/lang/portable';
 import { layout, type DisplayList } from '@geomira/scene/display';
 import { boxesOverlap, labelBox } from '@geomira/scene/label-box';
-import { IMO_EXAMPLES, NATIONAL_EXAMPLES, REGIONAL_EXAMPLES, openingScene } from '../src/examples';
+import {
+  IMO_EXAMPLES,
+  MALAYSIA_EXAMPLES,
+  NATIONAL_EXAMPLES,
+  REGIONAL_EXAMPLES,
+  openingScene,
+} from '../src/examples';
 import { figureOf, viewportFor, FIT_MARGIN, WIDE_FIT_MARGIN } from '../src/figure';
 import { fitDrawing } from '../src/present/camera';
 import { registry } from './helpers';
 
-const archive = [...IMO_EXAMPLES, ...REGIONAL_EXAMPLES, ...NATIONAL_EXAMPLES];
+const archive = [...IMO_EXAMPLES, ...REGIONAL_EXAMPLES, ...NATIONAL_EXAMPLES, ...MALAYSIA_EXAMPLES];
 const sizes = [
   { width: 720, height: 480, margin: WIDE_FIT_MARGIN },
   { width: 1024, height: 680, margin: WIDE_FIT_MARGIN },

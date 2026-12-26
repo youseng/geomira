@@ -30,7 +30,7 @@ test('after choosing an example the canvas has the focus: a letter is no other e
   page,
 }) => {
   await openApp(page);
-  const examples = page.getByRole('button', { name: 'ISL Examples', exact: true });
+  const examples = page.getByRole('button', { name: 'Contest Problems', exact: true });
   await selectExample(page, 'euler-line');
   await expect(page.getByLabel('Geometry canvas')).toBeFocused();
   const text = page.getByLabel('Text', { exact: true });
@@ -67,13 +67,16 @@ test('the command bar completes at the cursor, also after the cursor moved by a 
   await input.click();
   await input.pressSequentially('A = (1, 1)  mid');
   const list = page.getByRole('listbox', { name: 'Completions' });
-  await expect(list).toContainText('midpoint');
+  const midpoint = list.getByRole('option', { name: /^midpoint\b/u });
+  await expect(midpoint).toBeVisible();
   const atEnd = await list.innerText();
   // Back to the word "A": the completions are for it, not for "mid".
   await input.press('Home');
   await input.press('ArrowRight');
   await expect.poll(() => list.innerText()).not.toBe(atEnd);
-  await expect(list).not.toContainText('midpoint');
+  // An A prefix now has both the Arc midpoint tool and the arc_midpoint command.
+  await expect(list.getByRole('option', { name: /^arc_midpoint\b/u })).toBeVisible();
+  await expect(midpoint).toHaveCount(0);
 });
 
 test('the completion list goes when the command bar loses the focus, and comes back', async ({

@@ -38,6 +38,7 @@ import { PRESET_CASES } from './helpers/degenerate-presets';
 import { PROJECTIVE_CASES } from './helpers/degenerate-projective';
 import { CONIC_CASES, CONIC_INTERSECT_CASES } from './helpers/degenerate-conics';
 import { CONIC_CONIC_CASES } from './helpers/degenerate-conic-conic';
+import { FOCAL_CASES } from './helpers/degenerate-focal';
 import { FOCI_CASES } from './helpers/degenerate-foci';
 import { SYMMEDIAN_POINT_CASES } from './helpers/degenerate-symmedian-point';
 import { SIMILITUDE_CASES } from './helpers/degenerate-similitude';
@@ -369,6 +370,7 @@ const CASES: Record<string, Record<string, () => void>> = {
   ...PROJECTIVE_CASES,
   ...CONIC_CASES,
   ...FOCI_CASES,
+  ...FOCAL_CASES,
   ...SIMILITUDE_CASES,
   ...COMMON_TANGENT_CASES,
   ...INFINITY_CASES,

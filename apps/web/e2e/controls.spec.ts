@@ -103,7 +103,7 @@ test('the top bar goes file, history, search, view, output, with one filled butt
     await at('Undo'),
     await at('Redo'),
     search?.x ?? Number.NaN,
-    await at('ISL Examples'),
+    await at('Contest Problems'),
     await at('View'),
     await at('Figure panels'),
     await at('Share'),

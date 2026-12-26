@@ -131,6 +131,14 @@ const THROUGH_FIVE: readonly Guarantee[] = [
   g('equal', 0, t('on', R, ONE, { lit: '0' })),
 ];
 
+/** Focal conics and the two possible circular arcs (ADR-0307). */
+const FOCAL: readonly Guarantee[] = [
+  g('on', 2, R),
+  g('equal', 2, t('on', R, ONE, { lit: '0' })),
+  g('equal', t('conic_center', R), t('midpoint', 0, 1)),
+];
+const ARC_ENDS: readonly Guarantee[] = [...ON_FIRST, g('length', 1, R, R, 2, ONE)];
+
 export const POLAR: readonly Guarantee[] = [g('perpendicular', R, t('line', t('center', 1), 0))];
 
 export const POLE: readonly Guarantee[] = [g('perpendicular', t('line', t('center', 1), R), 0)];
@@ -337,6 +345,17 @@ export const GUARANTEE_TABLE: Readonly<
   pole: { 'linear,round': POLE },
   radical_center: { 'round,round,round': RADICAL_CENTER },
   arc: { 'point,point,point': THROUGH_THREE },
+  arc_midpoint: {
+    round: ON_FIRST,
+    'point,point,point': [g('on', R, t('arc', 0, 1, 2)), g('length', 0, R, R, 2, ONE)],
+    'round,point,point': ARC_ENDS,
+    'round,point,point,point': ARC_ENDS,
+  },
+  ellipse: { 'point,point,point': FOCAL },
+  hyperbola: { 'point,point,point': FOCAL },
+  parabola: {
+    'point,linear': [g('equal', t('on', R, ONE, { lit: '0' }), t('midpoint', 0, t('foot', 0, 1)))],
+  },
   conic: { 'point,point,point,point,point': THROUGH_FIVE },
   exsimilicenter: { 'round,round': SIMILITUDE },
   insimilicenter: { 'round,round': SIMILITUDE },

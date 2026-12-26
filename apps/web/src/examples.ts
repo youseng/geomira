@@ -173,6 +173,12 @@ const national = import.meta.glob<string>(
   },
 );
 
+const malaysia = import.meta.glob<string>('../../../examples/{mytst,msst,jom,mapmo}/*.geo', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
 function archiveEntry([file, text]: [string, string], details: ReturnType<typeof regionalDetails>) {
   const block = text.match(/^# .+(?:\n+# .+)*/mu)?.[0] ?? '';
   const [topic, ...notes] = Array.from(block.matchAll(/^# (?!Source: )(.+)$/gmu), (m) => m[1]);
@@ -194,20 +200,26 @@ export const REGIONAL_EXAMPLES = Object.entries(regional)
       Number(a.number) - Number(b.number),
   );
 
-export const NATIONAL_EXAMPLES = Object.entries(national)
-  .map((entry) => archiveEntry(entry, nationalDetails(fileId(entry[0]), entry[1])))
-  .sort(
-    (a, b) =>
-      a.collection.localeCompare(b.collection) ||
-      b.year.localeCompare(a.year) ||
-      Number(a.number) - Number(b.number),
-  );
+function nationalEntries(files: Record<string, string>) {
+  return Object.entries(files)
+    .map((entry) => archiveEntry(entry, nationalDetails(fileId(entry[0]), entry[1])))
+    .sort(
+      (a, b) =>
+        a.collection.localeCompare(b.collection) ||
+        b.year.localeCompare(a.year) ||
+        Number(a.number) - Number(b.number),
+    );
+}
+
+export const NATIONAL_EXAMPLES = nationalEntries(national);
+export const MALAYSIA_EXAMPLES = nationalEntries(malaysia);
 
 export const CONTEST_EXAMPLES = [
   ...IMO_EXAMPLES,
   ...ISL_EXAMPLES,
   ...REGIONAL_EXAMPLES,
   ...NATIONAL_EXAMPLES,
+  ...MALAYSIA_EXAMPLES,
 ];
 
 /** A trusted link from the catalogue. Never activate a link from the note itself. */

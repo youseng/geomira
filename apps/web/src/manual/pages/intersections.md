@@ -19,7 +19,7 @@ D = intersect(l, g, other(A))
 k = circle(D, I)
 ```
 
-D is the intersection other than A. The equivalent direct call is `D = other(l, g, A)`. Choose one definition for D. Drag B until ABC becomes obtuse and watch the red circle through I. Check `claim DB = DI` and `claim DC = DI`. The [worked example](../guide.html#intersection) continues with a condition on BC.
+D is the intersection other than A. The bisector chooses the arc BC away from A even when angle BAC is obtuse. By contrast, [`arc_midpoint(g, B, C)`](circles.html#bisect-the-right-arc) always chooses the shorter arc. The equivalent direct call is `D = other(l, g, A)`. Choose one definition for D. Drag B until ABC becomes obtuse and watch the red circle through I. Check `claim DB = DI` and `claim DC = DI`. The [worked example](../guide.html#intersection) continues with a condition on BC.
 
 ![The red circle centered at the second intersection passes through B, I and C](../guide/arc.png 'Use the named common point to keep the intended branch when the picture changes.')
 

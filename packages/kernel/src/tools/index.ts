@@ -9,6 +9,8 @@ import { TRACE_TOOLS } from '../trace-tool';
 import { withMapFacts } from '../map-facts';
 import type { ToolSpec } from '../tool';
 import { ARC_TOOLS } from './arc';
+import { ARC_MIDPOINT } from './arc-midpoint';
+import { FOCAL_CONICS } from './focal-conics';
 import { CONDITION_TOOLS } from '../condition/tools';
 import { ARITHMETIC_TOOLS } from './arithmetic';
 import { CIRCLE_MEASURE_TOOLS } from './circle-measures';
@@ -77,6 +79,8 @@ export const BUILTIN_TOOLS: readonly ToolSpec[] = Object.freeze(
     KIMBERLING_TOOL,
     ...TRACE_TOOLS,
     OTHERWISE_TOOL,
+    ...FOCAL_CONICS,
+    ARC_MIDPOINT,
   ]
     .map(withGuarantees)
     .map(withMapFacts),

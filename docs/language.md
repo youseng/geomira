@@ -198,7 +198,7 @@ Selectors are the trailing arguments of a branchable call (`intersect`, `tangent
 
 ## Claims
 
-Open **Objects → Claims** to see True, False or Undefined for the current figure. For example, `claim A, P, Q collinear` in [ISL 2025 G1](../examples/isl/isl-2025-g1.geo) checks whether A, P and Q lie on one line. Geomira saves the statement and recalculates the result when you reopen the file. Turn on **View → Settings → Discovery (beta)** to try the two searches. Use **What is special?** for checked relations and **Special positions** for new placements. In the command bar, enter `find` or `hunt` on its own. The searches do not add lines to the document. [Explore a drawing](workspace.md#explore-a-drawing) explains the checks and how to add a finding. The separate local and global Test controls remain internal (ADR-0065, ADR-0093, ADR-0098, ADR-0111).
+Open **Objects → Claims** to see True, False or Undefined for the current figure. For example, `claim A, P, Q collinear` in [ISL 2025 G1](../examples/isl/isl-2025-g1.geo) checks whether A, P and Q lie on one line. Geomira saves the statement and recalculates the result when you reopen the file. Turn on **More actions (⋯) → Discovery (beta)** to try the two searches. Use **What is special?** for checked relations and **Special positions** for new placements. In the command bar, enter `find` or `hunt` on its own. The searches do not add lines to the document. [Explore a drawing](workspace.md#explore-a-drawing) explains the checks and how to add a finding. The separate local and global Test controls remain internal (ADR-0065, ADR-0093, ADR-0098, ADR-0111).
 
 Every claim kind by name (`length(A, B, C, D, 2)`) or in its notation. Examples (notation only) refer to this figure:
 
@@ -480,6 +480,10 @@ Exactness is observed by running each tool's examples over RationalField: "can s
 | `trace` | display | `trace(point, point)` · `trace(linear, point)` · `trace(point, point, curve)` · `trace(linear, point, curve)` · `trace(point, point, conic)` · `trace(linear, point, conic)` | trace | can succeed | — |
 | `trace_fit` | display | `trace_fit(trace)` · `trace_fit(trace, string)` | point, line, circle, conic | can succeed | — |
 | `otherwise` | arithmetic | `otherwise(ppoint, point)` · `otherwise(ppoint, ppoint)` · `otherwise(linear, linear)` · `otherwise(linear, round)` · `otherwise(linear, conic)` · `otherwise(round, linear)` · `otherwise(round, round)` · `otherwise(round, conic)` · `otherwise(conic, linear)` · `otherwise(conic, round)` · `otherwise(conic, conic)` · `otherwise(polygon, polygon)` · `otherwise(number, number)` | point, line, circle, conic, polygon, number, ideal_point | can succeed | — |
+| `ellipse` | circles | `ellipse(point, point, point)` | conic | can succeed | — |
+| `hyperbola` | circles | `hyperbola(point, point, point)` | conic | can succeed | — |
+| `parabola` | circles | `parabola(point, linear)` | conic | can succeed | — |
+| `arc_midpoint` | points | `arc_midpoint(round)` · `arc_midpoint(point, point, point)` · `arc_midpoint(round, point, point)` · `arc_midpoint(round, point, point, point)` | point | can succeed | — |
 
 ## Versions
 

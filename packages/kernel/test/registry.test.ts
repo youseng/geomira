@@ -120,6 +120,10 @@ describe('createRegistry', () => {
       'trace',
       'trace_fit',
       'otherwise',
+      'ellipse',
+      'hyperbola',
+      'parabola',
+      'arc_midpoint',
     ]);
     for (const t of REGISTRY.tools) {
       expect(t.id).toBe(t.name);

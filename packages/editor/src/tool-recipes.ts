@@ -63,7 +63,7 @@ export const RECIPES: readonly Recipe[] = Object.freeze([
   },
   {
     id: 'arc_midpoint',
-    title: 'Arc midpoint',
+    title: 'Both arc midpoints',
     aliases: ['midpoint of arc', 'midpoint of an arc', 'midpoint of the arc'],
     summary: 'The perpendicular bisector of chord AB meets the circle at the two arc midpoints.',
     steps: [

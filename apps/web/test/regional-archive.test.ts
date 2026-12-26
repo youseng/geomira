@@ -7,6 +7,7 @@ import { parsePortable, printPortable } from '@geomira/lang/portable';
 import { currentClaims } from '../src/claim-current';
 import {
   IMO_EXAMPLES,
+  MALAYSIA_EXAMPLES,
   NATIONAL_EXAMPLES,
   REGIONAL_EXAMPLES,
   problemForWriteUp,
@@ -19,6 +20,7 @@ const format = createWriteUpFormatter();
 const editions = [
   ...REGIONAL_EXAMPLES,
   ...NATIONAL_EXAMPLES,
+  ...MALAYSIA_EXAMPLES,
   ...IMO_EXAMPLES.filter(({ year }) => year < '2015'),
 ];
 
