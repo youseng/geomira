@@ -571,8 +571,19 @@ explicit user choices. Duplicate documents have separate recovery identities. Do
 acknowledge a request independently of local save state. Checked share offers respect both
 existing decoder limits; offline senders link to the configured canonical HTTPS application.
 See `docs/document-files.md` for limits, draft behavior and privacy.
- Share link `#s=` + lz-string(text). Debug report: text, app version, last 50
-edits, user agent.
+Share links encode the public document as `#s=` + lz-string(text). A debug report
+includes its text, app version, the last 50 edits and the user agent.
+
+Private notes (ADR-0285) belong in author files, drafts, backups, undo and local
+recovery. Use the kernel's `withoutNotes` projection before sharing or exporting,
+including embedded PNG text, handouts and both link encoders. Sharing a .geo file
+can include the notes only by explicit choice on that occasion. Redact historical
+edits in debug reports independently of the current document, including batches
+and replaced source. Questions, object labels and comments are public.
+
+Only a completely parsed selected revision can resume its recovery identity.
+Partial startup opens a separate working copy, names omitted views and offers
+the exact original for download. Never infer identity by matching drawing text.
 
 ### 12.1 Present (ADR-0282)
 The session keeps the original state by reference and uses a disposable editor for
@@ -700,7 +711,8 @@ requires every task to stay at or below 150 ms and fewer than 1% above 16 ms.
 L1 evaluate total; no NaN/±Infinity in Values (fuzzed). L2 determinism; evaluateFrom ≡
 evaluate. L3 exact oracle: float vs RationalField for every tool whose exact run
 succeeds, on random rational inputs EXCLUDING inputs within BAND of a degeneracy. L4
-language laws P1–P3. L5 share-link and file round trips. L6 undo/redo. L7 invariants after
+language laws P1–P3. L5 share links round-trip the public projection and author files
+round-trip the complete document (ADR-0285). L6 undo/redo. L7 invariants after
 every edit. L8 hit/render consistency. L9 finite scenes. L10 exports parse/compile; Asymptote
 coordinates match. L11 continuity: no jumps; through tangency → Undefined. L12 claim
 corpora: ≥ 40 true theorems HOLD (local) for 20 seeds with zero flakes (exact rung where
