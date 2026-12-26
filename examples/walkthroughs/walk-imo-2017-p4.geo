@@ -14,7 +14,7 @@
 # A tangent from a second intersection
 
 O = (0, 0) [hidden]
-Ω = circle(O, 4) [color=blue, label="Ω", label_angle=195, label_dist=9]
+Ω = circle(O, 4) [color=blue, label="Ω", label_angle=290, label_dist=7]
 R = on(Ω, 0)
 S = on(Ω, 102)
 l = tangent(R, Ω) [color=gray, label="ℓ"]

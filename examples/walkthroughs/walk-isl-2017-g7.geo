@@ -37,7 +37,7 @@ B = intersect(a, b)
 D = intersect(c, d)
 q = polygon(A, B, C, D)
 I_a = incenter(D, A, B) [label_angle=30, label_dist=13, layers=green]
-I_b = incenter(A, B, C) [label_angle=110, label_dist=10]
+I_b = incenter(A, B, C) [label_angle=115, label_dist=10]
 I_c = incenter(B, C, D) [layers=green]
 I_d = incenter(C, D, A)
 u = circumcircle(A, I_b, I_d) [color=blue, layers=blue]
@@ -53,7 +53,7 @@ Y = intersect(y_1, y_2) [layers=ypoints]
 s_1 = segment(X, I) [color=purple, layers=first]
 s_2 = segment(I, Y) [color=purple, layers=second]
 
-T = foot(I_b, A, C) [color=orange, label_angle=350, label_dist=9, layers=pivot]
+T = foot(I_b, A, C) [color=orange, label_angle=255, label_dist=5, layers=pivot]
 
 tri1 = circle(I_b, foot(I_b, A, C)) [color=orange, dash=dashed, layers=touch]
 tri2 = circle(I_d, foot(I_d, A, C)) [color=orange, dash=dashed, layers=touch]
@@ -65,7 +65,7 @@ aw = segment(A, I_d) [color=orange, layers=contact]
 at = segment(A, T) [color=orange, layers=contact]
 bd1 = segment(I_b, I_d) [color=orange, layers=contact]
 
-P = center(u) [label_angle=200, label_dist=6, layers=locate]
+P = center(u) [label_angle=140, label_dist=7, layers=locate]
 Q = center(v) [layers=locate]
 pq = segment(P, Q) [color=blue, layers=locate]
 ai = segment(A, I) [color=orange, layers=locate]

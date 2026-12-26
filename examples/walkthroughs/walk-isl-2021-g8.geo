@@ -20,8 +20,8 @@
 # Projections onto the tangents of an excircle
 
 A = (-0.85, 9)
-B = (-4, 0) [label_angle=90, label_dist=10]
-C = (4, 0)
+B = (-4, 0) [label_angle=90, label_dist=6]
+C = (4, 0) [label_angle=75, label_dist=7]
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
 Ω_A = excircle(A, B, C) [color=teal, label="Ω_A"]
@@ -30,7 +30,7 @@ Y = intersect(ω, Ω_A, other(X)) [label_angle=307, label_dist=9]
 x = tangent(X, Ω_A) [color=gray]
 y = tangent(Y, Ω_A) [color=gray]
 P = foot(A, x)
-Q = foot(A, y)
+Q = foot(A, y) [label_angle=55, label_dist=10]
 s_1 = segment(A, P) [color=gray, dash=dashed]
 s_2 = segment(A, Q) [color=gray, dash=dashed]
 u = circumcircle(A, P, X) [color=blue]
@@ -41,7 +41,7 @@ R = intersect(p, q) [label_angle=221, label_dist=9, layers=original]
 s_3 = segment(A, R) [color=purple, layers=finish]
 
 J = center(Ω_A) [color=teal, layers=axis]
-H = foot(J, B, C) [color=teal, label_angle=30, label_dist=13, layers=axis]
+H = foot(J, B, C) [color=teal, label_angle=30, label_dist=7, layers=axis]
 H_1 = reflect(H, J) [color=teal, layers=axis]
 vertical = segment(H, H_1) [color=teal, dash=dashed, layers=axis]
 otherBase = parallel(H_1, line(B, C)) [color=orange, layers=axis]

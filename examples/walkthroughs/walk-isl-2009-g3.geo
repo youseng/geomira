@@ -21,7 +21,7 @@ abc = polygon(A, B, C)
 w = incircle(A, B, C) [color=gray]
 Z = foot(center(w), line(A, B))
 Y = foot(center(w), line(A, C))
-G = intersect(line(B, Y), line(C, Z)) [label_angle=290, label_dist=7]
+G = intersect(line(B, Y), line(C, Z)) [label_angle=345, label_dist=9]
 R = translate(Y, C, B)
 S = translate(Z, B, C)
 s_1 = segment(B, Y) [color=gray]
