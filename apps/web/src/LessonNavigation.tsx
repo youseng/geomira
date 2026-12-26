@@ -12,6 +12,9 @@ interface Props {
   change: (next: Partial<Filters>) => void;
 }
 
+// Keep the series menu in archive order even as newer years arrive.
+const seriesOrder = ['imo', 'isl', ...collections.map(([id]) => id)].map((id) => 'lesson-' + id);
+
 function seriesName(key: string) {
   const code = key.slice('lesson-'.length);
   if (code === 'isl') return 'IMO Shortlist';
@@ -39,11 +42,13 @@ export function ExampleHeading({ close, entry, all, filters, change }: Props) {
         >
           <option value="lesson">All lessons</option>
           <option value="lesson-core">Foundations</option>
-          {[...series].map((key) => (
-            <option value={key} key={key}>
-              {seriesName(key)}
-            </option>
-          ))}
+          {seriesOrder
+            .filter((key) => series.has(key))
+            .map((key) => (
+              <option value={key} key={key}>
+                {seriesName(key)}
+              </option>
+            ))}
         </select>
       ) : null}
       {paired && (

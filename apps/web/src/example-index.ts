@@ -87,7 +87,7 @@ export function catalogue() {
         'Lesson · ' + String(e.steps) + ' steps',
         e.year,
         e.number,
-        e.family,
+        e.keywords,
       ),
     ),
     ...EXAMPLES.map((e) => entry(e, 'other', documentTitle(e), '')),

@@ -75,6 +75,9 @@ function Controls({
 function numberLabel(collection: string, n: string) {
   if (!collection || collection === 'lesson') return 'No. ' + n;
   if (collection === 'isl' || collection === 'lesson-isl') return 'G' + n;
+  if (collection === 'lesson-igo' || collection === 'igo-a') return 'A' + n;
+  if (collection === 'igo-i') return 'I' + n;
+  if (collection === 'igo-e') return 'E' + n;
   return 'P' + n;
 }
 

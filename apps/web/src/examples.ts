@@ -61,7 +61,7 @@ function placements(text: string) {
   return { moved, multiple };
 }
 
-/** Classic drawings and lessons need no contest guidance. */
+/** Classic drawings and foundation lessons have no placement guidance. */
 export interface PlacementInfo {
   readonly moved?: string | undefined;
   readonly multiple?: boolean;
@@ -241,6 +241,8 @@ function pairWalkthroughs() {
         ...e,
         ...placements(e.text),
         family,
+        keywords:
+          'keywords' in source && typeof source.keywords === 'string' ? source.keywords : family,
         year: source.year,
         number: source.number,
         steps,
