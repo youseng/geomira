@@ -24,12 +24,12 @@ B = (-4, 0)
 C = (4, 0) [label_angle=278, label_dist=9]
 abc = polygon(A, B, C)
 bis = segment(A, intersect(bisector(B, A, C), line(B, C))) [color=gray]
-D = on(bis, 0.63) [label_angle=314, label_dist=9]
+D = on(bis, 0.63) [label_angle=230, label_dist=9]
 
 bd = segment(B, D) [color=gray]
 cd = segment(C, D) [color=gray]
-E = intersect(line(A, C), rotate(line(D, A), D, -angle(B, C, D))) [label_angle=62, label_dist=10]
-F = intersect(line(A, B), rotate(line(D, A), D, angle(D, B, C))) [label_angle=155, label_dist=10]
+E = intersect(line(A, C), rotate(line(D, A), D, -angle(B, C, D))) [label_angle=80, label_dist=8]
+F = intersect(line(A, B), rotate(line(D, A), D, angle(D, B, C))) [label_angle=200, label_dist=13]
 de = segment(D, E) [color=gray]
 df = segment(D, F) [color=gray]
 X = intersect(line(A, C), perp_bisector(B, C))

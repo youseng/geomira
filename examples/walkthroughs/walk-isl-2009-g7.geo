@@ -41,7 +41,7 @@ zy = segment(Z, Y) [color=blue, width=2, layers=compare]
 
 A_2 = (1.6, 4.8) [label="A", layers=extra]
 tri = polygon(A_2, B, C) [layers=extra]
-I_2 = incenter(A_2, B, C) [label="I", label_angle=325, label_dist=9, layers=extra]
+I_2 = incenter(A_2, B, C) [label="I", label_angle=20, label_dist=8, layers=extra]
 a2i = segment(A_2, I_2) [color=gray, layers=extra]
 b2i = segment(B, I_2) [color=gray, layers=extra]
 c2i = segment(C, I_2) [color=gray, layers=extra]

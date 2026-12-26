@@ -20,7 +20,7 @@
 # Tangents and a reflection
 
 A = (-4.28, 5.39)
-B = (-4, 0)
+B = (-4, 0) [label_angle=250, label_dist=10]
 C = (4, 0)
 abc = polygon(A, B, C)
 Ω = circumcircle(A, B, C) [color=gray, label="Ω"]
@@ -32,10 +32,10 @@ s_2 = segment(F, C) [color=gray]
 s_3 = segment(E, C) [color=gray]
 s_4 = segment(F, B) [color=gray]
 s_5 = segment(E, F) [color=purple]
-D = reflect(A, line(E, F))
+D = reflect(A, line(E, F)) [label_angle=160, label_dist=9]
 u = circumcircle(D, E, B) [color=blue]
 v = circumcircle(D, F, C) [color=teal]
-Q = intersect(u, v, other(D))
+Q = intersect(u, v, other(D)) [label_angle=50, label_dist=9]
 Z = intersect(line(D, P), line(B, C)) [layers=target]
 s_6 = segment(Z, B) [color=gray]
 s_7 = segment(D, P) [color=purple]
@@ -44,7 +44,7 @@ G = intersect(tangent(A, Ω), line(B, C)) [color=orange, label_angle=78, label_d
 ga = segment(G, A) [color=orange, width=2, layers=tangent]
 
 K = intersect(line(D, E), line(B, C)) [color=teal, label_angle=226, label_dist=8, layers=feet]
-L = intersect(line(D, F), line(B, C)) [color=blue, label_angle=298, label_dist=9, layers=feet]
+L = intersect(line(D, F), line(B, C)) [color=blue, label_angle=270, label_dist=9, layers=feet]
 axis = segment(K, B) [color=gray, layers=feet]
 dk = segment(K, E) [color=orange, layers=feet]
 df = segment(D, F) [color=orange, layers=feet]
@@ -53,7 +53,7 @@ qb = segment(Q, B) [color=purple, layers=lines]
 qc = segment(Q, C) [color=purple, layers=lines]
 qd = segment(Q, D) [color=purple, layers=lines]
 
-X = intersect(line(A, Q), line(B, C)) [color=purple, label_angle=265, label_dist=9, layers=candidate]
+X = intersect(line(A, Q), line(B, C)) [color=purple, label_angle=90, label_dist=9, layers=candidate]
 xq = segment(X, Q) [color=purple, dash=dashed, layers=candidate]
 
 T = intersect(line(D, Q), line(B, C)) [color=orange, layers=power]

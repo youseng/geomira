@@ -37,7 +37,7 @@ s_4 = segment(K, Y) [color=gray]
 s_5 = segment(K, A) [color=purple, layers=result]
 s_6 = segment(K, T) [color=purple, layers=result]
 
-O = center(ω) [label_angle=188, label_dist=7, layers=mirror]
+O = center(ω) [label_angle=120, label_dist=9, layers=mirror]
 axis = perp_bisector(A, T) [color=orange, layers=mirror]
 at = segment(A, T) [color=orange, layers=mirror]
 

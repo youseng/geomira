@@ -25,7 +25,7 @@
 @view check [layers=main,blue,green,xpoints,ypoints,-xt,-yt,-pivot,-touch,-contact,-locate,-compare,first,second,-spokes] [ask="Could we finish using just the fact that IX and IY are angle bisectors, without specifying which ones?"] [note="No. Exchanging exactly one internal bisector for an external one changes the angle between the two lines by 90°. The two external tangent constructions guarantee we have made the same choice for both opposite pairs."]
 # Common external tangents and four incentres
 
-I = (0, 0)
+I = (0, 0) [label_angle=260, label_dist=6]
 w = circle(I, 3) [color=gray, dash=dashed]
 A = (-3.05, 1.54)
 C = (3.31, -5.14)
@@ -36,9 +36,9 @@ c = tangent_from(C, w, orient(-)) [hidden]
 B = intersect(a, b)
 D = intersect(c, d)
 q = polygon(A, B, C, D)
-I_a = incenter(D, A, B)
-I_b = incenter(A, B, C)
-I_c = incenter(B, C, D)
+I_a = incenter(D, A, B) [label_angle=30, label_dist=13, layers=green]
+I_b = incenter(A, B, C) [label_angle=110, label_dist=10]
+I_c = incenter(B, C, D) [layers=green]
 I_d = incenter(C, D, A)
 u = circumcircle(A, I_b, I_d) [color=blue, layers=blue]
 v = circumcircle(C, I_b, I_d) [color=blue, layers=blue]
@@ -53,7 +53,7 @@ Y = intersect(y_1, y_2) [layers=ypoints]
 s_1 = segment(X, I) [color=purple, layers=first]
 s_2 = segment(I, Y) [color=purple, layers=second]
 
-T = foot(I_b, A, C) [color=orange, label_angle=300, label_dist=8, layers=pivot]
+T = foot(I_b, A, C) [color=orange, label_angle=350, label_dist=9, layers=pivot]
 
 tri1 = circle(I_b, foot(I_b, A, C)) [color=orange, dash=dashed, layers=touch]
 tri2 = circle(I_d, foot(I_d, A, C)) [color=orange, dash=dashed, layers=touch]
@@ -65,7 +65,7 @@ aw = segment(A, I_d) [color=orange, layers=contact]
 at = segment(A, T) [color=orange, layers=contact]
 bd1 = segment(I_b, I_d) [color=orange, layers=contact]
 
-P = center(u) [layers=locate]
+P = center(u) [label_angle=200, label_dist=6, layers=locate]
 Q = center(v) [layers=locate]
 pq = segment(P, Q) [color=blue, layers=locate]
 ai = segment(A, I) [color=orange, layers=locate]

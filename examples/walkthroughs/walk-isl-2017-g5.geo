@@ -16,7 +16,7 @@
 @view check [layers=main,-axis,auxiliary,pivot,-power,bridge,answer] [ask="If we keep the reflection but drop AB = BC, which step linking the two circles is lost?"] [note="Reflection still gives R and makes F equidistant from A and C. The circle through D,F,B,E still comes from powers. Without AB = BC, the line FB need not be the diameter line BM, so ∠DFB no longer transfers to ∠XMB."]
 # A hexagon with a common perpendicular bisector
 
-A = (-4, 1.7)
+A = (-4, 1.7) [label_angle=250, label_dist=11]
 B = (-1, 5.9)
 turning = param(104, 120, 109)
 C = rotate(A, B, turning)

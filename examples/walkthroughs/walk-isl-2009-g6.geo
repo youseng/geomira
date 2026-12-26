@@ -42,7 +42,7 @@ T = translate(D, A, B) [color=orange, layers=translate]
 dt = segment(D, T) [color=orange, layers=translate]
 ct = segment(C, T) [color=purple, width=2, layers=translate]
 
-M = midpoint(H_1, H_2) [color=purple, label_angle=80, label_dist=9, layers=midpoint]
+M = midpoint(H_1, H_2) [color=purple, label_angle=127, label_dist=8, layers=midpoint]
 S = intersect(u, v) [color=teal, layers=midpoint]
 
 ms = segment(M, S) [color=purple, layers=direction]

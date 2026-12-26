@@ -25,7 +25,7 @@ ca = segment(C, A)
 D = on(ab, 3/5)
 E = intersect(line(A, C), circumcircle(B, C, D), other(C))
 w = circumcircle(A, D, E) [color=gray]
-X = intersect(line(B, C), w, near(B))
+X = intersect(line(B, C), w, near(B)) [label_angle=250, label_dist=9]
 Y = intersect(line(B, C), w, other(X))
 Ω = circumcircle(B, D, X) [color=blue, label="Ω"]
 Γ = circumcircle(C, E, Y) [color=teal, label="Γ"]

@@ -20,7 +20,7 @@ C = (4, 0)
 abc = polygon(A, B, C)
 P = intersect(line(A, C), rotate(line(B, A), B, angle(A, C, B)))
 Q = intersect(line(A, C), rotate(line(B, A), B, -angle(A, C, B)))
-D = intersect(line(B, Q), circle(P, B), other(B))
+D = intersect(line(B, Q), circle(P, B), other(B)) [label_angle=70, label_dist=9]
 w = circumcircle(A, B, C) [color=blue]
 R = intersect(ray(A, D), w, other(A))
 s_1 = segment(P, C) [color=gray]

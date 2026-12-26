@@ -24,8 +24,8 @@ C = reflect(A, O)
 D = reflect(B, O)
 E = (3.2, 2) [layers=base]
 F = (-1.76, 3.52) [layers=base]
-E' = reflect(E, O) [layers=base]
-F' = reflect(F, O) [layers=base]
+E' = reflect(E, O) [label_angle=270, label_dist=9, layers=base]
+F' = reflect(F, O) [label_angle=0, label_dist=9, layers=base]
 P = polygon(A, E, B, F, C, E', D, F') [color=blue, layers=base]
 
 E_2 = (3.8, 2) [label="E", layers=alternate]
