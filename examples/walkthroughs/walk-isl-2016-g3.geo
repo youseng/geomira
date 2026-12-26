@@ -23,8 +23,8 @@ P_1 = (6.5, 0.5)
 P_2 = (3.5, -1.5)
 P_3 = (6.5, -1.5)
 p = polygon(P_1, P_2, P_3) [color=teal]
-A = reflect(spiral(P_3, P_2, P_1, B, C), x) [color=blue, layers=first]
-K = spiral(P_1, P_2, P_3, B, C) [color=teal, label="A′", layers=second]
+A = reflect(spiral(P_3, P_2, P_1, B, C), x) [color=blue, label_angle=255, label_dist=8, layers=first]
+K = spiral(P_1, P_2, P_3, B, C) [color=teal, label="A′", label_angle=0, label_dist=8, layers=second]
 k = polygon(K, B, C) [color=teal, layers=second]
 q = polygon(A, B, C) [color=blue, layers=first]
 
@@ -38,6 +38,6 @@ R = (3, 0) [color=teal, layers=large]
 outer = arc(U, T, R) [color=teal, layers=large]
 lowEdge2 = segment(C, R) [color=teal, dash=dashed, layers=large]
 
-Q = (0.6, 1.3) [color=orange, label_angle=303, label_dist=8, layers=star]
+Q = (0.6, 1.3) [color=orange, label_angle=0, label_dist=8, layers=star]
 tq = segment(T, Q) [color=orange, layers=star]
 bq = segment(B, Q) [color=orange, layers=star]

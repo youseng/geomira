@@ -24,7 +24,7 @@
 
 A = (2, 6)
 B = (-4, 0)
-C = (4, 0)
+C = (4, 0) [label_angle=335, label_dist=6]
 abc = polygon(A, B, C)
 w = circumcircle(A, B, C) [color=gray]
 P = on(w, 344)
@@ -48,8 +48,8 @@ Q = intersect(ω_A, ω_B, other(P)) [color=purple, layers=line,point]
 
 U = foot(A, B, C) [color=blue, layers=feet]
 V = foot(B, C, A) [color=teal, layers=feet]
-W = foot(C, A, B) [color=orange, layers=feet]
-H = orthocenter(A, B, C) [color=purple, layers=feet]
+W = foot(C, A, B) [color=orange, label_angle=295, label_dist=11, layers=feet]
+H = orthocenter(A, B, C) [color=purple, label_angle=245, label_dist=11, layers=feet]
 au = segment(A, U) [color=blue, layers=feet]
 bv = segment(B, V) [color=teal, layers=feet]
 cw = segment(C, W) [color=orange, layers=feet]
@@ -73,8 +73,8 @@ c_PS = segment(P, S) [color=teal, layers=joins]
 rst = line(R, S) [color=gray, dash=dashed, layers=straight]
 
 L = foot(Q, u) [color=blue, layers=aligned]
-M = foot(Q, v) [color=teal, layers=aligned]
-N = foot(Q, z) [color=orange, layers=aligned]
+M = foot(Q, v) [color=teal, label_angle=310, label_dist=11, layers=aligned]
+N = foot(Q, z) [color=orange, label_angle=160, label_dist=8, layers=aligned]
 simson = line(L, M) [color=purple, layers=aligned]
 ql = segment(Q, L) [color=blue, layers=aligned]
 qm = segment(Q, M) [color=teal, layers=aligned]

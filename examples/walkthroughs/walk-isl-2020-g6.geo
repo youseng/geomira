@@ -24,7 +24,7 @@ abc = polygon(A, B, C)
 I = incenter(A, B, C)
 I_A = excenter(A, B, C) [label="J"]
 w = incircle(A, B, C) [color=gray]
-D = foot(I, B, C)
+D = foot(I, B, C) [label_angle=305, label_dist=10]
 E = intersect(line(A, D), line(B, I_A))
 F = intersect(line(A, D), line(C, I_A))
 s_1 = segment(A, F) [color=gray]

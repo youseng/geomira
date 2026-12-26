@@ -65,7 +65,7 @@ Z = incenter(A, D, C) [color=teal, layers=other]
 ac = segment(A, C) [color=gray, dash=dashed, layers=other]
 
 P = intersect(line(B, D), circumcircle(D, U, V), other(D)) [color=blue, layers=first]
-Q = intersect(line(B, D), circumcircle(B, U, V), other(B)) [color=teal, layers=first]
+Q = intersect(line(B, D), circumcircle(B, U, V), other(B)) [color=teal, label_angle=100, label_dist=8, layers=first]
 c_VP = segment(V, P) [color=blue, layers=first]
 c_UP = segment(U, P) [color=blue, layers=first]
 

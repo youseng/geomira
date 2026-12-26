@@ -23,11 +23,11 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 A_1 = intersect(bisector(B, A, C), line(B, C)) [label="X"]
-B_1 = intersect(bisector(A, B, C), line(C, A)) [label="Y"]
+B_1 = intersect(bisector(A, B, C), line(C, A)) [label="Y", label_angle=10, label_dist=8]
 C_1 = intersect(bisector(A, C, B), line(A, B)) [label="Z"]
 t = polygon(A_1, B_1, C_1) [color=gray]
 I = incenter(A, B, C) [color=teal]
-H = orthocenter(A_1, B_1, C_1) [color=blue]
+H = orthocenter(A_1, B_1, C_1) [color=blue, label_angle=140, label_dist=6]
 s_1 = segment(A, A_1) [color=teal]
 s_2 = segment(B, B_1) [color=teal]
 s_3 = segment(C, C_1) [color=teal]
@@ -53,7 +53,7 @@ xd = segment(A_1, D) [color=orange, layers=acute]
 xe = segment(A_1, E) [color=purple, layers=acute]
 xy = segment(A_1, B_1) [color=blue, layers=acute]
 
-F = intersect(line(A, A_1), line(B_1, C_1)) [color=orange, layers=order]
+F = intersect(line(A, A_1), line(B_1, C_1)) [color=orange, label_angle=25, label_dist=8, layers=order]
 L = foot(A_1, B_1, C_1) [color=purple, layers=order]
 xl = segment(A_1, L) [color=purple, layers=order]
 zy = segment(C_1, B_1) [color=blue, layers=order]

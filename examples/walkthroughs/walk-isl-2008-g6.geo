@@ -52,7 +52,7 @@ uv = line(U, V) [color=blue, layers=centers]
 first = diameter_circle(A, P) [color=blue, layers=centers]
 opposite = diameter_circle(C, P) [color=teal, layers=centers]
 
-W = midpoint(K, M) [color=orange, layers=reflect]
+W = midpoint(K, M) [color=orange, label_angle=160, label_dist=8, layers=reflect]
 rp = segment(R, P) [color=purple, layers=reflect]
 km = segment(K, M) [color=orange, layers=reflect]
 kp = segment(K, P) [color=blue, layers=reflect]

@@ -21,8 +21,8 @@ A = (-3.5, 4.5)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-O = circumcenter(A, B, C)
-D = intersect(bisector(B, A, C), line(B, C))
+O = circumcenter(A, B, C) [label_angle=335, label_dist=7]
+D = intersect(bisector(B, A, C), line(B, C)) [label_angle=205, label_dist=7]
 E = reflect(D, midpoint(B, C))
 X = intersect(perp(D, line(B, C)), line(A, O)) [layers=given,product,finish]
 Y = intersect(perp(E, line(B, C)), line(A, D))
@@ -39,7 +39,7 @@ yz = segment(Y, Z) [color=purple, dash=dashed, layers=mirror]
 dz = segment(D, Z) [color=purple, layers=mirror]
 
 gamma = circumcircle(A, B, C) [color=blue, layers=base]
-P = intersect(line(A, D), gamma, other(A)) [color=orange, layers=base]
+P = intersect(line(A, D), gamma, other(A)) [color=orange, label_angle=205, label_dist=8, layers=base]
 bp = segment(B, P) [color=blue, layers=base]
 cp = segment(C, P) [color=blue, layers=base]
 

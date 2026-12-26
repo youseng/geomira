@@ -47,8 +47,8 @@ au = segment(A, U) [color=blue, layers=contacts]
 cl = segment(C, L) [color=teal, layers=contacts]
 cv = segment(C, V) [color=teal, layers=contacts]
 
-P = foot(center(ω_1), A, C) [color=blue, layers=touch]
-Q = foot(center(ω_2), A, C) [color=teal, layers=touch]
+P = foot(center(ω_1), A, C) [color=blue, label_angle=335, label_dist=8, layers=touch]
+Q = foot(center(ω_2), A, C) [color=teal, label_angle=155, label_dist=11, layers=touch]
 ap = segment(A, P) [color=blue, layers=touch]
 cq = segment(C, Q) [color=teal, layers=touch]
 

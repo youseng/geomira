@@ -23,26 +23,26 @@ A = (-4, 0)
 C = (4, 0)
 B = (-3, 4)
 w = reflect(circumcircle(A, B, C), line(A, C)) [hidden]
-D = rotate(reflect(B, line(A, C)), center(w), -35) [label_angle=235, label_dist=8]
+D = rotate(reflect(B, line(A, C)), center(w), -35) [label_angle=145, label_dist=8]
 q = polygon(A, B, C, D)
 b = bisector(A, B, C) [color=teal]
 d = bisector(A, D, C) [color=blue]
 E = intersect(b, line(A, C))
 F = intersect(d, line(A, C))
-P = intersect(b, d)
+P = intersect(b, d) [label_angle=160, label_dist=11]
 M = midpoint(A, C)
 s_1 = segment(A, C) [color=gray]
 s_2 = segment(B, M) [color=gray]
 s_3 = segment(D, M) [color=gray]
 ω = circumcircle(B, P, D) [color=gray, label="ω"]
-X = intersect(line(B, M), ω, other(B))
-Y = intersect(line(D, M), ω, other(D)) [label_angle=24, label_dist=8, layers=original,bisect,arc,parallel]
+X = intersect(line(B, M), ω, other(B)) [label_angle=60, label_dist=11]
+Y = intersect(line(D, M), ω, other(D)) [label_angle=280, label_dist=10, layers=original,bisect,arc,parallel]
 x = line(X, E) [color=teal, layers=original]
 y = line(Y, F) [color=blue, layers=original]
-Q = intersect(x, y) [layers=original]
+Q = intersect(x, y) [label_angle=25, label_dist=8, layers=original]
 s_4 = segment(P, Q) [color=purple, layers=finish]
 
-T = homothety(D, M, dist(M, A)*dist(M, A)/(dist(M, D)*dist(M, D))) [color=orange, label_angle=24, label_dist=8, layers=trial]
+T = homothety(D, M, dist(M, A)*dist(M, A)/(dist(M, D)*dist(M, D))) [color=orange, label_angle=280, label_dist=10, layers=trial]
 at = segment(A, T) [color=orange, layers=trial]
 ct = segment(C, T) [color=orange, layers=trial]
 bt = segment(B, T) [color=gray, dash=dashed, layers=trial]

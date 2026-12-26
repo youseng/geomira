@@ -14,10 +14,10 @@
 @view step_6 [layers=main,-split,tangent,-ruler,-extend,result] [ask="What changes when E is the midpoint of PQ? Why does the conclusion still follow?"] [note="When e = 1/2 the equation has no finite solution. Neither AD nor BC can then meet PQ, so both are parallel to it. In (PQDA), parallel chords AD and PQ have the same perpendicular bisector. Likewise BC has that same bisector. Thus ABCD is an isosceles trapezoid and is cyclic. The displayed circle illustrates the conclusion in the nonparallel case."]
 # Two cyclic quadrilaterals sharing an interior segment
 
-P = (-2, 0)
-Q = (2, 0)
+P = (-2, 0) [label_angle=55, label_dist=11]
+Q = (2, 0) [label_angle=20, label_dist=11]
 pq = segment(P, Q)
-E = on(pq, 0.56)
+E = on(pq, 0.56) [label_angle=65, label_dist=11]
 A = (-3, 4)
 B = (-3.5, -3)
 u = circumcircle(P, Q, A) [color=blue]

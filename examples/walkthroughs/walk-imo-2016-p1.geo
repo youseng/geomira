@@ -16,10 +16,10 @@
 @view step_7 [layers=main,-similar,-ring,collinear,-median,mirror,finish] [ask="Reflection in EM swaps BD and XF. Why must the intersection exist, and why does it lie on EM?"] [note="Along the two rays the orders are E,F,B and E,D,X. Thus BD and FX are the diagonals of the convex quadrilateral FBXD. They intersect in a unique point. The reflection fixes that point because it exchanges the diagonals, and the fixed points of the reflection lie on EM."]
 # Three lines in a right triangle
 
-B = (0, 0)
+B = (0, 0) [label_angle=215, label_dist=11]
 C = (5, 0)
 rise = perp(B, line(B, C)) [color=gray, dash=dashed]
-F = on(rise, 4/5)
+F = on(rise, 4/5) [label_angle=300, label_dist=11]
 bcf = polygon(B, C, F)
 right = mark_right(C, B, F)
 A = intersect(line(C, F), circle(F, B), far_from(C))

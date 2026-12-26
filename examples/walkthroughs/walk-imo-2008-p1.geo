@@ -20,20 +20,20 @@ A = (-1.8, 5.6)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-H = orthocenter(A, B, C)
+H = orthocenter(A, B, C) [label_angle=185, label_dist=8]
 O = circumcenter(A, B, C) [color=orange, layers=axes,focus,goal]
 A_0 = midpoint(B, C)
 B_0 = midpoint(C, A)
-C_0 = midpoint(A, B)
+C_0 = midpoint(A, B) [label_angle=275, label_dist=6]
 ω_a = circle(A_0, H) [color=blue, layers=pairs]
 ω_b = circle(B_0, H) [color=teal, layers=pairs]
 ω_c = circle(C_0, H) [color=purple, layers=pairs]
-A_1 = intersect(line(B, C), ω_a, near(B)) [layers=all,focus]
-A_2 = intersect(line(B, C), ω_a, other(A_1)) [label_angle=315, layers=all]
+A_1 = intersect(line(B, C), ω_a, near(B)) [label_angle=50, label_dist=8, layers=all,focus]
+A_2 = intersect(line(B, C), ω_a, other(A_1)) [label_angle=295, label_dist=8, layers=all]
 B_1 = intersect(line(C, A), ω_b, near(C)) [label_angle=0, label_dist=10, layers=all]
 B_2 = intersect(line(C, A), ω_b, other(B_1)) [layers=all]
 C_1 = intersect(line(A, B), ω_c, near(A)) [layers=all]
-C_2 = intersect(line(A, B), ω_c, other(C_1)) [layers=all]
+C_2 = intersect(line(A, B), ω_c, other(C_1)) [label_angle=180, label_dist=8, layers=all]
 
 first = perp_bisector(B, C) [color=blue, layers=axes]
 second = perp_bisector(C, A) [color=teal, layers=axes]
