@@ -227,6 +227,17 @@
 .topbar .claim-form {
   flex: 0 1 220px;
 }
+.topbar .claim-form .tb {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  border-radius: 0 var(--r) var(--r) 0;
+  border-left: 0;
+}
+.topbar .claim-form .tb:hover:enabled {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
 /* A thin line between two groups; undo and redo carry their own. */
 .bar-divider,
 .history-group::before {
