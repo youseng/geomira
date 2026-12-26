@@ -17,7 +17,7 @@
 # Reflections across adjacent sides
 
 A = (-4, 0)
-C = (4, 0)
+C = (4, 0) [label_angle=0, label_dist=8]
 B = (-0.4, 2.8)
 θ = 35
 D = intersect(rotate(ray(A, C), A, -θ), rotate(ray(C, A), C, θ+angle(B, A, C)-angle(B, C, A)))

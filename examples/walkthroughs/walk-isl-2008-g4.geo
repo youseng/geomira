@@ -21,7 +21,7 @@ A = (-0.5, 8)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-E = foot(B, C, A)
+E = foot(B, C, A) [label_angle=285, label_dist=10]
 F = foot(C, A, B) [label_angle=152, label_dist=8]
 s_1 = segment(B, E) [color=gray]
 s_2 = segment(C, F) [color=gray]
@@ -35,7 +35,7 @@ l = line(P, E) [color=blue, layers=original]
 m = line(Q, F) [color=teal, layers=original]
 
 D = foot(A, B, C) [color=orange, layers=altitude]
-H = orthocenter(A, B, C) [color=purple, label_angle=56, label_dist=8, layers=altitude]
+H = orthocenter(A, B, C) [color=purple, label_angle=5, label_dist=10, layers=altitude]
 ad = segment(A, D) [color=orange, layers=altitude]
 
 g1 = diameter_circle(A, C) [color=blue, layers=power]
@@ -53,5 +53,5 @@ c_DH = segment(D, H) [color=purple, layers=turn]
 p_AQ = segment(A, Q) [color=teal, layers=quarter]
 p_PH = segment(P, H) [color=teal, layers=quarter]
 
-S = intersect(l, m) [color=purple, layers=finish]
+S = intersect(l, m) [color=purple, label_angle=40, label_dist=8, layers=finish]
 g2end = circumcircle(A, E, F) [color=purple, layers=finish]

@@ -21,9 +21,9 @@ C = (4, 0)
 axisABC = perp_bisector(B, C) [color=gray, dash=dashed]
 A = on(axisABC, 1/2)
 abc = polygon(A, B, C)
-I = incenter(A, B, C)
+I = incenter(A, B, C) [label_angle=125, label_dist=6]
 D = intersect(line(B, I), line(A, C))
-E = intersect(perp(D, line(A, C)), line(A, I))
+E = intersect(perp(D, line(A, C)), line(A, I)) [label_angle=160, label_dist=9]
 s_1 = segment(B, D) [color=gray]
 s_2 = segment(D, E) [color=gray]
 s_3 = segment(A, E) [color=gray]

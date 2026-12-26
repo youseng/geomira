@@ -20,29 +20,29 @@
 @view step_8 [layers=main,-original,marks,-fixed,edge,diagonals,axis,parallel,touch,circle] [ask="Now (IUV) is tangent to (IBC) at I. How does that recover concurrence? Where was B,P,Q,C order essential?"] [note="The two tangent circles are related by a dilation at I. On IB and IC this takes B to U and C to V, so UV ∥ BC. By the earlier dilation criterion X lies on AI. Since X also lies on WV and UZ, the required lines concur. The endpoint order kept X inside IBC, ruling out the extra radical-axis possibility."]
 # Four incentres and an isogonal pair
 
-A = (-338/185, 833/222)
+A = (-32/29, 2288/435)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 bc = segment(B, C)
-D = on(bc, 16/37) [label_angle=235, label_dist=8, layers=original]
+D = on(bc, 137/290) [layers=original]
 w = circumcircle(A, B, C) [color=gray, layers=original]
 E = intersect(reflect(line(A, D), bisector(B, A, C)), w, other(A)) [layers=original]
 s_1 = segment(A, D) [color=gray, layers=original]
 s_2 = segment(A, E) [color=gray, layers=original]
 s_3 = segment(B, E) [color=gray, layers=original]
 s_4 = segment(C, E) [color=gray, layers=original]
-I = incenter(A, B, C) [label_angle=93, label_dist=8]
+I = incenter(A, B, C)
 I_B = incenter(A, B, D) [color=blue, label="U"]
 I_C = incenter(A, D, C) [color=blue, label="V"]
-J_B = incenter(A, B, E) [color=teal, label="W"]
-J_C = incenter(A, E, C) [color=teal, label="Z", label_angle=350, label_dist=8]
-u = line(A, I) [color=purple, layers=axis]
-v = line(I_B, J_C) [color=purple, layers=diagonals]
-z = line(J_B, I_C) [color=purple, layers=diagonals]
+J_B = incenter(A, B, E) [color=teal, label="W", label_angle=160, label_dist=6]
+J_C = incenter(A, E, C) [color=teal, label="Z", label_angle=195, label_dist=6]
+u = line(A, I) [hidden]
+v = line(I_B, J_C) [hidden]
+z = line(J_B, I_C) [hidden]
 
-P = intersect(line(B, C), circumcircle(A, I, B), other(B)) [color=orange, layers=marks]
-Q = intersect(line(B, C), circumcircle(A, I, C), other(C)) [color=purple, label_angle=274, label_dist=8, layers=marks]
+P = intersect(line(B, C), circumcircle(A, I, B), other(B)) [color=orange, label_angle=335, label_dist=9, layers=marks]
+Q = intersect(line(B, C), circumcircle(A, I, C), other(C)) [color=purple, layers=marks]
 
 apb = arc(A, I, B) [color=orange, layers=fixed]
 aqc = arc(A, I, C) [color=purple, layers=fixed]
@@ -50,9 +50,12 @@ aqc = arc(A, I, C) [color=purple, layers=fixed]
 c_BI = segment(B, I) [color=blue, layers=edge]
 c_CI = segment(C, I) [color=blue, layers=edge]
 
-X = intersect(v, z) [color=purple, label_angle=185, label_dist=8, layers=diagonals]
+X = intersect(v, z) [color=purple, label_angle=180, label_dist=6, layers=diagonals]
+pv = segment(P, I_C) [color=orange, layers=diagonals]
+qu = segment(Q, I_B) [color=purple, layers=diagonals]
 
-F = intersect(u, line(B, C)) [color=purple, layers=axis]
+F = intersect(u, line(B, C)) [color=purple, label_angle=205, label_dist=8, layers=axis]
+af = segment(A, F) [color=purple, layers=axis]
 
 c_I_BI_C = segment(I_B, I_C) [color=orange, layers=parallel]
 

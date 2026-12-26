@@ -28,7 +28,7 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
-O = circumcenter(A, B, C)
+O = circumcenter(A, B, C) [label_angle=165, label_dist=11]
 I_A = excenter(A, B, C) [label="J", layers=aside]
 I_B = excenter(B, C, A) [label="K", layers=bside]
 I_A' = reflect(I_A, line(B, C)) [label="J′", layers=aside]
@@ -69,7 +69,7 @@ op = segment(O, P) [color=orange, layers=axis]
 
 target = circumcircle(O, I, X) [color=teal, layers=cyclic]
 
-D = foot(O, m) [color=orange, layers=feet]
+D = foot(O, m) [color=orange, label_angle=125, label_dist=6, layers=feet]
 T = foot(I, m) [color=purple, layers=feet]
 od = segment(O, D) [color=orange, layers=feet]
 it = segment(I, T) [color=purple, layers=feet]

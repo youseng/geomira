@@ -27,7 +27,7 @@ H = orthocenter(A, B, C)
 e = line(O, H) [color=gray]
 D = foot(A, e)
 centers = perp_bisector(A, D) [color=gray, dash=dashed]
-S = on(centers, -9/8) [layers=start]
+S = on(centers, -9/8) [label_angle=340, label_dist=10, layers=start]
 ω = circle(S, A) [color=blue, label="ω", layers=start]
 X = intersect(line(A, B), ω, other(A)) [layers=start]
 Y = intersect(line(A, C), ω, other(A)) [layers=start]
@@ -35,13 +35,13 @@ P = foot(A, B, C)
 M = midpoint(B, C)
 s_1 = segment(A, D) [color=gray]
 s_2 = segment(A, P) [color=gray]
-K = circumcenter(X, S, Y) [layers=guide,end]
+K = circumcenter(X, S, Y) [label_angle=125, label_dist=6, layers=guide,end]
 s_3 = segment(S, X) [color=blue, layers=start]
 s_4 = segment(S, Y) [color=blue, layers=start]
 s_5 = segment(K, P) [color=purple, layers=end]
 s_6 = segment(K, M) [color=purple, layers=end]
 
-Z = midpoint(X, Y) [color=orange, layers=guide]
+Z = midpoint(X, Y) [color=orange, label_angle=205, label_dist=8, layers=guide]
 xy = segment(X, Y) [color=orange, layers=guide]
 sk = line(S, K) [color=purple, layers=guide]
 ks = segment(K, S) [color=purple, layers=guide]
@@ -62,7 +62,7 @@ npCircle = circle(N, P) [color=purple, layers=nine]
 np = segment(N, P) [color=purple, layers=nine]
 nm = segment(N, M) [color=purple, layers=nine]
 
-R = midpoint(A, O) [color=blue, layers=caseR]
+R = midpoint(A, O) [color=blue, label_angle=295, label_dist=8, layers=caseR]
 diamO = circle(R, A) [color=blue, layers=caseR]
 L = midpoint(A, B) [color=teal, layers=caseR]
 T = midpoint(A, C) [color=teal, layers=caseR]

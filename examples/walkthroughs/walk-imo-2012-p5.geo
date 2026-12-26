@@ -19,16 +19,16 @@ A = (-4, 0)
 B = (4, 0)
 C = rotate(B, midpoint(A, B), 108)
 abc = polygon(A, B, C)
-D = foot(C, A, B) [label_angle=270]
+D = foot(C, A, B) [label_angle=295, label_dist=8]
 s_1 = segment(C, D) [color=gray]
-X = on(s_1, 1/3) [label_angle=127, label_dist=8]
+X = on(s_1, 1/3) [label_angle=15, label_dist=6]
 s_2 = segment(A, X) [color=gray]
 s_3 = segment(B, X) [color=gray]
 cb = circle(B, C) [color=teal, layers=rings,radiusB]
 ca = circle(A, C) [color=blue, layers=rings,radiusA]
-K = intersect(segment(A, X), cb, near(A)) [label_angle=190, label_dist=8]
+K = intersect(segment(A, X), cb, near(A)) [label_angle=145, label_dist=11]
 L = intersect(segment(B, X), circle(A, C), near(B)) [label_angle=31, label_dist=8]
-M = intersect(line(A, L), line(B, K)) [label_angle=326, label_dist=8]
+M = intersect(line(A, L), line(B, K)) [label_angle=335, label_dist=6]
 s_4 = segment(B, K) [color=teal]
 s_5 = segment(B, C) [color=teal]
 s_6 = segment(A, L) [color=blue]

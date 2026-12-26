@@ -18,7 +18,7 @@
 
 A = (-1.75, 5)
 B = (-4, 0) [label_angle=205, label_dist=12]
-C = (4, 0) [label_angle=30, label_dist=10]
+C = (4, 0) [label_angle=25, label_dist=7]
 abc = polygon(A, B, C)
 J = excenter(A, B, C)
 w = excircle(A, B, C) [color=blue]
