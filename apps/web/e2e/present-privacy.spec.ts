@@ -62,14 +62,14 @@ async function download(page: Page, trigger: Locator) {
   return readFile(await (await waiting).path());
 }
 
-async function load(page: Page, content: Buffer = Buffer.from(lesson)) {
+async function load(page: Page, content: Buffer = Buffer.from(lesson), replace = false) {
   await page.getByLabel('Open .geo file', { exact: true }).setInputFiles({
     name: 'lesson.geo',
     mimeType: 'text/plain',
     buffer: content,
   });
   const dialog = page.getByRole('dialog', { name: 'Document files' });
-  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  if (replace) await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect.poll(() => currentText(page)).toBe(printPortable(parse(content.toString())));
 }
@@ -104,7 +104,7 @@ test('shared .geo opts in independently to notes and write-up, once per opening'
   checkGeo(await shared(), false, false);
   await page.keyboard.press('Escape');
   checkGeo((await currentText(page)) ?? '', true, true);
-  await load(page, plain);
+  await load(page, plain, true);
   await output(page, 'Share .geo file');
   await expect(notes).toHaveCount(0);
   await expect(writing).toHaveCount(0);
@@ -197,7 +197,7 @@ test('author saves, recovery, reopen, Save As, reload and offline open preserve 
   await expect(menu).toContainText(/private notes/u);
   const saved = await download(page, menu.getByRole('button', { name: 'Save / Download .geo' }));
   checkGeo(saved, true, true);
-  await load(page, saved);
+  await load(page, saved, true);
   await file.click();
   await menu.getByRole('button', { name: 'Save As / Duplicate' }).click();
   const dialog = page.getByRole('dialog', { name: 'Document files' });

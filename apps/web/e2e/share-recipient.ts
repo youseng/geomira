@@ -30,10 +30,13 @@ export async function downloadSharedGeo(page: Page) {
 export async function openSharedGeo(
   page: Page,
   file: Awaited<ReturnType<typeof downloadSharedGeo>>,
+  replace = false,
 ) {
   await page.getByLabel('Open .geo file', { exact: true }).setInputFiles(file);
-  await page
-    .getByRole('dialog', { name: 'Document files' })
-    .getByRole('button', { name: 'Continue' })
-    .click();
+  if (replace)
+    await page
+      .getByRole('dialog', { name: 'Document files' })
+      .getByRole('button', { name: 'Continue' })
+      .click();
+  await expect(page.getByRole('dialog', { name: 'Document files' })).toHaveCount(0);
 }

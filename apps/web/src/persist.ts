@@ -73,6 +73,11 @@ export class Autosave {
     for (const listener of this.listeners) listener();
   }
 
+  /** The blank canvas at startup can still be replaced by a saved drawing. */
+  get restoring(): boolean {
+    return this.ready !== null && !this.initialized && this.startupError === null;
+  }
+
   /** Valid legacy text is returned even if the migration transaction fails. */
   initialize(): Promise<string | null> {
     this.ready ??= this.load();

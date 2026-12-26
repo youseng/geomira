@@ -67,10 +67,6 @@ test('opens the tangent-circle diagram and snaps A at the ratio and concurrency 
     new URL('../../../packages/editor/test/fixtures/move-tangent-circles.geo', import.meta.url),
   );
   await page.getByLabel('Open .geo file', { exact: true }).setInputFiles(fixture);
-  await page
-    .getByRole('dialog', { name: 'Document files' })
-    .getByRole('button', { name: 'Continue', exact: true })
-    .click();
   await expect(page.getByRole('dialog', { name: 'Document files' })).toHaveCount(0);
   await expect(
     page.getByRole('button', {

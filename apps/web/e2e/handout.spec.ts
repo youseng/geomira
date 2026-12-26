@@ -64,10 +64,10 @@ test('frames each diagram independently and applies saved inversion views and co
   await page
     .getByLabel('Open .geo file', { exact: true })
     .setInputFiles({ name: 'inversion.geo', mimeType: 'text/plain', buffer: Buffer.from(geo) });
-  await page
-    .getByRole('dialog', { name: 'Document files' })
-    .getByRole('button', { name: 'Continue', exact: true })
-    .click();
+  await expect(
+    page.getByRole('button', { name: 'File: Inversion exercise', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Document files' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   await page.getByRole('button', { name: 'PDF handout…' }).click();
   const dialog = page.getByRole('dialog', { name: 'PDF handout' }),

@@ -206,7 +206,7 @@ test('release: claim-bearing shares and exports preserve data; measurements and 
   const file = await downloadSharedGeo(page);
   const other = await context.newPage();
   const otherErrors = await prepare(other, hostedRecipient());
-  await openSharedGeo(other, file);
+  await openSharedGeo(other, file, true);
   await expect(await textArea(other)).toHaveValue(before);
   await idle(other);
   await idle(page);

@@ -4,6 +4,7 @@ import { emptyDocument } from '@geomira/kernel/document';
 import { LARGE_FILE_BYTES, readDocumentFile, namedDocument } from './document-file';
 import {
   applyValidDraft,
+  blankFigure,
   draftIssue,
   downloadFigure,
   replaceDocument,
@@ -85,9 +86,17 @@ export class FileSession {
       return;
     }
     const operation = ++this.operation;
+    const before = this.store.getSnapshot();
     try {
       const doc = await readDocumentFile(file, this.store.env.registry);
-      if (operation === this.operation) this.start({ kind: 'open', doc });
+      if (operation !== this.operation) return;
+      if (this.store.canReplace(before) && blankFigure(this.store)) {
+        // Nothing to recover. Keep the previous saved figure out of a blank revision.
+        this.store.open(doc, 'file', null, false);
+        this.finish();
+        return;
+      }
+      this.start({ kind: 'open', doc });
     } catch (e) {
       if (operation !== this.operation) return;
       this.start({ kind: 'open' });

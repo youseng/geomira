@@ -8,6 +8,7 @@ test('phone file warnings fit and only tapping the notes option grants consent',
   const errors = await openApp(page, './index.html');
   const source = [
     '@version 2',
+    '@title "Mobile lesson"',
     '@writeup "WRITING"',
     '@view first [layers=main] [ask="QUESTION"] [note="PRIVATE"]',
     'P = (1, 2)',
@@ -19,7 +20,9 @@ test('phone file warnings fit and only tapping the notes option grants consent',
     buffer: Buffer.from(source),
   });
   const dialog = page.getByRole('dialog', { name: 'Document files' });
-  await dialog.getByRole('button', { name: 'Continue', exact: true }).tap();
+  await expect(
+    page.getByRole('button', { name: 'File: Mobile lesson', exact: true }),
+  ).toBeVisible();
   await expect(dialog).toHaveCount(0);
   const file = page.getByRole('button', { name: /^File: /u });
   await file.tap();
