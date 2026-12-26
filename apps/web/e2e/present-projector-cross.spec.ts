@@ -168,10 +168,13 @@ test('close or reload disconnects, taking private material and any read-ahead of
 
 test('the blank window can reload before confirmation without opening a lesson', async ({
   page,
+  browserName,
 }) => {
   const errors = await showBoard(page, lesson);
   const audience = await startProjector(page);
-  await expect.poll(() => audience.evaluate(() => history.length)).toBe(1);
+  // A local Chromium popup first commits its inherited blank page on refresh.
+  const initial = page.url().startsWith('file:') && browserName === 'chromium' ? 0 : 1;
+  await expect.poll(() => audience.evaluate(() => history.length)).toBe(initial);
   expect(await audience.evaluate(() => history.state === null)).toBe(true);
   const placeholder = audience.getByText('Move this window to the projector');
   await expect(placeholder).toBeVisible();
@@ -181,6 +184,8 @@ test('the blank window can reload before confirmation without opening a lesson',
   await expect(status(page)).toHaveText('Disconnected');
   await expect(audience.locator('body')).toBeEmpty();
   expect(audience.url()).toBe('about:blank');
+  await expect.poll(() => audience.evaluate(() => history.length)).toBe(1);
+  expect(await audience.evaluate(() => history.state === null && opener === null)).toBe(true);
   await noPrivateContent(page);
   await boardButton(page, 'Continue on this screen').click();
   await closeBoard(page);

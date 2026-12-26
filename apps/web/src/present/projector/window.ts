@@ -99,12 +99,15 @@ function monitor(win: Window, mount: HTMLElement, lost: (target: Outlet) => void
 function prepare(win: Window, lost: (target: Outlet) => void): Opening | Outlet {
   win.opener = null;
   const first = win.document;
-  if (
-    win.history.length === 1 &&
-    win.location.href === 'about:blank' &&
-    first.readyState === 'complete'
-  )
-    return monitor(win, mountPoint(win), lost);
+  if (win.location.href === 'about:blank' && first.readyState === 'complete') {
+    if (win.history.length === 1) return monitor(win, mountPoint(win), lost);
+    if (window.location.protocol === 'file:') {
+      // A second navigation would separate the blank page from Chromium's local
+      // file origin. Give Firefox a reloadable entry within the existing page.
+      win.history.replaceState(null, '');
+      return monitor(win, mountPoint(win), lost);
+    }
+  }
   win.location.replace('about:blank');
   const listeners = new AbortController();
   const { signal } = listeners;
