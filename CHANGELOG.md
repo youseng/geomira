@@ -5,6 +5,10 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### Malaysia contests (ADR-0308)
+
+- Choose **Contest Problems → Malaysia contests** to browse 31 plane geometry problems, or pick a paper directly. Each statement links to its source. For construction tasks, the diagram leaves the requested construction to you.
+
 ### Curves (ADR-0307)
 
 - Pick two foci and a point for **Ellipse** or **Hyperbola**. Both branches of the hyperbola appear. For **Parabola**, pick a focus and the directrix in either order.

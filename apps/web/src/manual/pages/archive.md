@@ -21,6 +21,21 @@ Use the contest code to preview the original question, open its construction and
 | [China TST 2017 P28](../#examples/chinatst-2017-p28) | The 28th question in the complete selection series, from the second day of Test 5.                                                    |
 | [CMO](../#examples/cmo)                              | China Mathematical Olympiad. The archive year can be later than the competition date. CMO 2027 took place in November 2026.           |
 
+## Malaysia contests
+
+Choose [Malaysia contests](../#examples/malaysia) for all four papers or select a single competition. Numbering starts again for each competition and year. A search for `APMO` opens the international olympiad. Include `Camp` to find Malaysia’s selection test.
+
+| Code                        | Paper                              | Example                                     |
+| --------------------------- | ---------------------------------- | ------------------------------------------- |
+| [MYTST](../#examples/mytst) | Malaysian IMO Team Selection Test  | [MYTST 2023 P5](../#examples/mytst-2023-p5) |
+| [MSST](../#examples/msst)   | Malaysian Squad Selection Test     | [MSST 2025 P7](../#examples/msst-2025-p7)   |
+| [JOM](../#examples/jom)     | Junior Olympiad of Mathematics     | [JOM 2026 P2](../#examples/jom-2026-p2)     |
+| [MAPMO](../#examples/mapmo) | Malaysian APMO Camp Selection Test | [MAPMO 2025 P3](../#examples/mapmo-2025-p3) |
+
+When the problem asks you to construct the answer, the diagram leaves that work to you. The special compass problem opens with A and G.
+
+## Other selections
+
 For the US selections, distinguish **USA TST** from **USA TSTST**, which selects participants for the TST. **Balkan MO** and **JBMO** are the senior and junior papers. The index covers selected plane geometry questions. Some years have no qualifying problem.
 
 ## Test the hypotheses before the goal

@@ -204,7 +204,11 @@ test('Contest Problems opens the Shortlist first and the whole catalogue is stil
   await expect(entries.first()).toContainText('ISL 2025 G1');
   await browser.getByRole('button', { name: 'Clear filters' }).click();
   // ADR-0288, ADR-0290, ADR-0291 and ADR-0293. Retain each earlier collection independently.
-  await expect(entries).toHaveCount(694);
+  const malaysia = page.locator(
+    '[data-collection="mytst"], [data-collection="msst"], [data-collection="jom"], [data-collection="mapmo"]',
+  );
+  await expect(entries.and(malaysia)).toHaveCount(31);
+  await expect(entries).toHaveCount(725);
   const original = page.locator(
     '[data-collection="imo"], [data-collection="isl"], [data-collection="other"]',
   );

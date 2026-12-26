@@ -12,6 +12,8 @@ Choose **Contest Problems** beside the Geomira logo. It opens the **IMO Shortlis
 
 Try `IGO 2025 E1` for the tilework or `EGMO2025P3` for an orthocentre problem. An exact contest code can switch the collection and clear conflicting filters. For IGO use E for Elementary, I for Intermediate or A for Advanced. The Free group uses the Advanced paper. Choose **Balkan MO** for the senior paper, **JBMO** for the junior paper.
 
+Choose [Malaysia contests](https://youseng.github.io/geomira/#examples/malaysia) to browse four series together. Enter `MYTST 2025 P4`, `MSST 2025 P7`, `JOM 2026 P2` or `MAPMO 2025 P3` for a specific question. **APMO** alone opens the international competition.
+
 For a selection test, enter the team year and the position in the complete paper. For example, [China TST 2017 P28](https://youseng.github.io/geomira/#examples/chinatst-2017-p28) is the fourth problem on the second day of Test 5. Its note and source link are in **Write-up**. Search for `USA TST` or `USA TSTST` to separate the two US collections. For CMO, search by the archive year. The row also gives the date of the competition. `CMO 2027` was held in November 2026.
 
 Try [IMO 1960 P7](https://youseng.github.io/geomira/#examples/imo-1960-p7) to compare all three parts of a problem. **Write-up** keeps the wording of the paper. A short note below some questions describes the starting figure, adjustable points or extra layers. Click **Official IMO paper** to open the page where the problem starts.
