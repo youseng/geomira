@@ -25,6 +25,12 @@ The other five **Foundations** lessons cover the nine-point circle, Euler line, 
 
 Browse [Lessons](../#examples/lesson) by series, year and number. In this collection, entering `ISL 2024 G3` finds the teaching copy. In the [contest archive](archive.html) that same search finds the problem. If you are setting homework, share the problem link. Anyone with the editable lesson file can read the private notes.
 
+## Rehearse an IGO problem
+
+Open [IGO 2026 Advanced P1](../#examples/igo-2026-a1) for the class. Ask where the midpoint of KC might be. After students propose a line through B, choose **Guided lesson → Present**. Advance to test their prediction. Stop before the next reveal and ask them to justify the right angle.
+
+When preparing a session, [open the lesson directly](../#examples/walk-igo-2026-a1). Use **Open example** and read the notes in **Layers → Views**. To set the same problem for homework, switch to **Problem** in the preview and share that link. A downloaded teaching file contains the coach’s notes.
+
 ## Teach from your own file
 
 Choose **Present** beside **View**. On a phone use **View → Present**. Even a figure without saved views gives you a board to explore. If a Text draft is pending, review the prompt before using the last valid drawing.

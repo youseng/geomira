@@ -32,6 +32,17 @@ or radical axes. To edit or print a lesson, use **Open example** instead of **Pr
 and problem number. The six introductory files are under **Foundations**. The
 [problem sources](examples-source.md#teaching-copies) list coverage and conventions.
 
+For a short exercise in choosing an auxiliary line, open
+[IGO 2026 Advanced P1](https://youseng.github.io/geomira/#examples/walk-igo-2026-a1).
+Pause at the equality BK = BC. Let the class predict the foot of a
+perpendicular before showing the next view. The series menu follows
+the contest order. **Problem** returns to the same level and year.
+
+To practise checking assumptions, preview the
+[examples with exceptional configurations](regional-lesson-notes.md)
+privately. Decide whether to give the class a hint about symmetry,
+parallel lines or coincident circles before it sees the special case.
+
 ## Try a two-view lesson
 
 Open a new drawing, paste this into **Text** and apply it. The first view asks the

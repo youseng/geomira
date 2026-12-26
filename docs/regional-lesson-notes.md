@@ -98,3 +98,45 @@ and B both equal 25/24. Thus the two circles ω and Γ coincide.
 
 Equality of powers holds throughout the plane in this case. For
 distinct circles the equal-power locus is the usual radical axis.
+
+## Balkan MO 2016 P2
+
+[Problem](https://youseng.github.io/geomira/#examples/bmo-2016-p2)
+· [Lesson](https://youseng.github.io/geomira/#examples/walk-bmo-2016-p2)
+
+**Ask which point on CD can be named even before the two circles are
+drawn.** The midpoint belongs to both circles. Calling it the second
+intersection presumes that the circles are distinct.
+
+Take A = (36, 48), B = (60, 0), C = (100, 0), D = (60, 80).
+The original circumcircle has diameter CD. Here E = (0, 0), F = (60, 30),
+K = A and L = B. Taking the three midpoints gives M = (30, 15),
+S = (80, 15) and T = (60, 55). All five points M,K,T,L,S have squared
+distance 781.25 from (55, 27.5). The circles coincide. The midpoint
+(80, 40) of CD has the same squared distance.
+
+## USA TST 2015 P6
+
+[Problem](https://youseng.github.io/geomira/#examples/usatst-2015-p6)
+· [Lesson](https://youseng.github.io/geomira/#examples/walk-usatst-2015-p6)
+
+**Ask when a homogeneous point can be normalised.** Take squared side
+lengths BC² = 11, CA² = 2, AB² = 6. They give a scalene, nonright triangle.
+In barycentric coordinates of the medial triangle use
+
+- r = λ − 33, s = λ + 30, t = λ + 42
+- u = λ + 12, v = λ + 66, w = λ + 22.
+
+The first triple gives S on the Euler line. It is a linear combination of
+the centroid (1,1,1) and the medial circumcentre (−33,30,42). For
+−54 ≤ λ ≤ −52 each of r,s,t is negative, so S is interior to the
+medial triangle. All three second intersections exist.
+
+The lesson derives the three equations for AX, BY and CZ. In ABC
+barycentrics (i,j,k) they are the pairwise equalities between ru·i,
+sv·j and tw·k. No factor vanishes in this interval. Their unique
+projective intersection has coordinates (stvw, trwu, rsuv).
+The coordinate sum is 240192 at λ = −54 and −119600 at λ = −52.
+By continuity it vanishes in between. The three distinct lines are
+then parallel. The usual finite concurrence follows whenever the sum
+is nonzero and the lines are defined.

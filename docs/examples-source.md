@@ -39,6 +39,29 @@ Each [walkthrough file](../examples/walkthroughs/) keeps its paper’s exact Wri
 
 For [2008 G2](https://youseng.github.io/geomira/#examples/walk-isl-2008-g2), [2009 G8](https://youseng.github.io/geomira/#examples/walk-isl-2009-g8), [2024 G3](https://youseng.github.io/geomira/#examples/walk-isl-2024-g3) and [2024 G6](https://youseng.github.io/geomira/#examples/walk-isl-2024-g6), the teaching copies distinguish the order or ray conventions used in the printed solutions. [Coach checks with coordinates](lesson-configurations.md) explain what can change outside those cases. Keep that page private during the exercise.
 
+### Further teaching series
+
+The following 190 entries cover the 2015–2026 selection here.
+Click a series to filter **Lessons**, then choose a year and number.
+Click **Problem** to recover the corresponding paper. These numbers
+count the same problems that appear in the source tables below.
+
+| Series                                                                 | Walkthroughs | Try this                                                                                        |
+| ---------------------------------------------------------------------- | -----------: | ----------------------------------------------------------------------------------------------- |
+| [IGO Advanced](https://youseng.github.io/geomira/#examples/lesson-igo) |           57 | [Name the perpendicular bisector](https://youseng.github.io/geomira/#examples/walk-igo-2026-a1) |
+| [APMO](https://youseng.github.io/geomira/#examples/lesson-apmo)        |           15 | [Locate a fixed point](https://youseng.github.io/geomira/#examples/walk-apmo-2022-p2)           |
+| [RMM](https://youseng.github.io/geomira/#examples/lesson-rmm)          |           13 | [Invert in a circle centred at A](https://youseng.github.io/geomira/#examples/walk-rmm-2025-p5) |
+| [EGMO](https://youseng.github.io/geomira/#examples/lesson-egmo)        |           22 | [Add signed distances](https://youseng.github.io/geomira/#examples/walk-egmo-2020-p3)           |
+| [Balkan MO](https://youseng.github.io/geomira/#examples/lesson-bmo)    |           12 | [2026 P3](https://youseng.github.io/geomira/#examples/walk-bmo-2026-p3)                         |
+| [JBMO](https://youseng.github.io/geomira/#examples/lesson-jbmo)        |           12 | [2026 P4](https://youseng.github.io/geomira/#examples/walk-jbmo-2026-p4)                        |
+| [USAMO](https://youseng.github.io/geomira/#examples/lesson-usamo)      |           15 | [2026 P5](https://youseng.github.io/geomira/#examples/walk-usamo-2026-p5)                       |
+| [USA TST](https://youseng.github.io/geomira/#examples/lesson-usatst)   |           17 | [2026 P5](https://youseng.github.io/geomira/#examples/walk-usatst-2026-p5)                      |
+| [USA TSTST](https://youseng.github.io/geomira/#examples/lesson-tstst)  |           27 | [2021 P1](https://youseng.github.io/geomira/#examples/walk-tstst-2021-p1)                       |
+
+[Coach checks](regional-lesson-notes.md) give reproducible special cases for
+six of these problems. The [teaching references](lesson-references.md)
+list sources consulted for proof ideas. They can reveal solutions.
+
 ### Working with the diagrams
 
 - For problems about arbitrary polygons or collections, the figure shows one example. Try the two regular heptagons in **2017 G6** or the seven disjoint disks in **2020 G4**. In **2006 G10** and **2015 G8**, use **Layers** to compare the triangles or triangulations. In **2012 G7** and **2015 G7**, turn on the **centres** layer to adjust the incircles.
