@@ -119,6 +119,23 @@ The installed standalone Chromium app relaunched offline with a controlling serv
 
 After independent review, 77 targeted tests passed in 18 files. The public build completed in 19.57s and the single file in 14.82s. The hosted board, projector, review, pending-draft and mobile Views cases passed 52/52 in 2.1m.
 
+The integrated code at `ba87b533` passed local `pnpm verify` and [CI verification](https://github.com/youseng/geomira/actions/runs/51900078310/job/160461263713). Both runs reported the same counts. CI export compilation passed.
+
+```text
+✔ no dependency violations found (1630 modules, 10047 dependencies cruised)
+ Test Files  885 passed (885)
+      Tests  7552 passed (7552)
+```
+
+Local coverage and build output after review:
+
+```text
+Branches     : 90.17% ( 28429/31526 )
+Lines        : 98.07% ( 27959/28508 )
+```
+
+At `1440640e`, `pnpm build` for the Pages path completed in 21.37s and 18.56s, including the large chunk warning. Both virtual-display runs passed again, with 15 observations each, on the hosted build and single file served over localhost.
+
 [CI GUI review](https://github.com/youseng/geomira/actions/runs/51900078315), `ba87b533`, artifact `17893376403`. Reviewed all five new images, both internal desktop differences and the existing public header. Each reference is byte-identical to its native CI attachment. The internal header wraps the claim field below the controls at 1280 px. WebKit focus diagnostics passed on both hosted and file URLs in each build.
 
 ### Requests
