@@ -140,6 +140,7 @@ test('close or reload disconnects, taking private material and any read-ahead of
 }) => {
   const errors = await showBoard(page, lesson);
   const first = await openProjector(page);
+  await boardButton(page, 'Board menu').click();
   await first.close();
   await expect(status(page)).toHaveText('Disconnected');
   await noPrivateContent(page);
@@ -149,6 +150,7 @@ test('close or reload disconnects, taking private material and any read-ahead of
   await expect(second.getByText('Move this window to the projector')).toBeVisible();
   await noPrivateContent(page);
   await confirmProjector(page, second);
+  await expect(boardButton(page, 'Board menu')).toHaveAttribute('aria-expanded', 'false');
   await freeze(page);
   await page.keyboard.press('ArrowRight');
   await expect(page.getByText('PRIVATE_SECOND')).toBeVisible();

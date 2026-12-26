@@ -213,3 +213,28 @@ test('blank and reconnect preserve the frozen camera after dragging beyond the f
   await closeBoard(page);
   expect(errors).toEqual([]);
 });
+
+test('losing the display during a drag cannot carry the contact onto the resumed board', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  const errors = await showBoard(page);
+  const audience = await openProjector(page);
+  const at = await boardPoint(page, -3.7, 13.8);
+  const to = await boardPoint(page, 1, 12);
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 6 });
+  await expect.poll(() => boardPixel(page, 1, 12)).toEqual([31, 111, 209]);
+  await audience.close();
+  await expect(page.getByRole('status', { name: 'Projector' })).toHaveText('Disconnected');
+  await page.mouse.up();
+  await boardButton(page, 'Continue on this screen').click();
+  const hover = await boardPoint(page, 3, 5);
+  await page.mouse.move(hover.x, hover.y);
+  expect(await boardPixel(page, 3, 5)).not.toEqual([31, 111, 209]);
+  await dragBoard(page, [-3.7, 13.8], [-2, 11]);
+  await expect.poll(() => boardPixel(page, -2, 11)).toEqual([31, 111, 209]);
+  await closeBoard(page);
+  expect(errors).toEqual([]);
+});
