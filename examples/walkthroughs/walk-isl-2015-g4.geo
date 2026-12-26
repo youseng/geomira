@@ -11,7 +11,7 @@
 @view outer [layers=main,general,-example,-cases,large,-small,-both] [ask="Let O be the centre of the large circle. Since BT² = 2O·P + 2O·Q, how can we evaluate 2O·P using A?"] [note="Both A and T lie on this circle. We have P = (BP/BA)A and 2O·A = BA². Thus 2O·P = BP · BA. Similarly 2O·Q = BQ · BC."]
 @view inner [layers=main,general,-example,-cases,-large,small,-both] [ask="Now BT² = BP · BA + BQ · BC. For centre V of ω, use M = (A + C)/2. What is 2BM²?"] [note="The circle through B, M, P, Q gives 2BM² = 2V·A + 2V·C. This time A = (BA/BP)P and 2V·P = BP². So the first term is BA · BP, and the second is BC · BQ."]
 @view value [layers=main,general,-example,-cases,-large,-small,both] [ask="The same products give BT² and 2BM². What ratio follows, and why do we still need an example?"] [note="The positive ratio is √2. We have only established necessity. We need one acute triangle in which the two circle conditions and the parallelogram can all be realised."]
-@view construct [layers=main,-general,example,-cases,-large,-small,-both] [ask="With BA = BC as unit length, take cos ∠ABC = √2 − 1. If BP = BQ = 1/√2, where does T lie relative to M?"] [note="All angles are acute. Then T = (A + C)/√2 = √2 M, and BM² = (1 + cos ∠ABC)/2 = 1/√2. Let ω be the circle through B, P, Q. Test M and T using the same linear identities, which work in both directions."]
+@view construct [layers=main,-general,example,-cases,-large,-small,-both] [ask="For the candidate √2, try BA = BC = 1 and cos ∠ABC = √2 − 1. If BP = BQ = 1/√2, where is T relative to M?"] [note="All angles are acute. Then T = (A + C)/√2 = √2 M, and BM² = (1 + cos ∠ABC)/2 = 1/√2. Let ω be the circle through B, P, Q. Test M and T using the same linear identities, which work in both directions."]
 @view test [layers=main,-general,example,cases,-large,-small,-both] [ask="In this example T = √2 M and BM² = 1/√2. How do we check M ∈ ω and T on the large circle?"] [note="For V the centre of BPQ, 2V·M = (BP · BA + BQ · BC)/2 = 1/√2 = BM². For O the centre of ABC, 2O·T = BP · BA + BQ · BC = √2 = BT². Thus both memberships hold, so √2 really is the only possible answer."]
 # A parallelogram with a vertex on the circumcircle
 
@@ -21,9 +21,9 @@ B = (1, 6) [layers=general]
 abc = polygon(A, B, C) [layers=general]
 M = midpoint(A, C) [layers=general]
 g = circumcircle(A, B, C) [color=gray, layers=general]
-# The circle centre is placed numerically. Dragging may change the conditions.
-# This drawing shows the general configuration.
-V = (1.0534519906778694, 2.9077580015536886) [layers=general]
+U = divide(B, center(g), dist(B, M)*dist(B, M)/(radius(g)*radius(g))) [hidden]
+W = intersect(g, perp(U, line(B, center(g))), near(C)) [hidden]
+V = circumcenter(B, M, intersect(line(B, A), parallel(W, line(B, C)))) [layers=general]
 ω = circle(V, B) [color=blue, label="ω", layers=general]
 P = intersect(line(A, B), ω, other(B)) [layers=general]
 Q = intersect(line(B, C), ω, other(B)) [layers=general]
@@ -44,7 +44,7 @@ smallcase = polygon(B_1, P_1, T_1, Q_1) [color=teal, layers=example]
 b_1 = segment(B_1, T_1) [color=purple, layers=example]
 
 outercase = circumcircle(A_1, B_1, C_1) [color=gray, layers=cases]
-innercase = circumcircle(B_1, P_1, Q_1) [color=blue, label="ω", layers=cases]
+innercase = circumcircle(B_1, P_1, Q_1) [color=blue, label="ω", label_angle=165, label_dist=9, layers=cases]
 O_1 = center(outercase) [label="O", layers=cases]
 V_1 = center(innercase) [label="V", layers=cases]
 
