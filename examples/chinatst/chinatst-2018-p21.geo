@@ -12,11 +12,11 @@ A = on(ray(midpoint(B, C), rotate(C, midpoint(B, C), 90)), 61/40)
 abc = polygon(A, B, C)
 D = on(segment(B, C), 11/50)
 E = intersect(line(A, C), parallel(D, line(A, B)))
-F = intersect(line(A, B), parallel(D, line(A, C))) [label_angle=271, label_dist=11]
+F = intersect(line(A, B), parallel(D, line(A, C))) [label_angle=205, label_dist=20]
 de = segment(D, E)
 df = segment(D, F)
-ω_1 = circumcircle(A, B, C) [color=blue]
-ω_2 = circumcircle(A, E, F) [color=teal]
+ω_1 = circumcircle(A, B, C) [color=blue, label="ω_1"]
+ω_2 = circumcircle(A, E, F) [color=teal, label="ω_2", label_angle=50, label_dist=17]
 G = intersect(ω_1, ω_2, other(A))
 K = intersect(ω_2, line(D, E), other(E)) [color=teal]
 L = intersect(ω_1, perp(G, line(K, G)), other(G)) [color=blue]

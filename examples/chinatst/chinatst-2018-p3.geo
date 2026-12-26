@@ -12,7 +12,7 @@ abc = polygon(A, B, C)
 D = on(segment(A, B), 49/100) [color=blue]
 E = divide(A, C, dist(A, D)/dist(A, C)) [color=blue]
 O = intersect(bisector(B, A, C), perp(D, line(A, B))) [hidden]
-ω = circle(O, D) [color=blue]
+ω = circle(O, D) [color=blue, label="ω"]
 F = divide(B, C, dist(B, D)/dist(B, C))
 G = divide(C, B, dist(C, E)/dist(B, C))
 dg = segment(D, G)

@@ -7,7 +7,7 @@
 
 @layer midpoints
 A = (0, 5)
-B = (6.4, -2.16)
+B = (8.5, -2.1875)
 C = (0, -5)
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
@@ -23,9 +23,9 @@ E = foot(U, A, D) [color=teal]
 F = foot(U, B, D) [color=teal]
 u = circle(U, E) [color=teal]
 J = circumcenter(A, I, C)
-ω = circumcircle(J, M, D) [color=blue]
+ω = circumcircle(J, M, D) [color=blue, label="ω", label_angle=195, label_dist=18]
 P = intersect(ω, line(M, N), other(M)) [color=blue, label_angle=92]
-Q = intersect(ω, line(J, L), other(J)) [color=blue, label_angle=205, label_dist=24]
+Q = intersect(ω, line(J, L), other(J)) [color=blue, label_angle=220, label_dist=21]
 pn = segment(P, N) [color=gray]
 jl = segment(J, L) [color=gray]
 X = intersect(line(P, Q), line(L, N)) [hidden]

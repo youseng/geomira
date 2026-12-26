@@ -12,7 +12,7 @@
 
 B = (-4, 0)
 C = (4, 0)
-A = (-2.125, 9.5)
+A = (-2, 7.75)
 abc = polygon(A, B, C)
 O = circumcenter(A, B, C) [layers=part_a]
 w = circle(O, A) [color=gray]

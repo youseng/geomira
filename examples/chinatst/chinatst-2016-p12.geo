@@ -7,7 +7,7 @@
 
 @layer cyclic
 O = (0, 0) [hidden]
-Γ = circle(O, 3) [color=blue]
+Γ = circle(O, 3) [color=blue, label="Γ"]
 X = on(Γ, 181) [color=blue]
 Y = on(Γ, 259) [color=blue]
 T = on(Γ, 203) [color=blue]
@@ -18,8 +18,8 @@ k = tangent(Z, Γ) [hidden]
 l = tangent(T, Γ) [hidden]
 A = intersect(g, k)
 B = intersect(g, h)
-C = intersect(h, l) [label_angle=207, label_dist=9]
-D = intersect(k, l)
+C = intersect(h, l) [label_angle=200, label_dist=9]
+D = intersect(k, l) [label_angle=165, label_dist=11]
 p = polygon(A, B, C, D)
 ω = circumcircle(A, B, C) [color=gray, dash=dashed, layers=cyclic]
 bx = segment(B, X) [dash=dashed]
@@ -28,11 +28,11 @@ dz = segment(D, Z) [dash=dashed]
 ct = segment(C, T) [dash=dashed]
 ac = segment(A, C)
 bd = segment(B, D)
-P = intersect(ac, bd) [label_angle=179, label_dist=12]
+P = intersect(ac, bd) [label_angle=285, label_dist=17]
 r = dist(X, A) * dist(X, B) / (2 * dist(X, O) * dist(X, O))
 H = translate(midpoint(A, B), X, homothety(O, X, r)) [hidden]
 S = intersect(Γ, line(X, H), other(X)) [color=teal, label_angle=103]
-Ω = circumcircle(A, B, S) [color=teal]
+Ω = circumcircle(A, B, S) [color=teal, label="Ω", label_angle=60, label_dist=9]
 sp = segment(S, P) [color=purple, width=2]
 st = segment(S, T) [color=purple, width=2]
 

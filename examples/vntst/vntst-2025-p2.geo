@@ -12,7 +12,7 @@ abc = polygon(A, B, C)
 H = orthocenter(A, B, C)
 D = reflect(H, line(B, C)) [label_angle=226, label_dist=8]
 E = reflect(H, line(C, A)) [label_angle=160, label_dist=10]
-F = reflect(H, line(A, B)) [label_angle=115, label_dist=8]
+F = reflect(H, line(A, B)) [label_angle=145, label_dist=7]
 A' = reflect(A, line(B, C))
 B' = reflect(B, line(C, A))
 C' = reflect(C, line(A, B))

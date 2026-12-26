@@ -6,23 +6,23 @@
 
 B = (-4, 0)
 C = (4, 0)
-A = (-1.5, 6.75)
+A = (-1.5, 6)
 abc = polygon(A, B, C)
 
 O = circumcenter(A, B, C)
 w = circle(O, A) [color=gray]
 E = foot(B, line(C, A))
-F = foot(C, line(A, B))
+F = foot(C, line(A, B)) [label_angle=205, label_dist=13]
 be = segment(B, E) [color=gray]
 cf = segment(C, F) [color=gray]
-H = intersect(be, cf)
-M = midpoint(A, H)
+H = intersect(be, cf) [label_angle=250, label_dist=18]
+M = midpoint(A, H) [label_angle=0, label_dist=8]
 ah = segment(A, H) [color=gray]
 K = foot(H, line(E, F))
 ef = segment(E, F)
 hk = segment(H, K)
 # Slide the chord using its height along the median.
-L = on(segment(midpoint(B, C), A), 7/10) [label="", color=gray]
+L = on(segment(midpoint(B, C), A), 1/2) [label="", color=gray]
 l = parallel(L, line(B, C)) [color=gray, dash=dashed]
 P = intersect(l, w, opposite_side(C, line(A, B)))
 Q = intersect(l, w, opposite_side(B, line(A, C)))
