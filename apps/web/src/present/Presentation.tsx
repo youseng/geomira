@@ -15,6 +15,7 @@ import { fitDrawing } from './camera';
 import { Blank, Controls } from './Controls';
 import { Frame, type BoardFrame } from './Frame';
 import { useBoardPreferences, type Preferences } from './preferences';
+import { useProjector, ProjectorButton, ProjectorPanel } from './projector/Projector';
 import type { PresentStore } from './store';
 import { moveEvents, useBoardInput, useIdle } from './use-board-input';
 import { useBoardDisplay, usePaperSize } from './use-display';
@@ -80,16 +81,7 @@ function useFigure(store: PresentStore, paper: RefObject<HTMLElement | null>, pr
   };
 }
 
-interface Props {
-  readonly store: PresentStore;
-  readonly exit: () => void;
-}
-
-/** The board is a separate surface even if the browser declines full screen. */
-export function Presentation({ store, exit }: Props) {
-  const root = useRef<HTMLElement>(null);
-  const options = useBoardPreferences();
-  const { session, frame, finish, fit, needsFit, target, phone } = useFigure(store, root, options);
+function usePills(finish: () => void, projector: ReturnType<typeof useProjector>) {
   const [menu, setMenu] = useState(false);
   const dismiss = () => {
     setMenu(false);
@@ -98,8 +90,26 @@ export function Presentation({ store, exit }: Props) {
   const press = () => {
     active();
     finish();
+    projector.interrupt.current?.();
   };
+  return { menu, setMenu, dismiss, idle, active, press };
+}
+
+interface Props {
+  readonly store: PresentStore;
+  readonly exit: () => void;
+}
+
+/** The board is a separate surface even if the browser declines full screen. */
+export function Presentation({ store, exit }: Props) {
+  const root = useRef<HTMLElement>(null);
+  const paper = useRef<HTMLDivElement>(null);
+  const projector = useProjector();
+  const options = useBoardPreferences();
+  const { session, frame, finish, fit, needsFit, target, phone } = useFigure(store, paper, options);
+  const { menu, setMenu, dismiss, idle, active, press } = usePills(finish, projector);
   const { act, focus, gestures } = useBoardInput(store, root, press, dismiss);
+  const panel = { projector, dismiss, focus };
   return (
     <main
       ref={root}
@@ -114,20 +124,25 @@ export function Presentation({ store, exit }: Props) {
       onPointerDownCapture={press}
       onWheelCapture={press}
     >
-      {session.blank ? (
-        <Blank
-          resume={() => {
-            act({ kind: 'blank' });
-          }}
-          exit={exit}
-        />
-      ) : (
-        <>
-          <LiveFigure
-            {...{ frame, target, gestures, store, focus }}
-            dismiss={menu ? dismiss : null}
+      <div className="present-surface" data-split={projector.split && !session.blank}>
+        <div className="present-paper" ref={paper}>
+          {!session.blank && !projector.covered && (
+            <LiveFigure
+              {...{ frame, target, gestures, store, focus }}
+              dismiss={menu ? dismiss : null}
+            />
+          )}
+        </div>
+        {session.blank ? (
+          <Blank
+            resume={() => {
+              act({ kind: 'blank' });
+            }}
+            exit={exit}
           />
+        ) : projector.covered ? null : (
           <Controls
+            projector={<ProjectorButton {...panel} />}
             {...{ session, act, options, needsFit, menu, phone, idle }}
             toggle={(event) => {
               setMenu(!menu);
@@ -139,8 +154,9 @@ export function Presentation({ store, exit }: Props) {
               focus();
             }}
           />
-        </>
-      )}
+        )}
+      </div>
+      <ProjectorPanel {...panel} act={act} source={{ session, frame, text: options.text }} />
     </main>
   );
 }
