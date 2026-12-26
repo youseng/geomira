@@ -36,6 +36,7 @@ w = circle(O, A) [color=gray, layers=part_a]
 n = circle(O', D) [color=teal]
 def = polygon(D, E, F) [color=teal, opacity=0.6]
 # P moves freely for part b. For part a, restore the equality after dragging.
+# Guided lesson for vntst-2018-p1
 # Move P such that dist(P, O) = dist(P, O')
 P = (-1499/1088, 4081/1088)
 D' = intersect(line(D, P), n, other(D)) [label_angle=20, label_dist=10]
