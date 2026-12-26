@@ -14,7 +14,7 @@ C = on(ω, -19) [label_angle=335, label_dist=7]
 D = on(ω, 46)
 E = intersect(line(A, B), line(C, D)) [label_angle=0, label_dist=8]
 F = intersect(line(A, D), line(B, C))
-G = intersect(line(A, C), line(B, D)) [label_angle=214, label_dist=7]
+G = intersect(line(A, C), line(B, D)) [label_angle=200, label_dist=5]
 ae = segment(A, E)
 de = segment(D, E)
 af = segment(A, F)
@@ -24,9 +24,9 @@ bd = segment(B, D) [color=gray]
 
 k = dist(O, G) / (radius(ω) + dist(O, G))
 A_1 = homothety(A, G, k) [color=teal, label_angle=90, label_dist=8]
-B_1 = homothety(B, G, k) [color=teal, label_angle=225, label_dist=10]
-C_1 = homothety(C, G, k) [color=teal, label_angle=10, label_dist=7]
-D_1 = homothety(D, G, k) [color=teal, label_angle=210, label_dist=7]
+B_1 = homothety(B, G, k) [color=teal, label_angle=210, label_dist=7]
+C_1 = homothety(C, G, k) [color=teal, label_angle=20, label_dist=5]
+D_1 = homothety(D, G, k) [color=teal, label_angle=115, label_dist=13]
 υ = circle(A_1, B_1, C_1) [color=teal]
 K = intersect(line(A_1, B_1), line(C_1, D_1)) [color=teal, label_angle=0, label_dist=7]
 L = intersect(line(A_1, D_1), line(B_1, C_1)) [color=teal, label_angle=70, label_dist=6]
@@ -36,7 +36,7 @@ al = segment(A_1, L) [color=teal]
 bl = segment(B_1, L) [color=teal]
 ke = segment(K, E) [dash=dashed, color=gray]
 lf = segment(L, F) [dash=dashed, color=gray]
-M = midpoint(K, E) [color=purple, label="", label_angle=255, label_dist=9]
+M = midpoint(K, E) [color=purple, label=""]
 N = midpoint(L, F) [color=purple, label=""]
 g = apply(inversion(ω), υ) [color=purple, width=2]
 
