@@ -19,7 +19,7 @@
 @view finish [layers=main,-large,-small,-ring,tangent,-first,-centers,-second,result] [ask="Both projections give the multiplier c/x. Why must T lie on O₁O₂, even though AD and AC are not perpendicular?"] [note="The vector (T−O₁)−(c/x)(O₂−O₁) has zero projection on both nonparallel lines. It must be zero. The centers differ since their projections on AD differ by ex/(2d) ≠ 0. Therefore T = BC ∩ EF lies on the unique line O₁O₂."]
 # Two circumcentres and a common point
 
-A = (1.9, 5)
+A = (1.9, 5) [label_angle=78, label_dist=9]
 B = (-4, 0)
 C = (4, 0) [label_angle=278, label_dist=9]
 abc = polygon(A, B, C)
@@ -28,8 +28,8 @@ D = on(bis, 0.63) [label_angle=230, label_dist=9]
 
 bd = segment(B, D) [color=gray]
 cd = segment(C, D) [color=gray]
-E = intersect(line(A, C), rotate(line(D, A), D, -angle(B, C, D))) [label_angle=70, label_dist=6]
-F = intersect(line(A, B), rotate(line(D, A), D, angle(D, B, C))) [label_angle=105, label_dist=6]
+E = intersect(line(A, C), rotate(line(D, A), D, -angle(B, C, D))) [label_angle=49, label_dist=7]
+F = intersect(line(A, B), rotate(line(D, A), D, angle(D, B, C))) [label_angle=110, label_dist=7]
 de = segment(D, E) [color=gray]
 df = segment(D, F) [color=gray]
 X = intersect(line(A, C), perp_bisector(B, C))
@@ -47,7 +47,7 @@ ub = segment(U, B) [color=orange, layers=large]
 uc = segment(U, C) [color=orange, layers=large]
 
 small = circle(D, E, F) [color=purple, layers=small]
-M = center(small) [color=purple, label_angle=185, label_dist=10, layers=small]
+M = center(small) [color=purple, label_angle=185, label_dist=9, layers=small]
 N = center(big) [color=orange, layers=small]
 mn = segment(M, N) [color=purple, layers=small]
 un = segment(U, N) [color=orange, layers=small]
