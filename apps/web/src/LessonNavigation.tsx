@@ -2,6 +2,7 @@
 import { CloseButton } from './CloseButton';
 import { collectionChange, lessonCollection, type Entry, type Filters } from './example-index';
 import { exampleLink } from './example-links';
+import { LESSON_SERIES } from './examples';
 import { collections } from './regional-examples';
 
 interface Props {
@@ -24,7 +25,6 @@ function seriesName(key: string) {
 
 export function ExampleHeading({ close, entry, all, filters, change }: Props) {
   const teaching = lessonCollection(filters.collection);
-  const series = new Set(all.map((e) => e.collection).filter((k) => k.startsWith('lesson-')));
   const id = entry?.id;
   const walk = id?.startsWith('walk-');
   const paired =
@@ -43,7 +43,7 @@ export function ExampleHeading({ close, entry, all, filters, change }: Props) {
           <option value="lesson">All lessons</option>
           <option value="lesson-core">Foundations</option>
           {seriesOrder
-            .filter((key) => series.has(key) || key.startsWith('lesson-igo-'))
+            .filter((key) => LESSON_SERIES.has(key))
             .map((key) => (
               <option value={key} key={key}>
                 {seriesName(key)}

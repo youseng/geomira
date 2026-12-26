@@ -178,3 +178,17 @@ In P18 ask whether an equality of angles of lines determines the angles of rays.
 | 2018 | [P3](https://artofproblemsolving.com/community/c6h1623012p10163453) [P11](https://artofproblemsolving.com/community/c6h1628676p10217476)                                                                                                                                                                                                                                                                                                                                                  | Use the diameter circle in P3 and Euler’s inradius formula in P11. The other three lessons use reflection, projection and inversion.                             |
 | 2017 | [P3](https://artofproblemsolving.com/community/c6h1423007p8003905) [P5](https://artofproblemsolving.com/community/c6h1423742p8012536) [P7](https://artofproblemsolving.com/community/c6h1435894p8133676) [P14](https://artofproblemsolving.com/community/c6h1437519p8153735) [P16](https://artofproblemsolving.com/community/c6h1438005p8160275) [P18](https://artofproblemsolving.com/community/c6h1438017p8160421)                                                                      | Identify the reflected contact in P3, the second median intersection in P5 and common chord lines in P7. Try a spiral similarity in P14 and unit vectors in P18. |
 | 2016 | [P3](https://artofproblemsolving.com/community/c6h1268837p6622082) [P5](https://artofproblemsolving.com/community/c6h1268851p6622204) [P7](https://artofproblemsolving.com/community/c6h1268843p6622159) [P10](https://artofproblemsolving.com/community/c6h1268908p6622796) [P11](https://artofproblemsolving.com/community/c6h3162243p28763124) [P14](https://artofproblemsolving.com/community/c6h1272968p6661107) [P17](https://artofproblemsolving.com/community/c6h1272986p6661281) | Compare v_Enhance’s spiral similarity in P5 and Dukejukem’s perpendicular bisectors in P17. Check the semicircle or the foot of the altitude first.              |
+
+## Malaysian papers
+
+The [paper list and diagrams](examples-source.md#malaysia-contests) are
+the starting point for all four series. The [classroom notes](malaysia-lesson-notes.md)
+give reproducible configurations for both ordinary angles in Squad 2025 P2,
+the endpoint caveat in JOM 2023 P3, and the coincident lines in IMO TST 2025 P12.
+
+The six 2025 and 2026 team selection walkthroughs use independent arguments
+for the [2025 questions](https://artofproblemsolving.com/community/c4305847)
+and [2026 selection](https://nghia71.github.io/contests/malaysia-tst-2026).
+The camp paper starts again at one. Compare
+[Camp 2026 P1](https://nghia71.github.io/contests/malaysia-tst-2026#p13)
+and [JOM 2026 P8](https://nghia71.github.io/contests/jom-2026#p8).

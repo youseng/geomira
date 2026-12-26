@@ -260,6 +260,15 @@ function pairWalkthroughs() {
 
 export const WALKTHROUGHS = pairWalkthroughs();
 
+/** The chooser, typed searches and links must agree on groups as well as individual papers. */
+export const LESSON_SERIES: ReadonlySet<string> = new Set([
+  'lesson-malaysia',
+  'lesson-igo-e',
+  'lesson-igo-i',
+  'lesson-igo-a',
+  ...WALKTHROUGHS.map((e) => 'lesson-' + e.family),
+]);
+
 /** A trusted link from the catalogue. Never activate a link from the note itself. */
 export function problemForWriteUp(source: string) {
   return CONTEST_EXAMPLES.find((example) => source.startsWith('## ' + example.title + '\n'));
