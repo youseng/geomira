@@ -1,6 +1,7 @@
 import { hasEdits } from '@geomira/editor/text-draft';
 import { downloadGeo, downloadText } from './backup';
 import { documentFileName } from './document-file';
+import { fileMayIncludeNotes } from './private-copies';
 import { Modal } from './Modal';
 import { draftIssue, downloadDraft } from './file-actions';
 import type { FileSession, FileState } from './file-session';
@@ -12,7 +13,7 @@ function DraftChoices({ session }: { session: FileSession }) {
     <>
       <p>
         The text draft is separate from the current valid figure. Download it before replacing or
-        discarding it.
+        discarding it. The draft download includes any private notes.
       </p>
       <div className="actions">
         <button
@@ -173,6 +174,7 @@ export function FileDialog({ session, state }: { session: FileSession; state: Fi
           <SeparateBackups session={session} />
         )}
         {issue !== null && <p role="alert">{issue}</p>}
+        {fileMayIncludeNotes(session.store) && <p>Saved figures include private notes.</p>}
         <DraftChoices session={session} />
         {(choice.kind === 'new' || choice.kind === 'save-as') && (
           <label>

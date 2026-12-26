@@ -3,12 +3,13 @@ import { DISCOVERY } from './features';
 import { ErrorBanner } from './Dialogs';
 import { ViewBanner } from './discovery-view';
 import { reportOf, type usePage } from './page';
+import { NoticeLine } from './Stage';
 import { SafeUpdate } from './SafeUpdate';
 
 interface Props {
   readonly page: Pick<
     ReturnType<typeof usePage>,
-    'store' | 'about' | 'discovery' | 'internal' | 'setInternal'
+    'store' | 'snap' | 'about' | 'discovery' | 'internal' | 'setInternal'
   >;
   readonly command: RefObject<HTMLInputElement | null>;
   readonly showTab: (tab: 'Text') => void;
@@ -19,9 +20,17 @@ interface Props {
  * line floats over the canvas instead (FloatingNotice, ADR-0091).
  */
 export function WorkspaceNotices(p: Props) {
-  const { store, internal, setInternal, discovery, about } = p.page;
+  const { store, snap, internal, setInternal, discovery, about } = p.page;
   return (
     <section className="workspace-notices" aria-label="Messages">
+      {snap.notice?.originalText !== undefined && (
+        <NoticeLine
+          notice={snap.notice}
+          onClose={() => {
+            store.setNotice(null);
+          }}
+        />
+      )}
       <div className="recovery-outlet" ref={p.onRecoveryHost} />
       {internal !== null && (
         <ErrorBanner

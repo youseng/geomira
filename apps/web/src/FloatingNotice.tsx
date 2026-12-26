@@ -25,7 +25,8 @@ export function FloatingNotice(p: {
       timer.stop();
     };
   }, [notice, timer]);
-  if (notice === null) return null;
+  // Recovery actions stay in page flow in WorkspaceNotices (ADR-0091).
+  if (notice === null || notice.originalText !== undefined) return null;
   return (
     <div
       className="notice-float"

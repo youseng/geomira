@@ -17,6 +17,7 @@ import {
   type ExportOutput,
 } from '@geomira/export/formats';
 import { PNG_RATIOS, pngWithMetadata, type PngPlan } from '@geomira/export/png';
+import { withoutNotes } from '@geomira/kernel/views';
 import type { Registry } from '@geomira/kernel/registry';
 import { assertNever } from '@geomira/num/assert';
 import { print } from '@geomira/lang/print';
@@ -147,8 +148,8 @@ function Output(p: {
         <textarea readOnly value={out.text} aria-label="Export content" rows={14} />
       ) : (
         <p aria-label="Export content">
-          PNG, {out.plan.width} × {out.plan.height} pixels; the file also holds the figure&apos;s
-          text.
+          PNG, {out.plan.width} × {out.plan.height} pixels. The file includes the figure&apos;s text
+          without private notes.
         </p>
       )}
       <div className="actions actions-end">
@@ -184,18 +185,19 @@ export function ExportDialog(p: ExportDialogProps) {
   const [format, setFormat] = useState<ExportFormat>(p.initialFormat);
   const [variant, setVariant] = useState<Variant>({ standalone: false, aops: false, ratio: 2 });
   const { state, registry, size } = p;
-  const text = useMemo(() => print(state.doc), [state.doc]);
-  const standings = useMemo(() => currentStandings(state.doc, registry), [state.doc, registry]);
+  const doc = useMemo(() => withoutNotes(state.doc), [state.doc]);
+  const text = useMemo(() => print(doc), [doc]);
+  const standings = useMemo(() => currentStandings(doc, registry), [doc, registry]);
   const result = useMemo(() => {
     if (size === null) return { ok: false as const, problem: 'the canvas has no size yet' };
-    const frame = exportFrame(state.doc, state.values.values, {
+    const frame = exportFrame(doc, state.values.values, {
       view: { viewport: state.viewport, size },
       standings,
     });
     return frame.ok
       ? { ok: true as const, out: exportAs(frame.frame, choiceOf(format, variant), registry) }
       : frame;
-  }, [state, size, format, variant, registry, standings]);
+  }, [doc, state, size, format, variant, registry, standings]);
   return (
     <Modal title="Export" onClose={p.onClose} className="export-dialog">
       <h2>Export</h2>

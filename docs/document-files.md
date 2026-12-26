@@ -4,6 +4,9 @@ Use **File → New document** to start a named figure, **Open .geo file** to ope
 figure, and **Save / Download .geo** to request a canonical copy. **Save As / Duplicate**
 creates a new named document with a distinct local recovery identity and downloads it.
 The original stays in Recovery. The document name is its `@title` metadata.
+Both saves and local recovery keep every view's question, framing and private note.
+Download a current copy of Geomira before opening a lesson offline. An older copy
+may reject a view with a question, note or saved frame.
 
 `.geo` files use Geomira's existing versioned language. They preserve geometry, styles,
 layers, views, viewport, metadata, claims and assumptions. When a file opens, Geomira
@@ -31,8 +34,13 @@ is never included in a downloaded-revision acknowledgement. Downloads and clipbo
 Keep independent copies of important work; clearing browser storage can remove local recovery.
 
 Choose **Export → Share .geo file** to download a copy for someone else. It includes the
-construction and drawing. Select **Include write-up** to add the text from the Write-up panel.
-The recipient opens the downloaded file with **File → Open .geo file**.
+construction, drawing, views and questions. Select **Include write-up** to add the text
+from the Write-up panel. **Include private notes** is a separate choice that starts off
+each time you open Share. The recipient opens the file with **File → Open .geo file**.
+
+Private notes stay out of image metadata, handouts, links and debug reports.
+Keep draft downloads and backups private. They contain the original text, including any
+notes. Comments, labels and questions remain public even if they contain a copy of a note.
 
 Figures sent previously as `#s=` links still open. The reader checks the encoded payload,
 checksum, and decompressed size before loading the figure.

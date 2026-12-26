@@ -59,3 +59,13 @@ export function removeView(doc: Document, name: string): EditResult {
   if (!doc.views.some((v) => v.name === name)) return fail(`there is no view "${name}"`);
   return { ok: true, doc: { ...doc, views: doc.views.filter((v) => v.name !== name) } };
 }
+
+/** A public copy (ADR-0285). Keep questions, framing, order and any portable document fields. */
+export function withoutNotes(doc: Document): Document {
+  if (!doc.views.some((view) => view.note !== undefined)) return doc;
+  const views = doc.views.map((view) => {
+    const { note, ...rest } = view;
+    return note === undefined ? view : rest;
+  });
+  return { ...doc, views };
+}
