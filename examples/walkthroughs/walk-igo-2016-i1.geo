@@ -20,7 +20,7 @@ q = polygon(A, B, C, D)
 ω_1 = diameter_circle(A, D) [color=blue, label="ω_1"]
 ω_2 = diameter_circle(B, C) [color=teal, label="ω_2"]
 X = on(ω_1, 141)
-Y = on(ω_2, 312)
+Y = on(ω_2, 40)
 s = segment(X, Y) [color=purple]
 M = midpoint(A, D) [layers=centres]
 N = midpoint(B, C) [layers=centres]
