@@ -19,8 +19,10 @@
 A = (-1, 3)
 B = (-5, 0)
 C = (5, 0)
-abc = polygon(A, B, C)
-D = on(segment(A, B), 3/5)
+ab = segment(A, B)
+bc = segment(B, C)
+ca = segment(C, A)
+D = on(ab, 3/5)
 E = intersect(line(A, C), circumcircle(B, C, D), other(C))
 w = circumcircle(A, D, E) [color=gray]
 X = intersect(line(B, C), w, near(B))
