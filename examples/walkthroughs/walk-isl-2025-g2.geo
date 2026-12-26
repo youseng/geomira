@@ -52,5 +52,4 @@ a2 = mark_segment(I_B, X) [color=blue, layers=radii]
 b1 = mark_segment(I_C, F, 2) [color=teal, layers=radii]
 b2 = mark_segment(I_C, Y, 2) [color=teal, layers=radii]
 
-T = intersect(line(B, Y), line(C, X)) [label="", layers=result]
-rt = mark_right(B, T, C) [color=purple, layers=result]
+rt = mark_right(B, intersect(line(B, Y), line(C, X)), C) [color=purple, layers=result]

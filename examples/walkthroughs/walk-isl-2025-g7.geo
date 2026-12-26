@@ -19,16 +19,16 @@
 
 O = (0, 0) [color=blue, layers=axes]
 Ω = circle(O, 5) [color=blue, label="Ω"]
-A = on(Ω, 75)
-B = on(Ω, 42)
-C = on(Ω, -42)
-D = on(Ω, 155)
+A = on(Ω, 52)
+B = on(Ω, 30)
+C = on(Ω, -30)
+D = on(Ω, 141)
 q = polygon(A, B, C, D)
 S = intersect(tangent(B, Ω), tangent(C, Ω))
 s_1 = segment(S, B) [color=teal]
 s_2 = segment(S, C) [color=teal]
 baseRay = ray(S, D) [color=gray]
-X = on(baseRay, 7/5) [color=purple, label="X_ℓ"]
+X = on(baseRay, 6/5) [color=purple, label="X_ℓ"]
 
 a = line(A, X) [color=gray]
 L = intersect(a, line(S, B)) [hidden]

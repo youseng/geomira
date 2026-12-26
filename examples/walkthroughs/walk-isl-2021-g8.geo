@@ -19,7 +19,7 @@
 @view check [layers=main,original,axis,-candidate,-secants,-chord,-foot,-radius,finish] [ask="R = (a,−1) gives AR ⟂ BC. What additional location for R has the calculation established?"] [note="It also lies on the other tangent to the excircle parallel to BC. This is why the trial point was useful. Its coordinates depend only on A and the excircle with the chosen horizontal tangent, so the two checks had a common target."]
 # Projections onto the tangents of an excircle
 
-A = (-1.3, 6)
+A = (-0.85, 9)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)

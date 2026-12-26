@@ -17,14 +17,18 @@
 @view check [layers=main,-diagonal,-edges,-split,-shadows,-radii,centerline] [ask="Why did the determinant avoid a separate check on the projections?"] [note="Equating ratios would require checking each chosen denominator. The determinant identity involves only products of components. It uses just the nonparallel directions and the fact W is not H."]
 # Angle bisectors and circles tangent to a diagonal
 
-O = (0, 0)
-w = circle(O, 5) [color=gray]
-A = on(w, 200)
-B = on(w, 250)
-C = on(w, 320)
-# D is placed numerically. The constraints can change after dragging.
-# Move D such that D on w and angle(B, D_1, C) = angle(D, B_1, A)
-D = (4.567532899617166, 2.034119763169024)
+a = 4
+c = 5
+b = param(3.35, 3.7, 3.5)
+d = a*c/b
+p = (a-c)*(b*b+d*d)/(2*b*d*(b-d))
+h = sqrt(1-p*p)
+A = point(-a, 0)
+B = point(b*p, -b*h)
+C = point(c, 0)
+D = point(-d*p, d*h)
+O = circumcenter(A, B, C)
+w = circle(O, A) [color=gray]
 q = polygon(A, B, C, D)
 s_1 = segment(A, C) [color=gray]
 B_1 = intersect(bisector(A, B, C), line(A, C))
