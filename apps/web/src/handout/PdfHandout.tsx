@@ -5,6 +5,7 @@ import type { EditorStore } from '../store';
 import { Modal } from '../Modal';
 import { HandoutPreview } from './HandoutPreview';
 import { useHandout } from './use-handout';
+import { handoutSnapshot } from './views';
 import { PageControls } from './PageControls';
 import { SectionControls } from './SectionControls';
 import './handout.css';
@@ -16,10 +17,9 @@ export interface PdfProps {
   onClose: () => void;
 }
 export function PdfHandout({ store, size, problem, onClose }: PdfProps) {
-  const [snap] = useState(() => store.getSnapshot()),
-    [originalSize] = useState(() => size ?? DEFAULT_SIZE);
-  const model = useHandout(store, snap);
-  const { sections, page } = model.draft;
+  const [snap] = useState(() => handoutSnapshot(store.getSnapshot()));
+  const model = useHandout(store, snap, size ?? DEFAULT_SIZE);
+  const { sections, page, size: originalSize } = model.draft;
   const [status, setStatus] = useState<{ count: number; error: string; warnings: string[] }>({
     count: 0,
     error: 'Preparing preview…',

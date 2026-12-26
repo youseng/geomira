@@ -145,6 +145,11 @@
   padding-block: 2px;
 }
 
+.selbar .sel-from-view {
+  flex: none;
+  width: 11.5em;
+}
+
 .selbar .sel-icon {
   display: none;
   width: 17px;

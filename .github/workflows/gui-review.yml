@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   gui:
-    name: Five GUI and four WebKit focus checks (diagnostic only)
+    name: Workspace, Present and WebKit focus checks (diagnostic only)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -36,11 +36,11 @@ jobs:
       - run: bash scripts/install-browsers.sh chromium firefox webkit
       - name: Record browser and font inputs
         run: bash scripts/browser-inputs.sh
-      - name: Public native GUI references
+      - name: Public workspace and presentation references
         id: public_gui
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/public
-        run: pnpm --filter @geomira/web exec playwright test public-layout --project desktop --project mobile --workers 1
+        run: pnpm --filter @geomira/web exec playwright test public-layout present-visual --project desktop --project mobile --workers 1
       - name: Internal GUI references
         if: ${{ !cancelled() && (steps.public_gui.outcome == 'success' || steps.public_gui.outcome == 'failure') }}
         env:
@@ -59,6 +59,15 @@ jobs:
           GEOMIRA_ENGINE_E2E: '1'
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/focus-internal
         run: pnpm --filter @geomira/web exec playwright test recovery-layout --grep 'Recovery queued visibility' --project desktop-webkit --project file-webkit --workers 1
+      - name: Projector reload and offline recovery diagnostics
+        if: ${{ !cancelled() && (steps.public_gui.outcome == 'success' || steps.public_gui.outcome == 'failure') }}
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/present-recovery
+        run: |
+          pnpm --filter @geomira/web exec playwright test present-projector-cross present-privacy \
+            --grep 'close or reload|blank window can reload|author saves, recovery' \
+            --project desktop --project desktop-firefox --project file-firefox \
+            --project desktop-webkit --project file-webkit --workers 1
       - name: GUI review evidence (not a release artifact)
         if: always()
         uses: actions/upload-artifact@v7

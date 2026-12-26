@@ -1,4 +1,7 @@
 import { useMemo, useRef, useLayoutEffect } from 'react';
+import { flushSync } from 'react-dom';
+import { createEditor } from '@geomira/editor/state';
+import { usePresent } from './present/Host';
 import type { Entry } from './example-index';
 import { createRegistry } from '@geomira/kernel/registry';
 import { parsePortable } from '@geomira/lang/portable';
@@ -58,5 +61,48 @@ export function Statement({ entry }: { entry: Entry }) {
       tabIndex={0}
       dangerouslySetInnerHTML={{ __html: html }}
     />
+  );
+}
+
+interface FooterProps {
+  entry: Entry | undefined;
+  open: (e: Entry) => void;
+  close: () => void;
+}
+
+export function ExampleFooter({ entry, open, close }: FooterProps) {
+  const present = usePresent();
+  const lesson = entry?.collection === 'lesson';
+  function begin() {
+    if (!entry || !present) return;
+    const registry = createRegistry();
+    const { doc } = parsePortable(entry.text, registry);
+    // Restore the invoker before Present detaches the editor. No document switch.
+    flushSync(close);
+    present.begin(createEditor(doc, { registry }));
+  }
+  return (
+    <div className="example-footer">
+      {lesson ? (
+        <>
+          <span className="lesson-hint">Present keeps your drawing open.</span>
+          <button type="button" disabled={!present || present.disabled} onClick={begin}>
+            Present
+          </button>
+        </>
+      ) : (
+        <span>{entry?.year ? 'The problem opens in Write-up.' : ''}</span>
+      )}
+      <button
+        className="btn-primary"
+        type="button"
+        disabled={!entry}
+        onClick={() => {
+          if (entry) open(entry);
+        }}
+      >
+        Open example
+      </button>
+    </div>
   );
 }

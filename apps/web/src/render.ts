@@ -272,6 +272,7 @@ function rasterScale(value: RasterScale): { readonly x: number; readonly y: numb
 /**
  * Draws a display list on a surface of css size × dpr pixels (see the module comment). Text
  * boxes (ADR-0085) are drawn here unless `boxes` is 'dom': the board's overlay draws them.
+ * Translucent paper lets a foreground layer retain a dimmed background (ADR-0286).
  */
 export function drawDisplay(
   ctx: Canvas2D,
@@ -280,13 +281,15 @@ export function drawDisplay(
   theme: Theme,
   dpr: RasterScale,
   boxes: 'canvas' | 'dom' = 'canvas',
+  paperOpacity = 1,
 ): void {
   const scale = rasterScale(dpr);
   const { width, height } = display.view.size;
   ctx.setTransform(scale.x, 0, 0, scale.y, 0, 0);
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = paperOpacity;
   ctx.fillStyle = theme.background;
   ctx.fillRect(0, 0, width, height);
+  ctx.globalAlpha = 1;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   if (display.problem !== null) {

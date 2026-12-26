@@ -61,9 +61,16 @@ test('the IMO catalogue is geometry only and an explicit zoom survives a resize'
   const browser = page.getByRole('dialog', { name: 'Examples' });
   const list = browser.getByRole('listbox');
   await browser.getByLabel('Collection', { exact: true }).selectOption('imo');
-  await expect(list.locator('[role="option"][id^="imo-"]')).toHaveCount(17);
-  await expect(list.getByRole('option')).toHaveCount(17);
-  await expect(list.getByRole('option', { name: /^IMO /u })).toHaveCount(17);
+  // ADR-0291. Count the original and earlier papers independently.
+  const recent = list.getByRole('option', { name: /^IMO (?:201[5-9]|202[0-6]) /u });
+  await expect(recent).toHaveCount(17);
+  await expect(recent.and(list.locator('[id^="imo-"]'))).toHaveCount(17);
+  await expect(list.getByRole('option', { name: /^IMO (?:19\d\d|200\d|201[0-4]) /u })).toHaveCount(
+    87,
+  );
+  await expect(list.locator('[role="option"][id^="imo-"]')).toHaveCount(104);
+  await expect(list.getByRole('option')).toHaveCount(104);
+  await expect(list.getByRole('option', { name: /^IMO /u })).toHaveCount(104);
   await list.getByRole('option', { name: /IMO 2025 P2/u }).click();
   await browser.getByRole('button', { name: 'Open example' }).click();
   const canvas = page.getByLabel('Geometry canvas');
@@ -138,5 +145,56 @@ test('a saved 2023 P6 reopens on the points and Fit still shows the full circles
   await expect(page.getByRole('textbox', { name: 'Write-up editor', exact: true })).toContainText(
     'IMO 2023 P6',
   );
+  expect(errors).toEqual([]);
+});
+
+test('the early IMO includes the seventh problem, its three parts and the right PDF page', async ({
+  page,
+}) => {
+  const errors = await openApp(page, './index.html');
+  await page.getByRole('button', { name: 'ISL Examples', exact: true }).click();
+  const browser = page.getByRole('dialog', { name: 'Examples' });
+  await browser.getByLabel('Collection', { exact: true }).selectOption('imo');
+  await browser.getByLabel('Year', { exact: true }).selectOption('1960');
+  const number = browser.getByLabel('Problem number', { exact: true });
+  await number.selectOption({ label: 'P7' });
+  const row = browser.getByRole('listbox').getByRole('option');
+  await expect(row).toHaveCount(1);
+  await expect(row).toHaveText(/IMO 1960 P7/u);
+  await browser.getByRole('button', { name: 'Open example' }).click();
+  await tab(page, 'Write-up');
+  const editor = page.getByRole('textbox', { name: 'Write-up editor', exact: true });
+  for (const part of [
+    '(a) On the axis',
+    '(b) Calculate the distance',
+    '(c) Determine under what conditions',
+  ])
+    await expect(editor).toContainText(part);
+  await expect(page.getByRole('link', { name: /Official IMO paper/u })).toHaveAttribute(
+    'href',
+    /\/1960\/1960_eng\.pdf#page=2$/u,
+  );
+  await selectExample(page, 'imo-1959-p4');
+  await tab(page, 'Write-up');
+  await expect(editor).toContainText('Construct a right triangle');
+  await expect(page.getByRole('link', { name: /Official IMO paper/u })).toHaveAttribute(
+    'href',
+    /\/1959\/1959_eng\.pdf#page=1$/u,
+  );
+  expect(errors).toEqual([]);
+});
+
+test('the excircle example gives both its layer controls and numerical placement warning', async ({
+  page,
+}) => {
+  const errors = await openApp(page, './index.html');
+  await selectExample(page, 'imo-2013-p3');
+  await tab(page, 'Write-up');
+  await expect(page.getByText(/Switch on the excircles in Layers/u)).toBeVisible();
+  await expect(page.getByText(/A was placed numerically/u)).toBeVisible();
+  await selectExample(page, 'imo-1963-p3');
+  await tab(page, 'Write-up');
+  await expect(page.getByText(/This representative has six sides/u)).toBeVisible();
+  await expect(page.getByText(/placed numerically/u)).toHaveCount(0);
   expect(errors).toEqual([]);
 });

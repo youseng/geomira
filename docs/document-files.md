@@ -4,6 +4,9 @@ Use **File → New document** to start a named figure, **Open .geo file** to ope
 figure, and **Save / Download .geo** to request a canonical copy. **Save As / Duplicate**
 creates a new named document with a distinct local recovery identity and downloads it.
 The original stays in Recovery. The document name is its `@title` metadata.
+Both saves and local recovery keep every view's question, framing and private note.
+Download a current copy of Geomira before opening a lesson offline. An older copy
+may reject a view with a question, note or saved frame.
 
 `.geo` files use Geomira's existing versioned language. They preserve geometry, styles,
 layers, views, viewport, metadata, claims and assumptions. When a file opens, Geomira
@@ -31,8 +34,13 @@ is never included in a downloaded-revision acknowledgement. Downloads and clipbo
 Keep independent copies of important work; clearing browser storage can remove local recovery.
 
 Choose **Export → Share .geo file** to download a copy for someone else. It includes the
-construction and drawing. Select **Include write-up** to add the text from the Write-up panel.
-The recipient opens the downloaded file with **File → Open .geo file**.
+construction, drawing, views and questions. Select **Include write-up** to add the text
+from the Write-up panel. **Include private notes** is a separate choice that starts off
+each time you open Share. The recipient opens the file with **File → Open .geo file**.
+
+Private notes stay out of image metadata, handouts, links and debug reports.
+Keep draft downloads and backups private. They contain the original text, including any
+notes. Comments, labels and questions remain public even if they contain a copy of a note.
 
 Figures sent previously as `#s=` links still open. The reader checks the encoded payload,
 checksum, and decompressed size before loading the figure.
@@ -67,6 +75,10 @@ A document with a write-up downloads as version 2 with one JSON-quoted `@writeup
 ## PDF handouts
 
 Choose **Export → PDF handout…** to lay out the current figure and write-up on printable pages. The title, author and date have separate switches. Change paper, orientation, margins, type size, spacing and page numbers in the settings. Click a heading or paragraph on a page to edit that section’s Markdown. These edits belong to the handout. Reopening the preview restores the layout in the same tab while the source document is unchanged.
+
+Choose **Add all views** under **Sections** to make a diagram for each view. Consecutive views with the same drawing and framing share a diagram. Their questions appear together in the editable caption, including formulas. The diagrams use the layers and framing from Present. Saved drawing and claim marks start off, and private notes stay out of the handout. **Reset framing** returns a diagram to its prepared view.
+
+If the selected diagram is the untouched one Geomira started with, the views take its place. Otherwise they follow the selected section. Your writing and edited diagrams stay in place.
 
 For an inversion argument, click the claim that needs the second diagram, then choose **Insert diagram at cursor**. This splits the write-up there. In the new diagram, select the inversion layer or apply a saved view. Drag to frame a detail, zoom or use **Fit layers**. Each diagram has its own width, caption, layers, labels, drawing, text boxes and claim marks. Use **Move up** and **Move down** to reorder sections.
 

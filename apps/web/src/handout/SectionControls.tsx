@@ -2,8 +2,9 @@ import { useRef } from 'react';
 import type { EditorState } from '@geomira/editor/state';
 import { sceneBounds } from '@geomira/scene/bounds';
 import { fitViewport, zoomViewport, type Size } from '@geomira/scene/viewport';
+import { savedCamera } from '../present/camera';
 import { diagramFrame } from './DiagramFigure';
-import type { Diagram, Section } from './model';
+import type { Diagram, Section, Writing } from './model';
 
 export function Check({
   label,
@@ -31,10 +32,12 @@ export function Check({
 function FigureLayers({
   block,
   state,
+  size,
   patch,
 }: {
   block: Diagram;
   state: EditorState;
+  size: Size;
   patch: (p: Partial<Diagram>) => void;
 }) {
   return (
@@ -61,13 +64,15 @@ function FigureLayers({
             value=""
             onChange={(e) => {
               const view = state.doc.views.find((v) => v.name === e.target.value);
-              if (view)
-                patch({
-                  viewport: view.viewport ?? block.viewport,
-                  layers: state.doc.layers
-                    .filter((l) => view.layerVisibility[l.id] ?? l.visible)
-                    .map((l) => l.id),
-                });
+              if (!view) return;
+              const viewport = savedCamera(view, size, block.viewport);
+              patch({
+                viewport,
+                prepared: viewport,
+                layers: state.doc.layers
+                  .filter((l) => view.layerVisibility[l.id] ?? l.visible)
+                  .map((l) => l.id),
+              });
             }}
           >
             <option value="">Choose a view…</option>
@@ -125,7 +130,7 @@ function FigureFraming({
         <button onClick={fit}>Fit layers</button>
         <button
           onClick={() => {
-            patch({ viewport: state.viewport });
+            patch({ viewport: block.prepared ?? state.viewport });
           }}
         >
           Reset framing
@@ -155,7 +160,7 @@ function FigureControls({
   return (
     <>
       <FigureFraming {...{ block, size, state, patch }} />
-      <FigureLayers block={block} state={state} patch={patch} />
+      <FigureLayers block={block} state={state} size={size} patch={patch} />
       <div className="pdf-checks">
         {(
           [
@@ -185,45 +190,56 @@ interface SectionsProps {
   select: (id: number) => void;
   change: (s: Section) => void;
   add: (kind: Section['kind'], at?: number) => void;
+  addViews: () => void;
   move: (offset: number) => void;
   remove: () => void;
   state: EditorState;
   size: Size;
 }
-export function SectionControls(p: SectionsProps) {
+function WritingControls({ p, block }: { p: SectionsProps; block: Writing }) {
   const editor = useRef<HTMLTextAreaElement>(null);
+  return (
+    <>
+      <label>
+        Section Markdown
+        <textarea
+          id="pdf-section-editor"
+          rows={6}
+          ref={editor}
+          value={block.source}
+          onChange={(e) => {
+            p.change({ ...block, source: e.target.value });
+          }}
+        />
+      </label>
+      <button
+        onClick={() => {
+          p.add('diagram', editor.current?.selectionStart ?? block.source.length);
+        }}
+      >
+        Insert diagram at cursor
+      </button>
+    </>
+  );
+}
+export function SectionControls(p: SectionsProps) {
   const index = p.sections.findIndex((s) => s.id === p.selected),
     block = p.sections[index];
   return (
     <fieldset id="pdf-sections">
       <legend>Sections</legend>
+      {p.state.doc.views.length > 0 && (
+        <button type="button" onClick={p.addViews}>
+          Add all views
+        </button>
+      )}
       {block && (
         <>
           <SectionOrder p={p} block={block} index={index} />
           {block.kind === 'diagram' ? (
             <FigureControls block={block} state={p.state} size={p.size} change={p.change} />
           ) : (
-            <>
-              <label>
-                Section Markdown
-                <textarea
-                  id="pdf-section-editor"
-                  rows={6}
-                  ref={editor}
-                  value={block.source}
-                  onChange={(e) => {
-                    p.change({ ...block, source: e.target.value });
-                  }}
-                />
-              </label>
-              <button
-                onClick={() => {
-                  p.add('diagram', editor.current?.selectionStart ?? block.source.length);
-                }}
-              >
-                Insert diagram at cursor
-              </button>
-            </>
+            <WritingControls p={p} block={block} />
           )}
         </>
       )}
@@ -301,7 +317,8 @@ function FigureSize({ block, patch }: { block: Diagram; patch: (p: Partial<Diagr
     <>
       <label>
         Figure caption
-        <input
+        <textarea
+          rows={2}
           value={block.caption}
           onChange={(e) => {
             patch({ caption: e.target.value });

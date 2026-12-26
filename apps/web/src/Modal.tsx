@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, type ReactNode } from 'react';
 
 // Host interaction state only: native dialogs enter the top layer in opening order,
 // which can differ from DOM order. Pure editor packages have no modal state (ADR-0068).
@@ -95,8 +95,15 @@ interface ModalProps {
   readonly children: ReactNode;
 }
 
+/** A late file read must wait until the editor returns to the document (ADR-0283). */
+export const EditorDetached = createContext(false);
+
+export function Modal(props: ModalProps) {
+  return useContext(EditorDetached) ? null : <NativeModal {...props} />;
+}
+
 /** A named native modal with one shared focus, keyboard and restoration policy. */
-export function Modal({ title, onClose, className = '', children }: ModalProps) {
+function NativeModal({ title, onClose, className = '', children }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const close = useRef(onClose);
   close.current = onClose;

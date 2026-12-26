@@ -106,9 +106,10 @@ check('rmm-2019-p2', (d) => {
   d.parallel('A', 'B', 'C', 'D');
   d.equal('A', 'D', 'B', 'C');
   d.midpoint('E', 'A', 'C');
-  d.onCircle('ω', 'A', 'B', 'E');
+  d.equalAngles('B', 'C', 'D', 'C', 'D', 'A');
+  d.onCircle('Γ', 'A', 'B', 'E');
   d.onCircle('Ω', 'C', 'D', 'E');
-  d.tangent('ω', 'A', 'P');
+  d.tangent('Γ', 'A', 'P');
   d.tangent('Ω', 'D', 'P');
   d.tangent('Ω', 'P', 'E');
 });
@@ -149,6 +150,7 @@ check('rmm-2021-p1', (d) => {
 });
 
 check('rmm-2023-p4', (d) => {
+  d.acute('A', 'B', 'C');
   d.orthocenter('H', 'A', 'B', 'C');
   d.equidistant('O', 'A', 'B', 'C');
   d.midpoint('K', 'A', 'H');

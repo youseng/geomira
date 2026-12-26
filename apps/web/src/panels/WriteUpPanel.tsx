@@ -3,6 +3,7 @@ import { HeaderIcon } from '../HeaderIcon';
 import { downloadText } from '../backup';
 import { documentFileName } from '../document-file';
 import { problemForWriteUp } from '../examples';
+import { paperLabel } from '../regional-examples';
 import type { EditorStore } from '../store';
 import { useWriteUpEditor } from '../use-writeup-editor';
 import '../writeup.css';
@@ -56,10 +57,7 @@ function ProblemSource({ store, source }: Pick<WriteUpProps, 'store' | 'source'>
         </p>
       )}
       <a className="writeup-paper" href={problem.paper} target="_blank" rel="noopener noreferrer">
-        {problem.id.startsWith('isl-')
-          ? 'Official IMO shortlist (includes solutions)'
-          : 'Official IMO paper'}{' '}
-        <span aria-hidden="true">↗</span>
+        {paperLabel(problem.id)} <span aria-hidden="true">↗</span>
       </a>
     </>
   );

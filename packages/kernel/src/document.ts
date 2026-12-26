@@ -119,6 +119,12 @@ export interface View {
   /** Layer id → visible; every key is an existing layer (I7). */
   readonly layerVisibility: Readonly<Record<string, boolean>>;
   readonly viewport?: Viewport;
+  /** CSS pixels of the canvas at capture time. Requires a viewport. */
+  readonly frame?: { readonly width: number; readonly height: number };
+  /** Omit to inherit the last question. Empty deliberately clears it. */
+  readonly ask?: string;
+  /** Private to the author. */
+  readonly note?: string;
 }
 
 /** What a command asks for (ADR-0279). `line` takes a line, a ray or a segment. */

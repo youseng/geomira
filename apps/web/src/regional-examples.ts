@@ -1,12 +1,15 @@
-import { papers } from './regional-sources';
+import { igoPaper, includesSolutions, papers } from './regional-sources';
 
 export const collections = [
-  ['igo', 'IGO · All levels'],
+  ['igo', 'IGO · All'],
+  ['igo-e', 'Elementary'],
+  ['igo-i', 'Intermediate'],
+  ['igo-a', 'Advanced'],
   ['apmo', 'APMO'],
   ['rmm', 'RMM'],
   ['egmo', 'EGMO'],
   ['bmo', 'Balkan MO'],
-  ['jbmo', 'Junior Balkan MO'],
+  ['jbmo', 'JBMO'],
 ] as const;
 
 const aliases: Readonly<Record<string, string>> = {
@@ -31,16 +34,10 @@ function source(id: string, contest: string, year: string, kind: string, number:
     const day = Number(number) <= 3 ? '1' : '2';
     return 'https://www.egmo.org/egmos/egmo' + edition + '/paper-day' + day + '-English.pdf';
   }
-  if (contest === 'igo' && (year === '2025' || year === '2026')) {
-    const url =
-      year === '2025'
-        ? 'https://igo-official.com/wp-content/uploads/2025/12/IGO_2025_English.pdf'
-        : 'https://www.obm.org.br/content/uploads/2026/11/Prova_IGO_2026.pdf';
-    return url + '#page=' + String('eia'.indexOf(kind) + 1);
-  }
+  if (contest === 'igo') return igoPaper(year, kind);
   const ref = papers[id];
   if (!ref) throw new Error('Missing source for ' + id);
-  return ref.startsWith('https://') ? ref : 'https://artofproblemsolving.com/community/' + ref;
+  return ref;
 }
 
 export function regionalDetails(id: string) {
@@ -64,6 +61,7 @@ export function paperLabel(id: string) {
   if (id.startsWith('isl-')) return 'Official IMO shortlist (includes solutions)';
   if (id.startsWith('imo-')) return 'Official IMO paper';
   if (id.startsWith('igo-2026-')) return 'IGO paper (Portuguese)';
-  if (papers[id]?.startsWith('c')) return 'AoPS discussion (includes solutions)';
+  if (id.startsWith('igo-')) return 'IGO booklet (includes solutions)';
+  if (includesSolutions.has(id)) return 'Contest paper (includes solutions)';
   return 'Contest paper';
 }

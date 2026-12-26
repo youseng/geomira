@@ -25,10 +25,10 @@ import { record, redo, undo } from './history';
 import { textStep, typingCommit, type ReplaceText } from './text-edit';
 import { textComments } from './comments';
 import { textBoxStep, type TextBoxEdit } from './text-box';
-import { dropCreated, liveCommit, type LiveStyle } from './live-style';
+import { dropCreated, liveCommit, type LiveStyle, type LiveView } from './live-style';
 import { lockedChange } from './locked';
 import { textOrder } from './order';
-import { appendLog } from './log';
+import { appendLog, isUiEntry } from './log';
 import { envFor, withDocument, type EditorEnv, type EditorState } from './state';
 import { refuse, viewportProblem, type EditResult } from './result';
 import { uiEdit, type UiEdit } from './ui-edit';
@@ -45,6 +45,7 @@ export type Edit =
   | { readonly kind: 'redo' }
   /** The style card's live edit: applied at once, coalesced per control (ADR-0063). */
   | LiveStyle
+  | LiveView
   /** The text box's creation and typing, coalesced like LiveStyle (ADR-0085). */
   | TextBoxEdit
   | UiEdit;
@@ -109,6 +110,9 @@ function docStep(doc: Document, e: DocumentEdit, env: EditorEnv): Step {
     case 'addDerivedLayer':
     case 'updateRule':
     case 'removeRule':
+    case 'updateView':
+    case 'moveView':
+    case 'duplicateView':
     case 'addView':
     case 'applyView':
     case 'removeView':
@@ -219,7 +223,7 @@ function commitText(state: EditorState, e: ReplaceText, env: EditorEnv): EditRes
 function commitLive(
   state: EditorState,
   edit: DocumentEdit,
-  id: number | undefined,
+  id: number | string | undefined,
   session: LiveStyle['session'],
   env: EditorEnv,
 ): EditResult {
@@ -245,7 +249,16 @@ function commitLive(
  * A live edit: the style card's (ADR-0063), or a text box's (text-box.ts, ADR-0085), one
  * session from its creation to the last keystroke.
  */
-function live(state: EditorState, e: LiveStyle | TextBoxEdit, env: EditorEnv): EditResult {
+function live(
+  state: EditorState,
+  e: LiveStyle | TextBoxEdit | LiveView,
+  env: EditorEnv,
+): EditResult {
+  if (e.kind === 'liveView') {
+    const patch = e.field === 'ask' ? { ask: e.value } : { note: e.value };
+    const change: DocumentEdit = { kind: 'updateView', name: e.name, patch };
+    return commitLive(state, change, `${e.field}:${e.name}`, e.session, env);
+  }
   if (e.kind === 'liveStyle')
     return commitLive(state, { kind: 'style', id: e.id, style: e.style }, e.id, e.session, env);
   const t = textBoxStep(state, e);
@@ -307,16 +320,14 @@ function documentEdit(state: EditorState, e: DocumentEdit, env: EditorEnv): Edit
     : refuse(state, DRAGGING);
 }
 
+/** Use the same exhaustive UI-kind list for dispatch and log retention. */
+function isUiEdit(e: Edit): e is UiEdit {
+  return isUiEntry(e);
+}
+
 function apply(state: EditorState, e: Edit, env: EditorEnv): EditResult {
+  if (isUiEdit(e)) return uiEdit(state, e);
   switch (e.kind) {
-    case 'select':
-    case 'hover':
-    case 'viewport':
-    case 'activeLayer':
-    case 'tool':
-    case 'toolValue':
-    case 'toolMapOnly':
-      return uiEdit(state, e);
     case 'dragStart':
     case 'dragMove':
     case 'dragLabel':
@@ -341,6 +352,9 @@ function apply(state: EditorState, e: Edit, env: EditorEnv): EditResult {
     case 'addDerivedLayer':
     case 'updateRule':
     case 'removeRule':
+    case 'updateView':
+    case 'moveView':
+    case 'duplicateView':
     case 'addView':
     case 'applyView':
     case 'removeView':
@@ -358,6 +372,7 @@ function apply(state: EditorState, e: Edit, env: EditorEnv): EditResult {
       return documentEdit(state, e, env);
     case 'replaceText':
       return state.drag === null ? commitText(state, e, env) : refuse(state, DRAGGING);
+    case 'liveView':
     case 'liveStyle':
     case 'addTextBox':
     case 'liveText':

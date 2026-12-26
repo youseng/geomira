@@ -19,6 +19,7 @@ import './toolbar-find.css';
 import './palette-names.css';
 import './phone-header.css';
 import './discovery.css';
+import './present/board.css';
 
 const container = document.getElementById('root');
 if (container === null) {

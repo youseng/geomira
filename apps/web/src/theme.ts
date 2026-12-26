@@ -117,7 +117,7 @@ export function useTheme(): Theme {
 }
 
 /** A CSS colour as the canvas writes it (#rrggbb or rgba()); as written if it is unreadable. */
-function resolved(css: string): string {
+export function resolved(css: string): string {
   if (parse(css) !== null || typeof document === 'undefined') return css;
   const ctx = document.createElement('canvas').getContext('2d');
   if (ctx === null) return css;

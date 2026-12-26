@@ -6,6 +6,8 @@ import { createWriteUpFormatter } from '../src/writeup-layout';
 import { registry } from './helpers';
 import { checkConclusions } from './contest-claims';
 
+// ADR-0291. Earlier papers have a separate inventory and page rules in historical-index.
+const recent = IMO_EXAMPLES.filter((e) => e.year >= '2015');
 const geometry = [
   '2026-p2',
   '2025-p2',
@@ -27,12 +29,12 @@ const geometry = [
 ];
 
 it('lists only the IMO geometry constructions in contest order', () => {
-  expect(IMO_EXAMPLES.map((e) => e.id)).toEqual(geometry.map((id) => 'imo-' + id));
+  expect(recent.map((e) => e.id)).toEqual(geometry.map((id) => 'imo-' + id));
   expect(problemForWriteUp('## IMO 2026 P20\n')).toBeUndefined();
   expect(problemForWriteUp('## IMO 2026 P2 [link](https://example.org/)\n')).toBeUndefined();
 });
 
-describe.each(IMO_EXAMPLES)('$title', ({ title, text, year, number, paper }) => {
+describe.each(recent)('$title', ({ title, text, year, number, paper }) => {
   it('opens and reopens as an editable diagram with no invalid constructions or claims', () => {
     const { doc, diagnostics } = parsePortable(text, registry);
     expect(diagnostics).toEqual([]);
@@ -63,7 +65,8 @@ describe.each(IMO_EXAMPLES)('$title', ({ title, text, year, number, paper }) => 
   it('renders all the math in the question and identifies the official paper and day', () => {
     const source = parsePortable(text, registry).doc.writeUp ?? '';
     expect(source.startsWith('## ' + title + '\n\n')).toBe(true);
-    expect(source).toMatch(/show that/iu);
+    // ADR-0291. All seventeen English papers use this exact instruction.
+    expect(source.match(/\bProve that\b/gu)).toEqual(['Prove that']);
     expect(source).not.toMatch(/solution|hint|answer/iu);
     expect(source.length).toBeGreaterThan(130);
     const { formulas } = createWriteUpFormatter()(source);

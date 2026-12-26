@@ -58,7 +58,7 @@ directive     = "@version" , digit , { digit }
               | "@layer" , name , [ "=" , "image" , "(" , name , "," , name , ")" ] , { attr }
                                     (* keys: main, visible, locked, opacity, order;
                                        derived: suffix, exclude *)
-              | "@view" , name , { attr }                   (* keys: layers, viewport *)
+              | "@view" , name , { attr }                   (* keys: layers, viewport, frame, ask, note *)
               | "@viewport" , float , float , float         (* centre x, centre y, zoom *)
               | "@stroke" , string , float , float , float , { float , float } ;
                                     (* hex colour, width in pixels, one or more figure x y pairs *)
@@ -66,7 +66,7 @@ directive     = "@version" , digit , { digit }
 (* ---- attributes ---- *)
 attr          = attrGroup | attrItem ;                      (* bare items in directives only *)
 attrGroup     = "[" , [ attrItem , { "," , attrItem } ] , "]" ;
-attrItem      = key , [ "=" , value , { "," , value } ] ;   (* a list (exclude, layers, viewport)
+attrItem      = key , [ "=" , value , { "," , value } ] ;   (* a list (exclude, layers, viewport, frame)
                                                                takes the rest of its group *)
 value         = float | number | name | "-" , name | string | stars ;
 style keys    : color=word|string, width=float, dash=solid|dashed|dotted, hidden[=true|false],
@@ -153,7 +153,7 @@ measure       = segment | angle | number | expr ;
 | `@title "…"`, `@author "…"` | document information |
 | `@layer name [visible=false] [locked] [opacity=0.5] [order=n] [main]` | a layer; `[main]` names the main layer |
 | `@layer inv = image(T, main) [suffix=*] [exclude=X,Y]` | a derived layer: the image under T of every object of the source layer |
-| `@view name [layers=inv,-main] [viewport=cx,cy,zoom]` | a view: layers shown (name) or hidden (-name), optional viewport |
+| `@view name [layers=inv,-main] [viewport=cx,cy,zoom] [frame=width,height] [ask="…"] [note="…"]` | Layers shown (name) or hidden (-name). A frame records two positive canvas sizes in CSS pixels and needs a viewport. Present hides unlisted layers. Omit ask to keep the question or write ask="" to clear it. Questions (400 characters) and private notes (4000) accept line breaks and $$…$$ formulas. The saved file includes notes. |
 | `@viewport cx cy zoom` | the viewport |
 | `# comment` | a comment: kept with the statement that follows it (or on the same line) |
 
@@ -166,7 +166,7 @@ measure       = segment | angle | number | expr ;
 | claim | name |
 | triangle | acute, scalene, obtuse_at_<vertex> |
 | @layer | main, visible, locked, opacity, order; derived layers also suffix, exclude |
-| @view | layers, viewport |
+| @view | layers, viewport, frame, ask, note |
 
 Values: `color=red` or `color="#ff0000"`; `width=1.5`; `dash=solid|dashed|dotted`; `opacity=0.5` (in [0, 1], times the layer's opacity); flags `hidden`, `noimage`, `locked` (or `=true` / `=false`); `label="…"`; `show` draws a measurement (a number defined by `dist`, `angle` or `dangle` of named objects) as its value on the figure, with `digits=2` decimals (a whole number from 0 to 10; absent: 2; ADR-0048); a text drawn as a text box (ADR-0085): `box` (its point is the box's top-left corner; the string is prose with line breaks `\n` and `$$…$$` formulas), `font=sans|serif|mono`, `size=16` (CSS px, 6 to 96), `fill=lightyellow` (background), `box_width=240` (wrapping width, CSS px, 40 to 2000); lists `exclude=X,Y`, `layers=a,b` (a list takes the rest of its bracket group).
 

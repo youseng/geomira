@@ -16,7 +16,9 @@ See [document and update safety](docs/document-files.md).
 Use **Find a tool**, **Pan**, **Panels** and **Guide** above the canvas; select an object
 for **Properties**. See the [workspace guide](docs/workspace.md) for keyboard and phone controls.
 
+- **[Present a figure](docs/present.md)**. Ask a question, drag a point to try a suggestion, then reveal the next view. Press **R** to restore the figure at that view. [Try one of six lessons](docs/present.md#teach-a-ready-made-lesson) or [project to a second screen](docs/present.md#use-a-second-screen) while keeping notes private.
 - **[IMO Shortlist geometry, 2006–2025](https://youseng.github.io/geomira/#shortlist) and IMO geometry, 2015–2026.** Choose **ISL Examples** in the top bar. Switch collections for IMO problems. Search by code or topic and preview the diagram or statement. Read the problem in **Write-up** and check the stated goal in [**Objects → Claims**](docs/examples-source.md#claims-in-the-examples) where available. [Diagrams and official sources](docs/examples-source.md).
+- **[Iranian Geometry Olympiad](https://youseng.github.io/geomira/#examples/igo), APMO, RMM, EGMO, Balkan MO and JBMO, 2015–2026.** Find 220 more editable diagrams in **ISL Examples**. Type `IGO 2025 E1` for the Isfahan tilework, or [open its preview](https://youseng.github.io/geomira/#examples/igo-2025-e1). The questions and diagrams work offline.
 - **Point satisfying a condition.** In Points, enter a location and condition, or type `P lies on segment BC such that ∠APB = 45°`. Add `, closest to B` to select the nearest solution. When the valid locations form a curve, choose **Place P** and click the highlighted locus. [Conditions and examples](docs/adr/0087-point-satisfying-a-condition.md).
 - **Draw during a lecture.** Choose **Draw** from Marks or Find a tool. Pick a pen colour and width, then drag on the canvas or tap for a dot. Undo removes one stroke. Marks follow the figure as you pan or zoom and travel with **File → Save / Download .geo**.
 - **Portable documents.** File offers named New/Open/Save/Save As using `.geo` files.
@@ -25,7 +27,7 @@ for **Properties**. See the [workspace guide](docs/workspace.md) for keyboard an
 - **Kimberling triangle centers.** In **Centers → Kimberling center**, enter a number from 1 to 200 and pick three vertices. For example, `X_200 = kimberling(A, B, C, 200)` follows the triangle as you drag. Each selected center is computed locally and works offline.
 
 - **Edit and share a construction.** Enter commands such as `M_a = midpoint(B, C)` in the Text panel or command line.
-  Choose **Export → Share .geo file** to send the construction and its ink, with the option to include the write-up.
+  Choose **Export → Share .geo file** to send the construction and its ink. You can include the write-up and private notes separately.
 - **Tools in groups** (points, lines, circles, triangle centres, transformations, marks,
   measurements), each with a one-key shortcut: click A, B, C for the circumcenter O,
   incenter I, orthocenter H, centroid G, nine-point center N, excenter I_a, or the

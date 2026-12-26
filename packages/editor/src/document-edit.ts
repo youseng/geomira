@@ -53,6 +53,9 @@ export function textProblem(
     case 'addDerivedLayer':
     case 'updateRule':
     case 'removeRule':
+    case 'updateView':
+    case 'moveView':
+    case 'duplicateView':
     case 'addView':
     case 'applyView':
     case 'removeView':

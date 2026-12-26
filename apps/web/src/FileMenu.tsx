@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
+import { fileMayIncludeNotes } from './private-copies';
 import type { FileSession, FileState } from './file-session';
 
 /** The autosaved figure from before this one, if there is one. */
@@ -50,19 +51,18 @@ function RestoreItem({ session, restore }: { session: FileSession; restore: Rest
   );
 }
 
-export function FileMenu({
-  session,
-  state,
-  openFile,
-  restore,
-}: {
+interface FileMenuProps {
   session: FileSession;
   state: FileState;
   openFile: () => void;
   restore?: RestorePrevious | undefined;
-}) {
+}
+
+export function FileMenu({ session, state, openFile, restore }: FileMenuProps) {
   useFileMenuDismiss(session, state.menu);
+  const warningId = useId();
   if (!state.menu) return null;
+  const warning = fileMayIncludeNotes(session.store) ? warningId : undefined;
   return (
     <div className="menu" role="group" aria-label="File menu">
       <button
@@ -82,8 +82,14 @@ export function FileMenu({
       >
         Open .geo file
       </button>
+      {warning && (
+        <p className="file-privacy" id={warning}>
+          Saved files include private notes. Use Share for a copy without them.
+        </p>
+      )}
       <button
         type="button"
+        aria-describedby={warning}
         onClick={() => {
           session.save();
         }}
@@ -92,6 +98,7 @@ export function FileMenu({
       </button>
       <button
         type="button"
+        aria-describedby={warning}
         onClick={() => {
           session.start({ kind: 'save-as' });
         }}

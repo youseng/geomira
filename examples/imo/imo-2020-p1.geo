@@ -1,5 +1,5 @@
 @version 2
-@writeup "## IMO 2020 P1\n\nA point $P$ lies strictly inside a convex quadrilateral $ABCD$. Its angles obey\n\n$$\n\\begin{aligned}\n\\angle PAD:\\angle PBA:\\angle DPA &=1:2:3,\\\\\n\\angle CBP:\\angle BAP:\\angle BPC &=1:2:3.\n\\end{aligned}\n$$\n\nShow that the internal angle bisectors at $D$ in $ADP$ and at $C$ in $PCB$ meet the perpendicular bisector of $AB$ at the same point.\n"
+@writeup "## IMO 2020 P1\n\nConsider the convex quadrilateral $ABCD$. The point $P$ is in the interior of $ABCD$. The following ratio equalities hold:\n\n$$\n\\begin{aligned}\n\\angle PAD : \\angle PBA : \\angle DPA &= 1 : 2 : 3 \\\\\n&= \\angle CBP : \\angle BAP : \\angle BPC.\n\\end{aligned}\n$$\n\nProve that the following three lines meet in a point: the internal bisectors of angles $\\angle ADP$ and $\\angle PCB$ and the perpendicular bisector of segment $AB$.\n"
 @title "IMO 2020 P1"
 
 A = (-4, 0)

@@ -1,5 +1,5 @@
 @version 2
-@writeup "## EGMO 2017 P1\n\nLet $ABCD$ be a convex quadrilateral with $\\angle DAB=\\angle BCD=90^{\\circ}$ and $\\angle ABC>\\angle CDA$. Let $Q$ and $R$ be points on the segments $BC$ and $CD$, respectively, such that the line $QR$ intersects lines $AB$ and $AD$ at points $P$ and $S$, respectively. It is given that $PQ=RS$. Let the midpoint of $BD$ be $M$ and the midpoint of $QR$ be $N$. Prove that $M, N, A$ and $C$ lie on a circle.\n"
+@writeup "## EGMO 2017 P1\n\nLet $ABCD$ be a convex quadrilateral with $\\angle DAB=\\angle BCD=90^{\\circ}$ and $\\angle ABC>\\angle CDA$. Let $Q$ and $R$ be points on segments $BC$ and $CD$, respectively, such that line $QR$ intersects lines $AB$ and $AD$ at points $P$ and $S$, respectively. It is given that $PQ=RS$. Let the midpoint of $BD$ be $M$ and the midpoint of $QR$ be $N$. Prove that the points $M, N, A$ and $C$ lie on a circle.\n"
 @title "EGMO 2017 P1"
 # Equal end segments across a right-angled quadrilateral
 

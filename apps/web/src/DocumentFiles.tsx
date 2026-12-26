@@ -72,7 +72,8 @@ function DocumentTrigger({
   open: boolean;
   title: string;
 }) {
-  const contest = /^(ISL|IMO) (\d{4} [GP]\d{1,2})$/u.exec(title);
+  const compact = title.replace(/^IGO (\d{4}) ([EIA])[a-z]+ P(\d)$/u, 'IGO $1 $2$3');
+  const contest = /^(ISL|IMO|IGO|APMO|RMM|EGMO|BMO|JBMO) (\d{4} [GPEIA]\d{1,2})$/u.exec(compact);
   return (
     <button
       type="button"

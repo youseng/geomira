@@ -14,10 +14,19 @@ conditions and requests. Exclude solid and combinatorial geometry. For a constru
 diagram gives the inputs. A problem about an arbitrary polygon or an unbounded family can show an
 explicit representative. State that choice with the construction.
 
-Keep all the original assertions about 2015–2026 including claims, wording and positions. Check
-earlier statements and diagrams against their own inventory. Use the same independent coordinate
+Keep all 17 original 2015–2026 positions, links, drawings and claim tests. The maintainer asked
+for the questions as printed. This supersedes the restatement choice in ADR-0098. The English
+papers for all 17 say “Prove that”. In `imo-examples.test.ts`, require that exact instruction
+and check distinguishing wording from the paper. The earlier “Show that” assertion described
+the editor's paraphrases. Check the earlier statements and diagrams against their own
+inventory. Use the same independent coordinate
 and portable-file tests as [the other competitions](0290-regional-contests.md). Date, problem
 number, paper link and search caption follow the same conventions as the later papers.
+
+For the browser counts in `imo-examples.spec.ts` and `shortlist.spec.ts`, check the original
+positions separately, the 87 earlier positions and the combined totals. Preserve the existing
+selection and recovery checks. Read any instructions from the opening comment block after the
+caption. Keep these separate from the statement and from intermediate notes inside the construction.
 
 ## Consequences and alternatives
 

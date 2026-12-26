@@ -1,6 +1,6 @@
 /**
  * Attributes (ADR-0009): bracket groups `[key, key=value, key=v1,v2]`; a list-valued key
- * (exclude, layers, viewport) takes the rest of its group. Directives also take bare
+ * (exclude, layers, viewport, frame) takes the rest of its group. Directives also take bare
  * `key=value` items (`@view proof layers=main,inv`). Statements also take Geomdraw's style
  * words (ADR-0025): `@red`, `@dashed`, `@thick`, `@hidden`, `@nolabel`, … each one of the
  * attributes above (`@red` is `[color=red]`).
@@ -49,7 +49,12 @@ function styleWord(c: Cursor): Attr | undefined {
 }
 
 /** Keys whose value is a comma-separated list. */
-export const LIST_KEYS: readonly string[] = Object.freeze(['exclude', 'layers', 'viewport']);
+export const LIST_KEYS: readonly string[] = Object.freeze([
+  'exclude',
+  'layers',
+  'viewport',
+  'frame',
+]);
 
 function value(c: Cursor): AttrValue | undefined {
   const t = peek(c);
