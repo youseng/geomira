@@ -19,9 +19,9 @@ A = (-4, 0)
 C = (4, 0)
 w = diameter_circle(A, C) [hidden]
 B = on(w, 52)
-D = on(w, -78)
+D = on(w, -78) [label_angle=247.5, label_dist=9]
 q = polygon(A, B, C, D)
-H = foot(A, B, D)
+H = foot(A, B, D) [label_angle=202.5, label_dist=14]
 b = dist(B, H)
 d = dist(D, H)
 p = dist(C, H)
@@ -45,15 +45,15 @@ cq = segment(C, Q) [color=orange, layers=right]
 sq = segment(S, Q) [color=orange, layers=right]
 first = diameter_circle(S, Q) [color=orange, dash=dashed, layers=right]
 
-K = circumcenter(S, H, C) [layers=pair]
+K = circumcenter(S, H, C) [label_dist=10, layers=pair]
 L = circumcenter(T, H, C) [layers=pair]
 kh = segment(K, H) [color=purple, layers=pair]
 lh = segment(L, H) [color=purple, layers=pair]
 ak = segment(A, K) [color=orange, layers=pair]
 al = segment(A, L) [color=orange, layers=pair]
 
-M = midpoint(H, C) [layers=axis]
-O = midpoint(A, C) [layers=axis]
+M = midpoint(H, C) [label_angle=157.5, label_dist=9, layers=axis]
+O = midpoint(A, C) [label_angle=75, label_dist=11, layers=axis]
 kl = line(K, L) [color=red, dash=dashed, layers=axis]
 om = segment(O, M) [color=orange, layers=axis]
 bm = segment(B, M) [color=purple, layers=axis]
