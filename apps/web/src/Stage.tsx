@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Scene } from '@geomira/scene/types';
 import type { FrameTimes } from './bench';
+import { OriginalDownload } from './OriginalDownload';
 import type { Notice } from './store';
 
 /** The claim's statement without the `claim` keyword (the chip and the card show it as math). */
@@ -18,6 +19,7 @@ export function NoticeLine({ notice, onClose }: { notice: Notice | null; onClose
     <div className={`notice notice-${notice.tone}`} role="status">
       <div className="notice-text">
         {notice.text}
+        {notice.originalText !== undefined && <OriginalDownload text={notice.originalText} />}
         {(notice.diagnostics ?? []).map((d) => (
           <div key={`${String(d.line)}:${String(d.column)}`}>
             Line {d.line}, column {d.column}: {d.message}. {d.hint}

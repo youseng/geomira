@@ -4,8 +4,9 @@ import { pngChunks, pngFigureText } from '@geomira/export/png';
 import { createRegistry } from '@geomira/kernel/registry';
 import { parsePortable, printPortable } from '@geomira/lang/portable';
 import { decodeShare, encodeShare, encodeShareChecked } from '@geomira/editor/share';
+import type { RecoveryState, Revision } from '@geomira/editor/persistence';
 import { openApp, textArea } from './helpers';
-import { currentText } from './recovery-helpers';
+import { currentText, readRecovery } from './recovery-helpers';
 
 const registry = createRegistry();
 const privateMarkers = ['PRIVATEFIRST', 'PRIVATESECOND'];
@@ -241,4 +242,156 @@ test('a draft backup warns it can include notes independently of the shared figu
   expect(
     (await download(page, dialog.getByRole('button', { name: 'Download draft text' }))).toString(),
   ).toBe(draft);
+});
+
+async function damageView(page: Page) {
+  const stored = await readRecovery(page);
+  const head = stored.revisions.find((r) => r.id === stored.currentId);
+  if (!head) throw new Error('No saved lesson');
+  const fresh = head.text.replace(/^@view start.*\n/mu, '');
+  const raw = head.text.replace('[layers=main]', '[layers=missing]');
+  const damaged = { ...head, text: '\uFEFF' + raw.replaceAll('\n', '\r\n') };
+  const other: Revision = {
+    ...head,
+    text: fresh,
+    id: 'same-content',
+    documentId: 'other',
+    baseId: null,
+  };
+  const state: RecoveryState = { ...stored, revisions: [other, damaged] };
+  await page.evaluate(
+    (data) =>
+      new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open('geomira.recovery.v2', 1);
+        req.onerror = () => {
+          reject(req.error ?? new Error('open failed'));
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          const tx = db.transaction('recovery', 'readwrite');
+          tx.objectStore('recovery').put(data, 'state');
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onabort = () => {
+            db.close();
+            reject(tx.error ?? new Error('write failed'));
+          };
+        };
+      }),
+    state,
+  );
+  return { damaged, other };
+}
+
+// Run native input and Ctrl+Enter in the browser so the trace needn't capture 600 full DOMs.
+// Read the committed head from a second connection after each edit. Never batch the saves.
+async function commitEdits(area: Locator, count: number) {
+  await area.focus();
+  const edits = await area.evaluate(async (field: HTMLTextAreaElement, times: number) => {
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+    if (descriptor?.set === undefined) throw new Error('Missing the native textarea value setter');
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const req = indexedDB.open('geomira.recovery.v2', 1);
+      req.onerror = () => {
+        reject(req.error ?? new Error('open failed'));
+      };
+      req.onsuccess = () => {
+        resolve(req.result);
+      };
+    });
+    const head = () =>
+      new Promise<Revision | undefined>((resolve, reject) => {
+        const req = db.transaction('recovery').objectStore('recovery').get('state');
+        req.onerror = () => {
+          reject(req.error ?? new Error('read failed'));
+        };
+        req.onsuccess = () => {
+          const state = req.result as RecoveryState;
+          resolve(state.revisions.find((r) => r.id === state.currentId));
+        };
+      });
+    const revisions = new Set<string>();
+    try {
+      for (let i = 1; i <= times; i++) {
+        const point = `A = (${String(i + 3)}, 1)`;
+        const text = `@version 1\n${point}\n`;
+        descriptor.set.call(field, text);
+        field.dispatchEvent(new InputEvent('input', { bubbles: true, data: text }));
+        field.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Enter',
+            ctrlKey: true,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+        let saved = await head();
+        const start = performance.now();
+        // The portable revision also includes the write-up, outside this textarea.
+        while (saved === undefined || !saved.text.includes(point)) {
+          if (performance.now() - start > 5000) throw new Error('Missed save ' + String(i));
+          await new Promise(requestAnimationFrame);
+          saved = await head();
+        }
+        revisions.add(saved.id);
+      }
+      return revisions.size;
+    } finally {
+      db.close();
+    }
+  }, count);
+  expect(edits).toBe(count);
+}
+
+test('a damaged view leaves both original revisions downloadable after 200 committed edits and reload', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await openApp(page, './index.html');
+  await load(page);
+  const { damaged, other } = await damageView(page);
+  await page.reload();
+  const notice = page.getByRole('status').filter({ hasText: 'Some lines had errors' });
+  await expect(notice).toContainText(/start \(line 4\)/u);
+  const original = (where: Locator) =>
+    download(page, where.getByRole('button', { name: 'Download original text' }));
+  expect((await original(notice)).equals(Buffer.from(damaged.text))).toBe(true);
+  await notice.getByRole('button', { name: 'Dismiss' }).click();
+  const area = await textArea(page);
+  await expect(area).toHaveValue(/@view reveal/u);
+  await expect(area).not.toHaveValue(/@view start/u);
+  await expect.poll(() => currentText(page)).toBe(other.text);
+  await commitEdits(area, 200);
+  await page.reload();
+  await expect(await textArea(page)).toHaveValue(/A = \(203, 1\)/u);
+  const after = await readRecovery(page);
+  expect(after.revisions).toContainEqual(damaged);
+  expect(after.revisions).toContainEqual(other);
+  const latest = after.revisions.find((r) => r.id === after.currentId);
+  expect(latest?.documentId).not.toBe(damaged.documentId);
+  expect(latest?.documentId).not.toBe(other.documentId);
+  await page.getByRole('button', { name: 'Recovery versions' }).click();
+  const panel = page.getByRole('region', { name: 'Recovery versions' });
+  expect((await original(panel)).equals(Buffer.from(damaged.text))).toBe(true);
+  const unrelated = panel.getByRole('listitem').filter({ hasText: 'revision same-content' });
+  const file = await download(
+    page,
+    unrelated.getByRole('button', { name: 'Download this version' }),
+  );
+  expect(file.equals(Buffer.from(other.text))).toBe(true);
+});
+
+test('an invalid incoming link reports both problems when local recovery also omits a view', async ({
+  page,
+}) => {
+  await openApp(page, './index.html');
+  await load(page);
+  const { damaged } = await damageView(page);
+  await page.goto('./index.html?restart#s=not*a*link');
+  const error = page.getByRole('status').filter({ hasText: 'The link could not be opened' });
+  await expect(error).toContainText('start (line 4)');
+  const raw = await download(page, error.getByRole('button', { name: 'Download original text' }));
+  expect(raw.equals(Buffer.from(damaged.text))).toBe(true);
 });

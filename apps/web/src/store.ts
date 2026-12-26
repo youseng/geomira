@@ -22,6 +22,7 @@ import { createEditor, envFor, type EditorEnv, type EditorState } from '@geomira
 import { emptyDocument } from '@geomira/kernel/document';
 import type { Diagnostic } from '@geomira/lang/diagnostic';
 import { parsePortable, printPortable, type PortableDocument } from '@geomira/lang/portable';
+import { partialNotice } from './recovery-open';
 import { Autosave } from './persist';
 import type { RevisionStorage } from './revision-storage';
 
@@ -29,6 +30,8 @@ export interface Notice {
   readonly tone: 'refusal' | 'info' | 'error';
   readonly text: string;
   readonly diagnostics?: readonly Diagnostic[];
+  /** A partial recovery keeps its original available for a private download. */
+  readonly originalText?: string;
   /** Answered like a refusal by the next document edit or tool action (ADR-0029). */
   readonly transient?: boolean;
   /** Stays until closed, whatever its tone: a recipe's steps, a persistent refusal (ADR-0091). */
@@ -297,6 +300,7 @@ export class EditorStore {
     origin: Origin,
     notice: Notice | null = null,
     preserveCurrent = true,
+    recoveredSource: string | null = null,
   ): void {
     // Capture the settled document before changing the saving session.
     const before = this.current();
@@ -310,7 +314,7 @@ export class EditorStore {
         void this.autosave.save(() => printPortable(prior));
       }, 0);
     void this.autosave.flush();
-    this.autosave.opened(origin, printPortable(doc));
+    this.autosave.opened(origin, printPortable(doc), recoveredSource);
     this.switchIntent++;
     this.writeUpComposing = false;
     this.beforeDrag = null;
@@ -370,12 +374,8 @@ export class EditorStore {
   /** Opens a text (parse is total: lines with errors are left out and listed). */
   openText(text: string, origin: Origin, preserveCurrent = true): void {
     const r = parsePortable(text, this.env.registry);
-    const errors = r.diagnostics.filter((d) => d.severity === 'error');
-    const notice: Notice | null =
-      errors.length === 0
-        ? null
-        : { tone: 'error', text: 'Some lines had errors and were left out.', diagnostics: errors };
-    this.open(r.doc, origin, notice, preserveCurrent);
+    const notice = partialNotice(text, r.diagnostics);
+    this.open(r.doc, origin, notice, preserveCurrent, notice === null ? text : null);
   }
 }
 
