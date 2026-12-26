@@ -22,7 +22,7 @@ documents in both builds and in search. Look up links in the bundled index, neve
 document metadata. The original examples, recovery policy and entry point stay available.
 
 In `shortlist.spec.ts` retain the 178 original documents, the six lessons and the initial
-152-item shortlist. Check the 220 new regional positions independently, for 404 results when
+152-item shortlist. Check the 222 new regional positions independently, for 406 results when
 all filters are clear. Give rows a collection attribute so the test also detects a missing or
 misclassified original. Test every new position by identifier, full title and local link.
 Opening a link from the board must wait until the coach has returned to the editor.

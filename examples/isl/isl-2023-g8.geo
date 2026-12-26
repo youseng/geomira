@@ -9,7 +9,7 @@ A = rotate(C, B, 60)
 abc = polygon(A, B, C)
 
 A_1 = on(segment(midpoint(B, C), A), 7/100)
-B_1 = on(segment(midpoint(C, A), B), 3/20)
+B_1 = on(segment(midpoint(C, A), B), 39/200)
 m = perp_bisector(A, B) [hidden]
 γ = 480 - angle(B, A_1, C) - angle(C, B_1, A)
 C_1 on line m such that angle(A, C_1, B) = γ, closest to C
