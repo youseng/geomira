@@ -32,6 +32,9 @@ empty page can block opening altogether when local storage is unavailable.
 The browser tests for a new page, a received file and a first lesson use
 the loaded title, data or drawing to check that the file arrived directly.
 The threshold test adds an identifying title while constructing exactly the
-same byte count. The checks on later replacements, private data, downloads
-and the large-file warning remain. A separate test exercises **Cancel** and
+same byte count. The lecture-ink round trip still confirms **New document**
+before the first drawing is cleared. It waits for the text on the new blank
+page and checks both strokes, their colors and the downloaded data.
+The checks on later replacements, private data, downloads and the large-file
+warning remain. A separate test exercises **Cancel** and
 **Continue** on the same page after an immediate first open.

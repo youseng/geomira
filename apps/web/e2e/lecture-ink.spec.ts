@@ -87,8 +87,9 @@ test('lecture strokes keep their colour, width and position through undo, autosa
   await page
     .getByLabel('Open .geo file', { exact: true })
     .setInputFiles({ name: 'lecture.geo', mimeType: 'text/plain', buffer: Buffer.from(source) });
-  await confirm.click();
+  // New document has already protected the previous ink. The new blank page opens directly.
   await expect(area).toHaveValue(savedText);
+  await expect(confirm).toHaveCount(0);
   expect(strokeLines(await area.inputValue())).toEqual([]);
   await expect.poll(() => pixel(page, 0, 0)).toEqual([199, 37, 55]);
   await expect.poll(() => pixel(page, 0, 0.5)).toEqual([33, 93, 204]);
