@@ -30,8 +30,10 @@ rounded text or solving for cosine alone can lose the sign or degree offset.
 ## Consequences
 
 The finder lists this kind among the relations requiring user input. It does
-not guess arbitrary factors or offsets. The registry, finder omission list
-and notation tests include the new entry. All earlier entries remain.
+not guess arbitrary factors or offsets. The registry, finder omission list,
+first-look scan and notation tests include the new entry. The first look
+omits 13 kinds instead of 12, leaving the searched kinds and their budgets
+unchanged. All earlier entries remain.
 Noncanonical literals in explicit calls keep their spelling. A new worked
 manual example checks the incenter identity alongside a parallel and a
 scaled length in the editor.
