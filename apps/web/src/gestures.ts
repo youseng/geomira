@@ -29,7 +29,7 @@ import { LABEL_FONT_PX } from '@geomira/scene/label-box';
 import { estimatedWidth, hitLabel, labelOffset, type RunWidth } from '@geomira/scene/label-hit';
 import type { PlacedLabel } from '@geomira/scene/labels';
 import { panViewport, toWorld, zoomViewport, type Vec2, type View } from '@geomira/scene/viewport';
-import type { EditorStore } from './store';
+import type { BoardHost } from './board-host';
 
 /** A press that moved less than this (px) is a click. */
 export const CLICK_SLOP = 4;
@@ -123,7 +123,7 @@ export class Gestures {
   private unhold: (() => void) | null = null;
 
   constructor(
-    private readonly store: EditorStore,
+    private readonly store: BoardHost,
     private readonly hold: Hold | null = null,
     /** The renderer's label measure, asked at each press (the font may load later). */
     private readonly metrics: () => LabelMetrics = () => ESTIMATED_METRICS,

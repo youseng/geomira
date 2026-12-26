@@ -34,7 +34,7 @@ import { around, type Box } from './card-place';
 import { boxFamily, boxInk } from './render-box';
 import { LIGHT_THEME, type Theme } from './render';
 import { useTheme } from './theme';
-import type { EditorStore } from './store';
+import type { BoardHost } from './board-host';
 import { logicalPoint } from './surface-coordinates';
 
 /** What is being typed: a draft (no object yet) at a screen point, or an object. */
@@ -43,7 +43,7 @@ export type Typing =
   | { readonly kind: 'object'; readonly id: number; readonly created: boolean };
 
 export interface TextBoxesProps {
-  readonly store: EditorStore;
+  readonly store: BoardHost;
   readonly display: DisplayList | null;
   readonly canvas: HTMLCanvasElement | null;
   readonly selection: readonly number[];

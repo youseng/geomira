@@ -3,7 +3,7 @@ import { MAX_STROKE_POINTS, type InkStroke } from '@geomira/kernel/ink';
 import type { Document } from '@geomira/kernel/document';
 import { toWorld, type Vec2, type View } from '@geomira/scene/viewport';
 import { logicalPoint } from './surface-coordinates';
-import type { EditorStore } from './store';
+import type { BoardHost } from './board-host';
 import { useScreenColour } from './theme';
 
 export type Pen = Pick<InkStroke, 'color' | 'width'>;
@@ -110,7 +110,7 @@ function sampleStroke(
   e: PointerEvent<HTMLCanvasElement>,
   end: boolean,
   capture: Capture,
-  store: EditorStore,
+  store: BoardHost,
   view: View | null,
 ) {
   const { gesture, line, cancel } = capture;
@@ -172,7 +172,7 @@ function preview(active: boolean, view: View | null, pen: Pen, line: Capture['li
 }
 
 /** Pointer moves update the overlay. Only releasing the pointer commits to history. */
-export function useDrawGesture(store: EditorStore, view: View | null, pen: Pen, active: boolean) {
+export function useDrawGesture(store: BoardHost, view: View | null, pen: Pen, active: boolean) {
   const capture = useCapture(store.current().doc, view, active);
   const { gesture, line, cancel } = capture;
   const events = {
