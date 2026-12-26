@@ -1,9 +1,9 @@
 /**
  * The claim tool's data (ADR-0051): every claim kind of packages/claims is reachable. A kind's
  * object parameters are the tool's steps (a line parameter takes a line, segment or ray, or two
- * points: `line(A, P)`); its literal parameter, if any (the k of AB = k·CD, the θ of
- * ∡(l, m) = θ, the n of n∡ABC = ∡DEF), is the number typed in the tool's field (ToolUI.value's
- * mechanism, ADR-0024 decision 5), written at its place in the claim.
+ * points: `line(A, P)`); its literal parameters, if any (the k of AB = k·CD, the θ of
+ * ∡(l, m) = θ, the n of n∡ABC = ∡DEF), come from the tool's fields (ToolUI.value's
+ * mechanism, ADR-0024 decision 5). Each is written at its place in the claim.
  */
 import { CLAIM_KINDS, claimKind } from '@geomira/claims/kinds';
 import { isLiteralParam, type ClaimKindSpec, type ClaimParam } from '@geomira/claims/kind';
@@ -33,6 +33,7 @@ export const REPEATING_CLAIM_KINDS: readonly string[] = Object.freeze([
   'dangle',
   'angle_sum',
   'angle_diff',
+  'angle_linear',
   'length_product',
   'length_sum',
   'similar',
@@ -51,6 +52,7 @@ const CLAIM_VALUES: Readonly<Record<string, ToolValue>> = Object.freeze({
   dangle_lines: { label: 'θ in ∡(l, m) = θ (degrees)', initial: '90' },
   angle_sum: { label: 'θ in ∠ABC + ∠DEF = θ (degrees)', initial: '180' },
   angle_diff: { label: 'θ in ∠ABC − ∠DEF = θ (degrees)', initial: '0' },
+  angle_linear: { label: 'k in ∠ABC = k·∠DEF + θ', initial: '1/2' },
   cross_ratio: { label: 'k in (A, B; C, D) = k', initial: '-1' },
   cross_ratio_lines: { label: 'k in (a, b; c, d) = k', initial: '-1' },
 });
@@ -58,7 +60,9 @@ const CLAIM_VALUES: Readonly<Record<string, ToolValue>> = Object.freeze({
 /** The kinds that take a number and the labels of their fields (a test checks them). */
 export const CLAIM_VALUE_KINDS: readonly string[] = Object.freeze(Object.keys(CLAIM_VALUES));
 
-/** The literal parameter of a kind and its position, or undefined when it has none. */
+const OFFSET: ToolValue = { label: 'θ (degrees)', initial: '90' };
+
+/** The first literal parameter of a kind and its position, or undefined when it has none. */
 function literalOf(k: ClaimKindSpec): { readonly at: number; readonly p: ClaimParam } | undefined {
   const at = k.params.findIndex(isLiteralParam);
   const p = k.params[at];
@@ -66,7 +70,8 @@ function literalOf(k: ClaimKindSpec): { readonly at: number; readonly p: ClaimPa
 }
 
 /** The number the claim tool asks for with this kind, or undefined. */
-export function claimValue(kind: string): ToolValue | undefined {
+export function claimValue(kind: string, slot: 0 | 1 = 0): ToolValue | undefined {
+  if (slot === 1) return kind === 'angle_linear' ? OFFSET : undefined;
   const k = claimKind(kind);
   if (k === undefined || literalOf(k) === undefined) return undefined;
   return CLAIM_VALUES[kind] ?? { label: `the number of ${kind}`, initial: '1' };
@@ -111,25 +116,29 @@ export function secondPointStep(kind: string): ToolStep {
 }
 
 /** The typed number as the kind's literal argument, or why it is not one. */
-function literal(k: ClaimKindSpec, p: ClaimParam, text: string): Expr | string {
-  const label = claimValue(k.name)?.label ?? k.name;
+function literal(k: ClaimKindSpec, p: ClaimParam, text: string, slot: 0 | 1 = 0): Expr | string {
+  const label = claimValue(k.name, slot)?.label ?? k.name;
+  const factor = k.name === 'angle_linear' && slot === 0;
+  if (factor && text.trim().endsWith('°')) return 'the angle factor k has no degree sign';
   const t = text.trim().replace(/°$/u, '');
   if (t === '') return `type ${label} in the field`;
   const r = parseRational(t);
   if (!r.ok) return `${label}: ${r.reason}`;
+  if (factor && r.value.num === 0n) return 'the angle factor k cannot be zero';
   if (p === 'integer' && r.value.den !== 1n) return `${label}: n must be a whole number`;
   return lit(r.value, t);
 }
 
 /**
  * The arguments of the claim: each group of picks fills one object parameter in order (one
- * object, or two points: line(A, P)); the literal parameter takes the typed number. Undefined
+ * object, or two points: line(A, P)). The two angle coefficients are literal arguments. Undefined
  * kind or a bad number → the reason.
  */
 export function claimArgs(
   kind: string,
   groups: readonly (readonly number[])[],
   typed: string,
+  offset?: string,
 ): Expr[] | string {
   const k = claimKind(kind);
   if (k === undefined) return `unknown claim "${kind}"`;
@@ -141,6 +150,10 @@ export function claimArgs(
   if (l === undefined) return objects;
   const value = literal(k, l.p, typed);
   if (typeof value === 'string') return value;
+  if (k.name === 'angle_linear') {
+    const theta = literal(k, 'number', offset ?? OFFSET.initial, 1);
+    return typeof theta === 'string' ? theta : [...objects, value, theta];
+  }
   return [...objects.slice(0, l.at), value, ...objects.slice(l.at)];
 }
 
@@ -148,11 +161,13 @@ export function claimArgs(
  * The number the active tool asks for: the claim tool's comes from its kind (ADR-0051), every
  * other tool's from its data (ToolUI.value).
  */
-export function toolValue(tool: ToolUI, ts: ToolState): ToolValue | undefined {
-  return tool.build.kind === 'claim' ? claimValue(ts.claimKind) : tool.value;
+export function toolValue(tool: ToolUI, ts: ToolState, slot: 0 | 1 = 0): ToolValue | undefined {
+  if (tool.build.kind === 'claim') return claimValue(ts.claimKind, slot);
+  return slot === 0 ? tool.value : undefined;
 }
 
 /** Where the last number typed for the tool is kept (the claim tool: per kind). */
-export function typedKey(tool: ToolUI, ts: ToolState): TypedKey {
-  return tool.build.kind === 'claim' ? `claim:${ts.claimKind}` : tool.id;
+export function typedKey(tool: ToolUI, ts: ToolState, slot: 0 | 1 = 0): TypedKey {
+  if (tool.build.kind !== 'claim') return tool.id;
+  return slot === 0 ? `claim:${ts.claimKind}` : `claim:${ts.claimKind}:offset`;
 }

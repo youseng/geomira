@@ -79,7 +79,9 @@ describe('every claim kind is reachable from the claim tool (ADR-0051)', () => {
       .map((k) => k.name);
     expect([...CLAIM_VALUE_KINDS].sort()).toEqual([...withNumber].sort());
     for (const k of claimKindRegistry().kinds) {
-      expect(k.params.filter(literal).length, k.name).toBeLessThanOrEqual(1);
+      if (k.name === 'angle_linear') expect(k.params.filter(literal)).toHaveLength(2);
+      else expect(k.params.filter(literal).length, k.name).toBeLessThanOrEqual(1);
+      expect(claimValue(k.name, 1) !== undefined, k.name).toBe(k.name === 'angle_linear');
       expect(claimValue(k.name) !== undefined, k.name).toBe(k.params.some(literal));
     }
   });

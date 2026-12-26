@@ -33,7 +33,17 @@ The finder lists this kind among the relations requiring user input. It does
 not guess arbitrary factors or offsets. The registry, finder omission list,
 first-look scan and notation tests include the new entry. The first look
 omits 13 kinds instead of 12, leaving the searched kinds and their budgets
-unchanged. All earlier entries remain.
+unchanged. All earlier entries remain. The list in [Discovery](../discovery.md)
+includes a parseable example.
+
+The internal Claim tool previously assumed a single numeric argument.
+It now accepts two for this kind only. One field supplies a nonzero
+factor k (default 1/2) and the second supplies a degree offset θ (default
+90). Repeated picks allow the triangles to share vertices. Both entries
+remain editable through the last pick and retain their values independently.
+The registry test still checks one literal at most for every older kind
+and requires exactly two and two labelled fields here. Public builds
+continue to accept the equation through Text and the command bar.
 Noncanonical literals in explicit calls keep their spelling. A new worked
 manual example checks the incenter identity alongside a parallel and a
 scaled length in the editor.

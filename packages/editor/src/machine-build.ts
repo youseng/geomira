@@ -25,7 +25,7 @@ import { done, refuse, type EditResult } from './result';
 import { localResponses } from './robust';
 import type { EditorEnv, EditorState } from './state';
 import { idleTool, type ToolState } from './tool-state';
-import { claimArgs } from './claim-tool';
+import { claimArgs, typedKey } from './claim-tool';
 import { missingCommands, ownCalls, ownEnv, resultName } from './own-tool';
 import { TYPE_IN_BOX, typedValue, type ToolUI } from './tool-ui';
 
@@ -267,7 +267,7 @@ export function build(
       return withTool(ownBuild(state, picks, env), reset(state));
     case 'claim': {
       const ts = state.toolState;
-      const args = claimArgs(ts.claimKind, groups, ts.value);
+      const args = claimArgs(ts.claimKind, groups, ts.value, ts.typed[typedKey(tool, ts, 1)]);
       if (typeof args === 'string') return refuse(state, args);
       const claim = { kind: ts.claimKind, args };
       return withTool(applyEdit(state, { kind: 'addClaim', claim }, env), reset(state));

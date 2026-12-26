@@ -33,7 +33,12 @@ export type UiEdit =
       readonly own?: OwnTool;
     }
   /** The text of the active tool's number (rotate's angle, …), by name for the own tool's; its picks stay. */
-  | { readonly kind: 'toolValue'; readonly value: string; readonly name?: string }
+  | {
+      readonly kind: 'toolValue';
+      readonly value: string;
+      readonly name?: string;
+      readonly slot?: 0 | 1;
+    }
   /**
    * A map tool builds the map alone (`f = reflect(l)`) or an object's image (ToolUI.map,
    * ToolState.mapOnly). The picks are cleared: the steps change.
@@ -111,10 +116,12 @@ export function uiEdit(state: EditorState, e: UiEdit): EditResult {
     case 'toolValue': {
       if (e.name !== undefined) return ownNumber(state, e.name, e.value);
       const tool = activeTool(state);
-      if (tool === undefined || toolValue(tool, state.toolState) === undefined)
+      if (tool === undefined || toolValue(tool, state.toolState, e.slot) === undefined)
         return refuse(state, 'the active tool takes no number');
-      const typed = { ...state.toolState.typed, [typedKey(tool, state.toolState)]: e.value };
-      return ok({ ...state, toolState: { ...state.toolState, value: e.value, typed } });
+      const ts = state.toolState;
+      const typed = { ...ts.typed, [typedKey(tool, ts, e.slot)]: e.value };
+      const value = e.slot === 1 ? ts.value : e.value;
+      return ok({ ...state, toolState: { ...ts, value, typed } });
     }
     case 'toolMapOnly': {
       if (activeTool(state)?.map !== true)
