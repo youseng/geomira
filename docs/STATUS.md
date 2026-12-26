@@ -8,14 +8,17 @@ Base: `9a75f34`. The maintainer accepted the three Commands stages before this w
 
 - Lane 0. The incidence law retains every random call and adds a carrier for both exact fields and floats. Reproduction and sampling comparison in [ADR-0289](adr/0289-incidence-sampling.md) → `packages/kernel/test/fuzz-incidence.test.ts` and `packages/kernel/test/laws/l13-incidence.test.ts`.
 - Lane A. Optional version 1 view fields, validation, one-edit changes and live typing → `packages/lang/test/laws/present.test.ts` and `packages/editor/test/present-views.test.ts`. Disposable presentation state, S1–S4 and navigation through identical views → `packages/editor/test/present-{session,selection}.test.ts` and `apps/web/test/present-store.test.ts`.
+- Lane C. Author questions, notes, framing and the order of views in Layers. A selection can first appear in a chosen view. Preview warnings include missing layers and motion on hidden curves → `packages/editor/test/{view-authoring,view-previews}.test.ts` and `apps/web/e2e/present-views{,-cross,-mobile}.spec.ts`.
+- Lane D. `withoutNotes` removes notes from public copies and exports. The shared file requires fresh consent. Debug reports filter earlier edits too. Author files, drafts and backups retain notes and warn authors → `packages/{kernel,editor}/test/present-privacy.test.ts` and `apps/web/e2e/present-privacy{,-cross,-mobile}.spec.ts`.
+- Lane D. Resume the selected revision only on a whole parse. Partial recovery names omitted views, offers the raw text and edits a new copy. Checked 200 distinct saved heads, a matching unrelated drawing, BOM and CRLF, then reloaded and downloaded both originals → `apps/web/test/present-recovery.test.ts` and `apps/web/e2e/present-privacy.spec.ts`.
 
 ### Not done
 
-The board, authoring UI, output privacy, recovery, tools, lessons, projector and independent review are pending. This intermediate state must stay off the deployment branch.
+The board, teaching tools, lessons, projector and independent review are pending integration. This intermediate state must stay off the deployment branch.
 
 ### Known bugs
 
-The baseline can direct subsequent edits into another document if partially parsed recovery text happens to match that document. Store one valid figure and a different document with the same figure plus a malformed view. Open the damaged one, then make ten separately saved edits. The other document can lose its original revision. Lane D must protect both.
+At 1× pixel density a horizontal segment can disappear in a thumbnail. Open the two-view midpoint example in Layers and inspect the line joining A and B at the displayed size.
 
 ### Uncertain
 
@@ -25,6 +28,8 @@ Physical projector use and a lesson with students are outside this environment. 
 
 - [ADR-0289](adr/0289-incidence-sampling.md) → additions only in `packages/kernel/test/helpers/fuzz.ts` and `packages/kernel/test/laws/l13-incidence.test.ts`.
 - [ADR-0282](adr/0282-present-views-session.md) → additions only in `packages/editor/test/exports.test.ts` for Present and explicit row selection.
+- [ADR-0284](adr/0284-view-authoring.md) → added authoring helpers to the exact editor export list. The anchored save assertion in `apps/web/e2e/flows-views.spec.ts` also checks the measured canvas frame.
+- [ADR-0285](adr/0285-private-notes-and-recovery.md) → added `withoutNotes` to the existing exact `./views` list in `packages/kernel/test/exports.test.ts`. Every previous name remains required.
 
 ### Acceptance command output
 
@@ -51,6 +56,19 @@ The ordinary L13 and generator tests passed (5 tests, 988 incident and 1727 apar
 Test Files  6 passed (6)
      Tests  44 passed (44)
 ```
+
+An additional case that enters from a manually panned canvas reproduced a wrong starting view. After the correction, all 26 selection, views and session checks passed.
+
+Lane D (`e50d9387`), targeted Vitest and public desktop and phone flows in Chromium 156.0.8078.79. The single-file HTML was also served on a local origin with the browser offline. Host policy blocked direct file navigation here.
+
+```
+Test Files  26 passed (26)
+     Tests  184 passed (184)
+24 passed (5.0m)
+1 passed (21.6s)
+```
+
+Lane D `pnpm build` completed both builds with the large chunk warning. The packaged HTML equalled the single-file build byte for byte. The printed handout contained `PUBLICPOINT` and `PUBLICWRITING` and neither private marker.
 
 ### Requests
 

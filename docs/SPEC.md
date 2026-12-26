@@ -594,6 +594,15 @@ points and clears temporary marks. Reset restores the starting figure at the cur
 view. Edits to saved views in the editor use normal history, with one undo entry per
 field typing session.
 
+Layers → Views (ADR-0284) previews the presentation's visible layers. Opening a
+row can hide unlisted layers on the canvas without changing ordinary applyView.
+Ask first inserts the preceding drawing with the answer's question and leaves
+the answer to inherit that question. Show from view assigns a selection to an
+ordinary layer with the exact visibility pattern, reusing or creating it in
+one action. Protect derived layers and their sources. Warn without blocking on
+unlisted layers, empty drawings, repeated drawings with the same question and
+a movable point constrained to a hidden line or circle.
+
 ## 13. Scene and rendering (packages/scene)
 values + doc → SceneBuilder → Scene (world-coordinate primitives) → canvas | exporters.
 y-up world; flip only in viewport.ts. Hit-testing uses the SAME primitives that are
