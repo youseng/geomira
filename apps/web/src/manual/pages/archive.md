@@ -31,6 +31,8 @@ For [IGO Advanced](../#examples/lesson-igo), type `IGO2026A1` or `IGO 2026 Free 
 
 Try the [EGMO](../#examples/lesson-egmo), [APMO](../#examples/lesson-apmo), [RMM](../#examples/lesson-rmm), [Balkan MO](../#examples/lesson-bmo) and [JBMO](../#examples/lesson-jbmo) series. For the US papers, select [USAMO](../#examples/lesson-usamo), [USA TST](../#examples/lesson-usatst) or [USA TSTST](../#examples/lesson-tstst). Give the full test name when searching. `USA TSTST 2021 P1` and `USA TST 2021 P2` are different rounds.
 
+For the national rounds, pick [China TST](../#examples/lesson-chinatst), [CMO](../#examples/lesson-cmo), [Vietnam TST](../#examples/lesson-vntst) or [Iran TST](../#examples/lesson-irantst). A full code such as `CTST2026P23` changes the year and problem together. Use the edition year for CMO. For example, the tie-break held in November 2026 appears under [CMO 2027 P10](../#examples/walk-cmo-2027-p10).
+
 ## Malaysia contests
 
 Choose [Malaysia contests](../#examples/malaysia) for all four papers or select a single competition. Numbering starts again for each competition and year. A search for `APMO` opens the international olympiad. Include `Camp` to find Malaysia’s selection test.

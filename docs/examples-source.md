@@ -37,29 +37,34 @@ Four combinatorial problems are outside this collection. They concern counts for
 
 Each [walkthrough file](../examples/walkthroughs/) keeps its paper’s exact Write-up and has a separate title, sequence of prompts, diagrams and private notes. The questions and coaching material are written for Geomira. The mathematical approaches draw on the [official solutions](https://www.imo-official.org/problems/) linked by year above as well as independent derivations. Numerical checks in the diagrams apply to the displayed configurations.
 
-For [2008 G2](https://youseng.github.io/geomira/#examples/walk-isl-2008-g2), [2009 G8](https://youseng.github.io/geomira/#examples/walk-isl-2009-g8), [2024 G3](https://youseng.github.io/geomira/#examples/walk-isl-2024-g3) and [2024 G6](https://youseng.github.io/geomira/#examples/walk-isl-2024-g6), the teaching copies distinguish the order or ray conventions used in the printed solutions. [Coach checks with coordinates](lesson-configurations.md) explain what can change outside those cases. Keep that page private during the exercise.
+For [2008 G2](https://youseng.github.io/geomira/#examples/walk-isl-2008-g2), [2009 G8](https://youseng.github.io/geomira/#examples/walk-isl-2009-g8), [2024 G3](https://youseng.github.io/geomira/#examples/walk-isl-2024-g3) and [2024 G6](https://youseng.github.io/geomira/#examples/walk-isl-2024-g6), the teaching copies distinguish the order or ray conventions used in the printed solutions. [Coach checks with coordinates](lesson-configurations.md) cover those and seven further cases, including coincident points in [2022 G4](https://youseng.github.io/geomira/#examples/walk-isl-2022-g4). Keep that page private during the exercise.
+
+For a slider exercise with the supplied starting points, use 10°–45° in IMO 2006 P1 / ISL 2006 G1 to keep P inside the triangle. In IMO 2022 P4 / ISL 2022 G1 the range 40°–65° keeps the pentagon convex and preserves both stated orders on the lines through A. Moving other vertices can change which angles are valid.
 
 ### Further teaching series
 
-The following 190 entries cover the 2015–2026 selection here.
+These 332 lessons cover papers held in 2015–2026. The CMO uses edition years, including the 2027 edition held in November 2026.
 Click a series to filter **Lessons**, then choose a year and number.
 Click **Problem** to recover the corresponding paper. These numbers
 count the same problems that appear in the source tables below.
 
-| Series                                                                 | Walkthroughs | Try this                                                                                        |
-| ---------------------------------------------------------------------- | -----------: | ----------------------------------------------------------------------------------------------- |
-| [IGO Advanced](https://youseng.github.io/geomira/#examples/lesson-igo) |           57 | [Name the perpendicular bisector](https://youseng.github.io/geomira/#examples/walk-igo-2026-a1) |
-| [APMO](https://youseng.github.io/geomira/#examples/lesson-apmo)        |           15 | [Locate a fixed point](https://youseng.github.io/geomira/#examples/walk-apmo-2022-p2)           |
-| [RMM](https://youseng.github.io/geomira/#examples/lesson-rmm)          |           13 | [Invert in a circle centred at A](https://youseng.github.io/geomira/#examples/walk-rmm-2025-p5) |
-| [EGMO](https://youseng.github.io/geomira/#examples/lesson-egmo)        |           22 | [Add signed distances](https://youseng.github.io/geomira/#examples/walk-egmo-2020-p3)           |
-| [Balkan MO](https://youseng.github.io/geomira/#examples/lesson-bmo)    |           12 | [2026 P3](https://youseng.github.io/geomira/#examples/walk-bmo-2026-p3)                         |
-| [JBMO](https://youseng.github.io/geomira/#examples/lesson-jbmo)        |           12 | [2026 P4](https://youseng.github.io/geomira/#examples/walk-jbmo-2026-p4)                        |
-| [USAMO](https://youseng.github.io/geomira/#examples/lesson-usamo)      |           15 | [2026 P5](https://youseng.github.io/geomira/#examples/walk-usamo-2026-p5)                       |
-| [USA TST](https://youseng.github.io/geomira/#examples/lesson-usatst)   |           17 | [2026 P5](https://youseng.github.io/geomira/#examples/walk-usatst-2026-p5)                      |
-| [USA TSTST](https://youseng.github.io/geomira/#examples/lesson-tstst)  |           27 | [2021 P1](https://youseng.github.io/geomira/#examples/walk-tstst-2021-p1)                       |
+| Series                                                                   | Walkthroughs | Try this                                                                                        |
+| ------------------------------------------------------------------------ | -----------: | ----------------------------------------------------------------------------------------------- |
+| [IGO Advanced](https://youseng.github.io/geomira/#examples/lesson-igo)   |           57 | [Name the perpendicular bisector](https://youseng.github.io/geomira/#examples/walk-igo-2026-a1) |
+| [APMO](https://youseng.github.io/geomira/#examples/lesson-apmo)          |           15 | [Locate a fixed point](https://youseng.github.io/geomira/#examples/walk-apmo-2022-p2)           |
+| [RMM](https://youseng.github.io/geomira/#examples/lesson-rmm)            |           13 | [Invert in a circle centred at A](https://youseng.github.io/geomira/#examples/walk-rmm-2025-p5) |
+| [EGMO](https://youseng.github.io/geomira/#examples/lesson-egmo)          |           22 | [Add signed distances](https://youseng.github.io/geomira/#examples/walk-egmo-2020-p3)           |
+| [Balkan MO](https://youseng.github.io/geomira/#examples/lesson-bmo)      |           12 | [2026 P3](https://youseng.github.io/geomira/#examples/walk-bmo-2026-p3)                         |
+| [JBMO](https://youseng.github.io/geomira/#examples/lesson-jbmo)          |           12 | [2026 P4](https://youseng.github.io/geomira/#examples/walk-jbmo-2026-p4)                        |
+| [USAMO](https://youseng.github.io/geomira/#examples/lesson-usamo)        |           15 | [2026 P5](https://youseng.github.io/geomira/#examples/walk-usamo-2026-p5)                       |
+| [USA TST](https://youseng.github.io/geomira/#examples/lesson-usatst)     |           17 | [2026 P5](https://youseng.github.io/geomira/#examples/walk-usatst-2026-p5)                      |
+| [USA TSTST](https://youseng.github.io/geomira/#examples/lesson-tstst)    |           27 | [2021 P1](https://youseng.github.io/geomira/#examples/walk-tstst-2021-p1)                       |
+| [China TST](https://youseng.github.io/geomira/#examples/lesson-chinatst) |           52 | [2016 P7](https://youseng.github.io/geomira/#examples/walk-chinatst-2016-p7)                    |
+| [CMO](https://youseng.github.io/geomira/#examples/lesson-cmo)            |           17 | [2027 P10](https://youseng.github.io/geomira/#examples/walk-cmo-2027-p10)                       |
+| [Vietnam TST](https://youseng.github.io/geomira/#examples/lesson-vntst)  |           23 | [2018 P1](https://youseng.github.io/geomira/#examples/walk-vntst-2018-p1)                       |
+| [Iran TST](https://youseng.github.io/geomira/#examples/lesson-irantst)   |           50 | [2015 P18](https://youseng.github.io/geomira/#examples/walk-irantst-2015-p18)                   |
 
-[Coach checks](regional-lesson-notes.md) give reproducible special cases for
-six of these problems. The [teaching references](lesson-references.md)
+[Regional coach notes](regional-lesson-notes.md) and the [China, Vietnam and Iran notes](asia-lesson-notes.md) give reproducible special cases. The [teaching references](lesson-references.md)
 list sources consulted for proof ideas. They can reveal solutions.
 
 ### Working with the diagrams

@@ -7,11 +7,11 @@
 @layer ends [visible=false]
 @layer goal [visible=false]
 @view read [layers=main,-pairs,-wedges,-bridge,-ends,-goal] [ask="Which three pairs of lengths are equal? Try to see two triangles before drawing a circle."] [note="Ask for the target first. P, S, Q and R should lie on one circle. The pentagon hides two triangles with a common vertex T. Have the class name the vertices in matching order."]
-@view match [layers=main,pairs,-wedges,-bridge,-ends,-goal] [ask="SSS gives TBC ≅ TDE. Which angles at T must be equal, and which rays point in opposite directions?"] [note="TB = TD, BC = DE, TC = TE. Match B to D and C to E. Thus ∠BTC = ∠DTE. Convexity and the orders on AB and AE put T between C and Q, and between D and S."]
+@view match [layers=main,pairs,-wedges,-bridge,-ends,-goal] [ask="SSS gives TBC ≅ TDE. Which angles at T must be equal, and which rays point in opposite directions?"] [note="TB = TD, BC = DE and TC = TE, so ∠BTC = ∠DTE. The wedge between rays AP and AR contains C,D. Hence both lie on segment PR, in the order P,C,D,R by convexity. Now T is inside triangle APR. Q and S are beyond A on PA and RA, respectively. Thus T lies between C and Q and between D and S."]
 @view turn [layers=main,-pairs,wedges,-bridge,-ends,-goal] [ask="The equal angles have equal supplements. Combine these with the given angles at B and E. Which triangles are similar?"] [note="∠BTQ and ∠ETS supplement the equal angles at T. Ray BQ points along BA and ES along EA, so ∠TBQ = ∠TES. Hence TBQ and TES are similar, matching Q to S."]
 @view ratio [layers=main,-pairs,wedges,-bridge,-ends,-goal] [ask="TB/TQ = TE/TS. Replace TB and TE by equal lengths on the blue lines. Which two products become equal?"] [note="This is where both distance conditions matter. Replace TB by TD and TE by TC. Then TD/TQ = TC/TS, so TD·TS = TC·TQ. Have the class trace each product along a single line through T."]
 @view circle [layers=main,-pairs,-wedges,bridge,-ends,-goal] [ask="TC·TQ = TD·TS puts C, D, Q and S on a circle. Which angle at C can now move to S?"] [note="Use the converse of intersecting chords. The circle through C, D and Q cuts the opposite ray to TD at exactly S. The chord DQ gives ∠DCQ = ∠DSQ. Draw QS last so the two angles are easy to compare."]
-@view subtract [layers=main,-pairs,-wedges,bridge,ends,-goal] [ask="At C, ∠DCQ is exterior to triangle PCQ. At S, subtract ∠DSR from ∠DSQ. What angle equality is left?"] [note="∠DCQ = ∠RPQ + ∠PQC. At S, ∠DSQ = ∠DSR + ∠RSQ. Similarity gives ∠PQC = ∠DSR because they are the angles at Q and S. Cancel them to get ∠RPQ = ∠RSQ."]
+@view subtract [layers=main,-pairs,-wedges,bridge,ends,-goal] [ask="At C, ∠DCQ is exterior to triangle PCQ. At S, subtract ∠DSR from ∠DSQ. What angle equality is left?"] [note="∠DCQ = ∠RPQ + ∠PQC. Segment DQ crosses ray SR between A and R. Thus ∠DSQ = ∠DSR + ∠RSQ. Similarity gives ∠PQC = ∠DSR because they are the angles at Q and S. Cancel them to get ∠RPQ = ∠RSQ."]
 @view finish [layers=main,-pairs,-wedges,-bridge,-ends,goal] [ask="P and S see RQ under the same angle. Why was the circle through C and D useful even though neither is on the target circle?"] [note="The equal angles on RQ give the required cyclicity. The first circle transfers an angle from C to S. The similarity supplies both the circle and the two angles that cancel. Ask which part of this strategy might work with other crossing secants."]
 # A pentagon with two pairs of equal distances
 
@@ -21,7 +21,7 @@ C = (-2, -3)
 guide = circle(T, B) [color=gray, dash=dashed]
 D = on(guide, 306)
 E = intersect(circle(T, C), circle(D, dist(B, C)), opposite_side(C, line(T, D)))
-α = param(15, 85, 60)
+α = param(40, 65, 60)
 b = rotate(line(B, T), B, α) [color=gray]
 e = rotate(line(E, T), E, -α) [color=gray]
 A = intersect(b, e)

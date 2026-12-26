@@ -1,0 +1,85 @@
+@version 2
+@writeup "## Iran TST 2023 P10\n\nGiven triangle $ABC$ and line $\\ell$ passing through point $A$, point $X$ on $\\ell$ is considered to be variable. Circles $\\omega_b$ and $\\omega_c$ pass through both of the points $A$ and $X$ and are tangent to sides $AB$ and $AC$, respectively. Tangents $BY$ and $CZ$ are drawn from vertices $B$ and $C$ to circles $\\omega_b$ and $\\omega_c$ respectively. Prove that as $X$ varies, the circumcircle of triangle $ZXY$ would be passing through two fixed points.\n"
+@title "Iran TST 2023 P10 · Invert the two tangent pairs"
+@layer anchor [visible=true]
+@layer given [visible=true]
+@layer model [visible=false]
+@layer feet [visible=false]
+@layer common [visible=false]
+@layer returning [visible=false]
+@layer image [visible=false]
+@layer special [visible=false]
+@view start [layers=main,anchor,given,-model,-feet,-common,-returning,-image,-special] [ask="Why invert about A? What fixed circle contains Y when the point X moves, and what is the analogous circle for Z?"] [note="The tangents from B have equal lengths BY = BA. Thus Y lies on the circle centered at B through A, and likewise CZ = CA. Inversion centered at A turns these circles and both moving circles into lines. Use stars for images."]
+@view invert [layers=main,anchor,-given,model,-feet,-common,-returning,-image,-special] [ask="The circle centered at B through A maps to the perpendicular bisector of AB*. What is the image of ω_b?"] [note="Taking A as origin and inversion power k, the fixed circle has equation |y|² = 2B·y. Its image satisfies B·y* = k/2. This is the stated bisector because B* = kB/|B|². The image of ω_b is the line through X* parallel to AB, by its tangent at A."]
+@view project [layers=main,anchor,-given,model,feet,-common,-returning,-image,-special] [ask="Hence Y* is the foot from X* to that fixed bisector. Repeat at C. Which fixed point makes both right angles useful?"] [note="The two bisectors meet at K, the circumcenter of AB*C*. Then Y* and Z* lie on the circle with diameter KX*. The equation (W−K)·(W−X*) = 0 also covers an endpoint serving as a foot."]
+@view diameter [layers=main,anchor,-given,-model,feet,common,-returning,-image,-special] [ask="X* moves on ℓ. Drop KH perpendicular to ℓ. Why does every diameter circle also contain H?"] [note="As H is the projection of K onto ℓ, (H−K)·(H−X*) = 0. Thus K and H are fixed. If ℓ misses K and H ≠ A, their inverses are two distinct fixed points on every defined circle (XYZ)."]
+@view translate [layers=main,anchor,given,-model,-feet,-common,returning,image,-special] [ask="Which familiar point is K*? Why can the two fixed points merge or the whole triangle XYZ degenerate?"] [note="Both B and C are equidistant from A and K*, so K* is the reflection of A in BC. Since H·K = |H|², H* lies on ℓ and on the parallel to BC through K*. If ℓ ∥ BC then H = A, making X,Y,Z collinear. If ℓ ⟂ BC then K = H and all the diameter circles are tangent at K. The statement needs a qualification for two distinct points."]
+@view exception [layers=main,-anchor,-given,-model,-feet,-common,-returning,-image,special] [ask="Try A = (0,0), B = (−1,1), C = (1,1) and ℓ vertical. Compare X₁ = (0,1) and X₂ = (0,1/2). How many points are shared?"] [note="Unit inversion gives K = H = (0,1/2). The two inverse diameter circles therefore give original circles with diameters X₁D and X₂D, D = (0,2). The contacts Y₁,Z₁ are (±2/5,6/5), and Y₂,Z₂ are (±6/17,10/17), so both triangles exist. The circles touch internally at D, their only common point. This is the double fixed point case."]
+# A variable point and two tangent circles
+# Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
+
+# Exam 2, problem 4.
+
+# 2023 Team Selection Test, p. 15.
+
+B = (-4, 0) [layers=given]
+C = (4, 0) [layers=given]
+A = (-2, 4.25) [layers=anchor]
+abc = polygon(A, B, C) [layers=given]
+
+T = (-0.75, 0.5) [hidden]
+l = line(A, T) [color=gray, dash=dashed, label="ℓ", label_angle=325, label_dist=8, layers=anchor]
+X = on(l, 1) [label_angle=45, label_dist=9, layers=given]
+U = intersect(perp_bisector(A, X), perpendicular(A, line(A, B))) [hidden]
+V = intersect(perp_bisector(A, X), perpendicular(A, line(A, C))) [hidden]
+w_b = circle(U, A) [color=blue, label="ω_b", layers=given]
+w_c = circle(V, A) [color=teal, label="ω_c", label_angle=10, label_dist=13, layers=given]
+Y = tangent_point(B, w_b, other(A)) [layers=given]
+Z = tangent_point(C, w_c, other(A)) [layers=given]
+by = segment(B, Y) [color=blue, layers=given]
+cz = segment(C, Z) [color=teal, layers=given]
+u = circumcircle(Z, X, Y) [color=purple, layers=returning]
+
+k = 42 [layers=model]
+B_1 = homothety(B, A, k/(dist(A, B)*dist(A, B))) [label="B*", color=blue, layers=model]
+C_1 = homothety(C, A, k/(dist(A, C)*dist(A, C))) [label="C*", color=teal, layers=model]
+mb = perp_bisector(A, B_1) [color=blue, layers=model]
+mc = perp_bisector(A, C_1) [color=teal, layers=model]
+tri = polygon(A, B_1, C_1) [color=gray, layers=model]
+
+X_1 = homothety(X, A, k/(dist(A, X)*dist(A, X))) [label="X*", color=purple, layers=feet]
+Y_1 = homothety(Y, A, k/(dist(A, Y)*dist(A, Y))) [label="Y*", color=blue, layers=feet]
+Z_1 = homothety(Z, A, k/(dist(A, Z)*dist(A, Z))) [label="Z*", color=teal, layers=feet]
+K = circumcenter(A, B_1, C_1) [color=orange, layers=feet]
+x1y = segment(X_1, Y_1) [color=blue, layers=feet]
+x1z = segment(X_1, Z_1) [color=teal, layers=feet]
+angle1 = segment(K, Y_1) [color=blue, layers=feet]
+angle2 = segment(K, Z_1) [color=teal, layers=feet]
+
+H = foot(K, l) [color=orange, layers=common]
+kh = segment(K, H) [color=orange, layers=common]
+kw = diameter_circle(K, X_1) [color=purple, layers=common]
+kx = segment(K, X_1) [color=purple, dash=dashed, layers=common]
+
+D = reflect(A, line(B, C)) [label="K*", color=orange, layers=image]
+H_1 = intersect(l, parallel(D, line(B, C))) [label="H*", color=orange, layers=image]
+dh = segment(D, H_1) [color=orange, layers=image]
+
+A_2 = (0, -6) [label="A", layers=special]
+B_2 = (-6, 0) [label="B", layers=special]
+C_2 = (6, 0) [label="C", layers=special]
+X_2 = (0, 0) [label="X₁", color=blue, layers=special]
+X_3 = (0, -3) [label="X₂", color=teal, layers=special]
+D_2 = (0, 6) [label="D", color=orange, layers=special]
+Y_2 = (12/5, 6/5) [label="Y₁", color=blue, layers=special]
+Z_2 = (-12/5, 6/5) [label="Z₁", color=blue, layers=special]
+Y_3 = (36/17, -42/17) [label="Y₂", color=teal, layers=special]
+Z_3 = (-36/17, -42/17) [label="Z₂", color=teal, layers=special]
+tri2 = polygon(A_2, B_2, C_2) [layers=special]
+a2d = segment(A_2, D_2) [color=orange, dash=dashed, layers=special]
+u2 = circumcircle(X_2, Y_2, Z_2) [color=blue, layers=special]
+u3 = circumcircle(X_3, Y_3, Z_3) [color=teal, layers=special]
+by2 = segment(B_2, Y_2) [color=blue, layers=special]
+cz2 = segment(C_2, Z_2) [color=blue, layers=special]
+by3 = segment(B_2, Y_3) [color=teal, layers=special]
+cz3 = segment(C_2, Z_3) [color=teal, layers=special]

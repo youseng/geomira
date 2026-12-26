@@ -8,7 +8,7 @@ B = (-3, 1)
 C = (-2, -3)
 D = on(circle(T, B), 306)
 E = intersect(circle(T, C), circle(D, dist(B, C)), opposite_side(C, line(T, D)))
-α = param(15, 85, 60)
+α = param(40, 65, 60)
 b = rotate(line(B, T), B, α) [color=gray]
 e = rotate(line(E, T), E, -α) [color=gray]
 A = intersect(b, e)
