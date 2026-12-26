@@ -241,6 +241,7 @@ function pairWalkthroughs() {
         ...e,
         ...placements(e.text),
         family,
+        level: 'level' in source && typeof source.level === 'string' ? source.level : '',
         keywords:
           'keywords' in source && typeof source.keywords === 'string' ? source.keywords : family,
         year: source.year,
@@ -252,6 +253,7 @@ function pairWalkthroughs() {
       (a, b) =>
         b.year.localeCompare(a.year) ||
         a.family.localeCompare(b.family) ||
+        levelOrder.indexOf(a.level) - levelOrder.indexOf(b.level) ||
         Number(a.number) - Number(b.number),
     );
 }

@@ -25,7 +25,7 @@ it.each([
     (e) => e.collection === code && (code !== 'igo' || e.level === 'Advanced'),
   );
   const expected = papers.map((e) => 'walk-' + e.id).sort();
-  const link = exampleLink('#examples/lesson-' + code);
+  const link = exampleLink('#examples/lesson-' + (code === 'igo' ? 'igo-a' : code));
   if (!link) throw new Error('Missing lesson series ' + code);
   expect(expected).toHaveLength(count);
   expect(
@@ -53,11 +53,11 @@ it('keeps the three IGO levels separate when moving between an exercise and a le
   expect(ids('IGO 2025 Advanced P1')).toEqual(['walk-igo-2025-a1']);
   expect(ids('IGO 2025 Free P1')).toEqual(['walk-igo-2025-a1']);
   expect(ids('Iranian Geometry Olympiad 2025 A1')).toEqual(['walk-igo-2025-a1']);
-  expect(ids('IGO2025E1')).toEqual([]);
-  expect(ids('IGO 2025 Intermediate P1')).toEqual([]);
+  expect(ids('IGO2025E1')).toEqual(['walk-igo-2025-e1']);
+  expect(ids('IGO 2025 Intermediate P1')).toEqual(['walk-igo-2025-i1']);
   expect(ids('IGO2025E1', shortlist)).toEqual(['igo-2025-e1']);
-  expect(exampleLink('#examples/walk-igo-2025-e1')).toBeUndefined();
-  expect(exampleLink('#examples/walk-igo-2025-i1')).toBeUndefined();
+  expect(exampleLink('#examples/walk-igo-2025-e1')?.collection).toBe('lesson-igo-e');
+  expect(exampleLink('#examples/walk-igo-2025-i1')?.collection).toBe('lesson-igo-i');
   const paper = exampleLink('#examples/igo-2025-a1');
   if (!paper) throw new Error('Missing 2025 paper');
   expect(paper.collection).toBe('igo-a');

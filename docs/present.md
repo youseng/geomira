@@ -32,6 +32,12 @@ or radical axes. To edit or print a lesson, use **Open example** instead of **Pr
 and problem number. The six introductory files are under **Foundations**. The
 [problem sources](examples-source.md#teaching-copies) list coverage and conventions.
 
+To plan a warm-up, [open the Isfahan mosaic](https://youseng.github.io/geomira/#examples/walk-igo-2025-e1).
+Let the class point out the two unknown angles before isolating the tiles
+around them. Use **Problem** to return to the original panel. In the
+[IGO series](https://youseng.github.io/geomira/#examples/lesson-igo), the
+letters **E**, **I** and **A** distinguish three papers with overlapping numbers.
+
 For a short exercise in choosing an auxiliary line, open
 [IGO 2026 Advanced P1](https://youseng.github.io/geomira/#examples/walk-igo-2026-a1).
 Pause at the equality BK = BC. Let the class predict the foot of a

@@ -15,6 +15,7 @@ export function exampleLink(hash: string): Filters | undefined {
   if (
     key === 'lesson' ||
     key === 'lesson-core' ||
+    /^lesson-igo-[eia]$/u.test(key) ||
     WALKTHROUGHS.some((e) => 'lesson-' + e.family === key)
   )
     return { ...initial, collection: key };
@@ -22,7 +23,8 @@ export function exampleLink(hash: string): Filters | undefined {
   if (walk)
     return {
       ...initial,
-      collection: 'lesson-' + walk.family,
+      collection:
+        walk.family === 'igo' ? 'lesson-igo-' + key.slice(-2, -1) : 'lesson-' + walk.family,
       year: walk.year,
       problem: walk.number,
     };
