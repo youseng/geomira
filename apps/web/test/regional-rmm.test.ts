@@ -57,6 +57,10 @@ check('rmm-2016-p5', (d) => {
   d.onCircle('ω_3', 'P_3', 'Q_3', 'T_3');
   d.onCircle('Ω', 'T_3');
   expect(d.sameSide('A_3', 'B_3', 'X', 'T_3')).toBe(false);
+  // The starting figure also illustrates the extra hypothesis in (b).
+  const radii = ['ω_1', 'ω_2', 'ω_3'].map((name) => d.circle(name).radius);
+  expect(radii.reduce((a, b) => a + b, 0)).toBeCloseTo(d.circle('Ω').radius, 8);
+  d.equidistant('X', 'P_1', 'Q_1', 'P_2', 'Q_2', 'P_3', 'Q_3');
 });
 
 check('rmm-2017-p6', (d) => {
