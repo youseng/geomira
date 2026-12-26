@@ -1,9 +1,11 @@
 import { useMemo, useRef, useLayoutEffect } from 'react';
 import { flushSync } from 'react-dom';
+import { presentScene } from '@geomira/editor/present';
 import { createEditor } from '@geomira/editor/state';
 import { usePresent } from './present/Host';
-import type { Entry } from './example-index';
-import { createRegistry } from '@geomira/kernel/registry';
+import { lessonCollection, type Entry } from './example-index';
+import type { Document } from '@geomira/kernel/document';
+import { createRegistry, type Registry } from '@geomira/kernel/registry';
 import { parsePortable } from '@geomira/lang/portable';
 import { layout } from '@geomira/scene/display';
 import { figureOf, viewportFor } from './figure';
@@ -12,6 +14,13 @@ import { PlacementNote } from './PlacementNote';
 import { drawDisplay, NO_UI } from './render';
 import { useTheme } from './theme';
 import { renderWriteUp } from './writeup-layout';
+
+/** A lesson preview is the first public step, including its restrictions on claim marks. */
+export function previewDrawing(doc: Document, registry: Registry, collection: string) {
+  return lessonCollection(collection)
+    ? presentScene(createEditor(doc, { registry }), 0)
+    : figureOf(doc, registry).scene;
+}
 
 export function Preview({ entry }: { entry: Entry }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -22,7 +31,7 @@ export function Preview({ entry }: { entry: Entry }) {
     const ctx = element?.getContext('2d');
     if (!ctx || !element) return;
     const { doc } = parsePortable(entry.text, registry);
-    const { scene } = figureOf(doc, registry);
+    const scene = previewDrawing(doc, registry, entry.collection);
     const frame = openingScene(doc.meta.title, scene);
     const draw = () => {
       const { clientWidth: w, clientHeight: h } = element;
@@ -71,7 +80,7 @@ interface FooterProps {
 
 export function ExampleFooter({ entry, open, close }: FooterProps) {
   const present = usePresent();
-  const lesson = entry?.collection === 'lesson';
+  const lesson = entry && lessonCollection(entry.collection);
   function begin() {
     if (!entry || !present) return;
     const registry = createRegistry();

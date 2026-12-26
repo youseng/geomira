@@ -24,6 +24,7 @@ test('documentation search reaches the contest archive and the built-in lessons'
   await dialog.getByRole('button', { name: 'Statement', exact: true }).click();
   await expect(dialog.getByRole('article')).toContainText('Isfahan');
   await dialog.getByLabel('Collection', { exact: true }).selectOption('lesson');
+  await dialog.getByLabel('Lesson series', { exact: true }).selectOption('lesson-core');
   await expect(dialog.getByRole('listbox').getByRole('option')).toHaveCount(6);
   await dialog.getByRole('button', { name: 'Present', exact: true }).click();
   await expect(editor.getByRole('status')).toHaveText('Where does H′ lie as A moves?');
