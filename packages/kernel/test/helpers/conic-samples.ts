@@ -14,6 +14,9 @@ export const CONIC = {
   samples: {
     kimberling: ['A', 'B', 'C', '1'],
     conic: ['A', 'B', 'C', 'D', 'P'],
+    ellipse: ['B', 'C', 'A'],
+    hyperbola: ['B', 'C', 'A'],
+    arc_midpoint: ['A', 'B', 'C'],
     exsimilicenter: ['c', 'd'],
     insimilicenter: ['c', 'd'],
   } as Readonly<Record<string, readonly string[]>>,

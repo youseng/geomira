@@ -480,6 +480,10 @@ Exactness is observed by running each tool's examples over RationalField: "can s
 | `trace` | display | `trace(point, point)` · `trace(linear, point)` · `trace(point, point, curve)` · `trace(linear, point, curve)` · `trace(point, point, conic)` · `trace(linear, point, conic)` | trace | can succeed | — |
 | `trace_fit` | display | `trace_fit(trace)` · `trace_fit(trace, string)` | point, line, circle, conic | can succeed | — |
 | `otherwise` | arithmetic | `otherwise(ppoint, point)` · `otherwise(ppoint, ppoint)` · `otherwise(linear, linear)` · `otherwise(linear, round)` · `otherwise(linear, conic)` · `otherwise(round, linear)` · `otherwise(round, round)` · `otherwise(round, conic)` · `otherwise(conic, linear)` · `otherwise(conic, round)` · `otherwise(conic, conic)` · `otherwise(polygon, polygon)` · `otherwise(number, number)` | point, line, circle, conic, polygon, number, ideal_point | can succeed | — |
+| `ellipse` | circles | `ellipse(point, point, point)` | conic | can succeed | — |
+| `hyperbola` | circles | `hyperbola(point, point, point)` | conic | can succeed | — |
+| `parabola` | circles | `parabola(point, linear)` | conic | can succeed | — |
+| `arc_midpoint` | points | `arc_midpoint(round)` · `arc_midpoint(point, point, point)` · `arc_midpoint(round, point, point)` · `arc_midpoint(round, point, point, point)` | point | can succeed | — |
 
 ## Versions
 

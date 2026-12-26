@@ -17,10 +17,15 @@ describe('construction search', () => {
 
   it('finds both arc midpoints through a chord and its perpendicular bisector', () => {
     for (const phrase of ['arc midpoint', 'midpoint of arc', 'midpoint of an arc']) {
-      expect(searchTools(tools, phrase)[0], phrase).toMatchObject({
+      const matches = searchTools(tools, phrase);
+      expect(matches[0], phrase).toMatchObject({ kind: 'tool', tool: { id: 'arc_midpoint' } });
+      expect(
+        matches.find((hit) => hit.kind === 'recipe'),
+        phrase,
+      ).toMatchObject({
         kind: 'recipe',
         recipe: {
-          title: 'Arc midpoint',
+          title: 'Both arc midpoints',
           steps: [{ tool: 'perp_bisector' }, { tool: 'intersection' }],
         },
       });

@@ -86,6 +86,25 @@ it('the altitude square and the matching ticks mark actual relations', () => {
   d.perpendicular('A', 'H', 'B', 'C');
   d.midpoint('M', 'B', 'C');
 });
+it('the two arc midpoints are antipodal and lie on the specified sides', () => {
+  const { d } = example('arc-halves.geo');
+  for (const m of ['M', 'N']) {
+    expect(d.length('A', m)).toBeCloseTo(d.length('B', m), 10);
+    expect(d.length('O', m)).toBeCloseTo(d.length('O', 'A'), 10);
+  }
+  d.midpoint('O', 'M', 'N');
+  const witness = d.side('A', 'B', 'P');
+  expect(witness * d.side('A', 'B', 'M')).toBeLessThan(0);
+  expect(witness * d.side('A', 'B', 'N')).toBeGreaterThan(0);
+});
+it('the perpendicular foot and focus are equidistant from the glider', () => {
+  const { d } = example('parabola.geo');
+  d.perpendicular('P', 'H', 'A', 'B');
+  d.collinear('A', 'H', 'B');
+  expect(d.length('P', 'F')).toBeCloseTo(d.length('P', 'H'), 10);
+  expect(d.point('V').x).toBeCloseTo(0, 10);
+  expect(d.point('V').y).toBeCloseTo(0, 10);
+});
 it.each(files)('%s opens as an editable public document', (file) => {
   const { f } = example(file);
   expect(f.scene.primitives.length).toBeGreaterThan(1);

@@ -5,6 +5,12 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### Curves (ADR-0307)
+
+- Pick two foci and a point for **Ellipse** or **Hyperbola**. Both branches of the hyperbola appear. For **Parabola**, pick a focus and the directrix in either order.
+- Find **Focus** under **Circles** or search for `focus` or `foci`. Select a curve once to get all its finite foci.
+- Use **Arc midpoint** on a circular arc or on a circle and two endpoints. Add a fourth argument in `arc_midpoint(c, A, B, P)` for the arc through P. See the [interactive examples](https://youseng.github.io/geomira/docs/circles.html).
+
 ### Toolbar (ADR-0306)
 
 - Open **Contest Problems** (the book on phones) for the full archive. The shortlist is still the default collection.
