@@ -1,6 +1,6 @@
 # STATUS
 
-## Regional and US contest lessons (ADR-0310) • ACCEPTED
+## Regional and US contest lessons (ADR-0310–0311) • ACCEPTED
 
 ### Done
 
@@ -23,6 +23,7 @@
 ### Changed frozen tests
 
 - [ADR-0310](adr/0310-more-lesson-series.md) covers `apps/web/e2e/present-lessons-mobile.spec.ts`. The test now uses the full accessible name of the Foundations lesson. A substring also selected USA TSTST 2019 P5. All existing phone actions and assertions remain.
+- [ADR-0311](adr/0311-release-bytes.md) covers `apps/web/e2e/release-download.spec.ts`. Compare both complete files with `Buffer.equals`. The public file browser checks, test count and 30-second limit are unchanged.
 
 ### Acceptance command output
 
@@ -32,6 +33,8 @@
   `33 passed (4.6m)`.
 - The diagram audit opened and round-tripped 374 lessons, 2,518 stages, 2,461 different drawings summed within lessons and 546 claims. The 11,220 framing samples covered 15 screen sizes, the shared view and the Presenter controls at standard text size.
 - `pnpm exec vitest run packages/discovery/test/derivations.test.ts` passed all 31 cases after a loaded local run exceeded the 120-second limit for the nine-point figure. The time limit and mathematical tolerances are unchanged.
+
+- On a 7,164,639-byte sample under load, generic deep equality took 64 seconds and exact buffer equality took 5.5 milliseconds. The latter also rejected a change in the last byte.
 
 ### Requests
 

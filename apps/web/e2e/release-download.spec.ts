@@ -9,7 +9,7 @@ test('the advertised offline file is the tested public build and preserves old c
   page,
 }) => {
   const original = readFileSync(new URL('../dist-single/index.html', import.meta.url));
-  expect(readFileSync(download)).toEqual(original);
+  expect(readFileSync(download).equals(original)).toBe(true);
   await page.addInitScript(() => {
     const worker = window.Worker;
     const names: string[] = [];
