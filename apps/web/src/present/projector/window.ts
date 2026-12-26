@@ -93,12 +93,18 @@ function monitor(win: Window, mount: HTMLElement, lost: (target: Outlet) => void
 /**
  * An initial empty popup can have zero history entries. In Firefox a reload
  * then leaves the old document alive, including the coach's connection to it.
- * Commit a real blank document before we mount anything. It is local, has no
- * opener, and can be reloaded without opening the coach's app or document.
+ * WebKit instead starts with a committed page. Replacing it after clearing
+ * the opener gives it an opaque origin and the coach loses access.
  */
-function prepare(win: Window, lost: (target: Outlet) => void): Opening {
+function prepare(win: Window, lost: (target: Outlet) => void): Opening | Outlet {
   win.opener = null;
   const first = win.document;
+  if (
+    win.history.length === 1 &&
+    win.location.href === 'about:blank' &&
+    first.readyState === 'complete'
+  )
+    return monitor(win, mountPoint(win), lost);
   win.location.replace('about:blank');
   const listeners = new AbortController();
   const { signal } = listeners;
@@ -143,7 +149,7 @@ function prepare(win: Window, lost: (target: Outlet) => void): Opening {
 }
 
 /** The actual popup must open synchronously in the user's click. */
-export function openWindow(lost: (target: Outlet) => void): Opening | null {
+export function openWindow(lost: (target: Outlet) => void): Opening | Outlet | null {
   let win: Window | null = null;
   try {
     win = window.open('', '_blank', 'popup,width=1024,height=720');
