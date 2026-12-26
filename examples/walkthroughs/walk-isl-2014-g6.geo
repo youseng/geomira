@@ -19,7 +19,7 @@
 # Two interesting pairs on the sides of a triangle
 
 A = (-1.5, 8)
-B = (-4, 0)
+B = (-4, 0) [label_angle=195, label_dist=12]
 C = (4, 0)
 abc = polygon(A, B, C)
 b = line(A, B) [color=gray, dash=dashed]
@@ -42,21 +42,21 @@ E_2 = on(segment(A, C), 3/4) [layers=pairtwo]
 # After a new snap, rounding can make the exact claim read False.
 # Move F_2 such that dist(F_2, line(A, B)) = 0 and K_2 on w_2
 F_2 = (-5757/2248, 1294/281) [layers=pairtwo]
-M_2 = midpoint(E_2, F_2) [label_angle=0, layers=second]
+M_2 = midpoint(E_2, F_2) [label_angle=120, label_dist=9, layers=second]
 K_2 = intersect(perp_bisector(E_2, F_2), m) [layers=second]
 u_2 = perp_bisector(M_2, K_2) [color=teal, dash=dashed, layers=second]
 S_2 = intersect(u_2, c) [layers=second]
-T_2 = intersect(u_2, b) [label_angle=0, layers=second]
+T_2 = intersect(u_2, b) [label_angle=15, label_dist=11, layers=second]
 w_2 = circumcircle(S_2, A, T_2) [color=teal, layers=second]
 s_3 = segment(E_2, F_2) [color=teal, layers=second]
 s_4 = segment(M_2, K_2) [color=teal, layers=second]
 
-N = midpoint(S_1, T_1) [layers=axes]
+N = midpoint(S_1, T_1) [label_angle=150, label_dist=9, layers=axes]
 xaxis = line(E_1, F_1) [color=orange, layers=axes]
 yaxis = line(K_1, M_1) [color=purple, layers=axes]
 na = segment(A, M_1) [color=orange, layers=axes]
 
-O = center(w_1) [layers=normal]
+O = center(w_1) [label_angle=120, label_dist=8, layers=normal]
 onseg = segment(O, N) [color=purple, dash=dashed, layers=normal]
 ok = segment(O, K_1) [color=purple, layers=normal]
 oa = segment(O, A) [color=purple, layers=normal]
