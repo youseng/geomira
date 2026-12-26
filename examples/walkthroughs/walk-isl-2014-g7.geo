@@ -25,13 +25,13 @@ C = (4, 0)
 A = (-2, 4.839050306103328)
 abc = polygon(A, B, C)
 Ω = circumcircle(A, B, C) [color=blue, label="Ω"]
-I = incenter(A, B, C)
+I = incenter(A, B, C) [label_dist=10]
 m = perp(I, line(C, I)) [color=gray]
 U = intersect(m, segment(B, C))
 V = intersect(m, Ω, opposite_side(A, line(B, C)))
-X = intersect(parallel(U, line(A, I)), line(A, V))
+X = intersect(parallel(U, line(A, I)), line(A, V)) [label_angle=210, label_dist=8]
 Y = intersect(parallel(V, line(A, I)), line(A, B))
-W = midpoint(A, X) [layers=end]
+W = midpoint(A, X) [label_angle=45, label_dist=9, layers=end]
 Z = midpoint(B, C)
 s_1 = segment(A, I) [color=gray]
 s_2 = segment(C, I) [color=gray]
@@ -63,7 +63,7 @@ S = midpoint(V, C) [layers=mid]
 sc = diameter_circle(V, C) [color=orange, layers=mid]
 si = line(S, I) [color=orange, layers=mid]
 
-T = intersect(line(A, X), si) [layers=aux]
+T = intersect(line(A, X), si) [label_angle=45, label_dist=9, layers=aux]
 ta = segment(T, A) [color=purple, layers=aux]
 ti = segment(T, I) [color=purple, layers=aux]
 
