@@ -3,8 +3,8 @@
 @title "IMO 2003 P3"
 # Distances between midpoints of opposite sides of a hexagon
 
-A = (-2.5, -3)
-B = (2.5, -3)
+A = (-2.5, -3) [label_angle=240]
+B = (2.5, -3) [label_angle=300]
 t = param(1/7, 2/5, 4/15)
 r = t / (1 - 2 * t)
 U = divide(A, B, -r) [hidden]

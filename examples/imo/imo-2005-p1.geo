@@ -11,10 +11,10 @@ r = param(1/3, 3, 1/2)
 s = sqrt(1 + r * r - r)
 k = 1 / (1 + r + s)
 A_1 = divide(B, C, r * k)
-A_2 = divide(C, B, k)
+A_2 = divide(C, B, k) [label_angle=330, label_dist=12]
 B_1 = divide(C, A, r * k)
-B_2 = divide(A, C, k)
-C_1 = divide(A, B, r * k)
+B_2 = divide(A, C, k) [label_angle=12, label_dist=12]
+C_1 = divide(A, B, r * k) [label_angle=165, label_dist=12]
 C_2 = divide(B, A, k)
 hexagon = polygon(A_1, A_2, B_1, B_2, C_1, C_2) [color=teal]
 l = segment(A_1, B_2) [color=blue]

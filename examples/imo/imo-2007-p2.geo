@@ -10,7 +10,7 @@ C = translate(D, A, B)
 q = polygon(A, B, C, D)
 w = circumcircle(B, C, D) [color=blue]
 F = intersect(segment(D, C), circle(D, A), near(C))
-l = line(A, F) [color=teal, label="ℓ"]
+l = line(A, F) [color=teal, label="ℓ", label_angle=300, label_dist=17]
 G = intersect(l, line(B, C))
 E = circumcenter(F, G, C)
 s_1 = segment(C, G) [color=gray]
