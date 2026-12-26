@@ -4,7 +4,7 @@ This review covers [every bundled diagram](../examples-source.md) in the 2006–
 
 Two independent questions matter to a solver. Does the finder surface a relation used by a published solution? When it does, how much routine material comes first? The [frozen protocol](discovery-metrics.md) removes all stored goals before discovery. A separate [reference selection](discovery-solution-protocol.md) supplies one step from one solution per drawing where possible. The finder sees neither the reference nor the ratings.
 
-Turn on **View → Settings → Discovery (beta)** to try these drawings. The measurements below used the same searches before the switch was added.
+Turn on **More actions (⋯) → Discovery (beta)** to try these drawings. The measurements below used the same searches before the switch was added.
 
 ## How often it helps
 

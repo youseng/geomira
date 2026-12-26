@@ -6,7 +6,9 @@ Use **What is special?** to look for relations that survive small changes in the
 
 ## Enable the searches
 
-Open **View → Settings** and turn on **Discovery (beta)**. Your browser remembers the setting when it can save preferences. Each search runs on request. Moving points leaves the next search up to you.
+Open **More actions** (⋯) and turn on **Discovery (beta)**. Your browser remembers the setting when it can save preferences. Each search runs on request. Moving points leaves the next search up to you.
+
+![The three-dot menu with Discovery enabled above My tools](../manual/discovery-switch.png 'Open the three dots at the right end of the toolbar. The first switch controls both searches.')
 
 | From Objects → Claims | From the Discover palette or tool search | Command bar          |
 | --------------------- | ---------------------------------------- | -------------------- |

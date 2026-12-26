@@ -7,7 +7,7 @@ test('shortlist preview leaves work alone, opening a diagram preserves recovery'
 }) => {
   const errors = await openApp(page, './index.html');
   await command(page, 'Z=(3, 2)');
-  const open = () => page.getByRole('button', { name: 'ISL Examples', exact: true }).click();
+  const open = () => page.getByRole('button', { name: 'Contest Problems', exact: true }).click();
   await open();
   const dialog = page.getByRole('dialog', { name: 'Examples' });
   const search = dialog.getByRole('searchbox');
@@ -44,7 +44,7 @@ test('shortlist preview leaves work alone, opening a diagram preserves recovery'
 test('read the statement first and resume at the last selection', async ({ page }) => {
   const errors = await openApp(page, './index.html');
   const dialog = page.getByRole('dialog', { name: 'Examples' });
-  const browse = () => page.getByRole('button', { name: 'ISL Examples', exact: true }).click();
+  const browse = () => page.getByRole('button', { name: 'Contest Problems', exact: true }).click();
   await browse();
   const search = dialog.getByRole('searchbox');
   await search.fill('ISL 2010');
@@ -105,7 +105,7 @@ test('a layer guide stays outside the original statement and both figures are ed
   page,
 }) => {
   const errors = await openApp(page, './index.html');
-  await page.getByRole('button', { name: 'ISL Examples', exact: true }).click();
+  await page.getByRole('button', { name: 'Contest Problems', exact: true }).click();
   const search = page.getByRole('dialog', { name: 'Examples' }).getByRole('searchbox');
   await search.fill('2015 G8');
   await search.press('Enter');
@@ -133,7 +133,7 @@ test('a layer guide stays outside the original statement and both figures are ed
 
 test('2007 G4 snaps F back to the intersection of the two given conditions', async ({ page }) => {
   const errors = await openApp(page, './index.html');
-  await page.getByRole('button', { name: 'ISL Examples', exact: true }).click();
+  await page.getByRole('button', { name: 'Contest Problems', exact: true }).click();
   const browser = page.getByRole('dialog', { name: 'Examples' });
   await browser.getByRole('searchbox').fill('2007 G4');
   await browser.getByRole('button', { name: 'Open example' }).click();
@@ -180,20 +180,20 @@ test('a short landscape screen keeps the selection, preview and Open example in 
   expect(errors).toEqual([]);
 });
 
-test('ISL Examples opens the Shortlist first and the whole catalogue is still available', async ({
+test('Contest Problems opens the Shortlist first and the whole catalogue is still available', async ({
   page,
 }) => {
   const errors = await openApp(page, './index.html');
   const header = page.getByRole('banner');
-  const examples = header.getByRole('button', { name: 'ISL Examples', exact: true });
+  const examples = header.getByRole('button', { name: 'Contest Problems', exact: true });
   await expect(examples).toBeVisible();
-  await expect(examples).toHaveText('ISL Examples');
+  await expect(examples).toHaveText('Contest Problems');
   await expect(examples).toHaveAttribute('aria-haspopup', 'dialog');
   const more = header.getByRole('button', { name: 'More actions' });
   await more.click();
   const menu = header.getByRole('group', { name: 'More actions menu' });
   await expect(menu).toBeVisible();
-  await expect(menu).not.toContainText(/Quick open|Examples/iu);
+  await expect(menu).not.toContainText(/Quick open|Examples|Contest Problems/iu);
   await expect(menu.locator('select')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await examples.click();
@@ -204,7 +204,11 @@ test('ISL Examples opens the Shortlist first and the whole catalogue is still av
   await expect(entries.first()).toContainText('ISL 2025 G1');
   await browser.getByRole('button', { name: 'Clear filters' }).click();
   // ADR-0288, ADR-0290, ADR-0291 and ADR-0293. Retain each earlier collection independently.
-  await expect(entries).toHaveCount(694);
+  const malaysia = page.locator(
+    '[data-collection="mytst"], [data-collection="msst"], [data-collection="jom"], [data-collection="mapmo"]',
+  );
+  await expect(entries.and(malaysia)).toHaveCount(31);
+  await expect(entries).toHaveCount(725);
   const original = page.locator(
     '[data-collection="imo"], [data-collection="isl"], [data-collection="other"]',
   );
@@ -234,7 +238,7 @@ test('ISL Examples opens the Shortlist first and the whole catalogue is still av
   expect(errors).toEqual([]);
 });
 
-test('ISL Examples leaves the document download warning readable on a small phone', async ({
+test('Contest Problems leaves the document download warning readable on a small phone', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 664 });
@@ -251,7 +255,9 @@ test('ISL Examples leaves the document download warning readable on a small phon
   const warning = bar.getByText('Draft not included in download', { exact: true });
   await expect(warning).toBeInViewport({ ratio: 0.99 });
   const status = await warning.boundingBox();
-  const button = await bar.getByRole('button', { name: 'ISL Examples', exact: true }).boundingBox();
+  const button = await bar
+    .getByRole('button', { name: 'Contest Problems', exact: true })
+    .boundingBox();
   if (!button || !status) throw new Error('Missing toolbar controls');
   expect(button.x + button.width <= status.x || status.x + status.width <= button.x).toBe(true);
   expect(errors).toEqual([]);
@@ -262,7 +268,7 @@ test('2025 G1 checks APQ live, keeps the question clean and clears the result wh
 }) => {
   const errors = await openApp(page, './index.html');
   await toggleDiscovery(page, true);
-  const browse = page.getByRole('button', { name: 'ISL Examples', exact: true });
+  const browse = page.getByRole('button', { name: 'Contest Problems', exact: true });
   await browse.click();
   const dialog = page.getByRole('dialog', { name: 'Examples' });
   const open = dialog.getByRole('button', { name: 'Open example' });

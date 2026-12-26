@@ -20,6 +20,10 @@ const collections = [
   ['cmo', 'China Mathematical Olympiad'],
   ['vntst', 'Vietnam Team Selection Tests'],
   ['irantst', 'Iran Team Selection Tests'],
+  ['mytst', 'Malaysian IMO Team Selection Test'],
+  ['msst', 'Malaysian Squad Selection Test'],
+  ['jom', 'Malaysia · Junior Olympiad of Mathematics'],
+  ['mapmo', 'Malaysian APMO Camp Selection Test'],
 ] as const;
 
 function readEntry(folder: string, file: string) {

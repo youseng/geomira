@@ -22,6 +22,7 @@ import { V11_PROPERTIES } from './helpers/v11-properties';
 import { MOBIUS_PROPERTIES } from './helpers/mobius-properties';
 import { SYMMEDIAN_POINT_PROPERTIES } from './helpers/symmedian-point-properties';
 import { PROJECTIVE_PROPERTIES } from './helpers/projective-properties';
+import { FOCAL_PROPERTIES } from './helpers/focal-properties';
 import { CONIC_PROPERTIES } from './helpers/conic-properties';
 import { CONIC_CONIC_PROPERTIES } from './helpers/conic-conic-properties';
 import { SIMILITUDE_PROPERTIES } from './helpers/similitude-properties';
@@ -315,6 +316,7 @@ const PROPERTIES: readonly Property[] = [
   ...SYMMEDIAN_POINT_PROPERTIES,
   ...PROJECTIVE_PROPERTIES,
   ...CONIC_PROPERTIES,
+  ...FOCAL_PROPERTIES,
   ...CONIC_CONIC_PROPERTIES,
   ...SIMILITUDE_PROPERTIES,
   ...CROSS_RATIO_PROPERTIES,

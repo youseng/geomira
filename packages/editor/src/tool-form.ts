@@ -58,6 +58,8 @@ export function toolForm(tool: ToolUI): string | undefined {
     case 'intersection':
       // Two curves may meet twice: the two-name form reads both (ADR-0025).
       return `P, Q = intersect(${args.join(', ')})`;
+    case 'focus':
+      return 'foci(c)';
     case 'tangent':
       return `tangent(${args.join(', ')})`;
     case 'text':

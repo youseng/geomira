@@ -64,6 +64,8 @@ export type Build =
   | { readonly kind: 'intersection' }
   /** tangent(P, c) when P is on c, else BOTH tangent_from(P, c, …), each with the GUI choice. */
   | { readonly kind: 'tangent' }
+  /** One focus, or both related by other(F). */
+  | { readonly kind: 'focus' }
   /** text(P, "…"): the string comes as a `text` input after the anchor. */
   | { readonly kind: 'text' }
   /**

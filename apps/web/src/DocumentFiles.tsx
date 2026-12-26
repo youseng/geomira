@@ -78,9 +78,12 @@ function DocumentTrigger({
     .replace(/^USA TST /u, 'USTST ')
     .replace(/^China TST /u, 'CTST ')
     .replace(/^Vietnam TST /u, 'VNTST ')
-    .replace(/^Iran TST /u, 'IRTST ');
+    .replace(/^Iran TST /u, 'IRTST ')
+    .replace(/^Malaysian IMO TST /u, 'MYTST ')
+    .replace(/^Malaysian Squad Selection Test /u, 'MSST ')
+    .replace(/^Malaysian APMO Camp Selection Test /u, 'MAPMO ');
   const contest =
-    /^(ISL|IMO|IGO|APMO|RMM|EGMO|BMO|JBMO|USAMO|USOMO|USTST|TSTST|CTST|VNTST|IRTST|CMO) (\d{4} [GPEIA]\d{1,2})$/u.exec(
+    /^(ISL|IMO|IGO|APMO|RMM|EGMO|BMO|JBMO|USAMO|USOMO|USTST|TSTST|CTST|VNTST|IRTST|CMO|MYTST|MSST|JOM|MAPMO) (\d{4} [GPEIA]\d{1,2})$/u.exec(
       compact,
     );
   return (

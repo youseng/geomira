@@ -137,6 +137,11 @@ function pushPick(
   const ts = state.toolState;
   const { steps, rest } = stepsOf(tool, ts);
   if (closes(tool, ts, id)) return buildPicks(state, tool, ts.picks, ts.slots, env);
+  if (tool.id === 'arc_midpoint' && ts.picks.length === 0) {
+    const picked = state.values.values.get(id);
+    if (picked?.kind === 'circle' && picked.arc !== null)
+      return buildPicks(state, tool, [id], [slot], env);
+  }
   const pair = pairPick(state, tool, id, slot);
   if (typeof pair === 'string') return refuse(state, pair);
   if (pair === undefined && ts.picks.includes(id) && !mayRepeat(tool, ts))

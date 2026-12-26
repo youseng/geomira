@@ -69,6 +69,11 @@ describe('groups by task', () => {
       'conic5',
       'diameter_circle',
       'arc',
+      'ellipse',
+      'hyperbola',
+      'parabola',
+      'foci',
+      'arc_midpoint',
     ]);
     expect(toolGroup('foot')).toBe('points');
     expect(toolGroup('polar')).toBe('projective');

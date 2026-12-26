@@ -23,7 +23,7 @@ interface Feedback {
 }
 
 const BETA_OFF: Feedback = {
-  reason: 'Turn on Discovery (beta) in View → Settings to use this command.',
+  reason: 'Turn on More actions (⋯) → Discovery (beta) to use this command.',
   diagnostics: [],
 };
 

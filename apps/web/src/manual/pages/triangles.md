@@ -45,5 +45,6 @@ Drag C and compare BD/DC with the square of AB/AC using [measurements](measure.h
 
 - For the altitude from A, use `F = foot(A, B, C)`. F lies on the full line even when the triangle is obtuse.
 - Use `M = divide(B, C, 1/2)` for the midpoint, `divide(B, C, 1/3)` for a trisection point and `divide(B, C, 2)` for the reflection of B in C.
-- Search for [Median, Altitude, Arc midpoint, Antipode, Midline, Medial triangle, Orthic triangle, Simson line or Miquel point](palette.html#recipes). For a reusable construction, see [My tools](custom.html).
+- For a single [arc midpoint](circles.html#bisect-the-right-arc), specify the circle and both endpoints. Add a point on the arc to choose a semicircle or the longer arc.
+- Search for [Median, Altitude, Both arc midpoints, Antipode, Midline, Medial triangle, Orthic triangle, Simson line or Miquel point](palette.html#recipes). For a reusable construction, see [My tools](custom.html).
 - To exchange B and C, inspect the [√(bc) inversion](inversion.html). To exchange all three vertices with their altitude feet, see **Orthocenter inversion** on the same page.

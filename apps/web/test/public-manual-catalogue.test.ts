@@ -132,7 +132,10 @@ it('indexes every contest drawing by the same id the preview opens', () => {
   const rows = book.search.filter((r) => r.href.startsWith('archive.html#problem-'));
   const archive = html('archive');
   const indexed = new Set(rows.map((r) => r.href.slice('archive.html#problem-'.length)));
-  expect(indexed.size).toBe(679);
+  const malaysia = /^(?:mytst|msst|jom|mapmo)-/u;
+  expect([...indexed].filter((id) => !malaysia.test(id))).toHaveLength(679);
+  expect([...indexed].filter((id) => malaysia.test(id))).toHaveLength(31);
+  expect(indexed.size).toBe(710);
   expect(indexed).toEqual(new Set(CONTEST_EXAMPLES.map((e) => e.id)));
   const links = [
     ...archive.matchAll(/id="problem-([a-z0-9-]+)" href="[.][.]\/#examples\/([a-z0-9-]+)"/gu),
@@ -144,6 +147,10 @@ it('indexes every contest drawing by the same id the preview opens', () => {
     ['ISL 2008 G3', 'isl-2008-g3'],
     ['China TST 2017 P28', 'chinatst-2017-p28'],
     ['EGMO2025P3', 'egmo-2025-p3'],
+    ['MSST2025P7', 'msst-2025-p7'],
+    ['Malaysian IMO TST 2023 P5', 'mytst-2023-p5'],
+    ['MAPMO 2025 P3', 'mapmo-2025-p3'],
+    ['JOM 2025 P5', 'jom-2025-p5'],
   ] as const) {
     expect(results(book.search, q)[0]?.href, q).toBe('archive.html#problem-' + id);
   }

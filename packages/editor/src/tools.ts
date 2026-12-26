@@ -28,6 +28,7 @@ import {
   SECOND_INTERSECTION,
 } from './tools-more';
 import { APPLY_MAP_TOOL, ARC_TOOL, SYMMEDIAN_TOOL, V11_POINT_TOOLS } from './tools-v11';
+import { FOCAL_TOOLS } from './tools-focal';
 import { INVERSION_TOOLS } from './tools-inversion';
 import { PROJECTIVE_TOOLS } from './tools-projective';
 
@@ -215,6 +216,7 @@ export const TOOLS: readonly ToolUI[] = Object.freeze([
   ),
   DIAMETER_CIRCLE,
   ARC_TOOL,
+  ...FOCAL_TOOLS,
   ...TRIANGLE_CIRCLE_TOOLS,
   ...CENTER_TOOLS,
   ...V11_POINT_TOOLS,

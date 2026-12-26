@@ -3,12 +3,14 @@ import {
   IMO_EXAMPLES,
   ISL_EXAMPLES,
   LESSONS,
+  MALAYSIA_EXAMPLES,
   NATIONAL_EXAMPLES,
   REGIONAL_EXAMPLES,
   type Example,
   type PlacementInfo,
 } from './examples';
 
+import { malaysiaEvent } from './national-examples';
 import { collections } from './regional-examples';
 
 export interface Filters {
@@ -33,6 +35,12 @@ function normalize(s: string) {
     .replace(/\b(?:ctst|china ?tst)\b/gu, 'chinatst')
     .replace(/\b(?:vn|vietnam) ?tst\b/gu, 'vntst')
     .replace(/\bir(?:an)? ?tst\b/gu, 'irantst')
+    .replace(/\b(?:malaysian?|my) (?:imo )?(?:tst|team selection test)\b/gu, 'mytst')
+    .replace(/\b(?:(?:malaysian?|my) )?(?:squad selection(?: test)?|sst)\b/gu, 'msst')
+    .replace(/\b(?:malaysian?|my) apmo(?: camp)?(?: selection test)?\b/gu, 'mapmo')
+    .replace(/\bapmo camp(?: selection test)?\b/gu, 'mapmo')
+    .replace(/\b(?:(?:malaysian?|my) )?(?:jom|junior olympiad of mathematics)\b/gu, 'jom')
+    .replace(/\bmalaysian?(?: contests?)?\b/gu, 'malaysia')
     .replace(/\busomo\b/gu, 'usamo 2020')
     .replace(/\b([gpeia]) +(\d{1,2})\b/gu, '$1$2')
     .trim();
@@ -65,7 +73,7 @@ export function catalogue() {
   return [
     ...ISL_EXAMPLES.map((e) => entry(e, 'isl', e.title, e.caption, e.year, e.number)),
     ...IMO_EXAMPLES.map((e) => entry(e, 'imo', e.title, e.caption, e.year, e.number)),
-    ...[...REGIONAL_EXAMPLES, ...NATIONAL_EXAMPLES].map((e) =>
+    ...[...REGIONAL_EXAMPLES, ...NATIONAL_EXAMPLES, ...MALAYSIA_EXAMPLES].map((e) =>
       entry(e, e.collection, e.title, e.caption, e.year, e.number, e.keywords),
     ),
     ...LESSONS.map((e) => entry(e, 'lesson', documentTitle(e), 'Lesson')),
@@ -78,11 +86,17 @@ const contests = new Set<string>(['isl', 'imo', ...collections.map(([id]) => id)
 
 export function inCollection(e: Entry, key: string) {
   if (!key || e.collection === key) return true;
+  if (key === 'malaysia') return malaysiaEvent(e.collection);
   return (
     key.startsWith('igo-') &&
     e.collection === 'igo' &&
     e.id.endsWith('-' + key.slice(4) + e.problem)
   );
+}
+
+/** A family name stays meaningful inside one of its subcollections. */
+function compatible(collection: string, code: string) {
+  return collection.split('-')[0] === code || (code === 'malaysia' && malaysiaEvent(collection));
 }
 
 /** An explicit contest code also works from the initial Shortlist selection. */
@@ -99,7 +113,7 @@ export function searchChange(q: string, filters: Filters): Partial<Filters> {
         /^(?:[eia]\d+|elementary|intermediate|advanced)$/u.test(word) &&
         word[0] !== collection.slice(-1)),
   );
-  if (!conflict && (!collection || collection.split('-')[0] === code)) return { q };
+  if (!conflict && (!collection || compatible(collection, code))) return { q };
   return { q, collection: code, year: '', problem: '' };
 }
 
@@ -117,12 +131,12 @@ export function collectionChange(
       (!year || e.year === year) &&
       (!problem || e.problem === problem),
   );
-  const conflict = code && contests.has(code) && collection && collection.split('-')[0] !== code;
+  const conflict = code && contests.has(code) && collection && !compatible(collection, code);
   return { collection, year: keep ? year : '', problem: keep ? problem : '', q: conflict ? '' : q };
 }
 
 function match(e: Entry, term: string) {
-  if (contests.has(term)) return e.collection === term;
+  if (contests.has(term)) return inCollection(e, term);
   if (/^\d{4}$/u.test(term)) return e.year === term;
   if (/^[gpeia]\d+$/u.test(term)) {
     if (e.problem !== term.slice(1)) return false;

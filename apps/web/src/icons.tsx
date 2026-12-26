@@ -177,6 +177,44 @@ const TOOL_PARTS: Readonly<Record<TableTool, ReactNode>> = {
       {dot(9, 18.167)}
     </>
   ),
+  ellipse: (
+    <>
+      <ellipse cx="12" cy="12" rx="9.5" ry="6.5" className="icon-accent-line" />
+      {dot(5, 12)}
+      {dot(19, 12)}
+      {dot(12, 5.5)}
+    </>
+  ),
+  hyperbola: (
+    <>
+      {resultPath('M3 3Q16 12 3 21M21 3Q8 12 21 21')}
+      {dot(5, 12)}
+      {dot(19, 12)}
+    </>
+  ),
+  parabola: (
+    <>
+      {resultPath('M3 3Q12 31 21 3')}
+      {dot(12, 13)}
+      <path d="M3 21H21" />
+    </>
+  ),
+  foci: (
+    <>
+      <ellipse cx="12" cy="12" rx="9.5" ry="7" />
+      {resultDot(5.6, 12)}
+      {resultDot(18.4, 12)}
+    </>
+  ),
+  arc_midpoint: (
+    <>
+      <path d="M3 16A9 9 0 0 1 21 16" />
+      {guide('M12 7V19')}
+      {dot(3, 16)}
+      {dot(21, 16)}
+      {resultDot(12, 7)}
+    </>
+  ),
   diameter_circle: (
     <>
       <circle cx="12" cy="12" r="8" className="icon-accent-line" />

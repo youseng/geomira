@@ -121,6 +121,23 @@ function reasons<T>(
 ): string[] {
   const rng = createRng(seed);
   const out: string[] = [];
+  if (tool.name === 'arc_midpoint' && s.params[0] === 'round') {
+    // Independent draws almost never put the required points on their circle.
+    // A translated quarter circle needs a square root even with rational endpoints.
+    const x = lift(F, small(rng)),
+      y = lift(F, small(rng)),
+      r = lift(F, nonzero(rng));
+    const a = { kind: 'point' as const, x: F.add(x, r), y };
+    const b = { kind: 'point' as const, x, y: F.add(y, r) };
+    const p = { kind: 'point' as const, x: F.sub(x, r), y };
+    const c = { kind: 'circle' as const, c: { x, y }, r2: F.mul(r, r), arc: null };
+    const valid =
+      s.params.length === 1
+        ? [{ ...c, arc: { from: a, to: b } }]
+        : [c, a, b, p].slice(0, s.params.length);
+    const result = tool.compute(F, valid, { scale: 1 });
+    if (result.kind === 'inexact') out.push(result.reason);
+  }
   if (tool.name === 'kimberling') {
     // A generic rational is usually outside the index domain. Exercise the
     // incenter entry, whose three side lengths can require square roots.
@@ -170,6 +187,9 @@ describe('Signature.radical is not set needlessly', () => {
         ...['circle_to_centre'],
         ...['exsimilicenter', 'insimilicenter'],
         ...Array<string>(4).fill('rotate'),
+        'ellipse',
+        'hyperbola',
+        ...Array<string>(4).fill('arc_midpoint'),
       ].sort(),
     );
   });

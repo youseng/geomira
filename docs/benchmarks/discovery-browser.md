@@ -4,9 +4,9 @@ The [goal benchmark](discovery-final.md) and [published steps](discovery-solutio
 
 ## Method
 
-For [current builds](../adr/0272-discovery-beta.md), turn on **View → Settings → Discovery (beta)** before timing. The recorded searches predate the switch.
+For [current builds](../adr/0272-discovery-beta.md), turn on **More actions (⋯) → Discovery (beta)** before timing. The recorded searches predate the switch.
 
-Use the public hosted build under `/geomira/` from the [release change](../adr/0111-public-discovery.md) with the [interruption handling](../adr/0234-interrupted-ranking.md). Open a fresh Playwright Chromium page for each drawing, select the bundled example through **ISL Examples**, switch to **Objects** and click **What is special?** once. Keep the saved claim list intact. The app chooses its own seed. The search receives no extra references. The timings run from the click request to the caps appearing. They include interaction and delivery, exclude opening the app and are specific to this machine.
+Use the public hosted build under `/geomira/` from the [release change](../adr/0111-public-discovery.md) with the [interruption handling](../adr/0234-interrupted-ranking.md). Open a fresh Playwright Chromium page for each drawing, select the bundled example through **Contest Problems**, switch to **Objects** and click **What is special?** once. Keep the saved claim list intact. The app chooses its own seed. The search receives no extra references. The timings run from the click request to the caps appearing. They include interaction and delivery, exclude opening the app and are specific to this machine.
 
 Observe the worker messages and the displayed list. Require no warm-up, one `find`, no `testClaim` or `branchFix`, no page errors and no fallback. Check the count of unfolded tier 1 and tier 2 cards against the returned findings. When a ranking comparison stops, check that the unfinished cards are collapsed, then open and close the group by keyboard and verify its member count.
 

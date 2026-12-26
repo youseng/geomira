@@ -61,6 +61,18 @@ On the [starter triangle](example:manual/triangle), add the definition before th
 
 Choose **Save my tools to a file** to back up the library. **Add tools from a file…** also accepts a saved figure. Existing names are skipped and reported. A shared figure carries the tools it uses. A library stays local to the browser until you transfer it.
 
+## Delete a tool
+
+Open **⋯ → My tools**. On the row you want, click the small **×** beside **Change**. The × in the top corner closes the dialog.
+
+![The ratio_circle row with a small × after Change](../manual/delete-tool.png 'Use the × on the same row as the tool name.')
+
+Confirm with **Delete** followed by the tool name. This removes the browser’s copy. Drawings that use the tool keep their own definition, so a row may still say **In this figure only**.
+
+![The confirmation button reads Delete ratio_circle and the figure keeps its copy](../manual/confirm-delete.png 'Check the name on the button before confirming.')
+
+To remove it from the open drawing as well, first select a result in **Objects** and choose **Expand to steps**. Repeat for each use you want to keep. Once no other object or command calls the tool, delete its block from `command` through the matching `end` in **Text**. Check that the figure still matches your drawing.
+
 ## Limits
 
 Inputs can be points, lines, circles, conics, polygons and numbers. A step can use built-in tools and earlier commands. Supply draggable points as inputs. A command cannot create free points or gliders, call itself, or use a later definition.

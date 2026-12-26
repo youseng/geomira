@@ -1,5 +1,44 @@
 # STATUS
 
+## Focal conics, circular arc midpoints and Malaysia contests (ADR-0306–0308) • ACCEPTED
+
+### Done
+
+- **Contest Problems** opens the existing archive with the same preview, focus restoration and phone shortcut. Switch **Discovery (beta)** on and off in **⋯**. The [manual](https://youseng.github.io/geomira/docs/custom.html) illustrates deleting a saved tool.
+- [Ellipse, Hyperbola, Parabola and Focus](https://youseng.github.io/geomira/docs/circles.html#draw-a-conic-from-its-foci) have command and canvas examples. Both branches of a hyperbola are drawn. Search for `focus` or `foci` to recover the finite foci together in one action. The editor reuses the defining points.
+- [Arc midpoint](https://youseng.github.io/geomira/docs/circles.html#bisect-the-right-arc) accepts a circular arc or a circle and its endpoints. A fourth point selects either arc, including either semicircle of a diameter. The new kernel, editor, browser and numeric export tests exercise these tools.
+- [Malaysia contests](https://youseng.github.io/geomira/#examples/malaysia) adds 12 IMO team selection, 6 squad, 7 JOM and 6 APMO camp entries. The [source list](examples-source.md#malaysia-contests) records the dates and positions. The archive now has 710 problems. The [compass problem](https://youseng.github.io/geomira/#examples/msst-2025-p7) opens with the paper and the two given points alone.
+
+### Not done
+
+Arc midpoint is for circles only. The withdrawn 2022 TST P3, the unpublished 2026 squad selection, mock papers, combinatorial problems and spatial geometry are outside this selection.
+
+### Known bugs
+
+No outstanding failure in the new examples or tools. A diameter without an arc witness has two possible midpoints. The tool reports that ambiguity. Degenerate conics and square roots outside the selected exact field can be undefined.
+
+### Uncertain
+
+The first identified public team and squad papers are 2022 and 2023. The dated source table makes it possible to check coverage if earlier papers surface. The 2025–26 squad paper is filed under 2025.
+
+### Changed frozen tests
+
+- [ADR-0306](adr/0306-contest-and-discovery-controls.md) → `apps/web/e2e/{controls,discovery-interface,flows-keyboard,imo-examples,present-lessons-cross,present-lessons-mobile,present-review-draft,regional-shortlist,shortlist,workspace}.spec.ts`, `helpers.ts` and `apps/web/test/examples-keys.test.ts` follow the renamed archive button. `discovery-setting.ts` and `discovery-beta.spec.ts` use the new menu, check its description, absence from View, keyboard operation and focus return.
+- `flows-design.spec.ts` adds width 1279 to the internal header checks. The two desktop references in its snapshots directory and the desktop workspace reference for `public-layout.spec.ts` show the changed toolbar and palette. Masks and pixel tolerances are unchanged.
+- [ADR-0307](adr/0307-focal-conics-and-circular-midpoints.md) → `packages/kernel/test/{degenerate,radical,registry,tools.property}.test.ts`, `helpers/{conic-samples,l3-plans}.ts` and `packages/discovery/test/guarantees-hold.test.ts` cover the new signatures, undefined cases, exact and floating evaluation and construction guarantees.
+- `packages/editor/test/{olympiad-search,tool-groups-task}.test.ts` retain the two-step recipe alongside the direct tool. `apps/web/test/{manual-examples,manual-snippets}.test.ts` exercise the new examples and the earlier chord of contact. `design.test.tsx` encodes punctuation in the expected HTML. The new browser test checks the decoded shortcut. `flows-keyboard.spec.ts` checks exact completion names because the two commands share the word “midpoint”.
+- [ADR-0308](adr/0308-malaysia-contests.md) → `apps/web/test/{public-manual-catalogue,regional-archive,regional-labels}.test.ts` and `apps/web/e2e/shortlist.spec.ts` extend the existing checks to the new series. Earlier cohorts and all five label sizes remain covered.
+
+### Acceptance command output
+
+- `pnpm install --frozen-lockfile --offline && pnpm verify` on `1b6da047`. 984 files, 10,166 tests passed. Coverage 95.54% statements, 90.31% branches, 99.12% functions and 98.13% lines.
+- [Validation on the final implementation](https://github.com/youseng/geomira/actions/runs/51977049177) at `a192c6a4` after the compact header and completion changes. All 10,166 tests passed with the same coverage. 1,907 public and 1,713 internal browser checks passed. The export check passed.
+- Local browser exercises passed on 48 toolbar and construction cases, 38 Malaysian archive cases and both focused internal regressions. [The selector and layout decisions](adr/0306-contest-and-discovery-controls.md) record the keyboard and header cases.
+
+### Requests
+
+No new dependencies or decisions.
+
 ## Geometry, notation, Discovery, files, shared labels and placement notes (ADR-0298–0305) • ACCEPTED
 
 ### Done

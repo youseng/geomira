@@ -42,7 +42,7 @@ function counterClockwise<T>(F: Field<T>, t: Triangle<T>, ctx: EvalContext): boo
  * degenerate, as for cline. Degenerate cases: two coincident points → Undefined; collinear
  * points → Undefined (use segment); mod p → Inexact (the orientation needs an order).
  */
-function arc<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
+export function arc<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
   const [A, B, C] = pointsOf(args, 3) ?? [];
   if (A === undefined || B === undefined || C === undefined) return badArgs('arc');
   const t = triangleShape(F, A, B, C, ctx);

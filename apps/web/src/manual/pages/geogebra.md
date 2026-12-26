@@ -4,20 +4,23 @@ If you already use GeoGebra, start with a familiar figure. Geomira reads its own
 
 ## Match your usual controls
 
-| In GeoGebra           | In Geomira                                                                                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Input bar             | Press `/` on the canvas. **Enter** runs a line. Use semicolons to separate commands in a single entry.                                            |
-| Algebra View          | [Objects](objects.html) shows definitions and values. Use a name here as a tool input when a map or an ideal point has no ordinary canvas target. |
-| Construction Protocol | [Text](commands.html) lists the construction in dependency order. Use [views](layers.html) to present selected stages.                            |
-| Move Graphics View    | Right-drag with a mouse or choose **View → Pan canvas**. Dragging on empty space with the left button in Move selects a box.                      |
-| Object Properties     | Right-click an object or long-press it. Use **More** for label offsets, drawing order and image settings.                                         |
-| Intersect             | Use [Second intersection](intersections.html) if a known point is already shared.                                                                 |
-| Point on Object       | Use a glider such as `D = on(segment(A, B), 1/3)`.                                                                                                |
-| Reflect about Circle  | Create `f = inversion(w)`. Apply it to one object with `Q = apply(f, P)` or [transform a layer](inversion.html).                                  |
-| Locus                 | In [Trace](trace.html), choose the target first and the moving point second.                                                                      |
-| Slider                | Enter `k = param(1, 5, 2)` and use k in a construction.                                                                                           |
-| Create New Tool       | Select the results and choose [Make a tool](custom.html).                                                                                         |
-| Export graphics       | Use [Export](exports.html) for drawing files or [PDF handout](pdf.html) for pages with the solution.                                              |
+| In GeoGebra           | In Geomira                                                                                                                                           |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Input bar             | Press `/` on the canvas. **Enter** runs a line. Use semicolons to separate commands in a single entry.                                               |
+| Algebra View          | [Objects](objects.html) shows definitions and values. Use a name here as a tool input when a map or an ideal point has no ordinary canvas target.    |
+| Construction Protocol | [Text](commands.html) lists the construction in dependency order. Use [views](layers.html) to present selected stages.                               |
+| Move Graphics View    | Right-drag with a mouse or choose **View → Pan canvas**. Dragging on empty space with the left button in Move selects a box.                         |
+| Object Properties     | Right-click an object or long-press it. Use **More** for label offsets, drawing order and image settings.                                            |
+| Intersect             | Use [Second intersection](intersections.html) if a known point is already shared.                                                                    |
+| Point on Object       | Use a glider such as `D = on(segment(A, B), 1/3)`.                                                                                                   |
+| Reflect about Circle  | Create `f = inversion(w)`. Apply it to one object with `Q = apply(f, P)` or [transform a layer](inversion.html).                                     |
+| Ellipse / Hyperbola   | Pick both foci and a point on the curve with [Ellipse or Hyperbola](circles.html#draw-a-conic-from-its-foci). Search **Focus** to recover both foci. |
+| Parabola              | Choose [Parabola](circles.html#use-a-focus-and-directrix) and select the focus and directrix in either order.                                        |
+| Circular Arc          | Use `a = arc(A, P, B)` to pass through P. Then use [Arc midpoint](circles.html#bisect-the-right-arc) on a.                                           |
+| Locus                 | In [Trace](trace.html), choose the target first and the moving point second.                                                                         |
+| Slider                | Enter `k = param(1, 5, 2)` and use k in a construction.                                                                                              |
+| Create New Tool       | Select the results and choose [Make a tool](custom.html).                                                                                            |
+| Export graphics       | Use [Export](exports.html) for drawing files or [PDF handout](pdf.html) for pages with the solution.                                                 |
 
 ## Transfer an arc midpoint
 

@@ -14,6 +14,7 @@ import { assertNever } from '@geomira/num/assert';
 import { FloatField } from '@geomira/num/float-field';
 import { pointsCoincide } from '@geomira/scene/coincide';
 import { chooseSelectors } from './choice';
+import { focusPoints } from './machine-focus';
 import { commonTangents } from './machine-tangents';
 import { add, addAll, valueKind } from './machine-add';
 import { atInfinity, infinityIntersections } from './machine-infinity';
@@ -280,6 +281,8 @@ export function build(
     }
     case 'intersection':
       return withTool(intersections(state, picks, env), reset(state));
+    case 'focus':
+      return withTool(focusPoints(state, picks, env), reset(state));
     case 'tangent':
       return withTool(tangent(state, picks, env), reset(state));
     case 'textBox':

@@ -8,9 +8,11 @@ or [moving a construction from GeoGebra](https://youseng.github.io/geomira/docs/
 The [illustrated walkthroughs](https://youseng.github.io/geomira/guide.html) are also
 available. The installed app keeps both offline. The single-file edition links to the website.
 
-Choose **ISL Examples** beside the Geomira logo. It opens the **IMO Shortlist** (2006–2025) first. Use the collection menu to switch to **IMO** (1959–2026), **Lessons**, a regional or national paper, **Others** or **All examples**. Filter by year and number or search for a term like `excentre` or a code like `2025 G3`. Switch between **Diagram** and **Statement** to preview a problem. Click **Open example** or double-click a row. With a keyboard, use the arrows in the list and press Enter. The browser remembers your filters until you reload.
+Choose **Contest Problems** beside the Geomira logo. It opens the **IMO Shortlist** (2006–2025) first. Use the collection menu to switch to **IMO** (1959–2026), **Lessons**, a regional or national paper, **Others** or **All examples**. Filter by year and number or search for a term like `excentre` or a code like `2025 G3`. Switch between **Diagram** and **Statement** to preview a problem. Click **Open example** or double-click a row. With a keyboard, use the arrows in the list and press Enter. The browser remembers your filters until you reload.
 
 Try `IGO 2025 E1` for the tilework or `EGMO2025P3` for an orthocentre problem. An exact contest code can switch the collection and clear conflicting filters. For IGO use E for Elementary, I for Intermediate or A for Advanced. The Free group uses the Advanced paper. Choose **Balkan MO** for the senior paper, **JBMO** for the junior paper.
+
+Choose [Malaysia contests](https://youseng.github.io/geomira/#examples/malaysia) to browse four series together. Enter `MYTST 2025 P4`, `MSST 2025 P7`, `JOM 2026 P2` or `MAPMO 2025 P3` for a specific question. **APMO** alone opens the international competition.
 
 For a selection test, enter the team year and the position in the complete paper. For example, [China TST 2017 P28](https://youseng.github.io/geomira/#examples/chinatst-2017-p28) is the fourth problem on the second day of Test 5. Its note and source link are in **Write-up**. Search for `USA TST` or `USA TSTST` to separate the two US collections. For CMO, search by the archive year. The row also gives the date of the competition. `CMO 2027` was held in November 2026.
 
@@ -36,7 +38,7 @@ Euler line, antipode, midline, medial and orthic triangles, Simson line, Miquel 
 a construction that is not a tool. Choosing it chooses its first tool and shows its numbered
 steps in a message until you close it. Arrow keys choose a result; Enter selects it;
 Escape closes the list. Selection-first inputs work just as they do in the palette. Recent
-tools reuse the same catalog. Turn on **View → Settings → Discovery (beta)** to add
+tools reuse the same catalog. Turn on **More actions (⋯) → Discovery (beta)** to add
 **Find facts** and **Find positions** to the **Discover** group. Search for either action by its full name.
 
 ## Present a figure
@@ -131,7 +133,7 @@ Segments and arcs include both endpoints. A line spans parameters −2 to 3 in i
 
 ## Explore a drawing
 
-First open **View** (the eye icon) and check **Discovery (beta)** under **Settings**. It starts off.
+Open **More actions** (⋯) and check **Discovery (beta)**. It starts off.
 This switch enables both searches. They can miss useful relations or suggest routine ones.
 The browser remembers your choice if it can save workspace settings. Sharing a drawing leaves
 the recipient’s choice alone.
@@ -190,6 +192,14 @@ groups are remembered. Tab enters the palette's last focused tool or heading onc
 leaves the palette. Up/Down move within the desktop toolbar; Left/Right follow the phone
 strip; Home/End go to its ends. Native text-field arrows continue to edit text.
 
+In **Circles**, use **Ellipse** (`)`) or **Hyperbola** (`>`) with two foci and a through point.
+**Parabola** (`<`) takes a focus and the supporting line of its directrix in either order.
+**Focus** (`&`) selects the defining points or constructs the finite foci in one edit.
+For **Arc midpoint** (`|`), pick one circular arc or pick a circle with two endpoints for the
+shorter arc. For a diameter or to choose the longer arc, use **Arc (3 points)** first or
+enter `arc_midpoint(c,A,B,P)` to specify the arc through P. See the
+[curve examples](https://youseng.github.io/geomira/docs/circles.html).
+
 Messages about the figure (a refused pick, information) float over the top of the canvas
 and close by themselves after about 3 seconds, longer for a long message. Move the pointer
 over one, or focus it, to keep it open. Errors, messages that list lines of text, recipe
@@ -235,7 +245,7 @@ The width is constrained to preserve drawing space. Collapse and resize preserve
 and do not add geometry undo entries.
 
 The top bar goes from your work to its output: the file and its save state, undo and redo, **Find a
-tool**, then **ISL Examples**, **View** and the panels, then **Share**, **Export** and more actions.
+tool**, then **Contest Problems**, **View** and the panels, then **Share**, **Export** and more actions.
 
 On phones, a tab opens a panel that slides up under the drawing. **Expand panel** and **Compact
 panel** change its editing space. The figure stays above it. Use **Hide panels** to return to drawing. At short heights, **View → Show all tools** reveals
@@ -253,7 +263,7 @@ The dismissible **Getting started** guide offers points, a starter triangle, sea
 It never replaces existing geometry or unapplied text. Starting an action clears the guide
 from the canvas. The document title opens File. The save status opens Recovery. **View** includes
 Pan canvas, Show panels, Getting started and Settings. **More actions** (⋯) contains
-help, reference links and diagnostic tools. **ISL Examples** and **Export** open directly from the toolbar.
+help, reference links and diagnostic tools. **Contest Problems** and **Export** open directly from the toolbar.
 
 Panel layout, recent and pinned tools and guide dismissal are best-effort preferences in this browser.
 They are separate from saved constructions, downloads and geometry history. If preference

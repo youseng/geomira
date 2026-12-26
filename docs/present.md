@@ -5,7 +5,7 @@ with any figure. A figure without saved views gives you one drawing to explore.
 
 ## Teach a ready-made lesson
 
-1. Open **ISL Examples**. Under **Collection**, choose **Lessons**. Select
+1. Open **Contest Problems**. Under **Collection**, choose **Lessons**. Select
    **Reflection of the orthocentre** and choose **Present**. Your work stays open in the editor.
 2. Invite a prediction about H′. Move A a little, then press **→** to show the circumcircle.
    Keep moving A as the class checks its prediction.

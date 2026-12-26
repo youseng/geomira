@@ -5,7 +5,7 @@ test('a contest code finds its paper across collections and opens the full edita
   page,
 }) => {
   const errors = await openApp(page, './index.html');
-  await page.getByRole('button', { name: 'ISL Examples', exact: true }).click();
+  await page.getByRole('button', { name: 'Contest Problems', exact: true }).click();
   const browser = page.getByRole('dialog', { name: 'Examples' });
   const search = browser.getByRole('searchbox');
   const rows = browser.getByRole('listbox').getByRole('option');

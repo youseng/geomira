@@ -57,7 +57,7 @@ test('the IMO catalogue is geometry only and an explicit zoom survives a resize'
   page,
 }) => {
   const errors = await openApp(page, './index.html');
-  await page.getByRole('button', { name: 'ISL Examples', exact: true }).click();
+  await page.getByRole('button', { name: 'Contest Problems', exact: true }).click();
   const browser = page.getByRole('dialog', { name: 'Examples' });
   const list = browser.getByRole('listbox');
   await browser.getByLabel('Collection', { exact: true }).selectOption('imo');
@@ -152,7 +152,7 @@ test('the early IMO includes the seventh problem, its three parts and the right 
   page,
 }) => {
   const errors = await openApp(page, './index.html');
-  await page.getByRole('button', { name: 'ISL Examples', exact: true }).click();
+  await page.getByRole('button', { name: 'Contest Problems', exact: true }).click();
   const browser = page.getByRole('dialog', { name: 'Examples' });
   await browser.getByLabel('Collection', { exact: true }).selectOption('imo');
   await browser.getByLabel('Year', { exact: true }).selectOption('1960');

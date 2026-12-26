@@ -210,9 +210,15 @@
 .topbar .menu-export > .tb:is(:hover:not(:disabled), [aria-expanded='true']) {
   background: color-mix(in srgb, var(--accent) 88%, var(--text));
 }
+.topbar .menu-more {
+  --menu-limit: 480px;
+}
 .topbar .menu {
   top: calc(100% + 8px);
-  max-height: min(420px, calc(var(--workspace-height, 100dvh) - var(--panel-ceiling, 60px) - 10px));
+  max-height: min(
+    var(--menu-limit, 420px),
+    calc(var(--workspace-height, 100dvh) - var(--panel-ceiling, 60px) - 10px)
+  );
   overflow: auto;
   overscroll-behavior: contain;
 }
