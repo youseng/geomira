@@ -13,13 +13,13 @@
 @view fixed [layers=main,sym,-fan,-across,last] [ask="The two lines are mirror images, so X lies on AO. Why did the statement insist that FK and GL meet and are distinct?"] [note="The fixed-point argument uses a unique intersection. Coincident mirror lines would permit many common points and parallel lines would give no finite X."]
 # Two circles meeting on the arcs through A
 
-A = (-3/4, 11/4)
+A = (-0.6, 5.2)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 Ω = circumcircle(A, B, C) [color=blue, label="Ω", label_angle=255, label_dist=8]
-O = circumcenter(A, B, C) [label_angle=325]
-Γ = circle(A, 13/4) [color=teal, label="Γ"]
+O = circumcenter(A, B, C) [label_angle=225, label_dist=9]
+Γ = circle(A, 5.4) [color=teal, label="Γ"]
 D = intersect(Γ, segment(B, C), along(-))
 E = intersect(Γ, segment(B, C), other(D))
 F = intersect(Γ, Ω, on_arc(A, B, not C))

@@ -20,10 +20,10 @@
 
 B = (-4, 0)
 C = (4, 0)
-# Use α = 68° and sin((β − γ)/2) = tan(28°) sin(34°) for this example.
-m = tan(28)*sin(34)
-p = 1/2 - m*sqrt(1-m*m)/sin(68)
-q = (sin(56)*sin(56) - m*m)/sin(68)
+# Use α = 56° and sin((β − γ)/2) = tan(31°) sin(28°) for this example.
+m = tan(31)*sin(28)
+p = 1/2 - m*sqrt(1-m*m)/sin(56)
+q = (sin(62)*sin(62) - m*m)/sin(56)
 A = translate(divide(B, C, p), B, rotate(divide(B, C, q), B, 90)) [layers=maincase]
 abc = polygon(A, B, C) [layers=maincase]
 I = incenter(A, B, C) [layers=maincase]

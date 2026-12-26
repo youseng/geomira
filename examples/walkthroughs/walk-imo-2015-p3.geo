@@ -18,13 +18,13 @@
 @view check [layers=main,-antipodes,-opposite,-reflected,pointS,-lines,-diameter,legs,finish] [ask="The two circles share a tangent at K. Why can we be sure they are distinct?"] [note="M lies inside Γ and strictly between H and A′, so M differs from Q and H. The line HQ cuts circle KQH only at H and Q. Hence M is off that circle but on KFM. So the common tangent gives genuine tangency."]
 # Two circles through K
 
-A = (2, 7)
+A = (1.8, 8.05)
 B = (-4, 0)
-C = (4, 0)
+C = (4, 0) [label_angle=22.5, label_dist=7]
 abc = polygon(A, B, C)
 Γ = circumcircle(A, B, C) [color=blue, label="Γ"]
 H = orthocenter(A, B, C)
-F = foot(A, B, C)
+F = foot(A, B, C) [label_angle=202.5, label_dist=14]
 M = midpoint(B, C)
 af = segment(A, F) [color=gray]
 Q on circle Γ such that angle HQA = 90, closest to A
@@ -54,7 +54,7 @@ aux = diameter_circle(H, A_1) [color=orange, layers=reflected]
 t = perp(H, line(H, M)) [color=purple, layers=reflected]
 ea = line(E, A_1) [color=gray, layers=reflected]
 
-S = intersect(t, line(B, C)) [layers=pointS]
+S = intersect(t, line(B, C)) [label_angle=292.5, label_dist=14, layers=pointS]
 
 R = intersect(t, ea) [layers=lines]
 qr = segment(Q, R) [color=teal, layers=lines]

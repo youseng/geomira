@@ -25,7 +25,7 @@ w = circle(M, A) [color=teal]
 B = intersect(w, diameter_circle(A, C), other(A))
 E = intersect(w, diameter_circle(A, D), other(A))
 q = polygon(A, B, C, D, E)
-O = circumcenter(A, C, D)
+O = circumcenter(A, C, D) [label_angle=337.5, label_dist=9]
 N = midpoint(B, E) [color=blue, layers=target]
 s_1 = segment(B, E) [color=blue, layers=target]
 v = line(A, O) [color=purple, layers=target]
