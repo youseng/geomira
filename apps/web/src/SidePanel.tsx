@@ -3,7 +3,7 @@ import { PanelResize } from './PanelResize';
 import type { Workspace } from './workspace';
 import { CLAIM_TESTING } from './features';
 import type { ClaimBoxHost } from './ClaimBox';
-import { memo } from 'react';
+import { memo, type ReactNode } from 'react';
 import { HeaderIcon } from './HeaderIcon';
 import type { EditorState } from '@geomira/editor/state';
 import { assertNever } from '@geomira/num/assert';
@@ -48,6 +48,7 @@ function PanelCompact({ workspace }: { workspace: Workspace | undefined }) {
 }
 
 export interface SidePanelProps {
+  readonly placement?: ReactNode;
   readonly workspace?: Workspace;
   readonly store: EditorStore;
   readonly state: EditorState;
@@ -170,22 +171,9 @@ export function SidePanel(props: SidePanelProps) {
       onFocusCapture={keepPanelFocusVisible}
     >
       {props.workspace !== undefined && <PanelResize workspace={props.workspace} />}
+      {props.placement}
       <div className="panel-heading">
-        <div className="tabs" role="tablist" aria-label="Panels">
-          {TABS.map((t) => (
-            <button
-              key={t}
-              type="button"
-              role="tab"
-              aria-selected={tab === t}
-              onClick={() => {
-                onTab(t);
-              }}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
+        <PanelTabs tab={tab} onTab={onTab} />
         <PanelCompact workspace={props.workspace} />
         <CloseButton
           className="drawer-close"
@@ -217,5 +205,25 @@ export function SidePanel(props: SidePanelProps) {
         />
       </div>
     </aside>
+  );
+}
+
+function PanelTabs({ tab, onTab }: Pick<SidePanelProps, 'tab' | 'onTab'>) {
+  return (
+    <div className="tabs" role="tablist" aria-label="Panels">
+      {TABS.map((t) => (
+        <button
+          key={t}
+          type="button"
+          role="tab"
+          aria-selected={tab === t}
+          onClick={() => {
+            onTab(t);
+          }}
+        >
+          {t}
+        </button>
+      ))}
+    </div>
   );
 }

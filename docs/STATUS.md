@@ -1,6 +1,130 @@
 # STATUS
 
-## Present (ADR-0282–0289) • NOT ACCEPTED, integration in progress
+## Live contest goals (ADR-0295, ADR-0296) • NOT ACCEPTED, integration in progress
+
+### Done
+
+- [ISL 2008 G3](adr/0295-shortlist-vertex-order.md) uses the existing three-point arcs for the searches for D and C. All 1,000 sets of five drags (seed 200803, independent offsets from −0.6 to 0.6 for P, Q, A, B and E) retained the angle equalities before and after. Before the change, 437 had a wrong side and failed the goal. These were exactly the same 437 cases. After the change none failed. The claim and tolerances are unchanged. Commit `f7f42b13` reproduced the two failures in `apps/web/test/shortlist-2008-drag.test.ts` before `3eaa3308` corrected the carriers.
+- [Move premises](adr/0296-contest-placements.md) have a persistent warning, a list of affected conditions and a one-click, undoable restoration. Commit `d0c53f0e` first reproduced the false report on moving Q in ISL 2007 G3. The check covers 35 placement commands in 31 examples. This includes the 13 original examples with claims, five more with claims and 13 without. Tests in `apps/web/test/contest-placement.test.ts` include every target, editing other objects, changed ids, exact rational positions, multiple placements, undo, redo, cancellations, locked inputs and portable files.
+- `apps/web/e2e/contest-move-conditions.spec.ts` checks the message before pointer release, an independent worker fallback, two placements together and one without a goal on a 320-pixel phone. An initial local test counted all options including filters, then targeted the matching results. A mobile review found that a floating card could cover part of the figure or zoom controls with a panel open. It now docks above the panel tabs.
+
+### Not done
+
+Complete integrated checks remain. This machine’s browser blocks direct file URLs. The hosted builds were checked locally. Standalone browser checks run in CI.
+
+### Known bugs
+
+Previously downloaded copies of G3 retain their original construction. Open a fresh copy to use the corrected arcs. Snap back checks the recorded numerical premises. Other hypotheses, including vertex order in an arbitrary construction, remain the reader’s responsibility.
+
+### Uncertain
+
+A copy from which the identifying comments have been removed is an ordinary drawing. After reopening a changed file without edit history the original example can supply the affected input positions.
+
+### Changed frozen tests
+
+[ADR-0296](adr/0296-contest-placements.md) → `packages/editor/test/exports.test.ts` adds `checkMove` to the exact list for `./move-such-that`. Existing names and checks remain.
+
+### Acceptance command output
+
+The G3 regression and original 2008 checks, then all placement checks locally.
+
+```text
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Duration  8.89s
+ Test Files  1 passed (1)
+      Tests  42 passed (42)
+   Duration  10.14s
+```
+
+The local Chromium checks included 48 cases on the public build before docking the card. After docking it, the internal tests exercised both panels and the warning. The final public selection included Move, Objects and live verdicts on desktop and phone.
+
+```text
+pnpm --filter @geomira/web build:claims
+✓ built in 51.56s
+✓ built in 36.54s
+  8 passed (59.4s)
+pnpm build
+✓ built in 37.57s
+✓ built in 29.11s
+  18 passed (2.1m)
+```
+
+### Requests
+
+No dependency changes.
+
+## Contest archive (ADR-0290, ADR-0291, ADR-0293) • ACCEPTED
+
+### Done
+
+- The 87 earlier main-paper problems and the 17 previous positions give 104 IMO problems from 1959 through 2026. Write-up uses the published questions. See `apps/web/test/historical-index.test.ts`, `imo-examples.test.ts` and the nine `regional-imo-*.test.ts` suites.
+- The 222 regional positions comprise IGO (40 Elementary, 51 Intermediate, 57 Advanced), APMO (15), RMM (13), EGMO (22), Balkan MO (12) and Junior Balkan MO (12). Shared papers are searchable by the names used for their levels. See `apps/web/test/regional-index.test.ts`, the per-contest coordinate checks, `regional-igo-tilework.test.ts` for the 31 polygons of the 2025 Isfahan pattern and `regional-igo-2023-e1.test.ts` for the earlier mosaic.
+- The 201 national positions comprise USAMO including 2020 USOMO (15), USA TST (17), USA TSTST (27), China TST (52), CMO (17), Vietnam TST (23) and Iran TST (50). See `apps/web/test/national-{index,details}.test.ts` and the per-session checks. The team year, printed number and position in the archive can differ. In particular the 42nd CMO, labelled 2027, took place in November 2026.
+- The 510 additions are ordinary editable files. `apps/web/test/regional-archive.test.ts` checks the statement and formula rendering, reference, portable round trip, drawing and any claims. It also repeats recorded Move commands from nearby starting positions. The coordinate checks in `regional-*.test.ts` exercise the givens independently.
+- `apps/web/test/regional-labels.test.ts` checks all 527 drawings in this run after reopening. It checks letter boxes, points and boundaries at two desktop sizes, two phone sizes and a full fit at 800 × 450. This catches the crowded I and Q in JBMO 2026 P4 and the touching circles in EGMO 2023 P6. Of 202 files adjusted in this pass, 199 only change label offsets, including five matching shortlist diagrams. IGO 2022 Advanced P5 is rotated, RMM 2020 P1 uses the same proportions at a different angle and USA TSTST 2016 P6 uses another starting triangle. The statements and dependencies are unchanged.
+- The chooser contains 679 contest entries including the previous 152 on the IMO Shortlist. With the other examples and lessons this gives 694 results. See `apps/web/e2e/{regional-shortlist,regional-present,national-shortlist,national-pwa}.spec.ts` for opening a link, waiting through a presentation, searching, reading a statement, checking the trusted source and going offline. The [source register](examples-source.md) also links to the editable files.
+
+### Not done
+
+The selection is restricted to plane Euclidean geometry. No IMO took place in 1980. No main-paper problem from 1971 or 1972 or USAMO 2022 met this selection. The USA lists have no separate winter 2022 TST.
+
+### Known bugs
+
+A drawing records a starting position. An arbitrary drag can reverse the order of intersections or invalidate a numerical condition. The placement notes give the relevant Move commands. In RMM 2016 P5 the initial position illustrates equality. Move X to try part (a). Construction questions supply the givens for the student. For a variable number of vertices or a family of shapes the note identifies the representative shown.
+
+### Uncertain
+
+The [source register](examples-source.md) records transcriptions, translations and repairs to printing errors. The artwork for IGO 2023 Elementary P1 could not be checked against an original scan. The six polygons and the intervening quadrilateral follow the published solution and a second account. Its orientation and colours may differ. For Iran TST 2026 the English wording comes from archived transcriptions. Chinese and Vietnamese originals have English translations where indicated.
+
+### Changed frozen tests
+
+- [ADR-0290](adr/0290-regional-contests.md), [ADR-0291](adr/0291-imo-history.md) and [ADR-0293](adr/0293-national-geometry.md) → `apps/web/e2e/shortlist.spec.ts` checks all 178 originals, six lessons and the three new counts separately. The initial shortlist still has 152 items.
+- [ADR-0291](adr/0291-imo-history.md) → `apps/web/e2e/imo-examples.spec.ts` counts the previous 17 separately from the earlier 87. `apps/web/test/imo-examples.test.ts` checks the printed wording, including “Prove that” where the previous wording began “Show that”.
+
+### Acceptance command output
+
+Before the last pass on labels, the combined selection at `40440b8c` gave the following local results. The browser selection included desktop, phone and installed-app tests of the archive.
+
+```text
+ Test Files  63 passed (63)
+      Tests  1724 passed (1724)
+   Duration  119.30s
+pnpm build
+✓ built in 39.61s
+✓ built in 40.41s
+  48 passed (6.3m)
+```
+
+Before changing the label offsets, the test added in `d10644e0` identified at least one ambiguous or overlapping letter in 85 of 527 entries. The other 442 passed. The new check and all previous coordinate checks passed after the layout changes. TypeScript and lint passed for the new test.
+
+```text
+pnpm exec vitest run apps/web/test/{regional-*,historical-index,imo-examples,national-index,national-details,shortlist-coverage}.test.ts --maxWorkers=1
+ Test Files  66 passed (66)
+      Tests  2287 passed (2287)
+   Duration  123.19s
+```
+
+The [combined archive and presentation run](https://github.com/youseng/geomira/actions/runs/51925906718)
+at `90c2db33` passed verification, both full browser suites, exports and candidate assembly.
+[GUI review](https://github.com/youseng/geomira/actions/runs/51925906757) passed.
+
+```text
+✔ no dependency violations found (1634 modules, 10059 dependencies cruised)
+ Test Files  950 passed (950)
+      Tests  9774 passed (9774)
+   Duration  1011.45s
+pnpm build                         13.12s + 9.01s
+pnpm e2e                           1790 passed (40.6m)
+pnpm --filter @geomira/web build:claims   14.60s + 10.36s
+pnpm --filter @geomira/web e2e:claims     1607 passed (40.6m)
+```
+
+### Requests
+
+No dependency changes.
+
+## Present (ADR-0282–0289) • ACCEPTED
 
 Base: `9a75f34`. The maintainer accepted the three Commands stages before this work started.
 
@@ -37,7 +161,7 @@ In an additional integration run, drag a view by its thumbnail on a phone and im
 
 ### Not done
 
-Final integrated validation remains.
+Physical projector and classroom checks were deferred by agreement.
 
 ### Known bugs
 
@@ -48,7 +172,8 @@ access to an already reloadable window during a second navigation. It now keeps 
 check. The test now starts on an empty page supplied locally at the target origin, disconnects and
 checks offline status before loading the single file, after loading it and again after saving.
 The app still makes just one request for the locally supplied HTML. The local-file projector passed in round five. The internal header now keeps
-the full classroom title in local testing. Two desktop references await review after that change.
+the full classroom title at the tested widths locally and in CI. The two updated desktop
+references passed in the complete internal suite.
 
 ### Uncertain
 
@@ -232,6 +357,67 @@ pnpm --filter @geomira/web exec vite build --mode claim-engine
 ✓ built in 33.51s
 Running 15 tests using 1 worker
   15 passed (1.9m)
+```
+
+Local `pnpm verify` on `5f6e2cad` ran with one test worker. It met the original time limits.
+
+```text
+✔ no dependency violations found (1630 modules, 10047 dependencies cruised)
+ Test Files  886 passed (886)
+      Tests  7556 passed (7556)
+   Duration  3032.52s
+Branches     : 90.17% ( 28429/31526 )
+Lines        : 98.07% ( 27959/28508 )
+```
+
+[Round six](https://github.com/youseng/geomira/actions/runs/51920786774) at `a20b58ad`
+passed verification, exports and the public browser suite. The title now fits at the ten widths in the internal test.
+The two internal workspace and Claims screenshots differed from the earlier references.
+The five internal timing checks depend on the desktop suite and did not run.
+
+```text
+ Test Files  886 passed (886)
+      Tests  7556 passed (7556)
+   Duration  809.40s
+pnpm build                         14.59s + 10.80s
+pnpm e2e                           1731 passed (45.7m)
+pnpm --filter @geomira/web build:claims   9.96s + 7.70s
+pnpm --filter @geomira/web e2e:claims     2 failed, 5 did not run, 1542 passed (27.2m)
+```
+
+The [visual review](https://github.com/youseng/geomira/actions/runs/51920786837) passed
+all seven public references, the internal phone, four WebKit focus cases and the 13 projector
+and recovery cases. In artifact `17901099003` the native desktop images changed only in the header
+between rounds five and six. The full title was visible in each. Compared with Playwright's
+actual captures, the workspace was identical and 27 pixels of Claims differed by one channel
+level. Commit `429d04e9` uses the two native captures directly with the existing seed mask and
+comparison limit.
+
+[Round seven](https://github.com/youseng/geomira/actions/runs/51925850302) at `694ae9b8` passed
+verification, exports and the public browser suite. Both updated internal screenshots matched.
+The internal run measured a maximum main-thread task of 17.844 ms against the 16 ms limit
+in `long-task.spec.ts:122`. The combined archive run above includes this revision and passed
+all five timing checks under the same limits.
+
+```text
+ Test Files  886 passed (886)
+      Tests  7556 passed (7556)
+   Duration  634.91s
+pnpm build                         11.81s + 8.43s
+pnpm e2e                           1731 passed (38.0m)
+pnpm --filter @geomira/web build:claims   13.86s + 10.48s
+pnpm --filter @geomira/web e2e:claims     1 failed, 4 did not run, 1544 passed (40.1m)
+```
+
+Local `pnpm verify` at `429d04e9`, before the status report in `694ae9b8`.
+
+```text
+✔ no dependency violations found (1630 modules, 10047 dependencies cruised)
+ Test Files  886 passed (886)
+      Tests  7556 passed (7556)
+   Duration  3195.38s
+Branches     : 90.17% ( 28430/31526 )
+Lines        : 98.07% ( 27959/28508 )
 ```
 
 ### Requests

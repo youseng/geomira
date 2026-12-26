@@ -152,6 +152,14 @@ Choose **Special positions** or enter `hunt` to look for placements with additio
 
 ## Claims and Move
 
+In a contest example with recorded Move commands, open **See conditions** if the
+drawing says **Conditions no longer hold**. **Snap back** restores the last valid
+positions of the affected inputs in one action. Undo returns to your experiment.
+After reopening a moved file, the original example can supply these positions.
+Keep the example caption and Move comments in Text to preserve this check. A new
+claim you add still reports its own result. The check covers the recorded conditions.
+Check the other hypotheses, such as the order of points, against the statement.
+
 Type `claim angle ABC = angle DEF` for matching arcs, `claim ∠ABC = 60°` for a fixed angle, `claim AB = CD` for matching ticks, or `claim ABCD cyclic` for a dashed circle. Entering a claim shows its statement and current result for three seconds. **Objects → Claims** keeps each statement and its **True**, **False** or **Undefined** result available for the current figure. Undefined results include a reason. Each claim has its own timer. Its message returns when its result changes, including during a drag. Opening a saved figure restores its marks quietly. A false claim keeps its marks so you can see how the geometry differs. An undefined result can occur when a needed point or angle degenerates. The marks follow the construction through dragging and reopening and appear in figure exports.
 
 To adjust a free point, choose **Points → Move such that** or search for **snap point**. Enter one condition, then use **Add condition** for up to four in total. Use **×** to remove a row. In the command bar, join conditions with `and`. Try this in **IMO 2026 P2** after dragging K a short distance.

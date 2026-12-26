@@ -81,6 +81,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
     names: [
       'movablePoints',
       'prepareMove',
+      'checkMove',
       'applyMove',
       'refineMove',
       'scanMove',
