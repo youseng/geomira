@@ -1,5 +1,5 @@
 import type { Filters } from './example-index';
-import { CONTEST_EXAMPLES } from './examples';
+import { CONTEST_EXAMPLES, WALKTHROUGHS } from './examples';
 import { collections } from './regional-examples';
 
 export const initial: Filters = { q: '', collection: '', year: '', problem: '' };
@@ -12,6 +12,20 @@ export function exampleLink(hash: string): Filters | undefined {
   const key = hash.slice('#examples/'.length);
   if (key === 'imo' || key === 'isl' || collections.some(([code]) => code === key))
     return { ...initial, collection: key };
+  if (
+    key === 'lesson' ||
+    key === 'lesson-core' ||
+    WALKTHROUGHS.some((e) => 'lesson-' + e.family === key)
+  )
+    return { ...initial, collection: key };
+  const walk = WALKTHROUGHS.find((e) => e.id === key);
+  if (walk)
+    return {
+      ...initial,
+      collection: 'lesson-' + walk.family,
+      year: walk.year,
+      problem: walk.number,
+    };
   const item = CONTEST_EXAMPLES.find((e) => e.id === key);
   if (!item) return undefined;
   const collection = item.id.startsWith('igo-')

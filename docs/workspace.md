@@ -10,6 +10,8 @@ available. The installed app keeps both offline. The single-file edition links t
 
 Choose **Contest Problems** beside the Geomira logo. It opens the **IMO Shortlist** (2006–2025) first. Use the collection menu to switch to **IMO** (1959–2026), **Lessons**, a regional or national paper, **Others** or **All examples**. Filter by year and number or search for a term like `excentre` or a code like `2025 G3`. Switch between **Diagram** and **Statement** to preview a problem. Click **Open example** or double-click a row. With a keyboard, use the arrows in the list and press Enter. The browser remembers your filters until you reload.
 
+A **Guided lesson** button opens a separate teaching copy where one exists. Choose **Problem** to return to the paper. To browse teaching copies directly, choose **Lessons** and set the series, year and number. The same code looks up the question in the archive and the walkthrough in Lessons. [Try a contest lesson](present.md#teach-a-contest-problem).
+
 Try `IGO 2025 E1` for the tilework or `EGMO2025P3` for an orthocentre problem. An exact contest code can switch the collection and clear conflicting filters. For IGO use E for Elementary, I for Intermediate or A for Advanced. The Free group uses the Advanced paper. Choose **Balkan MO** for the senior paper, **JBMO** for the junior paper.
 
 Choose [Malaysia contests](https://youseng.github.io/geomira/#examples/malaysia) to browse four series together. Enter `MYTST 2025 P4`, `MSST 2025 P7`, `JOM 2026 P2` or `MAPMO 2025 P3` for a specific question. **APMO** alone opens the international competition.

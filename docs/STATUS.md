@@ -1,5 +1,83 @@
 # STATUS
 
+## Regional and US contest lessons (ADR-0310–0311) • ACCEPTED
+
+### Done
+
+- [IGO Advanced 2025 A1](https://youseng.github.io/geomira/#examples/walk-igo-2025-a1) is one of 190 new guided lessons. The original 57 IGO Advanced problems, 15 APMO, 22 EGMO, 13 RMM, 12 Balkan, 12 Junior Balkan, 15 USAMO, 17 USA TST and 27 TSTST statements remain separate. `apps/web/test/{regional-lessons,contest-lessons}.test.ts` check the series, exact statements, drawings and guide links.
+- Search distinguishes A1, I1 and E1 and recognises the alternative USOMO and IGO Free names. `apps/web/e2e/regional-walkthroughs.spec.ts` checks opening, returning to the right level and keeping notes off the public display. `apps/web/e2e/present-lessons-mobile.spec.ts` also exercises the original Miquel lesson in the larger collection.
+- [References](lesson-references.md) and [six worked configuration checks](regional-lesson-notes.md) are separate from the first preview. A classroom can follow the given order or use the second diagram to test the wording.
+
+### Not done
+
+- The IGO Elementary and Intermediate collections remain available as problems. This batch teaches the Advanced set. The checks used virtual displays.
+
+### Known bugs
+
+- In the 374 contest lessons, 55 have at least one step where dragging a point can expose a hidden construction line. The saved presentations do not need those drags. The previous large-text caveat still applies.
+
+### Uncertain
+
+- The reading of an angle bisector as a ray versus a line, symmetry and coincident or parallel objects can change the answer. The linked configuration checks specify the conventions used. The archived wording is unchanged.
+
+### Changed frozen tests
+
+- [ADR-0310](adr/0310-more-lesson-series.md) covers `apps/web/e2e/present-lessons-mobile.spec.ts`. The test now uses the full accessible name of the Foundations lesson. A substring also selected USA TSTST 2019 P5. All existing phone actions and assertions remain.
+- [ADR-0311](adr/0311-release-bytes.md) covers `apps/web/e2e/release-download.spec.ts`. Compare both complete files with `Buffer.equals`. The public file browser checks, test count and 30-second limit are unchanged.
+
+### Acceptance command output
+
+- Focused lesson, placement and index suite with `pnpm exec vitest run` in seven files
+  `Test Files 7 passed (7)`, `Tests 466 passed (466)`.
+- Public desktop and mobile tests with `pnpm exec playwright test` in the contest, regional, Present lesson, archive and manual suites
+  `33 passed (4.6m)`.
+- The diagram audit opened and round-tripped 374 lessons, 2,518 stages, 2,461 different drawings summed within lessons and 546 claims. The 11,220 framing samples covered 15 screen sizes, the shared view and the Presenter controls at standard text size.
+- `pnpm exec vitest run packages/discovery/test/derivations.test.ts` passed all 31 cases after a loaded local run exceeded the 120-second limit for the nine-point figure. The time limit and mathematical tolerances are unchanged.
+
+- On a 7,164,639-byte sample under load, generic deep equality took 64 seconds and exact buffer equality took 5.5 milliseconds. The latter also rejected a change in the last byte.
+
+### Requests
+
+None.
+
+## Guided contest lessons for the IMO and Shortlist (ADR-0309) • ACCEPTED
+
+### Done
+
+- Open [IMO 2022 P4](https://youseng.github.io/geomira/#examples/imo-2022-p4) to set a problem. Choose **Guided lesson → Present** for a sequence of questions. **Problem** brings the original statement back. The first teaching preview draws only the opening scene. Private notes stay off the board and out of search.
+- [Lessons](https://youseng.github.io/geomira/#examples/lesson) contains 33 IMO and 151 Shortlist entries from 2006–25, in addition to the six Foundations lessons. A problem appearing in both contests is accessible under both codes. An [illustrated example](https://youseng.github.io/geomira/docs/present.html) shows the workflow. The contest files are unchanged.
+- Across 1,274 steps, the notes explain why to choose a construction and how to justify the next step. The six lessons that retain recorded **Move such that** placements pause their dependent checks and support **Snap back** even after export and reopen.
+
+### Not done
+
+ISL 2015 G8 counts triangulations. It remains a problem in the archive. The four discrete geometry exclusions in the source catalogue are unchanged.
+
+### Known bugs
+
+At a large text size on a narrow screen, neighbouring labels can overlap. In particular check ISL 2009 G3, 2017 G7 and 2021 G8 at 150%. The standard text setting passed the checks below.
+
+### Uncertain
+
+- [Configuration notes](lesson-configurations.md) give explicit examples for four questions where a diagram or solution uses extra point order or ray information. The lessons identify the relevant hypotheses and keep the printed questions intact.
+- Dragging a point can reveal a hidden supporting line in 32 lessons. The rehearsed steps do not require such a drag. The mathematical checks below sample configurations and complement the arguments in the notes.
+
+### Changed frozen tests
+
+[ADR-0309](adr/0309-contest-lessons.md) covers these changes.
+
+- `apps/web/test/present-example-browser.test.ts` and `regional-index.test.ts` check the six original lessons within the expanded collection. `placement-notes.test.ts` retains all 31 problem placements and checks that the corresponding lesson resolves to its source. `contest-placement.test.ts` runs the same drag, restore, undo and reopen assertions on the lessons and checks an independent claim after a rename.
+- `apps/web/e2e/{documentation-pages-smoke,present-lessons-cross}.spec.ts` select Foundations to check the original material. `shortlist.spec.ts` distinguishes the 725 previous entries from the new lessons.
+
+### Acceptance command output
+
+- `pnpm install --frozen-lockfile --offline && pnpm verify` passed 10,362 tests in 985 files. Coverage was 95.55% statements, 90.32% branches, 99.12% functions and 98.13% lines.
+- The lesson audit read and round-tripped 184 files. It found 1,228 different stage drawings summed within lessons. All 167 embedded claims held. All 5,520 standard-size layout cases passed across 15 screen sizes and two camera settings, including 320 × 514 and 720 × 405.
+- Targeted checks passed 242 placement and lesson tests in three files. The desktop and mobile lesson, manual and shortlist run passed 29 cases. The configuration notes show how to reproduce four order-sensitive checks.
+
+### Requests
+
+No dependencies or decisions requested.
+
 ## Focal conics, circular arc midpoints and Malaysia contests (ADR-0306–0308) • ACCEPTED
 
 ### Done

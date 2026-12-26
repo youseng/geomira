@@ -11,7 +11,7 @@ it('finds six labelled lessons in teaching order without indexing private instru
   const entries = catalogue();
   const find = (q: string, collection = '') =>
     browse(entries, { collection, q, year: '', problem: '' });
-  const lessons = find('', 'lesson');
+  const lessons = find('', 'lesson-core');
   expect(lessons.map((e) => e.title)).toEqual([
     'Reflection of the orthocentre',
     'Nine-point circle',
@@ -20,9 +20,10 @@ it('finds six labelled lessons in teaching order without indexing private instru
     'Miquel point',
     'Radical axes',
   ]);
-  expect(find('Lesson')).toEqual(lessons);
-  expect(find('lesson orthocenter')).toEqual(lessons.slice(0, 1));
-  expect(find('drag', 'lesson')).toEqual([]);
+  expect(find('Lesson')).toEqual(find('', 'lesson'));
+  expect(find('Lesson', 'lesson-core')).toEqual(lessons);
+  expect(find('lesson orthocenter', 'lesson-core')).toEqual(lessons.slice(0, 1));
+  expect(find('drag', 'lesson-core')).toEqual([]);
   expect(find('euler line', 'other').map((e) => e.id)).toEqual(['euler-line']);
   for (const entry of lessons) {
     expect(entry).toMatchObject({ year: '', problem: '', caption: 'Lesson' });

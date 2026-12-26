@@ -31,7 +31,7 @@ import { zoomViewport, type Size } from '@geomira/scene/viewport';
 import { measureFrames, type FrameTimes } from './bench';
 import { BUILD } from './build-info';
 import { browserPwa, startPwa } from './pwa-browser';
-import { EXAMPLES, CONTEST_EXAMPLES, LESSONS } from './examples';
+import { EXAMPLES, CONTEST_EXAMPLES, LESSONS, WALKTHROUGHS } from './examples';
 import type { FittedViews } from './fit-new';
 import { figureOf, viewportFor } from './figure';
 import { fitMargin, useShortcuts } from './hooks';
@@ -324,7 +324,11 @@ export function openExample(
   showProblem?: () => void,
 ): boolean {
   const problem = CONTEST_EXAMPLES.find((x) => x.id === id);
-  const e = problem ?? EXAMPLES.find((x) => x.id === id) ?? LESSONS.find((x) => x.id === id);
+  const e =
+    problem ??
+    EXAMPLES.find((x) => x.id === id) ??
+    LESSONS.find((x) => x.id === id) ??
+    WALKTHROUGHS.find((x) => x.id === id);
   if (e === undefined) return false;
   // The lesson chooser holds the blur apply until Open (not Present) is chosen.
   if (store.textDraft.pending()) store.textDraft.leave();

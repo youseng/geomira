@@ -70,7 +70,8 @@ it('searches by short code, stage, aliases, paper, and words in a question', () 
   expect(find('APMO 2016 P3')).toEqual(['apmo-2016-p3']);
   expect(find('IMO2023P6')).toEqual(['imo-2023-p6']);
   expect(find('IMO Shortlist 2023 G8')).toEqual(['isl-2023-g8']);
-  expect(find('lesson')).toHaveLength(6);
+  expect(find('lesson').filter((id) => id.startsWith('lesson-'))).toHaveLength(6);
+  expect(find('lesson').filter((id) => id.startsWith('walk-')).length).toBeGreaterThan(0);
 });
 
 it('filters all levels and each individual IGO paper by year and number', () => {

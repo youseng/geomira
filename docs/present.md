@@ -16,6 +16,33 @@ with any figure. A figure without saved views gives you one drawing to explore.
 You can also teach the nine-point circle, Euler line, Simson line, Miquel point
 or radical axes. To edit or print a lesson, use **Open example** instead of **Present**.
 
+## Teach a contest problem
+
+1. Open [IMO 2022 P4](https://youseng.github.io/geomira/#examples/imo-2022-p4).
+   Read the statement and leave time for a first idea.
+2. Choose **Guided lesson** and **Present**. Invite the class to find two triangles
+   with equal sides. Ask someone else to name the vertices in corresponding order.
+3. Press **→** to use that congruence. Ask which rays point in opposite directions
+   before revealing the next step. The board shows the question and diagram.
+4. To rehearse, use **Open example** and inspect **Layers → Views**. Each step has a
+   private note with the argument, a check or a follow-up question. For homework,
+   use **Problem** to get the original question. A lesson file includes its notes.
+
+[Browse Lessons](https://youseng.github.io/geomira/#examples/lesson) by series, year
+and problem number. The six introductory files are under **Foundations**. The
+[problem sources](examples-source.md#teaching-copies) list coverage and conventions.
+
+For a short exercise in choosing an auxiliary line, open
+[IGO 2026 Advanced P1](https://youseng.github.io/geomira/#examples/walk-igo-2026-a1).
+Pause at the equality BK = BC. Let the class predict the foot of a
+perpendicular before showing the next view. The series menu follows
+the contest order. **Problem** returns to the same level and year.
+
+To practise checking assumptions, preview the
+[examples with exceptional configurations](regional-lesson-notes.md)
+privately. Decide whether to give the class a hint about symmetry,
+parallel lines or coincident circles before it sees the special case.
+
 ## Try a two-view lesson
 
 Open a new drawing, paste this into **Text** and apply it. The first view asks the
