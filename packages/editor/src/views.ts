@@ -18,11 +18,12 @@ import { done, refuse, type EditResult } from './result';
 import type { EditorEnv, EditorState } from './state';
 
 /** The view the current state would save: every layer's visibility and the canvas's viewport. */
-export function viewOf(state: EditorState, name: string): View {
+export function viewOf(state: EditorState, name: string, frame?: View['frame']): View {
   return {
     name,
     layerVisibility: Object.fromEntries(state.doc.layers.map((l) => [l.id, l.visible])),
     viewport: { ...state.viewport },
+    ...(frame ? { frame } : {}),
   };
 }
 
@@ -43,6 +44,20 @@ export function currentView(doc: Document): string | undefined {
   return doc.views.find((v) => viewShown(doc, v))?.name;
 }
 
+/** Distinguish adjacent rows with the same drawing without editing the document. */
+export function selectedView(state: EditorState): string | undefined {
+  const selected = state.doc.views.find((v) => v.name === state.activeView);
+  return selected &&
+    (viewShown(state.doc, selected) ||
+      viewShown({ ...state.doc, viewport: state.viewport }, selected))
+    ? selected.name
+    : currentView(state.doc);
+}
+
+function choose(r: EditResult, activeView: string): EditResult {
+  return r.ok ? { ...r, state: { ...r.state, activeView } } : r;
+}
+
 /** A free view name: view1, view2, … (the first not used by a view). */
 export function suggestedViewName(doc: Document): string {
   for (let i = 1; ; i += 1) {
@@ -52,8 +67,13 @@ export function suggestedViewName(doc: Document): string {
 }
 
 /** Saves the current layers and canvas as the view `name` (one addView edit). */
-export function saveView(state: EditorState, name: string, env: EditorEnv): EditResult {
-  return applyEdit(state, { kind: 'addView', view: viewOf(state, name.trim()) }, env);
+export function saveView(
+  state: EditorState,
+  name: string,
+  env: EditorEnv,
+  frame?: View['frame'],
+): EditResult {
+  return applyEdit(state, { kind: 'addView', view: viewOf(state, name.trim(), frame) }, env);
 }
 
 /**
@@ -67,9 +87,9 @@ export function switchView(state: EditorState, name: string, env: EditorEnv): Ed
   const r = viewShown(state.doc, view)
     ? done(state)
     : applyEdit(state, { kind: 'applyView', name }, env);
-  if (!r.ok || view.viewport === undefined) return r;
+  if (!r.ok || view.viewport === undefined) return choose(r, name);
   const moved = applyEdit(r.state, { kind: 'viewport', viewport: view.viewport }, env);
-  return moved.ok ? { ...r, state: moved.state } : refuse(state, moved.reason);
+  return moved.ok ? choose({ ...r, state: moved.state }, name) : refuse(state, moved.reason);
 }
 
 /**
@@ -81,7 +101,8 @@ export function cycleView(state: EditorState, step: 1 | -1, env: EditorEnv): Edi
   const views = state.doc.views;
   const n = views.length;
   if (n === 0) return refuse(state, 'there are no views: save one in the Layers panel');
-  const at = views.findIndex((v) => v.name === currentView(state.doc));
+  const chosen = selectedView(state);
+  const at = views.findIndex((v) => v.name === chosen);
   const i = at === -1 ? (step === 1 ? 0 : n - 1) : (at + step + n) % n;
   const view = views[i];
   return view === undefined ? refuse(state, 'no such view') : switchView(state, view.name, env);
@@ -95,9 +116,9 @@ export function renameView(
   env: EditorEnv,
 ): EditResult {
   const name = to.trim();
-  return name === from
-    ? done(state)
-    : applyEdit(state, { kind: 'renameView', from, to: name }, env);
+  if (name === from) return done(state);
+  const result = applyEdit(state, { kind: 'renameView', from, to: name }, env);
+  return selectedView(state) === from ? choose(result, name) : result;
 }
 
 /** Deletes a view (one removeView edit; the layers are untouched). */
