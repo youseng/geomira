@@ -181,7 +181,7 @@ I1 names unique and grammatical, managed names reserved; I2 every Ref points to 
 EARLIER object; I3 every object has ≥ 1 existing layer; I4 each managed object sits after
 both its source and its rule's transform, and matches its rule exactly; I5 claims and
 assumptions reference existing objects; I6 ids unique, never reused; I7 views reference
-existing layers; I8 version current; I9 command names unique, their steps refer to inputs and
+existing layers, have unique names and valid text and framing (ADR-0282); I8 version current; I9 command names unique, their steps refer to inputs and
 earlier steps.
 A command (ADR-0279) = { name, inputs, steps, results }: a construction the figure names and uses
 as a tool. A use is a call; `registry.forDocument(doc)` holds the tools of the figure. Law K1: a
@@ -323,7 +323,18 @@ adding ordinary objects to it; the preimage of Y is `apply(inverse(T), Y)`.
 ### 8.3 Views
 Freehand lecture annotations (ADR-0084) belong to the figure. Each ordered stroke stores a colour, a logical-pixel width and sampled world coordinates. It contributes to Fit and exports. Construction tools ignore strokes when picking inputs.
 
-View = { name, layerVisibility, viewport? }. v1: data model, language and tests; UI in v1.1.
+View = { name, layerVisibility, viewport?, frame?, ask?, note? } (ADR-0282).
+A saved frame records the canvas width and height in CSS pixels. Both must be finite
+and positive, and the view must have a viewport. A question can contain 400 Unicode
+code points and a private note 4000. View order determines presentation order. A
+missing question carries the previous question forward. An empty question clears it.
+A figure without views has one presentation step.
+
+Ordinary applyView preserves the visibility of unlisted layers. Present hides them,
+retains a visible object if any of its layers is shown, and keeps hidden dependencies
+available for evaluation. No claim marks or diagnostics belong on the board. Saved
+strokes start hidden. Explicitly selecting a view distinguishes consecutive rows whose
+drawings match, without adding that selection to the file.
 
 ### 8.4 Drag-through
 Dragging a managed image X* of a free input X sets X := T⁻¹(cursor) (gliders: projected
@@ -485,7 +496,7 @@ completed checks only. Group any relations whose comparisons were interrupted un
 `triangle A B C [type]` · `style X <attrs>` (including `[noimage]`; `[show]` and `[digits=N]`
 draw a measurement, ADR-0048) · `label X "…"` ·
 `@version 1` · `@layer name [visible=false] [locked] [opacity=…]` ·
-`@layer inv = image(T, main) [suffix=*] [exclude=X,Y]` · `@view name layers=…` ·
+`@layer inv = image(T, main) [suffix=*] [exclude=X,Y]` · `@view name [layers=…] [viewport=cx,cy,zoom] [frame=w,h] [ask="…"] [note="…"]` ·
 `@viewport …` · `# comment`. Expressions: nested calls, names, exact numbers (with ° for
 angles), point literals, arithmetic, selectors (`along(+)`, `orient(-)`, …) as trailing
 arguments; math functions may start a statement (`k = sqrt(t)`).
@@ -496,8 +507,9 @@ The SHORT notation (ADR-0061, `printShort`) is what the text panel shows: the sa
 line or circle argument of point names written as a run (`foot(A, BC)`), a call of exactly three
 point names glued (`circumcenter(ABC)`) and the two branches of one call as one statement
 (`X, Y = intersect(ω, AB)`, `t, u = tangents(P, ω)`), only where that reads back to the same
-definition. Files, share links and exports hold the canonical text; both read back to the same
-document. Also read: `ABC triangle`, and `centre` for `center` in a tool name.
+definition. Files hold the canonical text. Both forms read back to the same document.
+The optional view fields use the existing version and quoting conventions. A document
+without these fields keeps its previous byte representation. Also read: `ABC triangle`, and `centre` for `center` in a tool name.
 ### 11.2 Names and tokens
 Points: uppercase Latin letter, then digits or `_` + (digits | one letter | `{alnum+}`),
 then primes: `A`, `A1`, `A_1`, `M_a`, `M_{ab}`, `H'`, `A_1''`. A trailing `*` (or
@@ -516,7 +528,7 @@ never longer.
 `@version N` mandatory when printing; migrations with tests; old files load forever.
 
 ## 12. Editor core (packages/editor)
-State = { doc, values, selection, hover, tool, toolState, history, viewport }. Every
+State = { doc, values, selection, hover, tool, toolState, history, viewport, activeView? }. Every
 change is an edit through `applyEdit` (add, remove with cascade list, rename, redefine,
 style, layers, derived layers, views, drag, replaceText, claims, assumptions; viewport
 outside history). The selection holds any number of objects: in the Move tool a click with
@@ -561,6 +573,15 @@ existing decoder limits; offline senders link to the configured canonical HTTPS 
 See `docs/document-files.md` for limits, draft behavior and privacy.
  Share link `#s=` + lz-string(text). Debug report: text, app version, last 50
 edits, user agent.
+
+### 12.1 Present (ADR-0282)
+The session keeps the original state by reference and uses a disposable editor for
+motion. Only non-label point drags, hover and viewport edits pass from board gestures
+to applyEdit. Temporary strokes and focus belong to the session. No presentation
+operation writes an authoring revision. Navigation stops at the ends, keeps moved
+points and clears temporary marks. Reset restores the starting figure at the current
+view. Edits to saved views in the editor use normal history, with one undo entry per
+field typing session.
 
 ## 13. Scene and rendering (packages/scene)
 values + doc → SceneBuilder → Scene (world-coordinate primitives) → canvas | exporters.
@@ -692,6 +713,12 @@ without orientation-dependent selectors never receive ORIENTATION-DEPENDENT; scr
 whose only failures come from an `orient`/chiral `along` choice always do. L17 rung
 whitelist: non-polynomial kinds and closures with sign-based selectors or sqrt never use
 the mod-p rung.
+
+Present (ADR-0282) adds five properties. S1 preserves editor identity and leaves storage
+untouched. S2 restores point values at the same step. S3 draws only the visible layers
+of the current view. S4 preserves visibility, question and points through Next and Back.
+S5 round-trips framing and escaped, multilingual questions and notes.
+
 Budgets (measured with Float, Rational and ModP fields all loaded): full evaluate of
 500 objects ≤ 5 ms; incremental drag ≤ 2 ms; drag frame ≤ 8 ms at 300 objects; local
 test (N = 200, 150 objects) ≤ 1.5 s in the worker; page interactive ≤ 1.5 s.
