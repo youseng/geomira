@@ -22,6 +22,8 @@ export interface FuzzOptions {
   readonly degenerate: boolean;
   /** Maximum construction depth (keeps exact rationals small). */
   readonly maxDepth: number;
+  /** Include a line through the first two free points for incidence laws. */
+  readonly incidence?: boolean;
 }
 
 interface Entry {
@@ -203,6 +205,16 @@ export function fuzzDocument(rng: Rng, registry: Registry, opts: FuzzOptions): D
     if (opts.degenerate && rng.nextFloat() < 0.03) f.outsidePair();
     if (opts.degenerate && f.free.length > 0 && rng.nextFloat() < 0.1) f.freePoint();
     else f.toolCall();
+  }
+  // Append after *all* random calls. Keep the very same random construction and the
+  // next RNG state (L13 also draws its similarity from this stream). A new registry
+  // entry can reshuffle every draw and leave many documents with no usable curve.
+  if (opts.incidence) {
+    const [a, b] = f.entries;
+    if (!a || !b || opts.points < 2 || opts.maxDepth < 1) {
+      throw new Error('Incidence needs at least two free points and depth one');
+    }
+    f.add('line', call('line', [a.ref, b.ref]), 1);
   }
   return f.doc;
 }
