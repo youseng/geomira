@@ -63,6 +63,7 @@ function exactRun<T>(F: Field<T>, seedBase: number): { incident: number; apart: 
       calls: 14,
       degenerate: false,
       maxDepth: 3,
+      incidence: true,
     });
     const { points, curves } = pairsOf(evalDoc(doc, F, contextOf(doc)).values.values());
     const s = randomSimilarity(F, rng);
@@ -106,6 +107,7 @@ describe(
           calls: 14,
           degenerate: false,
           maxDepth: 3,
+          incidence: true,
         });
         const ctx = contextOf(doc);
         const [q, f] = [evalDoc(doc, RationalField, ctx), evalDoc(doc, FloatField, ctx)];
