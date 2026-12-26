@@ -19,6 +19,7 @@ import { FloatingNotice } from './FloatingNotice';
 import { GettingStarted } from './GettingStarted';
 import { StyleCard } from './StyleCard';
 import { useApp, type AppState } from './use-app';
+import { PresentationHost } from './present/Host';
 import { WorkspaceNotices } from './WorkspaceNotices';
 
 /** The bars do not change during a drag: they render the settled state (note F of Run 9a). */
@@ -151,6 +152,14 @@ function AppDialog({ app }: { app: AppState }) {
  */
 function Workspace() {
   const app = useApp();
+  return (
+    <PresentationHost store={app.page.store} ready={app.ready} phone={app.phone}>
+      <Editor app={app} />
+    </PresentationHost>
+  );
+}
+
+function Editor({ app }: { app: AppState }) {
   const { page, commandRef, header, size, tools, workspace } = app;
   const { store, snap, scene } = page;
   const settled = useSettled(snap.state);

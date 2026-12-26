@@ -169,7 +169,11 @@ export function TextPanel({ state, applier, wrapScript }: TextPanelProps) {
         text={draft.text}
         wrapScript={wrapScript}
         onLeave={(target) => {
-          if (target instanceof Element && target.closest('[data-document-files]') !== null) return;
+          if (
+            target instanceof Element &&
+            target.closest('[data-document-files], [data-draft-anchor]') !== null
+          )
+            return;
           applier.leave();
         }}
         onApply={(element) => {

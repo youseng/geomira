@@ -1,0 +1,145 @@
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from 'react';
+import { questionAt } from '@geomira/editor/present';
+import type { DisplayList } from '@geomira/scene/display';
+import type { Gestures } from '../gestures';
+import { useWheelZoom } from '../surface';
+import { PHONE_MAX } from '../workspace';
+import { fitDrawing } from './camera';
+import { Blank, Controls } from './Controls';
+import { Frame, type BoardFrame } from './Frame';
+import { useBoardPreferences, type Preferences } from './preferences';
+import type { PresentStore } from './store';
+import { moveEvents, useBoardInput, useIdle } from './use-board-input';
+import { useBoardDisplay, usePaperSize } from './use-display';
+import { useMotion } from './use-motion';
+
+interface FigureProps {
+  readonly frame: BoardFrame;
+  readonly target: DisplayList;
+  readonly gestures: Gestures;
+  readonly store: PresentStore;
+  readonly focus: () => void;
+  readonly dismiss: (() => void) | null;
+}
+
+function LiveFigure(p: FigureProps) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useWheelZoom(canvas, p.store, p.target.view.size);
+  const move = moveEvents(p.gestures, p.target);
+  const input: typeof move = {
+    ...move,
+    onPointerDown: (e) => {
+      p.focus();
+      if (p.dismiss) {
+        p.dismiss();
+        return;
+      }
+      move.onPointerDown(e);
+    },
+  };
+  return <Frame frame={p.frame} canvas={canvas} input={input} />;
+}
+
+/** The measured view is shared by painting, picking and the store's live gestures. */
+function useFigure(store: PresentStore, paper: RefObject<HTMLElement | null>, prefs: Preferences) {
+  const session = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  const css = usePaperSize(paper);
+  const drawing = useBoardDisplay(session, css, prefs.text);
+  const { scale, viewport } = drawing;
+  const [fits, countFit] = useState(0);
+  // Navigation and Reset install a fresh editor viewport, even between views sharing a fit.
+  useLayoutEffect(() => {
+    store.dispatch({ kind: 'framing', viewport });
+  }, [store, viewport, session.live.viewport, session.blank]);
+  const { display, finish } = useMotion(drawing.display, session, fits);
+  const question = questionAt(session.baseline.doc, session.step);
+  const frame = useMemo(
+    () => ({ question, display, theme: prefs.theme, scale }),
+    [question, display, prefs.theme, scale],
+  );
+  const fit = () => {
+    const next = fitDrawing(drawing.visible, drawing.size);
+    store.apply({ kind: 'viewport', viewport: next });
+    countFit((n) => n + 1);
+  };
+  return {
+    session,
+    frame,
+    finish,
+    fit,
+    needsFit: drawing.needsFit,
+    target: drawing.display,
+    phone: css.width <= PHONE_MAX,
+  };
+}
+
+interface Props {
+  readonly store: PresentStore;
+  readonly exit: () => void;
+}
+
+/** The board is a separate surface even if the browser declines full screen. */
+export function Presentation({ store, exit }: Props) {
+  const root = useRef<HTMLElement>(null);
+  const options = useBoardPreferences();
+  const { session, frame, finish, fit, needsFit, target, phone } = useFigure(store, root, options);
+  const [menu, setMenu] = useState(false);
+  const dismiss = () => {
+    setMenu(false);
+  };
+  const { idle, active } = useIdle();
+  const press = () => {
+    active();
+    finish();
+  };
+  const { act, focus, gestures } = useBoardInput(store, root, press, dismiss);
+  return (
+    <main
+      ref={root}
+      className="presentation"
+      aria-label="Presentation board"
+      tabIndex={-1}
+      data-board-theme={options.scheme}
+      onContextMenu={(e) => {
+        e.preventDefault();
+      }}
+      onPointerMoveCapture={active}
+      onPointerDownCapture={press}
+      onWheelCapture={press}
+    >
+      {session.blank ? (
+        <Blank
+          resume={() => {
+            act({ kind: 'blank' });
+          }}
+          exit={exit}
+        />
+      ) : (
+        <>
+          <LiveFigure
+            {...{ frame, target, gestures, store, focus }}
+            dismiss={menu ? dismiss : null}
+          />
+          <Controls
+            {...{ session, act, options, needsFit, menu, phone, idle }}
+            toggle={() => {
+              setMenu(!menu);
+            }}
+            fit={() => {
+              fit();
+              dismiss();
+              focus();
+            }}
+          />
+        </>
+      )}
+    </main>
+  );
+}

@@ -1,0 +1,288 @@
+/* ADR-0283. The drawing, question and controls share a single sheet. */
+.editor-slot,
+.editor-slot > div {
+  display: contents;
+}
+@media (min-width: 761px) and (max-width: 1140px) {
+  .topbar .present-trigger span {
+    display: none;
+  }
+  .topbar .present-trigger {
+    width: 34px;
+    padding: 0;
+  }
+}
+@media (min-width: 761px) and (max-width: 865px) {
+  .topbar .header-actions,
+  .topbar .history-group {
+    gap: 0;
+  }
+  .topbar .toolbar-search {
+    min-width: 52px;
+  }
+}
+
+.presentation {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--canvas);
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+  --present-edge: clamp(14px, 2.8vmin, 48px);
+}
+.present-figure {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.present-figure:active {
+  cursor: grabbing;
+}
+.present-text,
+.present-question {
+  position: absolute;
+  pointer-events: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.present-text {
+  max-width: 100%;
+}
+.present-question {
+  top: max(var(--present-edge), env(safe-area-inset-top));
+  inset-inline: max(3vw, var(--present-edge));
+  text-wrap: balance;
+  font-family: var(--math);
+  line-height: 1.25;
+  text-shadow:
+    0 0 6px var(--canvas),
+    0 0 2px var(--canvas);
+}
+
+.present-controls,
+.present-blank {
+  --h: 44px;
+  --h-sm: 44px;
+  --fs: 15px;
+}
+.present-controls {
+  position: absolute;
+  bottom: max(var(--present-edge), env(safe-area-inset-bottom));
+  inset-inline: var(--present-edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+.present-controls > * {
+  pointer-events: auto;
+}
+.present-tools,
+.present-navigation {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.present-controls > .present-tools,
+.present-controls > .present-navigation,
+.present-menu,
+.present-fit {
+  padding: 4px;
+  border-radius: calc(var(--r-lg) + 4px);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.present-controls[data-dim='true']:not(:focus-within) {
+  opacity: 0.15;
+  transition: opacity 0.3s;
+}
+.present-controls button,
+.present-controls select {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.present-controls button {
+  border-color: transparent;
+  padding: 0;
+}
+.present-controls button:disabled {
+  opacity: 1;
+  color: var(--muted);
+  background: transparent;
+}
+.present-controls button:not(.btn-primary):hover:enabled,
+.present-controls button[aria-pressed='true'],
+.present-controls button[aria-expanded='true'],
+.present-navigation select:hover {
+  background: var(--panel2);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.present-controls :focus-visible,
+.present-blank :focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+.present-controls button svg {
+  width: 22px;
+  height: 22px;
+}
+.present-controls button :is(.icon-left, .icon-right) {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2;
+}
+.present-navigation .present-reset {
+  padding-inline: 12px;
+}
+.present-navigation .present-reset svg {
+  width: 19px;
+  height: 19px;
+}
+.present-navigation select {
+  background: var(--panel);
+  border: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-align-last: center;
+  padding-inline: 6px;
+  min-width: 60px;
+}
+.present-controls .present-fit {
+  margin-left: auto;
+  padding-inline: 12px;
+}
+.present-menu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  width: min(300px, 100%);
+  max-height: calc(100dvh - 2 * var(--present-edge) - 64px);
+  overflow: auto;
+  padding: 10px;
+  font-size: var(--fs);
+  overscroll-behavior: contain;
+}
+.present-menu > button,
+.present-menu > label,
+.present-help summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 4px 10px;
+  min-height: 44px;
+}
+.present-menu > button {
+  justify-content: flex-start;
+  font-weight: 400;
+}
+.present-menu > button:last-child {
+  border-top: 1px solid var(--border);
+  margin-top: 6px;
+  font-weight: 600;
+}
+.present-menu .present-tools {
+  margin-bottom: 6px;
+}
+.present-menu select {
+  width: 108px;
+  font-size: 16px;
+}
+.present-menu input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--text);
+}
+.present-help summary {
+  cursor: pointer;
+}
+.present-help summary::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: var(--chevron) center / contain;
+}
+.present-help[open] summary::after {
+  transform: rotate(180deg);
+}
+.present-help dl {
+  margin: 2px 10px 8px;
+  font-size: 14px;
+}
+.present-help dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 4px;
+}
+.present-help dd {
+  margin: 0;
+  color: var(--muted);
+  text-align: end;
+}
+.present-blank {
+  position: absolute;
+  inset: 0;
+  background: #111315;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-content: center;
+  justify-content: center;
+  align-items: center;
+}
+.present-blank button,
+.present-blank button:hover {
+  background: #1a1d20;
+  color: #e6e6e3;
+  border-color: #3b4147;
+}
+.present-blank button:focus-visible {
+  outline-color: #e6e6e3;
+}
+@media (max-width: 760px) {
+  .present-controls {
+    justify-content: center;
+    inset-inline: 8px;
+  }
+  .present-controls .present-fit {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    right: 0;
+  }
+  .present-navigation .present-reset {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 350px) {
+  .present-navigation .present-reset {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-height: 310px) {
+  .present-menu {
+    bottom: 0;
+    max-height: calc(100dvh - 2 * var(--present-edge));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .presentation *,
+  .presentation .present-controls[data-dim='true']:not(:focus-within) {
+    transition: none;
+    animation: none;
+  }
+}

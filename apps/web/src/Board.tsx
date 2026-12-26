@@ -64,20 +64,22 @@ const ANCHOR_PX = 10;
  * The label face (an @font-face of local fonts) loads on first use; a canvas does not redraw
  * by itself when it arrives, so the board draws again once it has loaded (Run 9b).
  */
-function useLabelFace(): number {
+export function useLabelFace(owner?: Document): number {
   const [loaded, setLoaded] = useState(0);
   useEffect(() => {
     let live = true;
-    document.fonts.load(`${String(LIGHT_THEME.fontSize)}px ${LIGHT_THEME.fontFamily}`).then(
-      () => {
-        if (live) setLoaded((n) => n + 1);
-      },
-      () => undefined,
-    );
+    (owner ?? document).fonts
+      .load(`${String(LIGHT_THEME.fontSize)}px ${LIGHT_THEME.fontFamily}`)
+      .then(
+        () => {
+          if (live) setLoaded((n) => n + 1);
+        },
+        () => undefined,
+      );
     return () => {
       live = false;
     };
-  }, []);
+  }, [owner]);
   return loaded;
 }
 
@@ -118,12 +120,6 @@ function usePreview(
   }, [store, display, cursor, toolState]);
 }
 
-/**
- * The drawing surface: the display list of the scene in the editor's viewport, drawn by the
- * canvas renderer (HiDPI) with hover and selection halos. Pointer input goes through
- * gestures.ts (tools, drags, pan, pinch); the wheel zooms about the cursor (surface.ts). The viewport is
- * also written to data attributes, so end-to-end tests can aim at world coordinates.
- */
 /**
  * Draws each frame: the display list with hover and selection halos, then the active tool's
  * preview at the cursor; returns the cursor and its setter for the pointer handlers.
