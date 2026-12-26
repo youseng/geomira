@@ -28,6 +28,7 @@ A screenshot records a particular viewport and theme. Compare against the contro
 ### Acceptance command output
 
 - Vitest, the five guide and manual suites plus the editor public interface. 51/51 passed.
+- The Pages project passed 3/3 checks against the local production build. `apps/web/e2e/documentation-pages-smoke.spec.ts` follows a documentation search to the IGO 2025 tilework statement and starts the reflection lesson. The deployment workflow runs the same check against the live site.
 - Chromium, built public site. 27/27 targeted desktop, phone, About, guide, manual and PWA cases. A separate width sweep exercised all 33 pages at 19 widths from 320 to 1920 px.
 - Firefox and WebKitGTK on Linux. Both read every chapter at 1320 and 347 px, jumped to X(30), X(8), ISL 2008 G3, a function and a palette tool, enlarged a screen capture and opened the Nagel line and Euler direction in separate editor tabs.
 
@@ -35,7 +36,7 @@ A screenshot records a particular viewport and theme. Compare against the contro
 
 No new packages or services.
 
-## Live contest goals (ADR-0295, ADR-0296) • NOT ACCEPTED, integration in progress
+## Live contest goals (ADR-0295, ADR-0296) • ACCEPTED
 
 ### Done
 
@@ -45,7 +46,7 @@ No new packages or services.
 
 ### Not done
 
-Complete integrated checks remain. This machine’s browser blocks direct file URLs. The hosted builds were checked locally. Standalone browser checks run in CI.
+No open implementation tasks. CI exercised direct file URLs, which are restricted in the local Chromium environment.
 
 ### Known bugs
 
@@ -84,6 +85,8 @@ pnpm build
 ✓ built in 29.11s
   18 passed (2.1m)
 ```
+
+[Integrated run for c8a3ac45](https://github.com/youseng/geomira/actions/runs/51934022349) passed all 9,818 tests in 952 files, 1,811 public browser cases and 1,628 internal cases, including the single-file edition. Exports and the validated release candidate passed. The timing and numerical gates were unchanged. The local fallback Discovery timing test showed intermittent overruns, then passed in two consecutive isolated runs. Both integrated runs (archive and live goals) passed that check.
 
 ### Requests
 
