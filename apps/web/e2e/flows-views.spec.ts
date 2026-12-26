@@ -29,10 +29,13 @@ test('views: save, show, cycle, rename, delete, undo; each in the text', async (
 
   // Save the whole figure at the current zoom.
   const wide = await canvasZoom(page);
+  const frame = await page
+    .getByLabel('Geometry canvas')
+    .evaluate((c) => [c.clientWidth, c.clientHeight].join(','));
   await saveView(page, 'whole');
   await expect(await textArea(page)).toHaveValue(
     new RegExp(
-      `^@view whole \\[layers=main,aux\\] \\[viewport=[-0-9.e]+,[-0-9.e]+,${String(wide)}\\]$`,
+      `^@view whole \\[layers=main,aux\\] \\[viewport=[-0-9.e]+,[-0-9.e]+,${String(wide)}\\] \\[frame=${frame}\\]$`,
       'mu',
     ),
   );
