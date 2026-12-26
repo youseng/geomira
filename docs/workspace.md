@@ -1,8 +1,12 @@
 # Workspace controls
 
-Choose **ISL Examples** beside the Geomira logo. It opens the **IMO Shortlist** (2006–2025) first. Use the collection menu to switch to **IMO** (2015–2026), **Others** or **All examples**. Filter by year and number or search for a term like `excentre` or a code like `2025 G3`. Switch between **Diagram** and **Statement** to preview a problem. Click **Open example** or double-click a row. With a keyboard, use the arrows in the list and press Enter. The browser remembers your filters until you reload.
+Choose **ISL Examples** beside the Geomira logo. It opens the **IMO Shortlist** (2006–2025) first. Use the collection menu to switch to **IMO** (2015–2026), **Lessons**, a regional paper, **Others** or **All examples**. Filter by year and number or search for a term like `excentre` or a code like `2025 G3`. Switch between **Diagram** and **Statement** to preview a problem. Click **Open example** or double-click a row. With a keyboard, use the arrows in the list and press Enter. The browser remembers your filters until you reload.
 
-The question opens in **Write-up**. For [problems with a checkable goal](examples-source.md#claims-in-the-examples), **Objects → Claims** shows the current result and **Text** contains the editable claim. On a phone, tap **Write-up** to read it. Edit the statement, add notes and save them with the construction. The source link opens the matching page of the official booklet. [Diagrams, sources and notes on dragging](examples-source.md)
+Try `IGO 2025 E1` for the tilework or `EGMO2025P3` for an orthocentre problem. An exact contest code can switch the collection and clear conflicting filters. For IGO use E for Elementary, I for Intermediate or A for Advanced. The Free group uses the Advanced paper. Choose **Balkan MO** for the senior paper, **JBMO** for the junior paper.
+
+A link to a [collection](https://youseng.github.io/geomira/#examples/igo-i) or [single question](https://youseng.github.io/geomira/#examples/igo-2025-e1) opens a preview. You can close it without changing your drawing. During **Present**, a new example link waits until you return to the editor.
+
+The question opens in **Write-up**. For [problems with a checkable goal](examples-source.md#claims-in-the-examples), **Objects → Claims** shows the current result and **Text** contains the editable claim. On a phone, tap **Write-up** to read it. Edit the statement, add notes and save them with the construction. The source link opens the corresponding paper or booklet. Look for a warning about solutions before showing it to a class. [Diagrams, sources and notes on dragging](examples-source.md)
 
 In the command bar, `A B C acute` creates an acute scalene triangle near the current figure. On an empty canvas it fits the current view. `A B C right` puts the right angle at A, and `A B C isosceles` makes AB and AC equal. Change the order of the letters to choose another vertex. Existing vertices keep their positions.
 
