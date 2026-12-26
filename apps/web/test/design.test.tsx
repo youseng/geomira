@@ -1,3 +1,4 @@
+import { escape as escapeHtml } from '../build/manual/reference';
 import { AVAILABLE_GROUPS } from '../src/available-tools';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -27,7 +28,9 @@ describe('the tool palette', () => {
     for (const t of TOOLS.filter((t) => t.id !== 'claim')) {
       expect(html.split(`<span class="sr-only">${t.label}</span>`)).toHaveLength(2);
       // ADR-0089: the tool card replaces the title tooltip; the same text describes the button.
-      expect(html).toContain(`aria-description="${t.label}: ${t.help} (key ${keyCap(t.key)})"`);
+      // ADR-0307: punctuation shortcut keys are escaped in server-rendered HTML.
+      const expected = `${t.label}: ${t.help} (key ${keyCap(t.key)})`;
+      expect(html).toContain(`aria-description="${escapeHtml(expected)}"`);
     }
     for (const g of AVAILABLE_GROUPS)
       expect(html).toContain(`role="group" aria-label="${g.label}"`);
