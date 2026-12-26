@@ -1,0 +1,70 @@
+@version 2
+@writeup "## ISL 2019 G8\n\nLet $\\mathcal{L}$ be the set of all lines in the plane and let $f$ be a function that assigns to each line $\\ell\\in\\mathcal{L}$ a point $f(\\ell)$ on $\\ell$. Suppose that for any point $X$, and for any three lines $\\ell_1$, $\\ell_2$, $\\ell_3$ passing through $X$, the points $f(\\ell_1)$, $f(\\ell_2)$, $f(\\ell_3)$ and $X$ lie on a circle.\n\nProve that there is a unique point $P$ such that $f(\\ell)=P$ for any line $\\ell$ passing through $P$.\n"
+@title "ISL 2019 G8 · Finding a common point from six points on a line"
+@layer given [visible=true]
+@layer circle [visible=true]
+@layer core [visible=false]
+@layer tri [visible=false]
+@layer pair [visible=false]
+@layer six [visible=false]
+@layer four [visible=false]
+@layer group [visible=false]
+@layer other [visible=false]
+@layer line [visible=false]
+@view collect [layers=main,given,circle,-core,-tri,-pair,-six,-four,-group,-other,-line] [ask="At X, can one circle g(X) contain X and every value f(ℓ) from a line through X, even when some values equal X?"] [note="Two values distinct from X on different lines form a noncollinear triple with X. They determine a circle, and the hypothesis puts every other value on it. With at most one such value, choose any circle through X and that value if present. Make a choice for every X."]
+@view three [layers=main,-given,circle,core,tri,-pair,-six,-four,-group,-other,-line] [ask="Each line UV selects f(UV) on both g(U) and g(V). What if a triangle has all three chosen points away from the vertices?"] [note="For triangle XAB write U = f(XA), V = f(XB), H = f(AB). The circles are XUV, AUH and BVH. Each pair is distinct, since two vertices and their chosen point are collinear. Look for a second common point by the triangle form of Miquel’s theorem."]
+@view miquel [layers=main,-given,circle,core,tri,pair,-six,-four,group,-other,-line] [ask="Let P be the other meeting of AUH and BVH besides H. How does ∠UPH + ∠HPV put P on XUV?"] [note="Modulo 180° the sum is ∠UAH + ∠HBV = ∠UXV, so all three second intersections agree. In a tangent pair, count the contact twice. Coincidences follow by perturbing the three marked side points independently, then taking limits. The circles stay distinct and the second point varies continuously, as the reflection of the first in the line of centres."]
+@view choose [layers=main,-given,circle,core,-tri,-pair,six,-four,-group,-other,-line] [ask="The three second intersections agree. Now take six points on m other than H = f(m). How can we pick four usable points for X?"] [note="Choose X outside m and all six associated circles. This excludes only finitely many curves. Its own circle g(X) can contain at most two of the six points. Keep four outside g(X), labelled A, B, C, D. For each of them, say A, f(XA) is neither X nor A because it lies on both circles."]
+@view common [layers=main,-given,circle,core,-tri,-pair,-six,four,group,-other,-line] [ask="Any pair among A, B, C, D works with X. Why do all six pairs of their circles have the same second meeting P besides H?"] [note="For each pair, Miquel gives the same second meeting as for X and either member. Triangles sharing a side through X thus give the same point. Call it P. If P lies on m it must be H, because g(A) and g(B) cut m at A, H and B, H respectively."]
+@view extend [layers=main,-given,-circle,core,-tri,-pair,-six,four,group,other,-line] [ask="Replace X by Z anywhere off m and the four circles. Why does g(Z) still pass through P?"] [note="At most two of A, B, C, D lie on g(Z). Choose the other two. The triangle they form with Z has no assigned vertex, so its circle at Z contains the already fixed second meeting of their circles. Thus g(Z) contains P."]
+@view secant [layers=main,-given,-circle,-core,-tri,-pair,-six,-four,group,other,line] [ask="On a line ℓ through P different from m, choose two eligible points Z and T away from P. What can f(ℓ) be?"] [note="Only finitely many points of ℓ are excluded. The chosen value must lie in both g(Z) ∩ ℓ = {P, Z} and g(T) ∩ ℓ = {P, T}. Thus f(ℓ) = P. If m itself passes through P we already know P = H = f(m)."]
+@view unique [layers=main,-given,-circle,-core,-tri,-pair,-six,-four,group,other,line] [ask="Every line through P selects P. If a different point also had this property, which single line would give a contradiction?"] [note="The line joining the two points would have to select both of them. Since f assigns a single point, uniqueness follows."]
+# Three concurrent lines and their assigned points
+
+# One triple of lines illustrating the hypothesis.
+X = (-4, 0) [layers=circle]
+O = (0, 0) [hidden]
+w = circle(O, X) [color=gray, layers=circle]
+F_1 = on(w, 108) [color=blue, label="f(ℓ₁)", layers=given]
+F_2 = on(w, 15) [color=teal, label="f(ℓ₂)", layers=given]
+F_3 = on(w, -80) [color=purple, label="f(ℓ₃)", layers=given]
+a = line(X, F_1) [color=blue, label="ℓ₁", layers=given]
+b = line(X, F_2) [color=teal, label="ℓ₂", layers=given]
+c = line(X, F_3) [color=purple, label="ℓ₃", layers=given]
+
+P = reflect(X, O) [color=orange, layers=group]
+
+A = (-6, -3) [layers=core]
+B = (1, -3) [layers=core]
+m = line(A, B) [color=gray, label="m", layers=core]
+H = foot(P, m) [color=orange, layers=core]
+
+U = foot(P, line(X, A)) [color=blue, layers=tri]
+V = foot(P, line(X, B)) [color=teal, layers=tri]
+xa = line(X, A) [color=blue, layers=tri]
+xb = line(X, B) [color=teal, layers=tri]
+
+g_A = circumcircle(A, U, H) [color=blue, layers=pair]
+g_B = circumcircle(B, V, H) [color=teal, layers=pair]
+up = segment(U, P) [color=orange, layers=pair]
+vp = segment(V, P) [color=orange, layers=pair]
+hp = segment(H, P) [color=orange, layers=pair]
+
+C_1 = (-4.9, -3) [label="C", layers=six]
+D_1 = (-1, -3) [label="D", layers=six]
+Y = intersect(m, w, along(-)) [layers=six]
+Z_1 = intersect(m, w, along(+)) [label="Y′", layers=six]
+
+C = (-4.9, -3) [layers=four]
+D = (-1, -3) [layers=four]
+wa = circle(midpoint(A, P), A) [color=blue, layers=four]
+wb = circle(midpoint(B, P), B) [color=teal, layers=four]
+wc = circle(midpoint(C, P), C) [color=orange, layers=four]
+wd = circle(midpoint(D, P), D) [color=purple, layers=four]
+
+Z = (-1.5, 4.5) [layers=other]
+wz = circle(midpoint(Z, P), Z) [color=orange, layers=other]
+
+T = reflect(Z, P) [layers=line]
+l = line(Z, P) [color=purple, label="ℓ", layers=line]
+wt = circle(midpoint(T, P), T) [color=teal, layers=line]
