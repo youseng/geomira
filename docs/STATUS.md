@@ -12,14 +12,18 @@ Base: `9a75f34`. The maintainer accepted the three Commands stages before this w
 - Lane C. Author questions, notes, framing and the order of views in Layers. A selection can first appear in a chosen view. Preview warnings include missing layers and motion on hidden curves → `packages/editor/test/{view-authoring,view-previews}.test.ts` and `apps/web/e2e/present-views{,-cross,-mobile}.spec.ts`.
 - Lane D. `withoutNotes` removes notes from public copies and exports. The shared file requires fresh consent. Debug reports filter earlier edits too. Author files, drafts and backups retain notes and warn authors → `packages/{kernel,editor}/test/present-privacy.test.ts` and `apps/web/e2e/present-privacy{,-cross,-mobile}.spec.ts`.
 - Lane D. Resume the selected revision only on a whole parse. Partial recovery names omitted views, offers the raw text and edits a new copy. Checked 200 distinct saved heads, a matching unrelated drawing, BOM and CRLF, then reloaded and downloaded both originals → `apps/web/test/present-recovery.test.ts` and `apps/web/e2e/present-privacy.spec.ts`.
+- Lane E. Pen, Laser, Focus and Ghost → `apps/web/test/present-{tools,contacts}.test.ts` and `apps/web/e2e/present-tools*.spec.ts`. The checks include a darkened crossing, a fast swipe followed by a tap, and enabling reduced motion during a fade.
+- Lane F. Confirm the second window before showing a private note. Hold the audience frame through movement, blanking and reconnection. Hide private controls and discard stale contacts on a lost window → `apps/web/test/present-projector.test.ts` and `apps/web/e2e/present-projector*.spec.ts`.
+- Lane G. The six editable lessons have 30 views, 15 distinct questions and 30 private notes. Direct presentation preserves unsaved edits, selection and undo. Handouts join adjacent matching drawings, retain their framing and questions and omit notes → `apps/web/test/present-{lessons,handout,example-browser}.test.ts`, `apps/web/e2e/present-{lessons-cross,lessons-mobile,handout,print}.spec.ts`. Rational tests check sample positions and moves, including obtuse angles at B and C in the first lesson.
+- Integration. An infinite line no longer runs through the letters of a question. Transparent space outside the text still shows the drawing → `apps/web/e2e/present-reading.spec.ts`. The screenshot tests cover the board and private screen in `apps/web/e2e/present-visual*.spec.ts`.
 
 ### Not done
 
-Teaching tools, lessons, projector and independent review are pending integration. This intermediate state must stay off the deployment branch.
+Independent review and final validation are underway. The five new reference images need review from the integrated CI build before release.
 
 ### Known bugs
 
-None outstanding from the first two rounds. The authoring regression covers adjacent questions with the same drawing. The thumbnail regression checks a horizontal segment at 1× pixel density.
+The round-two public run caught a missed Reset tap after a swipe and an offline check after Chromium switched renderer. Lane E prevents the native fling on the board. The offline test now checks connectivity before the switch and again in the receiving renderer. It also asserts that the supplied HTML is the only HTTP request. Three local repeats of both checks passed. Awaiting integrated CI.
 
 ### Uncertain
 
@@ -32,6 +36,7 @@ Physical projector use and a lesson with students are outside this environment. 
 - [ADR-0283](adr/0283-presentation-board.md) → added the same median budget to a 150-object presentation in `apps/web/e2e/drag-frame.spec.ts` and CI image attachments to `flows-design.spec.ts` and `design-mobile.spec.ts`.
 - [ADR-0284](adr/0284-view-authoring.md) → added authoring helpers to the exact editor export list. The anchored save assertion in `apps/web/e2e/flows-views.spec.ts` also checks the measured canvas frame.
 - [ADR-0285](adr/0285-private-notes-and-recovery.md) → added `withoutNotes` to the existing exact `./views` list in `packages/kernel/test/exports.test.ts`. Every previous name remains required.
+- [ADR-0288](adr/0288-lessons-and-handouts.md) → `apps/web/e2e/shortlist.spec.ts` requires the 178 earlier entries and the six new lessons separately.
 
 ### Acceptance command output
 
@@ -77,6 +82,22 @@ Test Files  26 passed (26)
 ```
 
 Lane D `pnpm build` completed both builds with the large chunk warning. The packaged HTML equalled the single-file build byte for byte. The printed handout contained `PUBLICPOINT` and `PUBLICWRITING` and neither private marker.
+
+The separate [round-two CI](https://github.com/youseng/geomira/actions/runs/51891016077) passed verification and export compilation. Before reference images the public report recorded 1,636 passes, 2 skips and six failures, including four missing images and the two issues above.
+
+Targeted lane runs, Chromium 156.0.8078.79 on Linux, one worker. The single-file column used the release HTML through localhost, as managed Chromium blocked disk navigation here.
+
+```text
+        Vitest             Hosted                  Served single file
+E       43/43              public 30/30              9/9
+                           internal 9/9             9/9
+F       36/36              desktop, phone, PWA 24/24  6/6
+G       445/445            public 14/14              5/5
+```
+
+The updated radical axis tests passed 10/10. Across 1280×720 light and 320×664 dark, 76 drag and Reset trials passed. Each layout's six printed handouts yielded 21 diagrams, all 15 questions and zero private notes in `pdftotext`. The two TikZ variants compiled with `pdflatex` for each of the six lessons. Local Asymptote compilation was unavailable.
+
+The installed standalone Chromium app relaunched offline with a controlling service worker. Full screen, Freeze, End, Unfreeze and disconnect worked. The popup had zero scripts and no opener. Integrated build `65e1481e` passed two virtual-display rehearsals using hosted and single-file bytes. Separate laptop and projector windows used 1280×720 at 1× and 1920×1080 at 2×. The captured projector raster was 3840×2160. It remained byte-identical through dragging, drawing and reading ahead, after blank and resume, and again after reconnecting to a held view. The audience observer recorded placement instructions, public questions and blank text only. The editor contents survived exit.
 
 ### Requests
 

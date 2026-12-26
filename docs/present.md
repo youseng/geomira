@@ -3,6 +3,19 @@
 Choose **Present** beside **View**. On a phone, open **View → Present**. You can teach
 with any figure. A figure without saved views gives you one drawing to explore.
 
+## Teach a ready-made lesson
+
+1. Open **ISL Examples**. Under **Collection**, choose **Lessons**. Select
+   **Reflection of the orthocentre** and choose **Present**. Your work stays open in the editor.
+2. Invite a prediction about H′. Move A a little, then press **→** to show the circumcircle.
+   Keep moving A as the class checks its prediction.
+3. Go forward again. The question changes and the figure stays still. Pause for an answer
+   before revealing the angles. Continue through the last two views with the triangle acute.
+4. To finish, choose **⋯ → Exit**. After you stop sharing the screen, choose **Return to editor**.
+
+You can also teach the nine-point circle, Euler line, Simson line, Miquel point
+or radical axes. To edit or print a lesson, use **Open example** instead of **Present**.
+
 ## Try a two-view lesson
 
 Open a new drawing, paste this into **Text** and apply it. The first view asks the
@@ -64,6 +77,44 @@ You can keep teaching in the window if the browser declines full screen.
 **⋯** also has **Theme**, **Text size**, **Show saved drawing** and **Full screen**.
 The board remembers its own theme. Saved drawing starts hidden because it would
 otherwise appear over every view. Leaving browser full screen keeps the board up.
+
+## Try an idea on the board
+
+- **Move** (V) drags points. Switch on **⋯ → Ghost** to compare positions before and
+  after a drag. The previous figure appears in thin grey lines without labels.
+- **Pen** (P) draws in red, blue or green. A tap leaves a dot. **Undo drawing**
+  or Ctrl+Z removes the last stroke. Ink follows the figure when you pan or zoom.
+- **Laser** (L) points as you move the mouse or hold a finger or stylus down.
+- **Focus** (F) keeps the objects you tap at full strength. Tap one again to release it.
+  The rest of the drawing fades to 20% until you release the last object.
+
+On a small screen, open **⋯** for the tools. A new view clears the pen, pointer
+and focus. **Reset** also clears the comparison. To keep marks in the file, use
+**Draw** in the editor before the lesson and turn on **Show saved drawing**.
+
+## Use a second screen
+
+1. Set the computer to **extend** the desktop and verify the class cannot see your laptop.
+   If the screens are mirrored, stay on the ordinary board.
+2. In **⋯**, choose **Projector**. Allow pop-ups for Geomira if necessary. Move the new
+   window to the audience display. It should show only a placement instruction.
+   Double-click inside it to request full screen.
+3. Check the displays again before you choose **Show on projector** on the laptop.
+   The class gets the drawing and question. Your private screen adds a note, the next
+   drawing, the view list and elapsed time.
+4. Use **Freeze** before testing a construction or reading ahead. **Frozen** means the
+   audience still sees the earlier view. **Unfreeze** sends only the current frame.
+   **B** blanks the audience even when frozen. Returning restores the held view.
+5. If the audience window closes or reloads, **Disconnected** hides the private panel.
+   Use **Reconnect** and check the displays again, or **Continue on this screen**.
+   **⋯ → Stop projector** returns to a single board.
+
+## Print the views
+
+Open the drawing in the editor. Choose **Export → PDF handout… → Add all views**.
+Review the pages before printing. Consecutive matching diagrams share a caption with
+their distinct questions in order, so the six reflection views make four diagrams.
+The handout includes the reveals. Private notes stay out of the handout.
 
 ## Keep your notes private
 

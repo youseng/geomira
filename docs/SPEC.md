@@ -585,7 +585,7 @@ Only a completely parsed selected revision can resume its recovery identity.
 Partial startup opens a separate working copy, names omitted views and offers
 the exact original for download. Never infer identity by matching drawing text.
 
-### 12.1 Present (ADR-0282–0285)
+### 12.1 Present (ADR-0282–0288)
 The session keeps the original state by reference and uses a disposable editor for
 motion. Only non-label point drags, hover and viewport edits pass from board gestures
 to applyEdit. Temporary strokes and focus belong to the session. No presentation
@@ -618,6 +618,23 @@ a camera share a fit. Place labels against the union of presented objects.
 When changing views, fit displaced points down to one third of the original zoom
 and offer Fit if necessary. Never reframe a drag. Interpolate display primitives
 only. Respect reduced motion and finish on a press.
+
+The Pen, Laser, Focus and Ghost tools (ADR-0286) change only the presentation.
+Ink follows world coordinates. The laser is transient. Dim the complete background
+once to 20% so overlapping objects stay equally dim. Project the previous geometry
+through the current reveal and camera without text, labels or saved drawing.
+
+Projector (ADR-0287) opens a blank window. Wait for confirmation before showing
+the public board there or the private panel here. A portal receives only a projected
+frame at the destination size and pixel ratio. Keep the document, private notes,
+step list and next preview out of the frame. Freeze retains one frame and Unfreeze
+publishes the current one. On loss of the original window or document, hide private
+content, cancel gestures and require a decision before resuming.
+
+A bundled lesson (ADR-0288) can start a session without opening a replacement
+document. For a handout, strip private notes before taking the snapshot. Preserve
+the framing and question of each view. Join only adjacent matching pictures and
+include their distinct questions in order.
 
 ## 13. Scene and rendering (packages/scene)
 values + doc → SceneBuilder → Scene (world-coordinate primitives) → canvas | exporters.
