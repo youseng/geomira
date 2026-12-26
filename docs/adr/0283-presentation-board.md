@@ -46,9 +46,12 @@ asynchronous document switches and shortcuts independently of its canvas.
 
 The board can change dimensions and theme independently of the text and canvas the
 author returns to. The three desktop header references change with the new action beside
-View. In the internal build the claim entry moves to the next row at 1280 px, so
-the canvas fits the remaining height. Keep the phone header references and every
-existing pixel threshold. Add four public board references and the coach screen
+View. At 1280 px retain the 60 px header in both builds. The first layout put the claim
+field in a second row. This shortened every internal canvas and PNG by 29 px. Retain
+the same workspace by adjusting the gaps and secondary icons, wrapping the internal
+field only below 1241 px. Keep the Test button legible on both themes. Extend
+`flows-design.spec.ts` with the width and contrast checks. Keep the phone, canvas
+and exported image references and every existing pixel threshold. Add four public board references and the coach screen
 with only its running clock masked. Use the native CI attachments for all eight.
 
 The scene API,
