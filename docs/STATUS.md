@@ -1,6 +1,6 @@
 # STATUS
 
-## Contest archive (ADR-0290, ADR-0291, ADR-0293) • NOT ACCEPTED, integration in progress
+## Contest archive (ADR-0290, ADR-0291, ADR-0293) • ACCEPTED
 
 ### Done
 
@@ -13,7 +13,7 @@
 
 ### Not done
 
-Integrated validation remains. The selection is restricted to plane Euclidean geometry. No IMO took place in 1980. No main-paper problem from 1971 or 1972 or USAMO 2022 met this selection. The USA lists have no separate winter 2022 TST.
+The selection is restricted to plane Euclidean geometry. No IMO took place in 1980. No main-paper problem from 1971 or 1972 or USAMO 2022 met this selection. The USA lists have no separate winter 2022 TST.
 
 ### Known bugs
 
@@ -51,11 +51,26 @@ pnpm exec vitest run apps/web/test/{regional-*,historical-index,imo-examples,nat
    Duration  123.19s
 ```
 
+The [combined archive and presentation run](https://github.com/youseng/geomira/actions/runs/51925906718)
+at `90c2db33` passed verification, both full browser suites, exports and candidate assembly.
+[GUI review](https://github.com/youseng/geomira/actions/runs/51925906757) passed.
+
+```text
+✔ no dependency violations found (1634 modules, 10059 dependencies cruised)
+ Test Files  950 passed (950)
+      Tests  9774 passed (9774)
+   Duration  1011.45s
+pnpm build                         13.12s + 9.01s
+pnpm e2e                           1790 passed (40.6m)
+pnpm --filter @geomira/web build:claims   14.60s + 10.36s
+pnpm --filter @geomira/web e2e:claims     1607 passed (40.6m)
+```
+
 ### Requests
 
 No dependency changes.
 
-## Present (ADR-0282–0289) • NOT ACCEPTED, integration in progress
+## Present (ADR-0282–0289) • ACCEPTED
 
 Base: `9a75f34`. The maintainer accepted the three Commands stages before this work started.
 
@@ -92,7 +107,7 @@ In an additional integration run, drag a view by its thumbnail on a phone and im
 
 ### Not done
 
-Final integrated validation remains.
+Physical projector and classroom checks were deferred by agreement.
 
 ### Known bugs
 
@@ -104,7 +119,7 @@ check. The test now starts on an empty page supplied locally at the target origi
 checks offline status before loading the single file, after loading it and again after saving.
 The app still makes just one request for the locally supplied HTML. The local-file projector passed in round five. The internal header now keeps
 the full classroom title at the tested widths locally and in CI. The two updated desktop
-references have been reviewed. The next run checks them in the complete internal suite.
+references passed in the complete internal suite.
 
 ### Uncertain
 
@@ -323,6 +338,33 @@ between rounds five and six. The full title was visible in each. Compared with P
 actual captures, the workspace was identical and 27 pixels of Claims differed by one channel
 level. Commit `429d04e9` uses the two native captures directly with the existing seed mask and
 comparison limit.
+
+[Round seven](https://github.com/youseng/geomira/actions/runs/51925850302) at `694ae9b8` passed
+verification, exports and the public browser suite. Both updated internal screenshots matched.
+The internal run measured a maximum main-thread task of 17.844 ms against the 16 ms limit
+in `long-task.spec.ts:122`. The combined archive run above includes this revision and passed
+all five timing checks under the same limits.
+
+```text
+ Test Files  886 passed (886)
+      Tests  7556 passed (7556)
+   Duration  634.91s
+pnpm build                         11.81s + 8.43s
+pnpm e2e                           1731 passed (38.0m)
+pnpm --filter @geomira/web build:claims   13.86s + 10.48s
+pnpm --filter @geomira/web e2e:claims     1 failed, 4 did not run, 1544 passed (40.1m)
+```
+
+Local `pnpm verify` at `429d04e9`, before the status report in `694ae9b8`.
+
+```text
+✔ no dependency violations found (1630 modules, 10047 dependencies cruised)
+ Test Files  886 passed (886)
+      Tests  7556 passed (7556)
+   Duration  3195.38s
+Branches     : 90.17% ( 28430/31526 )
+Lines        : 98.07% ( 27959/28508 )
+```
 
 ### Requests
 
