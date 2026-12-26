@@ -19,6 +19,8 @@ import type { EditorState } from './state';
 export interface ViewPreview {
   readonly scene: Scene;
   readonly question: string;
+  /** Identical picture and framing, whether or not the question changes. */
+  readonly repeatsDrawing: boolean;
   readonly warnings: readonly string[];
 }
 
@@ -111,17 +113,14 @@ export function viewPreviews(s: EditorState): readonly ViewPreview[] {
     const warnings = unlistedLayers(s.doc, view);
     if (!drawn.length) warnings.push('This view is empty.');
     const last = s.doc.views[i - 1];
-    if (
-      last &&
-      lastQuestion === question &&
-      sameFraming(last, view) &&
-      sameDrawing(previous, drawn)
-    )
+    const repeatsDrawing =
+      last !== undefined && sameFraming(last, view) && sameDrawing(previous, drawn);
+    if (repeatsDrawing && lastQuestion === question)
       warnings.push(`Same drawing and question as view ${String(i)}.`);
     for (const g of gliders)
       if (visible.has(g.point) && !g.curves.some((id) => visible.has(id))) warnings.push(g.warning);
     previous = drawn;
     lastQuestion = question;
-    return { scene, question, warnings };
+    return { scene, question, repeatsDrawing, warnings };
   });
 }

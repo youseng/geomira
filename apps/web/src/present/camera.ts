@@ -38,7 +38,8 @@ export function sharedFraming(baseline: EditorState, size: Size, showSaved = fal
   return fitDrawing(presentScene(baseline, 'unframed', showSaved), size);
 }
 
-function savedCamera(view: SavedView | undefined, size: Size, shared: Viewport): Viewport {
+/** Keep the whole saved world rectangle on the board or in a handout diagram. */
+export function savedCamera(view: SavedView | undefined, size: Size, shared: Viewport): Viewport {
   if (!view?.viewport) return shared;
   const { frame, viewport } = view;
   if (!frame) return viewport;

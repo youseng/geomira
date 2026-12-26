@@ -60,6 +60,7 @@ interface Request {
   readonly editor: EditorState;
   readonly board: PresentStore | null;
   readonly trigger: HTMLElement | null;
+  readonly example: boolean;
 }
 
 function useEntry(store: EditorStore) {
@@ -82,9 +83,17 @@ function useEntry(store: EditorStore) {
       if (request || store.textDraft.presenting) return;
       const release = store.holdForPresent();
       const trigger =
-        document.querySelector<HTMLElement>('.present-trigger') ??
-        document.querySelector<HTMLElement>('.menu-view > button');
-      const r = { release, trigger, editor: figure ?? store.current(), board: null };
+        figure && document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : (document.querySelector<HTMLElement>('.present-trigger') ??
+            document.querySelector<HTMLElement>('.menu-view > button'));
+      const r = {
+        release,
+        trigger,
+        editor: figure ?? store.current(),
+        board: null,
+        example: !!figure,
+      };
       if (store.textDraft.unappliedText() !== null) set(r);
       else launch(r);
     },
@@ -110,11 +119,22 @@ function useEntry(store: EditorStore) {
   return { request, launch, begin, exit };
 }
 
-function Warning({ cancel, show }: { cancel: () => void; show: () => void }) {
+function Warning({
+  cancel,
+  show,
+  example,
+}: {
+  cancel: () => void;
+  show: () => void;
+  example: boolean;
+}) {
   return (
     <Modal title="Unapplied text" onClose={cancel}>
       <h2>Unapplied text</h2>
-      <p>Present will show the last valid figure. Your text draft will stay in the editor.</p>
+      <p>
+        Present will show the {example ? 'selected example' : 'last valid figure'}. Your text draft
+        will stay in the editor.
+      </p>
       <div className="actions actions-end">
         <button type="button" onClick={cancel}>
           Cancel
@@ -145,6 +165,7 @@ export function PresentationHost({ store, ready, phone, children }: Props) {
       <EditorSurface shown={!active}>{children}</EditorSurface>
       {request && !active && (
         <Warning
+          example={request.example}
           cancel={exit}
           show={() => {
             launch(request);

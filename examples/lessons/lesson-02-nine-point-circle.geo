@@ -1,0 +1,32 @@
+@version 1
+@title "Nine-point circle"
+@layer ring [visible=false]
+@layer feet [visible=false]
+@layer halves [visible=false]
+@view midpoints [layers=main,-ring,-feet,-halves] [ask="Which circle passes through the three side midpoints?"] [note="Drag A sideways. The midpoint of BC stays fixed. Invite someone to sketch the circle before revealing it."]
+@view circle [layers=main,ring,-feet,-halves] [note="Drag A up a little. The blue circle still passes through all three side midpoints."]
+@view askFeet [layers=main,ring,-feet,-halves] [ask="Where will the feet of the three altitudes lie?"] [note="Drag A while keeping the triangle acute. Ask the class to predict where the altitude from A will meet BC."]
+@view altitudes [layers=main,ring,feet,-halves] [note="Drag A to the right. The feet D, E and F stay on the blue circle. The altitudes meet at H."]
+@view askHalves [layers=main,ring,feet,-halves] [ask="Where are the midpoints of AH, BH and CH?"] [note="Drag A slowly. Ask the class to point halfway from each vertex to H before revealing X, Y and Z."]
+@view nine [layers=main,ring,feet,halves] [note="Drag A back to the left. X, Y and Z stay on the same circle as the side midpoints and the three altitude feet."]
+A = (-3, 8) [color=blue]
+B = (-5, 0)
+C = (5, 0)
+abc = polygon(A, B, C)
+M_a = midpoint(B, C) [color=blue]
+M_b = midpoint(C, A) [color=blue]
+M_c = midpoint(A, B) [color=blue]
+ν = ninepoint_circle(A, B, C) [color=blue, layers=ring]
+H = orthocenter(A, B, C) [layers=feet]
+D = foot(A, B, C) [color=orange, layers=feet]
+E = foot(B, C, A) [color=orange, layers=feet]
+F = foot(C, A, B) [color=orange, layers=feet]
+ad = segment(A, D) [color=gray, dash=dashed, layers=feet]
+be = segment(B, E) [color=gray, dash=dashed, layers=feet]
+cf = segment(C, F) [color=gray, dash=dashed, layers=feet]
+sd = mark_right(A, D, C) [layers=feet]
+se = mark_right(B, E, C) [layers=feet]
+sf = mark_right(C, F, B) [layers=feet]
+X = midpoint(A, H) [color=green, layers=halves]
+Y = midpoint(B, H) [color=green, layers=halves]
+Z = midpoint(C, H) [color=green, layers=halves]
