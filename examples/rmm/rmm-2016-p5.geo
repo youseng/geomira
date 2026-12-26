@@ -2,13 +2,15 @@
 @writeup "## RMM 2016 P5\n\nA convex hexagon $A_{1}B_{1}A_{2}B_{2}A_{3}B_{3}$ is inscribed in a circle $\\Omega$ of radius $R$. The diagonals $A_{1}B_{2}, A_{2}B_{3}$, and $A_{3}B_{1}$ concur at $X$. For $i=1,2,3$, let $\\omega_{i}$ be the circle tangent to the segments $XA_{i}$ and $XB_{i}$, and to the arc $A_{i}B_{i}$ of $\\Omega$ not containing other vertices of the hexagon; let $r_{i}$ be the radius of $\\omega_{i}$.\n(a) Prove that $R \\geq r_{1}+r_{2}+r_{3}$.\n(b) If $R=r_{1}+r_{2}+r_{3}$, prove that the six points where the circles $\\omega_{i}$ touch the diagonals $A_{1}B_{2}, A_{2}B_{3}, A_{3}B_{1}$ are concyclic.\n"
 @title "RMM 2016 P5"
 # Three circles inscribed between concurrent diagonals
+# The starting angles give equality in part (b) to numerical precision.
+# Drag X to explore part (a). Reopen the diagram to restore the starting angles.
 
 O = (0, 0) [hidden]
 Ω = circle(O, 5) [color=blue, label="Ω"]
 X = (1.2, -0.7)
 A_1 = on(Ω, 18)
-B_1 = on(Ω, 79)
-A_2 = on(Ω, 137)
+B_1 = on(Ω, 77.59045839964378)
+A_2 = on(Ω, 121.9747885307866)
 B_2 = intersect(Ω, line(A_1, X), other(A_1))
 A_3 = intersect(Ω, line(B_1, X), other(B_1))
 B_3 = intersect(Ω, line(A_2, X), other(A_2))
