@@ -42,7 +42,19 @@ it.each(['isl-2023-g8', 'imo-2023-p6'])(
   (id) => {
     const initial = trial(id);
     visible(initial.figure, ['U', 'V']);
-    for (const d of [initial, trial(id, { A_1: 0.08, B_1: 0.18 })]) {
+    const { doc, scene } = initial.figure;
+    const opening = { doc, scene: openingScene(doc.meta.title, scene) };
+    for (const size of [
+      { width: 390, height: 664 },
+      { width: 390, height: 415 },
+      { width: 720, height: 480 },
+    ]) {
+      const span = Math.min(size.width, size.height);
+      const side = initial.length('B', 'C');
+      expect(viewportFor(opening, size).zoom * side).toBeGreaterThan(span / 2);
+      expect(viewportFor(initial.figure, size).zoom * side).toBeLessThan(span / 4);
+    }
+    for (const d of [initial, trial(id, { A_1: 0.1 }), trial(id, { A_1: 0.08, B_1: 0.18 })]) {
       const total = d.angle('B', 'A_1', 'C') + d.angle('C', 'B_1', 'A') + d.angle('A', 'C_1', 'B');
       expect(total).toBeCloseTo(480, 8);
       expect(d.length('U', 'V')).toBeGreaterThan(0);

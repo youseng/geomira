@@ -4,19 +4,19 @@
 # Three points on the medians
 # Keep 120° < γ < 180° and A₁B₁C₁ scalene. The construction uses the half-angle at C₁.
 
-B = (-4, 0) [label_angle=270]
-C = (4, 0)
+B = (-2.9, -2.3) [label_angle=307]
+C = (3.5, 2.5)
 A = rotate(C, B, 60)
 abc = polygon(A, B, C)
 
-A_1 = on(segment(midpoint(B, C), A), 3/100) [label_angle=225, label_dist=5]
-B_1 = on(segment(midpoint(C, A), B), 6/25) [label_angle=45, label_dist=12]
+A_1 = on(segment(midpoint(B, C), A), 7/100) [label_angle=262, label_dist=5]
+B_1 = on(segment(midpoint(C, A), B), 39/200) [label_angle=82, label_dist=12]
 M = midpoint(A, B) [hidden]
 γ = 480 - angle(B, A_1, C) - angle(C, B_1, A)
-C_1 = divide(M, C, 1/(sqrt(3)*tan(γ/2))) [label_angle=155, label_dist=30]
-A_2 = intersect(line(B, C_1), line(C, B_1)) [label_angle=155, label_dist=17]
+C_1 = divide(M, C, 1/(sqrt(3)*tan(γ/2))) [label_angle=192, label_dist=30]
+A_2 = intersect(line(B, C_1), line(C, B_1)) [label_angle=180, label_dist=8]
 B_2 = intersect(line(C, A_1), line(A, C_1))
-C_2 = intersect(line(A, B_1), line(B, A_1)) [label_angle=270, label_dist=24]
+C_2 = intersect(line(A, B_1), line(B, A_1)) [label_angle=307, label_dist=24]
 u = segment(B, A_2) [color=gray]
 v = segment(C, A_2) [color=gray]
 w = segment(C, B_2) [color=gray]
