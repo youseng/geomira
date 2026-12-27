@@ -5,7 +5,9 @@ import type { ToolId } from '@geomira/editor/tool-state';
 import type { ToolUI } from '@geomira/editor/tools';
 import { placeCard } from './card-place';
 import { ToolIcon } from './icons';
+import { PointerLeave } from './menu-hover';
 import { roveFocus } from './roving';
+import { timeout } from './schedule';
 import { boxOf, type ToolCardControl } from './tool-card';
 import { toolDescription } from './ToolCard';
 
@@ -15,6 +17,8 @@ export interface FamilyMenuProps {
   readonly current: ToolId | undefined;
   /** The family's button: the menu opens beside it and gives the focus back to it. */
   readonly from: HTMLElement;
+  /** Opened by a press or a key: it takes the focus. Else it closes when the mouse leaves it. */
+  readonly kept: boolean;
   readonly horizontal: boolean;
   readonly card: ToolCardControl | undefined;
   /** A kept tool card is open over the menu: Escape and presses are the card's. */
@@ -46,7 +50,7 @@ function useDismissal(p: FamilyMenuProps, ref: RefObject<HTMLElement | null>) {
       e.preventDefault();
       e.stopPropagation();
       latest.current.onClose();
-      latest.current.from.focus({ preventScroll: true });
+      if (latest.current.kept) latest.current.from.focus({ preventScroll: true });
       latest.current.card?.close();
     };
     const press = (e: PointerEvent) => {
@@ -66,6 +70,35 @@ function useDismissal(p: FamilyMenuProps, ref: RefObject<HTMLElement | null>) {
   }, [ref]);
 }
 
+/** A menu the mouse opened closes when the mouse has left it, its button and its card. */
+function useMouseLeave(p: FamilyMenuProps, ref: RefObject<HTMLElement | null>) {
+  const latest = useRef(p);
+  latest.current = p;
+  const { kept } = p;
+  useEffect(() => {
+    if (kept) return;
+    const leave = new PointerLeave(timeout, () => {
+      // A card kept meanwhile holds the menu: the next move decides again.
+      if (latest.current.cardHeld) return;
+      latest.current.card?.close();
+      latest.current.onClose();
+    });
+    const move = (e: PointerEvent) => {
+      if (latest.current.cardHeld || inside(e.target, ref.current, latest.current.from))
+        leave.over('menu');
+      else {
+        const palette = e.target instanceof Element && e.target.closest('.palette') !== null;
+        leave.over(palette ? 'palette' : 'outside');
+      }
+    };
+    window.addEventListener('pointermove', move, true);
+    return () => {
+      leave.stop();
+      window.removeEventListener('pointermove', move, true);
+    };
+  }, [kept, ref]);
+}
+
 /**
  * The tools of a palette button (ADR-0315): beside the palette, or above the strip of a phone.
  * Each row has the tool's icon, name and key, and the tool card on hover, focus, a right click
@@ -81,15 +114,16 @@ export function FamilyMenu(p: FamilyMenuProps) {
     const view = { width: window.innerWidth, height: window.innerHeight };
     setPlace(placeCard(boxOf(from), { width: el.offsetWidth, height: el.offsetHeight }, view));
   }, [from]);
-  const placed = place !== null;
+  const focused = place !== null && p.kept;
   useEffect(() => {
-    // A hidden element takes no focus: wait for the place.
-    if (!placed) return;
+    // A hidden element takes no focus: wait for the place. The mouse alone moves no focus.
+    if (!focused) return;
     const rows = ref.current;
     const row = rows?.querySelector<HTMLElement>('[aria-checked="true"]');
     (row ?? rows?.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true });
-  }, [placed]);
+  }, [focused]);
   useDismissal(p, ref);
+  useMouseLeave(p, ref);
   const back = horizontal ? 'ArrowDown' : 'ArrowLeft';
   return (
     <div

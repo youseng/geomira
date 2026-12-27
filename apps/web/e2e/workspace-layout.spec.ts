@@ -210,8 +210,8 @@ test.describe('desktop', () => {
   test('the tool card shows the picks and the result', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const errors = await openApp(page);
-    const tools = page.getByRole('toolbar', { name: 'Tools', exact: true });
-    await tools.getByRole('button', { name: 'Circumcenter', exact: true }).hover();
+    // ADR-0315: a button with a menu opens it under a resting mouse; its rows show the cards.
+    await (await toolRow(page, 'Circumcenter')).hover();
     const picture = page.getByRole('tooltip').locator('svg.tool-demo');
     await expect(picture).toBeVisible();
     await expect(picture.locator('[data-pick]')).toHaveCount(3);

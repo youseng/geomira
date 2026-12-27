@@ -186,8 +186,10 @@ Click or drag near a curve or crossing, then choose **Snap point**. The numerica
 The palette has twenty buttons, each for a family of related tools: Move, Point, Intersection,
 Midpoint, Segment, Line, Perpendicular, Foot, Angle bisector, Circle, Triangle centers, Triangle
 circles, Tangent, Transform, Inversion, Conic, Projective, Conditions, Marks and Measure. A button
-shows the tool you last used in its family, and a click starts it. For the others, open the
-button's menu: click the small arrow at its right edge, click the button again, or right-click it.
+shows the tool you last used in its family, and a click starts it. For the others, rest
+the mouse on the button: its menu opens, and one click takes a tool from it. It opens sooner on the
+small arrow at the right edge and closes when the mouse leaves. A click on the arrow, a second
+click on the button or a right click keeps the menu open. Hover over a tool there for its card.
 On a touch screen tap the button again or hold it. The menu shows each tool's icon, name and key.
 The buttons keep their place while you work, and this browser remembers what each one shows.
 

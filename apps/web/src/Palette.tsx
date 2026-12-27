@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useState, type ReactNode } from 'react';
+import { useCallback, useLayoutEffect, useState, type PointerEvent, type ReactNode } from 'react';
 import { chooseTool } from '@geomira/editor/selection-tool';
 import type { EditorState } from '@geomira/editor/state';
 import { familyFace, type ToolFamily, type ToolFamilyId } from '@geomira/editor/tool-families';
@@ -10,7 +10,9 @@ import { DISCOVERY_ACTIONS, type Discover } from './discovery-commands';
 import { DiscoveryPalette } from './DiscoveryPalette';
 import { FamilyMenu } from './FamilyMenu';
 import { ToolIcon } from './icons';
+import { ARROW_REST_MS, PointerRest, REST_MS } from './menu-hover';
 import { roveFocus } from './roving';
+import { timeout } from './schedule';
 import type { EditorStore } from './store';
 import type { CardHandlers, ToolCardControl } from './tool-card';
 import { toolDescription } from './ToolCard';
@@ -39,6 +41,8 @@ export interface PaletteProps {
 interface OpenMenu {
   readonly id: ToolFamilyId;
   readonly from: HTMLElement;
+  /** Opened by a press or a key and kept until dismissed; else it follows the mouse. */
+  readonly kept: boolean;
 }
 
 /** The open menu; a tool chosen or a pick made by any way, a key included, closes it. */
@@ -48,32 +52,40 @@ function useFamilyMenu(state: EditorState) {
   useLayoutEffect(() => {
     setMenu(null);
   }, [tool, toolState]);
+  // A click on the arrow the mouse already opened the menu from keeps the menu.
   const toggle = (id: ToolFamilyId, from: HTMLElement) => {
-    setMenu((old) => (old?.id === id ? null : { id, from }));
+    setMenu((old) => (old?.id === id && old.kept ? null : { id, from, kept: true }));
+  };
+  const open = (id: ToolFamilyId, from: HTMLElement) => {
+    setMenu({ id, from, kept: true });
+  };
+  const rest = (id: ToolFamilyId, from: HTMLElement) => {
+    setMenu((old) => (old?.id === id ? old : { id, from, kept: old?.kept === true }));
   };
   const close = useCallback(() => {
     setMenu(null);
   }, []);
-  return { menu, setMenu, toggle, close };
+  return { menu, open, toggle, rest, close };
 }
 
 /**
  * The tool palette (ADR-0315; on a phone a strip along the bottom): a button for each family of
  * tools (packages/editor tool-families), showing the family's active or last used tool with its
- * shortcut. A click starts that tool. The arrow, a second click, a right click, a held touch or
- * the arrow key pointing at the menu opens the family's menu. A button's accessible name is its
- * tool's label, inside a group named by the family. The buttons share one tab stop.
+ * shortcut. A click starts that tool. The mouse resting on the button, a click on its arrow, a
+ * second click, a right click, a held touch or the arrow key pointing at the menu opens the
+ * family's menu. A button's accessible name is its tool's label, inside a group named by the family. The
+ * buttons share one tab stop.
  */
 export function Palette(p: PaletteProps) {
   const { state, store, card, onChoose, used = {} } = p;
   const horizontal = useViewport().width <= 760;
-  const { menu, setMenu, toggle, close } = useFamilyMenu(state);
+  const { menu, open, toggle, rest, close } = useFamilyMenu(state);
   const choose = (id: ToolId) => {
     close();
     if (onChoose !== undefined) onChoose(id);
     else store.run((s, env) => chooseTool(s, id, env));
   };
-  const open = AVAILABLE_FAMILIES.find((f) => f.id === menu?.id);
+  const shown = AVAILABLE_FAMILIES.find((f) => f.id === menu?.id);
   return (
     <>
       <nav className={`palette${p.names === true ? ' with-names' : ''}`} aria-label="Tool palette">
@@ -85,7 +97,13 @@ export function Palette(p: PaletteProps) {
           menu={menu}
           onChoose={choose}
           onToggle={toggle}
-          onOpen={setMenu}
+          onOpen={open}
+          onRest={(id, from) => {
+            // A card kept open is being read or used: the menu under it stays.
+            if (p.cardHeld === true) return;
+            card?.close();
+            rest(id, from);
+          }}
         />
         {!horizontal && p.own}
         {p.onNames && (
@@ -94,12 +112,13 @@ export function Palette(p: PaletteProps) {
           </button>
         )}
       </nav>
-      {menu !== null && open !== undefined && (
+      {menu !== null && shown !== undefined && (
         <FamilyMenu
           key={menu.id}
-          family={open}
-          current={familyFace(open, state.tool, used[open.id])?.id}
+          family={shown}
+          current={familyFace(shown, state.tool, used[shown.id])?.id}
           from={menu.from}
+          kept={menu.kept}
           horizontal={horizontal}
           card={card}
           cardHeld={p.cardHeld === true}
@@ -116,13 +135,15 @@ interface FamiliesProps extends PaletteProps {
   readonly menu: OpenMenu | null;
   readonly onChoose: (id: ToolId) => void;
   readonly onToggle: (id: ToolFamilyId, from: HTMLElement) => void;
-  readonly onOpen: (menu: OpenMenu) => void;
+  readonly onOpen: (id: ToolFamilyId, from: HTMLElement) => void;
+  readonly onRest: (id: ToolFamilyId, from: HTMLElement) => void;
 }
 
 /** The families' buttons, then the two searches of Discovery when it is on. */
 function Families(p: FamiliesProps) {
   const { state, card, horizontal, menu, onDiscover, used = {} } = p;
   const [focus, setFocus] = useState<string>('move');
+  const [rest] = useState(() => new PointerRest(timeout));
   const actions = onDiscover === undefined ? [] : DISCOVERY_ACTIONS;
   const stops: readonly string[] = [...AVAILABLE_FAMILIES, ...actions].map((x) => x.id);
   const stop = stops.includes(focus) ? focus : stops[0];
@@ -154,8 +175,12 @@ function Families(p: FamiliesProps) {
             p.onToggle(f.id, from);
           }}
           onOpen={(from) => {
-            p.onOpen({ id: f.id, from });
+            p.onOpen(f.id, from);
           }}
+          onRest={(from) => {
+            p.onRest(f.id, from);
+          }}
+          rest={rest}
         />
       ))}
       {onDiscover !== undefined && actions.length > 0 && (
@@ -182,14 +207,51 @@ interface FamilyButtonProps {
   readonly onChoose: (id: ToolId) => void;
   readonly onToggle: (from: HTMLElement) => void;
   readonly onOpen: (from: HTMLElement) => void;
+  readonly onRest: (from: HTMLElement) => void;
+  /** The wait before the mouse resting on a button opens its menu: one for the palette. */
+  readonly rest: PointerRest;
 }
 
-/** While a menu is open the pointer passing over the palette opens no card over it. */
-function cardHandlers(p: FamilyButtonProps, face: ToolUI): Partial<CardHandlers> {
-  if (p.card === undefined) return {};
-  const many = p.family.tools.length > 1;
-  const all = many ? p.card.bindMenu(face.id, p.onOpen) : p.card.bind(face.id);
-  return p.menuOpen === undefined ? all : { ...all, onPointerEnter: () => undefined };
+/** Waits for the mouse to rest here; a finger, a pen or a drag opens nothing this way. */
+function waitOn(p: FamilyButtonProps, e: PointerEvent, ms: number, from: HTMLElement): void {
+  if (e.pointerType !== 'mouse' || e.buttons !== 0) return;
+  p.rest.enter(e.clientX, e.clientY, ms, () => {
+    p.onRest(from);
+  });
+}
+
+/**
+ * A button without a menu shows its tool's card, but not over an open menu. One with a menu opens
+ * that instead when the mouse rests on it: its rows show the cards. A press ends the wait until
+ * the mouse comes back, so a click that starts the tool opens nothing. Going to the arrow
+ * waits again, after a press too.
+ */
+function familyHandlers(p: FamilyButtonProps, face: ToolId): Partial<CardHandlers> {
+  const { card, rest } = p;
+  if (p.family.tools.length === 1) {
+    const all: Partial<CardHandlers> = card?.bind(face) ?? {};
+    return p.menuOpen === undefined ? all : { ...all, onPointerEnter: () => undefined };
+  }
+  const all: Partial<CardHandlers> = card?.bindMenu(face, p.onOpen) ?? {};
+  return {
+    ...all,
+    onPointerEnter: (e) => {
+      const from = e.currentTarget;
+      waitOn(p, e, REST_MS, from);
+    },
+    onPointerMove: (e) => {
+      rest.move(e.clientX, e.clientY);
+      all.onPointerMove?.(e);
+    },
+    onPointerLeave: () => {
+      rest.stop();
+      all.onPointerLeave?.();
+    },
+    onPointerDown: (e) => {
+      rest.stop();
+      all.onPointerDown?.(e);
+    },
+  };
 }
 
 function FamilyButton(p: FamilyButtonProps) {
@@ -197,7 +259,7 @@ function FamilyButton(p: FamilyButtonProps) {
   if (face === undefined) return null;
   const many = f.tools.length > 1;
   const pressed = active === face.id;
-  const handlers = cardHandlers(p, face);
+  const handlers = familyHandlers(p, face.id);
   return (
     <div className="pgroup" role="group" aria-label={f.label}>
       <h4 aria-hidden="true">{f.short}</h4>
@@ -234,8 +296,25 @@ function FamilyButton(p: FamilyButtonProps) {
           {keyCap(face.key)}
         </span>
         <span className="sr-only">{face.label}</span>
-        {many && <span className="menu-arrow" aria-hidden="true" />}
+        {many && <MenuArrow {...p} />}
       </button>
     </div>
+  );
+}
+
+/** The strip that opens the menu at a click: the mouse resting on it need not wait as long. */
+function MenuArrow(p: FamilyButtonProps) {
+  return (
+    <span
+      className="menu-arrow"
+      aria-hidden="true"
+      onPointerEnter={(e) => {
+        const from = e.currentTarget.closest('button');
+        if (from !== null) waitOn(p, e, ARROW_REST_MS, from);
+      }}
+      onPointerLeave={() => {
+        p.rest.pace(REST_MS);
+      }}
+    />
   );
 }

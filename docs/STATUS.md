@@ -7,6 +7,7 @@
 - The palette has 20 buttons in place of 82. Each stands for a family of tools and opens a menu of them. Every tool is in exactly one family and every family lies inside one of the older groups → `packages/editor/test/tool-families.test.ts`.
 - A button shows the active tool of its family, else the last one used there, else the first. The last tools are read back validated from this browser's preferences → `apps/web/test/palette-notices.test.tsx`.
 - The arrow, a second click, a right click, a held touch and the keyboard open the menu. A press on the canvas closes it and still counts as the pick. A key or a search changes the button too, over a reload, and no button moves → `apps/web/e2e/palette-families.spec.ts`.
+- The menu also opens when the mouse rests on a button, sooner on its arrow, so another tool takes one click. Passing over the palette opens nothing, the menu takes no focus from what is being typed and it closes when the mouse leaves → `apps/web/test/menu-hover.test.ts`, `apps/web/e2e/palette-families.spec.ts`.
 - With nothing pinned and no own tools, the whole palette is in view at 1366 × 768 and 1366 × 630 → `apps/web/e2e/palette-families.spec.ts`.
 - Pinning from a menu's row, with recent tools only in the empty **Find a tool** field → `apps/web/e2e/palette-workspace.spec.ts`.
 - Search, tool cards and the manual's reference name the family where a tool is found → `apps/web/test/discovery-commands.test.tsx`, `apps/web/e2e/flows-findtools.spec.ts`.
@@ -15,6 +16,7 @@
 ### Not done
 
 - Four manual pictures are retaken (`pin`, `recipe-steps`, `number`, `phone`). The other pictures that include the palette still show the old one beside their figure. The text of the pages is up to date.
+- The waits of 300 ms, 120 ms and 400 ms are estimates. No student or coach has tried the palette yet.
 - Firefox and WebKit are not installed on the machine that ran the checks below. Only CI covers them.
 
 ### Known bugs

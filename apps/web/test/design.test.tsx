@@ -43,6 +43,7 @@ describe('the tool palette', () => {
       renderToString(
         <FamilyMenu
           {...{ family, from, current: family.tools[0]?.id, horizontal: false, card: undefined }}
+          kept
           cardHeld={false}
           onChoose={() => undefined}
           onClose={() => undefined}

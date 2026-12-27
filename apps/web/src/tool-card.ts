@@ -49,8 +49,9 @@ export interface ToolCardControl {
   /** The handlers of one tool's button; the same object for the same tool (memoised bars). */
   readonly bind: (tool: ToolId) => CardHandlers;
   /**
-   * The handlers of a palette button with a menu (ADR-0315): its card passes as a tool's does,
-   * but what would keep the card (a right click, Shift+F10, a held touch) opens the menu.
+   * The handlers of a palette button with a menu (ADR-0315): the focus shows its card as a
+   * tool's does, but what would keep the card (a right click, Shift+F10, a held touch) opens
+   * the menu. The palette lets a resting mouse open it too.
    */
   readonly bindMenu: (tool: ToolId, open: (from: HTMLElement) => void) => CardHandlers;
   /** Whether the click now arriving ends a held touch that opened the card (then it is no choice). */

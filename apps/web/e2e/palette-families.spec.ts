@@ -73,6 +73,76 @@ test.describe('on a computer', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the mouse resting on a button opens the menu: one click takes a tool of it', async ({
+    page,
+  }) => {
+    const errors = await openApp(page);
+    // A left button: the way to its menu crosses the right column.
+    const centers = familyButton(page, 'Incenter');
+    const field = page.getByLabel('Command', { exact: true });
+    await field.fill('A = (0, 0)');
+    const arrow = await box(centers.locator('.menu-arrow'));
+    const y = arrow.y + arrow.height / 2;
+    // Passing over the buttons opens nothing.
+    await page.mouse.move(arrow.x - 200, y);
+    await page.mouse.move(arrow.x + 400, y, { steps: 12 });
+    await page.waitForTimeout(300);
+    await expect(menu(page)).toHaveCount(0);
+
+    await page.mouse.move(arrow.x + arrow.width / 2, y);
+    await expect(menu(page)).toBeVisible();
+    // It takes no focus from what is being typed, and starts no tool.
+    await expect(field).toBeFocused();
+    await expect(status(page)).toContainText('Move');
+    const row = page.getByRole('menuitemradio', { name: 'Incenter', exact: true });
+    const at = await box(row);
+    await page.mouse.move(at.x + 40, at.y + at.height / 2, { steps: 15 });
+    await expect(menu(page)).toHaveAccessibleName('Triangle centers');
+    // Resting on a row shows the tool's card, beside the menu.
+    const card = page.getByRole('tooltip');
+    await expect(card).toContainText('Incenter');
+    const m = await box(menu(page));
+    expect((await box(card)).x).toBeGreaterThanOrEqual(m.x + m.width);
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(menu(page)).toHaveCount(0);
+    await expect(status(page)).toContainText('Incenter');
+    expect(errors).toEqual([]);
+  });
+
+  test('a menu the mouse opened closes when it leaves; a click on the arrow keeps it', async ({
+    page,
+  }) => {
+    const errors = await openApp(page);
+    const circle = familyButton(page, 'Arc (3 points)');
+    // A click starts the tool and opens nothing while the mouse stays on the button.
+    await circle.click();
+    await page.waitForTimeout(700);
+    await expect(menu(page)).toHaveCount(0);
+    const board = await box(page.getByLabel('Geometry canvas'));
+    const away = () => page.mouse.move(board.x + board.width - 40, board.y + 60);
+    await circle.locator('.menu-arrow').hover();
+    await expect(menu(page)).toBeVisible();
+    await away();
+    await expect(menu(page)).toHaveCount(0);
+
+    await circle.hover();
+    await expect(menu(page)).toBeVisible();
+    await circle.locator('.menu-arrow').click();
+    await expect(page.getByRole('menuitemradio', { name: 'Circle (center, point)' })).toBeFocused();
+    await away();
+    await page.waitForTimeout(700);
+    await expect(menu(page)).toBeVisible();
+    // Resting on another arrow goes to that menu.
+    await familyButton(page, 'Ray').locator('.menu-arrow').hover();
+    await expect(menu(page).getByRole('menuitemradio')).toHaveCount(2);
+    await familyButton(page, 'Ray').locator('.menu-arrow').click();
+    await expect(menu(page)).toHaveCount(0);
+    await page.waitForTimeout(300);
+    await expect(menu(page)).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
   test('a press on the canvas with the menu open closes it and is the pick', async ({ page }) => {
     const errors = await openApp(page);
     for (const l of ['A = (0, 0)', 'B = (4, 0)']) await command(page, l);

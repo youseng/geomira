@@ -27,7 +27,7 @@ Open a closed panel with **View → Show panels** or the **Figure panels** butto
 
 **Ctrl+K** or **⌘K** focuses **Find a tool**. The empty field shows recent choices. Search using a label, identifier, alias, initials, operation or center number. Try `pb`, `circumcentre`, `Lemoine` or `X(8)`. Navigate with the arrows and confirm with **Enter**. The [full palette](palette.html) gives every pick order.
 
-Hover over a tool or give it keyboard focus to preview the steps and text form. Right-click, use **Shift+F10** or hold a touch to keep the card open. Choose **Pin to quick bar** for a regular tool. The bar keeps up to eight pins. Use the card again to unpin. For a tool in a button’s menu, open the menu first and right-click its row. Click the small arrow on a button, or the button again, for the menu. Each button remembers the tool you used last.
+Rest the mouse on a palette button to open the menu of its related tools. Hover over a tool there or give it keyboard focus to preview the steps and text form. Right-click, use **Shift+F10** or hold a touch to keep the card open. Choose **Pin to quick bar** for a regular tool. The bar keeps up to eight pins. Use the card again to unpin. For a tool in a button’s menu, open the menu first and right-click its row. A click on the small arrow, or a second click on the button, keeps the menu open. Each button remembers the tool you used last.
 
 ![The Second intersection tool card shows its three picks, command and Pin to quick bar](../manual/pin.png 'Right-clicking keeps the tool card open. Pin a tool to keep it above the palette.')
 

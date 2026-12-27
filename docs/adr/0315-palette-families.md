@@ -38,7 +38,7 @@ took two clicks. With 82 tools, scrolling to a tool costs more than that.
 2. A button shows its family's active tool, else the last one used there, else the first. A click
    starts that tool. The last tools are workspace preferences (`used`, validated on read), set by
    a click, a key, a search or a pin alike.
-3. The menu opens from the arrow along the button's right edge, a second click on the button of the
+3. The menu opens when the mouse rests on the button (decision 14), from the arrow along the button's right edge, a second click on the button of the
    active tool, a right click, a held touch, Shift+F10 or the arrow key that points at it. A narrow
    arrow is no target for a finger, so on touch it only marks that there is a menu. The menu lists
    icon, name and key, opens beside the palette (above a phone's strip) and is a `menu` of
@@ -65,6 +65,20 @@ took two clicks. With 82 tools, scrolling to a tool costs more than that.
     View menu is a heading under the rule and no longer breaks it. The first-use card has quieter
     text and even spacing.
 
+### Menus under the mouse
+
+14. Another tool of a family should take one click. The menu therefore opens when the mouse rests
+    300 ms on a button, or 120 ms on its arrow, where it is likely meant. The wait starts again
+    with every move of 4 px, so a pointer that passes over the palette opens nothing, also on its
+    way from the left column to a menu. The menu closes 400 ms after the mouse has left it, its
+    button and its card. The times are estimates and are constants in `apps/web/src/menu-hover.ts`.
+    - It takes no focus, so typing goes on, and starts no tool.
+    - A click on the arrow keeps a menu that the mouse opened instead of closing it.
+    - A click that starts the button's tool ends the wait until the mouse comes back.
+    - With a menu open, resting on another button goes to its menu.
+    - The rows show the tool cards. A button with a menu shows its own only for the keyboard focus.
+    - A finger or a pen opens nothing this way. A tap again or a hold stays.
+
 This replaces decisions 1 (as the palette's layout), 2 and 3 of ADR-0091, the recent tools of
 ADR-0089 decision on the quick bar and of ADR-0275 decision 14, the scroll anchor of ADR-0101, and
 "before the palette" in ADR-0280 on wide screens.
@@ -72,7 +86,9 @@ ADR-0089 decision on the quick bar and of ADR-0275 decision 14, the scroll ancho
 ## Consequences
 
 - Tools, keys, help, search order and the file format do not change.
-- A tool that is not on its button takes two clicks. The key and the search still take none.
+- A tool that is not on its button takes a short wait and one click, or two clicks without the
+  mouse resting. The key and the search still take none.
+- The menu can cover a figure's left side while the mouse rests on the palette.
 - Changed frozen tests keep what they checked about the tools and read it through the menus:
   - `packages/editor/test/exports.test.ts`: the new module's names;
   - `apps/web/test/design.test.tsx`: every tool once, named and described, now in the menus;
@@ -89,6 +105,8 @@ ADR-0089 decision on the quick bar and of ADR-0275 decision 14, the scroll ancho
 
 - 18 families with midpoint and arc midpoint, the four lines, and perpendicular, parallel, foot and
   bisector each in one button: one row shorter, but the most used tools would share buttons.
+- Opening the menu only from the arrow under the mouse: 18 px are hard to stop on.
+- Opening it as soon as the mouse is over a button: it would flash on the way to the canvas.
 - Opening the menu on every click: it would cover the canvas each time the shown tool is wanted.
 - A beginner and an advanced palette: hidden tools are not found.
 - Keeping the recent tools: they repeat what the buttons remember, move the others and do not fit.
