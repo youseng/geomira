@@ -16,6 +16,10 @@ Retain the original working document and unsaved draft if conversion fails or th
 user cancels. A later file selection or edit invalidates stale work. Use normal
 recovery and **Save / Download .geo**. This introduces no new native file version.
 
+Keep the report keyboard-scrollable. Give the replacement and cancellation
+controls room before sizing the list of skipped objects. On small screens,
+keep the actions visible when the remaining dialog content scrolls.
+
 ### Conversion
 
 - Read one root `geogebra.xml` from a standard stored or deflated ZIP. Check both

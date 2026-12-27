@@ -96,8 +96,16 @@ Across the additional files the importer skipped 22 checkboxes, 13 text objects 
 
 In total, 46 of the 57 files transferred every source object. Together they exercise 24 command names, including commands that the importer reports as unsupported. Of 1,620 source objects, 1,521 transferred. All 560 small edits moved the intended point and left the imported objects defined. The 204 path checks covered 80 circle, 60 line, 46 segment and 18 conic positions. These are results for the listed examples only.
 
+### Relations after a save and an edit
+
+A separate calculation loaded all 57 browser conversions from their saved `.geo` files. Each file reprinted identically. Of the 1,521 imported objects, 1,501 were compared against saved coordinates, line equations, conic matrices or angle values in the source XML. The other 20 were polygons checked using their vertices and sides.
+
+For each construction, the check read the input labels and command from the XML and tested the corresponding geometric relation with independent calculations. For instance, it checked both incidences and path bounds for an intersection, the focus and directrix equation for a parabola and the distance from each circle center for a common tangent. For a tangent to a general conic it checked the discriminant after substituting the line into the quadratic.
+
+The checks passed at 1,332 initial outputs and 13,100 output instances across 560 edits. The free-point editor rounds its target coordinates to thousandths. The independent check uses those rounded inputs and a normalized tolerance of one part per million. An incidence check can pass for either of two intersections. The saved coordinates identify the initial branch, and the motion test does not establish continuity across a tangency.
+
 ### Spacing in the additional drawings
 
 At the same five sizes the 26 drawings produced 130 views and 950 labels. Before the caption and line placement changes, eight captions ran off the view, 50 pairs of label boxes overlapped and 31 boxes touched dots. Afterward no caption ran off the view. The symmedian diagram now shows its coordinate labels using radicals and parentheses. In the Steiner conic drawing the names of the lines no longer overlap.
 
-Three pairs of point labels still overlap and eight boxes touch point disks in six views of the isogonal, Feuerbach and Steiner conic drawings. A separate proximity check flags 46 names whose box center is nearer another dot. The boxes estimate the ink, so a flag alone cannot tell whether the label is legible. Across both groups, 268 of 285 views have no clipping, label overlaps or point contacts by the box test.
+Three pairs of point labels still overlap and eight boxes touch point disks in six views of the isogonal, Feuerbach and Steiner conic drawings. A separate proximity check flags 46 names whose box center is nearer another dot. The boxes estimate the ink, so a flag alone cannot tell whether the label is legible. Across both groups, 268 of 285 views have no clipping, label overlaps or point contacts by the box test. Long captions can still cross a line or arc on a narrow screen. The check excludes those strokes. Drag a caption to adjust its position.

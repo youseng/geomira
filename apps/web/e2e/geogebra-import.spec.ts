@@ -163,3 +163,35 @@ test('an unchecked teaching checkbox keeps a solution point hidden after import 
   await expectSavedFigure(page, 'Lesson');
   await expect(await textArea(page)).toHaveValue(/M = midpoint\(A, B\).*hidden/u);
 });
+
+test('a long import report leaves the replacement and cancel buttons fully visible on phones', async ({
+  page,
+}) => {
+  const errors = await openApp(page, './index.html');
+  await command(page, 'R=(4,9)');
+  await expectSavedFigure(page);
+  const extras = Array.from({ length: 40 }, (_, i) => image(i)).join('');
+  const file = archive('Conic.ggb', points + extras, 8, '<spreadsheetView/>');
+  const dialog = await choose(page, file);
+  const report = dialog.getByRole('region', { name: 'Import report' });
+  await expect(report).toBeVisible();
+  for (const [width, height] of [
+    [390, 664],
+    [360, 566],
+    [320, 568],
+    [568, 320],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const name of ['Download current valid figure', 'Import and replace', 'Cancel']) {
+      const control = dialog.getByRole('button', { name, exact: true });
+      await expect(control).toBeInViewport({ ratio: 1 });
+    }
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(
+      await report.evaluate((el) => el.clientHeight >= 72 && el.scrollHeight > el.clientHeight),
+    ).toBe(true);
+  }
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

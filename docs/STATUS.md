@@ -112,6 +112,19 @@ e2e/geogebra-import.spec.ts -g 'unchecked teaching'
   2 passed (1.3m)
 ```
 
+At 390 × 664, a long report showed only part of the action row. The mobile test failed with `Received: viewport ratio 0.53125` for **Import and replace**. The report can now shrink to keep all the actions visible. The two focused browser tests cover draft recovery, scrolling and the controls at 390 × 664, 360 × 566, 320 × 568 and 568 × 320.
+
+```text
+packages/scene/test/*label*.test.ts packages/scene/test/angle-spacing.test.ts packages/export/test/snapshots.test.ts
+ Test Files  12 passed (12)
+      Tests  75 passed (75)
+
+e2e/geogebra-import.spec.ts -g 'long import report'
+  4 passed (2.1m)
+```
+
+The [independent relation check](geogebra-samples.md#relations-after-a-save-and-an-edit) passed in a second run in offline Chromium with the same 57 archives.
+
 Full verification pending.
 
 ### Requests
