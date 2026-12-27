@@ -128,6 +128,14 @@ it('rejects a bad part reference or overlapping copies and drops only missing la
   };
   const clean = syncLayers(withMissing, state.doc);
   expect(clean.sections).toEqual([diagram, section]);
+  expect(syncLayers(clean, state.doc)).toBe(clean);
+  const renamed = {
+    ...state.doc,
+    layers: state.doc.layers.map((layer) => ({ ...layer, name: 'inverted' })),
+  };
+  const moved = syncLayers(clean, renamed, state.doc);
+  expect(moved.sections).toEqual([{ ...diagram, layers: ['inverted'] }, section]);
+  expect(syncLayers(moved, renamed)).toBe(moved);
 });
 
 const lines = fc.array(fc.constantFrom('a', 'b', 'c', 'd', 'e'), { minLength: 1, maxLength: 15 });

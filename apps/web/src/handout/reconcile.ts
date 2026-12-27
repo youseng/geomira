@@ -39,17 +39,16 @@ export function syncLayers(
   const current = new Map(doc.layers.map((l) => [l.id, l.name]));
   const live = new Set(current.values());
   const names = new Map(old?.layers.map((l) => [l.name, current.get(l.id)]));
-  let changed = false;
   const sections = layout.sections.map((s) => {
     if (s.kind !== 'diagram') return s;
     const layers = s.layers
       .map((n) => (live.has(n) ? n : (names.get(n) ?? n)))
       .filter((n) => live.has(n));
     if (layers.length === s.layers.length && layers.every((n, i) => n === s.layers[i])) return s;
-    changed = true;
     return { ...s, layers: [...new Set(layers)] };
   });
-  return changed ? { ...layout, sections } : layout;
+  if (sections.every((s, i) => s === layout.sections[i])) return layout;
+  return { ...layout, sections };
 }
 
 /** Longest common subsequence anchors unchanged paragraphs, including repeated
