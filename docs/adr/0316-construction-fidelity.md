@@ -135,6 +135,24 @@ gives (u − w)c((u + w)c + (v + z)s) = 0. All factors except u − w are
 positive. Reflecting U in O gives precisely this branch, with V and Z still
 independent. AC is constructed separately and its direction checked.
 
+## A coincidence and a shorter construction
+
+In IGO 2022 Intermediate P5, ME and NF can coincide when AB is a diameter.
+The direct similarity taking A, B to E, F sends O to a candidate T even
+then. Check all three incidences separately. Taking Q off OP in the test
+leaves T on both lines but off the bisector of CD. The bisector plays no
+part in the construction. The chords and named lines must still exist.
+
+CMO 2022 P5 keeps just the two unit-separated points in the exercise.
+The ten-object walkthrough is still available. The separate nine-object
+solution reuses two compass openings to obtain a perpendicular through B.
+With A = 0 and B = 1, the circles with centers 1 and −3 and radii 3 and 5
+meet on this perpendicular. The final radius 45 uses two marked points.
+The squared length on the perpendicular is 45² − 2² = 2021. Counting
+the baseline and the final line gives seven circles and two lines. See
+Method 1 in [Mathematical Olympiad in China (2021–2022)](https://doi.org/10.1142/13614),
+pp. 130–131, for the problem held in 2021.
+
 ## Consequences
 
 The same paper can have several views of its hypotheses without adding search

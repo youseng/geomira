@@ -9,6 +9,7 @@
 - Variable polygon sizes, vectors, disjoint disks and returning paths have independent measurements → `apps/web/test/contest-families.test.ts`, `imo-families.test.ts`, `regional-igo-families.test.ts`, `regional-asia-families.test.ts` and `contest-solvers.test.ts`.
 - Extended visible lines to their defining intersections and exercised both outcomes of the ISL 2015 G7 incircle problem → `apps/web/test/contest-strokes.test.ts`, `shortlist-2023-intersections.test.ts` and `imo-strokes.test.ts`.
 - At exact slider endpoints the numeric check samples toward the interior. Existing tolerances and invalid base cases are unchanged → `packages/claims/test/slider-ends.test.ts`.
+- IGO 2022 Intermediate P5 also locates the common point when the lines coincide. CMO 2022 P5 offers a separate nine-object solution with both lines counted → `apps/web/test/igo-incidences.test.ts` and `cmo-nine-objects.test.ts`.
 
 ### Not done
 

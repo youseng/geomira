@@ -28,6 +28,7 @@ Some previews have a **Construction** menu. Select a case, read its instructions
 - In [ISL 2015 G4](../#examples/isl-2015-g4), choose **Moving parallelogram**. Move B while the two side cuts exist. Check that the circle through B still passes through M.
 - In [ISL 2017 G6](../#examples/isl-2017-g6), select **8 sides each**. Move either center and count blue vertices inside the other polygon, including its boundary.
 - In [APMO 2018 P4](../#examples/apmo-2018-p4), choose each of the two paths with 19 bounces. Check the last reflection as the path returns to A.
+- In [CMO 2022 P5](../#examples/cmo-2022-p5), the standard diagram gives just the two points. To see a solution, choose **Nine-object solution**. Open it and follow the five views in Present. Count both lines and all seven circles.
 
 A trial may leave points free so you can test a condition. Check the given lengths, order and tangencies before interpreting a claim. Use **Write-up** to read the instructions again.
 
