@@ -32,6 +32,13 @@ recovery and **Save / Download .geo**. This introduces no new native file versio
   vector and point expressions with explicit units for angles. Only generated
   tool calls, validated names and numbers reach the language reader. Bound
   expanded expressions and the cost of exact numeric intermediates separately.
+- Read anonymous command inputs such as `Point[Circle[A, 5]]` using the same
+  translators as named objects. Keep the path inside the native glider. Only
+  accept single-result constructors with at most four arguments, twelve levels
+  of delimiters and 4,096 characters per expanded inline expression. In three
+  [sample worksheets](../geogebra-samples.md), this retained 37 objects that
+  depended on unnamed circles. Branches requiring a saved witness still need
+  a named result.
 - Use the same registry, edit operations, glider parameters, numeric evaluation
   and portable printer as the editor. Compare the result against available
   coordinates, normalized equations and values. Repeat after saving and reading

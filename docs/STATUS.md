@@ -8,7 +8,7 @@
 - Stored and deflated archives have size, checksum and structure checks → `apps/web/test/geogebra-archive.test.ts`.
 - Resolve live dependencies, angle units, selectors and marks. Reopen the result through the ordinary reader and test edits → `apps/web/test/geogebra-convert.test.ts`, `geogebra-commands.test.ts` and `geogebra-command-cases.test.ts`.
 - Expand MathML vertically and keep horizontal overflow on the wrapper → `apps/web/e2e/writeup.spec.ts`.
-- In a separate interoperability exercise, all 24 worksheets from [four public collections](geogebra-samples.md) opened. Of 873 objects, 866 imported. G in China MO 2020 P2 had non-finite saved coordinates. Six hidden pen strokes in USEMO 2019 P1 were skipped. An independent exercise made 128 small free-point edits and 94 glider edits. All 94 glider positions passed the incidence and path bounds checks.
+- In a separate interoperability exercise, all 31 worksheets from [four public collections](geogebra-samples.md) opened. Of 988 objects, 981 imported. G in China MO 2020 P2 had non-finite saved coordinates. Six hidden pen strokes in USEMO 2019 P1 were skipped. An independent exercise made 158 small free-point edits and 134 glider edits. All 134 glider positions passed the incidence and path bounds checks.
 
 ### Not done
 
