@@ -9,8 +9,9 @@ C = (4, 0)
 abc = polygon(A, B, C)
 O = midpoint(B, C)
 ω = circle(O, B) [color=gray]
-M = intersect(segment(A, B), ω, other(B))
-N = intersect(segment(A, C), ω, other(C)) [label_angle=115, label_dist=11]
+# Keep ABC acute, with AB different from AC.
+M = foot(C, A, B)
+N = foot(B, A, C) [label_angle=115, label_dist=11]
 om = segment(O, M) [color=gray]
 on_1 = segment(O, N) [color=gray]
 R = intersect(bisector(B, A, C), bisector(M, O, N))
@@ -20,4 +21,6 @@ u = circumcircle(B, M, R) [color=blue]
 v = circumcircle(C, N, R) [color=teal]
 T = intersect(u, v, other(R)) [label_angle=270, label_dist=10]
 
+claim on(M, segment(A, B))
+claim on(N, segment(A, C))
 claim on(T, segment(B, C))

@@ -11,16 +11,16 @@ abc = polygon(A, B, C)
 O = center(Ω)
 M = intersect(bisector(A, B, C), Ω, other(B))
 Γ = diameter_circle(B, M) [color=teal, label="Γ"]
-P = intersect(bisector(A, O, B), Γ, near(B))
-Q = intersect(bisector(B, O, C), Γ, near(B))
-R = intersect(line(P, Q), perp_bisector(B, M))
+P = intersect(ray(O, midpoint(A, B)), Γ, near(B))
+Q = intersect(ray(O, midpoint(B, C)), Γ, near(B))
+u = line(P, Q) [color=teal]
+R = intersect(u, perp_bisector(B, M))
 s_1 = segment(B, M) [color=gray]
 s_2 = segment(O, A) [color=gray]
 s_3 = segment(O, B) [color=gray]
 s_4 = segment(O, C) [color=gray]
 s_5 = segment(O, P) [color=gray]
 s_6 = segment(O, Q) [color=gray]
-u = line(P, Q) [color=teal]
 s_7 = segment(B, R) [color=purple]
 
 claim BR ∥ AC

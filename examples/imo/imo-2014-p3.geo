@@ -9,14 +9,14 @@ w = diameter_circle(A, C) [hidden]
 B = on(w, 66)
 D = on(w, -76)
 q = polygon(A, B, C, D)
-H = foot(A, B, D)
-b = dist(B, H)
-d = dist(D, H)
-p = dist(C, H)
-v = b * d
-k = 2 / (p * p + 2 * v + p * sqrt(p * p + 4 * v))
-S = divide(A, B, k * d * d)
-T = divide(A, D, k * b * b)
+H = foot(A, B, D) [label_angle=322, label_dist=21]
+# Angle differences imply that the circles SHC and THC have centres on AB and AD.
+# Recover their centres, then take the roots on the two actual sides. Require H inside SCT.
+m = perp_bisector(H, C) [hidden]
+K = intersect(m, line(A, B)) [hidden]
+L = intersect(m, line(A, D)) [hidden]
+S = intersect(segment(A, B), circle(K, H), near(A))
+T = intersect(segment(A, D), circle(L, H), near(A))
 s_1 = segment(A, H) [color=gray]
 s_2 = segment(B, D) [color=gray]
 s_3 = segment(H, C) [color=gray]
@@ -28,4 +28,6 @@ r_1 = mark_right(A, B, C)
 r_2 = mark_right(A, D, C)
 r_3 = mark_right(A, H, B)
 
+claim ∠SHC - ∠BSC = 90°
+claim ∠THC - ∠DTC = 90°
 claim tangent(u, BD)

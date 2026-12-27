@@ -20,7 +20,8 @@
 A = (-4, -2)
 B = (1, -2)
 F = (-5, 2)
-θ = param(11, 24, 20)
+# Use the pictured convex branch for the guided steps. At zero the main diagonals still meet.
+θ = param(-90, 90, 20)
 U = rotate(B, A, θ) [hidden]
 V = rotate(F, A, -θ) [hidden]
 C = translate(translate(B, A, U), A, F)

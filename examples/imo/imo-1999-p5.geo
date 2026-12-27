@@ -11,9 +11,11 @@ G_1 = circle(U, M) [color=blue, label="G_1"]
 V = on(G_1, 25) [label=""]
 N = intersect(G, ray(O, V), near(V))
 G_2 = circle(V, N) [color=teal, label="G_2", label_angle=210, label_dist=29]
-X = intersect(G_1, G_2, orient(+)) [label=""]
-Y = intersect(G_1, G_2, other(X)) [label=""]
-xy = line(X, Y) [color=gray]
+# Require the positive inner radii and distinct contacts M and N.
+# Keep both common points visible to verify the chord is real and nonzero.
+xy = radical_axis(G_2, G_1) [color=gray]
+X = intersect(xy, G_1, along(-)) [label=""]
+Y = intersect(xy, G_1, along(+)) [label=""]
 A = intersect(xy, G, along(-))
 B = intersect(xy, G, other(A))
 ma = segment(M, A)

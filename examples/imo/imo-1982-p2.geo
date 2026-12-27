@@ -10,11 +10,11 @@ a_1 = segment(A_2, A_3) [label="a_1", label_angle=245, label_dist=10]
 a_2 = segment(A_3, A_1) [label="a_2", label_angle=85, label_dist=13]
 a_3 = segment(A_1, A_2) [label="a_3", label_angle=195, label_dist=15]
 I = incenter(A_1, A_2, A_3)
-w = incircle(A_1, A_2, A_3) [color=gray]
 M_1 = midpoint(A_2, A_3)
 M_2 = midpoint(A_3, A_1)
 M_3 = midpoint(A_1, A_2) [label_angle=145, label_dist=15]
 T_1 = foot(I, a_1) [label_angle=270, label_dist=10]
+w = circle(I, T_1) [color=gray]
 T_2 = foot(I, a_2)
 T_3 = foot(I, a_3)
 b_1 = segment(A_1, I) [color=gray, dash=dashed]

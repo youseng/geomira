@@ -8,7 +8,7 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 Ω = circumcircle(A, B, C) [color=blue, label="Ω", label_angle=255, label_dist=8]
-O = circumcenter(A, B, C) [label_angle=325]
+O = center(Ω) [label_angle=325]
 Γ = circle(A, 13/4) [color=teal, label="Γ"]
 D = intersect(Γ, segment(B, C), along(-))
 E = intersect(Γ, segment(B, C), other(D))

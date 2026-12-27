@@ -16,9 +16,12 @@ F = intersect(line(O, O_2), ω, near(O_2))
 t = tangent(D, ω_1) [color=purple, label="t"]
 m = perp(O, t) [color=gray]
 A = intersect(m, ω, same_side(O_1, t))
-B = intersect(m, ω, other(A))
+B = reflect(A, O)
 a = line(A, O_1) [color=blue]
 b = line(B, O_2) [color=teal]
 v = line(E, F) [color=purple]
 
-claim AO_1, BO_2, EF, t concurrent
+# Use t and a to obtain the common point. The other three lines can coincide.
+T = intersect(t, a) [hidden]
+claim T on b
+claim T on v

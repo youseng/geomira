@@ -18,16 +18,21 @@
 @view example [layers=main,-initial,-lines,-foot,-ends,-heights,-good,other,-alternate] [ask="Take A=(0,0), B=(20,−21), C=(20,24), D=(0,9) and g horizontal. Check N=(−12,0) and the incircle (10,4) of radius 10."] [note="The side turns have positive cross products 900, 900, 180, 180, so the quadrilateral is convex. Its inward distances are (21x + 20y)/29, 20 − x, (3x − 4y + 36)/5 and x. At (10,4) each is 10, with contact fractions 4/29, 5/9, 4/5, 5/9 along successive sides. The horizontal line meets BC at M=(20,0), and CD at N=(−12,0) beyond D. Thus all printed incidences hold."]
 @view verdict [layers=main,-initial,-lines,-foot,-ends,-heights,-good,other,alternate] [ask="The right triangles give centers (14,−6), (12,8), (−3,3). Check H = (114/11,54/11). What extra order is needed?"] [note="For ABM, MNC and NDA the leg pairs are (20,21), (24,32), (9,12), giving inradii 6, 8, 3. The three centers shown are noncollinear. The altitudes from I₁ and I₃ have equations 3x + y = 36 and −x + 7y = 24. Their intersection has y = 54/11, off g. Thus the claim fails as printed. Requiring M between A and N gives the valid result established earlier."]
 
+# The numerical discussion uses the opening coordinates.
+# Drag A or M to move and scale both configurations together.
+command sample(x: number, y: number, A, M)
+  result Q = translate(divide(A, M, x/20), A, rotate(divide(A, M, y/20), A, 90))
+end
 A = (0, 0)
-B = (20, -21)
 M = (20, 0)
+B = sample(20, -21, A, M)
 g = line(A, M) [color=gray]
-w = circle((10, 4), 10) [color=gray, dash=dashed]
+w = circle(sample(10, 4, A, M), dist(A, M)/2) [color=gray, dash=dashed]
 I_1 = incenter(A, B, M)
 w_1 = incircle(A, B, M) [color=blue]
 
-C = (20, 9) [layers=initial]
-D = (0, 24) [layers=initial]
+C = sample(20, 9, A, M) [layers=initial]
+D = sample(0, 24, A, M) [layers=initial]
 N = intersect(g, line(C, D)) [layers=initial]
 q = polygon(A, B, C, D) [layers=initial]
 cn = segment(C, N) [color=gray, layers=initial]
@@ -51,8 +56,8 @@ l = perp(I_3, line(I_1, I_2)) [color=purple, layers=heights]
 
 H = orthocenter(I_1, I_2, I_3) [color=orange, label_angle=100, label_dist=9, layers=good]
 
-C_2 = (20, 24) [label="C", layers=other]
-D_2 = (0, 9) [label="D", layers=other]
+C_2 = sample(20, 24, A, M) [label="C", layers=other]
+D_2 = sample(0, 9, A, M) [label="D", layers=other]
 N_2 = intersect(g, line(C_2, D_2)) [label="N", layers=other]
 q2 = polygon(A, B, C_2, D_2) [layers=other]
 nd2 = segment(D_2, N_2) [color=gray, layers=other]

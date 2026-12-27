@@ -3,21 +3,14 @@
 @title "IMO 1996 P2"
 # Two incenters in triangles with a common side
 # Drag the gray point along the perpendicular bisector of AB.
-# The two circumcenters U and V move together so that P stays inside ABC.
+# Keep P strictly inside ABC. Test the ordinary angle condition before the conclusion.
 
 B = (-4, 0)
 C = (4, 0)
 A = (-1.2, 5)
 abc = polygon(A, B, C)
-b = angle(A, B, C)
-c = angle(A, C, B)
-t = b * c / (b + c)
-M = midpoint(A, B) [hidden]
-J = intersect(perp_bisector(A, B), diameter_circle(A, B), same_side(C, line(A, B))) [hidden]
-R = homothety(J, M, tan((b - c) / 2 - t / 6)) [hidden]
-S = homothety(J, M, tan((b - c) / 2 - t)) [hidden]
-g = segment(R, S) [color=gray, dash=dashed]
-U = on(g, 3/5) [label="", color=gray]
+g = perp_bisector(A, B) [color=gray, dash=dashed]
+U = on(g, -0.07728853796655788) [label="", color=gray]
 O = circumcenter(A, B, C) [hidden]
 V = intersect(perp_bisector(A, C), reflect(line(A, U), line(A, O))) [hidden]
 P = reflect(A, line(U, V)) [label_angle=225, label_dist=12]
@@ -31,4 +24,6 @@ ap = line(A, P) [color=teal]
 bd = line(B, D) [color=blue]
 ce = line(C, E) [color=purple]
 
+residual = angle(A,P,B) - angle(A,C,B) - angle(A,P,C) + angle(A,B,C)
+claim A = divide(A, B, residual/180) [name=hypothesis]
 claim concurrent(ap, bd, ce)

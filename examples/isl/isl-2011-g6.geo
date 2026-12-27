@@ -9,14 +9,14 @@ A = on(perp_bisector(B, C), 9/10)
 abc = polygon(A, B, C)
 D = midpoint(A, C)
 u = circumcircle(D, B, C) [color=blue]
-E = intersect(bisector(B, A, C), u, same_side(A, line(B, C)))
+E = arc_midpoint(u, B, C, D)
 w = circumcircle(A, E, B) [color=teal]
-F = intersect(line(B, D), w, other(B))
-I = intersect(line(A, F), line(B, E))
-K = intersect(line(C, I), line(B, D))
-s_1 = segment(A, E) [color=gray, dash=dashed]
 b = line(B, D) [color=blue]
+F = intersect(b, w, other(B))
 f = line(A, F) [color=teal]
+I = intersect(f, line(B, E))
+K = intersect(line(C, I), b)
+s_1 = segment(A, E) [color=gray, dash=dashed]
 s_2 = segment(B, E) [color=purple]
 s_3 = segment(C, K) [color=purple]
 

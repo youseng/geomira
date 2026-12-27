@@ -18,10 +18,11 @@ ef = mark_segment(E, F, 2)
 fa = mark_segment(F, A, 2)
 c = mark_angle(B, C, D)
 f = mark_angle(E, F, A)
-U = intersect(perp_bisector(A, B), rotate(line(A, B), A, -30)) [hidden]
-V = intersect(perp_bisector(D, E), rotate(line(D, E), D, -30)) [hidden]
-G = on(arc(A, rotate(A, U, -60), B), 5, -2)
-H = on(arc(D, rotate(D, V, -60), E), 4, -3)
+# Each equilateral centroid is the midpoint of the inward 120° angle locus.
+U = centroid(A, B, rotate(B, A, 60)) [hidden]
+V = centroid(D, E, rotate(E, D, 60)) [hidden]
+G = on(arc(A, U, B), 5, -2)
+H = on(arc(D, V, E), 4, -3)
 ag = segment(A, G) [color=blue]
 gb = segment(G, B) [color=blue]
 gh = segment(G, H) [color=blue]

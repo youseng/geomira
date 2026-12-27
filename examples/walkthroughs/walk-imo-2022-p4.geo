@@ -20,22 +20,26 @@ B = (-3, 1)
 C = (-2, -3)
 guide = circle(T, B) [color=gray, dash=dashed]
 D = on(guide, 306)
-E = intersect(circle(T, C), circle(D, dist(B, C)), opposite_side(C, line(T, D)))
-α = param(40, 65, 60)
-b = rotate(line(B, T), B, α) [color=gray]
-e = rotate(line(E, T), E, -α) [color=gray]
-A = intersect(b, e)
+# Keep the pentagon convex and T inside. The two directed angles at T
+# from TB to TC and from TD to TE agree. The similarity is a rotation.
+E = spiral(C, T, B, T, D)
+α = param(0, 180, 60)
+# The quotient gives the orientation sign. Choose a strict interior angle.
+θ = α*cos(angle(C, T, rotate(B, T, 90)))/sin(angle(B, T, C))
+A = intersect(ray(B, rotate(T, B, θ)), ray(E, rotate(T, E, -θ)))
+b = line(B, A) [color=gray]
+e = line(E, A) [color=gray]
 p = polygon(A, B, C, D, E)
 tb = segment(T, B) [color=teal]
 te = segment(T, E) [color=teal]
 c = line(C, D) [color=gray]
 u = line(C, T) [color=blue]
 v = line(D, T) [color=blue]
-P = intersect(b, c) [label_angle=90]
-Q = intersect(b, u) [label_angle=0, label_dist=10]
-R = intersect(e, c)
-S = intersect(e, v) [label_angle=90]
-
+# Use the four exterior rays to enforce the two stated line orders.
+P = intersect(ray(B, reflect(A, B)), c) [label_angle=90]
+Q = intersect(ray(A, reflect(B, A)), u) [label_angle=0, label_dist=10]
+R = intersect(ray(E, reflect(A, E)), c)
+S = intersect(ray(A, reflect(E, A)), v) [label_angle=90]
 pb = mark_segment(T, B) [color=teal, layers=pairs]
 pd = mark_segment(T, D) [color=teal, layers=pairs]
 pc = mark_segment(T, C, 2) [color=purple, layers=pairs]

@@ -12,15 +12,16 @@ H = orthocenter(A, B, C)
 F = foot(A, B, C)
 M = midpoint(B, C)
 af = segment(A, F) [color=gray]
-Q on circle Γ such that angle HQA = 90, closest to A
-K on circle Γ such that angle HKQ = 90, closest to C
+# Keep the order A, B, C, K, Q with all points distinct.
+Q = intersect(Γ, diameter_circle(H, A), other(A))
+u = diameter_circle(H, Q) [color=teal]
+K = intersect(Γ, u, other(Q))
 aq = segment(A, Q) [color=gray]
 qh = segment(Q, H) [color=gray]
 qk = segment(Q, K) [color=gray]
 kh = segment(K, H) [color=gray]
 r = mark_right(H, Q, A)
 s = mark_right(H, K, Q)
-u = circumcircle(K, Q, H) [color=teal]
 v = circumcircle(F, K, M) [color=purple]
 
 claim tangent(u, v)

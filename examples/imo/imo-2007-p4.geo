@@ -17,4 +17,4 @@ L = midpoint(C, A)
 u = polygon(R, Q, L) [color=teal]
 v = polygon(R, P, K) [color=blue]
 
-claim RQ·dist(L, foot(L, R, Q)) = RP·dist(K, foot(K, R, P))
+claim RQ·dist(L, foot(L, l)) = RP·dist(K, foot(K, l))

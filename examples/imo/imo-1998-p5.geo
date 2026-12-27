@@ -8,10 +8,10 @@ C = (4, 0)
 A = (-1, 6)
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
-w = incircle(A, B, C) [color=teal]
-K = foot(I, line(B, C))
-L = foot(I, line(C, A)) [label_angle=100, label_dist=15]
-M = foot(I, line(A, B))
+K = foot(I, B, C)
+w = circle(I, K) [color=teal]
+L = foot(I, C, A) [label_angle=100, label_dist=15]
+M = foot(I, A, B)
 mk = segment(M, K) [color=blue]
 b = parallel(B, mk) [color=blue]
 lm = line(L, M) [color=gray]

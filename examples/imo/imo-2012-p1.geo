@@ -8,8 +8,8 @@ B = (-4, 0) [label_angle=205, label_dist=12]
 C = (4, 0) [label_angle=30, label_dist=10]
 abc = polygon(A, B, C)
 J = excenter(A, B, C)
-w = excircle(A, B, C) [color=blue]
 M = foot(J, B, C)
+w = circle(J, M) [color=blue]
 K = foot(J, A, B)
 L = foot(J, A, C)
 s_1 = segment(A, K) [color=gray]
@@ -20,10 +20,10 @@ s_3 = segment(L, F) [color=teal]
 s_4 = segment(F, J) [color=teal]
 s_5 = segment(K, G) [color=purple]
 s_6 = segment(G, J) [color=purple]
-S = intersect(line(A, F), line(B, C))
-T = intersect(line(A, G), line(B, C))
 u = line(A, F) [color=teal]
 v = line(A, G) [color=purple]
 m = line(B, C) [color=gray]
+S = intersect(u, m)
+T = intersect(v, m)
 
 claim M = midpoint(S, T)

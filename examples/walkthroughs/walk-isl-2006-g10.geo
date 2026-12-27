@@ -21,19 +21,31 @@
 # Triangles based on the sides of a convex polygon
 
 # One triangle per side of this pentagon. Switch sides in Layers.
-# After changing the polygon, the maximizing vertices may change.
+# The five triangles update with the polygon. For the remaining views keep the pictured order
+# of the extremal vertices and sections, or return to the opening before continuing.
 A = (-4, 0) [layers=base]
 B = (3, 0) [layers=base]
 C = (5, 4) [layers=base]
 D = (-1, 6) [layers=base]
 E = (-5, 3) [layers=base]
 q = polygon(A, B, C, D, E) [layers=base]
-u_1 = polygon(A, B, D) [color=blue, layers=side_AB]
-u_2 = polygon(B, C, E) [color=teal, layers=side_BC]
-u_3 = polygon(C, D, A) [color=purple, layers=side_CD]
-u_4 = polygon(D, E, B) [color=orange, layers=side_DE]
-u_5 = polygon(E, A, C) [color=red, layers=side_EA]
-
+# Compare heights on the same side of AB by projecting Q onto the altitude from P.
+# The parallel through Q cuts this altitude segment exactly when P is at least as high.
+command higher(A, B, P, Q)
+  l = line(A, B)
+  H = foot(P, l)
+  result T = otherwise(foot(P, perp(intersect(segment(P, H), parallel(Q, l)), l)), Q)
+end
+command largest(A, B, P, Q, R)
+  T = higher(A, B, P, Q)
+  U = higher(A, B, T, R)
+  result g = polygon(A, B, U)
+end
+u_1 = largest(A, B, C, D, E) [color=blue, layers=side_AB]
+u_2 = largest(B, C, D, E, A) [color=teal, layers=side_BC]
+u_3 = largest(C, D, E, A, B) [color=purple, layers=side_CD]
+u_4 = largest(D, E, A, B, C) [color=orange, layers=side_DE]
+u_5 = largest(E, A, B, C, D) [color=red, layers=side_EA]
 O = midpoint(midpoint(A, B), foot(midpoint(A, B), parallel(D, line(A, B)))) [color=purple, layers=shape]
 h = polygon(midpoint(O, translate(E, C, O)), midpoint(O, translate(A, C, O)), midpoint(O, translate(A, D, O)), midpoint(O, translate(B, D, O)), midpoint(O, translate(B, E, O)), midpoint(O, translate(C, E, O)), midpoint(O, translate(C, A, O)), midpoint(O, translate(D, A, O)), midpoint(O, translate(D, B, O)), midpoint(O, translate(E, B, O))) [color=purple, layers=shape]
 

@@ -18,6 +18,6 @@ ac = segment(A, C)
 ω_2 = incircle(A, D, C) [color=teal, label="ω_2", label_angle=225, label_dist=5]
 l = tangent(ω_1, ω_2, along(-), orient(+)) [color=purple]
 m = tangent(ω_1, ω_2, along(-), orient(-)) [color=purple]
-X = intersect(l, m)
+X = exsimilicenter(ω_1, ω_2)
 
 claim X on ω

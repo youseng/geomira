@@ -9,14 +9,16 @@ A = (-3.5, 5.2)
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
 K = circumcenter(A, B, C)
-r = radius(incircle(A, B, C))
+r = dist(I, line(A, B))
 k = r / (r + dist(K, A))
+s = (1-k)*r
 U = divide(I, A, k) [hidden]
 V = divide(I, B, k) [hidden]
 W = divide(I, C, k) [hidden]
-u = circle(U, foot(U, line(A, B))) [color=blue]
-v = circle(V, foot(V, line(B, C))) [color=teal]
-w = circle(W, foot(W, line(C, A))) [color=purple]
+u = circle(U, s) [color=blue]
+v = circle(V, s) [color=teal]
+w = circle(W, s) [color=purple]
 O = circumcenter(U, V, W) [label_angle=90, label_dist=15]
 
-claim collinear(I, K, O)
+# The stronger check still works when the three centers coincide.
+claim O = homothety(K, I, k)

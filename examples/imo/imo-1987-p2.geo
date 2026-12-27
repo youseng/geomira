@@ -11,8 +11,8 @@ abc = polygon(A, B, C)
 L = intersect(bisector(B, A, C), segment(B, C))
 N = intersect(w, line(A, L), other(A))
 an = segment(A, N) [color=teal]
-K = foot(L, line(A, B))
-M = foot(L, line(A, C))
+K = foot(L, A, B)
+M = foot(L, A, C)
 kl = segment(K, L) [color=purple, dash=dashed]
 lm = segment(L, M) [color=purple, dash=dashed]
 k = mark_right(L, K, B)

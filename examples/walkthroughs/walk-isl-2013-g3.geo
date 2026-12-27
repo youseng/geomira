@@ -22,18 +22,16 @@ E = intersect(bisector(A, B, C), line(A, C))
 s_1 = segment(A, D) [color=gray, dash=dashed]
 s_2 = segment(B, E) [color=gray, dash=dashed]
 s_3 = segment(E, D) [color=gray]
-α = angle(C, A, B)
-β = angle(A, B, C)
-t = param(3, 15, 7)
-δ = β/2 + t
-z = cos(β/2)*sin(t)/cos(α/2)
-ε = α/2 - angle((1, 0), (0, 0), point(sqrt(1-z*z), z))
-x = sin(α + δ)/sin(α)
-y = sin(β + ε)/sin(β)
-S = divide(A, B, x/(x+y))
-P = homothety(rotate(A, S, -δ), S, 1/x)
-R = homothety(rotate(B, S, ε), S, 1/y)
-Q = translate(P, S, R)
+P = on(segment(A, E), 3/5)
+# In the parallelogram with R on DB and S on AB, Q on ED maps linearly to S on UV.
+# The direct similarity ED to UV has inverse image J of P. Thus PS = QJ times UV/ED.
+# Require P, Q, R, S on the four open sides and a nondegenerate rhombus.
+U = divide(B, A, dist(E, P)/dist(A, C)) [hidden]
+V = divide(A, B, dist(A, P)/dist(A, C)) [hidden]
+J = spiral(P, U, V, E, D) [hidden]
+Q on segment ED such that QP/QJ = UV/ED, closest to D
+R = intersect(segment(D, B), translate(line(A, B), P, Q))
+S = translate(P, Q, R)
 q = polygon(P, Q, R, S) [color=teal]
 
 acq = segment(Q, foot(Q, A, C)) [color=orange, layers=heights]

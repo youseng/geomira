@@ -2,6 +2,7 @@
 @writeup "## IMO 1973 P1\n\nPoint $O$ lies on line $g$; $\\overrightarrow{OP_1},\\overrightarrow{OP_2},\\ldots,\\overrightarrow{OP_n}$ are unit vectors such that points $P_1,P_2,\\ldots,P_n$ all lie in a plane containing $g$ and on one side of $g$. Prove that if $n$ is odd,\n\n$$\\left|\\overrightarrow{OP_1}+\\overrightarrow{OP_2}+\\cdots+\\overrightarrow{OP_n}\\right|\\ge 1.$$\n\nHere $\\left|\\overrightarrow{OM}\\right|$ denotes the length of vector $\\overrightarrow{OM}$.\n"
 @title "IMO 1973 P1"
 # An odd number of unit vectors in one half-plane
+# Keep the five tips in the open semicircle. Inspect the magnitude of the sum in Objects.
 # This representative has five unit vectors.
 
 O = (0, 0) [label_angle=270, label_dist=13]
@@ -29,3 +30,9 @@ P_5 = on(k, 16) [label_angle=16, label_dist=16, color=blue, width=1.5]
 v_5 = segment(O, P_5) [color=blue, width=1.8]
 H_5 = divide(P_5, O, 1/18) [hidden]
 h_5 = polygon(P_5, rotate(H_5, P_5, 21), rotate(H_5, P_5, -21)) [color=blue]
+
+S_2 = translate(P_1, O, P_2) [hidden]
+S_3 = translate(S_2, O, P_3) [hidden]
+S_4 = translate(S_3, O, P_4) [hidden]
+S_5 = translate(S_4, O, P_5) [hidden]
+magnitude = dist(O, S_5)

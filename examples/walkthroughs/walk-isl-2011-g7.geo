@@ -16,11 +16,12 @@
 # A circumscribed hexagon and concentric circles
 
 O = (0, 0)
-ω = circle(O, 4.4) [color=teal, label="ω"]
 w = circle(O, 5) [color=gray, dash=dashed]
 A = on(w, 140)
 C = on(w, 280)
 E = on(w, 8)
+radiusPoint = on(segment(O, A), 22/25) [color=gray, label=""]
+ω = circle(O, radiusPoint) [color=teal, label="ω"]
 B = intersect(tangent_from(A, ω, orient(-)), tangent_from(C, ω, orient(+)))
 D = intersect(tangent_from(C, ω, orient(-)), tangent_from(E, ω, orient(+)))
 F = intersect(tangent_from(E, ω, orient(-)), tangent_from(A, ω, orient(+)))

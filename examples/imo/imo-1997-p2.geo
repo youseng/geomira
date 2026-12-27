@@ -8,7 +8,7 @@ C = (4, 0)
 A = (-3.6, 8.5)
 abc = polygon(A, B, C)
 w = circumcircle(A, B, C) [color=gray]
-S = intersect(w, perp_bisector(B, C), opposite_side(A, line(B, C))) [hidden]
+S = arc_midpoint(w, B, C) [hidden]
 U = on(arc(B, S, C), 40, 13)
 au = segment(A, U) [color=teal]
 V = intersect(line(A, U), perp_bisector(A, B))

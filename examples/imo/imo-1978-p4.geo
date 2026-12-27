@@ -10,7 +10,8 @@ abc = polygon(A, B, C)
 O = circumcenter(A, B, C) [hidden]
 k = circle(O, A) [color=blue]
 X = reflect(A, O) [hidden]
-J = divide(A, X, 1/(1 + sin(angle(B, A, C)/2))) [hidden]
+T = intersect(line(A, B), tangent(X, k)) [hidden]
+J = intersect(segment(A, X), bisector(A, T, X)) [hidden]
 P = foot(J, A, B)
 Q = foot(J, A, C)
 u = circle(J, P) [color=teal, width=2]

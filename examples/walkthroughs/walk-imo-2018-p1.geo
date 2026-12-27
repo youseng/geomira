@@ -20,7 +20,8 @@ abc = polygon(A, B, C)
 Γ = circumcircle(A, B, C) [color=blue, label="Γ"]
 O = center(Γ)
 D = on(segment(A, B), 7/20)
-E on segment AC such that AE = AD, closest to A
+# Require 0 < AD < min(AB, AC) for both perpendicular bisectors.
+E = intersect(segment(A, C), circle(A, D), near(A))
 f = perp_bisector(B, D) [color=gray]
 g = perp_bisector(C, E) [color=gray]
 F = intersect(f, Γ, on_arc(A, B, not C))

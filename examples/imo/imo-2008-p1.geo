@@ -15,10 +15,10 @@ C_0 = midpoint(A, B) [label_angle=0]
 ω_b = circle(B_0, H) [color=teal]
 ω_c = circle(C_0, H) [color=purple]
 A_1 = intersect(line(B, C), ω_a, near(B))
-A_2 = intersect(line(B, C), ω_a, other(A_1)) [label_angle=315]
+A_2 = reflect(A_1, A_0) [label_angle=315]
 B_1 = intersect(line(C, A), ω_b, near(C)) [label_angle=0, label_dist=10]
-B_2 = intersect(line(C, A), ω_b, other(B_1))
+B_2 = reflect(B_1, B_0)
 C_1 = intersect(line(A, B), ω_c, near(A))
-C_2 = intersect(line(A, B), ω_c, other(C_1)) [label_angle=30]
+C_2 = reflect(C_1, C_0) [label_angle=30]
 
 claim A_1, A_2, B_1, B_2, C_1, C_2 cyclic

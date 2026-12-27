@@ -11,15 +11,25 @@ import { diagram } from './imo-geometry';
 function samples(id: string, run: (d: ReturnType<typeof diagram>, degrees: number) => void) {
   const example = [...CONTEST_EXAMPLES, ...WALKTHROUGHS].find((e) => e.id === id);
   if (!example) throw new Error('Missing ' + id);
-  const slider = /param\((\d+), (\d+), (\d+)\)/u.exec(example.text);
+  // ADR-0316. Keep all nine original angles and add valid points past the old bounds.
+  // For 2006 the full interval now adapts to ABC. On the saved base, invert that map.
+  const adaptive = id.includes('2006');
+  const slider = /param\((-?\d+), (\d+), (-?[\d.]+)\)/u.exec(example.text);
   if (!slider) throw new Error('Missing angle slider in ' + id);
   const low = Number(slider[1]);
   const high = Number(slider[2]);
   expect(low).toBeLessThan(Number(slider[3]));
   expect(high).toBeGreaterThan(Number(slider[3]));
-  for (const step of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
-    const angle = low + ((high - low) * step) / 8;
-    const text = example.text.replace(slider[0], 'param(' + [low, high, angle].join(', ') + ')');
+  expect([low, high]).toEqual(adaptive ? [-1, 1] : [0, 180]);
+  const beta = (Math.atan2(6, 3) * 180) / Math.PI;
+  const gamma = (Math.atan2(6, 5) * 180) / Math.PI;
+  const original = Array.from({ length: 9 }, (_, i) =>
+    adaptive ? 10 + (35 * i) / 8 : 40 + (25 * i) / 8,
+  );
+  const extra = adaptive ? [8, beta / 2, 55] : [39, 66, 67];
+  for (const angle of [...original, ...extra]) {
+    const value = adaptive ? (2 * angle - beta) / Math.min(beta, gamma) : angle;
+    const text = example.text.replace(slider[0], 'param(' + [low, high, value].join(', ') + ')');
     const parsed = parsePortable(text, registry);
     expect(parsed.diagnostics).toEqual([]);
     const saved = printPortable(parsed.doc);

@@ -15,7 +15,7 @@ E_1 = on(segment(A, C), 9/20)
 # After a new snap, rounding can make the exact claim read False.
 # Move F_1 such that dist(F_1, line(A, B)) = 0 and K_1 on w_1
 F_1 = (-8019/2248, 1946/1405)
-M_1 = midpoint(E_1, F_1)
+M_1 = midpoint(E_1, F_1) [label_angle=75, label_dist=9]
 K_1 = intersect(perp_bisector(E_1, F_1), m)
 u_1 = perp_bisector(M_1, K_1) [color=blue, dash=dashed]
 S_1 = intersect(u_1, c)
@@ -27,11 +27,11 @@ E_2 = on(segment(A, C), 3/4)
 # After a new snap, rounding can make the exact claim read False.
 # Move F_2 such that dist(F_2, line(A, B)) = 0 and K_2 on w_2
 F_2 = (-5757/2248, 1294/281)
-M_2 = midpoint(E_2, F_2)
+M_2 = midpoint(E_2, F_2) [label_angle=0, label_dist=9]
 K_2 = intersect(perp_bisector(E_2, F_2), m)
 u_2 = perp_bisector(M_2, K_2) [color=teal, dash=dashed]
 S_2 = intersect(u_2, c)
-T_2 = intersect(u_2, b)
+T_2 = intersect(u_2, b) [label_angle=120, label_dist=9]
 w_2 = circumcircle(S_2, A, T_2) [color=teal]
 s_3 = segment(E_2, F_2) [color=teal]
 s_4 = segment(M_2, K_2) [color=teal]

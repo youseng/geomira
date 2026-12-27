@@ -17,9 +17,9 @@
 A = (-4, 0)
 B = (4, 0) [label_angle=301, label_dist=9]
 P = (3.15, 5.6)
-pa = segment(A, P) [color=gray]
+pa = line(A, P) [color=gray, dash=dashed]
 D = on(pa, 0.14)
-pb = segment(B, P) [color=gray]
+pb = line(B, P) [color=gray, dash=dashed]
 C = on(pb, 0.77)
 abc = polygon(A, B, P)
 dc = segment(D, C)

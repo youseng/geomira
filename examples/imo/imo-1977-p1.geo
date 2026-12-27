@@ -34,7 +34,7 @@ P_10 = midpoint(B, L) [label="", color=purple, width=3]
 P_11 = midpoint(M, N) [label="", color=purple, width=3]
 P_12 = midpoint(B, K) [label="", color=purple, width=3]
 d = polygon(P_1, P_2, P_3, P_4, P_5, P_6, P_7, P_8, P_9, P_10, P_11, P_12) [color=purple, width=2]
-O = circumcenter(P_1, P_2, P_3) [hidden]
+O = midpoint(A, C) [hidden]
 
 claim P_2 = rotate(P_1, O, 30)
 claim P_3 = rotate(P_2, O, 30)
