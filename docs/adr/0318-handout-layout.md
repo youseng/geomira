@@ -83,6 +83,12 @@ or document switch invalidates the effects from the previous editing session.
 Undo and Redo use the same validation as direct edits. No drawing, note or
 second copy of the writing enters these layout records.
 
+When the writer starts typing before the editor module loads, keep the temporary
+source and the original layout together until the module takes over. Transfer
+the changes as one undoable edit before attaching the view. This avoids a second
+save and lets Undo recover the earlier hidden sections after opening the preview.
+Discard the pending record if the document or layout has since changed.
+
 Cursor splits use the same monotone offset map for all adjacent fragments. Keep
 the common prefix and suffix in place and interpolate offsets inside a replaced
 span. If a mapped offset falls between the two halves of a UTF-16 surrogate

@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { EditorStore } from './store';
 import type { WriteUpLive } from './writeup-live';
+import { WriteUpInput } from './writeup-input';
 
 type Mode = 'Live' | 'Source';
 
@@ -8,6 +9,7 @@ function useWriteUpModule(store: EditorStore, active: boolean, setMode: (mode: M
   const host = useRef<HTMLDivElement>(null),
     fallback = useRef<HTMLTextAreaElement>(null);
   const editor = useRef<WriteUpLive | null>(null);
+  const input = useMemo(() => new WriteUpInput(store), [store]);
   const [opened, setOpened] = useState(active);
   const [attempt, setAttempt] = useState(0);
   const [ready, setReady] = useState(false);
@@ -23,7 +25,7 @@ function useWriteUpModule(store: EditorStore, active: boolean, setMode: (mode: M
       .then(({ WriteUpLive }) => {
         function mount() {
           if (events.signal.aborted || !host.current) return;
-          editor.current = new WriteUpLive(host.current, store, setFormatError);
+          editor.current = new WriteUpLive(host.current, store, setFormatError, input);
           setLoadError('');
           setReady(true);
         }
@@ -42,18 +44,18 @@ function useWriteUpModule(store: EditorStore, active: boolean, setMode: (mode: M
       editor.current?.destroy();
       editor.current = null;
     };
-  }, [opened, attempt, store, setMode]);
+  }, [opened, attempt, store, setMode, input]);
   function retry() {
     setLoadError('');
     setAttempt((i) => i + 1);
   }
-  return { host, fallback, editor, ready, loadError, formatError, retry };
+  return { host, fallback, editor, ready, loadError, formatError, retry, input };
 }
 
 export function useWriteUpEditor(store: EditorStore, source: string, active: boolean) {
   const [mode, setMode] = useState<Mode>('Live');
   const focusRequested = useRef(false);
-  const { host, fallback, editor, ready, loadError, formatError, retry } = useWriteUpModule(
+  const { host, fallback, editor, ready, loadError, formatError, retry, input } = useWriteUpModule(
     store,
     active,
     setMode,
@@ -82,6 +84,7 @@ export function useWriteUpEditor(store: EditorStore, source: string, active: boo
     choose,
     host,
     fallback,
+    input,
     message: loadError || (mode === 'Live' ? formatError : ''),
   };
 }
