@@ -37,24 +37,25 @@ interface Offered {
 const NONE: Offered = { builds: [], starts: [] };
 
 /**
- * The tools that build from the selection (ADR-0089), computed after the page has drawn the
- * new selection: running every tool on it takes tens of milliseconds on a large figure.
+ * Render the partial picks with the selection so "Use in" cannot arrive under a
+ * pointer between clicks (ADR-0319). Defer actual trial builds (ADR-0089). A
+ * previous result only applies to the selection for which it was computed.
  */
 function useSuggestions(store: EditorStore, settled: EditorState): Offered {
   const [list, setList] = useState(NONE);
   const { doc, selection, tool } = settled;
+  const starts = useMemo(
+    () => selectionStarts(settled, SEARCH_TOOLS, store.env),
+    [store, doc, selection, tool],
+  );
   useEffect(() => {
-    setList(NONE);
     if (tool !== 'move' || selection.length === 0) return;
     return timeout(() => {
-      setList({
-        builds: selectionSuggestions(settled, SEARCH_TOOLS, store.env),
-        starts: selectionStarts(settled, SEARCH_TOOLS, store.env),
-      });
+      setList({ builds: selectionSuggestions(settled, SEARCH_TOOLS, store.env), starts });
     }, 0);
     // The suggestions depend on the figure, the selection and the tool, not on hover.
-  }, [store, doc, selection, tool]);
-  return list;
+  }, [store, doc, selection, tool, starts]);
+  return list.starts === starts ? list : { builds: NONE.builds, starts };
 }
 
 /**

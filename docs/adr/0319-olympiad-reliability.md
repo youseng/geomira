@@ -14,6 +14,8 @@ Keep the scene's drawing order and hit list (L8). At the board, rank competing p
 
 For a drag, only consider alternatives at the same location in world coordinates. Prefer an explicitly selected movable point there, then a movable point in hit order. An ordinary tap can still inspect the derived point. Moving a free point can separate a right-angle vertex from its two feet without hiding either one first.
 
+The first paint of a selection now includes the tools that accept the current objects and wait for the next pick. Previously, the menu sometimes appeared after the toolbar was already visible, shifting controls while the user was reaching for them. A WebKit test caught the change between entering and leaving Present. Trial constructions that can create new objects still run after paint. Only show their results while the same figure, tool and selection remain active.
+
 ### Coincidence and incidence
 
 Keep the selector priorities of §7. Check the response of the candidate and its witness to moving each independent input before automatically relying on incidence. Treat a literal glider parameter the same whether the carrier is written inline or named. Include free inputs inside calls and the current value of a parameter slider. Perturb a clamped endpoint from the displayed position into its permitted range. A step that only pushes against an endpoint would leave the construction untested.
