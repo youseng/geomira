@@ -7,19 +7,9 @@
   margin: 0;
 }
 
-.tool-hint .short-label {
-  display: none;
-}
-
 @media (max-width: 760px) {
   .tool-hint .map-only {
     min-height: 44px;
-  }
-  .tool-hint .full-label {
-    display: none;
-  }
-  .tool-hint .short-label {
-    display: inline;
   }
   .tool-hint .cancel-picks {
     width: 44px;

@@ -17,6 +17,10 @@ interface ToolBarProps {
   readonly state: EditorState;
 }
 
+interface HintProps extends ToolBarProps {
+  readonly phone: boolean;
+}
+
 function TextInput({ store }: { store: EditorStore }) {
   const [value, setValue] = useState('');
   return (
@@ -64,7 +68,7 @@ function ClaimKind({ store, state }: ToolBarProps) {
  * A map tool's switch (Run 13, ADR-0031): build the transformation itself (`f = reflect(l)`),
  * to apply it later or to make a layer from it, instead of one object's image.
  */
-function MapOnlyField({ store, state, tool }: ToolBarProps & { tool: ToolUI }) {
+function MapOnlyField({ store, state, tool, phone }: HintProps & { tool: ToolUI }) {
   if (tool.map !== true) return null;
   return (
     <label className="tool-value map-only" title="Build the transformation for later use">
@@ -76,10 +80,7 @@ function MapOnlyField({ store, state, tool }: ToolBarProps & { tool: ToolUI }) {
           store.apply({ kind: 'toolMapOnly', on: e.target.checked });
         }}
       />
-      <span className="full-label">Transformation only</span>
-      <span className="short-label" aria-hidden="true">
-        Map only
-      </span>
+      <span>{phone ? 'Map only' : 'Transformation only'}</span>
     </label>
   );
 }
@@ -89,7 +90,7 @@ function MapOnlyField({ store, state, tool }: ToolBarProps & { tool: ToolUI }) {
  * kind, the text tool's string, a map tool's "Transformation only", the tool's number, Finish
  * and Cancel; shown only when the tool has one.
  */
-export function ToolHint({ store, state }: ToolBarProps) {
+export function ToolHint({ store, state, phone }: HintProps) {
   const tool = activeTool(state);
   const ts = state.toolState;
   const hasRest = tool !== undefined && stepsOf(tool, ts).rest !== undefined;
@@ -104,7 +105,7 @@ export function ToolHint({ store, state }: ToolBarProps) {
       {state.tool === 'claim' && <ClaimKind store={store} state={state} />}
       {text && <TextInput store={store} />}
       {tool !== undefined && <ToolValueFields store={store} ts={ts} tool={tool} />}
-      {tool !== undefined && <MapOnlyField store={store} state={state} tool={tool} />}
+      {tool !== undefined && <MapOnlyField store={store} state={state} tool={tool} phone={phone} />}
       <OwnNumbers numbers={numbers} store={store} />
       {hasRest && (
         <button
@@ -127,10 +128,7 @@ export function ToolHint({ store, state }: ToolBarProps) {
             store.input({ kind: 'cancel' });
           }}
         >
-          <span className="full-label">Cancel picks</span>
-          <span className="short-label" aria-hidden="true">
-            ×
-          </span>
+          {phone ? '×' : 'Cancel picks'}
         </button>
       )}
     </div>
@@ -138,11 +136,11 @@ export function ToolHint({ store, state }: ToolBarProps) {
 }
 
 /** The status line (bottom left of the canvas): the active tool's prompt. */
-export function StatusLine({ state }: { state: EditorState }) {
+export function StatusLine({ state, phone }: Pick<HintProps, 'state' | 'phone'>) {
   return (
     <div className="statusbar">
       <span role="status" aria-label="Current tool">
-        {toolPrompt(state)}
+        {toolPrompt(state, phone)}
         {state.toolState.picks.length === 0
           ? ''
           : ` · Picked: ${state.toolState.picks.map((id) => state.doc.objects.find((o) => o.id === id)?.name ?? '?').join(', ')}`}

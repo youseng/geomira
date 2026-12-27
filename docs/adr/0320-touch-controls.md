@@ -18,7 +18,9 @@ On phones a map tool shows the prompt beside zoom and the parameter field first 
 
 At 320 × 648 the command bar could fall below the viewport with the sheet open. Reserve the measured toolbar and command heights, then flex the drawing row above a minimum sheet size. Keep at least 120 pixels of drawing visible above the footer. The expanded sheet retains a usable panel body.
 
-Use “known point” for the final pick after selecting two curves in Second intersection. On a 320-pixel screen the longer wording pushed the curve names below the three-line prompt. Long user names remain scrollable.
+On a phone, show “Pick known point” after choosing both curves in Second intersection. Repeating the tool name pushed the curve names below the three-line prompt at 320 pixels with some system fonts. Long user names remain scrollable. Render a single version of each control label so that opening or closing a dialog preserves the text of the pending picks.
+
+In the narrow Move preview, a single condition shares the title row with its line sample. This leaves the locus below the centre of the canvas available for taps and drags while keeping the warning about numerical accuracy visible.
 
 ## Checks
 
