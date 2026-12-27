@@ -640,6 +640,34 @@ document. For a handout, strip private notes before taking the snapshot. Preserv
 the framing and question of each view. Join only adjacent matching pictures and
 include their distinct questions in order.
 
+### 12.2 Persistent PDF handouts (ADR-0318)
+
+Top-level lines of three or more consecutive dashes divide the original
+Write-up into nonempty sections, including a dash underline parsed as a
+Setext heading. Respect code, display math, quote and list boundaries.
+Live shows a section break outside the active line. Retain the original
+source in Markdown downloads. A printed rule remains available as `***`.
+
+The dialog lists ordered writing, diagram and page break sections. Each
+can be inserted, moved, hidden or removed. Breaks advance only between
+printable content. Preview and print share the rendered sheets. Inserting
+a diagram at the cursor splits the source reference at the original offset.
+
+A saved layout uses the portable version 3 envelope, one `@writeup` JSON
+string and one `@handout` JSON object above the same geometry. Without a
+layout, preserve version 1 and 2 output exactly. Validate bounded fields,
+finite cameras and non-overlapping text references before use. Recover the
+drawing and write-up with a warning and the default layout on a bad layout.
+Persist changes through normal author saves and recovery, independently of
+geometry Undo. Opening the preview is read-only. Reset requires confirmation.
+
+Reconcile edits against the previous Markdown parts. Preserve unaffected
+overrides, omissions and non-writing sections. Discard an override when its
+source changes and notify the author. Track existing layers by name across
+reloads. Never store private view notes with the layout. Sharing a file needs
+explicit write-up consent for the layout. Links, embedded drawing text and
+debug reports omit the layout even if it contains the only solution text.
+
 ## 13. Scene and rendering (packages/scene)
 values + doc → SceneBuilder → Scene (world-coordinate primitives) → canvas | exporters.
 y-up world; flip only in viewport.ts. Hit-testing uses the SAME primitives that are

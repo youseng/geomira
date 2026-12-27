@@ -1,5 +1,50 @@
 # STATUS
 
+## Saved handout layouts and page breaks (ADR-0318) • NOT ACCEPTED
+
+### Done
+
+- A top-level dash divider creates two writing sections. The Live marker remains editable and preserves the Markdown → `apps/web/test/writeup-breaks.test.ts` and `apps/web/e2e/writeup-breaks.spec.ts`.
+- A numbered list lets the author place, hide, move and remove writing, diagrams and new pages. Preview and printing use the same sheets → `apps/web/test/handout-sections.test.ts` and `apps/web/e2e/handout-sections.spec.ts`.
+- Save layout changes in local recovery and a version 3 private file. Validate untrusted layout data and warn when defaults are needed. Keep version 1 and 2 output for drawings without layouts → `packages/lang/test/portable-handout.test.ts`.
+- Reconcile source references and splits, retain unrelated edits, keep layout changes out of geometry Undo and protect handout text in sharing → `apps/web/test/handout-reconcile.test.ts`, `handout-session.test.ts` and `apps/web/e2e/handout-persistence.spec.ts`.
+
+### Not done
+
+The layout stores at most 256 sections and 1,048,576 JSON characters. The host does not recover the contents of corrupt layout JSON. It opens the figure and original write-up with a warning.
+
+### Known bugs
+
+None identified in the tested examples so far.
+
+### Uncertain
+
+Identical claims have no intrinsic identifier in the Markdown. Matching uses text and order. After a large rewrite, check where a diagram inserted inside a paragraph now falls. The next source revision can suggest a different break.
+
+### Changed frozen tests
+
+[ADR-0318](adr/0318-handout-layout.md) adds `validateHandout` to the expected portable module surface in `packages/lang/test/exports.test.ts`. The diff only adds lines. All other new tests use separate files.
+
+### Acceptance command output
+
+Initial local runs
+
+```
+apps/web/test/handout-reconcile.test.ts apps/web/test/writeup.test.ts
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+
+apps/web/test/handout-session.test.ts
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+```
+
+Full verification pending.
+
+### Requests
+
+None.
+
 ## Contest constructions and their hypotheses (ADR-0316) • NOT ACCEPTED
 
 ### Done

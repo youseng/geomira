@@ -103,12 +103,21 @@ function split(block: HTMLElement, body: HTMLElement, characters = false): HTMLE
 
 export function paginate(source: HTMLElement, pages: HTMLElement, numbered: boolean): string {
   pages.replaceChildren();
-  let body = sheet(pages, numbered);
+  let body: HTMLElement | undefined;
+  let hasSection = false;
   for (const original of source.children) {
+    if (original.hasAttribute('data-page-break')) {
+      // Keep the title with the first section. Defer a new sheet until actual content
+      // arrives, so empty writing, repeated breaks and a trailing break cost no paper.
+      if (hasSection) body = undefined;
+      continue;
+    }
     const pieces = original.hasAttribute('data-writing') ? original.children : [original];
     for (const piece of pieces) {
       let block = piece.cloneNode(true);
       if (!(block instanceof HTMLElement)) continue;
+      body ??= sheet(pages, numbered);
+      if (original.hasAttribute('data-section')) hasSection = true;
       block.dataset['section'] = original.getAttribute('data-section') ?? '';
       for (const list of [block, ...block.querySelectorAll('ol')]) {
         if (list instanceof HTMLOListElement) {

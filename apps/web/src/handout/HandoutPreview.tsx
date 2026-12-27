@@ -132,7 +132,9 @@ function Article({ sections, page, state, size, paper }: Props & { paper: Size }
       {sections
         .filter((s) => s.visible)
         .map((s) =>
-          s.kind === 'writing' ? (
+          s.kind === 'break' ? (
+            <span key={s.id} data-page-break="" />
+          ) : s.kind === 'writing' ? (
             <WritingBlock key={s.id} section={s} />
           ) : (
             <DiagramFigure

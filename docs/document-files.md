@@ -17,6 +17,13 @@ Malformed/truncated files, unavailable reads and unsupported versions leave the 
 The existing language migration chain is used; the first format is version 1, so there is
 currently no genuine version-0 format to migrate. Unversioned legacy text remains readable.
 
+The portable envelope uses version 2 for a write-up and version 3 for a saved
+PDF layout. Version 3 adds one validated `@handout` JSON object beside the
+`@writeup` JSON string. It is independent of geometry Undo. Layout errors
+produce a warning and a fresh default layout. An older reader rejects a newer
+envelope so a save cannot silently drop the layout. See
+[ADR-0318](adr/0318-handout-layout.md) for limits and recovery.
+
 Current valid pending text is applied before saving. A draft with errors, or written against
 an older figure, is presented separately. Download its raw `.txt` text, explicitly apply a
 valid stale draft, or download the last valid figure. No download silently pretends an invalid
@@ -35,7 +42,8 @@ Keep independent copies of important work; clearing browser storage can remove l
 
 Choose **Export → Share .geo file** to download a copy for someone else. It includes the
 construction, drawing, views and questions. Select **Include write-up** to add the text
-from the Write-up panel. **Include private notes** is a separate choice that starts off
+from the Write-up panel and the full handout layout, including hidden text,
+captions and export-only edits. **Include private notes** is a separate choice that starts off
 each time you open Share. The recipient opens the file with **File → Open .geo file**.
 
 Private notes stay out of image metadata, handouts, links and debug reports.

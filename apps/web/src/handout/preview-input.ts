@@ -23,10 +23,10 @@ function selectWriting(p: EditProps, e: MouseEvent<HTMLDivElement>) {
   const section = p.sections.find((s) => s.id === Number(id));
   if (section?.kind === 'writing') {
     const line = Number(el.closest<HTMLElement>('[data-source-line]')?.dataset['sourceLine'] ?? 0);
-    const at = section.source.split('\n', line).reduce((sum, text) => sum + text.length + 1, 0);
     requestAnimationFrame(() => {
       const field = document.getElementById('pdf-section-editor');
       if (field instanceof HTMLTextAreaElement) {
+        const at = field.value.split('\n', line).reduce((sum, text) => sum + text.length + 1, 0);
         field.focus();
         field.setSelectionRange(at, at);
       }

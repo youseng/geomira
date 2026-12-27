@@ -28,7 +28,8 @@ function IncludeOption(p: { what: string; checked: boolean; change: (checked: bo
         Include {p.what}
       </label>
       <p aria-live="polite">
-        This copy {p.checked ? 'includes' : 'omits'} your {p.what}.
+        This copy {p.checked ? 'includes' : 'omits'} your {p.what}
+        {p.what === 'write-up' ? ' and any saved handout layout' : ''}.
       </p>
     </div>
   );
@@ -59,7 +60,7 @@ export function ShareDialog({ problem, store, onClose }: ShareDialogProps) {
     <Modal title="Share .geo file" className="share-dialog" onClose={onClose}>
       <h2>Share .geo file</h2>
       <p>Anyone with the downloaded file can open and edit the figure in Geomira.</p>
-      {store.getSnapshot().writeUp !== '' && (
+      {(store.getSnapshot().writeUp !== '' || !!store.getSnapshot().handout) && (
         <IncludeOption what="write-up" checked={include} change={setInclude} />
       )}
       {hasPrivateNotes(doc) && (

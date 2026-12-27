@@ -1,0 +1,72 @@
+.pdf-layout-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pdf-layout-tools button {
+  flex: none;
+  padding-inline: 8px;
+}
+
+.pdf-layout-notice {
+  padding: 8px;
+  color: var(--amber);
+  background-color: var(--amber-soft);
+  border-radius: var(--r);
+  overflow-wrap: anywhere;
+}
+
+.dialog.pdf-reset {
+  width: min(448px, calc(100% - 24px));
+  font-size: 14px;
+}
+
+.pdf-dialog .pdf-reset .actions {
+  margin-top: 16px;
+}
+
+/* A single-selection native list keeps keyboard navigation and the numbered options. */
+.pdf-settings select.pdf-section-list {
+  padding: 0;
+  max-height: min(220px, 28dvh);
+  overflow-x: hidden;
+  background: var(--panel);
+}
+
+.pdf-section-list option {
+  min-height: var(--h);
+  padding: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdf-section-list option:checked {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.pdf-section-list option[data-hidden='true'] {
+  font-style: italic;
+}
+
+.pdf-buttons.pdf-section-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.pdf-section-actions button {
+  padding-inline: 3px;
+  overflow-wrap: anywhere;
+}
+
+/* On phones the settings occupy the bottom of the workspace. Keep a print error
+   over the preview so it cannot cover the controls needed to fix the layout. */
+@media screen and (max-width: 680px) {
+  .pdf-workspace .pdf-error {
+    top: 0;
+    bottom: auto;
+  }
+}

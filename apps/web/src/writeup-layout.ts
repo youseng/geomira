@@ -1,7 +1,8 @@
-import MarkdownIt, { type StateInline, type Token } from 'markdown-it';
+import type { StateInline, Token } from 'markdown-it';
 import katex from 'katex';
 import { trackInlineMarkup, writeUpMarkup } from './writeup-markup';
 import { locateFormulas, sourceLines } from './writeup-positions';
+import { writeUpMarkdown } from './writeup-parts';
 
 const MAX_SOURCE = 80_000;
 const MAX_FORMULA = 4_000;
@@ -39,25 +40,8 @@ function inlineMath(state: StateInline, silent: boolean): boolean {
 }
 
 function markdown() {
-  const md = new MarkdownIt({ html: false, linkify: false, maxNesting: 32 });
-  // Offline notes never fetch linked media or turn user HTML into active elements.
-  md.disable(['image', 'link', 'autolink', 'reference']);
+  const md = writeUpMarkdown();
   md.inline.ruler.before('escape', 'formula', inlineMath);
-  md.block.ruler.before('paragraph', 'display_formula', (state, start, end, silent) => {
-    const line = (n: number) =>
-      state.src.slice((state.bMarks[n] ?? 0) + (state.tShift[n] ?? 0), state.eMarks[n]).trim();
-    if (line(start) !== '$$') return false;
-    let close = start + 1;
-    while (close < end && line(close) !== '$$') close++;
-    if (close === end) return false;
-    if (silent) return true;
-    const token = state.push('formula', '', 0);
-    token.markup = '$$';
-    token.content = state.getLines(start + 1, close, state.blkIndent, false);
-    token.map = [start, close + 1];
-    state.line = close + 1;
-    return true;
-  });
   trackInlineMarkup(md);
   return md;
 }

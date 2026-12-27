@@ -136,3 +136,20 @@
   gap: 5px;
   font-weight: 550;
 }
+
+/* The browser can print even when the print button is disabled. This guard must
+   load before the composer. Only prepared sheets may go to the printer. */
+@media print {
+  body:has(.pdf-handout[open]):not(:has(> #pdf-print)) > *,
+  body:has(.pdf-handout[open]):not(:has(> #pdf-print)) dialog {
+    display: none !important;
+  }
+
+  body:has(.pdf-handout[open]):not(:has(> #pdf-print))::before {
+    content: 'The handout is not ready to print. Check the preview and try again.';
+    display: block;
+    padding: 16mm;
+    background: white;
+    color: black;
+  }
+}

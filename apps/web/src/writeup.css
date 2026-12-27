@@ -99,6 +99,27 @@
 .wu-syntax {
   color: var(--muted);
 }
+.wu-divider {
+  display: inline-flex;
+  width: 100%;
+  min-height: 1.5em;
+  vertical-align: middle;
+  align-items: center;
+  color: var(--muted);
+  cursor: text;
+  font:
+    13px/1.5 system-ui,
+    sans-serif;
+}
+.wu-divider:not(:empty) {
+  gap: 0.7em;
+}
+.wu-divider::before,
+.wu-divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
 .writeup-surface button.writeup-error {
   font: inherit;
   padding: 0;

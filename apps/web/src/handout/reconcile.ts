@@ -1,0 +1,177 @@
+/** Source references are indices in the Markdown parser's output. The layout
+ * can hide, move, split or omit references without copying the solution. */
+import type { Document } from '@geomira/kernel/document';
+import type { PortableHandout } from '@geomira/lang/portable';
+import { writeUpParts } from '../writeup-parts';
+
+type Section = PortableHandout['sections'][number];
+type Writing = Extract<Section, { kind: 'writing' }>;
+
+export function partsFor(source: string): readonly string[] {
+  // The initial empty editor still offers a place to type export-only text.
+  return source.trim() ? writeUpParts(source) : [source];
+}
+
+export function checkReferences(layout: PortableHandout, source: string): boolean {
+  const parts = partsFor(source);
+  const used = new Map<number, { start: number; end: number }[]>();
+  for (const section of layout.sections) {
+    if (section.kind !== 'writing' || section.part === undefined) continue;
+    const value = parts[section.part];
+    if (value === undefined) return false;
+    const start = section.from ?? 0,
+      end = section.to ?? value.length;
+    const ranges = used.get(section.part) ?? [];
+    if (end > value.length || ranges.some((r) => r.start < end && start < r.end)) return false;
+    ranges.push({ start, end });
+    used.set(section.part, ranges);
+  }
+  return true;
+}
+
+/** Resolve layer names across reloads. In a single session stable ids survive renames. */
+export function syncLayers(
+  layout: PortableHandout,
+  doc: Document,
+  old?: Document,
+): PortableHandout {
+  if (old?.layers === doc.layers) return layout;
+  const current = new Map(doc.layers.map((l) => [l.id, l.name]));
+  const live = new Set(current.values());
+  const names = new Map(old?.layers.map((l) => [l.name, current.get(l.id)]));
+  let changed = false;
+  const sections = layout.sections.map((s) => {
+    if (s.kind !== 'diagram') return s;
+    const layers = s.layers
+      .map((n) => (live.has(n) ? n : (names.get(n) ?? n)))
+      .filter((n) => live.has(n));
+    if (layers.length === s.layers.length && layers.every((n, i) => n === s.layers[i])) return s;
+    changed = true;
+    return { ...s, layers: [...new Set(layers)] };
+  });
+  return changed ? { ...layout, sections } : layout;
+}
+
+/** Longest common subsequence anchors unchanged paragraphs, including repeated
+ * ones. Within the gaps a replacement edits the old slot before creating more. */
+function anchors(old: readonly string[], next: readonly string[]) {
+  const width = next.length + 1;
+  const table = new Uint16Array((old.length + 1) * width);
+  function at(i: number, j: number) {
+    return table[i * width + j] ?? 0;
+  }
+  for (let i = old.length - 1; i >= 0; i--)
+    for (let j = next.length - 1; j >= 0; j--)
+      table[i * width + j] =
+        old[i] === next[j] ? 1 + at(i + 1, j + 1) : Math.max(at(i + 1, j), at(i, j + 1));
+  const pairs: [number, number][] = [];
+  let i = 0,
+    j = 0;
+  while (i < old.length && j < next.length) {
+    if (old[i] === next[j]) pairs.push([i++, j++]);
+    else if (old.length - i === next.length - j && at(i + 1, j + 1) === at(i, j)) {
+      // A substitution preserves just as many anchors. Prefer the unchanged
+      // copy in its existing slot when several claims have identical text.
+      i++;
+      j++;
+    } else if (at(i + 1, j) > at(i, j + 1)) i++;
+    else j++;
+  }
+  pairs.push([old.length, next.length]);
+  return pairs;
+}
+
+function links(old: readonly string[], next: readonly string[]): Map<number, number> {
+  if (old.length > 1024 || next.length > 1024)
+    throw new Error('Too many source sections for the saved handout.');
+  const result = new Map<number, number>();
+  let left = 0,
+    right = 0;
+  for (const [i, j] of anchors(old, next)) {
+    while (left < i && right < j) result.set(left++, right++);
+    if (i < old.length) result.set(i, j);
+    left = i + 1;
+    right = j + 1;
+  }
+  return result;
+}
+
+/** Move an insertion point with the text. Every fragment shares the same
+ * monotone offset map so adjacent slices stay exactly adjacent. */
+export function moveBoundary(at: number, old: string, next: string): number {
+  if (old === next || at <= 0) return at;
+  if (at >= old.length) return next.length;
+  let left = 0,
+    right = 0;
+  const length = Math.min(old.length, next.length);
+  while (left < length && old[left] === next[left]) left++;
+  while (right < length - left && old[old.length - 1 - right] === next[next.length - 1 - right])
+    right++;
+  if (at <= left) return at;
+  if (at >= old.length - right) return next.length - (old.length - at);
+  const fraction = (at - left) / (old.length - left - right);
+  return left + Math.round(fraction * (next.length - left - right));
+}
+
+function updatePart(
+  section: Writing,
+  part: number,
+  old: string,
+  next: string,
+  first: boolean,
+): Writing {
+  if (old === next) return { ...section, part };
+  const { id, visible, from, to } = section;
+  const base: Writing = { kind: 'writing', id, visible, part };
+  if (from === undefined || to === undefined) return base;
+  if (!old.length) return { ...base, from: 0, to: first ? next.length : 0 };
+  return { ...base, from: moveBoundary(from, old, next), to: moveBoundary(to, old, next) };
+}
+
+function insertNew(sections: Section[], known: Set<number>, length: number) {
+  const ids = new Set(sections.map((s) => s.id));
+  let id = 1;
+  for (let part = 0; part < length; part++) {
+    if (known.has(part)) continue;
+    while (ids.has(id)) id++;
+    const index = sections.findIndex(
+      (s) => s.kind === 'writing' && s.part !== undefined && s.part > part,
+    );
+    sections.splice(index < 0 ? sections.length : index, 0, {
+      kind: 'writing',
+      part,
+      id,
+      visible: true,
+    });
+    ids.add(id);
+  }
+}
+
+/** A removed slot stays absent. Only genuinely new parts get a new section.
+ * Figures, page boundaries and handwritten export-only sections never move here. */
+export function revise(layout: PortableHandout, previous: string, source: string) {
+  const old = partsFor(previous),
+    next = partsFor(source);
+  const matched = links(old, next);
+  const sections: Section[] = [];
+  const seen = new Set<number>();
+  let replaced = false;
+  for (const s of layout.sections) {
+    if (s.kind !== 'writing' || s.part === undefined) {
+      sections.push(s);
+      continue;
+    }
+    const part = matched.get(s.part);
+    if (part === undefined) continue;
+    const a = old[s.part] ?? '',
+      b = next[part] ?? '';
+    if (a !== b && s.source !== undefined) replaced = true;
+    sections.push(updatePart(s, part, a, b, !seen.has(part)));
+    seen.add(part);
+  }
+  insertNew(sections, new Set(matched.values()), next.length);
+  return {
+    handout: { ...layout, sections },
+    notice: replaced ? 'A changed write-up section replaced its handout copy.' : '',
+  };
+}

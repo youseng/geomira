@@ -21,7 +21,20 @@ import type { EditResult } from '@geomira/editor/result';
 import { createEditor, envFor, type EditorEnv, type EditorState } from '@geomira/editor/state';
 import { emptyDocument } from '@geomira/kernel/document';
 import type { Diagnostic } from '@geomira/lang/diagnostic';
-import { parsePortable, printPortable, type PortableDocument } from '@geomira/lang/portable';
+import {
+  parsePortable,
+  printPortable,
+  type PortableDocument,
+  type PortableHandout,
+} from '@geomira/lang/portable';
+import {
+  beforeSwitch,
+  portable,
+  unpack,
+  writingChange,
+  type HandoutState,
+} from './session-document';
+import { syncLayers } from './handout/reconcile';
 import { partialNotice } from './recovery-open';
 import { Autosave } from './persist';
 import type { RevisionStorage } from './revision-storage';
@@ -38,7 +51,7 @@ export interface Notice {
   readonly sticky?: boolean;
 }
 
-export interface Snapshot {
+export interface Snapshot extends HandoutState {
   readonly state: EditorState;
   readonly notice: Notice | null;
   /** Increases whenever a document is opened. */
@@ -107,7 +120,7 @@ export class EditorStore {
   private switchIntent = 0;
 
   document(geometry = this.current().doc): PortableDocument {
-    return this.snap.writeUp === '' ? geometry : { ...geometry, writeUp: this.snap.writeUp };
+    return portable(geometry, this.snap);
   }
 
   /** Invalidate pending switches before detaching the authoring surface (ADR-0283). */
@@ -128,8 +141,18 @@ export class EditorStore {
 
   setWriteUp(source: string): void {
     if (this.textDraft.presenting || source === this.snap.writeUp) return;
+    this.saveWriting({ writeUp: source, ...writingChange(this.snap, source) });
+  }
+
+  setHandout(handout: PortableHandout | undefined): void {
+    if (this.textDraft.presenting || (!handout && !this.snap.handout && !this.snap.handoutNotice))
+      return;
+    this.saveWriting({ handout, handoutNotice: '' });
+  }
+
+  private saveWriting(patch: HandoutState & { writeUp?: string }): void {
     this.autosave.edited();
-    this.publish({ writeUp: source, writeUpRevision: this.snap.writeUpRevision + 1 });
+    this.publish({ ...patch, writeUpRevision: this.snap.writeUpRevision + 1 });
     // Register before returning from native input, including a pagehide before React effects.
     this.autosave.schedule(() => {
       this.saveSettled();
@@ -145,45 +168,16 @@ export class EditorStore {
   beforeBrowse(open: () => void): void {
     if (this.textDraft.presenting) return;
     const intent = ++this.switchIntent;
-    const before = this.snap;
-    if (
-      this.writeUpComposing ||
-      ((before.writeUp !== '' || before.writeUpRevision > 0) &&
-        this.textDraft.unappliedText() !== null)
-    ) {
-      this.setNotice({
-        tone: 'info',
-        text: 'Finish the current text edit before switching documents.',
-      });
-      return;
-    }
-    if (!before.writeUp && before.writeUpRevision === 0) {
-      open();
-      return;
-    }
-    void this.retrySaving()
-      .then((saved) => {
-        if (intent !== this.switchIntent) return;
-        if (
-          saved &&
-          this.canReplace(before) &&
-          this.textDraft.unappliedText() === null &&
-          this.autosave.getStatus().phase !== 'conflict'
-        )
-          open();
-        else
-          this.setNotice({
-            tone: 'info',
-            text: 'Your document remains open. Check its save status and retry the switch.',
-          });
-      })
-      .catch(() => {
-        this.setNotice({ tone: 'error', text: 'Saving failed. Your document remains open.' });
-      });
+    beforeSwitch(this, open, () => intent === this.switchIntent);
   }
 
   private publish(patch: Partial<Snapshot>): void {
-    this.snap = { ...this.snap, ...patch };
+    const old = this.snap;
+    const handout =
+      old.handout && patch.state && patch.openCount === undefined
+        ? syncLayers(old.handout, patch.state.doc, old.state.doc)
+        : old.handout;
+    this.snap = { ...old, handout, ...patch };
     if (patch.state !== undefined)
       this.textDraft.follow(this.snap.state.doc, patch.openCount !== undefined);
     for (const l of this.listeners) l();
@@ -330,13 +324,15 @@ export class EditorStore {
     this.switchIntent++;
     this.writeUpComposing = false;
     this.beforeDrag = null;
-    const { writeUp, ...geometry } = doc;
-    const state = createEditor(writeUp === undefined ? doc : geometry, this.env);
+    const { geometry, writeUp, handout, handoutNotice } = unpack(doc);
+    const state = createEditor(geometry, this.env);
     this.publish({
       state,
-      notice,
+      notice: notice ?? (handoutNotice ? { tone: 'info', text: handoutNotice } : null),
       openCount: this.snap.openCount + 1,
-      writeUp: writeUp ?? '',
+      writeUp,
+      handout,
+      handoutNotice,
       writeUpRevision: 0,
       fits: this.snap.fits + 1,
     });

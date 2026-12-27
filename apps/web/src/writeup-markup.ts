@@ -11,7 +11,7 @@ export interface WriteUpMark {
 
 export interface WriteUpLine {
   readonly from: number;
-  readonly kind: 'heading' | 'quote' | 'list' | 'code';
+  readonly kind: 'heading' | 'quote' | 'list' | 'code' | 'break' | 'rule';
   readonly level?: number;
 }
 
@@ -111,7 +111,11 @@ export function writeUpMarkup(
     const [first, end] = token.map;
     const from = starts[first] ?? 0;
     const row = rows[first] ?? '';
-    if (token.type === 'heading_open') {
+    if (token.type === 'section_break') {
+      lines.push({ from, kind: 'break' });
+    } else if (token.type === 'hr' && token.level === 0) {
+      lines.push({ from, kind: 'rule' });
+    } else if (token.type === 'heading_open') {
       const level = Number(token.tag.slice(1));
       for (let i = first; i < end; i++)
         lines.push({ from: starts[i] ?? from, kind: 'heading', level });

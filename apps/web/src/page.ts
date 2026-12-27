@@ -1,3 +1,4 @@
+import { portable } from './session-document';
 import { applyValidDraft } from './file-actions';
 import { CLAIM_TESTING, CLAIMS_UNAVAILABLE, DISCOVERY } from './features';
 /**
@@ -351,8 +352,8 @@ export function useHeader(env: HeaderEnv) {
   // The text of the settled state: a drag frame does not print the document (note F).
   const settled = useSettled(state);
   const printed = useMemo(
-    () => printPortable({ ...settled.doc, writeUp: snap.writeUp }),
-    [settled.doc, snap.writeUp],
+    () => printPortable(portable(settled.doc, { writeUp: snap.writeUp, handout: snap.handout })),
+    [settled.doc, snap.writeUp, snap.handout],
   );
   // Re-render when the autosave writes the slots: "Restore previous figure" depends on them.
   const { subscribe, getVersion } = store.autosave;

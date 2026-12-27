@@ -58,6 +58,9 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   './parse-text': { module: parseText, names: ['parseText', 'rebase'] },
 };
 
+// ADR-0318 adds the layout validator to the two existing portable operations.
+SURFACE['./portable']?.names.push('validateHandout');
+
 describe('@geomira/lang subpath surface', () => {
   it('package.json exports exactly the root and these subpaths', () => {
     expect(Object.keys(pkg.exports).sort()).toEqual(['.', ...Object.keys(SURFACE)].sort());

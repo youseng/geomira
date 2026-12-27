@@ -5,6 +5,12 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### Save the layout of a PDF handout (ADR-0318)
+
+- Put `---` on its own line in **Write-up** to make a section. In **PDF handout**, select a claim, add a diagram and choose **New page** to start the next claim on a fresh sheet.
+- Local recovery and private `.geo` downloads keep the layout, diagram framing and handout-only edits. **Reset layout** restores the defaults after confirmation.
+- Sharing a file leaves both the text and the layout out until you choose **Include write-up**. Use a current copy of Geomira to open documents with a saved layout.
+
 ### More ways to explore a contest problem (ADR-0316)
 
 - Choose **Construction** in a problem preview to try another case, move a previously fixed shape or change the size of a polygon. The original question and paper link stay with the drawing, including in the offline edition.

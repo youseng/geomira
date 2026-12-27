@@ -38,6 +38,21 @@ If a formula stays literal, click it or switch to **Source**. Check both dollar 
 
 Open an [archive problem](archive.html). Its statement is already in **Write-up**. Leave the statement above your work and start a new heading beneath it. Read any placement note before dragging. Check the source link privately when a booklet contains solutions.
 
+## Divide the argument into handout sections
+
+On a line of its own, type three or more dashes. For example, paste the following into **Source** and return to **Live**.
+
+```markdown
+Claim 1. The two circles meet at P and Q.
+---
+
+Claim 2. The line of centers bisects PQ.
+```
+
+A thin **Section break** appears when the caret leaves the line. Select the line to edit the dashes. The [PDF handout](pdf.html) lists the two pieces separately so that you can put a diagram or a new page between them. **Download .md** keeps the original dashes.
+
+Leave no blank line if you prefer. A dash underline still makes a break. Use `#` or an underline of equals signs for a heading. Use `***` for a printed rule. Dashes inside code, display math, lists or quotes stay inside those blocks. Escape the first dash with a backslash to write literal dashes.
+
 ## Choose what to send
 
 | You want to give someone                   | Use                                       |
@@ -47,4 +62,4 @@ Open an [archive problem](archive.html). Its statement is already in **Write-up*
 | An editable document with the argument     | [Save a .geo copy](files.html)            |
 | A shared drawing with optional text        | **Share** and review **Include write-up** |
 
-Sharing leaves the write-up out by default. Check the preview and the inclusion settings whenever your file contains solutions or teaching notes. See [Present](present.html) for questions and private notes attached to individual views.
+Sharing omits both the write-up and the saved handout layout by default. Check the preview and the inclusion settings whenever your file contains solutions or teaching notes. See [Present](present.html) for questions and private notes attached to individual views.
