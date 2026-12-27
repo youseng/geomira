@@ -31,7 +31,8 @@ import {
   strokeUnder,
   type CurvePath,
 } from './label-curves';
-import { spaceAngleValues } from './labels-angle';
+import { clearAngleValues, spaceAngleValues } from './labels-angle';
+import { coversDot, dotBoxes } from './label-points';
 import { paletteColour } from './palette';
 import { wrapLines, type TextBoxStyle } from './text-box';
 import { distanceLabelAngle, middle } from './measure';
@@ -234,9 +235,9 @@ function distanceAnchor(view: View, p: Vec2, q: Vec2): Vec2 | undefined {
 
 /**
  * An automatic point label: the first direction in rank order that keeps at least
- * MIN_CLEAR_DEG from the curves through the point, whose box overlaps no label placed before
- * it and has no stroke running under it (ADR-0274); if there is none, the first that overlaps
- * no label; if every one does, the best direction after all (note C of Run 8b).
+ * MIN_CLEAR_DEG from the curves through the point and clears the labels, whole dots
+ * and strokes already present (ADR-0274, ADR-0317). When crowded, allow strokes
+ * first, then dots, then fall back to the highest-ranked direction (note C of Run 8b).
  */
 function placeAuto(
   view: View,
@@ -244,6 +245,7 @@ function placeAuto(
   item: DisplayItem,
   curves: readonly CurvePath[],
   taken: readonly Rect[],
+  dots: readonly Rect[],
 ): PlacedLabel | undefined {
   const anchor = anchorOf(view, item);
   if (anchor === undefined) return undefined;
@@ -265,15 +267,20 @@ function placeAuto(
   const best = ranked[0]?.score ?? 45;
   const first = placedAt(p, item, anchor, ranked[0]?.deg ?? 45);
   let crossed: PlacedLabel | undefined;
+  let crowded: PlacedLabel | undefined;
   for (const r of ranked) {
     if (r.score < Math.min(best, MIN_CLEAR_DEG)) break;
     const l = r.deg === first.angle ? first : placedAt(p, item, anchor, r.deg);
     const box = labelBox(l);
     if (taken.some((t) => boxesOverlap(box, t))) continue;
+    if (coversDot(box, dots)) {
+      crowded ??= l;
+      continue;
+    }
     if (!strokeUnder(box, curves, item.id)) return l;
     crossed ??= l;
   }
-  return crossed ?? first;
+  return crossed ?? crowded ?? first;
 }
 
 /**
@@ -299,16 +306,18 @@ export function placeLabels(
     const l = p === undefined || automatic(p, item) ? undefined : placeFixed(view, p, item);
     if (l !== undefined) placed.set(item.id, l);
   }
+  const dots = dotBoxes(items);
   const taken = spaceAngleValues(placed, byId, view);
   const curves = curvePaths(items);
   for (const item of items) {
     const p = byId.get(item.id);
     if (p === undefined || !automatic(p, item)) continue;
-    const l = placeAuto(view, p, item, curves, taken);
+    const l = placeAuto(view, p, item, curves, taken, dots);
     if (l === undefined) continue;
     placed.set(item.id, l);
     taken.push(labelBox(l));
   }
+  clearAngleValues(placed, byId, dots, view);
   return items.flatMap((item) => {
     const l = placed.get(item.id);
     return l === undefined ? [] : [l];

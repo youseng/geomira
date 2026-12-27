@@ -46,3 +46,9 @@ For the automated sample, the browser reader converted each archive locally, pri
 G in China MO 2020 P2 had three non-finite saved coordinates. Its two defining objects overlap along a segment. The six skipped pen strokes in USEMO 2019 P1 were hidden. All other objects imported. There were no undefined or undrawable objects after conversion.
 
 All 292 edits moved the intended handle. All 134 path checks passed, including 72 on circles, 24 on lines and 38 on segments. These small edits test preserved constraints in Geomira. They do not measure rendering equivalence, large drags through singularities or coincident branches in GeoGebra. The [decision record](adr/0317-geogebra-import.md) covers limitations and proposed extensions.
+
+## Visual spacing
+
+The 31 imported drawings produced 155 views with 1,465 labels at 720 × 480, 1,024 × 680, 390 × 664, 360 × 566 and 800 × 450. The first four use the editor camera and the last uses the presentation fit. Every object remained drawable. No label ran off the surface.
+
+Using the scene's estimated text rectangles, a check counted every rectangle touching a point disk, even at one edge. Giving dots priority when possible reduced these contacts from 35 to 24 and overlaps between labels from four to three. Eleven views still had a contact or overlap. All three label overlaps involved N and a right-angle value in ABJTOG Example 2.5. A separate proximity check found 26 names whose box center was nearer a different dot. That check can flag a legible label when two points are close. In dense figures, zoom in or drag an individual label before printing.

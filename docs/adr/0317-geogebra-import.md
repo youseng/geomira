@@ -52,6 +52,13 @@ recovery and **Save / Download .geo**. This introduces no new native file versio
 - Translate basic colors, visibility, labels, layering order, line styles,
   segment ticks and common angle marks. The letter positions, hatching and
   vector arrows can differ. The report warns about omitted features.
+- Use the ordinary scene renderer so that a saved import opens with the same
+  label placement. When an automatic name would completely cover a point, try
+  another clear direction. When an automatic angle value touches a point, look
+  along the bisector within the existing drag range for a position clear of
+  other labels and dots. Preserve explicit offsets. Partial contact at the edge
+  of a name is a weak signal because the bounding box only estimates the ink.
+  Retain the preferred position if no better position is available.
 
 ### Limits and next steps for olympiad figures
 
