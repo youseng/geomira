@@ -1,6 +1,6 @@
 # STATUS
 
-## Olympiad construction and solver checks (ADR-0319 to ADR-0322) • NOT ACCEPTED
+## Olympiad construction and solver checks (ADR-0319 to ADR-0322) • ACCEPTED
 
 ### Done
 
@@ -18,7 +18,7 @@ The checks cover numeric results for individual figures. They do not establish a
 
 ### Known bugs
 
-No unresolved failures identified in the examples below. A poorly conditioned figure can yield an inconclusive result or an unavailable snap.
+A poorly conditioned figure can yield an inconclusive result or an unavailable snap. The hosted checks passed with their original time limits. Local timing results are recorded below.
 
 ### Uncertain
 
@@ -44,6 +44,77 @@ Desktop and mobile Chromium checks of selection, Move, archive links and respons
 
 ```text
   16 passed (18.9m)
+```
+
+Local browser runs covered discovery, layers, small screens, the second intersection and the selection toolbar on return from Present. The construction replay covered 1,754 documents. The last two browser runs cover the Move plot, mobile controls and diagram resizing during font loading.
+
+```text
+  12 passed (7.5m)
+  13 passed (7.7m)
+  10 passed (6.1m)
+  5 passed (4.2m)
+
+{ inputs: 1754, failures: 0 }
+Failures 0 []
+SVG_IDENTICAL
+CSV_IDENTICAL
+```
+
+During local verification on this host, some tests exceeded their time limits. In a separate single-worker run of `job.test.ts`, all 200 trials of the 150-object case held, but the best time was 2,215 ms against a 1,500 ms budget. The same branch and PR checks on GitHub took 614 ms and 862 ms respectively. The tests and their time limits are unchanged.
+
+The [complete candidate run](https://github.com/youseng/geomira/actions/runs/52147614919) produced the following results.
+
+[pnpm verify](https://github.com/youseng/geomira/actions/runs/52147614919/job/161250843917)
+
+```text
+All matched files use Prettier code style!
+✔ no dependency violations found (1737 modules, 10497 dependencies cruised)
+ok   tolerance: 4537 files scanned, 0 violation(s)
+ok   file-length: 4537 files scanned, 0 violation(s)
+ok   test-count: 12548 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 4537 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 4537 files scanned, 0 violation(s)
+ Test Files  1054 passed (1054)
+      Tests  12548 passed (12548)
+   Duration  1297.37s (transform 59.85s, setup 0ms, import 743.89s, tests 2738.80s, environment 163ms)
+All files          |   95.54 |    90.37 |   99.13 |   98.14 |
+```
+
+[Public browsers, offline copy and PWA](https://github.com/youseng/geomira/actions/runs/52147614919/job/161250843456)
+
+```text
+  ✓  1081 [desktop] › e2e/handout-reflow.spec.ts:4:1 › handout keeps the resize handle on an unchanged diagram when fonts arrive (1.8s)
+  ✓   622 [mobile] › e2e/handout-reflow.spec.ts:4:1 › handout keeps the resize handle on an unchanged diagram when fonts arrive (1.5s)
+  ✓   689 [mobile] › e2e/move-such-that.spec.ts:53:1 › refines a click on a single locus and reports a failed search in the visible view (1.4s)
+  ✓   707 [mobile] › e2e/modal-safety.spec.ts:357:1 › Escape closes one modal without cancelling a pending two-pick construction (1.7s)
+  ✓  1078 [desktop] › e2e/handout-editor-startup.spec.ts:5:1 › Undo and Redo still reach typing done before the write-up editor loaded (1.3s)
+  ✓   619 [mobile] › e2e/handout-editor-startup.spec.ts:5:1 › Undo and Redo still reach typing done before the write-up editor loaded (1.3s)
+  ✓  1924 [file-webkit] › e2e/present-board-cross.spec.ts:38:1 › Present leaves the authored geometry, draft, camera, selection, storage and undo history alone (6.9s)
+  ✓   987 [desktop] › e2e/flows-draft.spec.ts:48:1 › special positions show the draft verdict and measurements together, then restore the original (2.8s)
+  ✓   810 [mobile] › e2e/responsive-sheet-mobile.spec.ts:21:1 › the known point prompt and both picked curves fit on a narrow phone (1.5s)
+  ✓   811 [mobile] › e2e/rotate-controls-mobile.spec.ts:5:3 › Rotate keeps the angle, next pick and cancel action in sight at 320 (1.3s)
+  ✓   807 [mobile] › e2e/responsive-fit-mobile.spec.ts:22:1 › a phone Fit survives rotation into a wide layout and respects a later manual zoom (1.1s)
+  ✓  1179 [desktop] › e2e/olympiad-picking.spec.ts:4:1 › the first point selection offers the next tool on its first render (959ms)
+  ✓   723 [mobile] › e2e/olympiad-picking.spec.ts:4:1 › the first point selection offers the next tool on its first render (790ms)
+  ✓  1143 [desktop] › e2e/move-preview-accuracy.spec.ts:4:1 › Move distinguishes numerical snaps from exact checks before and after placement (1.4s)
+  ✓    52 [desktop-webkit] › e2e/archive-images-about-page.spec.ts:3:1 › a contest link stays in view when the earlier screenshots arrive late (888ms)
+  ✓   929 [desktop] › e2e/archive-images-about-page.spec.ts:3:1 › a contest link stays in view when the earlier screenshots arrive late (378ms)
+  ✓   620 [mobile] › e2e/handout-layer-history.spec.ts:4:1 › undoing a layer removal restores the handout drawing and respects later caption edits (2.6s)
+  ✓  1092 [desktop] › e2e/handout-visibility.spec.ts:4:1 › a student handout keeps a hidden answer out across a broken divider, blur and Undo (3.0s)
+  2039 passed (43.7m)
+```
+
+[Internal browser run](https://github.com/youseng/geomira/actions/runs/52147614919/job/161250843901)
+
+```text
+  1830 passed (47.4m)
+```
+
+[Export checks](https://github.com/youseng/geomira/actions/runs/52147614919/job/161250843817)
+
+```text
+89 inputs: 83 compiled and checked, 6 random documents refused by exportFrame, 0 failed
 ```
 
 ### Requests
