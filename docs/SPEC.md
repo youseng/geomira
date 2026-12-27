@@ -696,7 +696,9 @@ and its save state, undo and redo, tool search, examples and view, output.
 Workspace navigation (ADR-0074): headers wrap at constrained widths, with triangle type
 and Settings under More actions when needed. A filtered registry-backed tool search and
 recent list choose through the same selection-input machine as the palette. The full
-palette uses one roving tab stop and orientation-aware arrows/Home/End. Current-tool status
+palette is twenty family buttons (ADR-0315): each shows its active or last used tool, opens a menu
+of the others beside the palette and keeps its place; a press outside a menu closes it and is not
+swallowed. It uses one roving tab stop and orientation-aware arrows/Home/End. Current-tool status
 names picked objects and the expected next input. Explicit Pan preserves existing gestures
 and wheel zoom; Properties opens the selected object's existing card.
 Desktop panels collapse and resize with a reserved canvas width; up to 1023 px the page starts

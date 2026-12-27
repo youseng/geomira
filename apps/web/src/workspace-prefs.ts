@@ -9,16 +9,16 @@ export interface WorkspacePrefs {
   readonly recent: readonly string[];
   /** Tools pinned to the quick bar (ADR-0089), in the order they were pinned. */
   readonly pinned: readonly string[];
-  /** The palette groups folded to their heading (ADR-0091). */
-  readonly folded: readonly string[];
+  /** The tool last used of each palette family (ADR-0315), by the family's id. */
+  readonly used: Readonly<Record<string, string>>;
   /** The palette shows each tool's name beside its icon (ADR-0275). */
   readonly toolNames: boolean;
 }
 /** The most tools the quick bar keeps pinned, and recent tools remembered. */
 export const MAX_PINNED = 8;
 export const MAX_RECENT = 5;
-/** More than the palette has groups: a longer stored list is cut, not refused. */
-export const MAX_FOLDED = 16;
+/** More than the palette has families: a longer stored table is cut, not refused. */
+export const MAX_USED = 32;
 export const DEFAULT_WORKSPACE: WorkspacePrefs = {
   collapsed: false,
   width: 320,
@@ -28,17 +28,22 @@ export const DEFAULT_WORKSPACE: WorkspacePrefs = {
   guideDismissed: false,
   recent: [],
   pinned: [],
-  folded: [],
+  used: {},
   toolNames: false,
 };
-function strings(
-  value: object,
-  key: 'recent' | 'pinned' | 'folded',
-  max: number,
-): readonly string[] {
+function strings(value: object, key: 'recent' | 'pinned', max: number): readonly string[] {
   const list: unknown = key in value ? Reflect.get(value, key) : undefined;
   if (!Array.isArray(list)) return [];
   return [...new Set(list.filter((id): id is string => typeof id === 'string'))].slice(0, max);
+}
+/** The stored ids by family; an id that is no tool of its family is ignored where it is shown. */
+function usedTools(value: object): Readonly<Record<string, string>> {
+  const table: unknown = 'used' in value ? value.used : undefined;
+  if (typeof table !== 'object' || table === null || Array.isArray(table)) return {};
+  const entries = Object.entries(table).filter(
+    (e): e is [string, string] => typeof e[1] === 'string',
+  );
+  return Object.fromEntries(entries.slice(0, MAX_USED));
 }
 /** The list without `id` if it holds it, else with `id` last (the oldest dropped past `max`). */
 export function toggled(list: readonly string[], id: string, max: number): readonly string[] {
@@ -61,7 +66,7 @@ export function readWorkspace(): WorkspacePrefs {
       guideDismissed: 'guideDismissed' in value && value.guideDismissed === true,
       recent: strings(value, 'recent', MAX_RECENT),
       pinned: strings(value, 'pinned', MAX_PINNED),
-      folded: strings(value, 'folded', MAX_FOLDED),
+      used: usedTools(value),
       toolNames: 'toolNames' in value && value.toolNames === true,
     };
   } catch {

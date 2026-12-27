@@ -85,7 +85,7 @@
     color: var(--muted);
   }
 
-  /* The tool strip: groups side by side, their labels written vertically. */
+  /* The tool strip: the buttons side by side, each under its family's name. */
   .palette {
     border-right: none;
     border-top: 1px solid var(--border);
@@ -96,7 +96,7 @@
 
   .palette [role='toolbar'] {
     display: flex;
-    gap: 10px;
+    gap: 0;
   }
 
   .pgroup {
@@ -109,17 +109,6 @@
 
   .palette [role='toolbar'] {
     align-items: center;
-  }
-
-  /* A long label wraps into a second vertical line instead of growing the strip. */
-  .pgroup h4 {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    margin: 0 2px 0 0;
-    max-height: 42px;
-    white-space: normal;
-    font-size: 8.5px;
-    line-height: 1.1;
   }
 
   .pgrid {

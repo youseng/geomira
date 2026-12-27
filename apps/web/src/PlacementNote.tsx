@@ -1,7 +1,7 @@
 import { keyCap } from '@geomira/editor/tool-groups';
 import { toolUI } from '@geomira/editor/tools';
 import type { PlacementInfo } from './examples';
-import { groupLabel } from './tool-search';
+import { familyLabel } from './tool-search';
 import './placement.css';
 
 const move = toolUI('move_such_that');
@@ -13,7 +13,7 @@ export function PlacementNote({ problem }: { problem: PlacementInfo }) {
   return (
     <div role="note" className="placement-note">
       <strong>{moved + (multiple ? ' were' : ' was')} placed numerically</strong> with{' '}
-      {groupLabel(move.id)} → <span>{move.label}</span>{' '}
+      {familyLabel(move.id)} → <span>{move.label}</span>{' '}
       <span>
         (key <kbd className="kbd">{keyCap(move.key)}</kbd>)
       </span>

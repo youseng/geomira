@@ -1,6 +1,6 @@
 # Circles, tangents and conics
 
-The **Circles** and **Two circles** groups cover constructions from a single arc to a common tangent of two conics. The key decision is what should stay fixed when an input moves.
+The **Circle**, **Conic**, **Triangle circles** and **Tangent** buttons cover constructions from a single arc to a common tangent of two conics. The key decision is what should stay fixed when an input moves.
 
 ## Choose how to define the curve
 
@@ -71,7 +71,7 @@ For a noncircular ellipse or hyperbola in Text, write `F = foci(k, near(A))` and
 
 ## Radical axes and centers of similitude
 
-For circles u and v, choose **Two circles → Radical axis** or use `r = radical_axis(u, v)`. Points of r have equal powers to the circles, even when the circles have no real intersection. For three circles try `R = radical_center(u, v, w)`. A unique finite radical center needs independent axes. Concentric circles do not determine a unique radical axis.
+For circles u and v, choose **Tangent → Radical axis** or use `r = radical_axis(u, v)`. Points of r have equal powers to the circles, even when the circles have no real intersection. For three circles try `R = radical_center(u, v, w)`. A unique finite radical center needs independent axes. Concentric circles do not determine a unique radical axis.
 
 **Exsimilicenter** and **Insimilicenter** give the external and internal homothety centers. The corresponding commands are `exsimilicenter(u, v)` and `insimilicenter(u, v)`. For equal radii the external center lies at infinity in the direction of the centers. Pick it in **Objects**.
 

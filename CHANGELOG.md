@@ -5,6 +5,12 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### A calmer toolbar (ADR-0315)
+
+- The 82 tools now sit under **20 buttons** that fit a laptop's screen without scrolling. Click a button for the tool it shows. Rest the mouse on it for a menu of related tools and pick one with a single click. Each button remembers the tool you used last. All the shortcuts work as before.
+- Buttons no longer move while you draw. Recent tools are in the empty **Find a tool** field, and pinned tools stay above the palette. On a phone each button has its name, and a second tap or a hold opens its menu.
+- The zoom buttons, the command line, the Objects list, links and menus got a cleaner, more even look in both themes.
+
 ### IGO by level (ADR-0313)
 
 - Teach all 148 geometry entries in the [IGO collection](https://youseng.github.io/geomira/#examples/lesson-igo). The 91 new walkthroughs cover Elementary and Intermediate. Start with the [Isfahan mosaic](https://youseng.github.io/geomira/#examples/walk-igo-2025-e1).

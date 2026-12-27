@@ -6,7 +6,7 @@ Trace samples a construction while one point travels. Choose a point as the targ
 
 ## Follow a point
 
-1. Choose **Points → Trace** or press `*`. Pick the output X, then the moving point P. A glider already has a path. For a free point, choose an independent path as well.
+1. Choose **Conditions → Trace** or press `*`. Pick the output X, then the moving point P. A glider already has a path. For a free point, choose an independent path as well.
 2. Choose **+ Target** or Shift-click to track another output. With **Move** you can preselect several targets and the moving point last.
 3. Choose **Draw trace**. Each target gets a named trace. P stays where it was. One Undo removes all traces from that sweep.
 4. Select the trace under **Explore**. In the example, `k = trace(X, P)` is already in the file, so start here.

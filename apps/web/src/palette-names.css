@@ -1,21 +1,22 @@
 /* ADR-0275: the palette with names, and the tool card's picture. */
 .names-toggle {
-  width: 100%;
-  color: var(--muted);
+  margin-top: auto;
   min-height: var(--h-sm);
   padding: 2px 6px;
   font-size: 12px;
 }
+.with-names .families,
 .with-names .pgrid {
   grid-template-columns: minmax(0, 1fr);
-  gap: 0;
+  gap: 1px;
 }
-.with-names .tool {
-  min-height: 32px;
+.palette.with-names .families > .pgroup > .tool,
+.with-names .pgrid .tool {
   height: auto;
+  min-height: 34px;
   justify-content: flex-start;
   gap: 8px;
-  padding: 2px 24px 2px 4px;
+  padding: 2px 40px 2px 6px;
   text-align: left;
 }
 .with-names .tool .icon {
@@ -25,14 +26,21 @@
   transform: none;
 }
 .with-names .tool .ct {
-  inset: 0 auto 0 4px;
+  inset: 0 auto 0 6px;
   width: 28px;
   font-size: 18px;
   transform: none;
 }
 .with-names .tool .k {
-  right: 5px;
+  right: 24px;
   bottom: auto;
+}
+.with-names .menu-arrow {
+  width: 22px;
+}
+.with-names .menu-arrow::after {
+  top: calc(50% - 3px);
+  right: 9px;
 }
 .with-names .tool > .sr-only {
   position: static;

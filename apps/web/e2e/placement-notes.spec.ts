@@ -5,7 +5,7 @@ import { expectSavedFigure, openApp, selectExample, tab } from './helpers';
 async function check(note: Locator, points: string) {
   await expect(note).toBeVisible();
   await expect(note).toContainText(points + ' placed numerically');
-  await expect(note).toContainText('Points → Move such that');
+  await expect(note).toContainText('Conditions → Move such that');
   await expect(note.locator('kbd')).toHaveText('+');
   await expect(note).toContainText('dragging can break the conditions');
   await expect(note).toContainText('Snap back');

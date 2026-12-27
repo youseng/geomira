@@ -1,5 +1,12 @@
 /* My tools (ADR-0280): the group in the palette, the list and the tool maker. */
 
+@media (min-width: 761px) {
+  .my-tools {
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+}
+
 .own-icon {
   display: grid;
   place-items: center;

@@ -4,6 +4,7 @@
  * attributes; the mapping is the scene's toScreen), and read the claims panel.
  */
 import { expect, type Locator, type Page } from '@playwright/test';
+import { TOOL_FAMILIES } from '@geomira/editor/tool-families';
 
 export async function openApp(page: Page, url = './'): Promise<string[]> {
   const errors: string[] = [];
@@ -121,11 +122,31 @@ export async function dragWorld(
   await page.mouse.up();
 }
 
+/** The palette button that has a tool in its menu, or is the tool's own (ADR-0315). */
+export function familyButton(page: Page, label: string): Locator {
+  const family = TOOL_FAMILIES.find((f) => f.tools.some((t) => t.label === label));
+  if (family === undefined) throw new Error(`no family has the tool ${label}`);
+  return page.locator(`button[data-family="${family.id}"]`);
+}
+
+/** Opens the menu that has a tool and gives the tool's row, at every width. */
+export async function toolRow(page: Page, label: string): Promise<Locator> {
+  await familyButton(page, label).click({ button: 'right' });
+  const row = page.getByRole('menuitemradio', { name: label, exact: true });
+  await expect(row).toBeVisible();
+  return row;
+}
+
+/** Chooses a tool with the pointer: its button if that shows it, else the button's menu. */
 export async function tool(page: Page, label: string): Promise<void> {
-  await page
-    .getByRole('toolbar', { name: 'Tools' })
-    .getByRole('button', { name: label, exact: true })
-    .click();
+  const button = familyButton(page, label);
+  const shown = await button.locator('.sr-only').textContent();
+  const many = (await button.getAttribute('aria-haspopup')) === 'menu';
+  // The button of the tool in use opens its menu, where the tool starts afresh.
+  if (shown === label && !(many && (await button.getAttribute('aria-pressed')) === 'true'))
+    await button.click();
+  else await (await toolRow(page, label)).click();
+  await expect(page.getByRole('menu')).toHaveCount(0);
 }
 
 /** The claim list item of the claim on the printed line that starts with `prefix`. */

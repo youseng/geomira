@@ -32,6 +32,8 @@ export function useToolActions(store: EditorStore, workspace: Workspace) {
     workspace.setPan(false);
     workspace.dismissGuide();
     workspace.remember(id);
+    // Some tools are done at once and hand back to Move: their button still remembers them.
+    workspace.rememberUsed(id);
     store.run((s, env) => chooseTool(s, id, env, value));
   };
   const chooseRecipe = (recipe: Recipe) => {

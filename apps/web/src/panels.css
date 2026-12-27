@@ -160,10 +160,16 @@
   font: italic 14px var(--serif);
 }
 
+.object-row.selected,
+.measurement-row.selected {
+  background: var(--accent-soft);
+}
+
 .object-row.selected .object-name,
 .measurement-row.selected .object-name {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .object-def {
@@ -199,8 +205,9 @@
 .layer-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 3px 0;
+  gap: 10px;
+  min-height: 32px;
+  padding: 2px 0;
 }
 
 .layer-row label {
@@ -245,24 +252,6 @@
   background: var(--panel2);
 }
 
-/* Give two-character shortcuts clear space below the construction. */
-.tool .k {
-  position: absolute;
-  right: 3px;
-  bottom: 2px;
-  font-size: 10px;
-  line-height: 1;
-  color: var(--muted);
-  font-family: var(--mono);
-}
-
-@media (min-width: 761px) {
-  .tool[data-tool] .icon,
-  .tool[data-tool] .ct {
-    transform: translate(-2px, -3px);
-  }
-}
-
 /* A centre's letter sits beside its point (ADR-0101). */
 .tool .ct {
   position: absolute;
@@ -273,44 +262,6 @@
   font: italic 600 23px/1 var(--math);
   color: var(--text);
   pointer-events: none;
-}
-
-/* A group's heading folds the group (ADR-0091); the chevron points down while it is open. */
-.pfold {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  padding: 2px 1px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.pfold::after {
-  content: '';
-  flex: none;
-  margin-inline-start: auto;
-  width: 5px;
-  height: 5px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-}
-.pfold[aria-expanded='false']::after {
-  transform: rotate(-45deg);
-}
-.pfold:hover {
-  color: var(--text);
-}
-.pfold:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 
 /* A panel's first heading starts at the panel's edge. */

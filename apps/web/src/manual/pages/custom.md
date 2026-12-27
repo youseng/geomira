@@ -6,7 +6,7 @@ Turn a construction you use repeatedly into a tool. You can pick its inputs from
 
 ## Build from the drawing
 
-1. Make the construction once. Select the object or objects you want the tool to produce. Choose **Make a tool** beside the selection or **+ Make a tool** above the palette.
+1. Make the construction once. Select the object or objects you want the tool to produce. Choose **Make a tool** beside the selection or **+ Make a tool** under the palette.
 2. Review **It asks for**. These inputs become the prompts shown when someone uses your tool. Choose **Ask for P instead** to replace a construction step by a user-supplied point. Promote a number to an input if you want to vary it.
 3. In **It makes**, mark each output as **Result**. The remaining steps are helpers. Use the preview to check which objects will be visible. Give the tool a name and a short description.
 4. Choose **Save tool**. Select it under **My tools** or search for its name. Pick the inputs in order. A number has a field beside the prompt.

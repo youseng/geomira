@@ -33,6 +33,7 @@
     "./panels": "./src/panels.ts",
     "./restore": "./src/restore.ts",
     "./tool-groups": "./src/tool-groups.ts",
+    "./tool-families": "./src/tool-families.ts",
     "./prompt": "./src/prompt.ts",
     "./preview": "./src/preview.ts",
     "./present": "./src/present/index.ts",

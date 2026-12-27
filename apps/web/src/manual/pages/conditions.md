@@ -4,7 +4,7 @@ Use **Point satisfying a condition** for a dependency that must survive future d
 
 ## Construct a point on a side
 
-[Open triangle ABC](example:manual/triangle). Choose **Points → Point satisfying a condition** or press **=**. Enter **P** in Point name, **segment BC** in Where it lies and **PA = PB** in Condition. Check **Show locus** and choose **Construct**.
+[Open triangle ABC](example:manual/triangle). Choose **Conditions → Point satisfying a condition** or press **=**. Enter **P** in Point name, **segment BC** in Where it lies and **PA = PB** in Condition. Check **Show locus** and choose **Construct**.
 
 ![Point satisfying a condition set to P on segment BC with PA equal to PB](../manual/condition.png 'Which solutions defaults to all solutions. The optional selector can isolate a branch.')
 
@@ -36,7 +36,7 @@ Expand **Which solutions** to keep, for example, `closest to B` or `PB < PC`. Or
 
 [Open two possible vertices](example:guide/snap). Here B = (−1, 0), C = (1, 0) and M is the midpoint of AB. Find the two positions of A that make AB = AC and 2AM = 2.
 
-1. Choose **Points → Move such that** or press **+**. Select the free point A.
+1. Choose **Conditions → Move such that** or press **+**. Select the free point A.
 2. Enter `AB = AC`. Choose **Add condition** and enter `2AM = 2`. You can have up to four conditions. Use **×** to remove one.
 3. Choose **Plot conditions**. The figure fades so the paths stand out. Match each color and line pattern to its condition. Minimize the legend if it covers a crossing.
 

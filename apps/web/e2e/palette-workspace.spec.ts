@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { openApp, selectExample, viewAction } from './helpers';
+import { openApp, selectExample, toolRow, viewAction } from './helpers';
 
 const tools = (page: Page) => page.getByRole('toolbar', { name: 'Tools', exact: true });
 const button = (toolbar: Locator, name: string) =>
@@ -12,9 +12,7 @@ async function box(element: Locator) {
   return rect;
 }
 
-test('the same desktop location still chooses Midpoint when Quick gains a row', async ({
-  page,
-}) => {
+test('no button moves while tools are used', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   const errors = await openApp(page);
   await button(page.locator('.app'), 'Create a triangle').click();
@@ -23,10 +21,9 @@ test('the same desktop location still chooses Midpoint when Quick gains a row', 
   const x = initial.x + initial.width / 2;
   const y = initial.y + initial.height / 2;
   await page.mouse.dblclick(x, y);
-  await expect(page.getByRole('button', { name: 'Midpoint, recent' })).toBeVisible();
   await expect(mid).toHaveAttribute('aria-pressed', 'true');
   expect(Math.abs((await box(mid)).y - initial.y)).toBeLessThanOrEqual(1);
-  for (const label of ['Foot', 'Line', 'Segment', 'Parallel']) {
+  for (const label of ['Foot', 'Line', 'Segment', 'Perpendicular']) {
     const choice = button(tools(page), label);
     const before = await box(choice);
     await choice.click();
@@ -72,24 +69,25 @@ test.describe('touch targets', () => {
     expect(errors).toEqual([]);
   });
 
-  test('a tap near the end of the phone strip keeps Parallel under the finger', async ({
-    page,
-  }) => {
+  test('a tap near the end of the phone strip keeps Conic under the finger', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const errors = await openApp(page);
-    const parallel = button(tools(page), 'Parallel');
-    await parallel.evaluate((el) => {
+    const conic = button(tools(page), 'Conic (5 points)');
+    await conic.evaluate((el) => {
       el.scrollIntoView({ inline: 'end', block: 'nearest' });
     });
-    await expect(parallel).toBeInViewport({ ratio: 1 });
-    const before = await box(parallel);
+    await expect(conic).toBeInViewport({ ratio: 1 });
+    const before = await box(conic);
     const x = before.x + before.width / 2;
     const y = before.y + before.height / 2;
     await page.touchscreen.tap(x, y);
-    await expect(parallel).toHaveAttribute('aria-pressed', 'true');
-    expect(Math.abs((await box(parallel)).x - before.x)).toBeLessThanOrEqual(1);
+    await expect(conic).toHaveAttribute('aria-pressed', 'true');
+    expect(Math.abs((await box(conic)).x - before.x)).toBeLessThanOrEqual(1);
+    // ADR-0315: the second tap opens the button's menu over the strip; the button stays.
     await page.touchscreen.tap(x, y);
-    await expect(parallel).toHaveAttribute('aria-pressed', 'true');
+    const menu = await box(page.getByRole('menu', { name: 'Conic' }));
+    expect(menu.y + menu.height).toBeLessThanOrEqual(before.y);
+    await expect(conic).toHaveAttribute('aria-pressed', 'true');
     expect(errors).toEqual([]);
   });
 
@@ -121,27 +119,37 @@ test.describe('touch targets', () => {
   });
 });
 
+/** The tools whose icon has no accent of its own colour beside the text's. */
+const unlit = (buttons: Element[], id: string) => {
+  const normal = getComputedStyle(document.body).color;
+  return buttons.flatMap((el) => {
+    const icon = el.querySelector('svg');
+    if (icon === null || getComputedStyle(icon).stroke !== normal) return [el.getAttribute(id)];
+    const accent = icon.querySelector('.icon-accent, .icon-accent-line');
+    if (accent === null) return [el.getAttribute(id)];
+    const style = getComputedStyle(accent);
+    const ink = accent.classList.contains('icon-accent') ? style.fill : style.stroke;
+    return ink === 'none' || ink === normal ? [el.getAttribute(id)] : [];
+  });
+};
+
 test('the palette keeps the construction and its result distinct in both colour schemes', async ({
   page,
 }) => {
   const errors = await openApp(page);
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
-    const failures = await tools(page)
-      .locator('[data-tool]')
-      .evaluateAll((buttons) => {
-        const normal = getComputedStyle(document.body).color;
-        return buttons.flatMap((el) => {
-          const icon = el.querySelector('svg');
-          if (icon === null || getComputedStyle(icon).stroke !== normal)
-            return [el.getAttribute('data-tool')];
-          const accent = icon.querySelector('.icon-accent, .icon-accent-line');
-          if (accent === null) return [el.getAttribute('data-tool')];
-          const style = getComputedStyle(accent);
-          const ink = accent.classList.contains('icon-accent') ? style.fill : style.stroke;
-          return ink === 'none' || ink === normal ? [el.getAttribute('data-tool')] : [];
-        });
-      });
+    const failures: (string | null)[] = [];
+    // Every tool is a row of a menu, or has a button of its own (ADR-0315).
+    failures.push(...(await tools(page).locator('[data-tool]').evaluateAll(unlit, 'data-tool')));
+    const menus = await tools(page).locator('button[aria-haspopup="menu"]').all();
+    for (const family of menus) {
+      await family.click({ button: 'right' });
+      const rows = page.locator('[data-variant]');
+      await expect(rows.first()).toBeVisible();
+      failures.push(...(await rows.evaluateAll(unlit, 'data-variant')));
+      await page.keyboard.press('Escape');
+    }
     expect(failures, colorScheme).toEqual([]);
   }
   expect(errors).toEqual([]);
@@ -158,9 +166,10 @@ test('searching for a tangent at a point starts the tangent tool', async ({ page
 
 test('the two bisector symbols meet at their vertex at right angles', async ({ page }) => {
   const errors = await openApp(page);
+  await toolRow(page, 'Angle bisector');
   const read = async (id: string) =>
-    tools(page)
-      .locator(`[data-tool="${id}"] path.icon-accent-line`)
+    page
+      .locator(`[data-variant="${id}"] path.icon-accent-line`)
       .evaluate((path: SVGPathElement) => {
         const p = path.getPointAtLength(0);
         const q = path.getPointAtLength(path.getTotalLength());

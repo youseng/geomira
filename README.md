@@ -38,12 +38,12 @@ for **Properties**. See the [workspace guide](docs/workspace.md) for keyboard an
 - **Portable documents.** File offers named New/Open/Save/Save As using `.geo` files.
   [Document and sharing guide](docs/document-files.md) explains drafts, local recovery and link limits.
 
-- **Kimberling triangle centers.** In **Triangle → Kimberling center**, enter a number from 1 to 200 and pick three vertices. For example, `X_200 = kimberling(A, B, C, 200)` follows the triangle as you drag. Each selected center is computed locally and works offline. [Open any of the 200 centers on a live triangle](https://youseng.github.io/geomira/docs/kimberling.html#number-index).
+- **Kimberling triangle centers.** In **Triangle centers → Kimberling center**, enter a number from 1 to 200 and pick three vertices. For example, `X_200 = kimberling(A, B, C, 200)` follows the triangle as you drag. Each selected center is computed locally and works offline. [Open any of the 200 centers on a live triangle](https://youseng.github.io/geomira/docs/kimberling.html#number-index).
 
 - **Edit and share a construction.** Enter commands such as `M_a = midpoint(B, C)` in the Text panel or command line.
   Choose **Export → Share .geo file** to send the construction and its ink. You can include the write-up and private notes separately.
-- **Tools in groups** (points, lines, circles, triangle centres, transformations, marks,
-  measurements), each with a one-key shortcut: click A, B, C for the circumcenter O,
+- **Every tool under twenty buttons.** Related tools share a button and its menu, the button
+  remembers the one you used, and each tool has a one-key shortcut: click A, B, C for the circumcenter O,
   incenter I, orthocenter H, centroid G, nine-point center N, excenter I_a, or the
   circumcircle and incircle ω, the excircle and the nine-point circle; intersections and tangents ask which of two points you mean
   and write a selector that keeps that choice when the figure moves.

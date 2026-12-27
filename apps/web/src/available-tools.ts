@@ -1,5 +1,6 @@
 /** The application's tool/help catalog. The internal editor retains all its tools. */
 import { KEYMAP, keyText, type KeyAction, type HelpSection } from '@geomira/editor/keymap';
+import { TOOL_FAMILIES, type ToolFamily } from '@geomira/editor/tool-families';
 import { TOOL_GROUPS } from '@geomira/editor/tool-groups';
 import type { ToolId } from '@geomira/editor/tool-state';
 import type { Completion } from '@geomira/editor/command';
@@ -16,6 +17,17 @@ export const AVAILABLE_GROUPS = TOOL_GROUPS.map((g) => ({
   label: !CLAIM_TESTING && g.id === 'measure' ? 'Measure' : g.label,
   tools: g.tools.filter((t) => toolAvailable(t.id)),
 })).filter((g) => g.tools.length > 0);
+
+/** The palette's buttons (ADR-0315), with the tools this build has. */
+export const AVAILABLE_FAMILIES: readonly ToolFamily[] = TOOL_FAMILIES.map((f) => ({
+  ...f,
+  tools: f.tools.filter((t) => toolAvailable(t.id)),
+})).filter((f) => f.tools.length > 0);
+
+/** The family button a tool is under; undefined for a tool of the user's. */
+export function familyOf(id: ToolId): ToolFamily | undefined {
+  return AVAILABLE_FAMILIES.find((f) => f.tools.some((t) => t.id === id));
+}
 
 export function availableHelp(): HelpSection[] {
   const titles = ['Tools', 'Editing', 'View'] as const;

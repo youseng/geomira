@@ -96,20 +96,41 @@
   .palette {
     /* Both toolbars stay in the same strip, even when Quick first appears. */
     display: flex;
+    flex-direction: row;
+    gap: 4px;
     padding: 2px 4px;
   }
   .pgroup {
     flex-direction: column;
     gap: 0;
-    align-items: flex-start;
+    align-items: center;
   }
   .pgroup h4 {
-    writing-mode: horizontal-tb;
-    transform: none;
-    max-height: none;
+    margin: 0;
     font-size: 11px;
-    margin: 0 3px;
     line-height: 18px;
+    white-space: nowrap;
+  }
+  /* One whole width for all, so that a scrolled button is never cut by a fraction. */
+  .families > .pgroup:not([aria-label='Discover']) {
+    width: 70px;
+  }
+  .pgroup:has(.tool[aria-pressed='true']) h4 {
+    color: var(--accent);
+  }
+  /* The menu opens upwards: a second tap or a hold opens it. */
+  .pgroup:has(.has-menu) h4::after {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin: 0 0 1px 5px;
+    border: solid currentColor;
+    border-width: 1.5px 0 0 1.5px;
+    transform: rotate(45deg);
+  }
+  .menu-arrow {
+    display: none;
   }
   .tool {
     width: 48px;

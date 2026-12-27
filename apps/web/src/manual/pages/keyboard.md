@@ -4,17 +4,18 @@ The canvas, text fields and the presentation board have separate controls. Click
 
 ## Finding things
 
-| Where                 | Press                                        | What happens                                                               |
-| --------------------- | -------------------------------------------- | -------------------------------------------------------------------------- |
-| Documentation         | `/`                                          | Search all pages, commands, tools and centers                              |
-| Editor                | Ctrl+K                                       | Find a tool, recipe or center                                              |
-| Tool search           | ↑ or ↓ then Enter                            | Choose the highlighted result                                              |
-| Tool button           | Shift+F10 or the context menu key            | Keep the tool card open                                                    |
-| Tool palette          | Tab, then ↑ or ↓ on desktop, ← or → on phone | Enter the group and move between buttons. Home and End go to the extremes. |
-| Resize panels divider | Arrow keys, Home or End                      | Adjust panel width                                                         |
-| Editor                | `?`                                          | Toggle the Help panel                                                      |
-| Examples              | ↑ or ↓ then Enter                            | Choose an example                                                          |
-| Dialog or menu        | Escape                                       | Close it                                                                   |
+| Where                 | Press                                        | What happens                                                                 |
+| --------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
+| Documentation         | `/`                                          | Search all pages, commands, tools and centers                                |
+| Editor                | Ctrl+K                                       | Find a tool, recipe or center                                                |
+| Tool search           | ↑ or ↓ then Enter                            | Choose the highlighted result                                                |
+| Tool button           | → on desktop, ↑ on phone, or Shift+F10       | Open the menu of related tools                                               |
+| Tool menu             | ↑ or ↓, then Enter                           | Choose a tool. Shift+F10 keeps its card open.                                |
+| Tool palette          | Tab, then ↑ or ↓ on desktop, ← or → on phone | Enter the palette and move between buttons. Home and End go to the extremes. |
+| Resize panels divider | Arrow keys, Home or End                      | Adjust panel width                                                           |
+| Editor                | `?`                                          | Toggle the Help panel                                                        |
+| Examples              | ↑ or ↓ then Enter                            | Choose an example                                                            |
+| Dialog or menu        | Escape                                       | Close it                                                                     |
 
 ## Text entry
 

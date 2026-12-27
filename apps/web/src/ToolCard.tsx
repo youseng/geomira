@@ -15,7 +15,7 @@ import { placeCard } from './card-place';
 import { ToolIcon } from './icons';
 import { ToolDemo } from './ToolDemo';
 import { toolSteps, type CardState } from './tool-card';
-import { groupLabel } from './tool-search';
+import { familyOf } from './available-tools';
 
 /** The text a tool button is described by (its card's first lines, for screen readers). */
 export function toolDescription(t: ToolUI): string {
@@ -48,7 +48,24 @@ function useDismiss(card: CardState, onClose: () => void, ref: RefObject<HTMLEle
   }, [card, onClose, ref]);
 }
 
-function CardBody({ tool }: { tool: ToolUI }) {
+/** Where the tool sits; on a family's button, also how many more tools its menu has (ADR-0315). */
+function CardFamily({ tool, button }: { tool: ToolUI; button: boolean }) {
+  const family = familyOf(tool.id);
+  if (family === undefined || family.tools.length < 2) return null;
+  const more = family.tools.length - 1;
+  return (
+    <div className="tc-group">
+      {family.label}
+      {button && (
+        <span className="tc-more">
+          {` · ${String(more)} more ${more === 1 ? 'tool' : 'tools'} in the menu`}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function CardBody({ tool, button }: { tool: ToolUI; button: boolean }) {
   const form = toolForm(tool);
   return (
     <>
@@ -59,7 +76,7 @@ function CardBody({ tool }: { tool: ToolUI }) {
         <strong>{tool.label}</strong>
         <kbd aria-label={`key ${keyCap(tool.key)}`}>{keyCap(tool.key)}</kbd>
       </div>
-      <div className="tc-group">{groupLabel(tool.id)}</div>
+      <CardFamily tool={tool} button={button} />
       <p className="tc-help">{tool.help}</p>
       <ToolDemo tool={tool.id} />
       {tool.steps.length + (tool.rest === undefined ? 0 : 1) > 0 && (
@@ -122,7 +139,7 @@ export function ToolCard(props: ToolCardProps) {
         aria-label={card.sticky ? `${tool.label} tool` : undefined}
         style={place === null ? { visibility: 'hidden', left: 0, top: 0 } : place}
       >
-        <CardBody tool={tool} />
+        <CardBody tool={tool} button={card.from.hasAttribute('data-family')} />
         {card.sticky && <CardActions {...props} card={card} />}
       </div>
     </Card>

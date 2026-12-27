@@ -1,7 +1,7 @@
 /** ADR-0275: the header, the phone and tablet layouts, auto-fit, the selection bar, objects. */
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { clickWorld, command, expectLines, openApp, screenOf } from './helpers';
+import { clickWorld, command, expectLines, openApp, screenOf, toolRow } from './helpers';
 
 const canvas = (page: Page) => page.getByLabel('Geometry canvas');
 const zoomOf = (page: Page) => canvas(page).getAttribute('data-zoom');
@@ -186,9 +186,7 @@ test.describe('desktop', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the palette shows names, kept over a reload, and sorts pinned from recent', async ({
-    page,
-  }) => {
+  test('the palette shows names, kept over a reload, and pins a tool', async ({ page }) => {
     const errors = await openApp(page);
     const tools = page.getByRole('toolbar', { name: 'Tools', exact: true });
     const line = tools.getByRole('button', { name: 'Line', exact: true });
@@ -199,21 +197,21 @@ test.describe('desktop', () => {
     await page.reload();
     await expect(page.getByRole('button', { name: 'Icons only', exact: true })).toBeVisible();
     await line.click();
-    await tools
-      .getByRole('button', { name: 'Circumcenter', exact: true })
-      .click({ button: 'right' });
+    await (await toolRow(page, 'Circumcenter')).click({ button: 'right' });
     await page.getByRole('button', { name: 'Pin to quick bar' }).click();
     await page.keyboard.press('Escape');
     const quick = page.getByRole('toolbar', { name: 'Quick bar' });
-    await expect(quick.locator('h4')).toHaveText(['Pinned', 'Recent']);
+    // ADR-0315: the used tool stays on its button instead of a second list.
+    await expect(quick.locator('h4')).toHaveText(['Pinned']);
+    await expect(line).toHaveAttribute('aria-pressed', 'true');
     expect(errors).toEqual([]);
   });
 
   test('the tool card shows the picks and the result', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const errors = await openApp(page);
-    const tools = page.getByRole('toolbar', { name: 'Tools', exact: true });
-    await tools.getByRole('button', { name: 'Circumcenter', exact: true }).hover();
+    // ADR-0315: a button with a menu opens it under a resting mouse; its rows show the cards.
+    await (await toolRow(page, 'Circumcenter')).hover();
     const picture = page.getByRole('tooltip').locator('svg.tool-demo');
     await expect(picture).toBeVisible();
     await expect(picture.locator('[data-pick]')).toHaveCount(3);

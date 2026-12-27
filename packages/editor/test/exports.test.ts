@@ -35,6 +35,7 @@ import * as keymapMod from '../src/keymap';
 import * as panelsMod from '../src/panels';
 import * as restoreMod from '../src/restore';
 import * as toolGroupsMod from '../src/tool-groups';
+import * as toolFamiliesMod from '../src/tool-families';
 import * as promptMod from '../src/prompt';
 import * as previewMod from '../src/preview';
 import * as presentMod from '../src/present';
@@ -169,6 +170,10 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
     names: ['claimRows', 'hypothesisRows', 'objectsByLayer', 'searchObjects', 'statementLines'],
   },
   './restore': { module: restoreMod, names: ['openAtStartup', 'restoreOffer', 'restoredSession'] },
+  './tool-families': {
+    module: toolFamiliesMod,
+    names: ['TOOL_FAMILIES', 'familyFace', 'toolFamily'],
+  },
   './tool-groups': { module: toolGroupsMod, names: ['TOOL_GROUPS', 'keyCap', 'toolGroup'] },
   './prompt': { module: promptMod, names: ['toolPrompt'] },
   './claim-tool': {

@@ -8,7 +8,7 @@ Use a center’s number directly. For a configuration that uses several unusual 
 
 ![Find a tool returns the Nagel point with the number X(8)](../manual/find-nagel.png 'Search by name when you know it or type x8 when you remember the index.')
 
-For a center without a search name, open **Triangle → Kimberling center**, set **Center number (1–200)** and pick the three vertices. The order of A, B and C does not affect a center. Use a different triangle if you want, for example, a center of the medial triangle.
+For a center without a search name, open **Triangle centers → Kimberling center**, set **Center number (1–200)** and pick the three vertices. The order of A, B and C does not affect a center. Use a different triangle if you want, for example, a center of the medial triangle.
 
 ![The Kimberling center tool active with 8 already entered in the number field](../manual/number.png 'Change the integer before you pick the vertices. A number just outside the allowed range is invalid.')
 
