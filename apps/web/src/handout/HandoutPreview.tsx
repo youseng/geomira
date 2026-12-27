@@ -87,7 +87,6 @@ export function HandoutPreview(p: Props) {
     if (empty) problem = 'Include a title, diagram or write-up to print.';
     if (!problem && document.fonts.status === 'loading') problem = 'Preparing typefaces…';
     out.dataset['ready'] = String(!problem);
-    for (const fig of out.querySelectorAll('figure')) fig.tabIndex = 0;
     if (focused)
       out
         .querySelector<HTMLElement>(`figure[data-section="${focused}"]`)

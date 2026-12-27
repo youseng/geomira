@@ -53,6 +53,10 @@ One expansion may request thousands of variations of a single helper name. The s
 
 A WebKit run reached the right shortlist year but scrolled to the preceding question when the screenshots above it loaded late. Both dimensions of the screenshots were set to automatic in CSS. Three images had a combined height of zero before decoding. Reserve their size at build time using the PNG header, the width of the article and the existing height limit. Keep the natural image for zoom and the print sizing rules for paper. This also avoids pulling a reader back to a search result after they have started scrolling.
 
+### Resizing a handout diagram
+
+When a typeface finishes loading, the handout measures its content again. Replacing the entire preview could discard a resize handle just as the user reached it. Continue measuring all the pages. Reuse an existing figure only when both its section ID and its full DOM match the new figure. Changes to the diagram, layers, warnings, caption or size still replace it. The existing focus restoration runs after pagination.
+
 ## Alternatives
 
 Making the touch target smaller would make small points harder to grab. Selecting any nearby movable point could move a different vertex. Replacing all selectors by an orientation can change the meaning of a construction. Raising a global tolerance can increase false positives. Raising the stack limit would still leave some devices unable to export a long chain. Dropping intermediate constructions would lose dependencies.
@@ -64,4 +68,5 @@ Making the touch target smaller would make small points harder to grab. Selectin
 - `asy-long-chain.test.ts` plans a chain of 5,000 hidden helpers and checks repeat naming across output dialects. The export still has to materialize the full figure and can be large.
 - `metric-precision.test.ts`, `angle-derived-range.test.ts`, `condition-tangency.test.ts` and `move-scale.test.ts` cover the size and resolution checks. `olympiad-picking.spec.ts` uses the public palette on phones and desktops.
 - `move-straight.test.ts` covers the midpoint, extensions and the two sides of a non-straight angle. `move-preview-accuracy.spec.ts` checks the warning before and after a snap. `archive-images-about-page.spec.ts` holds back the images, opens a link and then checks layout after decoding.
+- `handout-reflow.spec.ts` checks the resize handle and keyboard focus when fonts finish loading. The handout export tests also resize a figure and compare the preview with the printed pages.
 - No document syntax changes, new dependencies or changes to earlier tests.

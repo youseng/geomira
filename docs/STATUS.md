@@ -10,6 +10,7 @@
 - Keep the fitted view and tool controls usable on phones and tablets → `responsive-fit-mobile.spec.ts`, `responsive-panel-mobile.spec.ts`, `responsive-sheet-mobile.spec.ts` and `rotate-controls-mobile.spec.ts`.
 - Match discovery measurements and claim results to the previewed figure and restore the original on close → `claim-draft.test.ts` and `flows-draft.spec.ts`.
 - Avoid overflowing the stack when exporting deep constructions and preserve archive scroll positions as diagrams load → `asy-long-chain.test.ts` and `archive-images-about-page.spec.ts`.
+- Keep the diagram resize handle and keyboard focus when a handout loads its fonts → `handout-reflow.spec.ts` and `flows-handoutpdf.spec.ts`.
 
 ### Not done
 
