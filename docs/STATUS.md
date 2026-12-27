@@ -1,6 +1,6 @@
 # STATUS
 
-## The palette as twenty family buttons (ADR-0315) • NOT ACCEPTED (CI pending)
+## The palette as twenty family buttons (ADR-0315) • ACCEPTED
 
 ### Done
 
@@ -17,7 +17,6 @@
 
 - Four manual pictures are retaken (`pin`, `recipe-steps`, `number`, `phone`). The other pictures that include the palette still show the old one beside their figure. The text of the pages is up to date.
 - The waits of 300 ms, 120 ms and 400 ms are estimates. No student or coach has tried the palette yet.
-- Firefox and WebKit are not installed on the machine that ran the checks below. Only CI covers them.
 
 ### Known bugs
 
@@ -45,9 +44,13 @@ All under [ADR-0315](adr/0315-palette-families.md). Checks that a tool exists, i
 - `pnpm exec vitest run --shard=1/2` `Test Files 496 passed (496)`, `Tests 4341 passed (4341)`
 - `pnpm exec vitest run --shard=2/2` `Test Files 496 passed (496)`, `Tests 6538 passed (6538)`
 - `pnpm rules`: `test-count: 10879 tests, floor 4863`, `add-only: frozen tests compared with run-16c, 0 violation(s)`. All six rules passed.
-- `pnpm verify` in CI on `fef85063`: `Test Files 992 passed (992)`, `Tests 10879 passed (10879)`, coverage 95.55 % of statements.
+- [CI on `bd5277f5`](https://github.com/youseng/geomira/actions/runs/52061151704), the last commit that changes the app
+  `verify`: `Test Files 993 passed (993)`, `Tests 10887 passed (10887)`, all six rules, coverage 95.55 % of statements
+  `web`: `1943 passed (41.5m)`, `web-internal`: `1749 passed (36.6m)` in Chromium, Firefox and WebKit. `exports` and `candidate` passed.
+- The runs below were made while working. Except where noted they are from before the menus opened under a resting mouse.
 - Public build, Chromium desktop, phone and file: 999 passed, 9 failed. Six are the machine's failures above, two are the `public-layout` baselines, one is `release-download`, whose packaging step was not run here.
 - Internal build, design, flows, palette, workspace and drawer suites: 238 passed, 6 failed. Three are baselines, two are the machine's, and the last named a button that is now in a menu. That test is updated and passes.
+- After the last change, public build, Chromium desktop: 486 passed, 2 failed, both the machine's failures above.
 
 ### Requests
 
