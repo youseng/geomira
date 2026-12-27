@@ -49,6 +49,29 @@ it('China TST 2021 P23 normalizes a free convex pentagon and reflects it about a
   expect(area(d, [...'ABCDE'])).toBeCloseTo(1, 8);
   for (const p of 'ABCDE') d.midpoint('M', p, p + "'");
   d.convex([...'ABCDE'].map((p) => p + "'"));
+  expect(reading(d, 'orderGap')).toBeGreaterThan(0);
+});
+
+it('China TST 2021 P23 checks the sample hull in either orientation and at a change of order', () => {
+  const id = 'chinatst-2021-p23';
+  const hull = ['E', 'A', "D'", "E'", "A'", 'D'];
+  for (const d of [trial(id), trial(id, { M: '(1.36,0.55)' })]) {
+    for (const x of ['B', 'C', "B'", "C'"]) d.convex(hull, x);
+    expect(reading(d, 'orderGap')).toBeCloseTo(0, 8);
+    expect(reading(d, 'sampleArea')).toBeCloseTo(area(d, hull), 8);
+  }
+  for (const sign of ['', '-']) {
+    const shape = { V: `(1,${sign}1/2)`, W: `(1/2,${sign}5/4)`, X: `(0,${sign}1)` };
+    const boundary = trial(id, { ...shape, M: `(5/8,${sign}9/16)` });
+    boundary.midpoint('B', "D'", "E'");
+    boundary.midpoint("B'", 'D', 'E');
+    expect(reading(boundary, 'orderGap')).toBeCloseTo(0, 8);
+    expect(reading(boundary, 'sampleArea')).toBeCloseTo(1.5, 8);
+
+    const outside = trial(id, { ...shape, M: `(5/8,${sign}23/40)` });
+    expect(outside.sameSide("D'", "E'", 'B', 'M')).toBe(false);
+    expect(reading(outside, 'orderGap')).toBeGreaterThan(0);
+  }
 });
 
 it('China TST 2021 P23 covers both hull orders of a unit triangle', () => {

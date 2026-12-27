@@ -2,6 +2,8 @@
  * here seeds editable inputs. All geometric dependencies live in the .geo text. */
 import type { Example } from './examples';
 import { regionalFamilies } from './contest-asia-families';
+import { igoFamilies } from './contest-igo-families';
+import { olympiadFamilies } from './contest-imo-families';
 
 function indices(count: number) {
   return Array.from({ length: count }, (_, i) => String(i + 1));
@@ -163,6 +165,8 @@ interface Family {
 
 const families: readonly Family[] = [
   ...regionalFamilies,
+  ...igoFamilies,
+  ...olympiadFamilies,
   {
     problem: 'isl-2017-g6',
     min: 3,

@@ -16,10 +16,10 @@ T = (0, 0) [color=teal]
 P = (0, 1.6858627860337072)
 Q = rotate(P, T, 120)
 R = rotate(P, T, -120)
-a = dist(Q, R) [show, digits=6]
+a = dist(Q, R) [show, digits=6, label="a"]
 pq = segment(P, Q)
 pr = segment(P, R)
-qr = segment(Q, R) [label="a", label_angle=90, label_dist=17]
+qr = segment(Q, R)
 
 # Distances to the three sidelines sum to the altitude exactly inside the closed triangle.
 # A positive excess identifies an uncovered point.

@@ -1,11 +1,12 @@
 @version 2
 @writeup "## China TST 2021 P23\n\nFind the smallest positive real number $\\alpha$ such that, for any convex polygon $P$ of area $1$, there exists a point $M$ in the plane such that the area of the convex hull of $P\\cup Q$ does not exceed $\\alpha$. Here $Q$ is the image of $P$ under central symmetry about $M$.\n"
 @title "China TST 2021 P23"
-# An example of a unit-area pentagon, its central reflection and their convex hull
+# Drag M to reflect the unit-area pentagon. Use the dashed bridges and sampleArea only when orderGap is zero.
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=81
 # Test 4, Day 2, Problem 5. English translation from Chinese.
 
-# Use shape to edit the convex pentagon before area normalization. Drag M freely. The two sample bridges describe the opening hull only while its vertex order persists.
+# Edit the convex pentagon on the shape layer before area normalization.
+# If orderGap exceeds rounding error, hide sample_bridges and trace the new hull.
 
 A = (0, 0) [color=blue, label=""]
 @layer shape [visible=false]
@@ -30,3 +31,12 @@ Q = polygon(A', B', C', D', E') [color=teal, width=2]
 @layer sample_bridges [visible=true]
 u = segment(A, D') [color=purple, dash=dashed, layers=sample_bridges]
 v = segment(D, A') [color=purple, dash=dashed, layers=sample_bridges]
+
+# The six signed triangle areas about x sum to the signed area of the proposed boundary.
+# Equality after taking absolute values tests that every edge has x on the same interior side.
+# Central symmetry gives identical excesses for the five reflected vertices.
+command excess(x: point, a: point, b: point, c: point, d: point, e: point, f: point)
+  result gap = area(x, a, b) + area(x, b, c) + area(x, c, d) + area(x, d, e) + area(x, e, f) + area(x, f, a) - area(a, b, c, d, e, f)
+end
+sampleArea = area(E, A, D', E', A', D)
+orderGap = excess(A, E, A, D', E', A', D) + excess(B, E, A, D', E', A', D) + excess(C, E, A, D', E', A', D) + excess(D, E, A, D', E', A', D) + excess(E, E, A, D', E', A', D)

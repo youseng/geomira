@@ -28,7 +28,7 @@ Y = rotate(X, V, 120) [label="", color=teal]
 Z = rotate(X, V, 240) [label="", color=teal]
 S = polygon(X, Y, Z) [color=teal, width=2]
 name_2 = text(midpoint(X, Y), "S") [color=teal, label_angle=77, label_dist=17]
-s = text(midpoint(Y, Z), "cos(π/12)") [color=teal, label_angle=257, label_dist=25]
+s = text(midpoint(Y, Z), "cos(π/12)") [color=teal, label_angle=210, label_dist=24]
 
 K = (-0.87, 0.02) [color=teal, layers=translation]
 X' = translate(X, V, K) [label="", color=teal, layers=translation]

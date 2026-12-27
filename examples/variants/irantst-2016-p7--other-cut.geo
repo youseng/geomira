@@ -15,9 +15,9 @@ w = circumcircle(A, B, C) [color=gray]
 O = center(w) [hidden]
 N = apply(inversion(circle(B, M)), O) [hidden]
 T = intersect(w, perp(N, line(B, O)), far_from(C))
-P = intersect(parallel(T, line(B, C)), segment(A, B)) [label_angle=110, label_dist=11]
+P = intersect(parallel(T, line(B, C)), segment(A, B)) [label_angle=240, label_dist=12]
 Q = intersect(parallel(T, line(B, A)), segment(B, C))
-u = circumcircle(B, P, Q) [color=blue, label="ω"]
+u = circumcircle(B, P, Q) [color=blue, label="ω", label_angle=180, label_dist=16]
 pt = segment(P, T) [color=teal]
 qt = segment(Q, T) [color=teal]
 bt = segment(B, T) [color=purple]

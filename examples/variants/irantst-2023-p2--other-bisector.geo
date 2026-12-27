@@ -9,8 +9,8 @@ O = (0, 0)
 w = circle(O, 4) [color=gray]
 A = on(w, 120)
 B = on(w, 230)
-C = on(w, 319)
-D = on(w, 359) [label_angle=65, label_dist=12]
+C = on(w, 254)
+D = on(w, 315) [label_angle=65, label_dist=12]
 abcd = polygon(A, B, C, D)
 E = intersect(line(A, D), line(B, C))
 de = segment(D, E)

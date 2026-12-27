@@ -24,7 +24,7 @@ ax = segment(A, X) [color=gray]
 dx = segment(D, X) [color=gray]
 bx = segment(B, X) [color=gray]
 cx = segment(C, X) [color=gray]
-K = intersect(bisector(A, B, X), perpendicular(D, line(A, X)))
+K = intersect(bisector(A, B, X), perpendicular(D, line(A, X))) [label_angle=330, label_dist=12]
 L = intersect(bisector(D, C, X), perpendicular(A, line(D, X)))
 bk = segment(B, K) [color=blue]
 cl = segment(C, L) [color=blue]

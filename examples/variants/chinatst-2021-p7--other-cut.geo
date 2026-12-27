@@ -12,7 +12,7 @@ V = reflect(U, O) [hidden]
 name = text(V, "Γ") [color=blue, label_angle=180, label_dist=16]
 A = on(Γ, 278)
 B = on(Γ, 347)
-C = reflect(A, line(O, U))
+C = reflect(A, line(O, U)) [label_angle=20, label_dist=12]
 r = dist(B, V) * dist(U, A) / dist(V, A)
 D = intersect(Γ, circle(U, r), opposite_side(A, line(O, U)))
 p = polygon(A, B, C, D)

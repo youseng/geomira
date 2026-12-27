@@ -12,7 +12,7 @@ function regularPolygons(n: number) {
     'A = (-4.875, 0.375)',
     'O\' = (3.125, 0) [label="", color=gray]',
     'P_1\' = (3.625, 2.5) [label="", color=teal]',
-    "A' = (3.75, -0.625)",
+    "A' = (3.75, -0.625) [label_angle=0, label_dist=6]",
   ];
   for (const [suffix, color] of [
     ['', 'blue'],
@@ -62,13 +62,14 @@ function alternatingChords(n: number) {
     'O = (0, 0) [hidden]',
     'ω = circle(O, 5) [color=gray]',
     'U = on(ω, 0) [hidden]',
-    'P = on(segment(O, U), 1/sqrt(3)) [color=purple]',
+    // Start nearer the center for larger polygons so the short chords remain distinct.
+    'P = on(segment(O, U), 1/' + String(n) + ') [color=purple]',
     'r = ratio(O, P, O, U)',
     's = sqrt(1-r*r)*cos(90/' + String(n) + ')',
     'J = divide(O, rotate(U, O, 90), s) [hidden]',
     'K = intersect(ω, parallel(J, line(O, U)), near(U)) [hidden]',
     'θ = angle(U, O, K)',
-    'A_1 = on(ω, 10)',
+    'A_1 = on(ω, 10) [label_angle=0, label_dist=7]',
   ];
   const label = count > 10 ? ' [label=""]' : '';
   for (let j = 1; j < count; j++) {
