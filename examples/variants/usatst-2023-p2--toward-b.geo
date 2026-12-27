@@ -15,7 +15,7 @@ T = divide(M, C, x) [hidden]
 A = rotate(divide(T, C, y/(1-x)), T, 90)
 abc = polygon(A, B, C)
 E = foot(B, A, C) [label_angle=85, label_dist=21]
-F = foot(C, A, B)
+F = foot(C, A, B) [label_angle=45, label_dist=10]
 be = segment(B, E) [color=gray, dash=dashed]
 cf = segment(C, F) [color=gray, dash=dashed]
 u = circumcircle(B, M, E) [color=blue]

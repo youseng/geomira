@@ -8,7 +8,7 @@ A = (-5, 0)
 C = (5, 0)
 D = (1, 2)
 X = intersect(line(A, C), perp(D, line(A, D)))
-Y = intersect(line(A, C), perp(D, line(C, D)))
+Y = intersect(line(A, C), perp(D, line(C, D))) [label_angle=180, label_dist=10]
 u = intersect(perp_bisector(C, X), perp(C, line(C, rotate(X, C, -angle(C, A, D))))) [hidden]
 v = intersect(perp_bisector(A, Y), perp(A, line(A, rotate(Y, A, angle(D, C, A))))) [hidden]
 B = intersect(circle(u, C), circle(v, A), near(D))

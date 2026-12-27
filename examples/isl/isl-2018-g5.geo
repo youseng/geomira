@@ -11,7 +11,7 @@ I = incenter(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
 D = on(line(A, I), 1/2)
 E = on(line(B, I), 1/3)
-m = line(D, E) [color=gray, label="ℓ"]
+m = line(D, E) [color=gray, label="ℓ", label_angle=0, label_dist=9]
 F = intersect(m, line(C, I))
 s_1 = segment(A, D) [color=gray, dash=dashed]
 s_2 = segment(B, E) [color=gray, dash=dashed]

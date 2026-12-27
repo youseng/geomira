@@ -21,9 +21,9 @@ a = line(A, A') [color=gray]
 b = line(B, B') [color=gray]
 c = line(C, C') [color=gray]
 X = intersect(b, c)
-Y = intersect(c, a)
-Z = intersect(a, b)
+Y = intersect(c, a) [label_angle=180, label_dist=8]
+Z = intersect(a, b) [label_angle=0, label_dist=10]
 Ω = circumcircle(X, Y, Z) [color=purple, label="Ω"]
-K = center(Ω)
+K = center(Ω) [label_angle=180, label_dist=9]
 
 claim H, O, K collinear

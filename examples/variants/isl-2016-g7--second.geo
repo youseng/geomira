@@ -8,8 +8,8 @@ A = (-2, 6)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-I = incenter(A, B, C)
-O = circumcenter(A, B, C)
+I = incenter(A, B, C) [label_angle=90, label_dist=10]
+O = circumcenter(A, B, C) [label_angle=0, label_dist=10]
 I_A = excenter(A, B, C)
 I_B = excenter(B, C, A)
 I_A' = reflect(I_A, line(B, C))
@@ -24,7 +24,7 @@ s_4 = segment(B, I_B') [color=gray, dash=dashed]
 v = incircle(A, B, C) [color=gray]
 w = circumcircle(A, B, C) [color=gray]
 m = tangent_from(P, v, orient(-)) [color=purple]
-X = intersect(m, w, along(+))
+X = intersect(m, w, along(+)) [label_angle=135, label_dist=10]
 Y = intersect(m, w, other(X))
 s_5 = segment(X, I) [color=purple]
 s_6 = segment(I, Y) [color=purple]

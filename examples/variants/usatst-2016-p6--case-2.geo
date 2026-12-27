@@ -9,7 +9,7 @@ A = (-3.5, 5)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-P = circumcenter(A, B, C) [label_angle=20, label_dist=11]
+P = circumcenter(A, B, C) [label_angle=135, label_dist=10]
 A_1 = foot(P, B, C)
 B_1 = foot(P, C, A)
 C_1 = foot(P, A, B)

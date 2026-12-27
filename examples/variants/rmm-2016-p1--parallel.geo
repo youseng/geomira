@@ -12,13 +12,13 @@ D = on(segment(B, C), 1/2)
 u = circumcircle(A, B, D) [color=blue]
 v = circumcircle(A, C, D) [color=teal]
 E = intersect(segment(A, C), u, other(A)) [label_angle=195, label_dist=10]
-F = intersect(segment(A, B), v, other(A))
-A' = reflect(A, line(B, C))
+F = intersect(segment(A, B), v, other(A)) [label_angle=180, label_dist=10]
+A' = reflect(A, line(B, C)) [label_angle=0, label_dist=10]
 a = line(A', C) [color=gray]
 b = line(A', B) [color=gray]
 c = line(D, E) [color=blue]
 e = line(D, F) [color=teal]
-P = intersect(a, c)
+P = intersect(a, c) [label_angle=135, label_dist=10]
 Q = intersect(b, e)
 g = line(A, D) [color=purple]
 h = line(B, P) [color=purple]

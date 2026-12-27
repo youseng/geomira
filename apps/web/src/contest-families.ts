@@ -20,7 +20,12 @@ function polygon(prefix: string, n: number) {
 }
 
 function regularPair(n: number) {
-  const lines = ['U = (-1.5, 0)', 'V = (2, 1)', 'A_1 = (-1, 4)', 'B_1 = (6.3, 1.8)'];
+  const lines = [
+    'U = (-1.5, 0) [label_angle=0]',
+    'V = (1, 0) [label_angle=180]',
+    'A_1 = (-6, -0.4) [label_angle=180]',
+    'B_1 = (5.5, 1.5) [label_angle=0]',
+  ];
   for (const [prefix, center, color] of [
     ['A', 'U', 'blue'],
     ['B', 'V', 'teal'],
@@ -50,7 +55,7 @@ function regularPair(n: number) {
 function fan(n: number) {
   const lines = ['O = (0, 0) [hidden]', 'ω = circle(O, 1) [color=gray]'];
   indices(n + 2).forEach((i, j) => {
-    const style = n > 8 && j !== 0 ? ' [label=""]' : '';
+    const style = j === 0 ? ' [label_angle=0]' : n > 8 ? ' [label=""]' : '';
     lines.push('A_' + i + ' = on(ω, ' + ((j * 360) / (n + 2)).toFixed(7) + ')' + style);
   });
   indices(n).forEach((i, j) => {
@@ -123,7 +128,7 @@ function disks(n: number) {
 }
 
 function unitChain(n: number) {
-  const lines = ['A_1 = (0, 0)'];
+  const lines = [n > 20 ? 'A_1 = (0, 0) [label_angle=90]' : 'A_1 = (0, 0)'];
   for (let j = 1; j < n - 1; j++) {
     const angle = (((j - 1) * 360) / n).toFixed(8);
     const style = n > 10 && j > 1 ? ' [label=""]' : '';
@@ -142,7 +147,7 @@ function unitChain(n: number) {
   lines.push('q = ' + polygon('A', n));
   // A separate unit triangle can change position and direction independently.
   if (n === 3) lines.push('T = (0, 0) [label=""]', 'U = on(circle(T, 1), 0) [label=""]');
-  else if (n === 4) lines.push('T = (0.017, 0.017)', 'U = on(circle(T, 1), 15)');
+  else if (n === 4) lines.push('T = (0.017, 0.017) [label_angle=0]', 'U = on(circle(T, 1), 15)');
   else {
     const y = 0.5 / Math.tan(Math.PI / n) - 1 / Math.sqrt(3);
     lines.push('T = (0.5, ' + y.toFixed(8) + ')', 'U = on(circle(T, 1), 60)');

@@ -6,7 +6,7 @@
 
 U = (-0.3, 3.5)
 X = (-4, 0)
-Y = (4, 0)
+Y = (4, 0) [label_angle=0, label_dist=10]
 a = line(X, Y) [color=gray]
 b = rotate(a, X, 24) [color=blue]
 c = rotate(a, X, 103) [color=blue]

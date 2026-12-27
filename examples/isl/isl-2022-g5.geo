@@ -15,13 +15,13 @@ Y_1 = on(s_b, 1/2)
 a = line(X_1, Y_1) [color=blue, label="ℓ₁"]
 Z_1 = intersect(a, s_c)
 X_2 = on(s_a, 2/5)
-b = parallel(X_2, a) [color=teal, label="ℓ₂"]
+b = parallel(X_2, a) [color=teal, label="ℓ₂", label_angle=0, label_dist=9]
 Y_2 = intersect(b, s_b)
 Z_2 = intersect(b, s_c)
 x_1 = perp(X_1, s_a) [color=blue, dash=dashed]
 y_1 = perp(Y_1, s_b) [color=blue, dash=dashed]
 z_1 = perp(Z_1, s_c) [color=blue, dash=dashed]
-P_1 = intersect(y_1, z_1)
+P_1 = intersect(y_1, z_1) [label_angle=45, label_dist=10]
 Q_1 = intersect(x_1, z_1)
 R_1 = intersect(x_1, y_1)
 w_1 = circumcircle(P_1, Q_1, R_1) [color=blue]

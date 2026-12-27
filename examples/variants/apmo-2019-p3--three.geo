@@ -11,7 +11,7 @@ abc = polygon(A, B, C)
 Γ = circumcircle(A, B, C) [color=blue, label="Γ", label_angle=270, label_dist=9]
 M = midpoint(B, C)
 s_1 = segment(A, M) [color=gray]
-P = on(segment(A, M), 3/10)
+P = on(segment(A, M), 3/10) [label_angle=0, label_dist=10]
 u = circumcircle(B, P, M) [color=teal]
 v = circumcircle(C, P, M) [color=teal]
 D = intersect(u, Γ, other(B))

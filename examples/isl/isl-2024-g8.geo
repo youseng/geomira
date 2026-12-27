@@ -7,7 +7,7 @@ A = (-1.5, 5)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-D = on(segment(B, C), 1/5)
+D = on(segment(B, C), 1/5) [label_angle=0, label_dist=10]
 w = circumcircle(A, B, C) [color=gray]
 I = incenter(A, B, C)
 u = line(A, I) [color=purple]

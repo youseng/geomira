@@ -10,7 +10,7 @@ abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
 Ω_A = excircle(A, B, C) [color=teal, label="Ω_A"]
 X = intersect(ω, Ω_A, orient(+))
-Y = intersect(ω, Ω_A, other(X))
+Y = intersect(ω, Ω_A, other(X)) [label_angle=0, label_dist=10]
 x = tangent(X, Ω_A) [color=gray]
 y = tangent(Y, Ω_A) [color=gray]
 P = foot(A, x)

@@ -11,7 +11,7 @@ abc = polygon(A, B, C)
 I = incenter(A, B, C)
 s_0 = line(A, C) [hidden]
 D = intersect(line(B, I), s_0)
-E = intersect(perp(D, s_0), h_0)
+E = intersect(perp(D, s_0), h_0) [label_angle=0, label_dist=10]
 s_1 = segment(B, D) [color=gray]
 s_2 = segment(D, E) [color=gray]
 s_3 = segment(A, E) [color=gray]

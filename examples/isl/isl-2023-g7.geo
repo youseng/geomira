@@ -25,8 +25,8 @@ l_b = line(C_2, A_2) [color=teal]
 l_c = line(A_3, B_3) [color=purple]
 X = intersect(l_b, l_c)
 Y = intersect(l_c, l_a)
-Z = intersect(l_a, l_b)
-O = circumcenter(X, Y, Z)
-K = orthocenter(X, Y, Z)
+Z = intersect(l_a, l_b) [label_angle=0, label_dist=10]
+O = circumcenter(X, Y, Z) [label_angle=0, label_dist=10]
+K = orthocenter(X, Y, Z) [label_angle=30, label_dist=10]
 
 claim K, O, H collinear

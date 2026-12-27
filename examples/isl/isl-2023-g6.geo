@@ -12,7 +12,7 @@ O = center(ω) [hidden]
 T = arc_midpoint(ω, B, C) [hidden]
 D = intersect(line(A, T), line(B, C))
 L = intersect(perp_bisector(A, D), perp(D, line(B, C))) [hidden]
-Γ = circle(L, D) [color=teal, label="Γ"]
+Γ = circle(L, D) [color=teal, label="Γ", label_angle=90, label_dist=9]
 P = intersect(line(A, B), Γ, other(A))
 Q = intersect(line(A, C), Γ, other(A))
 M = reflect(D, B)

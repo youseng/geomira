@@ -25,6 +25,15 @@ function edges(p: number, q: number) {
   return hits.sort((a, b) => a.t - b.t);
 }
 
+// Long orbits revisit a side too closely for every intermediate label.
+// Put the two end labels outside BC when the first hit is near a corner.
+function contactLabel(j: number, n: number, nearCorner: boolean) {
+  if (n > 11 && j > 0 && j + 1 < n) return ' [label=""]';
+  if (nearCorner && (j === 0 || j + 1 === n)) return ' [label_angle=270]';
+  if (j + 1 === n || (n === 11 && j === 3)) return ' [label_angle=90]';
+  return '';
+}
+
 function path(p: number, q: number) {
   const lines = ['B = (-4, 0)', 'C = (4, 0)', 'A = rotate(C, B, 60)', 'abc = polygon(A, B, C)'];
   const hits = edges(p, q);
@@ -34,7 +43,7 @@ function path(p: number, q: number) {
   for (const [j, { edge }] of hits.entries()) {
     const i = String(j + 1);
     const next = 'P_' + i;
-    const mark = n <= 11 || j === 0 || j + 1 === n ? '' : ' [label=""]';
+    const mark = contactLabel(j, n, q * 10 < p + q);
     const point = j
       ? 'intersect(segment(' + edge + '), ' + ray + ')'
       : 'divide(B, C, ' + String(q) + '/' + String(p + q) + ')';

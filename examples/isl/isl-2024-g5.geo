@@ -7,7 +7,7 @@ A = (1, 5)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-I = incenter(A, B, C)
+I = incenter(A, B, C) [label_angle=90, label_dist=10]
 Ω = circumcircle(B, I, C) [color=blue, label="Ω"]
 D = intersect(line(A, I), segment(B, C)) [hidden]
 K = on(segment(B, D), 0.456155281280883)

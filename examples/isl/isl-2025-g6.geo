@@ -3,7 +3,7 @@
 @title "ISL 2025 G6"
 # Tangents and a reflection
 
-A = (-3.25, 6.25)
+A = (-3.25, 6.25) [label_angle=90, label_dist=10]
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)

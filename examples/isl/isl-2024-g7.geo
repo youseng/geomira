@@ -4,16 +4,16 @@
 # Three angle bisectors extended to the circumcircle
 
 A = (-1.6, 4.7)
-B = (-4, 0)
+B = (-4, 0) [label_angle=0, label_dist=10]
 C = (4, 0)
 abc = polygon(A, B, C)
-I = incenter(A, B, C)
+I = incenter(A, B, C) [label_angle=0, label_dist=10]
 w = circumcircle(A, B, C) [color=gray]
 s_0 = line(A, I) [hidden]
 M_A = intersect(s_0, w, other(A))
 M_B = intersect(line(B, I), w, other(B))
 M_C = intersect(line(C, I), w, other(C))
-D = intersect(s_0, line(B, C))
+D = intersect(s_0, line(B, C)) [label_angle=0, label_dist=10]
 b = line(B, M_C) [color=blue]
 j = line(C, M_B) [color=teal]
 X = intersect(b, j)

@@ -4,7 +4,7 @@
 # Two tangents through a point above the base
 
 A = (-3.4, 6.3)
-B = (-4, 0)
+B = (-4, 0) [label_angle=0, label_dist=10]
 C = (4, 0)
 abc = polygon(A, B, C)
 Γ = circumcircle(A, B, C) [color=blue, label="Γ"]

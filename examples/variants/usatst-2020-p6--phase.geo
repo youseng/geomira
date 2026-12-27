@@ -66,7 +66,7 @@ P_47 = reflect(P_45, parallel(O, line(P, P_46))) [hidden]
 P_48 = reflect(P_46, parallel(O, line(P, P_47))) [hidden]
 P_49 = reflect(P_47, parallel(O, line(P, P_48)))
 P_50 = reflect(P_48, parallel(O, line(P, P_49)))
-P_51 = reflect(P_49, parallel(O, line(P, P_50)))
+P_51 = reflect(P_49, parallel(O, line(P, P_50))) [label_angle=180, label_dist=10]
 P_52 = reflect(P_50, parallel(O, line(P, P_51)))
 P_53 = reflect(P_51, parallel(O, line(P, P_52)))
 P_54 = reflect(P_52, parallel(O, line(P, P_53))) [hidden]
@@ -167,7 +167,7 @@ Q_47 = intersect(segment(P_45, P_48), segment(P_46, P_49)) [hidden]
 Q_48 = intersect(segment(P_46, P_49), segment(P_47, P_50)) [hidden]
 Q_49 = intersect(segment(P_47, P_50), segment(P_48, P_51)) [hidden]
 Q_50 = intersect(segment(P_48, P_51), segment(P_49, P_52)) [hidden]
-Q_51 = intersect(segment(P_49, P_52), segment(P_50, P_53))
+Q_51 = intersect(segment(P_49, P_52), segment(P_50, P_53)) [label_angle=0, label_dist=10]
 Q_52 = intersect(segment(P_50, P_53), segment(P_51, P_54)) [hidden]
 Q_53 = intersect(segment(P_51, P_54), segment(P_52, P_55)) [hidden]
 Q_54 = intersect(segment(P_52, P_55), segment(P_53, P_56)) [hidden]

@@ -17,7 +17,7 @@ D = foot(J, B, C)
 w = circle(J, D) [color=blue]
 u = circumcircle(A, B, C) [color=gray]
 F = intersect(w, u, near(B))
-G = intersect(w, u, other(F))
+G = intersect(w, u, other(F)) [label_angle=15, label_dist=10]
 dg = line(D, G) [color=purple]
 df = line(D, F) [color=purple]
 k = perp_bisector(A, E) [color=gray, dash=dashed]

@@ -9,7 +9,7 @@ C = (4, 0)
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
 T = on(ω, 44)
-t = tangent(T, ω) [color=gray, label="t"]
+t = tangent(T, ω) [color=gray, label="t", label_angle=180, label_dist=9]
 t_a = reflect(t, line(B, C)) [color=teal]
 t_b = reflect(t, line(C, A)) [color=teal]
 t_c = reflect(t, line(A, B)) [color=teal]

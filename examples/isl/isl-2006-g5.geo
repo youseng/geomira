@@ -9,7 +9,7 @@ C = on(perp_bisector(A, B), 3/5)
 abc = polygon(A, B, C)
 J = excenter(A, B, C)
 w = excircle(A, B, C) [color=teal]
-A_1 = foot(J, B, C)
+A_1 = foot(J, B, C) [label_angle=75, label_dist=9]
 B_1 = foot(J, A, C)
 C_1 = foot(J, A, B)
 s_1 = segment(A, B_1) [color=gray]

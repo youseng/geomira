@@ -14,13 +14,13 @@ a = line(X_1, W) [color=blue, label="ℓ₁"]
 Y_1 = intersect(a, line(C,A))
 Z_1 = intersect(a, line(A, B))
 X_2 = on(line(B, C), 2/5)
-b = parallel(X_2, a) [color=teal, label="ℓ₂"]
+b = parallel(X_2, a) [color=teal, label="ℓ₂", label_angle=0, label_dist=9]
 Y_2 = intersect(b, line(C, A))
 Z_2 = intersect(b, line(A, B))
 x_1 = perp(X_1, line(B, C)) [color=blue, dash=dashed]
 y_1 = perp(Y_1, line(A, C)) [color=blue, dash=dashed]
 z_1 = perp(Z_1, line(A, B)) [color=blue, dash=dashed]
-P_1 = intersect(y_1, z_1)
+P_1 = intersect(y_1, z_1) [label_angle=45, label_dist=10]
 Q_1 = intersect(x_1, z_1)
 R_1 = intersect(x_1, y_1)
 w_1 = circumcircle(P_1, Q_1, R_1) [color=blue]
