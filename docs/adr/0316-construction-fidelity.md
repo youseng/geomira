@@ -44,14 +44,28 @@ the range.
    the booklet's y and z labels. In ISL 2006 G6 two memberships at the
    intersection of the first line with the transversal express all four
    incidences when three lines coincide. ISL 2010 G1 checks the second root
-   as well. Lesson parameter tests retain the old positions under the new
-   parametrizations.
+   as well. ISL 2016 G3 adds the product check for two assignments of
+   the fixed base. Lesson parameter tests retain the old positions under
+   the new parametrizations.
+6. Test all 710 openings and every choice at five sizes after a portable
+   save. For IMO 2023 P6, its Shortlist twin, and ISL 2010 G7, apply the
+   archive preview's existing arc bounds to the initial presentation too.
+   This changes the camera alone. The complete circles are still drawn,
+   saved cameras take priority and Fit still includes every object.
 
 ## Portable construction choices
 
 For several questions with arbitrary size, generate the same portable commands
 that a reader would enter by hand. The size list stays finite and the generator
-runs on demand. A saved choice has no dependency on the generator. In APMO 2018
+runs on demand. A saved choice has no dependency on the generator. Constrain
+the closing edge explicitly when building a chain of unit sides. Make the
+trial triangle independently movable. Allow arbitrary directions for unit
+vectors in a half-plane and test the sum with the actual endpoints. Where the
+question asks for disjoint disks, expose their controls and calculate lengths
+with the chosen radii. A single fan, an ellipse or a chosen triangulation is
+still one member of a larger family.
+
+In APMO 2018
 P4, enumerate coprime positive pairs (p, q) with p − q divisible by three. The
 edge crossings in the triangular lattice come in time order from the integer
 levels of pt, qt and (p + q)t. Color (i, j) by i − j modulo three to identify
