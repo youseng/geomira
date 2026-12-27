@@ -95,14 +95,14 @@ export const WriteUpPanel = memo(function WriteUpPanel({
           placeholder="Write your solution…"
           value={source}
           onChange={(e) => {
-            store.setWriteUp(e.currentTarget.value);
+            editor.input.change(e.currentTarget.value);
           }}
           onCompositionStart={() => {
             store.writeUpComposing = true;
           }}
           onCompositionEnd={(e) => {
             store.writeUpComposing = false;
-            store.setWriteUp(e.currentTarget.value);
+            editor.input.change(e.currentTarget.value);
           }}
         />
       )}

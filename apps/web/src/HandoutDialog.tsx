@@ -22,7 +22,7 @@ export function HandoutDialog(props: PdfProps) {
   }, []);
   if (Composer) return <Composer {...props} />;
   return (
-    <Modal title="PDF handout" onClose={props.onClose}>
+    <Modal title="PDF handout" className="pdf-handout" onClose={props.onClose}>
       <p role="status">
         {error
           ? 'The handout preview could not load. Close and reopen it to retry.'

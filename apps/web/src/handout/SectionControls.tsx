@@ -4,7 +4,8 @@ import { sceneBounds } from '@geomira/scene/bounds';
 import { fitViewport, zoomViewport, type Size } from '@geomira/scene/viewport';
 import { savedCamera } from '../present/camera';
 import { diagramFrame } from './DiagramFigure';
-import type { Diagram, Section, Writing } from './model';
+import { sectionLabel, sourceOffset, type Diagram, type Section, type Writing } from './model';
+import './section-list.css';
 
 export function Check({
   label,
@@ -214,7 +215,11 @@ function WritingControls({ p, block }: { p: SectionsProps; block: Writing }) {
       </label>
       <button
         onClick={() => {
-          p.add('diagram', editor.current?.selectionStart ?? block.source.length);
+          const caret = editor.current?.selectionStart;
+          p.add(
+            'diagram',
+            caret === undefined ? block.source.length : sourceOffset(block.source, caret),
+          );
         }}
       >
         Insert diagram at cursor
@@ -222,12 +227,56 @@ function WritingControls({ p, block }: { p: SectionsProps; block: Writing }) {
     </>
   );
 }
+function SectionList({ sections, selected, select }: SectionsProps) {
+  if (sections.length === 0) return <p className="pdf-hint">Add a section to get started.</p>;
+  return (
+    <select
+      aria-label="Edit section"
+      className="pdf-section-list"
+      size={Math.max(2, Math.min(5, sections.length))}
+      value={selected}
+      onChange={(e) => {
+        select(Number(e.target.value));
+      }}
+    >
+      {sections.map((s, i) => {
+        const label = sectionLabel(s, i);
+        return (
+          <option key={s.id} value={s.id} title={label} data-hidden={!s.visible}>
+            {label}
+          </option>
+        );
+      })}
+    </select>
+  );
+}
+
+const additions = [
+  ['diagram', 'Add diagram'],
+  ['writing', 'Add write-up'],
+  ['break', 'New page'],
+] as const;
+
 export function SectionControls(p: SectionsProps) {
   const index = p.sections.findIndex((s) => s.id === p.selected),
     block = p.sections[index];
   return (
     <fieldset id="pdf-sections">
       <legend>Sections</legend>
+      <SectionList {...p} />
+      <div className="pdf-buttons pdf-section-actions">
+        {additions.map(([kind, label]) => (
+          <button
+            type="button"
+            key={kind}
+            onClick={() => {
+              p.add(kind);
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       {p.state.doc.views.length > 0 && (
         <button type="button" onClick={p.addViews}>
           Add all views
@@ -236,53 +285,32 @@ export function SectionControls(p: SectionsProps) {
       {block && (
         <>
           <SectionOrder p={p} block={block} index={index} />
-          {block.kind === 'diagram' ? (
+          {block.kind === 'diagram' && (
             <FigureControls block={block} state={p.state} size={p.size} change={p.change} />
-          ) : (
-            <WritingControls p={p} block={block} />
+          )}
+          {block.kind === 'writing' && <WritingControls p={p} block={block} />}
+          {block.kind === 'break' && (
+            <p className="pdf-hint">
+              The next visible section starts on a fresh page. Leading, repeated and trailing breaks
+              add no blank pages.
+            </p>
           )}
         </>
       )}
-      <div className="pdf-buttons">
-        <button
-          onClick={() => {
-            p.add('diagram');
-          }}
-        >
-          Add diagram
-        </button>
-        <button
-          onClick={() => {
-            p.add('writing');
-          }}
-        >
-          Add write-up
-        </button>
-      </div>
     </fieldset>
   );
 }
 
+const inclusion = {
+  diagram: 'Include diagram',
+  writing: 'Include write-up',
+  break: 'Include new page',
+};
+
 function SectionOrder({ p, block, index }: { p: SectionsProps; block: Section; index: number }) {
   return (
     <>
-      <label>
-        Edit section
-        <select
-          value={block.id}
-          onChange={(e) => {
-            p.select(Number(e.target.value));
-          }}
-        >
-          {p.sections.map((s, i) => (
-            <option key={s.id} value={s.id}>
-              {i + 1}. {s.kind === 'writing' ? 'Write-up' : 'Diagram'}
-              {s.visible ? '' : ' (hidden)'}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="pdf-buttons">
+      <div className="pdf-buttons pdf-section-actions">
         <button
           disabled={index === 0}
           onClick={() => {
@@ -302,7 +330,7 @@ function SectionOrder({ p, block, index }: { p: SectionsProps; block: Section; i
         <button onClick={p.remove}>Remove section</button>
       </div>
       <Check
-        label={block.kind === 'diagram' ? 'Include diagram' : 'Include write-up'}
+        label={inclusion[block.kind]}
         on={block.visible}
         change={(visible) => {
           p.change({ ...block, visible });

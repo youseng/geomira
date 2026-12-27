@@ -7,6 +7,7 @@ import {
 import { showFromView } from '@geomira/editor/views';
 import { usesCommand } from '@geomira/kernel/command-expand';
 import { refsOf } from '@geomira/kernel/expr';
+import { useImageReview } from './ImageReview';
 import { CloseButton } from './CloseButton';
 import type { Box } from './card-place';
 import type { EditorState } from '@geomira/editor/state';
@@ -229,17 +230,19 @@ function Properties(p: {
  */
 export function SelectionBar(props: SelectionBarProps) {
   const { store, state, onProperties, build, use, spot } = props;
+  const { request, dialog } = useImageReview(store);
   const sum = selectionSummary(state);
   if (sum.count === 0) return null;
   const run: Run = (action) => {
     const r = selectionEdit(store.current(), action);
-    if (r.ok) store.apply(r.edit);
+    if (r.ok) request(r.edit);
   };
   const action = (label: ActionLabel, title: string, a: SelectionAction) => (
     <ActionButton label={label} title={title} action={a} run={run} />
   );
   return (
     <Shell spot={spot}>
+      {dialog}
       <span className="selbar-what" title="Shift+click or Ctrl+click adds or removes an object">
         {sum.text}
       </span>

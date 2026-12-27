@@ -38,9 +38,17 @@ function checksum(text: string): string {
   return out;
 }
 
+/** A layout may contain a private answer even when the write-up is empty. */
+function linkText(doc: PortableDocument): string {
+  const copy = { ...doc };
+  delete copy.handout;
+  delete copy.handoutIssue;
+  return printPortable(withoutNotes(copy));
+}
+
 /** The fragment of a share link to `doc`. */
 export function encodeShare(doc: PortableDocument): string {
-  const text = printPortable(withoutNotes(doc));
+  const text = linkText(doc);
   return SHARE_PREFIX + checksum(text) + LZString.compressToEncodedURIComponent(text);
 }
 
@@ -50,7 +58,7 @@ export function encodeShareChecked(
 ):
   | { readonly ok: true; readonly fragment: string }
   | { readonly ok: false; readonly reason: string } {
-  const text = printPortable(withoutNotes(doc));
+  const text = linkText(doc);
   if (text.length > MAX_TEXT)
     return {
       ok: false,

@@ -19,6 +19,12 @@ Open the **File** menu at the document name next to the logo. On a phone, use th
 
 Try it on [the Nagel line](example:manual/nagel). Duplicate it as `Nagel line — student version`. Remove the worked argument and check the questions, labels and layers. Save again. The first download is still the version from before those edits. Use the most recent copy when you compare the two files.
 
+## Take your handout with you
+
+Changing the [PDF handout](pdf.html) saves its layout in local recovery and in your next **Save / Download .geo** file. Open it with a current copy of Geomira. A document with a saved layout uses version 3. Older versions of Geomira may ask you to upgrade. Unchanged drawings and write-ups without a saved layout keep their earlier file formats.
+
+If a layout is damaged, Geomira reports the problem and uses the default handout. The drawing and write-up still open. Keep the original download in case you need to recover handout-only text.
+
 ## Understand the save indicators
 
 - **Browsing** appears when exploring an example. Give your own version a name and keep a download.
@@ -28,7 +34,7 @@ Try it on [the Nagel line](example:manual/nagel). Duplicate it as `Nagel line �
 
 ## Send a figure to another person
 
-Use **Share** in the toolbar or **Export → Share .geo file**. On a phone, use the Export menu. Decide whether to **Include write-up**. For a lesson with private notes, **Include private notes** is a separate choice, initially off every time you open Share. Choose **Download .geo file** and send that file. The recipient opens it through **File → Open .geo file**.
+Use **Share** in the toolbar or **Export → Share .geo file**. On a phone, use the Export menu. **Include write-up** includes any saved handout layout, including hidden sections, captions and export-only text. Leave it off to exclude all of them. For a lesson with private notes, **Include private notes** is a separate choice, initially off every time you open Share. Choose **Download .geo file** and send that file. The recipient opens it through **File → Open .geo file**.
 
 ![The Share dialog with Include write-up cleared](../manual/share.png 'A file without a write-up can still contain questions, comments and hidden construction steps.')
 

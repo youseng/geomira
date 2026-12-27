@@ -13,6 +13,15 @@ Choose **Export → PDF handout…** to compose a printable solution from the op
 
 ![The PDF handout preview with its own title, page, section and diagram controls](../manual/pdf-dialog.png 'The preview combines a drawing and its mathematical write-up on one A4 page.')
 
+## Place an inverted diagram between two claims
+
+1. In [Write-up](writeup.html), write **Claim 1**, a new line containing only `---`, then **Claim 2** on the next line. In **Live** look for **Section break**.
+2. Open **Export → PDF handout…**. The **Edit section** list starts with a diagram and a preview of each claim. Select the diagram and choose **Move down** once.
+3. Under **Diagram layers**, select the inverted layer and clear the original one. If you prepared a view earlier, use **Apply saved view**. Add a caption and check the framing.
+4. With the diagram selected, choose **New page**. Check that the diagram follows the first claim on page one and the second claim starts page two.
+
+A section break divides the text into editable pieces. It prints no dashes or rule. Only **New page** forces another page. Leading, trailing and consecutive page breaks add no blank sheets.
+
 ## Put a diagram inside the argument
 
 Click **Pass to the medial triangle** on the preview page. Geomira selects the write-up section and places the caret by the heading in **Section Markdown**. You can also place the caret directly in that field.
@@ -30,14 +39,32 @@ Choose **Insert diagram at cursor**. The text is split around a new diagram. Add
 
 ## Arrange several sections
 
-Choose **Edit section** or click the corresponding section on a page. Use **Add diagram**, **Add write-up** or **Add all views** when the file has saved views. Reorder with **Move up** and **Move down**. Clear **Include diagram** or **Include write-up** to omit a section temporarily. **Remove section** deletes it from this layout.
+Choose **Edit section** or click the corresponding section on a page. Use **Add diagram**, **Add write-up** or **New page** to insert a section after the selection. A file with saved views also offers **Add all views**. Reorder with **Move up** and **Move down**. Clear **Include diagram**, **Include write-up** or **Include new page** to omit a section temporarily. **Remove section** deletes it from this layout.
 
 **Add all views** uses the framing and layers from [Present](present.html). Consecutive views with identical drawings and framing share a diagram, with their questions together in its editable caption. The views replace an untouched starting diagram if it is selected. Otherwise they follow the selected section. Saved drawing and claim marks start off. Private view notes stay out of the handout.
 
 For a student version, keep the problem and starting figure. Remove the solution from the **export copy**, check every remaining page and save. Keep the editable original for a teacher’s version.
 
+## Check what students can see
+
+If you split a hidden solution with a new section break, both pieces stay hidden. If you remove the break between a question and its hidden answer, Geomira leaves the combined section out of print. Use **Undo** in the writing editor to restore the break and the earlier layout. You can also select the combined section, check its contents and turn on **Include write-up**.
+
+Removing a layer moves any objects that belonged only to it to the main layer. Check the warning for saved views and handout section numbers before confirming. Cancel to keep the layer. For a student handout, inspect the printed pages after changing the drawing.
+
 ## Keep a copy you can revise
 
-Section edits belong to the handout in this tab while its source stays the same. Save important revisions in **Write-up** and [save a .geo file](files.html) before leaving. The hosted and downloaded editions can both compose a handout offline. To deliver a diagram by itself, choose [SVG, PNG or drawing code](exports.html). To deliver just the text, use **Download .md**.
+Changing the handout saves its layout in local recovery and in the next [private .geo download](files.html). Simply opening it leaves the document unchanged. Page settings, diagram framing, layers, captions and export-only text travel with the layout. The date follows the day of export until you edit it.
+
+An edit in **Section Markdown** affects the handout only. It stays in place when you correct a different claim. Changing the corresponding claim in **Write-up** replaces its handout copy and displays a notice. Removing a section leaves its source in Write-up. A new claim appears before the next matching claim or at the end. Diagrams and new pages keep their order.
+
+If you swap two whole claims in **Write-up**, the printed claims follow the new order in their existing slots. Any handout edit moves with its claim. A claim you removed from the handout stays out. If you already changed the order in the dialog or split a claim around a diagram, the handout keeps that arrangement. Check the preview when two claims have identical text.
+
+**Reset layout** asks for confirmation before discarding the arrangement and handout-only edits. It restores the starting diagram, current write-up sections and default page settings.
+
+If you remove a layer and use **Undo** in the same session, each diagram that used it gets it back. Changing **Diagram layers** for a diagram takes precedence. Undo and Redo preserve your captions, page settings and section order. Adding a new layer with an old name leaves it out of saved diagrams until you select it.
+
+When sharing a file, **Include write-up** includes the entire saved layout, even hidden sections and private teaching captions. Clear it to share the drawing alone. Keep the editable version for yourself when giving students a printed excerpt.
+
+The hosted and downloaded editions can both compose a handout offline. To deliver a diagram by itself, choose [SVG, PNG or drawing code](exports.html). To deliver just the text, use **Download .md**.
 
 If the viewer adds a blank page, first match the paper size, scale and margins in the print dialog. For a tall diagram, reduce its figure width or try a landscape page. If printing is disabled, read the message at the top of the preview and resolve any pending editor changes.

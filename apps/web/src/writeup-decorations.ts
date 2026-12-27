@@ -66,6 +66,30 @@ class Bullet extends WidgetType {
 }
 const bullet = new Bullet();
 
+class Divider extends WidgetType {
+  constructor(readonly kind: 'break' | 'rule') {
+    super();
+  }
+  toDOM(view: EditorView) {
+    const line = view.dom.ownerDocument.createElement('span');
+    line.className = 'wu-divider';
+    if (this.kind === 'break') line.textContent = 'Section break';
+    else line.setAttribute('role', 'separator');
+    line.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      view.dispatch({
+        selection: { anchor: view.posAtDOM(line) },
+        effects: writingFocus.of(true),
+        scrollIntoView: true,
+      });
+      view.focus();
+    });
+    return line;
+  }
+}
+const dividers = { break: new Divider('break'), rule: new Divider('rule') };
+
 export function decorations(
   state: EditorState,
   layout: WriteUpLayout,
@@ -76,7 +100,15 @@ export function decorations(
   const start = focused ? state.doc.lineAt(selection.from).from : -1;
   const end = focused ? state.doc.lineAt(selection.to).to : -1;
   for (const line of layout.lines) {
-    if (state.doc.lineAt(line.from).from !== line.from) continue;
+    const row = state.doc.lineAt(line.from);
+    if (row.from !== line.from) continue;
+    if (line.kind === 'break' || line.kind === 'rule') {
+      if (row.from < start || row.from > end) {
+        const widget = dividers[line.kind];
+        result.push(Decoration.replace({ widget }).range(row.from, row.to));
+      }
+      continue;
+    }
     const attributes =
       line.level === undefined
         ? { class: 'wu-' + line.kind }

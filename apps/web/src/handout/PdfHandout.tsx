@@ -29,24 +29,21 @@ export function PdfHandout({ store, size, problem, onClose }: PdfProps) {
     setStatus({ count, error, warnings });
   }, []);
   return (
-    <Modal title="PDF handout" className="pdf-dialog" onClose={onClose}>
+    <Modal title="PDF handout" className="pdf-dialog pdf-handout" onClose={onClose}>
       <PrintBar count={status.count} disabled={!!status.error || !!problem} onClose={onClose} />
       {problem ? (
         <p role="alert">{problem}</p>
       ) : (
         <div className="pdf-workspace">
           <aside className="pdf-settings" aria-label="Handout settings">
-            <p className="pdf-hint">
-              Click a section on the page to edit its export copy. Changes stay in this tab while
-              the source document is the same.
-            </p>
-            <PageControls value={page} change={model.pageChange} />
+            <LayoutTools reset={model.reset} notice={model.notice} />
             <SectionControls
               sections={sections}
               {...model}
               state={snap.state}
               size={originalSize}
             />
+            <PageControls value={page} change={model.pageChange} />
             <Warnings warnings={status.warnings} />
           </aside>
           <HandoutPreview
@@ -70,6 +67,59 @@ export function PdfHandout({ store, size, problem, onClose }: PdfProps) {
   );
 }
 
+function LayoutTools({ reset, notice }: { reset: () => void; notice: string }) {
+  const [confirming, confirm] = useState(false);
+  const close = () => {
+    confirm(false);
+  };
+  return (
+    <>
+      <div className="pdf-layout-tools">
+        <p className="pdf-hint">
+          Select a section here or in the preview. Layout edits save with your document.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            confirm(true);
+          }}
+        >
+          Reset layout
+        </button>
+      </div>
+      {notice && (
+        <p className="pdf-layout-notice" role="status">
+          {notice}
+        </p>
+      )}
+      {confirming && (
+        <Modal title="Reset layout?" className="pdf-reset" onClose={close}>
+          <h2>Reset layout?</h2>
+          <p>
+            This restores the default sections and page settings and discards handout-only edits.
+            Your figure and original write-up stay unchanged.
+          </p>
+          <div className="actions actions-end">
+            <button type="button" onClick={close}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn-danger"
+              onClick={() => {
+                reset();
+                close();
+              }}
+            >
+              Reset layout
+            </button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
+
 function PrintBar({
   count,
   disabled,
@@ -83,7 +133,7 @@ function PrintBar({
     <div className="pdf-bar">
       <div>
         <h2>PDF handout</h2>
-        <span>
+        <span aria-live="polite">
           {count} {count === 1 ? 'page' : 'pages'}
         </span>
       </div>

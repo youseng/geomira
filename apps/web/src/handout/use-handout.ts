@@ -1,88 +1,45 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Size, Viewport } from '@geomira/scene/viewport';
 import type { EditorStore } from '../store';
 import { viewDiagrams, type HandoutSnapshot } from './views';
-import { newDiagram, splitWriting, type Diagram, type Section } from './model';
+import { newDiagram, type Section } from './model';
 import type { PageOptions } from './PageControls';
-interface Draft {
-  /** The reference canvas fixes the aspect ratio of every figure in the draft. */
-  size: Size;
-  /** An edit produces a new object, so identity distinguishes the untouched starter. */
-  starter: Diagram;
-  sections: Section[];
-  page: PageOptions;
-}
-interface Saved {
-  snapshot: HandoutSnapshot;
-  draft: Draft;
-}
-const drafts = new WeakMap<EditorStore, Saved>();
-function initial(store: EditorStore, snap: HandoutSnapshot, size: Size): Draft {
-  const cached = drafts.get(store);
-  if (
-    cached &&
-    cached.snapshot.openCount === snap.openCount &&
-    cached.snapshot.state.doc === snap.state.doc &&
-    cached.snapshot.writeUp === snap.writeUp
-  )
-    return cached.draft;
-  const { doc, viewport } = snap.state;
-  const starter = newDiagram(1, doc, viewport);
-  return {
-    size,
-    starter,
-    sections: [starter, { kind: 'writing', id: 2, visible: true, source: snap.writeUp }],
-    page: {
-      title: doc.meta.title ?? 'Untitled figure',
-      author: doc.meta.author ?? '',
-      date: new Date().toLocaleDateString(undefined, {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      }),
-      showTitle: true,
-      showAuthor: !!doc.meta.author,
-      showDate: true,
-      paper: 'A4',
-      landscape: false,
-      margin: 20,
-      font: 11,
-      leading: 1.4,
-      numbered: true,
-      face: 'Classic serif',
-    },
-  };
-}
+import { prepare, saveLayout, splitSection, type Draft } from './draft';
 
-function useSections(draft: Draft, snap: HandoutSnapshot, replace: (items: Section[]) => void) {
+function useSections(draft: Draft, snap: HandoutSnapshot, replace: (items: Section[]) => boolean) {
   const { sections } = draft;
   const [selected, select] = useState(sections[0]?.id ?? 0);
-  const next = useRef(Math.max(0, ...sections.map((s) => s.id)) + 1);
+  const ids = new Set(sections.map((s) => s.id));
+  function allocate() {
+    let id = 1;
+    while (ids.has(id)) id++;
+    ids.add(id);
+    return id;
+  }
   const change = (section: Section) => {
     replace(sections.map((s) => (s.id === section.id ? section : s)));
   };
   const index = sections.findIndex((s) => s.id === selected);
   function add(kind: Section['kind'], at?: number) {
-    const id = next.current++,
+    const id = allocate(),
       items = sections.slice(),
       current = items[index];
     const section: Section =
       kind === 'diagram'
         ? newDiagram(id, snap.state.doc, snap.state.viewport)
-        : { kind: 'writing', id, visible: true, source: '' };
-    insertSection(items, index, current, section, at, () => next.current++);
-    replace(items);
-    select(id);
+        : kind === 'break'
+          ? { kind, id, visible: true }
+          : { kind: 'writing', id, visible: true, source: '' };
+    insertSection(items, index, current, section, at, snap.writeUp, allocate);
+    if (replace(items)) select(id);
   }
   function addViews() {
-    const views = viewDiagrams(snap.state, draft.size, next.current);
+    const views = viewDiagrams(snap.state, draft.size, 1).map((v) => ({ ...v, id: allocate() }));
     if (!views[0]) return;
-    next.current += views.length;
     const items = sections.slice();
-    if (items[index] === draft.starter) items.splice(index, 1, ...views);
+    if (draft.starter && items[index] === draft.starter) items.splice(index, 1, ...views);
     else items.splice(index + 1, 0, ...views);
-    replace(items);
-    select(views[0].id);
+    if (replace(items)) select(views[0].id);
   }
   function move(offset: number) {
     const items = sections.slice(),
@@ -94,38 +51,59 @@ function useSections(draft: Draft, snap: HandoutSnapshot, replace: (items: Secti
   }
   function remove() {
     const items = sections.filter((s) => s.id !== selected);
-    replace(items);
-    select((items[index] ?? items[index - 1])?.id ?? 0);
+    if (replace(items)) select((items[index] ?? items[index - 1])?.id ?? 0);
   }
   return { selected, select, change, add, addViews, move, remove };
 }
 
 export function useHandout(store: EditorStore, snap: HandoutSnapshot, size: Size) {
-  const [draft, setDraft] = useState(() => initial(store, snap, size));
-  useEffect(() => {
-    drafts.set(store, { snapshot: snap, draft });
-  }, [store, snap, draft]);
-  const actions = useSections(draft, snap, (sections) => {
-    setDraft((d) => ({ ...d, sections }));
-  });
-  const pageChange = (page: PageOptions) => {
-    setDraft((d) => ({ ...d, page }));
-  };
-  const updateFigure = (id: number, patch: { width: number } | { viewport: Viewport }) => {
-    setDraft((d) => ({
+  const [draft, setDraft] = useState(() => prepare(snap, size, store.getSnapshot().handout));
+  const [notice, setNotice] = useState(store.getSnapshot().handoutNotice ?? '');
+  const latest = useRef(draft);
+  function update(change: (d: Draft) => Draft) {
+    const next = change(latest.current);
+    try {
+      const layout = saveLayout(next, snap.state.doc, snap.writeUp);
+      if (store.getSnapshot().openCount !== snap.openCount)
+        throw new Error('Reopen the handout for the current drawing.');
+      store.setHandout(layout);
+      latest.current = next;
+      setDraft(next);
+      setNotice('');
+      return true;
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Could not save the handout.');
+      return false;
+    }
+  }
+  const actions = useSections(draft, snap, (sections) => update((d) => ({ ...d, sections })));
+  function pageChange(page: PageOptions) {
+    update((d) => ({ ...d, page, dateEdited: d.dateEdited || page.date !== d.page.date }));
+  }
+  function reset() {
+    if (store.getSnapshot().openCount !== snap.openCount) return;
+    const next = prepare(snap, size);
+    store.setHandout(undefined);
+    latest.current = next;
+    setDraft(next);
+    actions.select(next.sections[0]?.id ?? 0);
+    setNotice('Default layout restored.');
+  }
+  function updateFigure(id: number, patch: { width: number } | { viewport: Viewport }) {
+    update((d) => ({
       ...d,
       sections: d.sections.map((s) =>
         s.kind === 'diagram' && s.id === id ? { ...s, ...patch } : s,
       ),
     }));
-  };
+  }
   const pan = (id: number, viewport: Viewport) => {
     updateFigure(id, { viewport });
   };
   const resize = (id: number, width: number) => {
     updateFigure(id, { width });
   };
-  return { draft, ...actions, pageChange, pan, resize };
+  return { draft, ...actions, pageChange, pan, resize, notice, reset };
 }
 
 function insertSection(
@@ -134,14 +112,11 @@ function insertSection(
   current: Section | undefined,
   section: Section,
   at: number | undefined,
+  raw: string,
   nextId: () => number,
 ) {
   if (at !== undefined && current?.kind === 'writing') {
-    const [before, after] = splitWriting(current.source, at);
-    items.splice(index, 1, { ...current, source: before }, section, {
-      ...current,
-      id: nextId(),
-      source: after,
-    });
+    const [before, after] = splitSection(current, at, nextId(), raw);
+    items.splice(index, 1, before, section, after);
   } else items.splice(index + 1, 0, section);
 }

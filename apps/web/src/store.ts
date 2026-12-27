@@ -20,37 +20,21 @@ import { toolInput, type ToolInput } from '@geomira/editor/machine';
 import type { EditResult } from '@geomira/editor/result';
 import { createEditor, envFor, type EditorEnv, type EditorState } from '@geomira/editor/state';
 import { emptyDocument } from '@geomira/kernel/document';
-import type { Diagnostic } from '@geomira/lang/diagnostic';
 import { parsePortable, printPortable, type PortableDocument } from '@geomira/lang/portable';
+import {
+  HandoutLayers,
+  type Notice,
+  type Snapshot,
+  portable,
+  unpack,
+  writingChange,
+  type HandoutState,
+} from './session-document';
 import { partialNotice } from './recovery-open';
 import { Autosave } from './persist';
 import type { RevisionStorage } from './revision-storage';
 
-export interface Notice {
-  readonly tone: 'refusal' | 'info' | 'error';
-  readonly text: string;
-  readonly diagnostics?: readonly Diagnostic[];
-  /** A partial recovery keeps its original available for a private download. */
-  readonly originalText?: string;
-  /** Answered like a refusal by the next document edit or tool action (ADR-0029). */
-  readonly transient?: boolean;
-  /** Stays until closed, whatever its tone: a recipe's steps, a persistent refusal (ADR-0091). */
-  readonly sticky?: boolean;
-}
-
-export interface Snapshot {
-  readonly state: EditorState;
-  readonly notice: Notice | null;
-  /** Increases whenever a document is opened. */
-  readonly openCount: number;
-  readonly writeUp: string;
-  readonly writeUpRevision: number;
-  /**
-   * Increases whenever the view is to fit the figure: a document opened, or a sample figure
-   * of a verdict shown (ADR-0028).
-   */
-  readonly fits: number;
-}
+export type { Notice, Snapshot } from './session-document';
 
 function errorText(e: unknown): string {
   return e instanceof Error ? `${e.name}: ${e.message}` : String(e);
@@ -58,6 +42,7 @@ function errorText(e: unknown): string {
 
 export class EditorStore {
   private snap: Snapshot;
+  private readonly handoutLayers = new HandoutLayers();
   private readonly listeners = new Set<() => void>();
   readonly autosave: Autosave;
   readonly textDraft: TextApplier;
@@ -107,7 +92,7 @@ export class EditorStore {
   private switchIntent = 0;
 
   document(geometry = this.current().doc): PortableDocument {
-    return this.snap.writeUp === '' ? geometry : { ...geometry, writeUp: this.snap.writeUp };
+    return portable(geometry, this.snap);
   }
 
   /** Invalidate pending switches before detaching the authoring surface (ADR-0283). */
@@ -126,10 +111,21 @@ export class EditorStore {
     );
   }
 
-  setWriteUp(source: string): void {
+  setWriteUp(source: string, start = this.snap): void {
     if (this.textDraft.presenting || source === this.snap.writeUp) return;
+    const base = start.openCount === this.snap.openCount ? start : this.snap;
+    this.saveWriting({ writeUp: source, ...writingChange(base, source) });
+  }
+
+  setHandout(handout: HandoutState['handout']): void {
+    if (this.textDraft.presenting || (!handout && !this.snap.handout && !this.snap.handoutNotice))
+      return;
+    this.saveWriting({ handout, handoutNotice: '' });
+  }
+
+  private saveWriting(patch: HandoutState & { writeUp?: string }): void {
     this.autosave.edited();
-    this.publish({ writeUp: source, writeUpRevision: this.snap.writeUpRevision + 1 });
+    this.publish({ ...patch, writeUpRevision: this.snap.writeUpRevision + 1 });
     // Register before returning from native input, including a pagehide before React effects.
     this.autosave.schedule(() => {
       this.saveSettled();
@@ -145,19 +141,16 @@ export class EditorStore {
   beforeBrowse(open: () => void): void {
     if (this.textDraft.presenting) return;
     const intent = ++this.switchIntent;
-    const before = this.snap;
-    if (
-      this.writeUpComposing ||
-      ((before.writeUp !== '' || before.writeUpRevision > 0) &&
-        this.textDraft.unappliedText() !== null)
-    ) {
+    const before = this.getSnapshot();
+    const hasWriting = !!before.writeUp || !!before.handout || before.writeUpRevision > 0;
+    if (this.writeUpComposing || (hasWriting && this.textDraft.unappliedText() !== null)) {
       this.setNotice({
         tone: 'info',
         text: 'Finish the current text edit before switching documents.',
       });
       return;
     }
-    if (!before.writeUp && before.writeUpRevision === 0) {
+    if (!hasWriting) {
       open();
       return;
     }
@@ -183,7 +176,7 @@ export class EditorStore {
   }
 
   private publish(patch: Partial<Snapshot>): void {
-    this.snap = { ...this.snap, ...patch };
+    this.snap = this.handoutLayers.merge(this.snap, patch);
     if (patch.state !== undefined)
       this.textDraft.follow(this.snap.state.doc, patch.openCount !== undefined);
     for (const l of this.listeners) l();
@@ -218,7 +211,8 @@ export class EditorStore {
     }, 0);
   }
 
-  private commit(r: EditResult, before: EditorState): EditResult {
+  private commit(edit: EditResult, before: EditorState): EditResult {
+    const { result: r, handout } = this.handoutLayers.plan(this.snap, edit);
     if (!r.ok) {
       const d = r.diagnostics === undefined ? {} : { diagnostics: r.diagnostics };
       this.setNotice({ tone: 'refusal', text: r.reason, ...d });
@@ -243,7 +237,7 @@ export class EditorStore {
           ? null
           : old
         : { tone: 'info', text: r.notice, transient: true };
-    this.publish({ state: r.state, notice });
+    this.publish({ state: r.state, notice, handout });
     return r;
   }
 
@@ -283,8 +277,11 @@ export class EditorStore {
       return { kind: 'error', reason: CLAIMS_UNAVAILABLE, diagnostics: [] };
     try {
       const r = runCommand(s, line, this.env, size);
-      if (r.kind === 'edit') this.commit(r.result, s);
-      return r;
+      if (r.kind === 'error') return r;
+      const result = this.commit(r.result, s);
+      return result.ok
+        ? r
+        : { kind: 'error', reason: result.reason, diagnostics: result.diagnostics ?? [] };
     } catch (e) {
       this.onInternal(errorText(e));
       return undefined;
@@ -330,13 +327,15 @@ export class EditorStore {
     this.switchIntent++;
     this.writeUpComposing = false;
     this.beforeDrag = null;
-    const { writeUp, ...geometry } = doc;
-    const state = createEditor(writeUp === undefined ? doc : geometry, this.env);
+    const { geometry, writeUp, handout, handoutNotice } = unpack(doc);
+    const state = createEditor(geometry, this.env);
     this.publish({
       state,
-      notice,
+      notice: notice ?? (handoutNotice ? { tone: 'info', text: handoutNotice } : null),
       openCount: this.snap.openCount + 1,
-      writeUp: writeUp ?? '',
+      writeUp,
+      handout,
+      handoutNotice,
       writeUpRevision: 0,
       fits: this.snap.fits + 1,
     });
