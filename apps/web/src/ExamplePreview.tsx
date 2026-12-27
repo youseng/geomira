@@ -10,6 +10,7 @@ import { parsePortable } from '@geomira/lang/portable';
 import { layout } from '@geomira/scene/display';
 import { figureOf, viewportFor } from './figure';
 import { openingScene } from './examples';
+import type { Construction } from './construction-variants';
 import { PlacementNote } from './PlacementNote';
 import { drawDisplay, NO_UI } from './render';
 import { useTheme } from './theme';
@@ -76,9 +77,12 @@ interface FooterProps {
   entry: Entry | undefined;
   open: (e: Entry) => void;
   close: () => void;
+  options: readonly Construction[];
+  choice: string;
+  choose: (value: string) => void;
 }
 
-export function ExampleFooter({ entry, open, close }: FooterProps) {
+export function ExampleFooter({ entry, open, close, options, choice, choose }: FooterProps) {
   const present = usePresent();
   const lesson = entry && lessonCollection(entry.collection);
   function begin() {
@@ -98,6 +102,24 @@ export function ExampleFooter({ entry, open, close }: FooterProps) {
             Present
           </button>
         </>
+      ) : options.length ? (
+        <label className="example-construction">
+          <span>Construction</span>
+          <select
+            aria-label="Construction"
+            value={choice}
+            onChange={(e) => {
+              choose(e.target.value);
+            }}
+          >
+            <option value="">Standard diagram</option>
+            {options.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.label}
+              </option>
+            ))}
+          </select>
+        </label>
       ) : (
         <span>{entry?.year ? 'The problem opens in Write-up.' : ''}</span>
       )}

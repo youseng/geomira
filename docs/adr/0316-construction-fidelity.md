@@ -47,6 +47,36 @@ the range.
    as well. Lesson parameter tests retain the old positions under the new
    parametrizations.
 
+## Portable construction choices
+
+For several questions with arbitrary size, generate the same portable commands
+that a reader would enter by hand. The size list stays finite and the generator
+runs on demand. A saved choice has no dependency on the generator. In APMO 2018
+P4, enumerate coprime positive pairs (p, q) with p − q divisible by three. The
+edge crossings in the triangular lattice come in time order from the integer
+levels of pt, qt and (p + q)t. Color (i, j) by i − j modulo three to identify
+the sides after folding. Construct each reflection in the editor. Independently
+check each angle, including the final return to A.
+
+In APMO 2023 P3 let r and s be the two adjacent lengths in a corner triangle
+and c the cosine at the corner. The contact distance from that corner is
+(r + s − √(r² + s² − 2rsc))/2. The drawing uses the rationalized form.
+In a parallelogram, the two pairs of opposite internal bisectors give two
+independent directions. Equating the incenter diagonal midpoints is equivalent
+to equal contact distances at opposite corners. Solve one of these equations
+for CY in terms of AZ. The difference of the other two distances increases
+strictly from negative to positive as AZ increases and CY falls to zero.
+Two blocks of 22 bisections keep each command within the language limits.
+Recompute all four incenters from their triangles and check the midpoints.
+
+For ISL 2020 G1 use A = (−1, 0), B = (1, 0), D = (−d, 0) and C = (0, h)
+in a local frame. The ordinate divided by h gives rational expressions for
+the coordinates of P, E and F in s = h². Clearing (1 + s)(1 + d²s) in
+their collinearity determinant gives a quadratic in s. Evaluate the polynomial
+at 0, 2 and 4 to recover its coefficients and select its positive root. The
+points are then constructed again from the geometric definitions. Neither
+solver uses the requested conclusion as an input.
+
 ## Consequences
 
 The same paper can have several views of its hypotheses without adding search

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { flushSync } from 'react-dom';
+import { CONSTRUCTIONS, previewOf } from './construction-variants';
 import { ExampleHeading } from './LessonNavigation';
 import { ExampleFooter, Preview, Statement } from './ExamplePreview';
 import {
@@ -318,6 +319,21 @@ interface BrowserProps
   onExample: (id: string) => void;
 }
 
+function useCatalogue(shown: boolean, filters: Filters, current: number) {
+  const hold = usePresent()?.hold;
+  useLayoutEffect(() => (shown ? hold?.() : undefined), [shown, hold]);
+  const all = useMemo(() => (shown ? catalogue() : []), [shown]);
+  const items = useMemo(() => browse(all, filters), [filters, all]);
+  const entry = items[current];
+  const [choice, choose] = useState('');
+  useLayoutEffect(() => {
+    choose('');
+  }, [entry]);
+  const options = CONSTRUCTIONS.filter((v) => v.problem === entry?.id);
+  const selected = options.find((v) => v.id === choice);
+  const preview = entry && previewOf(entry, selected);
+  return { all, items, entry, options, selected, preview, choice, choose };
+}
 /** Keep the last selection while the workspace is open. Closed browsers do no parsing. */
 function ExampleBrowser({
   shown,
@@ -328,17 +344,13 @@ function ExampleBrowser({
   filters,
   change,
 }: BrowserProps) {
-  const hold = usePresent()?.hold;
-  useLayoutEffect(() => (shown ? hold?.() : undefined), [shown, hold]);
-  const all = useMemo(() => (shown ? catalogue() : []), [shown]);
   const [reading, setReading] = useState(false);
-  const items = useMemo(() => browse(all, filters), [filters, all]);
+  const { all, items, entry, selected, preview, ...picker } = useCatalogue(shown, filters, current);
   if (!shown) return null;
-  const entry = items[current];
   function open(example: Entry) {
     // Close the native dialog and finish its focus restoration before focusing the canvas.
     flushSync(close);
-    onExample(example.id);
+    onExample(selected?.problem === example.id ? selected.id : example.id);
   }
   const navigate = searchKeys({ items, current, select, open });
   return (
@@ -356,13 +368,13 @@ function ExampleBrowser({
           change(initial);
         }}
       />
-      {entry ? (
+      {preview ? (
         <div className="example-body">
           <Results items={items} current={current} select={select} open={open} />
-          {reading && entry.year ? (
-            <Statement key={entry.id} entry={entry} />
+          {reading && preview.year ? (
+            <Statement key={preview.id} entry={preview} />
           ) : (
-            <Preview entry={entry} />
+            <Preview entry={preview} />
           )}
         </div>
       ) : (
@@ -370,7 +382,7 @@ function ExampleBrowser({
           No matches. Try a year, a topic or a code such as 2025 G1.
         </div>
       )}
-      <ExampleFooter entry={entry} open={open} close={close} />
+      <ExampleFooter entry={entry} open={open} close={close} {...picker} />
     </Modal>
   );
 }

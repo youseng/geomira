@@ -1,4 +1,5 @@
 import { memo, useState } from 'react';
+import { constructionGuide } from '../construction-variants';
 import { HeaderIcon } from '../HeaderIcon';
 import { downloadText } from '../backup';
 import { documentFileName } from '../document-file';
@@ -42,7 +43,10 @@ function MarkdownDownload({ store }: { store: EditorStore }) {
 
 function ProblemSource({ store, source, placement }: Omit<WriteUpProps, 'active'>) {
   const problem = problemForWriteUp(source);
-  const guide = store.autosave.origin() === 'example' && problem?.guide;
+  const guide =
+    store.autosave.origin() === 'example' &&
+    problem &&
+    (constructionGuide(problem.id, store.current().doc.meta) ?? problem.guide);
   return (
     <>
       {guide && <p className="writeup-message">{guide}</p>}

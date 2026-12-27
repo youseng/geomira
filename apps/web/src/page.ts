@@ -31,6 +31,7 @@ import { zoomViewport, type Size } from '@geomira/scene/viewport';
 import { measureFrames, type FrameTimes } from './bench';
 import { BUILD } from './build-info';
 import { browserPwa, startPwa } from './pwa-browser';
+import { CONSTRUCTIONS } from './construction-variants';
 import { EXAMPLES, CONTEST_EXAMPLES, LESSONS, WALKTHROUGHS } from './examples';
 import type { FittedViews } from './fit-new';
 import { figureOf, viewportFor } from './figure';
@@ -323,7 +324,8 @@ export function openExample(
   id: string,
   showProblem?: () => void,
 ): boolean {
-  const problem = CONTEST_EXAMPLES.find((x) => x.id === id);
+  const problem =
+    CONTEST_EXAMPLES.find((x) => x.id === id) ?? CONSTRUCTIONS.find((x) => x.id === id);
   const e =
     problem ??
     EXAMPLES.find((x) => x.id === id) ??

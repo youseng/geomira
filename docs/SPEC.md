@@ -733,6 +733,14 @@ The editable document contains the statement and the givens. A diagram for a con
 problem provides inputs to work with. Explain numerical placements and mark sources that
 contain solutions.
 
+A problem with multiple constructions (ADR-0316) has one catalogue entry and a
+Construction selector in its preview. Switching choices changes the preview and its
+placement instructions, preserves the question and source, and leaves the working
+document untouched until open. Reopening the browser starts with the standard diagram.
+Every choice must be a complete portable drawing, including any generated for a
+particular number of sides or objects. A size menu enumerates examples only.
+A guided lesson is tied to the problem and keeps its own teaching sequence.
+
 Property cards (ADR-0070) commit a valid pending name before close/switch, including
 Escape; invalid or locked drafts leave a persistent refusal. Fields follow undo/redo and
 external document changes while preserving local partial input. Object visibility controls
