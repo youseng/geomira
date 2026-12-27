@@ -14,6 +14,7 @@ import { assertNever } from '@geomira/num/assert';
 import { inexact, type Field, type FieldSign, type Inexact } from '@geomira/num/field';
 import { FloatField } from '@geomira/num/float-field';
 import {
+  BAND,
   classifyResidual,
   noiseFloor,
   sign3,
@@ -134,7 +135,11 @@ function floorClass(
     rs.push(kind.residual(p, ctx));
   }
   const floor = noiseFloor(r0, rs);
-  const cls = classifyResidual(r0, floor);
+  const provisional = classifyResidual(r0, floor);
+  // An unrelated remote object may enlarge the perturbation unit. More
+  // uncertainty should not turn a sizable disagreement into an equality.
+  const cls =
+    kind.test === 'floor' && provisional === 'true' && r0 > BAND ? 'ambiguous' : provisional;
   return { cls, reason: `residual ${r0.toExponential(2)}, noise floor ${floor.toExponential(2)}` };
 }
 
@@ -179,6 +184,8 @@ export function floatDecide(
           ? 'ambiguous'
           : cls;
   if (truth === 'true') {
+    if (kind.resolved && !kind.resolved(e.args, ctx))
+      return { kind: 'ambiguous', reason: 'ambiguous: the geometric checks disagree' };
     return order === undefined
       ? TRUE
       : { kind: 'ambiguous', reason: `ambiguous: within the band of "${order.what}"` };

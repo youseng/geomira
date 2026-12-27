@@ -81,12 +81,12 @@ function direction(
   return { x: -(x * first + u * second) / norm2, y: -(y * first + v * second) / norm2 };
 }
 
-function improve(at: Sample, p: Vec2, r: readonly number[]): Vec2 | undefined {
+function improve(at: Sample, p: Vec2, r: readonly number[], attempts = 16): Vec2 | undefined {
   const d = direction(derivative(at, p, 'x', r), derivative(at, p, 'y', r), r);
   if (!d) return;
   const norm = Math.hypot(...r);
   let t = Math.min(1, 0.25 / Math.hypot(d.x, d.y));
-  for (let retry = 0; retry < 16; retry++) {
+  for (let retry = 0; retry < attempts; retry++) {
     const next = { x: clip(p.x + d.x * t), y: clip(p.y + d.y * t) };
     if (next.x === p.x && next.y === p.y) return;
     const trial = at(next);
@@ -126,9 +126,16 @@ export function refineMove(sample: Sample, box: Rect, seed: Vec2): Vec2 | undefi
     if (withinMoveTolerance(r)) {
       // Nearly parallel conditions can give a tiny residual before the position
       // has settled. Try one more correction, keeping an already valid witness.
-      if (r.length > 2 && n > 0 && r.some((v) => v !== 0)) {
-        const q = improve(at, p, r);
-        if (q && withinMoveTolerance(at(q))) return witness(sample, box, world(q));
+      if (n > 0 && r.some((v) => v !== 0)) {
+        // For one or two rows try just one final step and keep it local.
+        // Near a simple bisector this can reach an exactly representable point.
+        const q = improve(at, p, r, r.length > 2 ? 16 : 1);
+        if (
+          q &&
+          (r.length > 2 || Math.hypot((p.x - q.x) * w, (p.y - q.y) * h) <= 10 ** -MOVE_DECIMALS) &&
+          withinMoveTolerance(at(q))
+        )
+          return witness(sample, box, world(q));
       }
       return witness(sample, box, world(p));
     }

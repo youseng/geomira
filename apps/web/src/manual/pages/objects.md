@@ -8,6 +8,7 @@ Each row shows the object’s color, name and definition. A move symbol identifi
 
 - In **Move**, click a name or a canvas object to select it. Shift-click or Ctrl-click toggles one member of the selection. Drag a rectangle on empty space to gather objects fully inside it. **Ctrl+A** selects the drawn objects.
 - If a tool is waiting, click a name to supply the next input. This also works for a map, a point at infinity or two nearly coincident objects.
+- If two dots are close, aim for the center of the one you want. If two movable points coincide, select one by name in **Objects** before dragging. You can drag a vertex away from a coincident foot without hiding the foot first.
 - An **Undefined** row gives a reason. A drawable object can also lie outside the frame or be too large for the current zoom. See [Troubleshooting](troubleshooting.html).
 
 ![A vertex selected in the drawing with a floating action bar and its highlighted definition in Objects](../manual/style.png 'The bar moves to the edge of the drawing if there is too little room by the selection.')

@@ -11,14 +11,15 @@
  * margin counted in standard deviations of the local noise, to first order); a distance
  * that no input moves counts as infinitely firm.
  */
+import { callsOf, replaceAt } from '@geomira/claims/expr-path';
 import { LOCAL_SIGMA } from '@geomira/claims/constants';
 import type { Document } from '@geomira/kernel/document';
 import { figureDiameter } from '@geomira/kernel/figure-size';
-import { evaluate } from '@geomira/kernel/evaluate';
-import { call, lit, type Expr } from '@geomira/kernel/expr';
+import { evaluate, expressionValue, type Evaluation } from '@geomira/kernel/evaluate';
+import { call, lit, type CallExpr, type Expr } from '@geomira/kernel/expr';
 import type { Registry } from '@geomira/kernel/registry';
 import type { EvalContext } from '@geomira/kernel/tool';
-import { gliderPoint } from '@geomira/kernel/glider';
+import { dragParameter, gliderPoint } from '@geomira/kernel/glider';
 import type { Conic, Value, Vec } from '@geomira/kernel/value';
 import { FloatField } from '@geomira/num/float-field';
 import { fromNumber, toNumber } from '@geomira/num/rational';
@@ -34,9 +35,39 @@ function litOf(x: number): Expr | undefined {
   return Number.isFinite(x) ? lit(fromNumber(x)) : undefined;
 }
 
+/** A bounded glider can already be clamped to an endpoint. Probe from its actual
+ * position towards the interior. An outward step alone can leave it stationary. */
+function boundedStep(
+  d: CallExpr,
+  obj: Value<number>,
+  h: number,
+  ev: Evaluation<number>,
+): number | undefined {
+  const pos = expressionValue(d, ev);
+  if (pos.kind !== 'point') return undefined;
+  if (obj.kind === 'line') {
+    const param = dragParameter(FloatField, obj, pos, 'line', ev.ctx);
+    if (!('form' in param) || param.form !== 'line') return undefined;
+    const { t } = param;
+    const { lo, hi } = obj;
+    const step = h / Math.hypot(obj.d.x, obj.d.y);
+    const backward =
+      obj.outside === true
+        ? lo !== null && t <= lo
+        : hi !== null && t + step > hi && (lo === null || t - lo > hi - t);
+    return t + (backward ? -step : step);
+  }
+  if (obj.kind !== 'circle' || obj.arc === null) return undefined;
+  const { from, to } = obj.arc;
+  const dist = (p: V) => Math.hypot(p.x - pos.x, p.y - pos.y);
+  const angle = Math.atan2(pos.y - obj.c.y, pos.x - obj.c.x);
+  const turn = Math.min(h / Math.sqrt(obj.r2), Math.PI / 2);
+  return ((angle + (dist(from) < dist(to) ? turn : -turn)) * 180) / Math.PI;
+}
+
 /** The definitions one local deviation away from `d` (none for a constructed object). */
-function moved(d: Expr, values: Values, h: number, ctx: EvalContext): Expr[] {
-  if (d.kind !== 'call' || d.selectors.length > 0) return [];
+function moved(d: CallExpr, ev: Evaluation<number>, h: number): Expr[] {
+  if (d.selectors.length > 0) return [];
   const [p, ...params] = d.args;
   const [x, y] = [num(d.args[0]), num(d.args[1])];
   if (d.tool === 'point' && d.args.length === 2 && x !== undefined && y !== undefined) {
@@ -50,17 +81,32 @@ function moved(d: Expr, values: Values, h: number, ctx: EvalContext): Expr[] {
     }
     return out;
   }
-  if (d.tool !== 'on' || p?.kind !== 'ref') return [];
-  const obj = values.get(p.id);
+  if (d.tool === 'param' && p && params[0] && x !== undefined && y !== undefined && y > x) {
+    const t = num(params[1]);
+    if (t === undefined || t < x || t > y) return [];
+    const step = LOCAL_SIGMA * (y - x);
+    const value = litOf(t + step <= y ? t + step : t - step);
+    return value ? [call('param', [p, params[0], value])] : [];
+  }
+  if (d.tool !== 'on' || p === undefined) return [];
   const ps = params.map(num);
   if (ps.some((v) => v === undefined)) return [];
+  const obj = expressionValue(p, ev);
   const [a = 0, b = 0] = ps.map((v) => v ?? 0);
-  if (obj?.kind === 'line' && ps.length === 1) {
+  if (
+    (obj.kind === 'line' && (obj.hi !== null || obj.lo !== null)) ||
+    (obj.kind === 'circle' && obj.arc !== null)
+  ) {
+    const step = boundedStep(d, obj, h, ev);
+    const e = step === undefined ? undefined : litOf(step);
+    return e === undefined ? [] : [call('on', [p, e])];
+  }
+  if (obj.kind === 'line' && ps.length === 1) {
     const e = litOf(a + h / Math.hypot(obj.d.x, obj.d.y));
     return e === undefined ? [] : [call('on', [p, e])];
   }
-  if (obj?.kind === 'conic' && ps.length === 2) return conicMoved(p, obj, a, b, h, ctx);
-  if (obj?.kind !== 'circle') return [];
+  if (obj.kind === 'conic' && ps.length === 2) return conicMoved(p, obj, a, b, h, ev.ctx);
+  if (obj.kind !== 'circle') return [];
   const r = Math.sqrt(obj.r2);
   if (ps.length === 1) {
     const e = litOf(a + ((h / r) * 180) / Math.PI);
@@ -122,11 +168,18 @@ export function localResponses(
   const d = figureDiameter(doc);
   const h = LOCAL_SIGMA * (d !== undefined && Number.isFinite(d) && d > 0 ? d : ctx.scale);
   const out: Values[] = [];
-  for (const o of doc.objects)
-    for (const def of moved(o.def, values, h, ctx)) {
-      const objects = doc.objects.map((x) => (x.id === o.id ? { ...x, def } : x));
-      out.push(evaluate({ ...doc, objects }, registry, FloatField, ctx).values);
+  const ev = { field: FloatField, registry: registry.forDocument(doc), values, ctx };
+  for (const o of doc.objects) {
+    // A literal input inside a definition (e.g. on(segment(A, B), t)) has
+    // the same independent motion as if the carrier or parameter were named.
+    for (const { call, path } of callsOf(o.def)) {
+      for (const next of moved(call, ev, h)) {
+        const def = replaceAt(o.def, path, () => next);
+        const objects = doc.objects.map((x) => (x.id === o.id ? { ...x, def } : x));
+        out.push(evaluate({ ...doc, objects }, registry, FloatField, ctx).values);
+      }
     }
+  }
   return out;
 }
 

@@ -23,7 +23,7 @@
  * press PANS in every tool, and a right press that does not move opens the style card of the
  * object under it (the long press's action). A finger still pans on empty canvas.
  */
-import { hitTest } from '@geomira/scene/hit';
+import { boardHit, dragTarget } from './board-hit';
 import type { DisplayList } from '@geomira/scene/display';
 import { LABEL_FONT_PX } from '@geomira/scene/label-box';
 import { estimatedWidth, hitLabel, labelOffset, type RunWidth } from '@geomira/scene/label-hit';
@@ -47,15 +47,6 @@ export interface Hold {
 /** Which press a pointer makes: a finger or pen (or a caller that says nothing), or a mouse button. */
 export type Press = 'plain' | 'left' | 'right' | 'pan' | 'present';
 
-/** On a board a nearby derived dot should not intercept a press right on a vertex. */
-function pointAt(display: DisplayList, q: Vec2, press: Press) {
-  const hits = hitTest(display, q).hits;
-  if (press !== 'present') return hits.find((h) => h.part === 'point');
-  return hits
-    .filter((h) => h.part === 'point' && h.kind === 'point')
-    .sort((a, b) => a.distance - b.distance)[0];
-}
-
 /** The selection box of the Move tool (ADR-0062), in canvas px. */
 export interface BoxHost {
   /** The box being drawn (from its start to the pointer), or null when there is none. */
@@ -75,14 +66,14 @@ export const ESTIMATED_METRICS: LabelMetrics = { width: estimatedWidth, px: LABE
 
 /**
  * The object a press at `q` is about (the style card's target on a right-click or a long
- * press): the topmost hit object, else the object of the label under the press, else none.
+ * press): the first board hit (nearest among points), else the label under the press.
  */
 export function pressedObject(
   display: DisplayList,
   q: Vec2,
   metrics: LabelMetrics = ESTIMATED_METRICS,
 ): number | undefined {
-  return hitTest(display, q).hits[0]?.id ?? hitLabel(display, q, metrics.width, metrics.px)?.id;
+  return boardHit(display, q).hits[0]?.id ?? hitLabel(display, q, metrics.width, metrics.px)?.id;
 }
 
 /** A label being dragged: the label as placed when grabbed, and the grab point's offset. */
@@ -205,7 +196,7 @@ export class Gestures {
     const s = this.store.current();
     // A right (or middle) press drags nothing: it pans, or opens the style card (ADR-0062).
     const moving = s.tool === 'move' && press !== 'right' && press !== 'pan';
-    const target = moving ? pointAt(display, q, press) : undefined;
+    const target = moving ? dragTarget(display, q, s, press === 'present') : undefined;
     const point = target !== undefined && this.store.apply({ kind: 'dragStart', id: target.id }).ok;
     const grab = moving && !point && press !== 'present' ? this.grabLabel(q, display) : null;
     const drag = point || grab !== null;
@@ -331,7 +322,7 @@ export class Gestures {
    */
   private click(q: Vec2, display: DisplayList, extend: boolean): void {
     const world = toWorld(this.view(display), q);
-    const hit = hitTest(display, q);
+    const hit = boardHit(display, q);
     const m = this.metrics();
     const label =
       this.store.current().tool === 'move' && hit.hits.length === 0
@@ -347,7 +338,7 @@ export class Gestures {
   }
 
   private hover(q: Vec2, display: DisplayList): void {
-    const id = hitTest(display, q).hits[0]?.id ?? null;
+    const id = boardHit(display, q).hits[0]?.id ?? null;
     if (id !== this.store.current().hover) this.store.apply({ kind: 'hover', id });
   }
 

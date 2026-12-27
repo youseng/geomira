@@ -20,11 +20,12 @@ import type { Registry } from '@geomira/kernel/registry';
 import type { EvalContext } from '@geomira/kernel/tool';
 import { numOf, undef, type Undefined, type Value } from '@geomira/kernel/value';
 import { floatDecide, floatNdg, type Decision } from './decide';
+import { lostResolution, unresolved } from './coordinate-resolution';
 import { findFree, type FreeInput } from './free';
 import { argMismatch, paramAt, type ClaimKindSpec } from './kind';
 import { judgingFactor, perturbFree, scaledArgs } from './perturb';
 import { freeKey, gliderExprs } from './prepare';
-import { addProbes } from './probes';
+import { addProbes, closureOf } from './probes';
 import { drawSample } from './sampler';
 import { samplingProblem } from './sampling-domain';
 
@@ -124,6 +125,7 @@ export function* screenSteps(
     return v?.kind === 'line' || v?.kind === 'circle' ? v.kind : undefined;
   });
   const k = judgingFactor(doc, ctx);
+  const limited = precisionCheck(doc, base, ctx.scale / k);
   const rng = createRng(seed);
   const glider = (input: FreeInput) => gliderValue.get(freeKey(input.id, input.path));
   yield undefined;
@@ -135,12 +137,10 @@ export function* screenSteps(
   }
   const decide = (kind: ClaimKindSpec, args: readonly ScreenArg[]): ScreenDecision => {
     const a = valuesOf(kind, args, base);
-    if (!Array.isArray(a))
-      return a.reason.startsWith('invalid claim')
-        ? { kind: 'invalid', reason: a.reason }
-        : { kind: 'undefined', reason: a.reason };
+    if (!Array.isArray(a)) return failedInput(a.reason);
     const ndg = floatNdg(kind, a, ctx);
     if (ndg !== undefined) return ndg;
+    if (limited(args)) return unresolved();
     const others = perturbedValues.map((vs) => {
       const p = valuesOf(kind, args, vs);
       return Array.isArray(p) ? scaledArgs(p, k) : p;
@@ -157,6 +157,24 @@ export function* screenSteps(
     localSample: (draw) => localDraw(doc, free, ctx, gliderValue, draw),
     residual: (kind, args) => kind.residual(scaledArgs(args, k), ctx),
     argValues: (kind, args) => valuesOf(kind, args, base),
+  };
+}
+
+function failedInput(reason: string): ScreenDecision {
+  return reason.startsWith('invalid claim')
+    ? { kind: 'invalid', reason }
+    : { kind: 'undefined', reason };
+}
+
+/** Only resolve dependencies per candidate if a coordinate exceeds the screen's resolution. */
+function precisionCheck(doc: Document, base: ReadonlyMap<number, Value<number>>, size: number) {
+  const bad = new Set<number>();
+  for (const [id, v] of base) if (lostResolution(v, size)) bad.add(id);
+  return (args: readonly ScreenArg[]) => {
+    if (!bad.size) return false;
+    const ids = args.flatMap((a) => ('id' in a ? [a.id] : []));
+    for (const id of closureOf(doc, ids)) if (bad.has(id)) return true;
+    return false;
   };
 }
 

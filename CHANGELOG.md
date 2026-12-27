@@ -5,6 +5,16 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### Pick points and check constructions in crowded figures (ADR-0319)
+
+- Search the manual by problem number and stay at the requested row as its screenshots load.
+- **Move such that** can find a straight angle from either side of the line. The preview explains that a numerical snap can still leave an exact claim false.
+- Tap or click the center of a point to choose it even when a second point is close. You can drag a vertex away from a foot that coincides with it.
+- A point that only happens to lie on a circle is less likely to become an unintended input to an intersection or tangent. Geomira now checks sliders and points at endpoints too.
+- Claim checks flag unreliable results in figures with nearly parallel lines, a very short chord or coordinates too large to resolve the figure. Convexity checks reject self-crossing vertex orders that previously slipped through.
+- **Move such that** checks small distances and shared numeric offsets more closely. A conditional point warns when crossings are too close to tangency to distinguish.
+- Long Asymptote constructions can include thousands of intermediate steps without exhausting the call stack.
+
 ### Save the layout of a PDF handout (ADR-0318)
 
 - Put `---` on its own line in **Write-up** to make a section. In **PDF handout**, select a claim, add a diagram and choose **New page** to start the next claim on a fresh sheet.

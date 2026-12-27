@@ -140,7 +140,6 @@ figure a {
 }
 figure img {
   display: block;
-  width: auto;
   max-width: 100%;
   height: auto;
   max-height: 580px;

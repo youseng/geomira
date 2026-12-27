@@ -56,6 +56,10 @@ Select a crossing in **Found positions**, or click or drag near it. Choose **Sna
 
 The search runs over the visible region and can miss positions. Pan or zoom out before trying again. A condition that holds throughout the view may have no visible curve. Geomira checks the rebuilt drawing before accepting the placement. Snap records coordinates in one undoable edit. A later drag can break the equalities.
 
+Snap gives a numerical approximation. Even when a measured angle rounds to 180.00°, a claim about the exact coordinates can still be false. For example, in a Simson line diagram, construct P on the circumcircle of ABC to keep the three feet collinear as you drag. To explore collinearity once with **Move such that**, try `dist(X, line(Y, Z)) = 0` with distinct Y and Z. The more specific `angle XYZ = 180` also requires Y to lie between X and Z.
+
+The search checks all original operands. Dividing both sides by the same nonzero literal or adding the same constant to both sides cannot hide a difference in length. Write a space before the multiplication sign in `PA * PA = PB * PB`. A star attached to A can name an image point.
+
 Try [IMO 2026 P2](../#examples/imo-2026-p2). Open the example, drag K slightly and try to restore all three angle conditions.
 
 ```geo

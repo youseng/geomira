@@ -272,7 +272,9 @@ function PreviewCard(props: CardProps) {
             {!plot
               ? 'Searching the visible region…'
               : error ||
-                (at ? 'Numerical solution ' + label(at) : 'No solution found in this view.')}
+                (at
+                  ? 'Approximate position ' + label(at) + '. Exact claims can still fail.'
+                  : 'No solution found in this view.')}
           </span>
           {plot && <small>Click or drag on the plot to refine a position.</small>}
           <FoundPositions {...props} />

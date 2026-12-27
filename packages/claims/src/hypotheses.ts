@@ -169,9 +169,14 @@ function convex(p: readonly f.V[], ctx: ToleranceContext): HypStatus {
     );
   }
   const first = p[0];
+  const second = p[1];
   for (let i = 1; i + 1 < n && first !== undefined; i++) {
     const [b, c] = [p[i], p[i + 1]];
     if (b !== undefined && c !== undefined) turns.push(sign3(height(first, b, c), 'length', ctx));
+    // Consecutive turns can wind around the first vertex more than once.
+    // Keep the entire fan in one open half-plane of the first edge.
+    if (i > 1 && second !== undefined && c !== undefined)
+      turns.push(sign3(height(first, second, c), 'length', ctx));
   }
   return sameSign(turns);
 }

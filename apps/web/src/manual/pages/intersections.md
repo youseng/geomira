@@ -4,6 +4,8 @@ A construction can have two correct-looking crossings today. After a drag, only 
 
 ## Pick one or both crossings
 
+Move the givens after picking a crossing. If a selector names a point or line you did not intend to use, check its definition in **Objects**. A point that happens to sit on a circle now may leave it when a slider moves. Use a named common point when the construction guarantees it lies on both curves.
+
 Use **Point** at a visible crossing to pick that particular point. Use **Intersection** and choose two curves to create all their available new common points. Existing shared points can be reused. Two independent points at the same coordinates can still have different dependencies.
 
 If you already know one common point, choose **Intersection → Second intersection**. Pick the two curves, then the common point you already know. If your third pick is rejected, keep the curves and try the correct shared point. You can pick by name in **Objects**.

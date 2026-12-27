@@ -10,7 +10,7 @@
 import { assertNever } from '@geomira/num/assert';
 import { expandDocument } from '@geomira/kernel/command-expand';
 import { evalContextFor } from '@geomira/kernel/context';
-import type { Document } from '@geomira/kernel/document';
+import type { DocObject, Document } from '@geomira/kernel/document';
 import { evaluate } from '@geomira/kernel/evaluate';
 import { refsOf } from '@geomira/kernel/expr';
 import type { Registry } from '@geomira/kernel/registry';
@@ -145,33 +145,79 @@ function writtenOut(
     : { doc, values: evaluate(doc, registry, FloatField, c.ctx).values };
 }
 
+/** Traverse references in mapper order without recursing through the object graph.
+ * Numeric fallback can stop partway through an expression. Walking every
+ * syntactic reference would publish unused hidden objects.
+ * The first pass uses source names to discover dependencies. The second
+ * writes identifiers after each dependency has been given its final name.
+ */
+function* dependencyOrder(
+  roots: readonly number[],
+  objects: ReadonlyMap<number, DocObject>,
+  values: ExportFrame['values'],
+  registry: Registry,
+  dialect: AsyDialect,
+): Generator<number> {
+  const seen = new Set<number>();
+  const pending = roots.map((id) => ({ id, ready: false })).reverse();
+  while (pending.length) {
+    const next = pending.pop();
+    if (!next) break;
+    const { id, ready } = next;
+    if (ready) {
+      yield id;
+      continue;
+    }
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const o = objects.get(id);
+    const v = values.get(id);
+    if (!o || !v || !typeOfValue(v)) continue;
+    const children: number[] = [];
+    const ref = (r: number) => {
+      const value = values.get(r);
+      const name = objects.get(r)?.name;
+      const type = value && typeOfValue(value);
+      if (!value || !type || name === undefined) return undefined;
+      children.push(r);
+      return reference(name, type, value);
+    };
+    mapExpr(o.def, { registry, dialect, ref });
+    pending.push({ id, ready: true });
+    for (const child of children.reverse())
+      if (!seen.has(child)) pending.push({ id: child, ready: false });
+  }
+}
+
+function reference(code: string, type: AsyType, v: Value<number>): AsyExpr {
+  const bounded = v.kind === 'line' && (v.lo !== null || v.hi !== null);
+  return { code, type, compound: false, bounded, helpers: [], variants: [] };
+}
+
 /** The declarations of the frame's drawn objects and their constructive dependencies. */
 export function planAsy(f: ExportFrame, registry: Registry, dialect: AsyDialect): AsyPlan {
   const names = new AsyNames();
   const byId = new Map<number, AsyDecl>();
-  const failed = new Set<number>();
   const { doc, values } = writtenOut(f, registry);
   const objects = new Map(doc.objects.map((o) => [o.id, o]));
 
-  const declare = (id: number): AsyDecl | undefined => {
-    const known = byId.get(id);
-    if (known !== undefined || failed.has(id)) return known;
+  const roots = f.scene.primitives
+    .filter((p) => ['point', 'line', 'circle', 'polygon'].includes(p.shape.kind))
+    .map((p) => p.id);
+  const ref = (r: number) => {
+    const d = byId.get(r);
+    const v = values.get(r);
+    return d && v ? reference(d.ident, d.type, v) : undefined;
+  };
+  for (const id of dependencyOrder(roots, objects, values, registry, dialect)) {
     const o = objects.get(id);
     const value = values.get(id);
     const type = value === undefined ? undefined : typeOfValue(value);
-    if (o === undefined || value === undefined || type === undefined) {
-      failed.add(id);
-      return undefined;
-    }
-    failed.add(id); // a cycle (never in a valid document) ends here
-    const mapped = mapExpr(o.def, { registry, dialect, ref: (r) => asRef(declare(r)) });
-    failed.delete(id);
-    const fallback = numeric(value);
+    if (o === undefined || value === undefined || type === undefined) continue;
+    const mapped = mapExpr(o.def, { registry, dialect, ref });
     const constructive = mapped !== undefined && mapped.type === type;
-    if (!constructive && fallback === undefined) {
-      failed.add(id);
-      return undefined;
-    }
+    const fallback = constructive ? undefined : numeric(value);
+    if (!constructive && fallback === undefined) continue;
     const d: AsyDecl = {
       id,
       name: o.name,
@@ -184,18 +230,7 @@ export function planAsy(f: ExportFrame, registry: Registry, dialect: AsyDialect)
       helpers: constructive ? mapped.helpers : (fallback?.helpers ?? []),
     };
     byId.set(id, d);
-    return d;
-  };
-
-  function asRef(d: AsyDecl | undefined): AsyExpr | undefined {
-    if (d === undefined) return undefined;
-    const v = values.get(d.id);
-    const bounded = v?.kind === 'line' && (v.lo !== null || v.hi !== null);
-    return { code: d.ident, type: d.type, compound: false, bounded, helpers: [], variants: [] };
   }
-
-  for (const p of f.scene.primitives)
-    if (['point', 'line', 'circle', 'polygon'].includes(p.shape.kind)) declare(p.id);
   const order = new Map(doc.objects.map((o, i) => [o.id, i]));
   const decls = [...byId.values()].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
   return { decls, byId, names };

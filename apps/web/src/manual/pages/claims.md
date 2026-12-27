@@ -17,6 +17,8 @@ Open **Objects → Claims**. Move A without collapsing the triangle. Compare the
 
 ## Read the result
 
+If a check is ill-conditioned, try a larger triangle closer to the origin. Zooming in alone leaves the coordinates unchanged. For a very short chord or nearly parallel lines, move a free input until the angles are easier to distinguish and check again.
+
 A new or changed result appears briefly on the canvas. Its row remains in **Objects**. Reopening a saved drawing restores the marks quietly. Edit or remove the corresponding `claim` line in **Text** to change the question.
 
 | Result                    | What to check next                                                                                                                          |

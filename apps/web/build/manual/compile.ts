@@ -40,7 +40,10 @@ function screenshots(root: string, html: string) {
       const bytes = readFileSync(join(root, 'public', file));
       const width = bytes.readUInt32BE(16),
         height = bytes.readUInt32BE(20);
-      return `<figure><a href="../${file}" data-zoom aria-label="Enlarge image. ${alt}"><img src="../${file}" width="${String(width)}" height="${String(height)}" alt="${alt}" loading="lazy" decoding="async"></a><figcaption>${caption}</figcaption></figure>`;
+      // Reserve the scaled size before a lazy screenshot loads. Otherwise a
+      // late image can move a linked contest problem out of view (ADR-0319).
+      const scale = Math.min(1, 580 / height);
+      return `<figure><a href="../${file}" data-zoom aria-label="Enlarge image. ${alt}"><img src="../${file}" width="${String(Math.round(width * scale))}" height="${String(Math.round(height * scale))}" alt="${alt}" loading="lazy" decoding="async"></a><figcaption>${caption}</figcaption></figure>`;
     },
   );
 }

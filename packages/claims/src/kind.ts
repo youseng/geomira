@@ -74,6 +74,8 @@ export interface ClaimKindSpec {
   ): Algebra<T> | Undefined | Inexact;
   /** The float residual: dimensionless, 0 when the claim holds exactly. */
   residual(args: ClaimArgs<number>, ctx: ToleranceContext): number;
+  /** A second geometric check before accepting a numeric equality. */
+  resolved?(args: ClaimArgs<number>, ctx: ToleranceContext): boolean;
   /** incidence / tangency: the decisive gap, a signed length (as the kernel measures it). */
   gap?(args: ClaimArgs<number>, ctx: ToleranceContext): number;
   /**

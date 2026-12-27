@@ -92,6 +92,15 @@ from `createRegistry()`, passed as a parameter, never a singleton; tests may bui
   same perturbation toward the interior. For a step of magnitude below BAND
   limit its magnitude to EPS/2 so the closed endpoint remains unambiguous.
   The original figure is always checked first (ADR-0316).
+  A numeric decision requires a representable nominal movement at relevant coordinates.
+  If the step rounds away, report ill-conditioning. A positive numeric circle or pencil
+  test also requires agreement across chord pairings or incidence at the intersection
+  of the best-separated lines respectively. Withhold the result on disagreement.
+  Convexity requires the fan from the first vertex to fit on one open side of the
+  first edge. These checks are specified in ADR-0319.
+  For floor-only checks a positive numeric result must also have residual ≤ BAND.
+  For length and ratio comparisons the two terms must agree to EPS relative
+  to their mean (ADR-0319).
 - Determinism: bit-identical within one engine; across engines identical up to EPS with
   every discrete decision identical (guaranteed by the bands).
 - Conics (ADR-0042) are decided with the same constants on normalised quantities: incidence on
@@ -285,8 +294,20 @@ for a named point incident (within BAND) with the clicked candidate. With four c
 kept candidates meet in the clicked one → `near(P)`; conic ∩ conic has no low-level selector.
 Common tangents of two circles (ADR-0045): the tiers for four, then `along(±)` with a
 reflection-equivariant selector that separates the pair, then `along(±), orient(±)`.
+Local checks of apparent incidence include independent inputs in nested expressions,
+sliders and gliders on inline carriers. Check boundary gliders by moving inward from
+their clamped position (ADR-0319).
 
 ### 7.1 Points satisfying a condition
+
+If the single representative of a near tangency misses the incidence tolerance on a
+support, a conditional point reports ambiguity. When Move such that tests equality,
+preserve the original domain and compare without common literal shifts or nonzero
+factors. Below unit magnitude the scale is the larger of the two magnitudes, except
+for equal zeros or a literal zero target. This also applies to rechecks. The search
+can sign the residual for zero distance to a line or for a straight or zero ordinary
+angle. Accept the placement using the original domain and target. Snap records
+approximate free coordinates and confers no additional hypothesis (ADR-0319).
 
 Construct all intersections of the specified carrier with a distance, distance-ratio, ordinary-angle or incidence locus. Preserve each observed branch across clipping, dragging and serialization. A constrained continuum is drawn and awaits a user-selected position. An omitted carrier creates a named locus with a draggable representative. [ADR-0087](adr/0087-point-satisfying-a-condition.md).
 
@@ -687,6 +708,11 @@ explicit write-up consent for the layout. Links, embedded drawing text and
 debug reports omit the layout even if it contains the only solution text.
 
 ## 13. Scene and rendering (packages/scene)
+
+When picking on the board, rank competing point hits by distance to the center of
+the dot. Keep scene order on ties. A drag may choose a movable point coincident in
+world coordinates, giving priority to a single selected movable point (ADR-0319).
+
 values + doc → SceneBuilder → Scene (world-coordinate primitives) → canvas | exporters.
 y-up world; flip only in viewport.ts. Hit-testing uses the SAME primitives that are
 drawn (law L8). Labels: text grammar, offsets as (angle, pixels). Labels are hit-tested on
@@ -726,6 +752,8 @@ Greek, ′ ″, ∩ ∪, ∠ ∡, ⟂ ∥, — –, °, ≤ ≥ ≠, →, ℓ wi
 → `?` + `% Warning` + UI message. CI (cached TeX Live + Asymptote image) compiles every
 example's TikZ and standalone Asymptote and checks Asymptote's `write()` coordinates
 against the kernel (≤ 1e-6·scale).
+Asymptote planning uses an explicit stack for dependencies across objects. Expanding
+commands preserves each helper and the first available name for it (ADR-0319).
 
 ## 15. Web app
 User manual (ADR-0297). Publish static pages in `docs/` with an offline search index.
