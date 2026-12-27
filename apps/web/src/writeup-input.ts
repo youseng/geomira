@@ -1,29 +1,54 @@
+import type { HandoutState } from './session-document';
 import type { EditorStore, Snapshot } from './store';
 
+/** Only the layout belongs in the text editor's undo record. Geometry, notes
+ * and document text stay outside it. A layout edit invalidates older records. */
+export type WritingCheckpoint = HandoutState & { readonly session: symbol };
+
 /** A replacement in a contenteditable can arrive as deletion followed by
- * insertion. Save every intermediate value for recovery, but reconcile
- * handout references against the start of this editing session. An external
- * change, a different document or loss of focus ends the session. */
+ * insertion. Reconcile against the start of the edit until blur, saving each
+ * intermediate value. Native text undo/redo can cross the blur boundary. */
 export class WriteUpInput {
   private start: Snapshot | undefined;
-  private last: Snapshot | undefined;
+  private last: Pick<Snapshot, 'openCount' | 'writeUpRevision' | 'handout'> | undefined;
+  private session = Symbol();
 
   constructor(private readonly store: EditorStore) {}
 
-  change(source: string) {
+  private current() {
     const current = this.store.getSnapshot();
     if (
       this.last?.openCount !== current.openCount ||
       this.last.writeUpRevision !== current.writeUpRevision ||
       this.last.handout !== current.handout
-    )
-      this.start = current;
+    ) {
+      this.session = Symbol();
+      this.start = undefined;
+      this.track(current);
+    }
+    return current;
+  }
+
+  private track({ openCount, writeUpRevision, handout }: Snapshot) {
+    this.last = { openCount, writeUpRevision, handout };
+  }
+
+  checkpoint(): WritingCheckpoint {
+    const { handout, handoutNotice } = this.current();
+    return { session: this.session, handout, handoutNotice };
+  }
+
+  change(source: string, restore?: WritingCheckpoint) {
+    const current = this.current();
+    if (restore?.session === this.session) {
+      const { handout, handoutNotice } = restore;
+      this.start = { ...current, writeUp: source, handout, handoutNotice };
+    } else this.start ??= current;
     this.store.setWriteUp(source, this.start);
-    this.last = this.store.getSnapshot();
+    this.track(this.store.getSnapshot());
   }
 
   end() {
     this.start = undefined;
-    this.last = undefined;
   }
 }

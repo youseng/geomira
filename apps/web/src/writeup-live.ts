@@ -1,5 +1,5 @@
-import { defaultKeymap, history, historyKeymap, redo } from '@codemirror/commands';
-import { EditorState, Transaction } from '@codemirror/state';
+import { defaultKeymap, history, historyKeymap, invertedEffects, redo } from '@codemirror/commands';
+import { EditorState, StateEffect, Transaction } from '@codemirror/state';
 import {
   EditorView,
   keymap,
@@ -16,7 +16,11 @@ import {
   writingFocus,
 } from './writeup-decorations';
 import { createWriteUpFormatter } from './writeup-layout';
-import { WriteUpInput } from './writeup-input';
+import { WriteUpInput, type WritingCheckpoint } from './writeup-input';
+
+// When CodeMirror combines consecutive keystrokes it maps the later inverses
+// over the earlier change. Retain only the layout from before the group.
+const layoutBefore = StateEffect.define<WritingCheckpoint>({ map: () => undefined });
 
 const mathKeys = [
   { key: 'ArrowLeft', run: (view: EditorView) => editAdjacent(view, false) },
@@ -48,6 +52,9 @@ export class WriteUpLive {
         extensions: [
           EditorState.lineSeparator.of('\n'),
           history(),
+          invertedEffects.of((tr) =>
+            tr.docChanged ? [layoutBefore.of(this.input.checkpoint())] : [],
+          ),
           highlightActiveLine(),
           EditorView.lineWrapping,
           presentation,
@@ -77,7 +84,14 @@ export class WriteUpLive {
   }
 
   private changed(update: ViewUpdate) {
-    if (update.docChanged) this.input.change(update.state.sliceDoc());
+    if (update.docChanged) {
+      const change = update.transactions.find((tr) => tr.docChanged);
+      const record = change?.effects.find((e) => e.is(layoutBefore));
+      this.input.change(
+        update.state.sliceDoc(),
+        record?.is(layoutBefore) ? record.value : undefined,
+      );
+    }
     if (update.focusChanged && !update.view.hasFocus) this.input.end();
     if (update.docChanged || update.focusChanged) this.schedule();
   }

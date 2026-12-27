@@ -3,6 +3,7 @@ import { layerNameProblem, nextLayerName, selectionEdit } from '@geomira/editor/
 import type { EditorState } from '@geomira/editor/state';
 import type { Layer } from '@geomira/kernel/document';
 import type { Size } from '@geomira/scene/viewport';
+import { useImageReview, type RequestImageEdit } from '../ImageReview';
 import { HeaderIcon } from '../HeaderIcon';
 import type { EditorStore } from '../store';
 import { ViewsPanel } from './ViewsPanel';
@@ -143,8 +144,13 @@ function NewLayer({ store, state }: { store: EditorStore; state: EditorState }) 
  * A layer row's second line: a derived layer's rule, "move the selection here" (a plain layer,
  * when it would move something). Absent when it would be empty.
  */
-function LayerActions(p: { store: EditorStore; state: EditorState; layer: Layer; index: number }) {
-  const { store, state, layer: l, index: i } = p;
+function LayerActions(p: {
+  request: RequestImageEdit;
+  state: EditorState;
+  layer: Layer;
+  index: number;
+}) {
+  const { request, state, layer: l, index: i } = p;
   const move = selectionEdit(state, { kind: 'toLayer', layer: l.id });
   const rule = ruleText(state, l.id);
   const moves = move.ok && l.rule === undefined;
@@ -158,7 +164,7 @@ function LayerActions(p: { store: EditorStore; state: EditorState; layer: Layer;
           aria-label={`Move the selection to layer ${String(i + 1)}`}
           title={`Move the ${String(move.count)} selected to this layer`}
           onClick={() => {
-            store.apply(move.edit);
+            request(move.edit);
           }}
         >
           ← selection
@@ -169,16 +175,26 @@ function LayerActions(p: { store: EditorStore; state: EditorState; layer: Layer;
 }
 
 /** Removes a layer; the first one stays, and its row keeps the place so the columns line up. */
-function RemoveLayer({ store, layer, index }: { store: EditorStore; layer: Layer; index: number }) {
+function RemoveLayer({
+  request,
+  layer,
+  index,
+}: {
+  request: RequestImageEdit;
+  layer: Layer;
+  index: number;
+}) {
   if (index === 0) return <span className="layer-kept" />;
   return (
     <button
       type="button"
       className="btn-ghost btn-icon btn-danger"
       aria-label={`Remove layer ${String(index + 1)}`}
-      title="Remove the layer (its objects move to main)"
+      title={
+        layer.rule ? 'Remove the layer and its images' : 'Remove the layer and keep its objects'
+      }
       onClick={() => {
-        store.apply({ kind: 'removeLayer', id: layer.id });
+        request({ kind: 'removeLayer', id: layer.id });
       }}
     >
       <HeaderIcon name="close" />
@@ -188,8 +204,10 @@ function RemoveLayer({ store, layer, index }: { store: EditorStore; layer: Layer
 
 function LayerRow(p: { store: EditorStore; state: EditorState; layer: Layer; index: number }) {
   const { store, state, layer: l, index: i } = p;
+  const { request, dialog } = useImageReview(store);
   return (
     <div className="layer-row">
+      {dialog}
       <input
         type="checkbox"
         aria-label={l.name}
@@ -211,8 +229,8 @@ function LayerRow(p: { store: EditorStore; state: EditorState; layer: Layer; ind
         }}
       />
       <LockBox store={store} layer={l} index={i} />
-      <RemoveLayer store={store} layer={l} index={i} />
-      <LayerActions store={store} state={state} layer={l} index={i} />
+      <RemoveLayer request={request} layer={l} index={i} />
+      <LayerActions request={request} state={state} layer={l} index={i} />
     </div>
   );
 }

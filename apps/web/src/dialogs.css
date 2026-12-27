@@ -244,3 +244,21 @@
     color: black;
   }
 }
+
+.dialog.image-loss {
+  width: min(512px, calc(100% - 24px));
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.dialog.image-loss ul {
+  list-style: disc;
+  margin: 8px 0;
+  padding-inline-start: 20px;
+}
+
+.image-loss button {
+  white-space: normal;
+}

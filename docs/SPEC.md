@@ -324,6 +324,12 @@ appends its image; redefining or moving T re-validates. Deleting the rule delete
 managed objects. Rules may chain; cycles are rejected. Building "in" a derived layer means
 adding ordinary objects to it; the preimage of Y is `apply(inverse(T), Y)`.
 
+Before the layer and property controls commit a move, layer removal or image
+exclusion, check the actual edit for lost images, dependent objects, claims,
+assumptions and rules. Also check for saved views and handout diagrams left
+with no layer or exposed to new content. Confirm these changes against the
+same drawing and layout. Cancel leaves both untouched (ADR-0318).
+
 ### 8.3 Views
 Freehand lecture annotations (ADR-0084) belong to the figure. Each ordered stroke stores a colour, a logical-pixel width and sampled world coordinates. It contributes to Fit and exports. Construction tools ignore strokes when picking inputs.
 
@@ -678,6 +684,11 @@ drawing and write-up with a warning and the default layout on a bad layout.
 Persist changes through normal author saves and recovery, independently of
 geometry Undo. Opening the preview is read-only. Reset requires confirmation.
 
+When a geometry Undo or Redo restores a layer, restore the corresponding
+diagram choices unless the author changed them. Invalidate cached choices
+on section removal, layout reset and document replacement. Refuse a layer
+edit that would put the saved layout outside its portable limits.
+
 Reconcile edits against the previous Markdown parts, including moves and
 multi-event replacements. Preserve unaffected overrides, omissions, manual
 section order and non-writing sections. Discard an override when its
@@ -685,6 +696,11 @@ source changes and notify the author. Track existing layers by name across
 reloads. Never store private view notes with the layout. Sharing a file needs
 explicit write-up consent for the layout. Links, embedded drawing text and
 debug reports omit the layout even if it contains the only solution text.
+
+When a source divider splits hidden or omitted text, keep the pieces out
+of print. When a change joins that text to visible writing, keep the mixed
+section hidden for the author to review. Native text Undo and Redo restore
+the corresponding layout across a blur, subject to any newer layout edits.
 
 ## 13. Scene and rendering (packages/scene)
 values + doc → SceneBuilder → Scene (world-coordinate primitives) → canvas | exporters.
