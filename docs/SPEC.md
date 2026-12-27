@@ -88,6 +88,10 @@ from `createRegistry()`, passed as a parameter, never a singleton; tests may bui
   never called false, whatever the floor estimate); otherwise AMBIGUOUS. A sample whose floor exceeds `FLOOR_MAX = 1e-6` is ILL-CONDITIONED
   (invalid, not false). The FLOOR_MIN clamp prevents "0 < 100·0" from failing on
   exact-looking float results.
+  For a free parameter the unit is its range. At an exact endpoint reflect the
+  same perturbation toward the interior. For a step of magnitude below BAND
+  limit its magnitude to EPS/2 so the closed endpoint remains unambiguous.
+  The original figure is always checked first (ADR-0316).
 - Determinism: bit-identical within one engine; across engines identical up to EPS with
   every discrete decision identical (guaranteed by the bands).
 - Conics (ADR-0042) are decided with the same constants on normalised quantities: incidence on
