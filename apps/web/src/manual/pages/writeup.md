@@ -26,6 +26,8 @@ $$
 It follows that $N-G=2(G-I)$.
 ```
 
+A display grows to show every row, including tall fractions. A formula wider than the panel can be panned sideways.
+
 The formula is text you control. Renaming a point or changing a length in the drawing does not recalculate your prose. For a live number on the figure, use [Measurements and marks](measure.html).
 
 ## Structure the page

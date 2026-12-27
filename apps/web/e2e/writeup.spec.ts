@@ -366,3 +366,31 @@ test('an oversized figure shares its write-up in the downloaded file only by con
   await consent.uncheck();
   expect((await sharedFile(page)) === first).toBe(true);
 });
+
+test('display formulas expand to fit x² and every row without a vertical scrollbar', async ({
+  page,
+}) => {
+  await openApp(page, './index.html');
+  const raw = '$$x^2$$\n\n$$\n\\begin{aligned}a&=b\\\\c&=\\frac{x}{y}\\\\d&=e\\end{aligned}\n$$';
+  await (await writer(page)).fill(raw);
+  await page.getByRole('button', { name: 'Live', exact: true }).click();
+  const blocks = page.locator('.writeup-math math[display="block"]');
+  await expect(blocks).toHaveCount(2);
+  await expect(blocks.last().locator('mtr')).toHaveCount(3);
+  for (const math of await blocks.all()) {
+    const measured = await math.evaluate((node) => {
+      const bounds = node.closest('.writeup-math')?.getBoundingClientRect();
+      return {
+        overflow: getComputedStyle(node).overflowY,
+        fits: [...node.querySelectorAll('msup, mfrac, mtr')].every((part) => {
+          const rect = part.getBoundingClientRect();
+          return bounds && rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1;
+        }),
+      };
+    });
+    expect(measured).toEqual({ overflow: 'visible', fits: true });
+  }
+  await blocks.last().click();
+  await expect(page.getByRole('textbox', { name: 'Write-up editor' })).toContainText('aligned');
+  await expectSource(page, raw);
+});

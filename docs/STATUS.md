@@ -1,5 +1,46 @@
 # STATUS
 
+## GeoGebra Import and full-height formulas (ADR-0317) • NOT ACCEPTED
+
+### Done
+
+- The File menu and standard picker read a local 2D `.ggb`. Conversion and skipped names are shown before replacement. The original file is never overwritten → `apps/web/e2e/geogebra-import.spec.ts` and `apps/web/test/geogebra-session.test.ts`.
+- Stored and deflated archives have size, checksum and structure checks → `apps/web/test/geogebra-archive.test.ts`.
+- Resolve live dependencies, angle units, selectors and marks. Reopen the result through the ordinary reader and test edits → `apps/web/test/geogebra-convert.test.ts`, `geogebra-commands.test.ts` and `geogebra-command-cases.test.ts`.
+- Expand MathML vertically and keep horizontal overflow on the wrapper → `apps/web/e2e/writeup.spec.ts`.
+- In a separate interoperability exercise, all 24 worksheets from [four public collections](geogebra-samples.md) opened. Of 873 objects, 866 imported. G in China MO 2020 P2 had non-finite saved coordinates. Six hidden pen strokes in USEMO 2019 P1 were skipped. An independent exercise made 128 small free-point edits and 94 glider edits. All 94 glider positions passed the incidence and path bounds checks.
+
+### Not done
+
+- See [ADR-0317](adr/0317-geogebra-import.md) for unsupported constructions, suggestions for 2D geometry and visual differences. There is no GeoGebra writer, macro runtime, spreadsheet, CAS or 3D importer.
+
+### Known bugs
+
+No known failed opening in the sample. It covers 17 distinct command names. Explicit skips are expected for unsupported inputs.
+
+### Uncertain
+
+Large drags across a singularity can produce different branch choices between the two applications. The movement exercise checked the recovered figures in Geomira. It did not replay each edit in GeoGebra.
+
+### Changed frozen tests
+
+Added the display formula regression at the end of `apps/web/e2e/writeup.spec.ts`. No assertions or earlier lines changed.
+
+### Acceptance command output
+
+The local combined run passed 97 tests. The 8 MiB stream test took 6.08 seconds on the loaded host and hit the five-second timeout. Rerunning the complete archive file with `--testTimeout=60000` produced
+
+```
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
+```
+
+Full verification pending.
+
+### Requests
+
+None.
+
 ## Contest constructions and their hypotheses (ADR-0316) • NOT ACCEPTED
 
 ### Done

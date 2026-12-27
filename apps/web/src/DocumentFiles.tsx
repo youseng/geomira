@@ -1,7 +1,7 @@
 import { printPortable } from '@geomira/lang/portable';
 import { hasEdits } from '@geomira/editor/text-draft';
 import { useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from 'react';
-import { FileSession } from './file-session';
+import { FileSession, GEOGEBRA_MIME, type FilePickerKind } from './file-session';
 import { FileDialog } from './FileDialog';
 import { HeaderIcon } from './HeaderIcon';
 import { FileMenu, type RestorePrevious } from './FileMenu';
@@ -19,11 +19,12 @@ export function DocumentFiles({
   const session = useMemo(() => new FileSession(store), [store]);
   const state = useSyncExternalStore(session.subscribe, session.snapshot, session.snapshot);
   const input = useRef<HTMLInputElement>(null);
+  const geogebra = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    const field = input.current;
-    field?.addEventListener('cancel', session.finish);
+    const fields = [input.current, geogebra.current];
+    for (const field of fields) field?.addEventListener('cancel', session.finish);
     return () => {
-      field?.removeEventListener('cancel', session.finish);
+      for (const field of fields) field?.removeEventListener('cancel', session.finish);
       session.dispose();
     };
   }, [session]);
@@ -53,11 +54,14 @@ export function DocumentFiles({
         session={session}
         state={state}
         restore={restore}
-        openFile={() => {
-          input.current?.click();
+        openFile={(picker) => {
+          session.patch({ menu: false });
+          const field = picker === 'geogebra' ? geogebra : input;
+          field.current?.click();
         }}
       />
-      <FilePicker input={input} session={session} />
+      <FilePicker input={input} session={session} picker="open" />
+      <FilePicker input={geogebra} session={session} picker="geogebra" />
       <FileDialog session={session} state={state} />
     </div>
   );
@@ -112,22 +116,25 @@ function DocumentTrigger({
 function FilePicker({
   input,
   session,
+  picker,
 }: {
   input: RefObject<HTMLInputElement | null>;
   session: FileSession;
+  picker: FilePickerKind;
 }) {
+  const ggb = `.ggb,${GEOGEBRA_MIME}`;
   return (
     <input
       ref={input}
       type="file"
-      accept=".geo,text/plain"
-      aria-label="Open .geo file"
+      accept={picker === 'geogebra' ? ggb : `.geo,text/plain,${ggb}`}
+      aria-label={picker === 'geogebra' ? 'Import GeoGebra file' : 'Open .geo file'}
       hidden
       onChange={(e) => {
         const file = e.target.files?.[0];
         e.target.value = '';
         if (file === undefined) session.finish();
-        else void session.read(file);
+        else void session.read(file, picker);
       }}
     />
   );

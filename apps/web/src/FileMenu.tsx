@@ -1,6 +1,6 @@
 import { useEffect, useId } from 'react';
 import { fileMayIncludeNotes } from './private-copies';
-import type { FileSession, FileState } from './file-session';
+import type { FilePickerKind, FileSession, FileState } from './file-session';
 
 /** The autosaved figure from before this one, if there is one. */
 export interface RestorePrevious {
@@ -54,7 +54,7 @@ function RestoreItem({ session, restore }: { session: FileSession; restore: Rest
 interface FileMenuProps {
   session: FileSession;
   state: FileState;
-  openFile: () => void;
+  openFile: (picker: FilePickerKind) => void;
   restore?: RestorePrevious | undefined;
 }
 
@@ -76,11 +76,18 @@ export function FileMenu({ session, state, openFile, restore }: FileMenuProps) {
       <button
         type="button"
         onClick={() => {
-          session.patch({ menu: false });
-          openFile();
+          openFile('open');
         }}
       >
         Open .geo file
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          openFile('geogebra');
+        }}
+      >
+        GeoGebra Import…
       </button>
       {warning && (
         <p className="file-privacy" id={warning}>

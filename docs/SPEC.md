@@ -575,6 +575,16 @@ explicit user choices. Duplicate documents have separate recovery identities. Do
 acknowledge a request independently of local save state. Checked share offers respect both
 existing decoder limits; offline senders link to the configured canonical HTTPS application.
 See `docs/document-files.md` for limits, draft behavior and privacy.
+
+GeoGebra Import (ADR-0317) reads local `.ggb` files into ordinary editable 2D
+constructions. Present the object count, warnings and skipped objects before
+replacement. Preserve dependencies and verify saved geometry, including selector
+branches. Skip unsupported dependencies transitively. Never execute embedded code.
+Import uses the same recovery and replacement guards as Open. Downloads remain
+`.geo` files. The limits and supported cases are in `docs/document-files.md`.
+Displayed Write-up formulas take their natural height, with only horizontal overflow
+handled by a surrounding box.
+
 Share links encode the public document as `#s=` + lz-string(text). A debug report
 includes its text, app version, the last 50 edits and the user agent.
 

@@ -36,7 +36,7 @@ function next(page: Page, book: Manual) {
 
 function front() {
   return `<div class="start">
- <a href="geogebra.html"><b>Coming from GeoGebra? →</b><span>Rebuild a figure, one dependency at a time.</span></a>
+ <a href="geogebra.html"><b>Coming from GeoGebra? →</b><span>Import an editable 2D figure from a .ggb file.</span></a>
  <a href="basics.html"><b>Start a construction →</b><span>Draw a triangle and test it by dragging.</span></a>
  </div>
  <section class="route"><div><span class="kicker">One figure · Two workflows</span>
