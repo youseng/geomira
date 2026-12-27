@@ -204,3 +204,36 @@ test('the recovered handout stays out of debug reports and PNG metadata', async 
   expect(png).toContain('s = segment(P, Q)');
   expect(png).not.toMatch(privateFields);
 });
+
+test('a selection replacement can clear the editor before reinserting a retained claim', async ({
+  page,
+}) => {
+  await openApp(page, './index.html');
+  await expectSavedFigure(page);
+  await load(page, drawing);
+  await expectSavedFigure(page, 'Two claims');
+  await write(page, 'One\n---\nTwo');
+  const first = await handout(page);
+  await first.list.selectOption({ label: '2. Write-up: One' });
+  await first.dialog.getByLabel('Section Markdown').fill(marker);
+  await first.close();
+  await tab(page, 'Write-up');
+  await page.getByRole('button', { name: 'Source', exact: true }).click();
+  const area = page.getByRole('textbox', { name: 'Write-up source' });
+  await area.press('ControlOrMeta+a');
+  await area.press('Backspace');
+  await expect(area).not.toContainText('One');
+  await area.fill('One\n---\nReplacement');
+  await expectSavedFigure(page, 'Two claims');
+  const current = await handout(page);
+  await expect(current.list.locator('option')).toHaveText([
+    '1. Diagram',
+    '2. Write-up: ' + marker,
+    '3. Write-up: Replacement',
+  ]);
+  await expect(current.dialog.locator('.pdf-pages')).toContainText(marker);
+  await current.close();
+  const output = await save(page);
+  expect(output).toContain(marker);
+  expect(output).toContain('@writeup ' + JSON.stringify('One\n---\nReplacement'));
+});

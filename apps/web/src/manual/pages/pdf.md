@@ -51,6 +51,8 @@ Changing the handout saves its layout in local recovery and in the next [private
 
 An edit in **Section Markdown** affects the handout only. It stays in place when you correct a different claim. Changing the corresponding claim in **Write-up** replaces its handout copy and displays a notice. Removing a section leaves its source in Write-up. A new claim appears before the next matching claim or at the end. Diagrams and new pages keep their order.
 
+If you swap two whole claims in **Write-up**, the printed claims follow the new order in their existing slots. Any handout edit moves with its claim. A claim you removed from the handout stays out. If you already changed the order in the dialog or split a claim around a diagram, the handout keeps that arrangement. Check the preview when two claims have identical text.
+
 **Reset layout** asks for confirmation before discarding the arrangement and handout-only edits. It restores the starting diagram, current write-up sections and default page settings. Geometry Undo leaves the handout alone.
 
 When sharing a file, **Include write-up** includes the entire saved layout, even hidden sections and private teaching captions. Clear it to share the drawing alone. Keep the editable version for yourself when giving students a printed excerpt.

@@ -671,8 +671,9 @@ drawing and write-up with a warning and the default layout on a bad layout.
 Persist changes through normal author saves and recovery, independently of
 geometry Undo. Opening the preview is read-only. Reset requires confirmation.
 
-Reconcile edits against the previous Markdown parts. Preserve unaffected
-overrides, omissions and non-writing sections. Discard an override when its
+Reconcile edits against the previous Markdown parts, including moves and
+multi-event replacements. Preserve unaffected overrides, omissions, manual
+section order and non-writing sections. Discard an override when its
 source changes and notify the author. Track existing layers by name across
 reloads. Never store private view notes with the layout. Sharing a file needs
 explicit write-up consent for the layout. Links, embedded drawing text and

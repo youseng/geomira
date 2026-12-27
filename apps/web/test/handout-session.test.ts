@@ -3,6 +3,7 @@ import { createRegistry } from '@geomira/kernel/registry';
 import { parsePortable, printPortable } from '@geomira/lang/portable';
 import { encodeShare, encodeShareChecked, decodeShare } from '@geomira/editor/share';
 import { EditorStore } from '../src/store';
+import { WriteUpInput } from '../src/writeup-input';
 import { replaceDocument } from '../src/file-actions';
 import { prepare, saveLayout } from '../src/handout/draft';
 import { handoutSnapshot } from '../src/handout/views';
@@ -117,5 +118,50 @@ it('opens the drawing and text when an otherwise valid reference points beyond i
   expect(store.getSnapshot().writeUp).toBe(source);
   expect(store.getSnapshot().handout).toBeUndefined();
   expect(store.getSnapshot().handoutNotice).toContain('default layout');
+  expect(printPortable(store.document())).not.toContain(secret);
+});
+
+function withPrivateCopy(store: EditorStore) {
+  store.setWriteUp(source);
+  const layout = privateLayout(store);
+  store.setHandout({
+    ...layout,
+    sections: layout.sections.map((s) =>
+      s.kind === 'writing' && s.part === 0 ? { ...s, source: 'Private first claim' } : s,
+    ),
+  });
+}
+
+it('keeps the first export edit when Firefox replaces a selection in several input events', async () => {
+  const { store } = await start();
+  withPrivateCopy(store);
+  const edit = new WriteUpInput(store);
+  edit.change('');
+  expect(store.document().writeUp).toBe('');
+  expect(printPortable(store.document())).not.toContain('Private first claim');
+  store.setNotice({ tone: 'info', text: 'Unrelated notification' });
+  edit.change('Claim one\n');
+  edit.change('Claim one\n---\nSecond');
+  edit.end();
+  const copy = store.document();
+  expect(copy.handout?.sections.map((s) => s.kind)).toEqual(['writing', 'writing', 'diagram']);
+  expect(printPortable(copy)).toContain('Private first claim');
+  expect(store.getSnapshot().handoutNotice).toBe('');
+  expect(copy.writeUp).toBe('Claim one\n---\nSecond');
+});
+
+it('commits deletion on blur and discards a pending edit baseline across a document switch', async () => {
+  const { store } = await start();
+  withPrivateCopy(store);
+  const edit = new WriteUpInput(store);
+  edit.change('');
+  edit.end();
+  edit.change(source);
+  expect(printPortable(store.document())).not.toContain('Private first claim');
+  withPrivateCopy(store);
+  edit.change('');
+  store.openText('Z = (2,4)', 'example');
+  edit.change(source);
+  expect(store.document().handout).toBeUndefined();
   expect(printPortable(store.document())).not.toContain(secret);
 });

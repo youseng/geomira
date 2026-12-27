@@ -213,3 +213,84 @@ it('anchors new parts to their source successor even after a manual reorder', ()
     'Beta for print',
   ]);
 });
+
+it('follows reordered claims without losing a private copy or printing a removed claim', () => {
+  const old = 'Alpha\n---\nBeta\n---\nGamma\n---\nDelta';
+  const draft = start(old);
+  const [diagram, a, b, , d] = draft.sections;
+  if (!diagram) throw new Error('Missing diagram');
+  const saved = saveLayout(
+    {
+      ...draft,
+      sections: [
+        writing(a),
+        diagram,
+        { kind: 'break', id: 9, visible: true },
+        { ...writing(b), source: 'Beta for print' },
+        { ...writing(d), visible: false },
+      ],
+    },
+    state.doc,
+    old,
+  );
+  const next = 'Gamma\n---\nBeta\n---\nAlpha\n---\nDelta';
+  const changed = revise(saved, old, next);
+  expect(changed.notice).toBe('');
+  expect(checkReferences(changed.handout, next)).toBe(true);
+  const copy = prepare({ state, openCount: 0, writeUp: next }, size, changed.handout);
+  expect(copy.sections).toEqual([
+    { ...writing(b), part: 1, source: 'Beta for print' },
+    diagram,
+    { kind: 'break', id: 9, visible: true },
+    { ...writing(a), part: 2 },
+    { ...writing(d), visible: false },
+  ]);
+});
+
+it('respects the handout order even when the source is rearranged', () => {
+  const old = 'Alpha\n---\nBeta\n---\nGamma';
+  const draft = start(old);
+  const [diagram, a, b, c] = draft.sections;
+  if (!diagram) throw new Error('Missing diagram');
+  const sections = [writing(c), diagram, writing(a), { ...writing(b), source: 'Beta for print' }];
+  const saved = saveLayout({ ...draft, sections }, state.doc, old);
+  const next = 'Gamma\n---\nAlpha\n---\nBeta';
+  const changed = revise(saved, old, next);
+  const copy = prepare({ state, openCount: 0, writeUp: next }, size, changed.handout);
+  expect(copy.sections.map((s) => (s.kind === 'writing' ? s.source : s.kind))).toEqual([
+    'Gamma',
+    'diagram',
+    'Alpha',
+    'Beta for print',
+  ]);
+});
+
+it('keeps a mathematical symbol intact when a rewrite moves a diagram boundary', () => {
+  const raw = 'AB';
+  const draft = start(raw);
+  const [diagram, s] = draft.sections;
+  if (!diagram) throw new Error('Missing diagram');
+  const [a, b] = splitSection(writing(s), 1, 3, raw);
+  const saved = saveLayout({ ...draft, sections: [a, diagram, b] }, state.doc, raw);
+  const symbol = '𝛼';
+  expect(checkReferences(saved, symbol)).toBe(false);
+  const changed = revise(saved, raw, symbol);
+  expect(checkReferences(changed.handout, symbol)).toBe(true);
+  const copy = prepare({ state, openCount: 1, writeUp: symbol }, size, changed.handout);
+  expect(writing(copy.sections[0]).source).toBe(symbol);
+  expect(writing(copy.sections[2]).source).toBe('');
+});
+
+it('does not split the two halves of a CRLF line ending across pages', () => {
+  const raw = 'AB';
+  const draft = start(raw);
+  const [diagram, s] = draft.sections;
+  if (!diagram) throw new Error('Missing diagram');
+  const [a, b] = splitSection(writing(s), 1, 3, raw);
+  const saved = saveLayout({ ...draft, sections: [a, diagram, b] }, state.doc, raw);
+  const next = 'x\r\ny';
+  const changed = revise(saved, raw, next);
+  const copy = prepare({ state, openCount: 1, writeUp: next }, size, changed.handout);
+  expect(writing(copy.sections[0]).source).toBe('x\r\n');
+  expect(writing(copy.sections[2]).source).toBe('y');
+});

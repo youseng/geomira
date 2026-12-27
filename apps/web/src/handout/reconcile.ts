@@ -12,6 +12,14 @@ export function partsFor(source: string): readonly string[] {
   return source.trim() ? writeUpParts(source) : [source];
 }
 
+/** UTF-16 offsets can fall in the middle of a mathematical symbol or a
+ * Windows newline after a rewrite. Keep both halves with the first slice. */
+export function wholeBoundary(source: string, at: number): number {
+  const surrogate = (source.codePointAt(at - 1) ?? 0) > 0xffff;
+  const newline = source[at - 1] === '\r' && source[at] === '\n';
+  return surrogate || newline ? at + 1 : at;
+}
+
 export function checkReferences(layout: PortableHandout, source: string): boolean {
   const parts = partsFor(source);
   const used = new Map<number, { start: number; end: number }[]>();
@@ -21,6 +29,7 @@ export function checkReferences(layout: PortableHandout, source: string): boolea
     if (value === undefined) return false;
     const start = section.from ?? 0,
       end = section.to ?? value.length;
+    if (wholeBoundary(value, start) !== start || wholeBoundary(value, end) !== end) return false;
     const ranges = used.get(section.part) ?? [];
     if (end > value.length || ranges.some((r) => r.start < end && start < r.end)) return false;
     ranges.push({ start, end });
@@ -80,24 +89,72 @@ function anchors(old: readonly string[], next: readonly string[]) {
   return pairs;
 }
 
+/** After the in-order anchors, preserve verbatim claims that changed places.
+ * Otherwise an omitted claim could return, or a private edit could disappear. */
+function matchMoves(old: readonly string[], next: readonly string[], matches: Map<number, number>) {
+  const used = new Set(matches.values());
+  const unclaimed = new Map<string, number[]>();
+  for (const [i, text] of next.entries()) {
+    if (used.has(i)) continue;
+    const slots = unclaimed.get(text) ?? [];
+    slots.push(i);
+    unclaimed.set(text, slots);
+  }
+  for (const [i, text] of old.entries()) {
+    if (matches.has(i)) continue;
+    const slot = unclaimed.get(text)?.shift();
+    if (slot === undefined) continue;
+    matches.set(i, slot);
+    used.add(slot);
+  }
+  return used;
+}
+
 function links(old: readonly string[], next: readonly string[]): Map<number, number> {
   if (old.length > 1024 || next.length > 1024)
     throw new Error('Too many source sections for the saved handout.');
-  const result = new Map<number, number>();
+  const pairs = anchors(old, next);
+  const result = new Map(pairs.slice(0, -1));
+  const used = matchMoves(old, next, result);
   let left = 0,
     right = 0;
-  for (const [i, j] of anchors(old, next)) {
-    while (left < i && right < j) result.set(left++, right++);
-    if (i < old.length) result.set(i, j);
+  for (const [i, j] of pairs) {
+    while (left < i && right < j) {
+      if (result.has(left)) left++;
+      else if (used.has(right)) right++;
+      else result.set(left++, right++);
+    }
     left = i + 1;
     right = j + 1;
   }
   return result;
 }
 
+function linked(s: Section): s is Writing & { part: number } {
+  return s.kind === 'writing' && s.part !== undefined;
+}
+
+/** When whole claims followed source order, keep the same printing slots
+ * around diagrams and page breaks. Preserve customized ordering and splits. */
+function followOrder(previous: readonly Section[], next: Section[]) {
+  let last = -1;
+  for (const s of previous) {
+    if (!linked(s)) continue;
+    if (s.from !== undefined || s.part <= last) return;
+    last = s.part;
+  }
+  const ordered = next.filter(linked).sort((a, b) => a.part - b.part);
+  let index = 0;
+  for (const [i, s] of next.entries()) if (linked(s)) next[i] = ordered[index++] ?? s;
+}
+
 /** Move an insertion point with the text. Every fragment shares the same
  * monotone offset map so adjacent slices stay exactly adjacent. */
 export function moveBoundary(at: number, old: string, next: string): number {
+  return wholeBoundary(next, mappedOffset(at, old, next));
+}
+
+function mappedOffset(at: number, old: string, next: string): number {
   if (old === next || at <= 0) return at;
   if (at >= old.length) return next.length;
   let left = 0,
@@ -179,6 +236,7 @@ export function revise(layout: PortableHandout, previous: string, source: string
     sections.push(updatePart(s, part, a, b, !seen.has(part)));
     seen.add(part);
   }
+  followOrder(layout.sections, sections);
   insertNew(sections, new Set(matched.values()), next.length);
   return {
     handout: { ...layout, sections },

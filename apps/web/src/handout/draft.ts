@@ -4,7 +4,7 @@ import type { Size } from '@geomira/scene/viewport';
 import { newDiagram, splitWriting, type Diagram, type Section, type Writing } from './model';
 import type { HandoutSnapshot } from './views';
 import type { PageOptions } from './PageControls';
-import { checkReferences, moveBoundary, partsFor } from './reconcile';
+import { checkReferences, moveBoundary, partsFor, wholeBoundary } from './reconcile';
 
 export interface Draft {
   size: Size;
@@ -115,14 +115,15 @@ export function saveLayout(draft: Draft, doc: Document, source: string): Portabl
 /** The split is stored as two adjacent references to the parent Markdown part.
  * A cursor in a private edit is translated back to the matching source boundary. */
 export function splitSection(s: Writing, at: number, id: number, raw: string): [Writing, Writing] {
-  const [before, after] = splitWriting(s.source, at);
+  const caret = wholeBoundary(s.source, at);
+  const [before, after] = splitWriting(s.source, caret);
   const a = { ...s, source: before },
     b = { ...s, id, source: after };
   if (s.part === undefined) return [a, b];
   const parent = partsFor(raw)[s.part] ?? '';
   const from = s.from ?? 0,
     to = s.to ?? parent.length;
-  const boundary = from + moveBoundary(at, s.source, parent.slice(from, to));
+  const boundary = from + moveBoundary(caret, s.source, parent.slice(from, to));
   return [
     { ...a, from, to: boundary },
     { ...b, from: boundary, to },

@@ -16,6 +16,7 @@ import {
   writingFocus,
 } from './writeup-decorations';
 import { createWriteUpFormatter } from './writeup-layout';
+import { WriteUpInput } from './writeup-input';
 
 const mathKeys = [
   { key: 'ArrowLeft', run: (view: EditorView) => editAdjacent(view, false) },
@@ -28,6 +29,7 @@ const mathKeys = [
  * browser editor owns selection, Undo, clipboard, composition and text navigation. */
 export class WriteUpLive {
   private readonly view: EditorView;
+  private readonly input: WriteUpInput;
   private readonly format = createWriteUpFormatter();
   private visible = false;
   private queued = false;
@@ -38,6 +40,7 @@ export class WriteUpLive {
     private store: EditorStore,
     private report: (message: string) => void,
   ) {
+    this.input = new WriteUpInput(store);
     this.view = new EditorView({
       parent,
       state: EditorState.create({
@@ -74,7 +77,8 @@ export class WriteUpLive {
   }
 
   private changed(update: ViewUpdate) {
-    if (update.docChanged) this.store.setWriteUp(update.state.sliceDoc());
+    if (update.docChanged) this.input.change(update.state.sliceDoc());
+    if (update.focusChanged && !update.view.hasFocus) this.input.end();
     if (update.docChanged || update.focusChanged) this.schedule();
   }
 
@@ -103,6 +107,7 @@ export class WriteUpLive {
   }
 
   update(visible: boolean, live: boolean) {
+    if (!visible) this.input.end();
     if (visible && !this.visible) this.view.requestMeasure();
     this.visible = visible;
     const source = this.store.getSnapshot().writeUp;
@@ -122,6 +127,7 @@ export class WriteUpLive {
     this.view.focus();
   }
   destroy() {
+    this.input.end();
     this.destroyed = true;
     this.store.writeUpComposing = false;
     this.view.destroy();

@@ -110,9 +110,10 @@ export class EditorStore {
     );
   }
 
-  setWriteUp(source: string): void {
+  setWriteUp(source: string, start = this.snap): void {
     if (this.textDraft.presenting || source === this.snap.writeUp) return;
-    this.saveWriting({ writeUp: source, ...writingChange(this.snap, source) });
+    const base = start.openCount === this.snap.openCount ? start : this.snap;
+    this.saveWriting({ writeUp: source, ...writingChange(base, source) });
   }
 
   setHandout(handout: HandoutState['handout']): void {

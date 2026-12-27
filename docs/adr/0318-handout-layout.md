@@ -52,18 +52,31 @@ only understands the earlier fields.
 
 ### Reconcile source edits
 
-Anchor unchanged parts using a longest common subsequence. Match replacements
-in the gaps, retaining all references to a matched part, including the absence
-of a reference if the author removed the section. Insert an unmatched new part
+Anchor unchanged parts using a longest common subsequence. Pair any remaining
+identical parts before matching replacements in the gaps. This retains the
+references to a moved claim, including the absence of a reference if the author
+removed the section. If whole claims followed the source order, fill their
+existing printing slots in the new order. Keep a manually rearranged sequence
+and the positions of individual fragments after a split. Insert an unmatched new part
 before the next surviving part in Markdown order, even when the coach has moved
 that part in the handout. Append it if no successor remains. Remove references to
 deleted parts. Unrelated diagrams, manual writing and page breaks stay in order.
 A changed part discards its export override and the dialog reports this.
 
+Some browsers deliver a selection replacement as a deletion followed by one
+or more insertions. Save each step for recovery. During the same editing session
+reconcile each value against the layout from the start of the edit so an
+intermediate empty editor cannot erase an unchanged claim's export copy.
+End that session on blur, a document switch or an external writing or layout
+change. An unrelated status notification does not change the starting layout.
+
 Cursor splits use the same monotone offset map for all adjacent fragments. Keep
 the common prefix and suffix in place and interpolate offsets inside a replaced
-span. This preserves the partition through a typo or a longer rewrite. A major
-rewrite can change the best place for the picture. Identical text in multiple
+span. If a mapped offset falls between the two halves of a UTF-16 surrogate
+pair or CRLF newline, keep the pair together in the first fragment. Reject
+stored offsets that divide such a pair. This preserves the partition through
+a typo or a longer rewrite. A major rewrite can change the best place for
+the picture. Identical text in multiple
 parts has no intrinsic identity, so matching is deterministic and order-based.
 
 ### Persist separately from geometry history

@@ -8,6 +8,7 @@
 - A numbered list lets the author place, hide, move and remove writing, diagrams and new pages. Preview and printing use the same sheets → `apps/web/test/handout-sections.test.ts` and `apps/web/e2e/handout-sections.spec.ts`.
 - Save layout changes in local recovery and a version 3 private file. Validate untrusted layout data and warn when defaults are needed. Keep version 1 and 2 output for drawings without layouts → `packages/lang/test/portable-handout.test.ts`.
 - Reconcile source references and splits, retain unrelated edits, keep layout changes out of geometry Undo and protect handout text in sharing → `apps/web/test/handout-reconcile.test.ts`, `handout-session.test.ts` and `apps/web/e2e/handout-persistence.spec.ts`.
+- A browser can replace a selection in several input events. Persist each intermediate source and reconcile against the original layout until the edit ends. Recover moved claims by their text before matching replacements. Two regressions cover omissions and manually reordered sections.
 
 ### Not done
 
@@ -37,6 +38,35 @@ apps/web/test/handout-reconcile.test.ts apps/web/test/writeup.test.ts
 apps/web/test/handout-session.test.ts
  Test Files  1 passed (1)
       Tests  4 passed (4)
+```
+
+Desktop and mobile Chromium results from local builds, including the inverted diagram, page breaks, privacy and persistence checks
+
+```text
+handout-persistence.spec.ts handout-sections.spec.ts writeup-breaks.spec.ts
+  20 passed (24.7m)
+
+handout-persistence.spec.ts (debug reports and PNG metadata)
+  2 passed (2.9m)
+```
+
+The first [offline Firefox run](https://github.com/youseng/geomira/actions/runs/52098777278/job/161094642340) lost the first export override during replacement of the second claim. A test that clears and refills the selection reproduced the failure in Chromium. The new input handler retains the layout at the start of the edit while saving each intermediate document.
+
+A separate enumeration checked all 120 orders of five distinct claims, each with 32 choices of omitted claims, a private edit, hidden text, a diagram and a page boundary. A second exercise checked every safe offset across all 225 pairings of 15 strings containing mathematical symbols, other characters and line endings.
+
+```text
+{"safeOffsets":825,"permutationsAndOmissions":3840,"errors":0}
+```
+
+Local reruns for browser input and claim matching
+
+```text
+handout-persistence.spec.ts (an export edit, selection replacement)
+  4 passed (4.6m)
+
+apps/web/test/handout-reconcile.test.ts apps/web/test/handout-session.test.ts apps/web/test/handout-sections.test.ts
+ Test Files  3 passed (3)
+      Tests  20 passed (20)
 ```
 
 Full verification pending.
