@@ -91,3 +91,21 @@ If the selected diagram is the untouched one Geomira started with, the views tak
 For an inversion argument, click the claim that needs the second diagram, then choose **Insert diagram at cursor**. This splits the write-up there. In the new diagram, select the inversion layer or apply a saved view. Drag to frame a detail, zoom or use **Fit layers**. Each diagram has its own width, caption, layers, labels, drawing, text boxes and claim marks. Use **Move up** and **Move down** to reorder sections.
 
 **Print / Save PDF…** opens the browser’s print dialog. Choose **Save as PDF**, use the preview’s paper size and 100% scale, and turn off browser headers and footers. Both the hosted app and the downloaded HTML can compose handouts offline.
+
+## Import a GeoGebra drawing
+
+**File → GeoGebra Import…** and the ordinary picker accept a local `.ggb` file.
+The preview lists warnings and skipped names before the user chooses to replace
+the current drawing. An invalid archive, an empty import or a cancelled preview
+leaves the current document in place. Save the result as a new `.geo` file.
+
+The importer supports common 2D point, line, conic, transformation, polygon and
+measurement commands, including a subset of typed expressions. Spreadsheet behavior,
+3D objects, macros, scripts, arbitrary symbolic calculations, loci and media are outside
+the import. See the [transfer guide](../apps/web/src/manual/pages/geogebra.md) and
+[ADR-0317](adr/0317-geogebra-import.md) for examples and recovery suggestions.
+
+The file limit is 16 MiB. The single root `geogebra.xml` must be at most 8 MiB
+uncompressed, UTF-8, stored or deflated, with at most 1,000 construction elements.
+Split, encrypted and ZIP64 archives are rejected. Imported coordinates, expressions
+and geometry use the ordinary language limits as well.

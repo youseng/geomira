@@ -133,9 +133,19 @@
 .writeup-math {
   cursor: text;
 }
-.writeup-math math[display='block'] {
+/* Let MathML take its full height. Scrolling the math itself creates a vertical
+   scrollbar even for some superscripts. Only a wide equation needs sideways pan. */
+.writeup-math:has(math[display='block']) {
+  display: block;
   max-width: 100%;
+  padding-block: 0.25em;
   overflow-x: auto;
+  overflow-y: hidden;
+}
+.writeup-math math[display='block'] {
+  width: max-content;
+  min-width: 100%;
+  overflow: visible;
 }
 .writeup-paper {
   display: inline-block;

@@ -55,6 +55,55 @@
   min-width: 0;
 }
 
+.dialog.import-dialog {
+  width: min(624px, calc(100% - 24px));
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.import-dialog button {
+  white-space: normal;
+}
+
+.import-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-block: 10px;
+  border-block: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.import-counts strong {
+  color: var(--ok);
+}
+
+.import-report {
+  max-height: min(28vh, 14rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+}
+
+.import-report h3 {
+  margin: 0;
+  font-size: inherit;
+  color: var(--amber);
+}
+
+.import-report ul {
+  padding-left: 18px;
+  margin: 4px 0 0;
+}
+
+.import-report ul + h3 {
+  margin-top: 10px;
+}
+
 .dialog.share-dialog {
   width: min(448px, calc(100% - 24px));
   font-size: 14px;

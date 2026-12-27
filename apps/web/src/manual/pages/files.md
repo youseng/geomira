@@ -10,6 +10,7 @@ Open the **File** menu at the document name next to the logo. On a phone, use th
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | **New document**            | Start a named drawing. The name is stored in `@title`.                                                                          |
 | **Open .geo file**          | Bring a figure from another device or a collaborator into the editor.                                                           |
+| **GeoGebra Import…**        | [Import an editable 2D construction](geogebra.html) from a `.ggb` file. Review skipped objects before opening.                  |
 | **Save / Download .geo**    | Keep a portable copy of the current figure, including your private view notes.                                                  |
 | **Save As / Duplicate**     | Download a copy under a new name and continue with its own local history. The original stays in Recovery.                       |
 | **Restore previous figure** | Return to the earlier saved figure, for example after opening an example or a shared link. Availability depends on the session. |

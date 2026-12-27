@@ -3,8 +3,9 @@ import { downloadGeo, downloadText } from './backup';
 import { documentFileName } from './document-file';
 import { fileMayIncludeNotes } from './private-copies';
 import { Modal } from './Modal';
-import { draftIssue, downloadDraft } from './file-actions';
-import type { FileSession, FileState } from './file-session';
+import { GeoGebraPreview } from './GeoGebraPreview';
+import { blankFigure, draftIssue, downloadDraft } from './file-actions';
+import type { FileChoice, FileSession, FileState } from './file-session';
 
 function DraftChoices({ session }: { session: FileSession }) {
   const { store } = session;
@@ -32,8 +33,7 @@ function DraftChoices({ session }: { session: FileSession }) {
           <button
             type="button"
             onClick={() => {
-              store.textDraft.applyNow();
-              session.patch({ error: null });
+              session.applyDraft();
             }}
           >
             Apply draft
@@ -80,16 +80,35 @@ function SeparateBackups({ session }: { session: FileSession }) {
   );
 }
 
-function ConfirmActions({ session, state }: { session: FileSession; state: FileState }) {
+function confirmLabel(choice: FileChoice, blank: boolean): string | null {
+  if (choice.kind === 'geogebra') return blank ? 'Import figure' : 'Import and replace';
+  if (choice.kind === 'save') return 'Download last valid figure';
+  if (choice.kind === 'open') {
+    if (choice.file) return 'Open anyway';
+    if (!choice.doc) return null;
+  }
+  return 'Continue';
+}
+
+interface DialogProps {
+  session: FileSession;
+  state: FileState;
+}
+
+function ConfirmActions({ session, state }: DialogProps) {
   const choice = state.choice;
   if (choice === null) return null;
+  const blank = choice.kind === 'geogebra' && blankFigure(session.store);
+  const label = confirmLabel(choice, blank);
   return (
     <>
-      <p>
-        {choice.kind === 'save'
-          ? 'Download the last valid figure; this does not save the visible draft.'
-          : 'Opening or replacing a document first saves the current valid figure in local recovery. Continuing discards unapplied draft text.'}
-      </p>
+      {!blank && (
+        <p>
+          {choice.kind === 'save'
+            ? 'Download the last valid figure; this does not save the visible draft.'
+            : 'Opening or replacing a document first saves the current valid figure in local recovery. Continuing discards unapplied draft text.'}
+        </p>
+      )}
       {state.failedRecovery && (
         <p role="alert">
           Local recovery failed. Keep this page open, download a backup, or explicitly discard the
@@ -97,15 +116,17 @@ function ConfirmActions({ session, state }: { session: FileSession; state: FileS
         </p>
       )}
       <div className="actions actions-end">
-        <button
-          type="button"
-          onClick={() => {
-            session.backup();
-          }}
-        >
-          Download current valid figure
-        </button>
-        {(choice.kind !== 'open' || choice.doc !== undefined || choice.file !== undefined) && (
+        {!blank && (
+          <button
+            type="button"
+            onClick={() => {
+              session.backup();
+            }}
+          >
+            Download current valid figure
+          </button>
+        )}
+        {label !== null && (
           <button
             type="button"
             className="btn-primary"
@@ -113,11 +134,7 @@ function ConfirmActions({ session, state }: { session: FileSession; state: FileS
               void session.confirm();
             }}
           >
-            {choice.kind === 'save'
-              ? 'Download last valid figure'
-              : choice.kind === 'open' && choice.file
-                ? 'Open anyway'
-                : 'Continue'}
+            {label}
           </button>
         )}
         {state.failedRecovery && (
@@ -137,24 +154,12 @@ function ConfirmActions({ session, state }: { session: FileSession; state: FileS
     </>
   );
 }
-export function FileDialog({ session, state }: { session: FileSession; state: FileState }) {
+function FileControls({ session, state }: DialogProps) {
   const choice = state.choice;
   if (choice === null) return null;
   const issue = draftIssue(session.store);
   return (
-    <Modal
-      title={choice.kind === 'save' ? 'Save figure' : 'Document files'}
-      onClose={session.finish}
-    >
-      <h2>
-        {choice.kind === 'new'
-          ? 'New document'
-          : choice.kind === 'open'
-            ? 'Open document'
-            : choice.kind === 'save-as'
-              ? 'Save As / Duplicate'
-              : 'Save figure'}
-      </h2>
+    <>
       {state.busy && (
         <p role="status">
           {choice.kind === 'open' && choice.file
@@ -163,6 +168,9 @@ export function FileDialog({ session, state }: { session: FileSession; state: Fi
         </p>
       )}
       <fieldset disabled={state.busy} className="file-controls">
+        {choice.kind === 'geogebra' && choice.phase === 'preview' && (
+          <GeoGebraPreview fileName={choice.fileName} result={choice.result} />
+        )}
         {choice.kind === 'open' && choice.file && (
           <p>
             {choice.file.name} is larger than 2 MiB. Reading and checking this file may take some
@@ -190,6 +198,50 @@ export function FileDialog({ session, state }: { session: FileSession; state: Fi
         )}
         <ConfirmActions session={session} state={state} />
       </fieldset>
+    </>
+  );
+}
+
+const headings = {
+  new: 'New document',
+  open: 'Open document',
+  geogebra: 'GeoGebra Import',
+  'save-as': 'Save As / Duplicate',
+  save: 'Save figure',
+};
+
+export function FileDialog({ session, state }: DialogProps) {
+  const choice = state.choice;
+  if (choice === null) return null;
+  const heading = headings[choice.kind];
+  const importing = choice.kind === 'geogebra';
+  return (
+    <Modal
+      title={importing || choice.kind === 'save' ? heading : 'Document files'}
+      onClose={session.finish}
+      className={importing ? 'import-dialog' : ''}
+    >
+      <h2>{heading}</h2>
+      {importing && choice.phase !== 'preview' ? (
+        <>
+          {choice.phase === 'reading' ? (
+            <p role="status">
+              Checking <bdi>{choice.fileName}</bdi>…
+            </p>
+          ) : (
+            <p role="alert">
+              Could not import <bdi>{choice.fileName}</bdi>. {state.error}
+            </p>
+          )}
+          <div className="actions actions-end">
+            <button type="button" onClick={session.finish}>
+              Cancel
+            </button>
+          </div>
+        </>
+      ) : (
+        <FileControls session={session} state={state} />
+      )}
     </Modal>
   );
 }

@@ -11,6 +11,11 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 - Local recovery and private `.geo` downloads keep the layout, diagram framing and handout-only edits. **Reset layout** restores the defaults after confirmation.
 - Sharing a file leaves both the text and the layout out until you choose **Include write-up**. Use a current copy of Geomira to open documents with a saved layout.
 
+### Open GeoGebra drawings and read multiline formulas (ADR-0317)
+
+- **File → GeoGebra Import…** opens supported 2D constructions from a `.ggb` file. Review the import report before replacing your drawing. Save your editable copy as a `.geo` file.
+- Displayed formulas in **Write-up** now grow to their full height. A single superscript no longer gets a vertical scrollbar.
+
 ### More ways to explore a contest problem (ADR-0316)
 
 - Choose **Construction** in a problem preview to try another case, move a previously fixed shape or change the size of a polygon. The original question and paper link stay with the drawing, including in the offline edition.
