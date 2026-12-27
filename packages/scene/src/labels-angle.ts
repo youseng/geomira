@@ -46,3 +46,23 @@ export function spaceAngleValues(
   }
   return taken;
 }
+
+/** The original angle spacing and point directions get first choice.
+ * If a value covers a dot, move it along its bisector only when the new
+ * position clears every other label, including nearby point names. */
+export function clearAngleValues(
+  placed: Map<number, PlacedLabel>,
+  byId: ReadonlyMap<number, Primitive>,
+  dots: readonly Rect[],
+  view: View,
+): void {
+  for (const label of placed.values()) {
+    if (!byId.get(label.id)?.label?.autoAngleValue) continue;
+    const box = labelBox(label);
+    if (!dots.some((d) => boxesOverlap(d, box))) continue;
+    const others = Array.from(placed.values())
+      .filter((l) => l.id !== label.id)
+      .map(labelBox);
+    placed.set(label.id, spaced(label, others.concat(dots), view));
+  }
+}

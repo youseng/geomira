@@ -1,6 +1,33 @@
 # Moving from GeoGebra
 
-If you already use GeoGebra, start with a familiar figure. Geomira reads its own `.geo` format. There is no direct `.ggb` import. Keep the original open alongside Geomira while transferring a construction.
+## Open a GeoGebra figure
+
+1. In **File**, choose **GeoGebra Import…** and select a `.ggb` file. The regular file picker also accepts it. Conversion happens on your device.
+2. Read the object count, warnings and skipped names. Cancel to keep the current figure. Choose **Import figure** or **Import and replace** when ready.
+3. Check the construction in **Objects**. Drag a free point and check that the right intersections and tangents move with it. **Save / Download .geo** keeps the editable result. Keep the original `.ggb` for anything you still need in GeoGebra.
+
+The importer understands common 2D olympiad constructions. These include points on paths, perpendiculars, parallels, bisectors, circles, conics, intersections, tangents, polygons, triangle centers, angles, sliders and transformations such as reflection in a circle. It uses the saved geometry to check which branch was drawn. If it cannot recover a dependent object, the report identifies it and any objects that require it.
+
+An unnamed path works too. For example, `Point[Circle[A, 5]]` gives a point you can drag around a circle of radius 5. Move A and the circle follows it. You do not have to create a separate circle first.
+
+Point captions can show Greek letters, subscripts, powers and simple square roots. Some expressions and dynamic captions appear as text. Check the warnings, then drag a label to fine-tune its position in a crowded figure.
+
+### Keep an answer hidden
+
+An unchecked GeoGebra box can hide a construction even when the object itself is marked visible. The importer uses the saved checkbox values and understands combinations of **and**, **or** and **not**. It leaves an object hidden when its condition cannot be read. The report warns you before import, including when the entire figure will start hidden. Use **Objects** to show individual items afterward.
+
+GeoGebra checkboxes do not become controls. Hidden constructions can still be read in **Text** and in a saved file. If the class should only see the question, remove the solution objects from a separate copy or print just the visible drawing.
+
+### When something is missing
+
+| In the report                                 | What to do                                                                                                                                                                                          |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A point is undefined or its branch is unclear | Move the inputs in GeoGebra away from a coincidence or tangency, save again and reopen. For a second intersection, see the example below.                                                           |
+| A custom tool or formula was skipped          | Open GeoGebra’s Construction Protocol. Expand the tool into its elementary steps, or rebuild just the missing steps in **Text**. For a numbered triangle center, try [Kimberling](kimberling.html). |
+| A locus or a moving construction was skipped  | Import the moving point and dependent point, then choose [Trace](trace.html) in Geomira.                                                                                                            |
+| A mark or style changed                       | Check hidden objects and label placement. Vectors keep their displacement as hidden points. Some arrows, angle decorations, fills and labels have no exact visual equivalent.                       |
+
+Spreadsheet layout, scripts, 3D objects, CAS sessions and images do not carry over. Scripts never run. Use a standard unencrypted file up to 16 MiB with up to 1,000 objects and an uncompressed construction of at most 8 MiB.
 
 ## Match your usual controls
 

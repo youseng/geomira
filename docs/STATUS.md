@@ -1,6 +1,137 @@
 # STATUS
 
-## Contest constructions and their hypotheses (ADR-0316) • NOT ACCEPTED
+## GeoGebra Import and full-height formulas (ADR-0317) • NOT ACCEPTED
+
+### Done
+
+- The File menu and standard picker read a local 2D `.ggb`. Conversion and skipped names are shown before replacement. The original file is never overwritten → `apps/web/e2e/geogebra-import.spec.ts` and `apps/web/test/geogebra-session.test.ts`.
+- Stored and deflated archives have size, checksum and structure checks → `apps/web/test/geogebra-archive.test.ts`.
+- Resolve live dependencies, angle units, selectors and marks. Reopen the result through the ordinary reader and test edits → `apps/web/test/geogebra-convert.test.ts`, `geogebra-commands.test.ts` and `geogebra-command-cases.test.ts`.
+- Expand MathML vertically and keep horizontal overflow on the wrapper → `apps/web/e2e/writeup.spec.ts`.
+- Keep automatic labels off point dots where possible, including dots without names. Retain deliberate offsets → `packages/scene/test/imported-labels.test.ts`. See the [layout check](geogebra-samples.md#visual-spacing) for residual contacts on dense figures.
+- In a separate interoperability exercise, all 31 worksheets from [four public collections](geogebra-samples.md) opened. Of 988 objects, 981 imported. G in China MO 2020 P2 had non-finite saved coordinates. Six hidden pen strokes in USEMO 2019 P1 were skipped. An independent exercise made 158 small free-point edits and 134 glider edits. All 134 glider positions passed the incidence and path bounds checks.
+- In [26 additional constructions](geogebra-samples.md#additional-2d-constructions), 540 of 632 objects imported. A saved checkbox condition keeps each of 121 solution objects in six files hidden. Unreadable conditions are reported and hidden → `apps/web/test/geogebra-visibility.test.ts` and `apps/web/e2e/geogebra-import.spec.ts`. Separate macro files are detected without reading their contents.
+- All 560 small edits across both groups moved the requested point and left the imported geometry defined. All 204 path checks passed, including 18 conic positions.
+- Keep simple mathematical captions legible. Turn colliding default line names and look along the line if the midpoint is crowded. The [additional examples](geogebra-samples.md#additional-2d-constructions) include a pencil of lines and a symmedian figure with coordinate captions.
+
+### Not done
+
+- See [ADR-0317](adr/0317-geogebra-import.md) for unsupported constructions, suggestions for 2D geometry and visual differences. There is no GeoGebra writer, macro runtime, spreadsheet, CAS or 3D importer.
+
+### Known bugs
+
+All 57 files opened. Across the 285 sample views, 17 still have at least one estimated label box touching a visible point or overlapping another name. No box extends past the surface. Use the Move tool to reposition labels if needed.
+
+### Uncertain
+
+Large drags across a singularity can produce different branch choices between the two applications. The movement exercise checked the recovered figures in Geomira. It did not replay each edit in GeoGebra.
+
+### Changed frozen tests
+
+Added the display formula regression at the end of `apps/web/e2e/writeup.spec.ts`. No assertions or earlier lines changed.
+
+### Acceptance command output
+
+The local combined run passed 97 tests. The 8 MiB stream test took 6.08 seconds on the loaded host and hit the five-second timeout. Rerunning the complete archive file with `--testTimeout=60000` produced
+
+```
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
+```
+
+Local reruns after adding inline paths and label spacing. The two Playwright results cover the picker and the formula display in desktop and mobile Chromium.
+
+```text
+apps/web/test/geogebra
+ Test Files  5 passed (5)
+      Tests  115 passed (115)
+
+packages/scene/test/*label*.test.ts packages/scene/test/angle-spacing.test.ts packages/export/test/snapshots.test.ts
+ Test Files  12 passed (12)
+      Tests  72 passed (72)
+
+e2e/geogebra-import.spec.ts
+  12 passed (6.9m)
+
+e2e/writeup.spec.ts (vertical overflow)
+  2 passed (7.4m)
+```
+
+A separate check ran the same renderer on 1,060 contest figures at five sizes. All 43,480 labels stayed on the surface and clear of one another and of visible points.
+
+Initial full run on [50e5ae08](https://github.com/youseng/geomira/commit/50e5ae081cc175177aa86423b24ba9963940187e) before the additional visibility, caption and line placement changes
+
+[pnpm verify](https://github.com/youseng/geomira/actions/runs/52106568663/job/161119715979)
+
+```text
+All matched files use Prettier code style!
+✔ no dependency violations found (1705 modules, 10379 dependencies cruised)
+ok   tolerance: 4467 files scanned, 0 violation(s)
+ok   file-length: 4467 files scanned, 0 violation(s)
+ok   test-count: 12348 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 4467 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 4467 files scanned, 0 violation(s)
+ Test Files  1028 passed (1028)
+      Tests  12348 passed (12348)
+   Duration  1265.03s (transform 57.65s, setup 0ms, import 713.37s, tests 2690.63s, environment 161ms)
+All files          |   95.55 |    90.34 |   99.12 |   98.13 |
+```
+
+[Public browsers, offline copy and PWA](https://github.com/youseng/geomira/actions/runs/52106568663/job/161119715572)
+
+```text
+  ✓  1018 [desktop] › e2e/geogebra-import.spec.ts:42:1 › previews a GeoGebra figure on a blank canvas and saves its editable definitions (1.0s)
+  ✓   595 [mobile] › e2e/geogebra-import.spec.ts:42:1 › previews a GeoGebra figure on a blank canvas and saves its editable definitions (1.5s)
+  ✓   310 [desktop-webkit] › e2e/writeup.spec.ts:370:1 › display formulas expand to fit x² and every row without a vertical scrollbar (1.8s)
+  ✓   553 [desktop-firefox] › e2e/writeup.spec.ts:370:1 › display formulas expand to fit x² and every row without a vertical scrollbar (2.1s)
+  ✓   894 [mobile] › e2e/writeup.spec.ts:370:1 › display formulas expand to fit x² and every row without a vertical scrollbar (1.4s)
+  1962 passed (39.7m)
+```
+
+[Internal browser run](https://github.com/youseng/geomira/actions/runs/52106568663/job/161119716055)
+
+```text
+  1768 passed (36.3m)
+```
+
+[Export checks](https://github.com/youseng/geomira/actions/runs/52106568663/job/161119715863)
+
+```text
+89 inputs: 83 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+```
+
+The regression for an unchecked teaching checkbox also passed locally on desktop and mobile after the additional changes.
+
+```text
+apps/web/test/geogebra-*.test.ts
+ Test Files  6 passed (6)
+      Tests  139 passed (139)
+
+e2e/geogebra-import.spec.ts -g 'unchecked teaching'
+  2 passed (1.3m)
+```
+
+At 390 × 664, a long report showed only part of the action row. The mobile test failed with `Received: viewport ratio 0.53125` for **Import and replace**. The report can now shrink to keep all the actions visible. The two focused browser tests cover draft recovery, scrolling and the controls at 390 × 664, 360 × 566, 320 × 568 and 568 × 320.
+
+```text
+packages/scene/test/*label*.test.ts packages/scene/test/angle-spacing.test.ts packages/export/test/snapshots.test.ts
+ Test Files  12 passed (12)
+      Tests  75 passed (75)
+
+e2e/geogebra-import.spec.ts -g 'long import report'
+  4 passed (2.1m)
+```
+
+The [independent relation check](geogebra-samples.md#relations-after-a-save-and-an-edit) passed in a second run in offline Chromium with the same 57 archives.
+
+Full verification pending.
+
+### Requests
+
+None.
+
+## Contest constructions and their hypotheses (ADR-0316) • ACCEPTED
 
 ### Done
 
@@ -47,7 +178,44 @@ e2e/contest-variants.spec.ts
   2 passed (48.5s)
 ```
 
-Full verification pending.
+For [87025c1c](https://github.com/youseng/geomira/pull/87), merged in 29cd0d8b. Output excerpts from the full pull request run follow.
+
+[pnpm verify](https://github.com/youseng/geomira/actions/runs/52098062860/job/161092277768)
+
+```text
+All matched files use Prettier code style!
+✔ no dependency violations found (1681 modules, 10289 dependencies cruised)
+ok   tolerance: 4433 files scanned, 0 violation(s)
+ok   file-length: 4433 files scanned, 0 violation(s)
+ok   test-count: 12231 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 4433 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 4433 files scanned, 0 violation(s)
+ Test Files  1022 passed (1022)
+      Tests  12231 passed (12231)
+   Duration  1241.41s (transform 55.96s, setup 0ms, import 701.76s, tests 2648.14s, environment 153ms)
+All files          |   95.54 |    90.33 |   99.12 |   98.13 |
+```
+
+[Public browsers, offline copy and PWA](https://github.com/youseng/geomira/actions/runs/52098062860/job/161092278054)
+
+```text
+  ✓   895 [desktop] › e2e/contest-variants.spec.ts:4:1 › a different construction keeps the question and opens with its own instructions (2.6s)
+  ✓   554 [mobile] › e2e/contest-variants.spec.ts:4:1 › a different construction keeps the question and opens with its own instructions (2.4s)
+  1945 passed (56.5m)
+```
+
+[Internal browser run](https://github.com/youseng/geomira/actions/runs/52098062860/job/161092278178)
+
+```text
+  1751 passed (44.4m)
+```
+
+[Export checks](https://github.com/youseng/geomira/actions/runs/52098062860/job/161092278204)
+
+```text
+89 inputs: 83 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+```
 
 ### Requests
 
