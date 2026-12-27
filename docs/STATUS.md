@@ -1,6 +1,6 @@
 # STATUS
 
-## Saved handout layouts and page breaks (ADR-0318) • NOT ACCEPTED
+## Saved handout layouts and page breaks (ADR-0318) • ACCEPTED
 
 ### Done
 
@@ -69,13 +69,80 @@ apps/web/test/handout-reconcile.test.ts apps/web/test/handout-session.test.ts ap
       Tests  20 passed (20)
 ```
 
-Full verification pending.
+The [handout run](https://github.com/youseng/geomira/actions/runs/52107569658) tested [0471b6e0](https://github.com/youseng/geomira/commit/0471b6e021e72c009f9cd5dc957519d17b15850c) with an earlier revision of the importer. [PR #89](https://github.com/youseng/geomira/pull/89) records the integration with the final importer. The excerpts below are from that handout run.
+
+[pnpm verify](https://github.com/youseng/geomira/actions/runs/52107569658/job/161122805399)
+
+```text
+All matched files use Prettier code style!
+✔ no dependency violations found (1713 modules, 10409 dependencies cruised)
+ok   tolerance: 4487 files scanned, 0 violation(s)
+ok   file-length: 4487 files scanned, 0 violation(s)
+ok   test-count: 12412 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 4487 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 4487 files scanned, 0 violation(s)
+ Test Files  1033 passed (1033)
+      Tests  12412 passed (12412)
+   Duration  953.67s (transform 47.48s, setup 0ms, import 561.35s, tests 1968.16s, environment 99ms)
+All files          |   95.55 |    90.37 |   99.13 |   98.13 |
+```
+
+[Public browsers, offline copy and PWA](https://github.com/youseng/geomira/actions/runs/52107569658/job/161122805819)
+
+```text
+  ✓  1642 [file-firefox] › e2e/handout-persistence.spec.ts:208:1 › a selection replacement can clear the editor before reinserting a retained claim (3.1s)
+  ✓  1637 [file-firefox] › e2e/handout-persistence.spec.ts:144:1 › an export edit lasts until its own claim changes and the dialog explains the replacement (3.9s)
+  ✓  1056 [desktop] › e2e/handout-persistence.spec.ts:171:1 › the recovered handout stays out of debug reports and PNG metadata (3.0s)
+  ✓   622 [mobile] › e2e/handout-persistence.spec.ts:171:1 › the recovered handout stays out of debug reports and PNG metadata (3.1s)
+  ✓  1047 [desktop] › e2e/handout-persistence.spec.ts:77:1 › an inverted handout survives source corrections, reload, private save and reopen (5.2s)
+  ✓   613 [mobile] › e2e/handout-persistence.spec.ts:77:1 › an inverted handout survives source corrections, reload, private save and reopen (5.4s)
+  ✓  1051 [desktop] › e2e/handout-persistence.spec.ts:113:1 › opening a preview is clean and sharing an export-only answer requires consent (2.4s)
+  ✓   620 [mobile] › e2e/handout-persistence.spec.ts:144:1 › an export edit lasts until its own claim changes and the dialog explains the replacement (3.6s)
+  ✓  1049 [desktop] › e2e/handout-sections.spec.ts:51:1 › inserts an inverted diagram and a new page between claims, with identical preview and print (1.5s)
+  ✓   614 [mobile] › e2e/handout-sections.spec.ts:51:1 › inserts an inverted diagram and a new page between claims, with identical preview and print (1.3s)
+  ✓   976 [desktop] › e2e/flows-handoutpdf.spec.ts:4:1 › the PDF uses the preview page count, paper dimensions and content in the same order (2.8s)
+  ✓   881 [mobile] › e2e/writeup-breaks.spec.ts:5:1 › Live mode reveals a section break at the cursor and downloads the original dashes (1.2s)
+  ✓  1388 [desktop] › e2e/writeup.spec.ts:31:1 › write-up typesets during input and retains malformed source across tabs, download and reload (2.8s)
+  ✓   996 [desktop] › e2e/flows-persist.spec.ts:43:1 › opening a share link keeps the autosave; Restore previous figure brings it back (2.7s)
+  ✓  1283 [desktop] › e2e/recovery-layout.spec.ts:78:1 › Recovery activation reveals its focused control after a retained native Text scroll (1.3s)
+  ✓   815 [mobile] › e2e/startup-recovery-layout.spec.ts:8:3 › first successful local save preserves canvas bounds during point input (1.2s)
+  2001 passed (41.6m)
+```
+
+[Internal browser run](https://github.com/youseng/geomira/actions/runs/52107569658/job/161122805620)
+
+```text
+  1792 passed (46.9m)
+```
+
+[Export checks](https://github.com/youseng/geomira/actions/runs/52107569658/job/161122805719)
+
+```text
+89 inputs: 83 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+```
+
+A local run hit a worker startup timeout in `vitest list` for `packages/claims/test/exports.test.ts` and `packages/claims/test/figure-hypotheses.test.ts`. Both files passed on an isolated retry.
+
+```text
+ Test Files  2 passed (2)
+      Tests  29 passed (29)
+   Duration  12.51s (transform 8.79s, setup 0ms, import 11.36s, tests 80ms, environment 0ms)
+```
+
+I also tested local recovery in two offline sessions on the combined build. The browser went offline before loading either GeoGebra Import or the typesetter. The four phone files and three desktop files covered accepting and cancelling a replacement, preserving hidden objects, keeping the two-page layout after reloading, and preserving both claims after a layout error. A separate two-tab run kept two different solutions with private notes, captions and handout edits through conflict resolution and download.
+
+```text
+PASS. Four additional real files, live formulas, a persisted handout, 2 preview pages, cancellation, document isolation.
+PASS. 3 real files, live formulas, a persisted handout, 2 preview pages, cancellation, document isolation.
+PASS. Saved work unchanged after sharing and export.
+```
 
 ### Requests
 
 None.
 
-## GeoGebra Import and full-height formulas (ADR-0317) • NOT ACCEPTED
+## GeoGebra Import and full-height formulas (ADR-0317) • ACCEPTED
 
 ### Done
 
@@ -200,7 +267,47 @@ e2e/geogebra-import.spec.ts -g 'long import report'
 
 The [independent relation check](geogebra-samples.md#relations-after-a-save-and-an-edit) passed in a second run in offline Chromium with the same 57 archives.
 
-Full verification pending.
+The [final GeoGebra run](https://github.com/youseng/geomira/actions/runs/52114695447) tested [d3a2e728](https://github.com/youseng/geomira/commit/d3a2e728f6fd08c9e448c2bcde8876bdc8b5790f).
+
+[pnpm verify](https://github.com/youseng/geomira/actions/runs/52114695447/job/161145596314)
+
+```text
+All matched files use Prettier code style!
+✔ no dependency violations found (1707 modules, 10387 dependencies cruised)
+ok   tolerance: 4470 files scanned, 0 violation(s)
+ok   file-length: 4470 files scanned, 0 violation(s)
+ok   test-count: 12375 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 4470 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 4470 files scanned, 0 violation(s)
+ Test Files  1029 passed (1029)
+      Tests  12375 passed (12375)
+   Duration  1136.16s (transform 58.86s, setup 0ms, import 706.90s, tests 2332.73s, environment 116ms)
+All files          |   95.55 |    90.34 |   99.12 |   98.13 |
+```
+
+[Public browsers, offline copy and PWA](https://github.com/youseng/geomira/actions/runs/52114695447/job/161145596102)
+
+```text
+  ✓  1020 [desktop] › e2e/geogebra-import.spec.ts:42:1 › previews a GeoGebra figure on a blank canvas and saves its editable definitions (2.1s)
+  ✓   595 [mobile] › e2e/geogebra-import.spec.ts:42:1 › previews a GeoGebra figure on a blank canvas and saves its editable definitions (1.8s)
+  ✓   309 [desktop-webkit] › e2e/writeup.spec.ts:370:1 › display formulas expand to fit x² and every row without a vertical scrollbar (2.8s)
+  ✓   554 [desktop-firefox] › e2e/writeup.spec.ts:370:1 › display formulas expand to fit x² and every row without a vertical scrollbar (3.0s)
+  ✓   895 [mobile] › e2e/writeup.spec.ts:370:1 › display formulas expand to fit x² and every row without a vertical scrollbar (1.9s)
+  1966 passed (57.2m)
+```
+
+[Internal browser run](https://github.com/youseng/geomira/actions/runs/52114695447/job/161145596357)
+
+```text
+  1772 passed (51.8m)
+```
+
+[Export checks](https://github.com/youseng/geomira/actions/runs/52114695447/job/161145596485)
+
+```text
+89 inputs: 83 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+```
 
 ### Requests
 
