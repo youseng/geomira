@@ -152,8 +152,7 @@ export class EditorStore {
       open();
       return;
     }
-    void this
-      .retrySaving()
+    void this.retrySaving()
       .then((saved) => {
         if (intent !== this.switchIntent) return;
         if (
