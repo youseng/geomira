@@ -10,8 +10,9 @@ C = (4, 0)
 abc = polygon(A, B, C)
 Ω = circumcircle(A, B, C) [color=blue, label="Ω"]
 I = incenter(A, B, C)
-D = intersect(ray(A, I), segment(B, C))
-M = intersect(ray(A, I), Ω, other(A))
+h_0 = ray(A, I) [hidden]
+D = intersect(h_0, segment(B, C))
+M = intersect(h_0, Ω, other(A))
 am = segment(A, M) [color=gray]
 w = diameter_circle(D, M) [color=gray]
 K = intersect(w, Ω, other(M))

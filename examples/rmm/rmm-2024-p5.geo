@@ -9,9 +9,8 @@ C = (5, 0)
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=gray]
 l = line(B, C) [color=gray]
-α = angle(B, A, C)
-X = intersect(ray(C, A), rotate(ray(B, C), B, α))
-Y = intersect(ray(B, A), rotate(ray(C, B), C, -α))
+X = apply(inversion(circle(C,B)),A)
+Y = apply(inversion(circle(B,C)),A)
 s_1 = segment(B, X) [color=blue]
 s_2 = segment(C, Y) [color=teal]
 m = line(X, Y)

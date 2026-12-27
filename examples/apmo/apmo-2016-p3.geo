@@ -9,17 +9,19 @@ C = (0, 8)
 b = ray(A, B)
 c = ray(A, C)
 O = on(ray(A, incenter(A, B, C)), 4/5)
-E = foot(O, A, C)
-F = foot(O, A, B)
+s_b = line(A, C) [hidden]
+s_c = line(A, B) [hidden]
+E = foot(O, s_b)
+F = foot(O, s_c)
 ω = circle(O, E) [color=blue, label="ω"]
 s_1 = segment(E, F) [color=teal]
 R = on(segment(E, F), 2/3)
 h = parallel(O, line(E, F)) [color=gray]
-P = intersect(h, line(A, B))
+P = intersect(h, s_c)
 g = line(P, R) [color=gray]
-N = intersect(g, line(A, C)) [label_angle=200, label_dist=12]
-k = parallel(R, line(A, C)) [color=teal, dash=dashed]
-M = intersect(k, line(A, B)) [label_angle=335, label_dist=11]
+N = intersect(g, s_b) [label_angle=200, label_dist=12]
+k = parallel(R, s_b) [color=teal, dash=dashed]
+M = intersect(k, s_c) [label_angle=335, label_dist=11]
 m = line(M, N) [color=purple]
 
 claim tangent(m, ω)

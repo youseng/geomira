@@ -14,21 +14,16 @@ I = incenter(A, B, C)
 D = foot(I, B, C)
 E = foot(I, C, A)
 F = foot(I, A, B)
-X = on(ω, 206)
-# Transfer the equal angle using the two half-angle parameters at I.
-J = foot(X, B, C) [hidden]
-r = radius(ω)
-k = dist(D, J) / dist(X, J) + 2 * r / dist(D, C) - 2 * r / dist(D, B)
-U = translate(homothety(C, D, r * k / dist(D, C)), D, I) [hidden]
-Y = intersect(line(D, U), ω, other(D))
+K = homothety(B, D, dist(D,C)/(dist(D,C)-dist(B,D)))
+Y = on(arc(D, arc_midpoint(ω,D,E), E), -3.6560465923432433)
+X = intersect(line(K, Y), ω, other(Y))
 u = segment(B, X) [color=teal]
 v = segment(D, X) [color=teal]
 s = segment(D, Y) [color=teal]
 t = segment(C, Y) [color=teal]
 a = line(X, Y) [color=gray]
 b = line(B, C) [color=gray, dash=dashed]
-K = intersect(a, b)
-T = intersect(Ω, circle(midpoint(K, O), K), same_side(A, b))
+T = intersect(Ω, diameter_circle(K, O), same_side(A, b))
 f = segment(K, T) [color=purple]
 g = line(T, D) [color=orange]
 h = line(A, I) [color=orange]

@@ -19,9 +19,9 @@ a = segment(B, K) [color=gray]
 b = segment(B, S) [color=gray]
 c = segment(C, T) [color=gray]
 e = segment(C, L) [color=gray]
-P = intersect(line(K, L), line(S, T)) [label=""]
 p = line(K, L) [color=teal]
 q = line(S, T) [color=teal]
+P = intersect(p, q) [label=""]
 r = line(B, C) [color=gray, dash=dashed]
 
 claim P on BC

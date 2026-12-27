@@ -7,14 +7,15 @@ A = (-1, 6)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-I = incenter(A, B, C)
 w = incircle(A, B, C) [color=teal]
+I = center(w)
 D = foot(I, B, C)
 E = foot(I, C, A)
 F = foot(I, A, B)
 u = circumcircle(A, B, C) [color=blue]
-P = intersect(line(E, F), u, along(+))
-Q = intersect(line(E, F), u, other(P))
+h_0 = line(E, F) [hidden]
+P = intersect(h_0, u, along(+))
+Q = intersect(h_0, u, other(P))
 s_1 = segment(P, Q) [color=gray]
 s_2 = segment(D, P) [color=blue]
 s_3 = segment(P, A) [color=blue]

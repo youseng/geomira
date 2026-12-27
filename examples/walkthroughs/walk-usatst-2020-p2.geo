@@ -13,12 +13,14 @@
 @view step_5 [layers=main,-first,-pair,contact,centre,-result] [ask="The extra factors are TA/r and TB/s. Why do the two common external tangents make them equal?"] [note="The two centres lie on the same bisector ray of the angle at T. Joining each centre to its contact gives two right triangles with the same acute angle at T. They are similar, giving TA/r = TB/s. Thus [XAT]/[XBT] = XA·AC/(XB·BD)."]
 @view step_6 [layers=main,first,-pair,-contact,-centre,result] [ask="The two area ratios coincide. How does this identify the entire line through X?"] [note="Both lines meet AB in the same positive division ratio. Such an internal point is unique. Since X is off AB, the lines coincide, so T,X,Y are collinear. Concyclicity handled Y and the two tangencies handled T."]
 # Two external tangents and an auxiliary circle
+# Vary the smaller or larger radius with the point beyond V. Keep two external tangents, a finite T and ABCD convex.
 # Source: https://web.evanchen.cc/exams/IMO-2020-TST.pdf
 
 U = (-3, 0) [layers=centre]
 V = (3, 0) [layers=centre]
 Γ_1 = circle(U, 6) [color=blue]
-Γ_2 = circle(V, 4.25) [color=teal]
+R_0 = on(ray(V, reflect(U, V)), 17/24) [label="", color=teal]
+Γ_2 = circle(V, R_0) [color=teal]
 l_1 = tangent(Γ_1, Γ_2, along(-), orient(+)) [color=gray, label="ℓ_1", label_angle=23, label_dist=26]
 l_2 = tangent(Γ_1, Γ_2, along(-), orient(-)) [color=gray, label="ℓ_2", label_angle=335, label_dist=51]
 T = intersect(l_1, l_2)

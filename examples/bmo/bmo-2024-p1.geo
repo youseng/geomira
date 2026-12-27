@@ -17,7 +17,7 @@ b = segment(B, F)
 e = segment(B, E) [color=gray, dash=dashed]
 f = segment(C, F) [color=gray, dash=dashed]
 G = on(segment(A, C), 53/100) [label_angle=270, label_dist=10]
-H = intersect(line(B, F), line(D, G))
+H = intersect(segment(B, F), line(D, G))
 l = segment(G, H) [color=purple]
 u = circumcircle(E, D, G) [color=blue]
 v = circumcircle(F, D, H) [color=teal]

@@ -18,13 +18,15 @@
 @view positive [layers=main,-given,-coordinates,-moving,-low,-top,bottom,-plus,minus] [ask="For each choice MN′=|R−(S−σ)|. Is S−σ positive even for σ=r? Can either circle coincide with the moving one?"] [note="Since b>r, for σ=r we get S−r>u/2−1−r=(b−r)/2>0. For σ=−r it is positive at once. Coincidence would force equal bottom heights, hence t=u, then x=a by equality of centre abscissas. But the radius was shifted by a nonzero amount. So each tangency is internal."]
 @view finish [layers=main,-given,-coordinates,-moving,-low,-top,-bottom,plus,minus] [ask="These two fixed circles both touch the moving circle internally. How can the lowest points distinguish the fixed circles?"] [note="Their lowest heights are −1/(b+2+r) and −1/(b+2−r), which differ. In the figure one fixed circle lies inside the moving one and the other contains it. The same identity verifies both contacts throughout the motion."]
 # The moving circumcircle of a pair of tangents
+# Move K to the side opposite O. Keep the radius point strictly between K and its projection. Fix both while moving X.
 
 O = (0, 0) [hidden]
 Γ = circle(O, 3) [label="Γ", color=teal, label_angle=225, label_dist=7]
 H = on(Γ, 90) [hidden]
 ell = tangent(H, Γ) [label="ℓ", label_angle=150, label_dist=17]
-K = (3, 7) [hidden]
-Ω = circle(K, 2) [label="Ω", color=blue]
+K = (3, 7) [label="", color=gray]
+R_0 = on(segment(K, foot(K, ell)), 1/2) [label="", color=blue]
+Ω = circle(K, R_0) [label="Ω", color=blue]
 X = on(Ω, 155)
 a = tangent_from(X, Γ, orient(+)) [color=teal, layers=given]
 b = tangent_from(X, Γ, orient(-)) [color=teal, layers=given]

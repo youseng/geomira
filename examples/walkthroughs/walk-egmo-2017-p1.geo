@@ -18,12 +18,13 @@ B = (-5, 0)
 D = (5, 0)
 M = midpoint(B, D)
 ω = circle(M, B) [hidden]
-A = rotate(B, M, -29)
-C = rotate(B, M, 91)
+A = on(ω, 151)
+C = on(ω, 271)
 q = polygon(A, B, C, D)
 d = segment(B, D) [color=gray]
 # A line in direction u cuts equal end segments when its two chord midpoints agree.
-u = rotate(line(B, D), B, 15) [hidden]
+θ = param(-90, 90, 15)
+u = rotate(line(B, D), B, θ) [hidden]
 a = reflect(parallel(A, u), line(A, B)) [hidden]
 c = reflect(parallel(C, u), line(C, B)) [hidden]
 J = intersect(a, c) [hidden]

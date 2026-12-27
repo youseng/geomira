@@ -7,12 +7,12 @@ A = (-2, 5)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-I = incenter(A, B, C)
 ω = incircle(A, B, C) [color=gray, label="ω"]
+I = center(ω)
 D = foot(I, B, C)
 E = foot(I, C, A)
 F = foot(I, A, B)
-R = intersect(perp(D, line(E, F)), ω, other(D))
+R = intersect(parallel(D, line(A, I)), ω, other(D))
 P = intersect(line(A, R), ω, other(R))
 s_1 = segment(E, F) [color=gray]
 s_2 = segment(D, R) [color=gray]

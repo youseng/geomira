@@ -12,7 +12,7 @@ D = on(w, 45)
 q = polygon(A, B, C, D)
 M = intersect(perp_bisector(C, D), w, opposite_side(A, line(C, D)))
 θ = (angle(A, D, C)+angle(D, C, B)+angle(A, D, B)-180)/2
-P = intersect(line(D, rotate(A, D, θ)), line(C, rotate(B, C, -θ)))
+P = intersect(rotate(ray(D, A), D, θ), rotate(ray(C, B), C, -θ))
 s_1 = segment(D, P) [color=teal]
 s_2 = segment(C, P) [color=teal]
 s_3 = segment(B, D) [color=teal]

@@ -14,6 +14,7 @@
 @view chord [layers=main,-base,-axis,bridge,pair,tangent] [ask="With AZ ∥ BC, turn ∠AZD into an angle at D, then at X, then at Y. Which chord do you need?"] [note="∠AZD = ∠CDZ = ∠CXZ = ∠AXZ = ∠AYZ modulo 180°. The first equality uses the parallel lines, the second circle CDX, and the last circle AXY. This is the converse tangent–chord test for chord AZ."]
 @view finish [layers=main,-base,-axis,-bridge,pair,tangent] [ask="What did we use OW = OD for? If AO already passes through D then W = D. Does the same conclusion follow?"] [note="Placing Z on (CDX) used only the circles and alignments. Reflection required a nondegenerate WDE. If W = D the equality is automatic. Try A = (−1,3), B = (−2,0), C = (2,0), O = (0,1), D = W = (1/2,0). Then X = (1/2,3/2), Y = (1/2,15/2) and Z = (29/13,15/13). DZ² = 225/52 whereas DX·DY = 45/4. The line fails the tangent test. This explains why we distinguished W from D at the start."]
 # A perpendicular through the base and two equal distances
+# Use the distinct points W and D in this construction. The distance equation also allows W = D if coincidence is permitted.
 
 A = (-2, 5)
 B = (-4, 0)

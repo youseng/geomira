@@ -8,9 +8,9 @@ B = (-4, 0) [label_angle=155, label_dist=10]
 C = (4, 0) [label_angle=45, label_dist=10]
 abc = polygon(A, B, C)
 Γ = circumcircle(A, B, C) [color=gray, label="Γ"]
-O = circumcenter(A, B, C) [hidden]
-t_B = perp(B, line(B, O)) [color=gray, label="t_B"]
-t_C = perp(C, line(C, O)) [color=gray, label="t_C"]
+
+t_B = tangent(B, Γ) [color=gray, label="t_B"]
+t_C = tangent(C, Γ) [color=gray, label="t_C"]
 L = intersect(t_B, t_C)
 D = intersect(parallel(B, line(A, C)), t_C)
 E = intersect(parallel(C, line(A, B)), t_B)
@@ -18,8 +18,8 @@ d = segment(B, D)
 e = segment(C, E)
 u = circumcircle(B, D, C) [color=blue]
 v = circumcircle(B, E, C) [color=teal]
-T = intersect(u, line(A, C), other(C)) [label_angle=90]
-S = intersect(v, line(A, B), other(B))
+T = intersect(u, segment(A, C), other(C)) [label_angle=90]
+S = intersect(v, ray(B, reflect(A, B)), other(B))
 s = segment(B, S)
 t = segment(S, T) [color=purple]
 l = segment(A, L) [color=purple]

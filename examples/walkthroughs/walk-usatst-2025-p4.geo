@@ -19,7 +19,7 @@
 
 X = (-4, 0)
 Z = (4, 0)
-base = segment(X, Z)
+base = line(X, Z)
 Y = on(base, 13/32)
 xz = segment(X, Z) [color=teal]
 pa = perp_bisector(Y, Z) [color=gray, dash=dashed]

@@ -5,15 +5,17 @@
 
 B = (-4, 0)
 C = (4, 0)
-A = on(perp_bisector(B, C), 1/2)
+h_0 = perp_bisector(B, C) [hidden]
+A = on(h_0, 1/2)
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
-D = intersect(line(B, I), line(A, C))
-E = intersect(perp(D, line(A, C)), line(A, I))
+s_0 = line(A, C) [hidden]
+D = intersect(line(B, I), s_0)
+E = intersect(perp(D, s_0), h_0)
 s_1 = segment(B, D) [color=gray]
 s_2 = segment(D, E) [color=gray]
 s_3 = segment(A, E) [color=gray]
-J = reflect(I, line(A, C))
+J = reflect(I, s_0)
 s_4 = segment(I, J) [color=teal]
 w = circumcircle(B, D, E) [color=blue]
 

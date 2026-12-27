@@ -14,6 +14,6 @@ h = perp_bisector(A, C) [color=gray, dash=dashed]
 g = ext_bisector(B, A, C) [color=teal]
 Z = intersect(h, g)
 M = midpoint(A, B)
-u = circumcircle(A, D, Z) [color=purple]
+u = diameter_circle(D, Z) [color=purple]
 
 claim M on u

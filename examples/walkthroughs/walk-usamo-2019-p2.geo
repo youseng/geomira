@@ -13,14 +13,14 @@
 @view vectors [layers=main,-feet,-axis,pairs,pieces,-result] [ask="Set E as origin and use vectors C,D. Then A = −mC and B = −nD. Show AP/PB = m/n."] [note="Here m = AE/EC and n = BE/ED. So m/n = (AE/BE)(ED/EC) = AD²/BC², as required. The coefficients of the two vectors will therefore match when forming the position of P."]
 @view finish [layers=main,-feet,-axis,-pairs,pieces,result] [ask="Internal division gives P = (nA+mB)/(m+n). Why must PE bisect CD?"] [note="Substitution yields P = −mn(C+D)/(m+n). The vector to the midpoint M is (C+D)/2. The two vectors are scalar multiples, so P,E,M are collinear."]
 # A cyclic quadrilateral with a sum of two squared side lengths
+# Use K on the diameter circle of AB and allow O to slide on its perpendicular bisector. Require nonzero chords, convex order and P interior.
 # Source: https://web.evanchen.cc/exams/USAMO-2019-notes.pdf#page=2
 
 A = (-4, 0)
 B = (4, 0)
-O = rotate(divide(midpoint(A, B), B, 11/16), midpoint(A, B), 90) [color=blue, layers=axis]
+O = on(perp_bisector(A, B), 11/32) [color=blue, layers=axis]
 w = circle(O, A) [color=gray]
-θ = param(58, 122, 103)
-K = rotate(B, midpoint(A, B), θ) [hidden]
+K = on(diameter_circle(A, B), 103) [label="", color=gray]
 C = intersect(w, circle(B, K), same_side(O, line(A, B)))
 D = intersect(w, circle(A, K), same_side(O, line(A, B)))
 q = polygon(A, B, C, D)

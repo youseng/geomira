@@ -11,10 +11,10 @@ C = on(Ω, 34)
 D = on(Ω, 90)
 q = polygon(A, B, C, D)
 m = tangent(D, Ω) [color=gray]
-E = intersect(m, line(B, A))
-F = intersect(m, line(B, C))
+E = intersect(m, ray(B, A))
+F = intersect(m, ray(B, C))
 T = intersect(parallel(E, line(C, D)), parallel(F, line(A, D)))
-K = intersect(line(D, F), circle(T, D), other(D))
+K = intersect(segment(D, F), circle(T, D), other(D))
 s_1 = segment(A, E) [color=teal]
 s_2 = segment(C, F) [color=teal]
 s_3 = segment(T, E) [color=teal]

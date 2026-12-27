@@ -9,17 +9,19 @@ C = (4, 0)
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
 O = center(ω) [hidden]
-T = intersect(perp(O, line(B, C)), ω, opposite_side(A, line(B, C))) [hidden]
+T = arc_midpoint(ω, B, C) [hidden]
 D = intersect(line(A, T), line(B, C))
-L = intersect(line(A, O), perp(D, line(B, C))) [hidden]
+L = intersect(perp_bisector(A, D), perp(D, line(B, C))) [hidden]
 Γ = circle(L, D) [color=teal, label="Γ"]
 P = intersect(line(A, B), Γ, other(A))
 Q = intersect(line(A, C), Γ, other(A))
 M = reflect(D, B)
 N = reflect(D, C)
-K = intersect(line(M, P), line(N, Q))
-I = intersect(line(M, P), Γ, other(P))
-J = intersect(line(N, Q), Γ, other(Q))
+a_0 = line(M, P) [hidden]
+b_0 = line(N, Q) [hidden]
+K = intersect(a_0, b_0)
+I = intersect(a_0, Γ, other(P))
+J = intersect(b_0, Γ, other(Q))
 s_1 = segment(M, N) [color=gray]
 s_2 = segment(M, K) [color=gray]
 s_3 = segment(N, K) [color=gray]

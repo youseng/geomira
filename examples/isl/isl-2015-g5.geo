@@ -11,15 +11,15 @@ D = midpoint(A, B)
 F = midpoint(A, C)
 G = midpoint(B, C)
 Γ = circle(intersect(perp_bisector(C, D), perp(D, line(A, B))), C) [color=blue, label="Γ"]
-H = intersect(line(A, C), Γ, other(C))
-I = intersect(line(B, C), Γ, other(C))
+H = intersect(segment(A, F), Γ, near(A))
+I = intersect(segment(B, G), Γ, near(B))
 H' = reflect(H, F)
 I' = reflect(I, G)
 u = line(H', I') [color=teal]
 Q = intersect(u, line(C, D))
-M = intersect(u, line(F, G))
-P = intersect(line(C, M), Γ, other(C))
 m = line(F, G) [color=gray]
+M = intersect(u, m)
+P = intersect(line(C, M), Γ, other(C))
 s_1 = segment(C, D) [color=purple]
 s_2 = segment(Q, P) [color=purple]
 s_3 = segment(C, P) [color=purple]

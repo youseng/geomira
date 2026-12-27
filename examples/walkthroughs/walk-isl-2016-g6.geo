@@ -23,7 +23,7 @@ A = (-4, 0)
 C = (4, 0)
 B = (-3, 4)
 w = reflect(circumcircle(A, B, C), line(A, C)) [hidden]
-D = rotate(reflect(B, line(A, C)), center(w), -35) [label_angle=145, label_dist=8]
+D = on(w, 188.7811247648687) [label_angle=145, label_dist=8]
 q = polygon(A, B, C, D)
 b = bisector(A, B, C) [color=teal]
 d = bisector(A, D, C) [color=blue]

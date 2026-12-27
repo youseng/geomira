@@ -8,10 +8,10 @@ B = (-5, 0)
 C = (5, 0)
 abc = polygon(A, B, C)
 D = on(segment(A, B), 3/5)
-E = intersect(line(A, C), circumcircle(B, C, D), other(C))
+E = intersect(segment(A, C), circumcircle(B, C, D), other(C))
 w = circumcircle(A, D, E) [color=gray]
-X = intersect(line(B, C), w, near(B))
-Y = intersect(line(B, C), w, other(X))
+X = intersect(segment(B, C), w, near(B))
+Y = intersect(segment(B, C), w, other(X))
 Ω = circumcircle(B, D, X) [color=blue, label="Ω"]
 Γ = circumcircle(C, E, Y) [color=teal, label="Γ"]
 P = intersect(tangent(D, Ω), tangent(E, Γ))

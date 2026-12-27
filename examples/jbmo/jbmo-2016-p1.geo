@@ -5,9 +5,9 @@
 
 I = (0, 0) [label=""]
 U = (0, -4) [hidden]
-V = homothety(U, I, -1) [hidden]
+V = reflect(U, I) [hidden]
 ω = circle(I, U) [color=blue]
-l = perp(U, line(I, U)) [hidden]
+l = tangent(U, ω) [hidden]
 m = parallel(V, l) [hidden]
 A = on(l, -47/20)
 B = on(l, 13/8)

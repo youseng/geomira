@@ -12,14 +12,15 @@ h = segment(A, E) [color=gray]
 Z = homothety(A, B, -1) [label_angle=345]
 z = segment(B, Z)
 c = circumcircle(A, E, Z) [color=blue, label="c"]
-D = intersect(c, line(Z, C), other(Z)) [label_angle=105]
+h_0 = line(Z, C) [hidden]
+D = intersect(c, h_0, other(Z)) [label_angle=105]
 d = segment(Z, C)
-O = circumcenter(A, E, Z) [hidden]
-F = homothety(D, O, -1)
+O = center(c) [hidden]
+F = reflect(D, O)
 f = segment(D, F) [color=gray]
-P = intersect(line(F, E), line(C, Z))
+P = intersect(line(F, E), h_0)
 e = segment(F, P) [color=teal]
-T = intersect(perp(Z, line(O, Z)), line(P, A)) [label_angle=90]
+T = intersect(tangent(Z, c), line(P, A)) [label_angle=90]
 t = segment(Z, T) [color=purple]
 p = segment(A, T) [color=purple]
 

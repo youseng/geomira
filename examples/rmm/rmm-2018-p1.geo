@@ -15,8 +15,9 @@ a = segment(A, C)
 b = segment(D, P)
 Q = intersect(a, b)
 l = ray(C, B) [color=gray]
-K = intersect(parallel(P, line(C, D)), l)
-L = intersect(parallel(Q, line(B, D)), l)
+j = ray(B, reflect(C, B)) [hidden]
+K = intersect(parallel(P, line(C, D)), j)
+L = intersect(parallel(Q, line(B, D)), j)
 s_1 = segment(P, K) [color=teal]
 s_2 = segment(Q, L) [color=blue]
 s_3 = segment(B, D) [color=blue, dash=dashed]

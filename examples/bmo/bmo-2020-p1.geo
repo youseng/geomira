@@ -5,13 +5,13 @@
 
 B = (-4, 0)
 C = (4, 0)
-J = midpoint(B, C) [hidden]
-A = on(perp(J, line(J, C)), 43/40)
+
+A = on(perp_bisector(B, C), 43/80)
 abc = polygon(A, B, C)
 D = midpoint(A, C)
 γ = circumcircle(A, B, D) [color=blue, label="γ", label_angle=65, label_dist=20]
-K = circumcenter(A, B, D) [hidden]
-E = intersect(perp(A, line(A, K)), line(B, C))
+
+E = intersect(tangent(A, γ), line(B, C))
 t = segment(A, E) [color=teal]
 e = segment(C, E)
 O = circumcenter(A, B, E)

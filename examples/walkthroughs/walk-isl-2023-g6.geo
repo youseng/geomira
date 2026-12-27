@@ -27,7 +27,7 @@ abc = polygon(A, B, C)
 O = center(ω) [hidden]
 T = intersect(perp(O, line(B, C)), ω, opposite_side(A, line(B, C))) [hidden]
 D = intersect(line(A, T), line(B, C))
-L = intersect(line(A, O), perp(D, line(B, C))) [hidden]
+L = intersect(perp_bisector(A, D), perp(D, line(B, C))) [hidden]
 Γ = circle(L, D) [color=teal, label="Γ", label_angle=225, label_dist=10]
 P = intersect(line(A, B), Γ, other(A))
 Q = intersect(line(A, C), Γ, other(A))

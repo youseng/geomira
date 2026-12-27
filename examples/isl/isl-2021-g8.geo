@@ -17,8 +17,8 @@ P = foot(A, x)
 Q = foot(A, y)
 s_1 = segment(A, P) [color=gray, dash=dashed]
 s_2 = segment(A, Q) [color=gray, dash=dashed]
-u = circumcircle(A, P, X) [color=blue]
-v = circumcircle(A, Q, Y) [color=teal]
+u = diameter_circle(A, X) [color=blue]
+v = diameter_circle(A, Y) [color=teal]
 p = tangent(P, u) [color=purple]
 q = tangent(Q, v) [color=purple]
 R = intersect(p, q)

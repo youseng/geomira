@@ -13,11 +13,12 @@
 @view step_5 [layers=main,-rightPair,-feet,chord,halves,-goal] [ask="At P the angle APB is right. What is ∠APQ, and how large is ∠PAX?"] [note="B and D are on the I side of AP, and D is on the A side of BP. Thus PQ lies inside angle APB. Thus ∠APQ = 90° − ∠BPQ = 45° − α/2. The forward bisector of IAC makes angle 90° + α/2 with AP. These two rays from P and A meet because their angles sum to 135°, so the meeting is X."]
 @view step_6 [layers=main,-rightPair,-feet,-chord,halves,goal] [ask="The angles at P and A are 45° − α/2 and 90° + α/2. Why is the third angle independent of α?"] [note="Their sum is 135°, so ∠AXP = 45°. The two occurrences of α/2 came from different bisectors, one created by the equal lengths BP and BQ and one given at A."]
 # An incircle point and a circle tangent to an angle bisector
+# The angle control shows part of the open interval from arcsin((√5 − 1)/2) to 45°. Choose Full angle range to explore near either end.
 # Source: https://web.evanchen.cc/exams/IMO-2024-TST.pdf
 
 A = (0, 0)
 I = (0, 4)
-α = param(38, 43, 40.9)
+α = param(38.25, 43, 40.9)
 w = circle(I, dist(A, I)*sin(α)) [color=teal]
 D = intersect(segment(A, I), w, near(A)) [label_angle=340, label_dist=6]
 c = rotate(ray(A, I), A, -α) [hidden]
@@ -32,7 +33,7 @@ pb = segment(P, B) [color=gray]
 bi = line(B, I) [color=gray, dash=dashed]
 J = intersect(perp(B, bi), perp_bisector(A, B)) [hidden]
 u = circle(J, B) [color=blue]
-Q = intersect(u, line(B, D), other(B)) [label_angle=225, label_dist=11]
+Q = intersect(u, segment(B, D), other(B)) [label_angle=225, label_dist=11]
 X = intersect(line(P, Q), bisector(I, A, C)) [label_angle=20, label_dist=6]
 px = segment(P, X) [color=purple]
 ax = segment(A, X) [color=purple]

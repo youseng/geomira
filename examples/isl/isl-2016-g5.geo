@@ -13,8 +13,8 @@ e = line(O, H) [color=gray]
 D = foot(A, e)
 S = on(perp_bisector(A, D), -1/12)
 ω = circle(S, A) [color=blue, label="ω"]
-X = intersect(line(A, B), ω, other(A))
-Y = intersect(line(A, C), ω, other(A))
+X = intersect(segment(A, B), ω, other(A))
+Y = intersect(segment(A, C), ω, other(A))
 P = foot(A, B, C)
 M = midpoint(B, C)
 s_1 = segment(A, D) [color=gray]

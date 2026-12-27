@@ -29,3 +29,4 @@ v = circumcircle(M, L, S) [color=teal]
 P = intersect(u, v, other(M)) [hidden]
 
 claim CPD collinear
+claim on(P, segment(C, D))

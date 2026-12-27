@@ -18,9 +18,16 @@
 
 B = (-4, 0)
 C = (7, 0)
-# The lesson uses an exact tangent example with BD/DC = 4/7 and AD² = 14 BD · DC / 3.
-D = on(segment(B, C), 4/11) [hidden]
-A = intersect(perp(D, line(B, C)), circle(D, sqrt(14 * dist(B, D) * dist(C, D) / 3)), same_side(rotate(C, D, 90), line(B, C)))
+# Use −1 < t₀ < 1. The opening has BD/DC = 4/7 and AD² = 14 BD · DC / 3.
+t_0 = param(-1,1,-0.295837610123946)
+s = t_0/(1-t_0*t_0)
+t_s = (5 + sqrt(17))/2 + s*s
+v_0 = (3*t_s-5)*(sqrt(17)+s*s)/(t_s*(t_s-2))
+q = 2 + s*s*v_0
+r = (q + s*sqrt(v_0*(q+2)))/2
+D = divide(B, C, r/(1+r)) [hidden]
+h_0 = sqrt(t_s * dist(B, D) * dist(C, D))
+A = intersect(perp(D, line(B, C)), circle(D, h_0), same_side(rotate(C, D, 90), line(B, C)))
 abc = polygon(A, B, C)
 H = orthocenter(A, B, C)
 M = midpoint(A, B)

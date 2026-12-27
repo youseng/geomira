@@ -14,8 +14,8 @@ U = intersect(perp_bisector(A, C), w, opposite_side(A', line(A, C))) [hidden]
 V = intersect(perp_bisector(A', C'), w, opposite_side(A, line(A', C'))) [hidden]
 I = intersect(bisector(C, L, A'), circle(U, A), same_side(A', line(A, C))) [hidden]
 J = intersect(bisector(C', L, A), circle(V, A'), same_side(A, line(A', C'))) [hidden]
-B = intersect(reflect(line(A, C), line(A, I)), reflect(line(A, C), line(C, I)))
-B' = intersect(reflect(line(A', C'), line(A', J)), reflect(line(A', C'), line(C', J)))
+B = intersect(line(U, I), w, other(U))
+B' = intersect(line(V, J), w, other(V))
 q = polygon(A, A', B, C, C', B')
 u = incircle(A, B, C) [color=blue]
 v = incircle(A', B', C') [color=teal]

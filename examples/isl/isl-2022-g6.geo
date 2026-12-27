@@ -9,10 +9,12 @@ C = (4, 0)
 abc = polygon(A, B, C)
 H = foot(A, B, C)
 # Move M along AH to vary P.
-M = on(segment(H, A), 1/5)
+# The acute triangle puts the upper limit strictly between H and A.
+W_0 = intersect(ray(H, A), circle(H, sqrt(dist(B, H) * dist(H, C))), near(A)) [hidden]
+M = on(segment(H, W_0), 0.3614784456460256)
 k = line(B, M) [color=blue]
 u = line(C, M) [color=teal, label="ℓ"]
-P = intersect(reflect(line(B, C), k), reflect(line(B, C), u))
+P = intersect(reflect(ray(B, C), k), reflect(ray(C, B), u))
 s_1 = segment(B, P) [color=gray]
 s_2 = segment(C, P) [color=gray]
 s_3 = segment(A, H) [color=gray]

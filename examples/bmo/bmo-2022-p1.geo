@@ -8,9 +8,9 @@ B = (4, 0)
 C = (-2.9, 7.2)
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
-O = circumcenter(A, B, C)
-t_A = perp(A, line(O, A)) [color=gray, label="t_A", label_angle=180, label_dist=7]
-t_B = perp(B, line(O, B)) [color=gray, label="t_B", label_angle=0, label_dist=11]
+O = center(ω)
+t_A = tangent(A, ω) [color=gray, label="t_A", label_angle=180, label_dist=7]
+t_B = tangent(B, ω) [color=gray, label="t_B", label_angle=0, label_dist=11]
 X = intersect(t_A, t_B)
 x = segment(C, X)
 Y = foot(O, C, X)

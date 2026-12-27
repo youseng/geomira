@@ -15,7 +15,7 @@ F = foot(J, A, B)
 s_1 = segment(A, D) [color=gray]
 s_2 = segment(A, E) [color=gray]
 s_3 = segment(A, F) [color=gray]
-u = circumcircle(A, E, F) [color=gray]
+u = diameter_circle(A, J) [color=gray]
 m = line(B, C) [color=gray]
 P = intersect(m, u, along(-))
 Q = intersect(m, u, other(P))

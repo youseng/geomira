@@ -8,14 +8,16 @@ A = (-3.5, 6.25)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-K = intersect(perp_bisector(B, C), rotate(line(B, C), B, -angle(B, A, C))) [hidden]
-w = circle(K, B) [hidden]
-D = intersect(rotate(line(A, C), A, -angle(A, C, B)), w, same_side(A, line(B, C)))
+K = pole(line(B,C), circumcircle(A,B,C)) [hidden]
+w = circle(K,B) [hidden]
+n = perp_bisector(A,C) [hidden]
+F = intersect(line(B,C), n) [hidden]
+D = intersect(segment(A,F), w, same_side(A, line(B,C)))
 ad = segment(A, D) [color=gray]
 cd = segment(C, D) [color=gray]
 a = mark_angle(D, A, C) [color=teal]
 b = mark_angle(A, C, B) [color=teal]
-E = intersect(ray(B, D), perp_bisector(A, C))
+E = intersect(ray(B, D), n)
 be = segment(B, E)
 ae = segment(A, E) [color=teal]
 ec = segment(E, C) [color=teal]

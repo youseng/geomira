@@ -7,24 +7,27 @@ A = (0, 6)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-X_1 = on(line(B, C), -3/10)
-Y_1 = on(line(C, A), 1/2)
+s_a = line(B, C) [hidden]
+s_b = line(C, A) [hidden]
+s_c = line(A, B) [hidden]
+X_1 = on(s_a, -3/10)
+Y_1 = on(s_b, 1/2)
 a = line(X_1, Y_1) [color=blue, label="ℓ₁"]
-Z_1 = intersect(a, line(A, B))
-X_2 = on(line(B, C), 2/5)
+Z_1 = intersect(a, s_c)
+X_2 = on(s_a, 2/5)
 b = parallel(X_2, a) [color=teal, label="ℓ₂"]
-Y_2 = intersect(b, line(C, A))
-Z_2 = intersect(b, line(A, B))
-x_1 = perp(X_1, line(B, C)) [color=blue, dash=dashed]
-y_1 = perp(Y_1, line(A, C)) [color=blue, dash=dashed]
-z_1 = perp(Z_1, line(A, B)) [color=blue, dash=dashed]
+Y_2 = intersect(b, s_b)
+Z_2 = intersect(b, s_c)
+x_1 = perp(X_1, s_a) [color=blue, dash=dashed]
+y_1 = perp(Y_1, s_b) [color=blue, dash=dashed]
+z_1 = perp(Z_1, s_c) [color=blue, dash=dashed]
 P_1 = intersect(y_1, z_1)
 Q_1 = intersect(x_1, z_1)
 R_1 = intersect(x_1, y_1)
 w_1 = circumcircle(P_1, Q_1, R_1) [color=blue]
-x_2 = perp(X_2, line(B, C)) [color=teal, dash=dashed]
-y_2 = perp(Y_2, line(A, C)) [color=teal, dash=dashed]
-z_2 = perp(Z_2, line(A, B)) [color=teal, dash=dashed]
+x_2 = perp(X_2, s_a) [color=teal, dash=dashed]
+y_2 = perp(Y_2, s_b) [color=teal, dash=dashed]
+z_2 = perp(Z_2, s_c) [color=teal, dash=dashed]
 P_2 = intersect(y_2, z_2)
 Q_2 = intersect(x_2, z_2)
 R_2 = intersect(x_2, y_2)

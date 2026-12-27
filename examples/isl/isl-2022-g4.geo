@@ -2,6 +2,7 @@
 @writeup "## ISL 2022 G4\n\nLet $ABC$ be an acute-angled triangle with $AC>AB$, let $O$ be its circumcentre, and let $D$ be a point on the segment $BC$. The line through $D$ perpendicular to $BC$ intersects the lines $AO$, $AC$ and $AB$ at $W$, $X$ and $Y$, respectively. The circumcircles of triangles $AXY$ and $ABC$ intersect again at $Z\\ne A$.\n\nProve that if $OW=OD$, then $DZ$ is tangent to the circle $AXY$.\n"
 @title "ISL 2022 G4"
 # A perpendicular through the base and two equal distances
+# Use the distinct points W and D in this construction. The distance equation also allows W = D if coincidence is permitted.
 
 A = (-2, 5)
 B = (-4, 0)

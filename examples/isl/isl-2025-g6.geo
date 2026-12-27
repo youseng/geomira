@@ -8,9 +8,11 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 Ω = circumcircle(A, B, C) [color=gray, label="Ω"]
-P = intersect(tangent(B, Ω), tangent(C, Ω))
-E = intersect(line(B, P), line(A, C))
-F = intersect(line(C, P), line(A, B))
+t_b = tangent(B, Ω) [hidden]
+t_c = tangent(C, Ω) [hidden]
+P = intersect(t_b, t_c)
+E = intersect(t_b, line(A, C))
+F = intersect(t_c, line(A, B))
 s_1 = segment(E, P) [color=gray]
 s_2 = segment(F, P) [color=gray]
 s_3 = segment(E, C) [color=gray]

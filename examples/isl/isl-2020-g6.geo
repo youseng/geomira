@@ -7,12 +7,13 @@ A = (-3.5, 5)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-I = incenter(A, B, C)
-I_A = excenter(A, B, C)
 w = incircle(A, B, C) [color=gray]
+I = center(w)
+I_A = excenter(A, B, C)
 D = foot(I, B, C)
-E = intersect(line(A, D), line(B, I_A))
-F = intersect(line(A, D), line(C, I_A))
+h_0 = line(A, D) [hidden]
+E = intersect(h_0, line(B, I_A))
+F = intersect(h_0, line(C, I_A))
 s_1 = segment(A, F) [color=gray]
 s_2 = segment(B, I_A) [color=gray]
 s_3 = segment(C, I_A) [color=gray]
