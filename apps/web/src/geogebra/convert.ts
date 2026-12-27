@@ -8,6 +8,7 @@ import { independent } from './free';
 import { inlineCommand } from './inline';
 import { allocate, coordinates, styleFor } from './objects';
 import type { Context, Definition, GgbCommand } from './types';
+import { savedVisibility } from './visibility';
 import type { Item, Worksheet } from './worksheet';
 
 export interface GeoGebraImport {
@@ -131,7 +132,7 @@ class Converter implements Context {
     try {
       const item = this.item(label);
       const name = this.id(label);
-      this.drawing.add(name, formula, styleFor(item, name), item);
+      this.drawing.add(name, formula, styleFor(item, name, this.warnings), item);
       this.checks.set(name, item);
       if (label !== name) this.warnings.add('Renamed ' + label + ' to ' + name + ' in Text.');
       if (item.type === 'vector')
@@ -140,8 +141,6 @@ class Converter implements Context {
         this.warnings.add(
           'Sliders use the saved range and value. Animation and step settings are omitted.',
         );
-      if (item.fields.has('condition'))
-        this.warnings.add('Conditional visibility uses its saved state.');
       if (item.fields.get('fixed')?.['val'] === 'true')
         this.warnings.add('Object locks are omitted.');
     } catch (e) {
@@ -209,6 +208,8 @@ class Converter implements Context {
       .slice(0, 160);
     addMarks(this.sheet, this.drawing, this.checks, this.warnings);
     const doc = this.drawing.finish(title, this.checks);
+    if (doc.objects.every((object) => object.style.hidden))
+      this.warnings.add('Every imported object is hidden. Use Objects to show the ones you need.');
     return {
       doc,
       imported: this.checks.size,
@@ -219,5 +220,5 @@ class Converter implements Context {
 }
 
 export function convert(sheet: Worksheet, registry: Registry, fallback: string): GeoGebraImport {
-  return new Converter(sheet, registry).run(fallback);
+  return new Converter(savedVisibility(sheet), registry).run(fallback);
 }

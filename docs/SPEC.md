@@ -582,8 +582,13 @@ replacement. Preserve dependencies and verify saved geometry, including selector
 branches. Skip unsupported dependencies transitively. Never execute embedded code.
 Import uses the same recovery and replacement guards as Open. Downloads remain
 `.geo` files. The limits and supported cases are in `docs/document-files.md`.
+Honor saved checkbox visibility. Keep objects with unsupported show conditions
+hidden and report them before import. Hidden objects remain in the editable file.
 Automatic point names and angle values avoid covering visible points where
-space permits. Explicit label offsets take precedence.
+space permits. Prefer an on-screen direction for custom point captions.
+If a default line name collides with a point or another name, try the other
+compass directions, then offsets along the visible line within 100 px of
+the same anchor. Explicit offsets take precedence.
 Displayed Write-up formulas take their natural height, with only horizontal overflow
 handled by a surrounding box.
 

@@ -46,3 +46,52 @@ it('moves an automatic angle value along the bisector when the text would cover 
   t.style('K', { hidden: true });
   expect(label(layout(t.scene(), view), t, 'm')).toEqual(before);
 });
+
+it('separates intersecting line names without moving a pinned name off its chosen angle', () => {
+  const t = new Doc().point('A', -2, 0).point('B', 2, 0).point('C', 0, -2).point('D', 0, 2);
+  t.add('g', t.call('line', 'A', 'B'), { style: { label: 'g' } });
+  t.add('h', t.call('line', 'C', 'D'), { style: { label: 'h', labelAngle: 45 } });
+  const d = layout(t.scene(), view);
+  const g = label(d, t, 'g');
+  const h = label(d, t, 'h');
+  expect(g.anchor).toEqual(h.anchor);
+  expect(h.angle).toBe(45);
+  expect(labelBox(g).maxX < labelBox(h).minX || labelBox(g).minY > labelBox(h).maxY).toBe(true);
+  t.style('g', { label: 'g', labelAngle: 45 });
+  expect(label(layout(t.scene(), view), t, 'g').angle).toBe(45);
+});
+
+it('fits long automatic point captions inside the view when possible and respects explicit offsets', () => {
+  const t = new Doc().point('A', 3.6, 0, { style: { label: 'A(-a,√(r^2-a^2))' } });
+  const initial = label(layout(t.scene(), view), t, 'A');
+  expect(labelBox(initial).maxX).toBeLessThanOrEqual(view.size.width);
+  t.style('A', { label: 'A(-a,√(r^2-a^2))', labelAngle: 45 });
+  const fixed = label(layout(t.scene(), view), t, 'A');
+  expect(fixed.angle).toBe(45);
+  expect(labelBox(fixed).maxX).toBeGreaterThan(view.size.width);
+});
+
+it('stays within dragging range while separating a pencil of named lines at a visible point', () => {
+  const t = new Doc().point('O', 0, 0);
+  const names = ['g', 'h', 'i', 'j', 'k', 'l', 'm'];
+  for (const [i, name] of names.entries()) {
+    const a = (Math.PI * i) / names.length;
+    const point = 'P_' + String(i + 1);
+    t.point(point, 2 * Math.cos(a), 2 * Math.sin(a), { style: { label: '' } });
+    t.add(name, t.call('line', 'O', point), { style: { label: name } });
+  }
+  const d = layout(t.scene(), view);
+  for (const name of names) {
+    const current = label(d, t, name);
+    expect(current.anchor.x).toBeCloseTo(200);
+    expect(current.anchor.y).toBeCloseTo(150);
+    expect(Math.hypot(current.at.x - 200, current.at.y - 150)).toBeLessThanOrEqual(100);
+    expect(clear(d, t, name, 'O')).toBe(true);
+    for (const other of d.labels) {
+      if (other.id === current.id) continue;
+      const b = labelBox(current);
+      const c = labelBox(other);
+      expect(b.maxX < c.minX || c.maxX < b.minX || b.maxY < c.minY || c.maxY < b.minY).toBe(true);
+    }
+  }
+});

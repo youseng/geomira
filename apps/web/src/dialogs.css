@@ -62,6 +62,36 @@
   line-height: 1.45;
 }
 
+/* Keep a long list of skipped objects from pushing the action row off a phone.
+ * The fieldset still disables every control during a confirmed replacement. */
+.dialog.import-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  inset-block: 0;
+  margin-block: auto;
+  max-height: calc(100dvh - 24px);
+  padding: 16px;
+  scroll-padding-block-end: 112px;
+}
+
+.import-dialog .file-controls {
+  display: contents;
+}
+
+.dialog.import-dialog h2,
+.import-dialog .file-controls > :not(.import-report) {
+  flex: none;
+  margin-block: 0;
+}
+
+.import-dialog .actions-end {
+  position: sticky;
+  bottom: 0;
+  background: var(--panel);
+  padding-top: 8px;
+}
+
 .import-dialog button {
   white-space: normal;
 }
@@ -79,7 +109,19 @@
   color: var(--ok);
 }
 
+@media (max-width: 380px) {
+  .dialog.import-dialog[open] {
+    padding: 12px;
+  }
+
+  .import-counts {
+    gap: 4px 8px;
+    padding-block: 6px;
+  }
+}
+
 .import-report {
+  min-height: min(80px, 25dvh);
   max-height: min(28vh, 14rem);
   overflow: auto;
   overscroll-behavior: contain;

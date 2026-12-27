@@ -14,6 +14,8 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 ### Open GeoGebra drawings and read multiline formulas (ADR-0317)
 
 - **File → GeoGebra Import…** opens supported 2D constructions from a `.ggb` file. Review the import report before replacing your drawing. Save your editable copy as a `.geo` file.
+- Objects hidden by GeoGebra checkboxes stay hidden on import. The report warns about unreadable conditions and drawings that start entirely hidden. Hidden objects remain editable.
+- Long point captions try to stay on the canvas. When several line names would overlap, Geomira looks for a clear spot along each line. Dragged labels keep their chosen offsets.
 - Displayed formulas in **Write-up** now grow to their full height. A single superscript no longer gets a vertical scrollbar.
 
 ### More ways to explore a contest problem (ADR-0316)

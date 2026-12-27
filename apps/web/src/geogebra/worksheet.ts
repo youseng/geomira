@@ -57,21 +57,21 @@ function setOnce<T>(map: Map<string, T>, label: string, record: T): void {
   map.set(label, record);
 }
 
-function notices(root: Element, spreadsheet: boolean): readonly string[] {
+function notices(root: Element, spreadsheet: boolean, customTools: boolean): readonly string[] {
   const warnings: string[] = [];
   if (spreadsheet) warnings.push('Spreadsheet layout and cell behaviour do not carry over.');
   if (root.querySelector('cascell, casSession'))
     warnings.push('CAS calculations do not carry over.');
   if (root.querySelector('ggbscript, javascript, button, script, listener, element[type="button"]'))
     warnings.push('Scripts and button actions are ignored.');
-  if (root.querySelector('macro'))
+  if (customTools || root.querySelector('macro'))
     warnings.push('GeoGebra custom tools are not installed. Their outputs may be skipped.');
   return warnings;
 }
 
 /** Read only direct construction children. A macro, a CAS session and a second view may
  * contain their own objects with the same names. None can supply missing geometry. */
-export function readWorksheet(xml: string): Worksheet {
+export function readWorksheet(xml: string, customTools = false): Worksheet {
   if (/<!\s*(?:doctype|entity)|<\?xml-stylesheet/iu.test(xml))
     throw new Error('XML declarations that can load external content are not supported.');
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
@@ -113,6 +113,6 @@ export function readWorksheet(xml: string): Worksheet {
       Array.from(root.querySelectorAll('macro'), (m) => m.getAttribute('cmdName') ?? ''),
     ),
     spreadsheet,
-    warnings: notices(root, spreadsheet),
+    warnings: notices(root, spreadsheet, customTools),
   };
 }
