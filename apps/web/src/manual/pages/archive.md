@@ -62,7 +62,7 @@ In [ISL 2008 G3](../#examples/isl-2008-g3), open **Text** and find the definitio
 
 Move E along PQ and watch **Objects → Claims**. Try a small drag of A as well. The two positions update with their angle conditions. Check that the quadrilateral stays convex and P and Q stay inside it.
 
-Open [ISL 2014 G5](../#examples/isl-2014-g5) and choose **Statement**. The note below the problem names S and T. **Points → [Move such that](conditions.html)** (press **+**) placed each point once. Keep the diagram as drawn to preserve the conditions. The same note appears below **Write-up** and stays out of the original question when you download it.
+Open [ISL 2014 G5](../#examples/isl-2014-g5) and choose **Statement**. The note below the problem names S and T. **Conditions → [Move such that](conditions.html)** (press **+**) placed each point once. Keep the diagram as drawn to preserve the conditions. The same note appears below **Write-up** and stays out of the original question when you download it.
 
 ![ISL 2014 G5 in the Statement preview with the note for S and T](../manual/placement-note.png 'The point names and the keyboard shortcut appear below the statement. Look in Text for both Move commands.')
 

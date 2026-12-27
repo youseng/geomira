@@ -6,7 +6,7 @@ A construction can have two correct-looking crossings today. After a drag, only 
 
 Use **Point** at a visible crossing to pick that particular point. Use **Intersection** and choose two curves to create all their available new common points. Existing shared points can be reused. Two independent points at the same coordinates can still have different dependencies.
 
-If you already know one common point, choose **Points → Second intersection**. Pick the two curves, then the common point you already know. If your third pick is rejected, keep the curves and try the correct shared point. You can pick by name in **Objects**.
+If you already know one common point, choose **Intersection → Second intersection**. Pick the two curves, then the common point you already know. If your third pick is rejected, keep the curves and try the correct shared point. You can pick by name in **Objects**.
 
 ![The Second intersection card showing first curve, second curve and common point](../manual/pin.png 'The direct form other(a, b, A) takes two curves and a known intersection.')
 

@@ -33,7 +33,7 @@ Long lines wrap in the script editor. Toggle **View → Settings → Wrap script
 Press Ctrl+K (⌘K on Mac) to focus **Find a tool**. Focus the empty field to see recent tools. Search by tool name, another name, identifier or construction operation
 (for example **circumcentre**, **Lemoine point**, **altitude**, **X(8)**, **Nagel point**,
 **perp** or **apply map**). A tool named by the query comes first, then other names and
-initials, then words in the names. Each result shows the tool's icon, group, key, help and
+initials, then words in the names. Each result shows the tool's icon, family, key, help and
 its text form, such as `P = midpoint(A, B)`. A Kimberling centre found by its number or
 name opens the Kimberling tool with that number filled in. A **recipe** (median, altitude,
 Euler line, antipode, midline, medial and orthic triangles, Simson line, Miquel point) names
@@ -49,13 +49,13 @@ Open **Layers → Views** to add questions and private notes. Choose **Present**
 
 ## Make your own tool
 
-Draw the construction once. Select what the tool should make, then choose **Make a tool** in the bar beside it, or **+ Make a tool** above the palette.
+Draw the construction once. Select what the tool should make, then choose **Make a tool** in the bar beside it, or **+ Make a tool** under the palette.
 
 Geomira works out what the tool asks for and lists its steps. Give it a name and check the picture. **Result** marks what appears when you use the tool; the other steps stay hidden. Choose **Ask for P instead** when you want to pick P each time, or choose a number under the steps to ask for that number. Then choose **Save tool**.
 
 Your tool is now under **My tools**. Choose it and pick what it asks for, in order. A number has a field beside the prompt. You can also find it with **Find a tool**, or type it: `c = apollonius(A, B, 3)`.
 
-Choose **My tools**, above the palette or in the **⋯** menu, to change or delete a tool. A change reaches every use in the open figure, and one undo takes it back. A tool saved in this browser is not in your other browsers, but a figure carries the tools it uses. When you open someone's figure, **Keep in my tools** saves its tool. To turn one use into ordinary objects, select it and choose **Expand to steps**.
+Choose **My tools**, under the palette or in the **⋯** menu, to change or delete a tool. A change reaches every use in the open figure, and one undo takes it back. A tool saved in this browser is not in your other browsers, but a figure carries the tools it uses. When you open someone's figure, **Keep in my tools** saves its tool. To turn one use into ordinary objects, select it and choose **Expand to steps**.
 
 ### Start from an example
 
@@ -105,7 +105,7 @@ Saved files and shared links carry the commands of a figure. Change a line of th
 
 ## Trace a point or a line
 
-Choose **Points → Trace** or press `*`. Pick a dependent point, then the point that moves. If the moving point is free, also choose an independent path. **+ Target** or Shift-click adds another output to the same sweep. Pick a line to draw its envelope. You can also pick the objects in **Move** first, with the moving point last. **Draw trace** creates one named object per target in one undoable edit. Drawing leaves the moving point in place.
+Choose **Conditions → Trace** or press `*`. Pick a dependent point, then the point that moves. If the moving point is free, also choose an independent path. **+ Target** or Shift-click adds another output to the same sweep. Pick a line to draw its envelope. You can also pick the objects in **Move** first, with the moving point last. **Draw trace** creates one named object per target in one undoable edit. Drawing leaves the moving point in place.
 
 For example, open **IMO 2018 P1** and enter this in the command bar.
 
@@ -167,7 +167,7 @@ Check the other hypotheses, such as the order of points, against the statement.
 
 Type `claim angle ABC = angle DEF` for matching arcs, `claim ∠ABC = 60°` for a fixed angle, `claim AB = CD` for matching ticks, or `claim ABCD cyclic` for a dashed circle. Entering a claim shows its statement and current result for three seconds. **Objects → Claims** keeps each statement and its **True**, **False** or **Undefined** result available for the current figure. Undefined results include a reason. Each claim has its own timer. Its message returns when its result changes, including during a drag. Opening a saved figure restores its marks quietly. A false claim keeps its marks so you can see how the geometry differs. An undefined result can occur when a needed point or angle degenerates. The marks follow the construction through dragging and reopening and appear in figure exports.
 
-To adjust a free point, choose **Points → Move such that** or search for **snap point**. Enter one condition, then use **Add condition** for up to four in total. Use **×** to remove a row. In the command bar, join conditions with `and`. Try this in **IMO 2026 P2** after dragging K a short distance.
+To adjust a free point, choose **Conditions → Move such that** or search for **snap point**. Enter one condition, then use **Add condition** for up to four in total. Use **×** to remove a row. In the command bar, join conditions with `and`. Try this in **IMO 2026 P2** after dragging K a short distance.
 
 ```text
 Move K such that angle KBA = angle ACL and angle LBK = angle LNC and angle LCK = angle BMK
@@ -183,21 +183,23 @@ Choose **Plot conditions** in the dialog. The construction fades while each locu
 
 Click or drag near a curve or crossing, then choose **Snap point**. The numerical search covers the visible area and can miss positions. Geomira checks all conditions on the rebuilt figure, reports each error and saves the coordinates as one undoable edit. Dragging the point later can change the measurements.
 
-The complete grouped palette stays available. Its groups follow the task: **Points**,
-**Lines**, **Circles**, **Triangle** (each centre beside its circle: O and the circumcircle,
-I and the incircle, Iₐ and the excircle, N and the nine-point circle; K beside the
-symmedian; the bisectors, the isogonal conjugate and Kimberling centres), **Two circles**
-(radical axis and centre, similitude centres, tangents), **Maps** (every transformation,
-the √(bc) inversions included), **Projective Geometry**, **Marks** and **Measure**. Click a
-group's heading to fold it; a folded group still shows its active tool, and the folded
-groups are remembered. Tab enters the palette's last focused tool or heading once, then
-leaves the palette. Up/Down move within the desktop toolbar; Left/Right follow the phone
-strip; Home/End go to its ends. Native text-field arrows continue to edit text.
+The palette has twenty buttons, each for a family of related tools: Move, Point, Intersection,
+Midpoint, Segment, Line, Perpendicular, Foot, Angle bisector, Circle, Triangle centers, Triangle
+circles, Tangent, Transform, Inversion, Conic, Projective, Conditions, Marks and Measure. A button
+shows the tool you last used in its family, and a click starts it. For the others, open the
+button's menu: click the small arrow at its right edge, click the button again, or right-click it.
+On a touch screen tap the button again or hold it. The menu shows each tool's icon, name and key.
+The buttons keep their place while you work, and this browser remembers what each one shows.
 
-In **Circles**, use **Ellipse** (`)`) or **Hyperbola** (`>`) with two foci and a through point.
+Tab enters the palette once, at its last focused button. Up/Down move within the desktop toolbar
+and Right opens a menu; on a phone Left/Right follow the strip and Up opens it. Home/End go to the
+ends. In a menu use Up/Down and Enter, and Escape to leave. Native text-field arrows continue to
+edit text.
+
+In **Conic**, use **Ellipse** (`)`) or **Hyperbola** (`>`) with two foci and a through point.
 **Parabola** (`<`) takes a focus and the supporting line of its directrix in either order.
 **Focus** (`&`) selects the defining points or constructs the finite foci in one edit.
-For **Arc midpoint** (`|`), pick one circular arc or pick a circle with two endpoints for the
+**Arc midpoint** (`|`) is in **Circle**. Pick one circular arc or pick a circle with two endpoints for the
 shorter arc. For a diameter or to choose the longer arc, use **Arc (3 points)** first or
 enter `arc_midpoint(c,A,B,P)` to specify the arc through P. See the
 [curve examples](https://youseng.github.io/geomira/docs/circles.html).
@@ -209,10 +211,11 @@ steps and a refused name in Properties stay until you close them. Messages that 
 action, such as recovery, an update or an internal error, stay above the workspace.
 
 Rest the pointer on a tool, or move the keyboard focus to it, to see its **tool card**: what
-it builds, its key and group, what to pick in order and its text form. Right-click a tool,
-press Shift+F10 or hold it on a touch screen to keep the card open. **Use tool** chooses it,
+it builds, its key and family, what to pick in order and its text form. In a menu, right-click a
+tool, press Shift+F10 or hold it on a touch screen to keep the card open. Move, Midpoint and Foot
+have no menu, so do the same on their buttons. **Use tool** chooses it,
 and **Pin to quick bar** keeps it in the **Quick bar** above the palette (at the start of
-the strip on a phone), next to the tools you used recently. Escape or a press elsewhere
+the strip on a phone). The empty **Find a tool** field lists the tools you used recently. Escape or a press elsewhere
 closes the card.
 
 While a tool waits for a line, circle, conic or polygon side, the canvas rings the objects
@@ -230,7 +233,7 @@ drawing.
 object that you can drag. Rest the pointer on a row to ring the object and the ones it is built
 from. With eight or more objects, use **Find an object** to search by name, kind or definition.
 
-Choose **Show names** at the top of the palette to see each tool's name beside its icon. The tool
+Choose **Show names** at the bottom of the palette to see each tool's name beside its icon. The tool
 card shows where to click on a small example and what appears.
 
 When a new point lands outside the canvas, the drawing is fitted. After you zoom or pan, the view

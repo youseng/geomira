@@ -1,5 +1,55 @@
 # STATUS
 
+## The palette as twenty family buttons (ADR-0315) • NOT ACCEPTED (CI pending)
+
+### Done
+
+- The palette has 20 buttons in place of 82. Each stands for a family of tools and opens a menu of them. Every tool is in exactly one family and every family lies inside one of the older groups → `packages/editor/test/tool-families.test.ts`.
+- A button shows the active tool of its family, else the last one used there, else the first. The last tools are read back validated from this browser's preferences → `apps/web/test/palette-notices.test.tsx`.
+- The arrow, a second click, a right click, a held touch and the keyboard open the menu. A press on the canvas closes it and still counts as the pick. A key or a search changes the button too, over a reload, and no button moves → `apps/web/e2e/palette-families.spec.ts`.
+- With nothing pinned and no own tools, the whole palette is in view at 1366 × 768 and 1366 × 630 → `apps/web/e2e/palette-families.spec.ts`.
+- Pinning from a menu's row, with recent tools only in the empty **Find a tool** field → `apps/web/e2e/palette-workspace.spec.ts`.
+- Search, tool cards and the manual's reference name the family where a tool is found → `apps/web/test/discovery-commands.test.tsx`, `apps/web/e2e/flows-findtools.spec.ts`.
+- A pass over the rest of the interface (ADR-0315, decisions 9 to 13): zoom control, command-line focus, panel divider, selected rows, link colour and first-use card. These are looks only. The screenshot baselines cover the ones in view and I reviewed light, dark, tablet and phone screenshots by eye.
+
+### Not done
+
+- Four manual pictures are retaken (`pin`, `recipe-steps`, `number`, `phone`). The other pictures that include the palette still show the old one beside their figure. The text of the pages is up to date.
+- Firefox and WebKit are not installed on the machine that ran the checks below. Only CI covers them.
+- The baselines and `apps/web/public/screenshots/main-desktop.png` still show the old palette. They are taken from the CI render of this branch.
+
+### Known bugs
+
+- On the checking machine these fail with and without this change: `document-files` (named duplicate), `present-visual-coach` desktop, `present-visual` mobile, `flows-design` claim field width and `flows-review` canvas pixel ratio. The base revision passed CI, so they come from this machine.
+
+### Uncertain
+
+None. No mathematics changed.
+
+### Changed frozen tests
+
+All under [ADR-0315](adr/0315-palette-families.md). Checks that a tool exists, is named and described, and builds the right object are kept and read through the menus.
+
+- `packages/editor/test/exports.test.ts`: the new module's names.
+- `apps/web/test/design.test.tsx`: every tool once, now in the menus.
+- `apps/web/test/palette-notices.test.tsx`: the tests of folding are replaced by tests of the families, since folding is gone.
+- `apps/web/test/discovery-commands.test.tsx`: two searches follow the families.
+- `apps/web/e2e/helpers.ts`: `tool()` opens the menu when the button shows another tool.
+- `apps/web/e2e/`: `flows-findtools`, `palette-workspace`, `workspace-layout`, `flows-centers`, `flows-projective`, `flows-design`, `design-mobile`, `discovery-interface` and `placement-notes` specs, for the new places and names.
+
+### Acceptance command output
+
+- `pnpm typecheck`, `pnpm lint` and `pnpm depcruise` passed.
+- `pnpm exec vitest run --shard=1/2` `Test Files 496 passed (496)`, `Tests 4341 passed (4341)`
+- `pnpm exec vitest run --shard=2/2` `Test Files 496 passed (496)`, `Tests 6538 passed (6538)`
+- `pnpm rules`: `test-count: 10879 tests, floor 4863`. All rules passed but `add-only`, which could not run in a shallow clone.
+- Public build, Chromium desktop, phone and file: 999 passed, 9 failed. Six are the machine's failures above, two are the `public-layout` baselines, one is `release-download`, whose packaging step was not run.
+- Internal build, design, flows, palette, workspace and drawer suites: 238 passed, 6 failed. Three are baselines, two are the machine's, and the last named a button that is now in a menu. That test is updated and passes.
+
+### Requests
+
+- Please try the new palette on a classroom laptop and a phone before merging. The families and their order are one table in `packages/editor/src/tool-families.ts`.
+
 ## Malaysian classroom walkthroughs (ADR-0314) • ACCEPTED
 
 ### Done
