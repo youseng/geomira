@@ -8,6 +8,7 @@
 - Stored and deflated archives have size, checksum and structure checks → `apps/web/test/geogebra-archive.test.ts`.
 - Resolve live dependencies, angle units, selectors and marks. Reopen the result through the ordinary reader and test edits → `apps/web/test/geogebra-convert.test.ts`, `geogebra-commands.test.ts` and `geogebra-command-cases.test.ts`.
 - Expand MathML vertically and keep horizontal overflow on the wrapper → `apps/web/e2e/writeup.spec.ts`.
+- Keep automatic labels off point dots where possible, including dots without names. Retain deliberate offsets → `packages/scene/test/imported-labels.test.ts`. See the [layout check](geogebra-samples.md#visual-spacing) for residual contacts on dense figures.
 - In a separate interoperability exercise, all 31 worksheets from [four public collections](geogebra-samples.md) opened. Of 988 objects, 981 imported. G in China MO 2020 P2 had non-finite saved coordinates. Six hidden pen strokes in USEMO 2019 P1 were skipped. An independent exercise made 158 small free-point edits and 134 glider edits. All 134 glider positions passed the incidence and path bounds checks.
 
 ### Not done
@@ -35,13 +36,33 @@ The local combined run passed 97 tests. The 8 MiB stream test took 6.08 seconds 
       Tests  27 passed (27)
 ```
 
+Local reruns after adding inline paths and label spacing. The two Playwright results cover the picker and the formula display in desktop and mobile Chromium.
+
+```text
+apps/web/test/geogebra
+ Test Files  5 passed (5)
+      Tests  115 passed (115)
+
+packages/scene/test/*label*.test.ts packages/scene/test/angle-spacing.test.ts packages/export/test/snapshots.test.ts
+ Test Files  12 passed (12)
+      Tests  72 passed (72)
+
+e2e/geogebra-import.spec.ts
+  12 passed (6.9m)
+
+e2e/writeup.spec.ts (vertical overflow)
+  2 passed (7.4m)
+```
+
+A separate check ran the same renderer on 1,060 contest figures at five sizes. All 43,480 labels stayed on the surface and clear of one another and of visible points.
+
 Full verification pending.
 
 ### Requests
 
 None.
 
-## Contest constructions and their hypotheses (ADR-0316) • NOT ACCEPTED
+## Contest constructions and their hypotheses (ADR-0316) • ACCEPTED
 
 ### Done
 
@@ -88,7 +109,44 @@ e2e/contest-variants.spec.ts
   2 passed (48.5s)
 ```
 
-Full verification pending.
+For [87025c1c](https://github.com/youseng/geomira/pull/87), merged in 29cd0d8b. Output excerpts from the full pull request run follow.
+
+[pnpm verify](https://github.com/youseng/geomira/actions/runs/52098062860/job/161092277768)
+
+```text
+All matched files use Prettier code style!
+✔ no dependency violations found (1681 modules, 10289 dependencies cruised)
+ok   tolerance: 4433 files scanned, 0 violation(s)
+ok   file-length: 4433 files scanned, 0 violation(s)
+ok   test-count: 12231 tests, floor 4863, 0 violation(s)
+ok   disabled-tests: 4433 files scanned, 0 violation(s)
+ok   add-only: frozen tests compared with run-16c, 0 violation(s)
+ok   forbidden-words: 4433 files scanned, 0 violation(s)
+ Test Files  1022 passed (1022)
+      Tests  12231 passed (12231)
+   Duration  1241.41s (transform 55.96s, setup 0ms, import 701.76s, tests 2648.14s, environment 153ms)
+All files          |   95.54 |    90.33 |   99.12 |   98.13 |
+```
+
+[Public browsers, offline copy and PWA](https://github.com/youseng/geomira/actions/runs/52098062860/job/161092278054)
+
+```text
+  ✓   895 [desktop] › e2e/contest-variants.spec.ts:4:1 › a different construction keeps the question and opens with its own instructions (2.6s)
+  ✓   554 [mobile] › e2e/contest-variants.spec.ts:4:1 › a different construction keeps the question and opens with its own instructions (2.4s)
+  1945 passed (56.5m)
+```
+
+[Internal browser run](https://github.com/youseng/geomira/actions/runs/52098062860/job/161092278178)
+
+```text
+  1751 passed (44.4m)
+```
+
+[Export checks](https://github.com/youseng/geomira/actions/runs/52098062860/job/161092278204)
+
+```text
+89 inputs: 83 compiled and checked, 6 random documents refused by exportFrame, 0 failed
+```
 
 ### Requests
 

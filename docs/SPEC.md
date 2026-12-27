@@ -582,6 +582,8 @@ replacement. Preserve dependencies and verify saved geometry, including selector
 branches. Skip unsupported dependencies transitively. Never execute embedded code.
 Import uses the same recovery and replacement guards as Open. Downloads remain
 `.geo` files. The limits and supported cases are in `docs/document-files.md`.
+Automatic point names and angle values avoid covering visible points where
+space permits. Explicit label offsets take precedence.
 Displayed Write-up formulas take their natural height, with only horizontal overflow
 handled by a surrounding box.
 
