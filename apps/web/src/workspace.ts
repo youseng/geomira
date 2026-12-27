@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CSSProperties, Dispatch, SetStateAction } from 'react';
+import type { ToolId } from '@geomira/editor/tool-state';
+import { toolFamily } from '@geomira/editor/tool-families';
 import type { Tab } from './panel-types';
 import {
-  MAX_FOLDED,
   MAX_PINNED,
   MAX_RECENT,
   panelWidth,
@@ -40,32 +41,17 @@ export function useViewport() {
   }, []);
   return view;
 }
-/**
- * Pins a tool to the quick bar or unpins it (ADR-0089); folds a palette group to its heading or
- * opens it (ADR-0091).
- */
+/** Pins a tool to the quick bar or unpins it (ADR-0089); shows or hides the tools' names. */
 function useToggles(setPrefs: Dispatch<SetStateAction<WorkspacePrefs>>) {
-  const toggle = useCallback(
-    (key: 'pinned' | 'folded', id: string, max: number) => {
+  const togglePin = useCallback(
+    (id: string) => {
       setPrefs((old) => {
-        const next = { ...old, [key]: toggled(old[key], id, max) };
+        const next = { ...old, pinned: toggled(old.pinned, id, MAX_PINNED) };
         writeWorkspace(next);
         return next;
       });
     },
     [setPrefs],
-  );
-  const togglePin = useCallback(
-    (id: string) => {
-      toggle('pinned', id, MAX_PINNED);
-    },
-    [toggle],
-  );
-  const toggleFold = useCallback(
-    (group: string) => {
-      toggle('folded', group, MAX_FOLDED);
-    },
-    [toggle],
   );
   const toggleNames = useCallback(() => {
     setPrefs((old) => {
@@ -74,7 +60,15 @@ function useToggles(setPrefs: Dispatch<SetStateAction<WorkspacePrefs>>) {
       return next;
     });
   }, [setPrefs]);
-  return { togglePin, toggleFold, toggleNames };
+  return { togglePin, toggleNames };
+}
+/** The table with `id` as its family's last tool; the same table when it already is. */
+export function withUsed(
+  used: WorkspacePrefs['used'],
+  id: ToolId,
+): Readonly<Record<string, string>> {
+  const family = toolFamily(id);
+  return family === undefined || used[family] === id ? used : { ...used, [family]: id };
 }
 export function useWorkspace() {
   const [prefs, setPrefs] = useState(readWorkspace);
@@ -101,7 +95,17 @@ export function useWorkspace() {
       return next;
     });
   }, []);
-  const { togglePin, toggleFold, toggleNames } = useToggles(setPrefs);
+  /** The tool its palette button shows from now on (ADR-0315), however it was chosen. */
+  const rememberUsed = useCallback((id: ToolId) => {
+    setPrefs((old) => {
+      const used = withUsed(old.used, id);
+      if (used === old.used) return old;
+      const next = { ...old, used };
+      writeWorkspace(next);
+      return next;
+    });
+  }, []);
+  const { togglePin, toggleNames } = useToggles(setPrefs);
   const style: CSSProperties & Record<string, string> = {
     '--sidebar-width': `${String(panelWidth(prefs.width, view.width))}px`,
     '--palette-width': prefs.toolNames ? '196px' : '124px',
@@ -119,7 +123,7 @@ export function useWorkspace() {
     dismissGuide,
     remember,
     togglePin,
-    toggleFold,
+    rememberUsed,
     toggleNames,
     toolsExpanded,
     setToolsExpanded,

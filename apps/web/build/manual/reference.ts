@@ -3,7 +3,7 @@ import type { MarkdownIt } from 'markdown-it';
 import { keyCap } from '@geomira/editor/tool-groups';
 import { searchTools, KIMBERLING_NAMES, RECIPES, TOOL_ALIASES } from '@geomira/editor/tool-search';
 import type { ToolUI } from '@geomira/editor/tools';
-import { AVAILABLE_GROUPS, availableHelp } from '../../src/available-tools';
+import { AVAILABLE_GROUPS, availableHelp, familyOf } from '../../src/available-tools';
 import { BOARD_KEYS, shortcut } from '../../src/present/keymap';
 import type { Result } from './pages';
 
@@ -84,6 +84,12 @@ function picks(t: ToolUI) {
   return order + field + pair + map;
 }
 
+/** The palette button to look under, when it is not the tool's own (ADR-0315). */
+function place(t: ToolUI) {
+  const label = familyOf(t.id)?.label ?? t.label;
+  return label === t.label ? '' : `<p>In the palette under <b>${escape(label)}</b>.</p>`;
+}
+
 export function paletteTable(search: Result[]) {
   const cards = AVAILABLE_GROUPS.map((group) => {
     const body = group.tools
@@ -100,7 +106,7 @@ export function paletteTable(search: Result[]) {
         });
         return `<section class="tool-entry" id="${id}">
      <h3>${escape(t.label)} <kbd>${escape(keyCap(t.key))}</kbd></h3>
-     <p>${escape(t.help)}</p>${picks(t)}
+     <p>${escape(t.help)}</p>${place(t)}${picks(t)}
      ${TOOL_ALIASES[t.id].length ? '<p class="aliases">Also found under ' + TOOL_ALIASES[t.id].map(escape).join(' · ') + '</p>' : ''}
      <div class="related"><a href="${guide}.html">How to use it</a>${link}</div></section>`;
       })

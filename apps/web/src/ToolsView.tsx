@@ -4,7 +4,7 @@ import type { Discover } from './discovery-commands';
 import { MyTools } from './MyTools';
 import { QuickBar } from './QuickBar';
 import type { EditorStore } from './store';
-import { Palette } from './ToolBar';
+import { Palette } from './Palette';
 import { ToolCard } from './ToolCard';
 import type { OwnTools } from './use-own-tools';
 import type { ToolUiState } from './use-tool-ui';
@@ -14,8 +14,8 @@ import { useViewport, type Workspace } from './workspace';
 const Tools = memo(Palette);
 
 /**
- * The palette with the quick bar above it (ADR-0089); both open the tool card. Its groups fold
- * (ADR-0091), kept in the workspace preferences.
+ * The palette with the quick bar above it (ADR-0089); both open the tool card. The tool each
+ * family's button shows is kept in the workspace preferences (ADR-0315).
  */
 export function ToolsView(p: {
   store: EditorStore;
@@ -26,7 +26,7 @@ export function ToolsView(p: {
   own: OwnTools;
 }) {
   const { store, state, tools } = p;
-  const { prefs, toggleFold, toggleNames } = p.workspace;
+  const { prefs, toggleNames } = p.workspace;
   const horizontal = useViewport().width <= 760;
   const { quick: items, control, choose } = tools;
   const quick = useMemo(
@@ -64,8 +64,8 @@ export function ToolsView(p: {
       quick={quick}
       own={own}
       onDiscover={p.onDiscover}
-      folded={prefs.folded}
-      onFold={toggleFold}
+      used={prefs.used}
+      cardHeld={tools.card?.sticky === true}
       names={prefs.toolNames && !horizontal}
       {...(horizontal ? {} : { onNames: toggleNames })}
     />

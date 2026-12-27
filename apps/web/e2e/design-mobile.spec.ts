@@ -50,10 +50,10 @@ test('nothing is clipped: top bar, tabs, tool strip, command line, drawer', asyn
   const strip = page.locator('.palette');
   await inside(page, '.palette');
   expect(await strip.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
-  await expect(page.getByRole('group', { name: 'Points' })).toBeVisible();
-  const last = page.getByRole('button', { name: 'Claim', exact: true });
+  await expect(page.getByRole('group', { name: 'Point', exact: true })).toBeVisible();
+  const last = page.getByRole('button', { name: 'Distance', exact: true });
   await last.scrollIntoViewIfNeeded();
-  await inside(page, '.palette [role="toolbar"] [aria-label="Measure / Claim"] .tool');
+  await inside(page, '.palette [role="toolbar"] [aria-label="Measure"] .tool');
   // ADR-0074: panels occupy ordinary page flow. Native scrolling reaches their complete
   // controls; opening/closing a sheet changes layout without changing geometry or viewport.
   await tab(page, 'Text');

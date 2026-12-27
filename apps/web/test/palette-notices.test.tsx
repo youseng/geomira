@@ -1,83 +1,125 @@
 /**
- * ADR-0091: the palette's groups fold to their heading and keep one tab stop; folded groups are
- * remembered and validated on read; a notice closes itself after its time unless it is held,
+ * ADR-0315: the palette's families keep one tab stop, show their active or last used tool, and
+ * that tool is remembered and validated on read. ADR-0091: a notice closes itself after its time unless it is held,
  * sticky, an error or has diagnostics.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { createEditor } from '@geomira/editor/state';
+import type { ToolId } from '@geomira/editor/tool-state';
 import { emptyDocument } from '@geomira/kernel/document';
 import { createRegistry } from '@geomira/kernel/registry';
-import { AVAILABLE_GROUPS } from '../src/available-tools';
+import { AVAILABLE_FAMILIES } from '../src/available-tools';
 import { NOTICE_MAX_MS, NOTICE_MS, NoticeTimer, noticeLife } from '../src/notice-life';
 import type { Notice } from '../src/store';
 import { EditorStore } from '../src/store';
 import { recipeNotice } from '../src/tool-actions';
 import { searchHits } from '../src/tool-search';
 import { Palette } from '../src/ToolBar';
+import { CardController } from '../src/tool-card';
+import { withUsed } from '../src/workspace';
 import { commitPendingName } from '../src/use-style-card';
-import { MAX_FOLDED, readWorkspace, toggled } from '../src/workspace-prefs';
+import { MAX_USED, readWorkspace, toggled } from '../src/workspace-prefs';
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function palette(folded: readonly string[]) {
+function palette(used: Readonly<Record<string, string>> = {}, tool: ToolId = 'move') {
   const store = new EditorStore({ registry: createRegistry() }, () => undefined);
-  const state = createEditor(emptyDocument(), store.env);
-  return renderToString(
-    <Palette store={store} state={state} folded={folded} onFold={() => undefined} />,
-  );
+  const state = { ...createEditor(emptyDocument(), store.env), tool };
+  return renderToString(<Palette store={store} state={state} used={used} />);
 }
 
-/** The html of one group, from its opening tag to the next group's. */
-function groupHtml(html: string, label: string): string {
-  const start = html.indexOf(`role="group" aria-label="${label}"`);
-  const next = html.indexOf('role="group"', start + 1);
-  return html.slice(start, next < 0 ? undefined : next);
+/** The tool a family's button shows, and whether it is pressed. */
+function face(html: string, family: string) {
+  const m = new RegExp(
+    `data-family="${family}" data-tool="([a-z_0-9]+)" tabindex="-?[01]" aria-pressed="(true|false)"`,
+    'u',
+  ).exec(html);
+  return [m?.[1], m?.[2]];
 }
 
-describe('folding palette groups', () => {
-  it('a folded group shows its heading and only its active tool', () => {
-    const html = palette(['points', 'lines']);
-    const points = groupHtml(html, 'Points');
-    expect(points).toContain('data-fold="points" aria-expanded="false"');
-    expect(points).toContain('data-tool="move"');
-    expect(points).not.toContain('data-tool="point"');
-    expect(groupHtml(html, 'Lines')).not.toContain('data-tool=');
-    const triangle = groupHtml(html, 'Triangle');
-    expect(triangle).toContain('data-fold="triangle" aria-expanded="true"');
-    expect(triangle.match(/data-tool=/gu)).toHaveLength(16);
+describe('the palette’s families (ADR-0315)', () => {
+  it('a button shows its active tool, else the last one used, else the first', () => {
+    expect(face(palette(), 'centers')).toEqual(['circumcenter', 'false']);
+    expect(face(palette({ centers: 'incenter' }), 'centers')).toEqual(['incenter', 'false']);
+    expect(face(palette({ centers: 'incenter' }, 'centroid'), 'centers')).toEqual([
+      'centroid',
+      'true',
+    ]);
   });
 
-  it('headings and tools share one tab stop, whatever is folded', () => {
-    for (const folded of [[], ['points'], AVAILABLE_GROUPS.map((g) => g.id)])
-      expect(palette(folded).match(/tabindex="0"/gu), folded.join()).toHaveLength(1);
+  it('a stored tool of another family, or none, is ignored', () => {
+    for (const id of ['line', 'no_such_tool', 'own'])
+      expect(face(palette({ centers: id }), 'centers')[0]).toBe('circumcenter');
   });
 
-  it('every group heading is a fold button named by the group', () => {
-    const html = palette([]);
-    for (const g of AVAILABLE_GROUPS)
-      expect(html).toMatch(new RegExp(`data-fold="${g.id}"[^>]*>${g.label}</button>`, 'u'));
+  it('the buttons share one tab stop, whatever is shown', () => {
+    for (const used of [{}, { circle: 'arc' }])
+      expect(palette(used).match(/tabindex="0"/gu)).toHaveLength(1);
   });
 
-  it('a toggle adds a group last or removes it; the oldest goes past the most', () => {
+  it('only a family of several tools has a menu', () => {
+    const html = palette();
+    const many = AVAILABLE_FAMILIES.filter((f) => f.tools.length > 1);
+    expect(html.match(/aria-haspopup="menu" aria-expanded="false"/gu)).toHaveLength(many.length);
+    expect(html.match(/class="menu-arrow"/gu)).toHaveLength(many.length);
+    expect(AVAILABLE_FAMILIES.filter((f) => f.tools.length === 1).map((f) => f.id)).toEqual([
+      'move',
+      'midpoint',
+      'foot',
+    ]);
+  });
+
+  it('the last tools are read back validated: a table of strings, at most MAX_USED', () => {
+    const read = (used: unknown) => {
+      vi.stubGlobal('localStorage', { getItem: () => JSON.stringify({ used }) });
+      return readWorkspace().used;
+    };
+    expect(read({ centers: 'incenter', line: 7, circle: null })).toEqual({ centers: 'incenter' });
+    for (const bad of [null, 'incenter', ['incenter'], 3]) expect(read(bad)).toEqual({});
+    const many = Object.fromEntries(
+      Array.from({ length: MAX_USED + 4 }, (_, i) => [`f${String(i)}`, 'line']),
+    );
+    expect(Object.keys(read(many))).toHaveLength(MAX_USED);
+  });
+
+  it('remembers a tool under its family and keeps the table when nothing changes', () => {
+    const used = { circle: 'arc' };
+    expect(withUsed(used, 'incenter')).toEqual({ circle: 'arc', centers: 'incenter' });
+    expect(withUsed(used, 'arc')).toBe(used);
+    expect(withUsed(used, 'own')).toBe(used);
+  });
+
+  it('a toggle adds an id last or removes it; the oldest goes past the most', () => {
     expect(toggled([], 'maps', 3)).toEqual(['maps']);
     expect(toggled(['points', 'maps'], 'maps', 3)).toEqual(['points']);
     expect(toggled(['a', 'b', 'c'], 'd', 3)).toEqual(['b', 'c', 'd']);
   });
 
-  it('folded groups are read back validated: strings only, once each, at most MAX_FOLDED', () => {
-    const many = Array.from({ length: MAX_FOLDED + 4 }, (_, i) => `g${String(i)}`);
-    vi.stubGlobal('localStorage', {
-      getItem: () => JSON.stringify({ folded: ['maps', 7, 'maps', null, ...many] }),
-    });
-    const folded = readWorkspace().folded;
-    expect(folded[0]).toBe('maps');
-    expect(folded).toHaveLength(MAX_FOLDED);
-    expect(new Set(folded).size).toBe(folded.length);
-    vi.stubGlobal('localStorage', { getItem: () => JSON.stringify({ folded: 'maps' }) });
-    expect(readWorkspace().folded).toEqual([]);
+  it('what would keep a card opens the menu of a family’s button instead', () => {
+    const shown: unknown[] = [];
+    const timers: (() => void)[] = [];
+    const card = new CardController(
+      (f) => {
+        timers.push(f);
+        return () => undefined;
+      },
+      (c) => shown.push(c),
+    );
+    const opened: HTMLElement[] = [];
+    const el = {} as unknown as HTMLElement;
+    const h = card.bindMenu('circle', (from) => opened.push(from));
+    const event = { currentTarget: el, preventDefault: () => undefined };
+    h.onContextMenu(event as never);
+    h.onKeyDown({ ...event, key: 'F10', shiftKey: true } as never);
+    expect(opened).toEqual([el, el]);
+    h.onPointerDown({ ...event, pointerType: 'touch', clientX: 0, clientY: 0 } as never);
+    timers.at(-1)?.();
+    expect(opened).toHaveLength(3);
+    expect(card.takeClick()).toBe(true);
+    expect(shown.every((c) => c === null)).toBe(true);
   });
 });
 

@@ -1,5 +1,6 @@
 import { escape as escapeHtml } from '../build/manual/reference';
-import { AVAILABLE_GROUPS } from '../src/available-tools';
+import { AVAILABLE_FAMILIES } from '../src/available-tools';
+import { FamilyMenu } from '../src/FamilyMenu';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createEditor } from '@geomira/editor/state';
@@ -23,17 +24,43 @@ const state = createEditor(emptyDocument(), store.env);
 describe('the tool palette', () => {
   const html = renderToString(<Palette store={store} state={state} />);
 
-  it('is the toolbar "Tools" with every tool once, named by its label, in its group', () => {
+  it('is the toolbar "Tools" with a button for each family, named by its first tool', () => {
     expect(html).toContain('role="toolbar" aria-label="Tools"');
+    expect(html.match(/data-family=/gu)).toHaveLength(AVAILABLE_FAMILIES.length);
+    for (const f of AVAILABLE_FAMILIES) {
+      const face = f.tools[0];
+      if (face === undefined) throw new Error(f.id);
+      expect(html).toContain(`role="group" aria-label="${f.label}"`);
+      expect(html.split(`<span class="sr-only">${face.label}</span>`)).toHaveLength(2);
+      const expected = `${face.label}: ${face.help} (key ${keyCap(face.key)})`;
+      expect(html).toContain(`aria-description="${escapeHtml(expected)}"`);
+    }
+  });
+
+  it('has every tool once, in its family’s menu, named by its label and described', () => {
+    const from = {} as unknown as HTMLElement;
+    const menus = AVAILABLE_FAMILIES.map((family) =>
+      renderToString(
+        <FamilyMenu
+          {...{ family, from, current: family.tools[0]?.id, horizontal: false, card: undefined }}
+          cardHeld={false}
+          onChoose={() => undefined}
+          onClose={() => undefined}
+        />,
+      ),
+    );
+    menus.forEach((menu, i) => {
+      expect(menu).toContain(`role="menu" aria-label="${AVAILABLE_FAMILIES[i]?.label ?? '?'}"`);
+      expect(menu.match(/aria-checked="true"/gu)).toHaveLength(1);
+    });
+    const all = menus.join('');
     for (const t of TOOLS.filter((t) => t.id !== 'claim')) {
-      expect(html.split(`<span class="sr-only">${t.label}</span>`)).toHaveLength(2);
+      expect(all.split(`<span class="name">${t.label}</span>`)).toHaveLength(2);
       // ADR-0089: the tool card replaces the title tooltip; the same text describes the button.
       // ADR-0307: punctuation shortcut keys are escaped in server-rendered HTML.
       const expected = `${t.label}: ${t.help} (key ${keyCap(t.key)})`;
-      expect(html).toContain(`aria-description="${escapeHtml(expected)}"`);
+      expect(all).toContain(`aria-description="${escapeHtml(expected)}"`);
     }
-    for (const g of AVAILABLE_GROUPS)
-      expect(html).toContain(`role="group" aria-label="${g.label}"`);
   });
 
   it('marks the active tool pressed', () => {
@@ -69,7 +96,7 @@ describe('the tool palette', () => {
       ).map(corner),
     ).toEqual(['G', 'O', 'I', 'H', 'N', 'Iₐ']);
     expect(corner('circle3')).toBeUndefined();
-    expect(html).toContain('<span class="k" aria-hidden="true">⇧N</span>');
+    expect(html).toContain('<span class="k" aria-hidden="true">⇧W</span>');
     expect(html).toContain('<span class="k" aria-hidden="true">2</span>');
   });
 });

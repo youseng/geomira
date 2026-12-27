@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickWorld, command, expectLines, openApp, text, tool } from './helpers';
+import { clickWorld, command, expectLines, openApp, text, tool, toolRow } from './helpers';
 
 /**
  * ADR-0016 decisions 21, 23: the Triangle group (ADR-0091) and its circles, built by clicks: the
@@ -34,7 +34,9 @@ test('the circumcenter O and the incircle ω by clicks; the same text as by comm
   browser,
 }) => {
   const errors = await openApp(page);
-  const centers = page.getByRole('group', { name: 'Triangle', exact: true });
+  // ADR-0315: the centers are in one menu and the triangle's circles in the next.
+  await toolRow(page, 'Circumcenter');
+  const centers = page.getByRole('menu', { name: 'Triangle centers', exact: true });
   for (const name of [
     'Centroid',
     'Circumcenter',
@@ -43,10 +45,13 @@ test('the circumcenter O and the incircle ω by clicks; the same text as by comm
     'Nine-point center',
     'Excenter',
   ])
-    await expect(centers.getByRole('button', { name, exact: true })).toBeVisible();
-  const circles = page.getByRole('group', { name: 'Triangle', exact: true });
+    await expect(centers.getByRole('menuitemradio', { name, exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await toolRow(page, 'Circumcircle');
+  const circles = page.getByRole('menu', { name: 'Triangle circles', exact: true });
   for (const name of ['Circumcircle', 'Incircle', 'Excircle', 'Nine-point circle'])
-    await expect(circles.getByRole('button', { name, exact: true })).toBeVisible();
+    await expect(circles.getByRole('menuitemradio', { name, exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
 
   await tool(page, 'Circumcenter');
   for (const [x, y] of CLICKS) await clickWorld(page, x, y);

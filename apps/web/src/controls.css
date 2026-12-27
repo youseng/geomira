@@ -26,6 +26,13 @@
   outline-offset: 1px;
 }
 
+/* A link in the page's text: the accent, underlined finely, never the browser's blue. */
+:where(a[href]) {
+  color: var(--accent);
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+
 /* ---- buttons ---- */
 
 :where(
@@ -35,7 +42,6 @@
     .pen-swatch,
     .object-name,
     .object-eye,
-    .pfold,
     .writeup-error,
     .sheet-compact,
     [role='tab'],
@@ -69,7 +75,6 @@
     .pen-swatch,
     .object-name,
     .object-eye,
-    .pfold,
     .writeup-error,
     .sheet-compact,
     [role='tab'],

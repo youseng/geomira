@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clickWorld, command, expectLines, openApp, tab, text, tool } from './helpers';
+import { clickWorld, command, expectLines, openApp, tab, text, tool, toolRow } from './helpers';
 
 /**
  * ADR-0089: finding tools. Search by another name (a Kimberling centre's, a recipe's), the
@@ -52,15 +52,23 @@ test('the tool card shows a tool before it is chosen, and pins it to the quick b
   await expect(card).toContainText('midpoint(A, B)');
 
   await tools.getByRole('button', { name: 'Line', exact: true }).click();
+  // ADR-0315: a used tool stays on its button and in the empty search field, and moves nothing.
   const quick = page.getByRole('toolbar', { name: 'Quick bar' });
-  await expect(quick.getByRole('button', { name: 'Line, recent' })).toBeVisible();
+  await expect(quick).toHaveCount(0);
+  await page.keyboard.press('Control+k');
+  await expect(
+    page.getByRole('listbox', { name: 'Recent tools' }).getByRole('option').first(),
+  ).toContainText('Line');
+  await page.keyboard.press('Escape');
 
-  await tools.getByRole('button', { name: 'Circumcenter', exact: true }).click({ button: 'right' });
+  await (await toolRow(page, 'Circumcenter')).click({ button: 'right' });
   const kept = page.getByRole('dialog', { name: 'Circumcenter tool' });
   await kept.getByRole('button', { name: 'Pin to quick bar' }).click();
   await expect(quick.getByRole('button', { name: 'Circumcenter, pinned' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(kept).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
   await page.reload();
   await expect(quick.getByRole('button', { name: 'Circumcenter, pinned' })).toBeVisible();
   await quick.getByRole('button', { name: 'Circumcenter, pinned' }).click();

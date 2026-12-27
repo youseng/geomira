@@ -198,13 +198,26 @@
 }
 .zoomctl {
   display: flex;
-  gap: 2px;
   padding-inline: 4px 6px;
 }
+/* One control of three parts, like the segmented choices (ADR-0278). */
 .zoomctl .tb.icon {
   width: 32px;
   height: 30px;
   min-height: 30px;
+  margin-inline-start: -1px;
+  border-radius: 0;
+}
+.zoomctl .tb.icon:first-of-type {
+  border-start-start-radius: var(--r);
+  border-end-start-radius: var(--r);
+}
+.zoomctl .tb.icon:last-of-type {
+  border-start-end-radius: var(--r);
+  border-end-end-radius: var(--r);
+}
+.zoomctl .tb.icon:is(:hover, :focus-visible) {
+  z-index: 1;
 }
 .stage-footer .tool-hint {
   white-space: nowrap;
@@ -250,6 +263,18 @@
   min-width: 0;
   min-height: 0;
   padding: 1px 2px;
+  /* Transparent, not none: high contrast still draws it. */
+  outline: 2px solid transparent;
+}
+
+/* The whole line shows the focus, so the ring is not tight around the text. */
+.cmdbar:has(input:focus-visible)::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: var(--r);
+  box-shadow: 0 0 0 2px var(--accent);
+  pointer-events: none;
 }
 
 .cmdbar input::placeholder {

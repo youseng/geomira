@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
+import './palette.css';
 import './stage.css';
 import './dialogs.css';
 import './card.css';

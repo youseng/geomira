@@ -8,7 +8,7 @@ import { SidePanel, type SidePanelProps } from '../src/SidePanel';
 import { TestRuns } from '../src/test-runs';
 import { EditorStore } from '../src/store';
 import { searchHits } from '../src/tool-search';
-import { AVAILABLE_GROUPS } from '../src/available-tools';
+import { AVAILABLE_FAMILIES, AVAILABLE_GROUPS } from '../src/available-tools';
 import { buildScene } from '@geomira/scene/build';
 import { registry } from './helpers';
 
@@ -42,11 +42,11 @@ it.each(AVAILABLE_GROUPS)('keeps named tools in $label first', ({ tools }) => {
     expect(searchHits(tool.label)[0]).toMatchObject({ kind: 'tool', tool: { id: tool.id } });
 });
 
-it('keeps the measurement tools at the end of the scrollable strip', () => {
+it('puts the two searches after the families, so turning them on moves no button', () => {
   betaWorkspace();
   const html = renderToString(<App />);
-  const groups = Array.from(html.matchAll(/data-fold="([^"]+)"/gu), (match) => match[1]);
-  expect(groups.slice(-2)).toEqual(['discovery', 'measure']);
+  const buttons = Array.from(html.matchAll(/data-(?:family|discovery)="([^"]+)"/gu), (m) => m[1]);
+  expect(buttons).toEqual([...AVAILABLE_FAMILIES.map((f) => f.id), 'find', 'hunt']);
 });
 
 it('keeps the palette commands in the roving toolbar with their full names', () => {

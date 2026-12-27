@@ -71,9 +71,14 @@ export function useToolUi(store: EditorStore, workspace: Workspace, settled: Edi
     actions.chooseRecipe(recipe);
   });
   const { card, control } = useToolCard();
-  const { pinned, recent } = workspace.prefs;
-  const quick = useMemo(() => quickItems(pinned, recent, SEARCH_TOOLS), [pinned, recent]);
+  const { pinned } = workspace.prefs;
+  // Pinned tools only: the families remember what was used, and search lists the recent tools.
+  const quick = useMemo(() => quickItems(pinned, [], SEARCH_TOOLS), [pinned]);
   const { doc, values, tool, toolState } = settled;
+  const { rememberUsed } = workspace;
+  useEffect(() => {
+    rememberUsed(tool);
+  }, [rememberUsed, tool]);
   const targets = useMemo(() => pickTargets(settled), [doc, values, tool, toolState]);
   const { builds: suggestions, starts } = useSuggestions(store, settled);
   const [ghost, setGhost] = useState<Scene | null>(null);

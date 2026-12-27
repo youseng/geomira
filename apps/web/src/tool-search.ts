@@ -1,5 +1,5 @@
 /** The same public tool metadata drives search, the palette and recent tools. */
-import { AVAILABLE_GROUPS } from './available-tools';
+import { AVAILABLE_GROUPS, familyOf } from './available-tools';
 import { keyCap } from '@geomira/editor/tool-groups';
 import { discoveryMatches, type DiscoveryAction } from './discovery-commands';
 import {
@@ -56,12 +56,13 @@ export function matchingTools(query: string): readonly ToolUI[] {
   );
 }
 
-/** The palette group label of a public tool ("Measure" in public builds). */
-export function groupLabel(id: ToolId): string {
-  return AVAILABLE_GROUPS.find((g) => g.tools.some((t) => t.id === id))?.label ?? '';
+/** The label of the palette button that has a tool (ADR-0315). */
+export function familyLabel(id: ToolId): string {
+  return familyOf(id)?.label ?? '';
 }
 
-/** "Centers · key 2": where a tool sits and its key, for a result's detail line. */
+/** "Triangle centers · key 2": where a tool sits and its key, for a result's detail line. */
 export function toolPlace(tool: ToolUI): string {
-  return `${groupLabel(tool.id)} · key ${keyCap(tool.key)}`;
+  const label = familyLabel(tool.id);
+  return `${label === tool.label ? '' : `${label} · `}key ${keyCap(tool.key)}`;
 }

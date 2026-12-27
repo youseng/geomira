@@ -48,20 +48,27 @@ export interface CardHandlers {
 export interface ToolCardControl {
   /** The handlers of one tool's button; the same object for the same tool (memoised bars). */
   readonly bind: (tool: ToolId) => CardHandlers;
+  /**
+   * The handlers of a palette button with a menu (ADR-0315): its card passes as a tool's does,
+   * but what would keep the card (a right click, Shift+F10, a held touch) opens the menu.
+   */
+  readonly bindMenu: (tool: ToolId, open: (from: HTMLElement) => void) => CardHandlers;
   /** Whether the click now arriving ends a held touch that opened the card (then it is no choice). */
   readonly takeClick: () => boolean;
   readonly close: () => void;
 }
 
 /**
- * The card's anchor, so that it covers no tool: the tool widened to the palette column's right
- * edge (the card goes beside the column), or on a phone the whole strip (the card goes above).
+ * The anchor of a card or a family's menu, so that it covers no tool: the tool widened to the
+ * right edge of the palette's column or of the menu it is in (the card goes beside it), or on a
+ * phone the whole strip (the card goes above).
  */
-function boxOf(el: HTMLElement): Box {
+export function boxOf(el: HTMLElement): Box {
   const r = el.getBoundingClientRect();
-  const bar = el.closest('.palette')?.getBoundingClientRect();
+  const around = el.closest('.palette, .family-menu');
+  const bar = around?.getBoundingClientRect();
   if (bar === undefined) return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
-  if (bar.width > bar.height)
+  if (bar.width > bar.height && around?.classList.contains('palette') === true)
     return { left: 0, top: bar.top, right: window.innerWidth, bottom: bar.bottom };
   return { left: r.left, top: r.top, right: bar.right, bottom: r.bottom };
 }
@@ -111,17 +118,17 @@ export class CardController implements ToolCardControl {
       }, HOVER_MS);
   }
 
-  private key(tool: ToolId, e: KeyboardEvent<HTMLElement>): void {
+  private key(e: KeyboardEvent<HTMLElement>, keep: (from: HTMLElement) => void): void {
     if ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu') {
       e.preventDefault();
-      this.show(tool, e.currentTarget, true);
+      keep(e.currentTarget);
     } else if (e.key === 'Escape' && this.shown !== null) {
       e.stopPropagation();
       this.set(null);
     }
   }
 
-  private make(tool: ToolId): CardHandlers {
+  private make(tool: ToolId, keep: (from: HTMLElement) => void): CardHandlers {
     return {
       onPointerEnter: (e) => {
         if (e.pointerType === 'mouse') this.hover(tool, e.currentTarget);
@@ -133,7 +140,7 @@ export class CardController implements ToolCardControl {
       onPointerDown: (e) => {
         const from = e.currentTarget;
         this.press.down(e.clientX, e.clientY, e.pointerType !== 'mouse', () => {
-          this.show(tool, from, true);
+          keep(from);
         });
         this.pass();
       },
@@ -155,10 +162,10 @@ export class CardController implements ToolCardControl {
       },
       onContextMenu: (e) => {
         e.preventDefault();
-        this.show(tool, e.currentTarget, true);
+        keep(e.currentTarget);
       },
       onKeyDown: (e) => {
-        this.key(tool, e);
+        this.key(e, keep);
       },
     };
   }
@@ -166,10 +173,18 @@ export class CardController implements ToolCardControl {
   readonly bind = (tool: ToolId): CardHandlers => {
     const known = this.cache.get(tool);
     if (known !== undefined) return known;
-    const made = this.make(tool);
+    const made = this.make(tool, (from) => {
+      this.show(tool, from, true);
+    });
     this.cache.set(tool, made);
     return made;
   };
+
+  readonly bindMenu = (tool: ToolId, open: (from: HTMLElement) => void): CardHandlers =>
+    this.make(tool, (from) => {
+      this.set(null);
+      open(from);
+    });
 
   readonly takeClick = (): boolean => {
     // A click chooses the tool: any card closes, unless the click ends the hold that opened it.

@@ -1,8 +1,17 @@
 import { expect, test } from '@playwright/test';
-import { clickWorld, command, dragWorld, expectLines, openApp, tab, tool } from './helpers';
+import {
+  clickWorld,
+  command,
+  dragWorld,
+  expectLines,
+  openApp,
+  tab,
+  tool,
+  toolRow,
+} from './helpers';
 
 /**
- * The Projective Geometry group (ADR-0086): its tools in the toolbar; the signed, ordered cross
+ * The Projective menu (ADR-0086, ADR-0315): its tools; the signed, ordered cross
  * ratio of four concyclic points with its generated name (2 for the unit square in order, 1/2
  * with the last two swapped, undefined while a vertex is off the circle and back when it
  * returns); the line at infinity as an object of the panel; generated names kept by a reload.
@@ -19,16 +28,19 @@ const TOOLS = [
   'Line at infinity',
 ];
 
-test('the Projective Geometry group holds its tools', async ({ page }) => {
+test('the Projective menu holds its tools', async ({ page }) => {
   const errors = await openApp(page);
-  const group = page.getByRole('group', { name: 'Projective Geometry', exact: true });
+  await toolRow(page, 'Pole');
+  const group = page.getByRole('menu', { name: 'Projective', exact: true });
   await expect(group).toBeVisible();
   for (const name of TOOLS)
-    await expect(group.getByRole('button', { name, exact: true })).toBeVisible();
+    await expect(group.getByRole('menuitemradio', { name, exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
   // ADR-0091: the projective map and sending a line to infinity are maps.
-  const maps = page.getByRole('group', { name: 'Maps', exact: true });
+  await toolRow(page, 'Reflect');
+  const maps = page.getByRole('menu', { name: 'Transform', exact: true });
   for (const name of ['Projective map (4 → 4 points)', 'Send line to infinity'])
-    await expect(maps.getByRole('button', { name, exact: true })).toBeVisible();
+    await expect(maps.getByRole('menuitemradio', { name, exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

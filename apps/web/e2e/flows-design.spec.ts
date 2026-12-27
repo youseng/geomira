@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { command, selectExample, claimItem, openApp, RESERVED, tab } from './helpers';
+import { command, selectExample, claimItem, openApp, RESERVED, tab, toolRow } from './helpers';
 
 /**
  * Run 9b (ADR-0016): the design pass on the desktop: screenshot baselines of the main screen
@@ -95,8 +95,13 @@ test('icon buttons are named by their old labels; keyboard focus is visible', as
   await openApp(page);
   for (const name of ['Undo', 'Redo', 'View', 'Export', 'More actions'])
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
-  for (const name of ['Zoom in', 'Zoom out', 'Fit', 'Move', 'Circle (3 points)', 'Claim'])
+  for (const name of ['Zoom in', 'Zoom out', 'Fit', 'Move'])
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+  // ADR-0315: these two are rows of their families' menus.
+  for (const name of ['Circle (3 points)', 'Claim']) {
+    await expect(await toolRow(page, name)).toBeVisible();
+    await page.keyboard.press('Escape');
+  }
   await page.getByLabel('Command', { exact: true }).focus();
   await page.keyboard.press('Shift+Tab');
   const outline = await page.evaluate(() => {
