@@ -91,6 +91,32 @@ at 0, 2 and 4 to recover its coefficients and select its positive root. The
 points are then constructed again from the geometric definitions. Neither
 solver uses the requested conclusion as an input.
 
+## Angle range in IMO 2022 P4 and ISL 2022 G1
+
+Orient the convex chain B, C, D, E counterclockwise about T, reflecting
+if necessary. Write β = ∠BTC = ∠DTE, γ = ∠CTD, u = ∠TCD, v = ∠CDT.
+Thus u + v = 180° − γ. Put x = β − α where α is the common angle at
+B and E. The two forward cuts require x > 0. Parallelism with CD is reached
+at x = u and x = v. The intersections on the two backward rays require
+x < min(u, v). For example, relative to TB the directions of BA and CD
+are 180° + α and 180° + β − u. The condition at E is its mirror.
+
+For A to lie on both rays from B and E, α must also exceed the two signed
+base angles of TBE. These are positive if T and A are on opposite sides
+of BE, negative on the same side. Their sum is 2β − u − v. Their absolute
+difference is |∠TBE − ∠TEB|. Combining both pairs of bounds gives
+
+    k = max(|u − v|, |∠TBE − ∠TEB|)
+    max(0, β − (u + v − k)/2) < α < β.
+
+The bounds also put Q and S beyond A. For example, TQ = TB sin α / sin x.
+The side test of Q against EA reduces to TB sin(γ + x) > TE sin x.
+Substitute TB/TE = sin u / sin v and simplify to sin γ sin(u − x) > 0.
+Interchanging u and v gives the other test. The slider interpolates the open
+interval, with both exterior ray pairs still checked in the drawing. Keep
+B, C, D and E convex and in their stated order around T. The method never
+uses the target circle.
+
 ## Consequences
 
 The same paper can have several views of its hypotheses without adding search

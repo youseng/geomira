@@ -39,7 +39,7 @@ Each [walkthrough file](../examples/walkthroughs/) keeps its paper’s exact Wri
 
 For [2008 G2](https://youseng.github.io/geomira/#examples/walk-isl-2008-g2), [2009 G8](https://youseng.github.io/geomira/#examples/walk-isl-2009-g8), [2024 G3](https://youseng.github.io/geomira/#examples/walk-isl-2024-g3) and [2024 G6](https://youseng.github.io/geomira/#examples/walk-isl-2024-g6), the teaching copies distinguish the order or ray conventions used in the printed solutions. [Coach checks with coordinates](lesson-configurations.md) cover those and seven further cases, including coincident points in [2022 G4](https://youseng.github.io/geomira/#examples/walk-isl-2022-g4). Keep that page private during the exercise.
 
-For a slider exercise with the supplied starting points, use 10°–45° in IMO 2006 P1 / ISL 2006 G1 to keep P inside the triangle. In IMO 2022 P4 / ISL 2022 G1 the range 40°–65° keeps the pentagon convex and preserves both stated orders on the lines through A. Moving other vertices can change which angles are valid.
+In IMO 2006 P1 / ISL 2006 G1, set −1 < t < 1 to keep P inside the triangle. In IMO 2022 P4 / ISL 2022 G1, keep B, C, D, E in convex order around T and use 0 < t < 1. The admissible angles follow the inputs. The first example includes 8° and 55° on the saved triangle. The second includes 25° and 74° on the saved base. At a limiting setting a point may coincide with another or a pair of lines may be parallel.
 
 ### Further teaching series
 

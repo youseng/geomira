@@ -12,7 +12,7 @@
 ### Not done
 
 - Some questions quantify over infinitely many configurations. The menu offers finite editable examples. A placement recovered with Move is still a placement. The original commands remain available.
-- Five Malaysian entries were checked against the bundled question only. Independent external copies were unavailable.
+- Some external comparisons use published transcriptions. The five 2025 Malaysian entries in [Bariz](https://github.com/Hakkush-07/bariz/blob/0154e24d26eaf1d5f9df435766defdcfc4f887c0/data/bariz.sqlite3.xz) are examples. Many contest papers have no figure.
 
 ### Known bugs
 
@@ -27,7 +27,7 @@ A numeric claim reports its current configuration. Trial placements, inequalitie
 See [ADR-0316](adr/0316-construction-fidelity.md).
 
 - `apps/web/test/contest-claims.ts` records the two incidences of ISL 2006 G6, including the coincident-line case, both roots in ISL 2010 G1 and a product for ISL 2016 G3.
-- `apps/web/test/lesson-parameters.test.ts` exercises the former positions under the new angle controls and adds wider samples.
+- `apps/web/test/lesson-parameters.test.ts` exercises the former positions under the two adaptive angle controls and adds wider samples.
 - `apps/web/test/regional-igo-2020.test.ts` follows the booklet's y and z labels in Elementary 3.
 - `apps/web/test/regional-labels.test.ts` adds five sizes for 152 Shortlist entries and every alternative, and checks presentation framing on ISL 2010 G7.
 

@@ -1,7 +1,7 @@
 /** ADR-0316. The branch checks distinguish valid inverse data from a single saved position. */
 import { expect, it } from 'vitest';
 import { copies, trial } from './contest-cases';
-import { measured, scalar, verdicts } from './imo-controls';
+import { measured, pentagonSetting, scalar, verdicts } from './imo-controls';
 
 it.each([...copies('imo-2006-p1'), ...copies('isl-2006-g1')])(
   'uses the exact interval for both orientations and reaches I in %s',
@@ -73,8 +73,8 @@ it.each(['imo-2009-p2', 'isl-2009-g2--diameter'])(
 it.each([...copies('imo-2022-p4'), ...copies('isl-2022-g1')])(
   'keeps both strict line orders beyond the old angular limits in %s',
   (id) => {
-    for (const α of [39, 40, 65, 67]) {
-      const d = trial(id, { α, B: '(-3,-1)', C: '(-2,3)', D: -306 });
+    for (const α of [25, 39, 40, 65, 67, 74]) {
+      const d = trial(id, { t: pentagonSetting(α), B: '(-3,-1)', C: '(-2,3)', D: -306 });
       d.convex(['A', 'B', 'C', 'D', 'E'], 'T');
       d.equal('B', 'C', 'D', 'E');
       d.equidistant('T', 'B', 'D');
@@ -253,4 +253,22 @@ it.each(['walk-imo-2012-p5', 'walk-isl-2012-g5'])('retains the free right triang
   d.equidistant('B', 'K', 'C');
   d.equidistant('A', 'L', 'C');
   d.equidistant('M', 'K', 'L');
+});
+
+it.each([
+  [1.4, 100, 95],
+  [0.8, 70, 120],
+  [1, 10, 105],
+  [1, 60, 60],
+])('adapts both ray orders in 2022 P4 at TC/TB = %d, angles %d, %d', (ratio, beta, gamma) => {
+  const c = (beta * Math.PI) / 180;
+  const C = '(' + String(ratio * Math.cos(c)) + ', ' + String(ratio * Math.sin(c)) + ')';
+  for (const t of [0.01, 0.55, 0.99]) {
+    const d = trial('imo-2022-p4', { B: '(1,0)', C, D: beta + gamma, t });
+    d.convex(['A', 'B', 'C', 'D', 'E'], 'T');
+    d.ordered('P', 'B', 'A', 'Q');
+    d.ordered('R', 'E', 'A', 'S');
+    d.equalAngles('A', 'B', 'T', 'T', 'E', 'A');
+    d.cyclic('P', 'S', 'Q', 'R');
+  }
 });

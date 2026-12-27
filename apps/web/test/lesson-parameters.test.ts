@@ -6,29 +6,30 @@ import { parsePortable, printPortable } from '@geomira/lang/portable';
 import { CONTEST_EXAMPLES, WALKTHROUGHS } from '../src/examples';
 import { figureOf } from '../src/figure';
 import { registry } from './helpers';
+import { pentagonSetting } from './imo-controls';
 import { diagram } from './imo-geometry';
 
 function samples(id: string, run: (d: ReturnType<typeof diagram>, degrees: number) => void) {
   const example = [...CONTEST_EXAMPLES, ...WALKTHROUGHS].find((e) => e.id === id);
   if (!example) throw new Error('Missing ' + id);
   // ADR-0316. Keep all nine original angles and add valid points past the old bounds.
-  // For 2006 the full interval now adapts to ABC. On the saved base, invert that map.
-  const adaptive = id.includes('2006');
+  // Both intervals now adapt to the inputs. Invert each map on the saved base.
+  const triangle = id.includes('2006');
   const slider = /param\((-?\d+), (\d+), (-?[\d.]+)\)/u.exec(example.text);
   if (!slider) throw new Error('Missing angle slider in ' + id);
   const low = Number(slider[1]);
   const high = Number(slider[2]);
   expect(low).toBeLessThan(Number(slider[3]));
   expect(high).toBeGreaterThan(Number(slider[3]));
-  expect([low, high]).toEqual(adaptive ? [-1, 1] : [0, 180]);
+  expect([low, high]).toEqual(triangle ? [-1, 1] : [0, 1]);
   const beta = (Math.atan2(6, 3) * 180) / Math.PI;
   const gamma = (Math.atan2(6, 5) * 180) / Math.PI;
   const original = Array.from({ length: 9 }, (_, i) =>
-    adaptive ? 10 + (35 * i) / 8 : 40 + (25 * i) / 8,
+    triangle ? 10 + (35 * i) / 8 : 40 + (25 * i) / 8,
   );
-  const extra = adaptive ? [8, beta / 2, 55] : [39, 66, 67];
+  const extra = triangle ? [8, beta / 2, 55] : [25, 39, 66, 67, 74];
   for (const angle of [...original, ...extra]) {
-    const value = adaptive ? (2 * angle - beta) / Math.min(beta, gamma) : angle;
+    const value = triangle ? (2 * angle - beta) / Math.min(beta, gamma) : pentagonSetting(angle);
     const text = example.text.replace(slider[0], 'param(' + [low, high, value].join(', ') + ')');
     const parsed = parsePortable(text, registry);
     expect(parsed.diagnostics).toEqual([]);

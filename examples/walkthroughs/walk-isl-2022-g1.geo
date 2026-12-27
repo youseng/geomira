@@ -23,9 +23,22 @@ D = on(guide, 306)
 # Keep the pentagon convex and T inside. The two directed angles at T
 # from TB to TC and from TD to TE agree. The similarity is a rotation.
 E = spiral(C, T, B, T, D)
-α = param(0, 180, 60)
-# The quotient gives the orientation sign. Choose a strict interior angle.
-θ = α*cos(angle(C, T, rotate(B, T, 90)))/sin(angle(B, T, C))
+# A valid angle must be less than β so the cuts Q and S are forward.
+# Going back to CD bounds the difference by the two base angles of CTD.
+# The two rays must also meet beyond the chord BE. See ADR-0316.
+t = param(0, 1, 0.703801396801515)
+β = angle(B, T, C)
+u_0 = angle(T, C, D)
+v_0 = angle(C, D, T)
+h = angle(T, B, E) - angle(T, E, B)
+i = sqrt((u_0-v_0)*(u_0-v_0))
+j = sqrt(h*h)
+k = (i+j+sqrt((i-j)*(i-j)))/2
+l = β-(u_0+v_0-k)/2
+low = (l+sqrt(l*l))/2
+α = low + t*(β-low)
+# The orientation sign follows a reflection.
+θ = α*cos(angle(C, T, rotate(B, T, 90)))/sin(β)
 A = intersect(ray(B, rotate(T, B, θ)), ray(E, rotate(T, E, -θ)))
 b = line(B, A) [color=gray]
 e = line(E, A) [color=gray]

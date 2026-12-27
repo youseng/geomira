@@ -21,6 +21,16 @@ Use the contest code to preview the original question, open its construction and
 | [China TST 2017 P28](../#examples/chinatst-2017-p28) | The 28th question in the complete selection series, from the second day of Test 5.                                                    |
 | [CMO](../#examples/cmo)                              | China Mathematical Olympiad. The archive year can be later than the competition date. CMO 2027 took place in November 2026.           |
 
+## Try another construction
+
+Some previews have a **Construction** menu. Select a case, read its instructions under the diagram, then choose **Open example**. The paper, question and link to the guided lesson stay the same. Choose **Standard diagram** to return to the starting task. A different case may show a solution step.
+
+- In [ISL 2015 G4](../#examples/isl-2015-g4), choose **Moving parallelogram**. Move B while the two side cuts exist. Check that the circle through B still passes through M.
+- In [ISL 2017 G6](../#examples/isl-2017-g6), select **8 sides each**. Move either center and count blue vertices inside the other polygon, including its boundary.
+- In [APMO 2018 P4](../#examples/apmo-2018-p4), choose each of the two paths with 19 bounces. Check the last reflection as the path returns to A.
+
+A trial may leave points free so you can test a condition. Check the given lengths, order and tangencies before interpreting a claim. Use **Write-up** to read the instructions again.
+
 ## Switch to a lesson
 
 [IMO 2022 P4](../#examples/imo-2022-p4) opens the paper. **Guided lesson** switches to a separate teaching file with questions and diagrams to reveal one step at a time. Choose **Problem** to switch back. The button appears only when a lesson exists.
