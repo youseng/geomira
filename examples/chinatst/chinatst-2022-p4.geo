@@ -5,15 +5,17 @@
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=82
 # Test 1, Day 2, Problem 4. English translation from Chinese.
 
+# Slide J horizontally in parameter. The whole line gives the acute range.
+# The lower bound, shown to 14 decimals, is arcsin(t/2) where t(1+t)^2 = 2.
+
 B = (-3, 0)
 C = (2, 0)
-t = param(0.72, 0.985, 0.87)
-s = t/2
-U = homothety(C, B, sqrt(1-s*s)) [hidden]
-V = homothety(rotate(C, B, 90), B, s) [hidden]
-W = homothety(B, C, 1-t*t) [hidden]
-X = homothety(rotate(B, C, -90), C, 2*t) [hidden]
-A = intersect(line(B, translate(U, B, V)), line(C, translate(W, C, X)))
+@layer parameter [visible=false]
+J = on(line((-2, -3), (-1, -3)), 0.2564296306991271) [color=blue, label="angle B", label_angle=90, label_dist=12, layers=parameter]
+zβ = tan(angle((-3, -2), (-2, -2), J)/2)
+β = (20.353446815337414 + 30 * zβ)/(1 + zβ)
+W_1 = homothety(rotate(C, B, 90), B, 2*sin(β)) [hidden]
+A = intersect(ray(B, rotate(C, B, β)), reflect(ray(C, B), line(C, W_1)))
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue]
 O = center(ω) [hidden]
@@ -35,3 +37,7 @@ v = mark_segment(C, E) [color=teal]
 fk = segment(F, K) [color=purple, width=2]
 
 claim AD = FK
+
+assume acute(A, B, C)
+claim BF = CE
+# claim parallel(line(B, E), line(C, I))

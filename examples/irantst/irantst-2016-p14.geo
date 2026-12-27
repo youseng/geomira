@@ -4,6 +4,8 @@
 # A reflected tangent and two circumcircles
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# In prototype slide Y₁ anywhere on ray AC except A. Require O off BC. Keep the contacts X,Y on their sides, allowing endpoints if the problem does.
+
 # Test 3, day 1, problem 2.
 
 # 2016 Team Selection Test, p. 15, problem 4.
@@ -14,14 +16,13 @@ A = (-5.5, 9)
 abc = polygon(A, B, C)
 
 O = circumcenter(A, B, C)
-# The slider varies XY while keeping the reflected line tangent.
-k = param(1/4, 3/4, 5/12)
-Y_1 = divide(A, C, k) [hidden]
+@layer prototype [visible=false]
+Y_1 = on(ray(A, C), 5/12) [color=teal, layers=prototype]
+k = ratio(A, Y_1, A, C)
 U = circumcenter(A, B, Y_1) [hidden]
 V = reflect(U, line(B, Y_1)) [hidden]
-W = intersect(perp(V, line(B, C)), circle(V, dist(U, A)), opposite_side(A, line(B, C))) [hidden]
-T = intersect(line(A, W), line(B, C)) [hidden]
-r = dist(A, T) / dist(A, W)
+W = intersect(perp(V, line(B, C)), circle(V, dist(U, A)), near(translate(V, A, foot(A, B, C)))) [hidden]
+r = dist(A, line(B, C))/dist(A, parallel(W, line(B, C)))
 X = homothety(B, A, r)
 Y = homothety(Y_1, A, r)
 xy = segment(X, Y) [color=teal]

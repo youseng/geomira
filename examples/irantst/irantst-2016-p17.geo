@@ -4,6 +4,8 @@
 # Two extensions of a side of the orthic triangle
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Keep the altitude foot D between B and C for the stated collinearity.
+
 # Test 3, day 2, problem 5.
 
 # 2016 Team Selection Test, p. 15, problem 6.
@@ -19,8 +21,8 @@ E = foot(C, line(A, B))
 ad = segment(A, D) [color=gray]
 bf = segment(B, F) [color=gray]
 ce = segment(C, E) [color=gray]
-P = intersect(ray(E, reflect(F, E)), circle(E, dist(D, F)), near(E))
-Q = intersect(ray(F, reflect(E, F)), circle(F, dist(D, E)), near(F))
+P = divide(E, F, -ratio(D, F, E, F))
+Q = divide(F, E, -ratio(D, E, E, F))
 pq = segment(P, Q)
 dp = segment(D, P) [color=blue, dash=dashed]
 dq = segment(D, Q) [color=teal, dash=dashed]

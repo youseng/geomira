@@ -1,6 +1,7 @@
 @version 2
 @writeup "## Vietnam TST 2015 P5\n\nLet $ABC$ be an acute triangle with a point $P$ inside the triangle such that $\\angle APB=\\angle APC=\\alpha$ and $\\alpha>180^\\circ-\\angle BAC$. The circumcircle of triangle $APB$ cuts $AC$ at $E$, the circumcircle of triangle $APC$ cuts $AB$ at $F$. Let $Q$ be the point inside triangle $AEF$ such that $\\angle AQE=\\angle AQF=\\alpha$. Let $D$ be the reflection of $Q$ in $EF$. The bisector of angle $EDF$ cuts $AP$ at $T$.\n\na) Prove that $\\angle DET=\\angle ABC$, $\\angle DFT=\\angle ACB$.\n\nb) The line $PA$ cuts the lines $DE$, $DF$ at $M$, $N$, respectively. Let $I$, $J$ be the incenters of triangles $PEM$, $PFN$, respectively, and $K$ the circumcenter of triangle $DIJ$. The line $DT$ cuts $(K)$ at $H$. Prove that $HK$ passes through the incenter of triangle $DMN$.\n"
 @title "Vietnam TST 2015 P5 · Test the order on a line of incentres"
+@layer controls [visible=false]
 @layer part_a [visible=true]
 @layer part_b [visible=false]
 @layer core [visible=true]
@@ -11,10 +12,10 @@
 @layer angles [visible=false]
 @layer end [visible=false]
 @layer demo [visible=false]
-@view read [layers=main,part_a,-part_b,core,tip,-compare,-inc,-small,-angles,-end,-demo] [viewport=0,3.65,35] [frame=370,370] [ask="Put θ=180°−α, δ=A−θ and x=∠BAP, y=∠PAC. Why are E,F beyond A and ∠APE=∠APF=δ?"] [note="Here x,y<θ<A. On the ray opposite AC choose E with ∠AEB=θ, possible since θ<A. Then ∠AEB+∠APB=180° puts E on (APB). Thus ∠APE=∠ABE=δ. Likewise for F. The sine rule gives AE/AB=AF/AC=sin δ/sin θ. Thus AEF is a reflected scaled copy of ABC, and Q corresponds to P by uniqueness of the two angle loci inside."]
+@view read [layers=main,part_a,-part_b,core,tip,-compare,-inc,-small,-angles,-end,-demo] [viewport=0,3.65,35] [frame=370,370] [ask="Put θ=180°−α, δ=A−θ and x=∠BAP, y=∠PAC. Why are E,F beyond A and ∠APE=∠APF=δ?"] [note="Show controls in the editor to vary the example in the order used below. Here x,y<θ<A. On the ray opposite AC choose E with ∠AEB=θ, possible since θ<A. Then ∠AEB+∠APB=180° puts E on (APB). Thus ∠APE=∠ABE=δ. Likewise for F. The sine rule gives AE/AB=AF/AC=sin δ/sin θ. Thus AEF is a reflected scaled copy of ABC, and Q corresponds to P by uniqueness of the two angle loci inside."]
 @view bisectors [layers=main,part_a,-part_b,core,tip,compare,-inc,-small,-angles,-end,-demo] [viewport=0,3.65,35] [frame=370,370] [ask="So ∠AEQ=∠PEA=θ−x and ∠AFQ=∠PFA=θ−y. How can projections give PE−DE=PF−DF?"] [note="Project A onto PE and QE. Then PE=AP cos δ+AE cos(θ−x) and DE=QE=AE cos(θ−x)−AQ cos θ. The difference k=AP cos δ+AQ cos θ is the same on the F side. Also ∠DEF=∠QEF=B−(θ−x) by reflection, while ∠PEF=B+(θ−x). Thus ∠DEP=2B, and likewise ∠DFP=2C."]
 @view tangent [layers=main,part_a,-part_b,core,tip,-compare,inc,-small,-angles,-end,-demo] [viewport=0,3.65,35] [frame=370,370] [ask="The convex quadrilateral PEDF satisfies Pitot’s equality. Why is T the incircle centre? Which angles follow?"] [note="All four interior angles 2δ,2B,2θ,2C are less than 180°. The converse of Pitot gives an incircle. Its angle bisectors at P,D meet at T since PA bisects EPF. Thus ET and FT halve the angles 2B and 2C, proving part a. Part b requires care with the order of the intersections."]
-@view order [layers=main,-part_a,part_b,core,tip,-compare,-inc,-small,-angles,-end,-demo] [viewport=-2.1,5.2,48] [frame=340,380] [ask="Take the order E,D,M and F,N,D with P,N,M. Use PA as positive axis from P. If I,J project to i,j, what are DI,DJ’s projections?"] [note="Use the unit vectors e,f from D to E,F. The tangent length at P to the first small incircle equals i, so its contact on EM is PE−i from E. Thus (I−D)·e=DE−(PE−i)=i−k. Similarly (J−D)·f=j−k. In particular the powers at D are (i−k)² and (j−k)²."]
+@view order [layers=main,-part_a,part_b,core,tip,-compare,-inc,-small,-angles,-end,-demo] [viewport=-2.1,5.2,48] [frame=340,380] [ask="Take the order E,D,M and F,N,D with P,N,M. Use PA as positive axis from P. If I,J project to i,j, what are DI,DJ’s projections?"] [note="In this drawing 0 < B−C < θ. Choose the positive axis PA and put E above it. From the angles of PEDF the directions of ED and FD are B−C−θ and B−C+θ. The ray TD has direction B−C, placing D above PA. Thus ED descends and FD rises. If the inradius is r then TM = r/sin(θ−B+C) and TN = r/sin(θ+B−C) along the positive axis. Both are positive and TM > TN. These inequalities give precisely the order shown. Use the unit vectors e,f from D to E,F. The tangent length at P to the first small incircle equals i, so its contact on EM is PE−i from E. Thus (I−D)·e=DE−(PE−i)=i−k. Similarly (J−D)·f=j−k. In particular the powers at D are (i−k)² and (j−k)²."]
 @view common [layers=main,-part_a,part_b,core,-tip,-compare,-inc,small,-angles,-end,-demo] [viewport=-2.1,5.2,48] [frame=340,380] [ask="Write D=(d,h). Seek W=(w,0) with DW=w−k. Why is this an efficient way to find a second common tangent from D?"] [note="Take w=(|D|²−k²)/(2(d−k)). Here |D|>PE−DE=k by the triangle inequality. The power identities give |D|²−k²=2(d−k)i+2h Iᵧ and similarly for J on the opposite side, forcing d>k. Thus w−k=|D−(k,0)|²/(2(d−k))>0. As the power at W is (w−i)², expansion gives (I−D)·unit(DW)=i−k. Likewise for J. Thus DW is tangent to both small circles."]
 @view angles [layers=main,-part_a,part_b,core,-tip,-compare,-inc,small,angles,-end,-demo] [viewport=-2.1,5.2,48] [frame=340,380] [ask="The projections match, so DI and DJ bisect the directions DE,DW and DW,DF. Why is U, the incentre of DMN, on (DIJ)?"] [note="Subtract the two half-sums of ray arguments to get ∠IDJ=θ modulo 180°. Here DW cannot point towards E or F along the same ray, since E,D,M are in that order and W=N would force j=PN, an endpoint contact. Also M,I,U and N,J,U are collinear by internal bisectors. Hence ∠IUJ=90°−∠MDN/2=θ modulo 180° in the pictured orientation, so D,I,J,U are cyclic."]
 @view diameter [layers=main,-part_a,part_b,core,-tip,-compare,-inc,-small,angles,end,-demo] [viewport=-2.1,5.2,48] [frame=340,380] [ask="The rays DM and DE are opposite. What does that imply about DU and DH? Could a different order spoil the argument?"] [note="The internal bisectors of the supplementary angles MDN and EDF are perpendicular. Hence ∠UDH=90°, so UH is a diameter of (K), giving the claim for this order and its mirror image. If both M,N lie on the rays DE,DF instead, the two bisectors coincide. The printed assumptions allow that."]
@@ -26,13 +27,28 @@
 
 # In Layers, switch between part_a and part_b for the two figures.
 
-B = (-4, 0) [layers=part_a]
-C = (4, 0) [layers=part_a]
-A = (-2, 3.6) [layers=core]
+# Move the three horizontal handles on controls. They generate the entire
+# order in the lesson, namely A/2 < theta < A < 90 and 0 < B-C < theta.
+# The fixed counterexample at the end illustrates another admissible order.
+X_1 = on(line((-6, 4), (-5, 4)), 0) [color=blue, label="angle A", label_angle=90, label_dist=12, layers=controls]
+sa = tan(angle((-7, 5), (-6, 5), X_1)/2)
+X_2 = on(line((-6, 2), (-5, 2)), 0) [color=blue, label="theta/A", label_angle=90, label_dist=12, layers=controls]
+sk = tan(angle((-7, 3), (-6, 3), X_2)/2)
+X_3 = on(line((-6, 0), (-5, 0)), 0) [color=blue, label="angle gap", label_angle=90, label_dist=12, layers=controls]
+sd = tan(angle((-7, 1), (-6, 1), X_3)/2)
+B = midpoint((-4, -1), (-4, 1)) [layers=part_a]
+C = translate(B, (0, 0), (8, 0)) [layers=part_a]
+a0 = angle(B, (-2, 3.6), C)
+gap0 = angle((-2, 3.6), B, C) - angle((-2, 3.6), C, B)
+a = 90*sa*a0/(90-a0+sa*a0)
+k = (1+sk)/(2+sk)
+θ = k*a
+gap = θ*sd*gap0/(2*a0/3-gap0+sd*gap0)
+β = (180-a+gap)/2
+γ = (180-a-gap)/2
+A = intersect(rotate(line(B, C), B, β), rotate(line(C, B), C, -γ)) [layers=core]
 abc = polygon(A, B, C) [layers=part_a]
-# Use the slider to vary both equal angles together.
-k = param(3/5, 4/5, 2/3)
-α = 180 - k * angle(B, A, C)
+α = 180 - θ
 U_1 = intersect(perp_bisector(A, B), rotate(line(A, B), A, 90 - α)) [hidden]
 V_1 = intersect(perp_bisector(A, C), rotate(line(A, C), A, α - 90)) [hidden]
 P = reflect(A, line(U_1, V_1)) [layers=core]
@@ -43,9 +59,7 @@ pc = segment(P, C) [color=gray, layers=part_a]
 E = intersect(line(A, C), u, other(A)) [layers=core]
 F = intersect(line(A, B), v, other(A)) [layers=core]
 aef = polygon(A, E, F) [layers=core]
-U_2 = intersect(perp_bisector(A, F), rotate(line(A, F), A, 90 - α)) [hidden]
-V_2 = intersect(perp_bisector(A, E), rotate(line(A, E), A, α - 90)) [hidden]
-Q = reflect(A, line(U_2, V_2)) [label_angle=210, label_dist=21, layers=part_a]
+Q = homothety(reflect(P, ext_bisector(B, A, C)), A, ratio(A, E, A, B)) [label_angle=210, label_dist=21, layers=part_a]
 qe = segment(Q, E) [color=gray, layers=part_a]
 qf = segment(Q, F) [color=gray, layers=part_a]
 qa = segment(Q, A) [color=gray, layers=part_a]
@@ -99,15 +113,18 @@ du = segment(D, U) [color=orange, layers=end]
 claim perpendicular(du, dh)
 claim on(U, hk)
 
-A0 = (1, 8) [label="A", layers=demo]
-B0 = (0, 0) [label="B", layers=demo]
-C0 = (16, 0) [label="C", layers=demo]
+# Keep the exact numerical example independent of every earlier handle.
+B0 = midpoint((-1, 0), (1, 0)) [label="B", layers=demo]
+C0 = translate(B0, (0, 0), (16, 0)) [label="C", layers=demo]
+A0 = translate(B0, (0, 0), (1, 8)) [label="A", layers=demo]
 abc0 = polygon(A0, B0, C0) [layers=demo]
-P0 = (648/305, 1656/305) [label="P", color=blue, label_angle=12, label_dist=10, layers=demo]
+R0 = intersect(perp_bisector(A0, B0), rotate(line(A0, B0), A0, -45)) [hidden]
+S0 = intersect(perp_bisector(A0, C0), rotate(line(A0, C0), A0, 45)) [hidden]
+P0 = reflect(A0, line(R0, S0)) [label="P", color=blue, label_angle=12, label_dist=10, layers=demo]
 E0 = intersect(line(A0, C0), circumcircle(A0, P0, B0), other(A0)) [label="E", label_angle=220, label_dist=10, layers=demo]
 F0 = intersect(line(A0, B0), circumcircle(A0, P0, C0), other(A0)) [label="F", layers=demo]
 aef0 = polygon(A0, E0, F0) [layers=demo]
-Q0 = (933256/5729425, 53763208/5729425) [label="Q", color=blue, label_angle=20, label_dist=10, layers=demo]
+Q0 = homothety(reflect(P0, ext_bisector(B0, A0, C0)), A0, ratio(A0, E0, A0, B0)) [label="Q", color=blue, label_angle=20, label_dist=10, layers=demo]
 D0 = reflect(Q0, line(E0, F0)) [label="D", layers=demo]
 M0 = intersect(line(P0, A0), line(D0, E0)) [label="M", layers=demo]
 N0 = intersect(line(P0, A0), line(D0, F0)) [label="N", label_angle=90, label_dist=10, layers=demo]
@@ -125,3 +142,11 @@ claim angle(A0, P0, B0) = angle(A0, P0, C0)
 claim angle(A0, Q0, E0) = angle(A0, Q0, F0)
 claim angle(A0, P0, B0) = angle(A0, Q0, E0)
 claim on(U0, du0)
+
+claim angle(A, P, B) = angle(A, P, C)
+claim angle(A, P, B) = angle(A, Q, E)
+claim angle(A, Q, E) = angle(A, Q, F)
+claim angle(A0, P0, B0) = 135
+claim angle(A0, Q0, E0) = 135
+claim P0 = (648/305, 1656/305)
+claim Q0 = (933256/5729425, 53763208/5729425)

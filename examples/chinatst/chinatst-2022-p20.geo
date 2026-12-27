@@ -5,23 +5,17 @@
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=85
 # Test 4, Day 1, Problem 2. English translation from Chinese.
 
+# Choose P strictly between B and D and A off BD. Keep the two incenters distinct and the external-bisector cuts finite.
+
 B = (3.8, 2.2)
 D = (-3.8, -2.2)
-P = on(segment(divide(B, D, 0.2), divide(B, D, 0.8)), 0.32)
-s = param(1.25, 2.45, 1.65)
-t = param(0.33, 0.71, 0.487)
-x = (1-t*t)/(1+t*t)
-y = 2*t/(1+t*t)
-H = midpoint(B, D) [hidden]
-R = translate(P, H, D) [hidden]
-V = translate(homothety(R, P, x), P, homothety(rotate(R, P, -90), P, y)) [hidden]
-p = (dist(P, B)-dist(P, D))/dist(B, D)
-h = 1 + y*y/(s*s-1)
-u = p*x
-z = sqrt(u*u+(s*s-p*p)*h)
-k = (1-p*p)*h
-A = homothety(V, P, k/(u+z))
-C = homothety(V, P, k/(u-z))
+P = on(segment(B, D), 49/125)
+A = (-2.148783676113527, 1.6667729766140926)
+inv = inversion_swap(P, B, D)
+A_1 = apply(inv, A) [hidden]
+ell = ellipse(B, D, A_1) [hidden]
+C_1 = intersect(ell, line(P, A_1), other(A_1)) [hidden]
+C = apply(inv, C_1)
 q = polygon(A, B, C, D)
 ac = segment(A, C)
 bd = segment(B, D)

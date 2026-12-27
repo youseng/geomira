@@ -5,24 +5,28 @@
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=81
 # Test 4, Day 2, Problem 5. English translation from Chinese.
 
+# Use shape to edit the convex pentagon before area normalization. Drag M freely. The two sample bridges describe the opening hull only while its vertex order persists.
+
 A = (0, 0) [color=blue, label=""]
-U = translate(A, (0, 0), (1, 0)) [hidden]
-V = translate(A, (0, 0), (0.94, 0.56)) [hidden]
-W = translate(A, (0, 0), (0.45, 1.14)) [hidden]
-X = translate(A, (0, 0), (-0.14, 0.88)) [hidden]
+@layer shape [visible=false]
+U = (1, 0) [color=gray, layers=shape]
+V = (0.94, 0.56) [color=gray, layers=shape]
+W = (0.424728, 1.147488) [color=gray, layers=shape]
+X = (-0.14, 0.88) [color=gray, layers=shape]
+raw = polygon(A, U, V, W, X) [color=gray, dash=dashed, layers=shape]
 k = 1/sqrt(area(A, U, V, W, X))
 B = homothety(U, A, k) [color=blue, label=""]
 C = homothety(V, A, k) [color=blue, label=""]
-Y = homothety(W, A, k) [hidden]
+D = homothety(W, A, k) [color=blue, label=""]
 E = homothety(X, A, k) [color=blue, label="P", label_angle=144, label_dist=19]
-D = on(segment(translate(Y, E, divide(E, C, 0.11)), translate(Y, C, divide(C, E, 0.18))), 0.46) [color=blue, label=""]
 P = polygon(A, B, C, D, E) [color=blue, width=2]
-M = on(segment(translate(A, (0, 0), (0.51, 0.43)), translate(A, (0, 0), (0.79, 0.49))), 0.38) [color=purple]
+M = (0.6164, 0.4528) [color=purple]
 A' = reflect(A, M) [color=teal, label=""]
 B' = reflect(B, M) [color=teal, label=""]
 C' = reflect(C, M) [color=teal, label=""]
 D' = reflect(D, M) [color=teal, label=""]
 E' = reflect(E, M) [color=teal, label="Q", label_angle=324, label_dist=19]
 Q = polygon(A', B', C', D', E') [color=teal, width=2]
-u = segment(A, D') [color=purple, dash=dashed]
-v = segment(D, A') [color=purple, dash=dashed]
+@layer sample_bridges [visible=true]
+u = segment(A, D') [color=purple, dash=dashed, layers=sample_bridges]
+v = segment(D, A') [color=purple, dash=dashed, layers=sample_bridges]

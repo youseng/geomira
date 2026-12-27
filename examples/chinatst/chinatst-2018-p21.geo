@@ -5,14 +5,16 @@
 # Source: https://artofproblemsolving.com/community/c6h1615910p10101783
 # Test 4, Day 1, Problem 3.
 
+# Keep A off BC and all the second cuts distinct. A right isosceles triangle can give P equal to Q.
+
 @layer chords
 B = (-4, 0)
 C = (4, 0)
-A = on(ray(midpoint(B, C), rotate(C, midpoint(B, C), 90)), 61/40) [label_angle=65]
+A = on(perp_bisector(B, C), 61/80) [label_angle=65]
 abc = polygon(A, B, C)
 D = on(segment(B, C), 11/50)
 E = intersect(line(A, C), parallel(D, line(A, B)))
-F = intersect(line(A, B), parallel(D, line(A, C))) [label_angle=205, label_dist=17]
+F = translate(A, E, D) [label_angle=205, label_dist=17]
 de = segment(D, E)
 df = segment(D, F)
 ω_1 = circumcircle(A, B, C) [color=blue, label="ω_1"]

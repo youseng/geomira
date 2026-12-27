@@ -4,6 +4,8 @@
 # Tangents from the base of an isosceles triangle
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Keep the incircle contact D distinct from B and C and triangle AQR nondegenerate.
+
 # Test 2, day 2, problem 5.
 
 # 2018 Team Selection Test, p. 15.
@@ -22,10 +24,10 @@ aq = segment(A, Q)
 I = incenter(A, Q, R) [hidden]
 D = foot(I, line(B, C)) [hidden]
 i = circle(I, D) [color=teal]
-E = tangent_point(B, i, other(D)) [hidden]
-F = tangent_point(C, i, other(D)) [hidden]
-T = intersect(line(B, E), line(C, F)) [label="", color=purple]
+T = intersect(reflect(line(B, C), line(B, I)), reflect(line(B, C), line(C, I))) [label="", color=purple]
 bt = segment(B, T) [color=purple]
 ct = segment(C, T) [color=purple]
+E = foot(I, B, T) [hidden]
+F = foot(I, C, T) [hidden]
 
 claim T on w

@@ -4,6 +4,8 @@
 # A reflected altitude foot and two tangents
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Keep the original ordinary-angle reading separate from the directed reading modulo 180°.
+
 # Test 3, day 2, problem 6.
 
 # 2015 Team Selection Test, p. 22.
@@ -18,7 +20,7 @@ M = midpoint(B, C) [label=""]
 H' = reflect(H, M)
 ah = segment(A, H) [color=gray]
 w = circumcircle(A, B, C) [color=gray]
-X = intersect(tangent(B, w), tangent(C, w))
+X = pole(line(B, C), w)
 bx = segment(B, X) [color=blue]
 cx = segment(C, X) [color=blue]
 xh = segment(X, H') [color=gray, dash=dashed]
@@ -30,3 +32,7 @@ xy = segment(X, Y) [color=purple]
 xz = segment(X, Z) [color=purple]
 
 claim angle(Y, X, B) = angle(Z, X, C)
+α = dangle(Y, X, B)
+β = dangle(Z, X, C)
+g = rotate(line(X, Y), X, β) [hidden]
+claim B on g

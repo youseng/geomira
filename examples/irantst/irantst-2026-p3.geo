@@ -4,16 +4,20 @@
 # An orthocenter and two triples of equal segments
 # Source: https://artofproblemsolving.com/community/c6h3845443p38333557
 
+# Slide J strictly between D and A in parameter. The signed parameter then ranges between −1 and 1. The midpoint gives the equilateral case.
+
 A = (0, 8)
 D = (0, 0)
 # Move BC while keeping BD = DE = EA and CD = DF = FA.
-r = param(1/10, 4/5, 2/5)
+@layer parameter [visible=false]
+J = on(segment(D, A), 7/10) [color=purple, layers=parameter]
+r = 2*ratio(D, J, D, A)-1
 v = (4 - r*r) / 3
 d = 4*(v - 1)*r / (4 + r*r)
 k = 5*r / (4 + r*r)
 s = (sqrt(d*d + 4*v) + d) / 2
 t = (sqrt(d*d + 4*v) - d) / 2
-U = homothety(A, D, k/2) [hidden]
+U = divide(D, A, k/2) [hidden]
 W = intersect(perpendicular(U, line(A, D)), circle(D, midpoint(A, D)), near(rotate(A, D, -90))) [hidden]
 B = homothety(W, D, -s)
 C = homothety(W, D, t) [label_angle=295, label_dist=7]

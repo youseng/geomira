@@ -4,6 +4,8 @@
 # Reflections in two altitudes
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Keep ABC acute, P strictly inside BHC and both ordinary triple-angle equalities.
+
 # Exam 1, problem 6.
 
 # 2023 Team Selection Test, p. 14.
@@ -16,11 +18,9 @@ abc = polygon(A, B, C)
 H = orthocenter(A, B, C)
 bh = segment(B, H)
 ch = segment(C, H)
-T = rotate(C, H, 3 * angle(H, B, C) - 90) [hidden]
-R = rotate(B, H, 90 - 3 * angle(H, C, B)) [hidden]
-U = intersect(perp_bisector(H, C), line(H, T)) [hidden]
-V = intersect(perp_bisector(H, B), line(H, R)) [hidden]
-P = intersect(circle(U, H), circle(V, H), other(H))
+U = intersect(perp_bisector(H, C), rotate(line(H, C), H, 3 * angle(H, B, C) - 90)) [hidden]
+V = intersect(perp_bisector(H, B), rotate(line(H, B), H, 90 - 3 * angle(H, C, B))) [hidden]
+P = reflect(H, line(U, V))
 ph = segment(P, H) [color=gray]
 pb = segment(P, B) [color=blue]
 pc = segment(P, C) [color=teal]

@@ -20,7 +20,7 @@ B = (-4, 0)
 C = (4.2, 0)
 abc = polygon(A, B, C)
 M = midpoint(A, B) [hidden]
-C_1 = homothety(rotate(A, M, 90), M, 7/10) [color=blue]
+C_1 = on(line(M, rotate(A, M, 90)), 7/10) [color=blue]
 B_1 = spiral(C_1, A, B, C, A) [color=teal]
 acb = polygon(A, C_1, B) [color=blue]
 cba = polygon(C, B_1, A) [color=teal]

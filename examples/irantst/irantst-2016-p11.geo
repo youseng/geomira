@@ -4,6 +4,8 @@
 # Distances to the vertices of two regular polygons
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# This drawing uses pentagons. Keep both points interior and the polygon sizes unequal, then compare each list of distances in any order.
+
 # Test 2, day 2, problem 5.
 
 # 2016 Team Selection Test, p. 15, problem 7.

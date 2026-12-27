@@ -4,6 +4,8 @@
 # Two perpendiculars through an angle bisector
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Use the supporting bisector line and require distinct normals. Right A collapses EF and the isosceles case can give coincident normals.
+
 # Test 1, day 2, problem 4.
 
 # 2018 Team Selection Test, p. 13.
@@ -19,7 +21,7 @@ be = segment(B, E) [color=gray]
 cf = segment(C, F) [color=gray]
 ef = segment(E, F) [color=blue]
 N = intersect(bisector(B, A, C), segment(B, C))
-an = segment(A, N) [color=teal]
+an = line(A, N) [color=teal]
 M = intersect(line(E, F), an) [label_angle=160, label_dist=10]
 P = intersect(perpendicular(M, line(E, F)), perpendicular(N, line(B, C)))
 mp = segment(M, P) [color=blue]

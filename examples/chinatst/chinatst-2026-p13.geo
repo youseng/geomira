@@ -5,6 +5,8 @@
 # Source: https://artofproblemsolving.com/community/c6h3802588p37600993
 # Test 2, Day 1, Problem 13.
 
+# Keep ABC acute with AB different from AC, both cuts interior and all ordinary angle equalities valid.
+
 @layer conclusion [visible=false]
 A = (2.32, 5.1) [label_angle=120]
 B = (-4, -2)
@@ -14,12 +16,8 @@ abc = polygon(A, B, C)
 D = intersect(ω, perp(A, line(B, C)), other(A)) [label_angle=232, label_dist=15]
 ad = segment(A, D)
 m = mark_right(A, foot(A, B, C), C)
-u = circle(A, B, reflect(C, line(A, B))) [hidden]
-v = circle(A, C, spiral(C, A, B, A, C)) [hidden]
-P = intersect(u, v, other(A)) [color=blue, label_angle=147, label_dist=17]
-w = circle(A, C, reflect(B, line(A, C))) [hidden]
-z = circle(A, B, spiral(B, A, C, A, B)) [hidden]
-Q = intersect(w, z, other(A)) [color=teal, label_angle=171, label_dist=24]
+P = intersect(reflect(ω, line(A, B)), spiral(ω, A, B, A, C), other(A)) [color=blue, label_angle=147, label_dist=17]
+Q = intersect(reflect(ω, line(A, C)), spiral(ω, A, C, A, B), other(A)) [color=teal, label_angle=171, label_dist=24]
 ap = segment(A, P) [color=blue]
 bp = segment(B, P) [color=blue]
 cp = segment(C, P) [color=blue]

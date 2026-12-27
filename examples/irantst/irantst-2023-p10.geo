@@ -4,6 +4,8 @@
 # A variable point and two tangent circles
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Use T to choose ℓ and move only X for a fixed line. Check that both tangent circles exist, that ZXY forms a triangle and that the two candidate fixed points are distinct.
+
 # Exam 2, problem 4.
 
 # 2023 Team Selection Test, p. 15.
@@ -16,8 +18,9 @@ abc = polygon(A, B, C)
 T = (-0.5, -1.25) [hidden]
 l = line(A, T) [color=gray, dash=dashed, label="ℓ", label_angle=0, label_dist=4]
 X = on(l, 1) [label_angle=20, label_dist=13]
-U = intersect(perp_bisector(A, X), perpendicular(A, line(A, B))) [hidden]
-V = intersect(perp_bisector(A, X), perpendicular(A, line(A, C))) [hidden]
+b = perp_bisector(A, X) [hidden]
+U = intersect(b, perpendicular(A, line(A, B))) [hidden]
+V = intersect(b, perpendicular(A, line(A, C))) [hidden]
 w_b = circle(U, A) [color=blue, label="ω_b"]
 w_c = circle(V, A) [color=teal, label="ω_c", label_angle=205, label_dist=7]
 Y = tangent_point(B, w_b, other(A))

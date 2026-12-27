@@ -5,13 +5,15 @@
 # Source: https://pythagoras.eisatopon.gr/p/cnt.2024.8.22
 # Day 8, Problem 22.
 
+# Keep E strictly between B and N on the selected arc, with X and Y both on the required rays.
+
 B = (-2.5, 0)
 C = (2.5, 0)
-M = midpoint(B, C) [hidden]
-A = on(ray(M, rotate(C, M, 90)), 6/5)
+A = on(perp_bisector(B, C), 3/5)
 ω = circle(A, B, C) [color=blue]
 D = on(ray(A, translate(A, B, C)), 1.15) [color=teal]
-E = on(ω, 237) [color=teal]
+N = reflect(arc_midpoint(B, A, C), center(ω)) [hidden]
+E = on(arc(B, arc_midpoint(ω, B, N), N), 237) [color=teal]
 ad = segment(A, D)
 de = segment(D, E) [color=teal]
 H = intersect(perp(D, ad), perp_bisector(D, E)) [hidden]

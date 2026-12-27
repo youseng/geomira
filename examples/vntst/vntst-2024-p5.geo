@@ -4,6 +4,8 @@
 # Tangents from two points and a contact chord
 # Source: https://artofproblemsolving.com/community/c6h3286639p30284280
 
+# Directed angles are taken modulo 180°. The ordinary-angle claim can fail for a valid placement.
+
 B = (-4, 0)
 C = (4, 0)
 A = (-1.875, 10.875)
@@ -33,3 +35,7 @@ si = segment(S, I) [color=purple]
 st = segment(S, T) [color=purple]
 
 claim angle(A, S, J) = angle(I, S, T)
+α = dangle(A, S, J)
+β = dangle(I, S, T)
+g = rotate(line(S, A), S, β) [hidden]
+claim J on g

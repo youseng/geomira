@@ -16,7 +16,7 @@ A = intersect(w_1, w_2, orient(+))
 B = intersect(w_1, w_2, other(A))
 ab = segment(A, B) [color=gray]
 S = foot(O, line(A, B))
-P = intersect(line(O, S), w_2, other(O))
+P = reflect(O, U)
 op = segment(O, P)
 L = intersect(bisector(A, S, P), w_1, same_side(A, line(O, P)))
 K = intersect(w_2, circle(P, S), same_side(A, line(O, P))) [label_angle=180, label_dist=14]

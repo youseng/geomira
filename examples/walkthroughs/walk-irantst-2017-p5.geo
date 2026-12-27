@@ -30,7 +30,7 @@ A = (-1.25, 5) [layers=given]
 abc = polygon(A, B, C) [layers=given]
 
 M = midpoint(B, C) [label="M", layers=anchor]
-P = midpoint(B, M) [layers=given]
+P = on(segment(B, M), 1/2) [layers=given]
 Q = reflect(P, M) [layers=given]
 u = circumcircle(A, P, Q) [color=blue, layers=given]
 E = intersect(u, segment(A, B), other(A)) [layers=given]

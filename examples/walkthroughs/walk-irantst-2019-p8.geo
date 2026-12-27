@@ -21,7 +21,7 @@
 
 A = (0, 4)
 B = (-4, -3)
-C = homothety(rotate(B, A, 60), A, 3/4)
+C = on(ray(A, rotate(B, A, 60)), 3/4)
 abc = polygon(A, B, C)
 K = rotate(B, A, -60)
 L = rotate(C, A, 60)

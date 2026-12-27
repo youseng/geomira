@@ -5,12 +5,18 @@
 # Source: https://artofproblemsolving.com/community/c6h1409467p7910813
 # Test 4, Day 1, Problem 2.
 
+# In the parameter layer, slide X₀ away from E to bring the two contact distances closer. At E one projection reaches an endpoint of DF.
+
 E = (0, 0)
 J = (0, -3.5) [hidden]
 ω = circle(J, E) [color=blue]
 Z = reflect(E, J)
 ez = segment(E, Z) [color=blue]
-p = param(0.515, 0.585, 0.576)
+@layer parameter [visible=false]
+X_0 = on(ray(E, reflect(J, E)), 0.6666051537347989) [color=purple, layers=parameter]
+x = 10*ratio(E, X_0, E, J)
+# The coefficient is ∛4 − 3/2 to display precision.
+p = 1/2 + 0.0874010519681994*x/(1+x)
 s = (1+p) * sqrt((3-p)/(2+p))
 b = (s + sqrt(s*s - 4*p))/2
 c = (s - sqrt(s*s - 4*p))/2

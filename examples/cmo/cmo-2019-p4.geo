@@ -5,11 +5,11 @@
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=63
 # 34th CMO, held in 2018. English translation from Chinese.
 
+# Drag P strictly between the two endpoints. The vertical range gives every noncircular ellipse up to similarity.
+
 # Drag the point on the ellipse to change its shape.
-O = (0, 0) [hidden]
-P = on(segment((3, 1.5), (3, 3.5)), 9/20) [label="", width=3.5, color=blue]
-A = homothety(foot(P, O, (1, 0)), O, 5/3) [hidden]
+O = midpoint((-5, 0), (5, 0)) [hidden]
+P = on(segment((3, 0), (3, 4)), 3/5) [label="", width=3.5, color=blue]
 B = homothety(foot(P, O, (0, 1)), O, 5/4) [hidden]
-C = reflect(A, O) [hidden]
-D = reflect(B, O) [hidden]
-k = conic(A, B, C, D, P) [color=blue, width=2]
+F = intersect(circle(B, 5), line(O, (1, 0)), along(+)) [hidden]
+k = ellipse(F, reflect(F, O), (5, 0)) [color=blue, width=2]

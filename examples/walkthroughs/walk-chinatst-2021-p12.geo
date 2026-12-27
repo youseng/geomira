@@ -19,11 +19,12 @@
 
 O = (0, 0) [hidden]
 ω = circle(O, 1) [color=blue]
-A = on(ω, 250) [color=blue]
-B = on(ω, 290) [color=blue, label_angle=60, label_dist=11]
+# Rotate the equality example at C. Both 80-degree angles and side contacts survive.
 C = on(ω, 90) [color=blue]
+A = rotate(C, O, 160) [color=blue]
+B = rotate(C, O, -160) [color=blue, label_angle=60, label_dist=11]
 a = 3.6
-P = homothety(translate(O, (0, 0), (0, 1)), O, a/sqrt(3)) [layers=initial]
+P = homothety(C, O, a/sqrt(3)) [layers=initial]
 Q = rotate(P, O, 120) [layers=initial]
 R = rotate(P, O, -120) [layers=initial]
 pq = segment(P, Q) [layers=initial]
@@ -46,3 +47,16 @@ highCase = polygon(C, N, H) [color=teal, width=2, layers=tall]
 angle_CAB = mark_angle(C, A, B) [color=purple, layers=equal]
 angle_ABC = mark_angle(A, B, C) [color=purple, layers=equal]
 angle_ACB = mark_angle(A, C, B) [color=purple, layers=equal]
+
+claim angle(C, A, B) = 80
+claim angle(A, B, C) = 80
+claim angle(A, C, B) = 20
+claim CL = LM
+claim LM = MC
+claim CN = NH
+claim NH = HC
+claim CN = CL
+claim on(A, segment(N, H))
+claim on(B, segment(N, H))
+claim on(B, segment(C, L))
+claim on(A, segment(L, M))

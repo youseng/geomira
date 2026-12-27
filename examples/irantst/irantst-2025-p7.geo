@@ -4,21 +4,21 @@
 # The reflection of a line through a vertex
 # Source: https://www.scribd.com/document/1045360268/IRN-Booklet-2025
 
+# Slide C along the open perpendicular ray. Keep P between A and M and Q finite.
+
 # Exam 2, problem 1.
 
 # 2025 Team Selection Test, p. 17.
 
 A = (0, 0) [label_angle=300, label_dist=12]
 B = (6, 0) [label_angle=340, label_dist=12]
-k = param(1, 3, 13/6)
-C = homothety(rotate(B, A, 90), A, k)
+C = on(ray(A, rotate(B, A, 90)), 13/6)
 abc = polygon(A, B, C)
 M = midpoint(B, C)
 am = segment(A, M) [color=gray]
 P = on(am, 27/50)
 bp = segment(B, P)
-R = reflect(P, line(A, B)) [hidden]
-bq = line(B, R) [color=teal]
+bq = reflect(line(B, P), line(A, B)) [color=teal]
 T = intersect(bq, line(A, C))
 Q = intersect(bq, line(A, M))
 qa = segment(Q, A) [color=gray]
@@ -30,5 +30,6 @@ O = circumcenter(C, F, T) [label="", color=purple]
 v = circle(O, C) [color=purple]
 cf = segment(C, F) [color=gray]
 ft = segment(F, T) [color=gray]
+R = reflect(P, line(A, B)) [hidden]
 
 claim O on bq

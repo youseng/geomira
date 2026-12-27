@@ -15,8 +15,8 @@ abc = polygon(A, B, C)
 
 O = circumcenter(A, B, C)
 I = incenter(A, B, C)
-u = circle(I, foot(I, line(B, C))) [color=gray]
 D = foot(I, line(B, C)) [label_angle=225]
+u = circle(I, D) [color=gray]
 E = foot(I, line(C, A))
 F = foot(I, line(A, B))
 K = midpoint(B, C) [layers=part_a]
@@ -30,9 +30,9 @@ e = parallel(E, line(I, M)) [color=teal, layers=part_a]
 f = parallel(F, line(I, N)) [color=purple, layers=part_a]
 X = intersect(d, e) [color=purple, label="", layers=part_a]
 w = circle(O, A) [color=gray, layers=part_b]
-T = intersect(perp_bisector(B, C), w, same_side(A, line(B, C))) [layers=part_b]
-P = intersect(perp_bisector(C, A), w, same_side(B, line(C, A))) [layers=part_b]
-Q = intersect(perp_bisector(A, B), w, same_side(C, line(A, B))) [layers=part_b]
+T = arc_midpoint(B, A, C) [layers=part_b]
+P = arc_midpoint(C, B, A) [layers=part_b]
+Q = arc_midpoint(A, C, B) [layers=part_b]
 it = segment(I, T) [color=blue, dash=dashed, layers=part_b]
 ip = segment(I, P) [color=teal, dash=dashed, layers=part_b]
 iq = segment(I, Q) [color=purple, dash=dashed, layers=part_b]

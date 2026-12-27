@@ -5,20 +5,19 @@
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=59
 # 32nd CMO, held in 2016. English translation from Chinese.
 
-# This instance satisfies both conditions of the equivalence.
+# Keep ABC acute with AB longer than AC and X on BC. Compare D on AL with Q on the circle through P,X,Y.
+
+# The opening satisfies both conditions to floating-point precision.
 A = (2.35, 3.5)
 B = (-3.7, -2.4)
-b = 6
-c = dist(A, B)
-a = (b*b + c*c)/(b + c)
-C = intersect(circle(A, b), circle(B, a), same_side(rotate(B, A, 90), line(A, B)))
+C = (3.732831993635306, -2.3384737455416036)
 abc = polygon(A, B, C)
 O = circumcenter(A, B, C) [label_angle=270, label_dist=10]
 I = incenter(A, B, C)
 ω = circumcircle(A, B, C) [color=blue]
 u = incircle(A, B, C) [color=teal]
 D = foot(I, B, C) [color=teal, label_angle=135, label_dist=7]
-X = intersect(line(A, O), line(B, C))
+X = intersect(line(A, O), segment(B, C))
 Y = foot(A, B, C) [label_angle=240]
 L = intersect(tangent(B, ω), tangent(C, ω))
 P = intersect(line(O, I), ω, near(I))

@@ -26,7 +26,7 @@ R = intersect(line(A, C), bl)
 u = circumcircle(K, S, B) [color=teal]
 v = circumcircle(B, T, C) [color=blue]
 w = circumcircle(L, R, C) [color=purple]
-P = intersect(radical_axis(u, v), radical_axis(v, w)) [label="", color=purple]
+P = radical_center(u, v, w) [label="", color=purple]
 M = midpoint(B, C) [label=""]
 am = segment(A, M) [color=purple]
 bp = segment(B, P) [color=teal, dash=dashed]

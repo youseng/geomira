@@ -4,6 +4,8 @@
 # A reflected point and the powers of four circles
 # Source: https://artofproblemsolving.com/community/c6h1812776p12082777
 
+# The optional power_circles layer includes W, the candidate for the equal powers in part (b).
+
 # In Layers, switch between part_a and part_b for the two figures.
 @layer part_a
 @layer part_b [visible=false]
@@ -17,10 +19,10 @@ O = circumcenter(A, B, C) [label_angle=45, label_dist=8]
 w = circle(O, A) [color=gray]
 H = orthocenter(A, B, C) [label_angle=240, label_dist=11]
 M = midpoint(B, C) [layers=part_a]
-D = intersect(ray(H, reflect(A, H)), circle(M, B), opposite_side(A, line(B, C))) [label_angle=315, label_dist=11, layers=part_a]
+u_1 = diameter_circle(B, C) [color=gray, dash=dashed, layers=part_a]
+D = intersect(ray(H, reflect(A, H)), u_1, opposite_side(A, line(B, C))) [label_angle=315, label_dist=11, layers=part_a]
 D' = reflect(D, line(B, C)) [layers=part_a]
 ad = segment(A, D) [layers=part_a]
-u_1 = diameter_circle(B, C) [color=gray, dash=dashed, layers=part_a]
 ao = line(A, O) [color=blue]
 md = line(M, D) [color=teal, layers=part_a]
 X = intersect(ao, md) [layers=part_a]
@@ -39,7 +41,7 @@ ey = segment(E, Y) [color=gray, layers=part_b]
 fz = segment(F, Z) [color=gray, layers=part_b]
 by = segment(B, Y) [color=gray, layers=part_b]
 cz = segment(C, Z) [color=gray, layers=part_b]
-S = intersect(tangent(B, w), tangent(C, w)) [layers=part_b]
+S = pole(line(B, C), w) [layers=part_b]
 bs = segment(B, S) [layers=part_b]
 cs = segment(C, S) [layers=part_b]
 T = midpoint(A, S) [label="", layers=part_b]
@@ -51,3 +53,6 @@ tg = segment(T, G) [color=gray, layers=part_b]
 u = circumcircle(B, E, Y) [color=teal, layers=power_circles]
 v = circumcircle(C, F, Z) [color=blue, layers=power_circles]
 s = circumcircle(S, G, O) [color=purple, layers=power_circles]
+W = radical_center(u, v, w) [color=purple, layers=power_circles]
+a_1 = radical_axis(s, w) [hidden]
+claim W on a_1

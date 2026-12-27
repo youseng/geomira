@@ -5,14 +5,16 @@
 # Source: https://artofproblemsolving.com/community/c6h1217107p6063789
 # Test 3, Day 1, Problem 3.
 
+# Retain D on the C side of UW, with I–X–B and J–D–Y in order.
+
 A = (-4, 0)
 C = (4, 0)
 M = midpoint(A, C) [hidden]
 O = on(ray(M, rotate(C, M, 90)), 17/40) [hidden]
 ω = circle(O, A) [color=gray]
 B = on(ω, 35)
-U = intersect(ω, line(O, M), opposite_side(B, line(A, C))) [hidden]
-W = reflect(U, O) [hidden]
+W = arc_midpoint(A, B, C) [hidden]
+U = reflect(W, O) [hidden]
 r = dist(W, B) * dist(U, A) / dist(W, A)
 D = intersect(ω, circle(U, r), same_side(C, line(O, M))) [label_angle=190, label_dist=17]
 p = polygon(A, B, C, D)

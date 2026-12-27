@@ -5,21 +5,22 @@
 # Source: https://artofproblemsolving.com/community/c6h1818480p12139797
 # Test 4, Day 1, Problem 1.
 
+# Slide J strictly inside OV in parameter. The parallelogram and midpoint incidences imply BC = CD. Recheck the parallelogram with the independently constructed P and S.
+
 @layer circumcircle
 O = (0, 0)
 V = (0, 5) [hidden]
 ω = circle(O, V) [color=blue]
-s = param(0.54, 0.616, 0.603)
-T = homothety(V, O, s) [hidden]
+@layer parameter [visible=false]
+J = on(segment(O, V), 0.9756744952161864) [color=purple, layers=parameter]
+s = (sqrt(5)-1)*ratio(O, J, O, V)/2
 U = homothety(V, O, s*s*s/(1-2*s*s)) [hidden]
 F = homothety(rotate(V, O, -90), O, sqrt(1-s*s))
 E = reflect(F, O)
 A = intersect(ω, perp(U, line(O, V)), same_side(F, line(O, V)))
 B = intersect(ω, line(A, E), other(A))
 D = intersect(ω, line(A, F), other(A))
-X = translate(E, T, O) [hidden]
-Y = translate(D, T, reflect(T, O)) [hidden]
-C = intersect(ω, line(X, Y), other(X))
+C = intersect(ω, perp_bisector(B, D), opposite_side(A, line(B, D)))
 abcd = polygon(A, B, C, D)
 M = midpoint(B, C)
 N = midpoint(C, D)

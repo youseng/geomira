@@ -5,6 +5,8 @@
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=71
 # 38th CMO, held in 2022. English translation from Chinese.
 
+# Retain D,E,F inside their sides and use full lines for XYZ.
+
 B = (0, 0)
 C = on(circle(B, 1), 12) [label_angle=303]
 A = rotate(C, B, 60)
@@ -12,7 +14,7 @@ abc = polygon(A, B, C)
 D = on(segment(B, C), 69/100) [color=blue]
 V = translate(C, B, D) [hidden]
 W = intersect(circle(D, 38/20), circle(V, 22/20), same_side(A, line(B, C))) [hidden]
-l = line(spiral(A, D, W, D, V), spiral(B, D, W, D, V)) [hidden]
+l = spiral(line(A, B), D, W, D, V) [hidden]
 E = intersect(l, line(C, A)) [color=blue, label_angle=89]
 F = spiral(E, D, V, D, W) [color=blue, label_angle=180]
 def = polygon(D, E, F) [color=blue, width=2]

@@ -5,6 +5,8 @@
 # Source: https://artofproblemsolving.com/community/c6h1069936p4648812
 # Test 3, Day 1, Problem 1.
 
+# Keep D strictly inside ABC and both exterior-bisector intersections unique.
+
 @layer bisectors
 B = (-4, 0)
 C = (4, 0)
@@ -14,10 +16,8 @@ abc = polygon(A, B, C)
 da = segment(D, A)
 db = segment(D, B)
 dc = segment(D, C)
-p = perp(D, bisector(A, D, B)) [hidden]
-q = perp(D, bisector(A, D, C)) [hidden]
-P = intersect(p, perp_bisector(A, B)) [color=blue, label_angle=90]
-Q = intersect(q, perp_bisector(A, C)) [color=teal]
+P = arc_midpoint(A, D, B) [color=blue, label_angle=90]
+Q = arc_midpoint(A, D, C) [color=teal]
 dp = segment(D, P) [color=blue, width=2]
 dq = segment(D, Q) [color=teal, width=2]
 m = segment(P, midpoint(A, B)) [color=blue, dash=dashed, layers=bisectors]

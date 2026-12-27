@@ -4,6 +4,8 @@
 # A circle tangent at a midpoint and two reflections
 # Source: https://artofproblemsolving.com/community/c6h1268908p6622796
 
+# Keep H on AF and I on BG. Check those segment bounds when moving C.
+
 # Test 2, day 2, problem 4.
 
 A = (-4, 0)
@@ -15,8 +17,8 @@ F = midpoint(A, C)
 G = midpoint(B, C)
 O = intersect(perp(D, line(A, B)), perp_bisector(C, D)) [hidden]
 w = circle(O, D) [color=blue, label="Γ"]
-H = intersect(line(A, C), w, other(C))
-I = intersect(line(B, C), w, other(C))
+H = apply(inversion(circle(A, D)), C)
+I = apply(inversion(circle(B, D)), C)
 H' = reflect(H, F)
 I' = reflect(I, G) [label_angle=70, label_dist=12]
 l = line(H', I') [color=teal]

@@ -4,6 +4,8 @@
 # An interior point and three angle conditions
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Keep ABCD convex, P strictly inside and the prescribed double angle at P.
+
 # Test 3, day 1, problem 2.
 
 # 2017 Team Selection Test, p. 16.
@@ -13,8 +15,7 @@ B = (-4, 0)
 C = (4, 0)
 O = circumcenter(A, B, C) [hidden]
 P = on(circumcircle(B, C, O), 126)
-U = homothety(A, P, dist(P, A) / dist(P, C)) [hidden]
-D = rotate(U, P, -angle(C, P, A))
+D = spiral(A, P, C, P, A)
 abcd = polygon(A, B, C, D)
 ac = segment(A, C) [color=gray]
 bd = segment(B, D) [color=purple]

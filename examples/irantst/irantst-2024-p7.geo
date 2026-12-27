@@ -4,6 +4,8 @@
 # Two congruent triangles with a common vertex
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Retain the order C–B′–M. The opposite orientation gives the excluded right angle C′CB′.
+
 # Exam 2, day 1, problem 1.
 
 # 2024 Team Selection Test, p. 14.
@@ -14,11 +16,11 @@ C = (3.25, 8)
 abc = polygon(A, B, C)
 M = midpoint(A, B) [label_angle=25, label_dist=14]
 B' = intersect(segment(C, M), circle(A, dist(B, C)), near(C))
-C' = intersect(circle(A, C), circle(B', dist(A, B)), same_side(B, line(A, B')))
+C' = spiral(A, B, C, B', A)
 abc' = polygon(C', B', A) [color=teal]
 cm = segment(C, M) [color=gray]
 u = circumcircle(B, M, C) [color=blue]
-F = intersect(perpendicular(B', line(B', A)), u, opposite_side(B, line(M, C)))
+F = reflect(B, center(u))
 fb = segment(F, B') [color=gray]
 cc = segment(C, C') [color=purple]
 af = segment(A, F) [color=purple]

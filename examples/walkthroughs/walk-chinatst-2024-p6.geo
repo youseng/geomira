@@ -17,7 +17,7 @@
 # Day 2, Problem 6. Problem by Bin Wang.
 
 O = (-0.9, 0) [color=orange, layers=edge,raymark,fit]
-A = rotate((0, 0), O, 12) [label="", color=blue]
+A = on(circle(O, 0.9), 12) [label="", color=blue]
 B = rotate(A, O, 60) [label="", color=blue]
 C = rotate(A, O, 120) [label="", color=blue]
 D = rotate(A, O, 180) [label="", color=blue]
@@ -25,7 +25,7 @@ E = rotate(A, O, 240) [label="", color=blue]
 F = rotate(A, O, 300) [label="", color=blue]
 T = polygon(A, B, C, D, E, F) [color=blue, width=2]
 name = text(midpoint(B, C), "T") [color=blue, label_angle=102, label_dist=17]
-P = rotate(homothety((0, 0), O, 1/(0.9*sqrt(2))), O, 64) [label=""]
+P = on(circle(O, 1/sqrt(2)), 64) [label=""]
 Q = rotate(P, O, 90) [label=""]
 R = rotate(P, O, 180) [label=""]
 U = rotate(P, O, 270) [label=""]
@@ -33,7 +33,7 @@ p = polygon(P, Q, R, U)
 unit = text(midpoint(R, U), "1") [label_angle=295, label_dist=17]
 V = (1, 0) [color=teal, layers=fit]
 k = cos(15)
-X = rotate(homothety((2, 0), V, k/sqrt(2)), V, 32) [label="", color=teal]
+X = on(circle(V, k/sqrt(2)), 32) [label="", color=teal]
 Y = rotate(X, V, 90) [label="", color=teal]
 Z = rotate(X, V, 180) [label="", color=teal]
 W = rotate(X, V, 270) [label="", color=teal]

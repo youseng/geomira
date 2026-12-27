@@ -5,6 +5,8 @@
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=83
 # Test 2, Day 1, Problem 2. English translation from Chinese.
 
+# Require both right isosceles triples and distinct intersection points before projecting Q₁,Q₂.
+
 @layer first
 @layer second
 @layer projections
@@ -16,9 +18,8 @@ C = on(ω, 39.5)
 abc = polygon(A, B, C)
 K = spiral(C, B, A, O, A) [hidden]
 U = midpoint(rotate(K, O, 90), reflect(K, O)) [hidden]
-V = midpoint(rotate(K, O, -90), reflect(K, O)) [hidden]
 P_1 = spiral(A, O, translate(A, O, U), A, C) [color=blue, label_angle=189, label_dist=19]
-P_2 = spiral(A, O, translate(A, O, V), A, C) [color=teal]
+P_2 = apply(inversion(ω), P_1) [color=teal]
 D_1 = intersect(ω, line(A, P_1), other(A)) [color=blue, layers=first]
 E_1 = intersect(ω, line(B, P_1), other(B)) [color=blue, layers=first]
 F_1 = intersect(ω, line(C, P_1), other(C)) [color=blue, layers=first]

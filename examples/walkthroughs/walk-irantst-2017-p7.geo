@@ -22,7 +22,7 @@
 A = (-4, 0)
 B = (4, 0)
 D = (-2.75, 9)
-C = translate(D, A, divide(A, B, 59/64))
+C = on(parallel(D, line(A, B)), 59/64)
 abcd = polygon(A, B, C, D)
 ac = segment(A, C) [color=gray]
 bd = segment(B, D) [color=gray]

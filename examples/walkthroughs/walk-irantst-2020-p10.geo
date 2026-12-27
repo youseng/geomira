@@ -21,7 +21,7 @@
 
 B = (-4, 0)
 C = (4, 0)
-A = (0, 31/4)
+A = on(perp_bisector(B, C), 31/32)
 abc = polygon(A, B, C)
 w = circumcircle(A, B, C) [color=gray]
 I = incenter(A, B, C)

@@ -25,9 +25,9 @@ B = (2, 4)
 C = (4, -2)
 w = circumcircle(A, B, C) [color=blue, layers=through_ABC]
 L = circumcenter(A, B, C) [hidden]
-D = rotate(A, L, 96) [color=purple]
-E = rotate(A, L, 41) [color=purple]
-F = rotate(A, L, -51) [color=purple]
+D = on(w, 262.3286928678042) [color=purple]
+E = on(w, 207.32869286780416) [color=purple]
+F = on(w, 115.32869286780416) [color=purple]
 
 bcd = polygon(B, C, D) [color=blue, layers=one]
 ab1 = segment(A, B) [color=orange, dash=dashed, layers=one]

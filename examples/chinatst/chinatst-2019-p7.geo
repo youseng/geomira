@@ -5,12 +5,14 @@
 # Source: https://artofproblemsolving.com/community/c6h1800001p11945476
 # Test 2, Day 1, Problem 1.
 
+# Slide P on the minor arc, avoiding the endpoints and the midpoint where M and N coincide.
+
 O = (0, 0)
 ω = circle(O, 5) [color=blue]
 A = (0, 10.9)
 B = tangent_point(A, ω, same_side(rotate(A, O, 90), line(A, O)))
 C = reflect(B, line(A, O))
-P = on(ω, 56) [color=teal]
+P = on(arc(B, arc_midpoint(ω, B, C), C), 56) [color=teal]
 name = text(rotate(B, O, 93), "ω") [color=blue, label_angle=245, label_dist=15]
 ab = segment(A, B)
 ac = segment(A, C)

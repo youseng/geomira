@@ -5,6 +5,8 @@
 # Source: https://pythagoras.eisatopon.gr/p/cnt.2025.1.2
 # Day 1, Problem 2.
 
+# Keep Q finite and distinct from P so that PQ is defined.
+
 A = (1.05, 4.8)
 B = (-4, -2)
 C = (4, -2)
@@ -14,8 +16,9 @@ D = midpoint(B, C)
 ν = ninepoint_circle(A, B, C) [color=blue]
 P = on(ν, 334) [color=blue]
 ap = segment(A, P)
-Q = intersect(perp(P, line(A, P)), line(B, C))
-X = intersect(perp(A, line(A, Q)), line(P, Q)) [color=purple]
+g = perp(P, line(A, P)) [hidden]
+Q = intersect(g, line(B, C))
+X = intersect(perp(A, line(A, Q)), g) [color=purple]
 ax = segment(A, X) [color=teal]
 qx = segment(Q, X) [color=teal]
 aq = segment(A, Q)

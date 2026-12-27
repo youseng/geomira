@@ -4,6 +4,8 @@
 # A parallel chord and an incircle contact
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Keep the two parallel-chord endpoints distinct and D different from E.
+
 # Test 2, day 1, problem 2.
 
 # 2015 Team Selection Test, p. 21.
@@ -18,7 +20,7 @@ D = intersect(line(A, I), segment(B, C))
 E = foot(I, line(B, C))
 i = circle(I, E) [color=teal]
 w = circumcircle(A, B, C) [color=gray]
-A_1 = intersect(parallel(A, line(B, C)), w, other(A))
+A_1 = reflect(A, perp_bisector(B, C))
 u = circumcircle(A, E, D) [color=blue]
 T = intersect(line(E, A_1), u, other(E))
 aa = segment(A, A_1)

@@ -4,6 +4,8 @@
 # A circle with diameter on the circumcenter line
 # Source: https://github.com/usa-tst-public/USA-TST-Archive/blob/bc728288790e62c16a0026a11ab4cc1b034519ac/TSTST2026Problems.pdf
 
+# Keep F distinct from A, P off BC and both circles defined.
+
 A = (-1.75, 4.25)
 B = (-4, 0) [label_angle=315, label_dist=10]
 C = (4, 0)
@@ -19,7 +21,7 @@ u = diameter_circle(A, P) [color=blue]
 v = circumcircle(B, C, P) [color=teal]
 l = parallel(A, line(B, C)) [color=gray]
 E = intersect(u, v, other(P)) [label_angle=187, label_dist=16]
-F = intersect(u, l, other(A)) [label_angle=116, label_dist=18]
+F = foot(P, l) [label_angle=116, label_dist=18]
 ef = segment(E, F) [color=purple]
 
 claim D, E, F collinear

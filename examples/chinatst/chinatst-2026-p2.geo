@@ -5,6 +5,8 @@
 # Source: https://artofproblemsolving.com/community/c6h3790832p37427170
 # Test 1, Day 1, Problem 2.
 
+# Retain the stated major arc, the interior choice of C and the obtuse angle CMP.
+
 O = (0, 0) [hidden]
 Ω = circle(O, 5) [color=blue]
 A = on(Ω, 147)
@@ -19,7 +21,7 @@ cm = segment(C, M)
 P = on(Ω, 352) [color=teal]
 pm = segment(P, M) [color=teal, width=2]
 cp = segment(C, P)
-Q = intersect(parallel(C, line(P, M)), line(P, rotate(M, P, angle(M, C, P)))) [color=purple]
+Q = translate(C, apply(inversion(circle(M, A)), P), P) [color=purple]
 cq = segment(C, Q) [color=teal, width=2]
 pq = segment(P, Q) [color=purple]
 u = mark_angle(Q, P, M, 2) [color=purple]

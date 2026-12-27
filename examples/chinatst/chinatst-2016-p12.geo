@@ -5,13 +5,15 @@
 # Source: https://artofproblemsolving.com/community/c6h1215108p6043311
 # Test 2, Day 2, Problem 6.
 
+# Retain all four contact orders on the prescribed extensions.
+
 @layer cyclic
 O = (0, 0) [hidden]
 Γ = circle(O, 3) [color=blue, label="Γ"]
 X = on(Γ, 181) [color=blue]
 Y = on(Γ, 259) [color=blue]
 T = on(Γ, 203) [color=blue]
-Z = reflect(reflect(Y, line(O, midpoint(X, T))), O) [color=blue]
+Z = intersect(Γ, perp(Y, line(X, T)), other(Y)) [color=blue]
 g = tangent(X, Γ) [hidden]
 h = tangent(Y, Γ) [hidden]
 k = tangent(Z, Γ) [hidden]

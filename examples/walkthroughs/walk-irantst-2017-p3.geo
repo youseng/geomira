@@ -29,7 +29,7 @@ abc = polygon(A, B, C)
 
 I_a = excenter(A, B, C)
 # The circle passes through A and the excenter.
-O = translate(midpoint(A, I_a), A, divide(A, rotate(I_a, A, 90), 1/7)) [label="", color=gray, layers=center_control]
+O = on(perp_bisector(A, I_a), 1/7) [label="", color=gray, layers=center_control]
 w = circle(O, A) [color=gray, label="ω"]
 X = intersect(ray(A, B), w, other(A))
 Y = intersect(ray(A, C), w, other(A))

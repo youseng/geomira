@@ -4,6 +4,8 @@
 # A moving angle bisector point in a quadrilateral
 # Source: https://artofproblemsolving.com/community/c6h3052614p27506327
 
+# Freeze ABCD while varying R on the selected bisector segment.
+
 # In Layers, switch between part_a and part_b for the two figures.
 @layer part_a
 @layer part_b [visible=false]
@@ -30,8 +32,8 @@ w = circumcircle(S, A, B) [color=gray]
 ef = line(E, F) [layers=part_a]
 H = intersect(ef, w, along(+)) [layers=part_a]
 K = intersect(ef, w, other(H)) [layers=part_a]
-M = intersect(reflect(line(H, I), bisector(A, H, B)), segment(A, B)) [layers=part_a]
-N = intersect(reflect(line(K, I), bisector(A, K, B)), segment(A, B)) [layers=part_a]
+M = intersect(symmedian(H, A, B), segment(A, B)) [layers=part_a]
+N = intersect(symmedian(K, A, B), segment(A, B)) [layers=part_a]
 ha = segment(H, A) [color=gray, layers=part_a]
 hb = segment(H, B) [color=gray, layers=part_a]
 ka = segment(K, A) [color=gray, layers=part_a]

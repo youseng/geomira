@@ -18,30 +18,27 @@ H = orthocenter(A, B, C)
 ap = segment(A, P) [dash=dashed, color=gray]
 bq = segment(B, Q) [dash=dashed, color=gray]
 cr = segment(C, R) [dash=dashed, color=gray]
-A_1 = midpoint(B, C)
-K = intersect(line(A, A_1), line(Q, R))
-D = intersect(line(Q, R), parallel(A, line(B, C)))
-X = midpoint(A, H) [label=""]
+command footBranch(V, B, C, Q, R, H)
+  result M = midpoint(B, C)
+  result K = intersect(line(V, M), line(Q, R))
+  result D = intersect(line(Q, R), parallel(V, line(B, C)))
+  result X = midpoint(V, H) [label=""]
+end
+A_1, K, D, X = footBranch(A, B, C, Q, R, H)
 A_2 = intersect(line(X, K), line(D, A_1)) [color=purple]
 aa = segment(A, A_1)
 dq = segment(D, Q)
 ad = segment(A, D)
 da = segment(D, A_1) [color=teal]
 xa = segment(X, A_2) [color=teal]
-B_1 = midpoint(C, A) [layers=from_B]
-K_2 = intersect(line(B, B_1), line(R, P)) [layers=from_B]
-D_2 = intersect(line(R, P), parallel(B, line(C, A))) [layers=from_B]
-Y = midpoint(B, H) [label="", layers=from_B]
+B_1, K_2, D_2, Y = footBranch(B, C, A, R, P, H) [layers=from_B]
 B_2 = intersect(line(Y, K_2), line(D_2, B_1)) [color=purple]
 bb = segment(B, B_1) [layers=from_B]
 dp = segment(D_2, P) [layers=from_B]
 bd = segment(B, D_2) [layers=from_B]
 db = segment(D_2, B_1) [color=teal, layers=from_B]
 yb = segment(Y, B_2) [color=teal, layers=from_B]
-C_1 = midpoint(A, B) [layers=from_C]
-K_3 = intersect(line(C, C_1), line(P, Q)) [layers=from_C]
-D_3 = intersect(line(P, Q), parallel(C, line(A, B))) [layers=from_C]
-Z = midpoint(C, H) [label="", layers=from_C]
+C_1, K_3, D_3, Z = footBranch(C, A, B, P, Q, H) [layers=from_C]
 C_2 = intersect(line(Z, K_3), line(D_3, C_1)) [color=purple, label_angle=65, label_dist=14]
 cc = segment(C, C_1) [layers=from_C]
 dr = segment(D_3, Q) [layers=from_C]

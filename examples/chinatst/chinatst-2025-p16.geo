@@ -5,6 +5,8 @@
 # Source: https://pythagoras.eisatopon.gr/p/cnt.2025.6.16
 # Day 6, Problem 16.
 
+# Keep ABCD convex, D–E–F and F–O–P in order and both named angles obtuse.
+
 A = (-1.8, -4)
 D = (-1.8, 1)
 B = on(ray(A, rotate(D, A, -90)), 0.5)
@@ -19,11 +21,11 @@ df = segment(D, F) [color=teal]
 bf = segment(B, F) [color=teal]
 O = circumcenter(C, D, E)
 ω = circle(O, C) [color=blue]
-P = intersect(ray(F, O), circle(F, B), near(O)) [color=purple]
+P = divide(F, O, ratio(F, B, F, O)) [color=purple]
 fp = segment(F, P)
 dp = segment(D, P) [color=purple]
 ac = segment(A, C)
 bp = segment(B, P)
-Q = intersect(ac, bp) [color=purple]
+Q = intersect(line(B, P), line(A, C)) [color=purple]
 
 claim ∠AQB = ∠DPF

@@ -4,6 +4,8 @@
 # A tangent to the circle on the segment from a vertex to the orthocenter
 # Source: https://web.evanchen.cc/exams/TSTST-2016.pdf
 
+# Keep Q distinct from A and G distinct from A.
+
 A = (-2.25, 8.5)
 B = (-4, 0)
 C = (4, 0)
@@ -17,7 +19,7 @@ an = segment(A, N) [color=gray]
 γ = diameter_circle(A, H) [color=teal, label="γ"]
 w = circle(O, A) [color=gray]
 G = intersect(γ, w, other(A))
-Q = intersect(γ, line(A, N), other(A))
+Q = foot(H, A, N)
 P = intersect(tangent(G, γ), line(O, M))
 gp = segment(G, P) [color=teal]
 op = segment(O, P)

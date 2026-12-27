@@ -4,6 +4,8 @@
 # An excenter and two equal-angle constructions
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Keep A–B–X and A–C–Y in order and both named ordinary-angle conditions.
+
 # Test 1, day 1, problem 3.
 
 # 2017 Team Selection Test, p. 13.
@@ -26,10 +28,8 @@ xi = segment(X, I_a) [color=gray, dash=dashed]
 yi = segment(Y, I_a) [color=gray, dash=dashed]
 bi = segment(B, I_a) [color=gray]
 ci = segment(C, I_a) [color=gray]
-U = rotate(C, I_a, -angle(A, X, I_a)) [hidden]
-V = rotate(B, I_a, angle(A, Y, I_a)) [hidden]
-T = intersect(parallel(B, line(I_a, U)), segment(I_a, C))
-S = intersect(parallel(C, line(I_a, V)), segment(I_a, B))
+T = intersect(parallel(B, rotate(line(I_a, C), I_a, -angle(A, X, I_a))), segment(I_a, C))
+S = intersect(parallel(C, rotate(line(I_a, B), I_a, angle(A, Y, I_a))), segment(I_a, B))
 bt = segment(B, T) [color=blue]
 cs = segment(C, S) [color=teal]
 K = intersect(bt, cs)

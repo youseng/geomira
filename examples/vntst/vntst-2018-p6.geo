@@ -4,6 +4,8 @@
 # An excircle and the midpoint of the major arc
 # Source: https://diendantoanhoc.org/topic/181155-vn-tst-2018/
 
+# Keep ABC acute and G finite.
+
 # English translation of the Vietnamese text.
 
 # In Layers, switch between part_a and part_b for the two figures.
@@ -50,7 +52,7 @@ aq = segment(A, Q) [color=gray, layers=part_b]
 T = intersect(line(P, M), line(Q, N)) [layers=part_b]
 pt = segment(P, T) [color=blue, layers=part_b]
 qt = segment(Q, T) [color=blue, layers=part_b]
-S = intersect(perp_bisector(B, C), w, same_side(A, line(B, C))) [layers=part_b]
+S = arc_midpoint(B, A, C) [layers=part_b]
 I = incenter(A, B, C) [layers=part_b]
 i = incircle(A, B, C) [color=teal, layers=part_b]
 si = line(S, I) [color=purple, layers=part_b]

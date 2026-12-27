@@ -4,6 +4,8 @@
 # Three altitudes as angle bisectors
 # Source: https://web.evanchen.cc/exams/TSTST-2023.pdf
 
+# Enable conic_control in Layers to drag X. Keep P,Q distinct and strictly inside ABC and all three angle bisectors internal.
+
 A = (-1, 5.75)
 B = (-4, 0)
 C = (4, 0)
@@ -15,14 +17,17 @@ a = segment(A, foot(A, B, C)) [color=gray, dash=dashed]
 b = segment(B, foot(B, C, A)) [color=gray, dash=dashed]
 c = segment(C, foot(C, A, B)) [color=gray, dash=dashed]
 
-t = param(0.15, 0.72, 0.44)
-U = intersect(reflect(line(B, A), line(B, H)), reflect(line(C, A), line(C, H))) [hidden]
-V = divide(H, midpoint(A, U), t) [hidden]
-J = spiral(V, H, A, H, V) [hidden]
-K = translate(J, divide(H, U, t), H) [hidden]
-W = intersect(bisector(A, H, K), circle(H, sqrt(dist(H, A)*dist(H, K))), near(A)) [hidden]
-P = translate(V, H, W)
-Q = reflect(P, V)
+@layer conic_control [visible=false]
+D = foot(A, B, C) [hidden]
+E = foot(B, C, A) [hidden]
+F = foot(C, A, B) [hidden]
+J = orthocenter(H, D, E) [hidden]
+k = conic(H, D, E, F, J) [color=gray, layers=conic_control]
+inv = inversion_swap(H, A, D)
+X = on(k, -0.8677655910758204, 1) [layers=conic_control]
+Y = reflect(X, conic_center(k)) [layers=conic_control]
+P = apply(inv, X)
+Q = apply(inv, Y)
 ap = segment(A, P) [color=blue]
 bp = segment(B, P) [color=blue]
 cp = segment(C, P) [color=blue]

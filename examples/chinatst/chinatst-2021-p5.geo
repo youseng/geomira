@@ -5,9 +5,13 @@
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=77
 # Test 1, Day 2, Problem 5. English translation from Chinese.
 
+# Slide J along AB in parameter. Require both stated minor arcs, CR perpendicular to AB and both indicated ray incidences for L.
+
 A = (0, 6) [label_angle=175, label_dist=6]
 B = (-4.4, -0.7)
-t = param(0.55, 0.723, 0.667)
+@layer parameter [visible=false]
+J = on(segment(A, B), 0.8610932973067824) [color=purple, layers=parameter]
+t = sqrt(3/5)*ratio(A, J, A, B)
 U = homothety(rotate(A, B, -90), B, t) [hidden]
 Ω = circle(U, B) [color=blue]
 C = reflect(B, line(A, U)) [label_angle=90]
@@ -20,7 +24,7 @@ Q = divide(A, B, q) [label_angle=156]
 Γ = circle(A, C, Q) [color=teal, label="Γ", label_angle=44, label_dist=15]
 P = intersect(Γ, Ω, other(C)) [color=teal, label_angle=227]
 name = text(reflect(P, U), "Ω") [color=blue, label_angle=322, label_dist=16]
-R = intersect(Γ, perp(C, ab), other(C)) [color=teal, label_angle=240, label_dist=7]
+R = arc_midpoint(Γ, P, Q) [color=teal, label_angle=240, label_dist=7]
 cr = segment(C, R)
 L = intersect(ray(P, Q), ray(C, A)) [label_angle=90]
 pl = segment(P, L)

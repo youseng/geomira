@@ -5,11 +5,18 @@
 # Source: https://www.zyymat.com/wp-content/uploads/2018/05/2018-China-IMO-team-selection-test-part-one.pdf#page=8
 # Test 2, Day 1, Problem 1. English translation from Chinese.
 
+# Slide D with ABC fixed. The interval ensures that both transferred lengths fit on the sides. Exclude degenerate circles and repeated cuts.
+
 A = (-1, 8.25)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-D = on(segment(B, C), 17/50)
+command shorter(x: number, y: number)
+  result m = (x+y-sqrt((x-y)*(x-y)))/2
+end
+U = divide(C, B, shorter(1, ratio(A, B, B, C))) [hidden]
+V = divide(B, C, shorter(1, ratio(A, C, B, C))) [hidden]
+D = on(segment(U, V), 17/50)
 E = divide(C, A, dist(B, D)/dist(C, A)) [color=teal]
 F = divide(B, A, dist(C, D)/dist(B, A)) [color=blue]
 u = circumcircle(B, D, F) [color=blue]

@@ -4,6 +4,8 @@
 # Two medians formed by projections in a parallelogram
 # Source: https://nguyenvanlinh.wordpress.com/wp-content/uploads/2022/04/bai-3-tst-2022.pdf#page=1
 
+# Slide X strictly inside AB in parameter. Require gap different from zero and all named centers defined. The part (b) intersection T may be ideal, so test parallelism separately.
+
 # English translation of the Vietnamese text.
 
 # In Layers, switch between part_a and part_b for the two figures.
@@ -17,11 +19,20 @@ B = (4, 0)
 D = (-11, 13.5)
 C = translate(D, A, B)
 abcd = polygon(A, B, C, D)
-I = intersect(line(A, C), line(B, D))
+I = midpoint(A, C)
 ac = segment(A, C) [color=gray, dash=dashed]
 bd = segment(B, D) [color=gray, dash=dashed]
-α = param(22, 28, 26)
-G = intersect(rotate(ray(A, I), A, -α), rotate(ray(B, I), B, α))
+command lesser(x: number, y: number)
+  result m = (x+y-sqrt((x-y)*(x-y)))/2
+end
+δ = dist(rotate(B, A, -90), I) - dist(rotate(B, A, 90), I)
+σ = δ / sqrt(δ*δ)
+@layer parameter [visible=false]
+X = on(segment(A, B), 0.6192361544027357) [color=purple, layers=parameter]
+m = lesser(angle(I, A, B), angle(I, B, A))
+α = m*ratio(A, X, A, B)
+gap = α - 45 + angle(A, I, B)/4
+G = intersect(rotate(ray(A, I), A, -σ*α), rotate(ray(B, I), B, σ*α))
 E = foot(C, line(A, G))
 F = foot(D, line(B, G))
 ae = segment(A, E) [color=blue]
