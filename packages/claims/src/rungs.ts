@@ -27,6 +27,7 @@ import { evaluate } from '@geomira/kernel/evaluate';
 import type { EvalContext } from '@geomira/kernel/tool';
 import { numOf, undef, type Inexact, type Undefined, type Value } from '@geomira/kernel/value';
 import { budgetField } from './budget';
+import { lostResolution, unresolved } from './coordinate-resolution';
 import { exactDecide, floatDecide, floatNdg, type Decision } from './decide';
 import { readFree, writeFree, type Assignment, type FreeInput } from './free';
 import { checkAssumption } from './hypotheses';
@@ -189,9 +190,12 @@ function numericRung(
   doc: Document,
   ctx: EvalContext,
   args: Value<number>[],
+  base: ReadonlyMap<number, Value<number>>,
   rng: Rng,
 ): SampleOutcome {
   const k = judgingFactor(doc, ctx);
+  for (const id of prep.claimClosure)
+    if (lostResolution(base.get(id), ctx.scale / k)) return unresolved();
   const others: (Value<number>[] | Undefined)[] = [];
   const glider = (input: FreeInput) => prep.gliderObjects.get(freeKey(input.id, input.path));
   for (let i = 0; i < FLOOR_SAMPLES; i++) {
@@ -228,7 +232,7 @@ export function decideSample(prep: Prepared, doc: Document, opts: LadderOptions)
     const m = modpRung(prep, doc, opts.entropy);
     if (m !== undefined) return m;
   }
-  return numericRung(prep, doc, ctx, args, opts.rng);
+  return numericRung(prep, doc, ctx, args, values, opts.rng);
 }
 
 /** The float values of a figure (for the orientation test's chirality). */

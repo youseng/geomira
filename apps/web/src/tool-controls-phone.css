@@ -1,0 +1,54 @@
+/* Keep the label touchable without stretching the checkbox into a text field. */
+.tool-hint .map-only input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .tool-hint .map-only {
+    min-height: 44px;
+  }
+  .tool-hint .cancel-picks {
+    width: 44px;
+    padding: 0;
+    font-size: 20px;
+  }
+
+  /* Keep the prompt beside zoom while a map is active. Reserve both rows
+   * from the first pick, so choosing its centre does not move the canvas. */
+  .stage:has(.tool-hint .map-only) {
+    --status-h: 88px;
+  }
+  .stage-footer:has(.map-only) {
+    flex-direction: column-reverse;
+    align-items: end;
+  }
+  .stage-footer:has(.map-only) .footer-row {
+    flex: 0 0 44px;
+    align-self: stretch;
+  }
+  .stage-footer:has(.map-only) .statusbar {
+    position: absolute;
+    top: 0;
+    left: 8px;
+    height: 44px;
+    width: calc(100% - 152px);
+  }
+  .stage-footer:has(.map-only) .tool-hint {
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .footer-row:has(.tool-hint > .cancel-picks:only-child) .statusbar {
+    max-width: calc(100% - 52px);
+  }
+  .stage-footer .statusbar span {
+    line-height: 14px;
+    max-height: 42px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+  }
+}

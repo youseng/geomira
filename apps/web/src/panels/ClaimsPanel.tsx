@@ -1,4 +1,5 @@
-import { useDeferredValue, useMemo, useSyncExternalStore } from 'react';
+import { useContext, useDeferredValue, useMemo, useSyncExternalStore } from 'react';
+import { DraftReadout, useReadout } from '../discovery-readout';
 import type { ClaimValue } from '@geomira/claims/eval-claim';
 import {
   claimRows,
@@ -29,6 +30,7 @@ export interface ClaimsPanelProps {
 
 /** The pill of a claim in the current figure (three-valued, SPEC §10.2). */
 export function Badge({ value }: { value: ClaimValue }) {
+  const draft = useContext(DraftReadout);
   if (value.value === 'undefined')
     return (
       <span className="badge badge-undefined" title={value.reason}>
@@ -37,7 +39,7 @@ export function Badge({ value }: { value: ClaimValue }) {
     );
   return (
     <span className={`badge badge-${value.value}`} title={value.rung}>
-      {value.value} in this figure
+      {value.value} in this {draft ? 'draft' : 'figure'}
     </span>
   );
 }
@@ -159,6 +161,19 @@ function Claim(props: ClaimProps) {
   );
 }
 
+function ClaimsHeading() {
+  const draft = useContext(DraftReadout);
+  if (!draft) return <h3 className="sec">Claims in the figure</h3>;
+  return (
+    <>
+      <h3 className="sec">Claims in the draft</h3>
+      <p className="muted">
+        Badges show this draft. Local and global tests use the original figure.
+      </p>
+    </>
+  );
+}
+
 function judgedRows(state: EditorState, store: EditorStore) {
   const issue = placementIssue(state.doc, store.env.registry, state.values);
   return claimRows(state, store.env).map((row): ClaimRow =>
@@ -183,7 +198,7 @@ export function ClaimsPanel({
   claimBox,
   showDiscovery,
 }: ClaimsPanelProps) {
-  const deferred = useDeferredValue(state);
+  const deferred = useReadout(useDeferredValue(state));
   const claims = useMemo(() => judgedRows(deferred, store), [deferred, store]);
   const hyps = useMemo(() => hypothesisRows(deferred, store.env), [deferred, store]);
   const snapshot = useSyncExternalStore(runs.subscribe, runs.getSnapshot, runs.getSnapshot);
@@ -209,7 +224,7 @@ export function ClaimsPanel({
       )}
       {claims.length > 0 && (
         <>
-          <h3 className="sec">Claims in the figure</h3>
+          <ClaimsHeading />
           <ul className="claim-list" aria-label="Claims">
             {claims.map((c) => (
               <Claim

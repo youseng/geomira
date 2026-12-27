@@ -12,6 +12,8 @@ Tap the tab for **Objects**, **Text**, **Layers**, **Write-up** or **Help**. Use
 
 ## Tap, hold or drag
 
+With **Rotate** active, enter the angle below the next pick and the zoom controls. **Map only** creates a transformation for later use. Leave it off to rotate an object now. Tap **×** in the tool row to cancel the current picks.
+
 | Gesture                                 | Result                                   |
 | --------------------------------------- | ---------------------------------------- |
 | Tap an object with Move                 | Select it and show its actions           |

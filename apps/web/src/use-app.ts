@@ -43,10 +43,14 @@ function useClaimBox(props: HeaderProps['claimBox']) {
 }
 
 /** Every automatic fit (opening, a new point off screen) and the Fit command. */
-function useFits({ store, snap, sceneOf }: ReturnType<typeof usePage>, size: Size | null) {
+function useFits(
+  { store, snap, sceneOf }: ReturnType<typeof usePage>,
+  size: Size | null,
+  draft: ReturnType<typeof useDiscoveryCanvas>['draft'],
+) {
   const fitted = useRef(new FittedViews());
   useFitOnOpen(store, snap.fits, size, sceneOf, fitted);
-  const fit = useFit(store, size, sceneOf, fitted);
+  const fit = useFit(store, size, sceneOf, fitted, draft?.scene);
   useFitNew({
     ...{ store, size, fitted, sceneOf },
     ...{ openCount: snap.openCount, state: snap.state, margin: fitMargin },
@@ -62,8 +66,9 @@ function useCanvasScene(page: ReturnType<typeof usePage>, style: ReturnType<type
   const styled = usePreviewScene(scene, doc, values.values, style.card, store.env.registry);
   // A viewed special position or branch fix replaces it, a draft too (ADR-0035, ADR-0036).
   const found = useDiscoveryCanvas(discovery, store, styled, doc);
-  const claims = useClaimStandings(found.scene, doc, snap.openCount);
-  return { claims, highlight: found.highlight };
+  const draft = found.draft;
+  const claims = useClaimStandings(found.scene, draft?.doc ?? doc, snap.openCount, draft?.doc);
+  return { claims, highlight: found.highlight, draft };
 }
 
 /** The page's state, effects and actions. */
@@ -102,7 +107,9 @@ export function useApp() {
   }, []);
   useStartup(store, page.runs, onReady);
   useAutosave(store, snap, ready, commandRef);
-  const fit = useFits(page, size);
+  const style = useStyleCard(store);
+  const { claims, highlight, draft } = useCanvasScene(page, style);
+  const fit = useFits(page, size, draft);
   useInternalErrors(onInternal);
   usePageShortcuts(store, fit, commandRef, panels.toggleHelp, tools.choose);
   const canvas = useCallback(() => canvasRef.current, []);
@@ -112,21 +119,14 @@ export function useApp() {
     showProblem: panels.showProblem,
   });
   const claimBox = useClaimBox(header.props.claimBox);
-  const style = useStyleCard(store);
-  const { claims, highlight } = useCanvasScene(page, style);
   return {
     ...{ ready, page, canvasRef, commandRef, setSize, panels, dialog, setDialog, header, size },
     phone: workspace.view.width <= PHONE_MAX,
     ...{ workspace, searchRef, choose: tools.choose, discover, tools, own, pen, setPen },
     ...useUndrawable(),
-    ...{
-      claimBox,
-      style,
-      ...claims,
-      // A discovery result under the pointer goes before the row the pointer was on.
-      highlight: highlight.length > 0 ? highlight : related,
-      setRelated,
-    },
+    ...{ claimBox, style, draft, ...claims, setRelated },
+    // A discovery result under the pointer goes before the row the pointer was on.
+    highlight: highlight.length > 0 ? highlight : related,
   };
 }
 

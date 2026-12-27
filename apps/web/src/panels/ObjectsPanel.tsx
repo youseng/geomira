@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type HTMLAttributes } from 'react';
 import type { Box } from '../card-place';
+import { useReadout } from '../discovery-readout';
 import { LongPress, timeout } from '../long-press';
 import { objectsByLayer, searchObjects, type ObjectRow } from '@geomira/editor/panels';
 import { SrOnly } from '../icons';
@@ -236,7 +237,8 @@ function Search({ query, change }: { query: string; change: (q: string) => void 
  */
 export function ObjectsPanel(props: ObjectsPanelProps) {
   const { store, state, discovery, onStyle, onRelated } = props;
-  const all = useMemo(() => objectsByLayer(state), [state]);
+  const shown = useReadout(state);
+  const all = useMemo(() => objectsByLayer(shown), [shown]);
   const [query, setQuery] = useState('');
   const groups = useMemo(() => searchObjects(all, query), [all, query]);
   // Rows leave without a pointerleave when the panel closes under the pointer.
@@ -250,7 +252,7 @@ export function ObjectsPanel(props: ObjectsPanelProps) {
       </ClaimList>
       <MeasurementsList
         store={store}
-        state={state}
+        state={shown}
         onStyle={onStyle}
         onPick={(id) => {
           pickObject(store, id);

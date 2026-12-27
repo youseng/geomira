@@ -14,11 +14,26 @@ import { formatExpr } from './selector';
 
 /** A name not in `taken`: the step's own, else with a number (`P_1`, `helper_2`). */
 export function freshName(name: string, taken: ReadonlySet<string>): string {
+  return availableName(name, taken);
+}
+
+/** A document expansion only adds names. After using an index, the next
+ * search for its stem can skip the occupied prefix, even when the requested
+ * spelling changes from e.g. A_1 to A_7 (ADR-0319).
+ */
+function availableName(
+  name: string,
+  taken: ReadonlySet<string>,
+  starts?: Map<string, number>,
+): string {
   if (!taken.has(name)) return name;
   const stem = isPointName(name) ? name.slice(0, 1) : name.replace(/'+$/u, '');
-  for (let n = 1; ; n += 1) {
+  for (let n = starts?.get(stem) ?? 1; ; n += 1) {
     const next = `${stem}_${String(n)}`;
-    if (!taken.has(next)) return next;
+    if (!taken.has(next)) {
+      starts?.set(stem, n + 1);
+      return next;
+    }
   }
 }
 
@@ -98,6 +113,7 @@ export function expandDocument(
   if (doc.commands === undefined || doc.commands.length === 0) return { doc, helpers };
   const styled = options.style ?? ((s: Style): Style => ({ ...s, hidden: true, noimage: true }));
   const taken = new Set(doc.objects.map((o) => o.name));
+  const starts = new Map<string, number>();
   const byDef = new Map<string, number>();
   const objects: DocObject[] = [];
   let nextId = doc.nextId;
@@ -109,7 +125,7 @@ export function expandDocument(
       if (same !== undefined) return ref(same);
       const id = nextId;
       nextId += 1;
-      const free = freshName(name, taken);
+      const free = availableName(name, taken, starts);
       taken.add(free);
       if (key !== undefined) byDef.set(key, id);
       helpers.set(id, owner?.id);

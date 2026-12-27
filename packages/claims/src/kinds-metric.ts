@@ -4,6 +4,7 @@
  * squares, so the conditions need no square root.
  */
 import { compare, mul, ZERO } from '@geomira/num/rational';
+import { EPS } from '@geomira/num/tolerance';
 import { vDot, vSub } from '@geomira/kernel/geom';
 import { undef, type Undefined, type Vec } from '@geomira/kernel/value';
 import { isInexact, type Field, type Inexact } from '@geomira/num/field';
@@ -130,6 +131,13 @@ function ratioResidual(args: ClaimArgs<number>): number {
   return f.ratio(x - y, x + y);
 }
 
+/** The numeric noise floor depends on the whole drawing. A local length
+ * comparison must also agree to construction precision relative to the
+ * mean of the two sides. The residual uses their sum (ADR-0319). */
+function lengthsAgree(residual: (args: ClaimArgs<number>) => number) {
+  return (args: ClaimArgs<number>) => 2 * residual(args) <= EPS;
+}
+
 export const METRIC_KINDS: readonly ClaimKindSpec[] = [
   {
     name: 'length',
@@ -139,6 +147,7 @@ export const METRIC_KINDS: readonly ClaimKindSpec[] = [
     doc: 'length(A, B, C, D, k): AB = k·CD (k exact, positive).',
     algebra: (F, args) => scaledAlgebra(F, args, 'length'),
     residual: scaledResidual,
+    resolved: lengthsAgree(scaledResidual),
   },
   {
     name: 'ratio',
@@ -148,6 +157,7 @@ export const METRIC_KINDS: readonly ClaimKindSpec[] = [
     doc: 'ratio(A, B, C, D, E, F, G, H): AB/CD = EF/GH.',
     algebra: (F, args) => ratioAlgebra(F, args),
     residual: ratioResidual,
+    resolved: lengthsAgree(ratioResidual),
   },
   {
     name: 'ratio_value',
@@ -157,5 +167,6 @@ export const METRIC_KINDS: readonly ClaimKindSpec[] = [
     doc: 'ratio_value(A, B, C, D, k): AB/CD = k (k exact, positive).',
     algebra: (F, args) => scaledAlgebra(F, args, 'ratio_value'),
     residual: scaledResidual,
+    resolved: lengthsAgree(scaledResidual),
   },
 ];

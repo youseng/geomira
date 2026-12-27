@@ -12,6 +12,7 @@ import type { Scene } from '@geomira/scene/types';
 import type { Document } from '@geomira/kernel/document';
 import type { Size, Viewport } from '@geomira/scene/viewport';
 import { sameObjects, type FittedViews } from './fit-new';
+import { TABLET_MAX } from './workspace';
 import { FIT_MARGIN, viewportFor, WIDE_FIT_MARGIN } from './figure';
 import { openingScene, problemForWriteUp } from './examples';
 import { watchRecovery } from './watch-recovery';
@@ -191,11 +192,11 @@ export function useShortcuts(perform: (a: KeyAction) => void): void {
 }
 
 /**
- * The view for a phone canvas that a panel made smaller or larger (ADR-0275): a new fit, or
+ * The view for a canvas resized by a panel or rotation (ADR-0275): a new fit, or
  * the view the canvas already had at that size when no object changed since, so opening and
  * closing a panel gives the same view back, even if a layer was hidden in between.
  */
-function usePhoneRefit(views: RefObject<FittedViews>) {
+function useResponsiveRefit(views: RefObject<FittedViews>) {
   const seen = useRef<{ objects: Document['objects']; at: Map<string, Viewport> } | null>(null);
   return useCallback(
     (doc: Document, viewport: Viewport, size: Size, fresh: () => Viewport): Viewport => {
@@ -213,7 +214,7 @@ function usePhoneRefit(views: RefObject<FittedViews>) {
 
 /**
  * Fits the view whenever a document opens or a fit is asked for (store.fits), once the canvas
- * has a size. On a phone a fitted figure is fitted again when a panel changes that size.
+ * has a size. Small layouts adapt a fitted view to panel changes and rotation.
  */
 export function useFitOnOpen(
   store: EditorStore,
@@ -223,7 +224,8 @@ export function useFitOnOpen(
   views: RefObject<FittedViews>,
 ): void {
   const fitted = useRef<{ id: number; view?: Viewport }>({ id: 0 });
-  const phoneView = usePhoneRefit(views);
+  const responsiveView = useResponsiveRefit(views);
+  const previousSmall = useRef(false);
   useEffect(() => {
     if (size === null) return;
     const { doc, viewport } = store.current();
@@ -236,13 +238,17 @@ export function useFitOnOpen(
     const autoFit = example && (!store.autosave.wasEdited() || phone);
     const keep = autoFit && viewport === fitted.current.view;
     const resized = fits === fitted.current.id && !keep;
-    if (resized && !(phone && views.current.placed(viewport))) return;
+    // A fitted view follows a rotation out of the tablet layout. Keep deliberate pans and zooms.
+    const small = window.innerWidth <= TABLET_MAX;
+    const responsive = small || previousSmall.current;
+    previousSmall.current = small;
+    if (resized && !(responsive && views.current.placed(viewport))) return;
     const scene = autoFit ? openingScene(doc.meta.title, sceneOf()) : sceneOf();
     const fresh = () => viewportFor({ doc, scene }, size, fitMargin());
-    const view = resized ? phoneView(doc, viewport, size, fresh) : fresh();
+    const view = resized ? responsiveView(doc, viewport, size, fresh) : fresh();
     fitted.current = { id: fits, view };
     store.apply({ kind: 'viewport', viewport: views.current.add(view, size) });
-  }, [store, fits, size, sceneOf, views, phoneView]);
+  }, [store, fits, size, sceneOf, views, responsiveView]);
 }
 
 /** Uncaught errors of the page become internal-error messages with the debug report. */

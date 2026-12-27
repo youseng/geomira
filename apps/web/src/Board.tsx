@@ -12,7 +12,7 @@ import {
 import { toolPreview } from '@geomira/editor/preview';
 import type { ToolState } from '@geomira/editor/tool-state';
 import { layout, type DisplayList } from '@geomira/scene/display';
-import { hitTest } from '@geomira/scene/hit';
+import { boardHit } from './board-hit';
 import type { Scene, Undrawable } from '@geomira/scene/types';
 import { toWorld, type Size, type Vec2, type Viewport } from '@geomira/scene/viewport';
 import { around, type Box } from './card-place';
@@ -115,7 +115,7 @@ function usePreview(
     const s = store.current();
     if (s.tool === 'move' || s.toolState !== toolState) return null;
     const world = toWorld(display.view, cursor);
-    const scene = toolPreview(s, hitTest(display, cursor), world, store.env);
+    const scene = toolPreview(s, boardHit(display, cursor), world, store.env);
     return scene === null ? null : layout(scene, display.view);
   }, [store, display, cursor, toolState]);
 }

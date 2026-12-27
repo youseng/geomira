@@ -92,6 +92,16 @@ from `createRegistry()`, passed as a parameter, never a singleton; tests may bui
   same perturbation toward the interior. For a step of magnitude below BAND
   limit its magnitude to EPS/2 so the closed endpoint remains unambiguous.
   The original figure is always checked first (ADR-0316).
+  A numeric decision requires a representable nominal movement at relevant coordinates.
+  When the step rounds away the finder can still use an exact result over Q
+  within the usual bit budget. Otherwise report ill-conditioning. A positive numeric circle or pencil
+  test also requires agreement across chord pairings or incidence at the intersection
+  of the best-separated lines respectively. Withhold the result on disagreement.
+  Convexity requires the fan from the first vertex to fit on one open side of the
+  first edge. These checks are specified in ADR-0319.
+  For floor-only checks a positive numeric result must also have residual ≤ BAND.
+  For length and ratio comparisons the two terms must agree to EPS relative
+  to their mean (ADR-0319).
 - Determinism: bit-identical within one engine; across engines identical up to EPS with
   every discrete decision identical (guaranteed by the bands).
 - Conics (ADR-0042) are decided with the same constants on normalised quantities: incidence on
@@ -285,8 +295,28 @@ for a named point incident (within BAND) with the clicked candidate. With four c
 kept candidates meet in the clicked one → `near(P)`; conic ∩ conic has no low-level selector.
 Common tangents of two circles (ADR-0045): the tiers for four, then `along(±)` with a
 reflection-equivariant selector that separates the pair, then `along(±), orient(±)`.
+Local checks of apparent incidence include independent inputs in nested expressions,
+sliders and gliders on inline carriers. Check boundary gliders by moving inward from
+their clamped position. Rank eligible selectors by motions of the editable
+objects. An inline coordinate in a carrier definition has no independent
+drag handle (ADR-0319).
 
 ### 7.1 Points satisfying a condition
+
+For a distance ratio on the segment joining the foci, the primary name in
+the default all-solutions construction follows the internal division even
+as the ratio crosses one. The exterior division is outside the segment.
+Explicit selectors and branch keys on other carriers keep their usual
+meaning (ADR-0321).
+
+If the single representative of a near tangency misses the incidence tolerance on a
+support, a conditional point reports ambiguity. When Move such that tests equality,
+preserve the original domain and compare without common literal shifts or nonzero
+factors. Below unit magnitude the scale is the larger of the two magnitudes, except
+for equal zeros or a literal zero target. This also applies to rechecks. The search
+can sign the residual for zero distance to a line or for a straight or zero ordinary
+angle. Accept the placement using the original domain and target. Snap records
+approximate free coordinates and confers no additional hypothesis (ADR-0319).
 
 Construct all intersections of the specified carrier with a distance, distance-ratio, ordinary-angle or incidence locus. Preserve each observed branch across clipping, dragging and serialization. A constrained continuum is drawn and awaits a user-selected position. An omitted carrier creates a named locus with a draggable representative. [ADR-0087](adr/0087-point-satisfying-a-condition.md).
 
@@ -703,6 +733,11 @@ section hidden for the author to review. Native text Undo and Redo restore
 the corresponding layout across a blur, subject to any newer layout edits.
 
 ## 13. Scene and rendering (packages/scene)
+
+When picking on the board, rank competing point hits by distance to the center of
+the dot. Keep scene order on ties. A drag may choose a movable point coincident in
+world coordinates, giving priority to a single selected movable point (ADR-0319).
+
 values + doc → SceneBuilder → Scene (world-coordinate primitives) → canvas | exporters.
 y-up world; flip only in viewport.ts. Hit-testing uses the SAME primitives that are
 drawn (law L8). Labels: text grammar, offsets as (angle, pixels). Labels are hit-tested on
@@ -742,8 +777,17 @@ Greek, ′ ″, ∩ ∪, ∠ ∡, ⟂ ∥, — –, °, ≤ ≥ ≠, →, ℓ wi
 → `?` + `% Warning` + UI message. CI (cached TeX Live + Asymptote image) compiles every
 example's TikZ and standalone Asymptote and checks Asymptote's `write()` coordinates
 against the kernel (≤ 1e-6·scale).
+Asymptote planning uses an explicit stack for dependencies across objects. Expanding
+commands preserves each helper and the first available name for it (ADR-0319).
 
 ## 15. Web app
+Touch and panels (ADR-0320). A tap or hold on a fixed point can select it or
+open its properties. A drag refusal requires actual movement. Choose among
+coincident points using drag eligibility, including locks. Limit the side
+panel width using the active palette width and the minimum canvas column.
+Preserve a manually positioned viewport on rotation. Resize a fitted view
+on phones and tablets to keep the construction visible.
+
 User manual (ADR-0297). Publish static pages in `docs/` with an offline search index.
 More actions and Help open the manual alongside the current draft. Generate reference
 entries from the public tool and keyboard catalogs, registered functions, numbered
@@ -842,6 +886,13 @@ findings, longer derivations and angle converses, tested identifications, folded
 short consequences in order (ADR-0110, ADR-0114). Each checked statement offers evidence,
 a reason, highlighting and one undoable edit. Bind searches, follow-up actions and positions
 to the original construction, claims, assumptions and request (ADR-0106).
+
+Viewing a special position or branch fix projects that draft's values, claim
+colours and measurements together. Explicit Fit frames the preview. Its
+verdicts cannot colour another preview or the original figure. Closing the
+view restores the original readout. Tests and edits still target the source
+document until the author adopts the result (ADR-0322).
+
 The separate Claims panel with local/global tests and counterexample documents remains internal (ADR-0065). While objects are selected a selection bar offers what can be done to all of
 them in one click (ADR-0060), with colour, line style and the tools they start (ADR-0275). Command bar with registry autocomplete (several statements separated by `;` are one edit,
 ADR-0061); shortcuts and help

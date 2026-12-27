@@ -74,7 +74,8 @@ function lineDirection<T>(F: Field<T>, theta: Rational): Vec<T> | Inexact {
 
 /** (cos θ, sin θ): exact at multiples of 90°, else the field's trigonometry. */
 function unitOf<T>(F: Field<T>, theta: Rational): Vec<T> | Inexact {
-  const r = formatRational(modulo(theta, 360));
+  const reduced = modulo(theta, 360);
+  const r = formatRational(reduced);
   const quarter: Readonly<Record<string, readonly [number, number]>> = {
     '0': [1, 0],
     '90': [0, 1],
@@ -82,7 +83,7 @@ function unitOf<T>(F: Field<T>, theta: Rational): Vec<T> | Inexact {
     '270': [0, -1],
   };
   const known = quarter[r];
-  const t = F.fromRational(theta);
+  const t = F.fromRational(reduced);
   if (isInexact(t)) return t;
   const [x, y] =
     known === undefined ? [F.cos(t), F.sin(t)] : known.map((k) => F.fromRational(fromInteger(k)));
@@ -216,7 +217,24 @@ function undirected<T>(
     const [u, v] = [vSub(F, a, b), vSub(F, c, b)];
     const s = abs(F, vCross(F, u, v), 'area', ctx);
     if (isInexact(s)) return s;
-    parts.push({ x: vDot(F, u, v), y: s });
+    const x = vDot(F, u, v);
+    // A raw product has degree four in the coordinates. Squaring it for
+    // the order check can overflow even with valid arguments. Normalise
+    // each factor first in doubles, leaving a zero arm for the NDG check.
+    if (F.kind === 'float') {
+      // A derived coordinate can exceed the input limit. Scaling by the
+      // largest component avoids a potentially overflowing square here too.
+      const re = F.toNumber(x);
+      const im = F.toNumber(s);
+      if (!Number.isFinite(re) || !Number.isFinite(im)) return inexact('angle outside range');
+      const absX = re < 0 ? F.neg(x) : x;
+      const norm = Math.abs(re) > im ? absX : s;
+      if (!F.eq(norm, F.zero)) {
+        parts.push({ x: F.div(x, norm), y: F.div(s, norm) });
+        continue;
+      }
+    }
+    parts.push({ x, y: s });
   }
   const [p1, p2] = parts;
   const e = unitOf(F, theta);

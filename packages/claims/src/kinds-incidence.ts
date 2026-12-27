@@ -6,7 +6,7 @@
  */
 import type { Field } from '@geomira/num/field';
 import { FloatField } from '@geomira/num/float-field';
-import type { ToleranceContext } from '@geomira/num/tolerance';
+import { BAND, type ToleranceContext } from '@geomira/num/tolerance';
 import { vCross, vDot, vSub } from '@geomira/kernel/geom';
 import type { Line, Vec } from '@geomira/kernel/value';
 import * as f from './float';
@@ -185,6 +185,54 @@ function concurrentResidual(args: ClaimArgs<number>, ctx: ToleranceContext): num
   );
 }
 
+/**
+ * A short chord can make both subtended angles almost zero even when
+ * three points lie on a line. Check the three pairings of each quadruple.
+ */
+function circleResolved(args: ClaimArgs<number>): boolean {
+  const [a, b, c, ...rest] = args;
+  return (
+    a !== undefined &&
+    b !== undefined &&
+    c !== undefined &&
+    concyclicResidual(args) <= BAND &&
+    concyclicResidual([a, c, b, ...rest]) <= BAND &&
+    concyclicResidual([b, c, a, ...rest]) <= BAND
+  );
+}
+
+/**
+ * Three almost parallel lines can have a tiny determinant and no common
+ * point. Intersect the best-separated pair in local coordinates. A true
+ * numeric statement must also put that point close to every other line.
+ */
+export function pencilResolved(args: ClaimArgs<number>, ctx: ToleranceContext): boolean {
+  const lines = linesFrom(args);
+  if (!lines) return false;
+  let best = 0;
+  let a: Line<number> | undefined;
+  let b: Line<number> | undefined;
+  for (const [i, j] of pairs(lines.length)) {
+    const u = lines[i];
+    const v = lines[j];
+    if (!u || !v) continue;
+    const sine = f.ratio(f.cross(u.d, v.d), f.norm(u.d) * f.norm(v.d));
+    if (sine > best) {
+      a = u;
+      b = v;
+      best = sine;
+    }
+  }
+  if (!a || !b || !(best >= BAND)) return false;
+  const t = f.cross(f.sub(b.p, a.p), b.d) / f.cross(a.d, b.d);
+  const hit = { x: a.d.x * t, y: a.d.y * t };
+  const origin = a.p;
+  return lines.every((line) => {
+    const offset = f.sub(hit, f.sub(line.p, origin));
+    return f.ratio(f.cross(offset, line.d), f.norm(line.d) * ctx.scale) <= BAND;
+  });
+}
+
 function twoLines<T>(args: ClaimArgs<T>): readonly [Line<T>, Line<T>] | undefined {
   const [l, m] = [lineAt(args, 0), lineAt(args, 1)];
   return l === undefined || m === undefined ? undefined : [l, m];
@@ -213,6 +261,7 @@ export const INCIDENCE_KINDS: readonly ClaimKindSpec[] = [
     doc: 'concyclic(A, B, C, D, …): the points lie on one circle.',
     algebra: (F, args) => concyclicAlgebra(F, args),
     residual: concyclicResidual,
+    resolved: circleResolved,
   },
   {
     name: 'concurrent',
@@ -223,6 +272,7 @@ export const INCIDENCE_KINDS: readonly ClaimKindSpec[] = [
     doc: 'concurrent(l, m, n, …): the lines pass through one point.',
     algebra: (F, args) => concurrentAlgebra(F, args),
     residual: concurrentResidual,
+    resolved: pencilResolved,
   },
   {
     name: 'parallel',

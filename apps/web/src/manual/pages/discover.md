@@ -39,6 +39,8 @@ Return to the unedited [Euler drawing](example:manual/euler) and enter `hunt`. L
 
 The shortlist counts candidates. Only confirmed positions have cards. Choose **View** to inspect a draft, then **Close view** to return. **Open as new figure** starts a separate drawing. A change to the construction, its claims or assumptions makes old results stale. Styling can change while the results remain available.
 
+While the banner is visible, **Objects** shows the trial measurements and the claim results say **In this draft**. Choose **Fit** if a vertex moved off screen. Closing the view restores the original values. Save and drawing edits still refer to your original construction until you open the position.
+
 ## What the finder tries
 
 | Family            | Relations in the automatic search                                                                                                         |

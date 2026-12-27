@@ -120,7 +120,7 @@ function tier2(c: ChoiceCtx, pts: readonly number[]): Selector | undefined {
   const options = [...sideOptions(c, pts), ...arcOptions(c, pts)];
   if (options.length === 0) return undefined;
   const base: Values = c.values.values;
-  const responses = localResponses(c.doc, base, c.registry, c.ctx);
+  const responses = localResponses(c.doc, base, c.registry, c.ctx, 'ranking');
   const scored = options
     .map((o) => ({ s: o.s, score: firmness(base, responses, o.q) }))
     .filter((o) => o.score >= ROBUST_SIGMAS)

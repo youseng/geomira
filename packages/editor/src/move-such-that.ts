@@ -16,6 +16,7 @@ import { refuse, type EditResult } from './result';
 import { lockOf } from './locked';
 import { isFreePoint } from './drag';
 import { moveCountError } from './move-config';
+import { comparison, equalityResidual } from './move-units';
 import { withinMoveTolerance, type Sample } from './move-refine';
 export { MAX_MOVE_CONDITIONS, MOVE_DECIMALS } from './move-config';
 export { refineMove } from './move-refine';
@@ -64,45 +65,49 @@ function circleResidual(p: Vec<number>, c: Circle<number>, ctx: ToleranceContext
 function residual(
   kind: MoveCondition['kind'],
   ctx: ToleranceContext,
+  absolute: boolean,
   a?: Value<number>,
   b?: Value<number>,
 ): number | null {
   if (kind === 'circle' && a?.kind === 'point' && b?.kind === 'circle' && b.arc === null)
     return circleResidual(a, b, ctx);
   if (kind !== 'equality' || a?.kind !== 'number' || b?.kind !== 'number') return null;
-  const scale = Math.max(1, Math.min(Math.abs(a.v), Math.abs(b.v)));
-  const r = (a.v - b.v) / scale;
-  return Number.isFinite(r) ? r : null;
+  return equalityResidual(a.v, b.v, absolute);
 }
 function coordinates(p: Vec<number>) {
   return call('point', [positionLiteral(p.x), positionLiteral(p.y)]);
 }
 
-/** Keep the kernel's distance and its degeneracy checks. For a literal
- * dist(P, l) = 0 (or the reverse), retain the two inputs so the search can
- * distinguish sides of the line. A point-to-point distance stays unsigned. */
-function distanceInputs(c: MoveCondition, exprs: Expr[]) {
-  if (c.kind !== 'equality') return;
-  const [a, b] = c.sides;
-  const zero = (e: Expr) => e.kind === 'lit' && e.value.num === 0n;
-  const dist = zero(b) ? a : zero(a) ? b : undefined;
-  if (dist?.kind !== 'call' || dist.tool !== 'dist' || dist.args.length !== 2) return;
+/** Distances to a line and ordinary angles at their endpoints have a
+ * cusp. The kernel supplies the value and guards its domain. Save the
+ * inputs to distinguish the two sides of the line during search. */
+function crossingInputs([a, b]: MoveCondition['sides'], exprs: Expr[]) {
+  const [measure, target] = a.kind === 'lit' ? [b, a] : [a, b];
+  if (measure.kind !== 'call' || target.kind !== 'lit') return;
+  const { num, den } = target.value;
+  const angle = measure.tool === 'angle' && (num === 0n || num === 180n * den);
+  if (!angle && !(measure.tool === 'dist' && num === 0n)) return;
   const index = exprs.length;
-  exprs.push(...dist.args);
-  return index;
+  exprs.push(...measure.args);
+  return { index, angle };
 }
 
-/** Unsigned distance has a cusp at zero. Signing the sample restores the
- * contour crossing without changing the size of a residual or the edit check. */
-function orientDistance(r: number | null, p?: Value<number>, l?: Value<number>) {
-  if (r === null || r === 0 || p?.kind !== 'point' || l?.kind !== 'line') return r;
-  const side = l.d.x * (p.y - l.p.y) - l.d.y * (p.x - l.p.x);
+/** Only the sign changes. A segment and its extensions all have zero
+ * cross product, but a 180° angle cannot satisfy a 0° target or vice versa. */
+function orient(r: number | null, p?: Value<number>, l?: Value<number>, q?: Value<number>) {
+  if (r === null || r === 0 || p?.kind !== 'point') return r;
+  let side: number;
+  if (l?.kind === 'line') side = l.d.x * (p.y - l.p.y) - l.d.y * (p.x - l.p.x);
+  else if (l?.kind === 'point' && q?.kind === 'point')
+    side = (p.x - l.x) * (q.y - l.y) - (p.y - l.y) * (q.x - l.x);
+  else return r;
   return side < 0 ? -r : r;
 }
 
 function measurements(conditions: MoveCondition[], doc: Document) {
   const exprs = conditions.flatMap((c) => c.sides);
-  const inputs = conditions.map((c) => distanceInputs(c, exprs));
+  const comparisons = conditions.map((c, i) => comparison(c, i, exprs));
+  const inputs = comparisons.map((c) => crossingInputs(c.pair, exprs));
   const rules = doc.assumptions.map((a) => {
     const offset = exprs.length;
     exprs.push(...a.args);
@@ -122,9 +127,17 @@ function measurements(conditions: MoveCondition[], doc: Document) {
         return conditions.map(() => null);
     }
     return conditions.map((c, i) => {
-      const r = residual(c.kind, v.ctx, args[2 * i], args[2 * i + 1]);
-      const index = inputs[i];
-      return sampling && index !== undefined ? orientDistance(r, args[index], args[index + 1]) : r;
+      const test = comparisons[i];
+      if (!test) return null;
+      const { offset, absolute } = test;
+      const raw = residual(c.kind, v.ctx, absolute, args[2 * i], args[2 * i + 1]);
+      if (raw === null) return null;
+      const r =
+        offset === 2 * i ? raw : residual(c.kind, v.ctx, absolute, args[offset], args[offset + 1]);
+      const crossing = inputs[i];
+      if (!sampling || !crossing) return r;
+      const { index, angle } = crossing;
+      return orient(r, args[index], args[index + 1], angle ? args[index + 2] : undefined);
     });
   }
   return { exprs, read };
@@ -236,7 +249,7 @@ export function applyMove(
     notice:
       'Moved ' +
       name +
-      '. Scaled residuals ' +
+      ' numerically. Scaled residuals ' +
       residuals.map((r) => r?.toExponential(2)).join(', ') +
       '.',
   };

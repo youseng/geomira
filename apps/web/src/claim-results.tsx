@@ -12,6 +12,7 @@ import type { Registry } from '@geomira/kernel/registry';
 import type { ClaimValue } from '@geomira/claims/eval-claim';
 import { printClaim } from '@geomira/lang/print-claim';
 import { MathText } from './MathText';
+import { DraftReadout } from './discovery-readout';
 import { ClaimAnnouncements } from './claim-announcements';
 import { withPlacement, type PlacementIssue } from './contest-placement';
 import { rawClaims } from './raw-claims';
@@ -164,6 +165,7 @@ export function ClaimFeedback({
 }: ClaimProps &
   Pick<NoticeProps, 'onJudged' | 'issue'> & { openCount: number; children: ReactNode }) {
   const [result, publish] = useState<Judged>();
+  const draft = useContext(DraftReadout);
   const values = result?.doc === doc ? result.values : undefined;
   const current = useMemo(
     () => (doc.claims.length ? { doc, values, issue } : null),
@@ -171,7 +173,10 @@ export function ClaimFeedback({
   );
   return (
     <>
-      <Notices key={openCount} {...{ doc, registry, issue, publish, onJudged }} />
+      <Notices
+        key={String(openCount) + '/' + (draft?.label ?? '')}
+        {...{ doc, registry, issue, publish, onJudged }}
+      />
       <Current.Provider value={current}>{children}</Current.Provider>
     </>
   );
@@ -180,13 +185,14 @@ export function ClaimFeedback({
 /** Keep this small part of Objects live during a drag without rebuilding the object rows. */
 export function ClaimList({ children }: { children?: ReactNode }) {
   const current = useContext(Current);
+  const draft = useContext(DraftReadout);
   if (!current && !children) return null;
   return (
     <section className="object-group" aria-label="Claims">
       <div className="object-claims">
         <header>
           <h3>Claims</h3>
-          {current && <span>In this figure</span>}
+          {current && <span>{draft ? 'In this draft' : 'In this figure'}</span>}
         </header>
         {current && (
           <ul>

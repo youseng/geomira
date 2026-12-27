@@ -101,7 +101,22 @@ function split(block: HTMLElement, body: HTMLElement, characters = false): HTMLE
   return part(block, end, false);
 }
 
+// A font finishing its load can repaginate between aiming at a resize
+// handle and pressing it. Keep an unchanged figure and its controls alive.
+function copyBlock(piece: Element, figures: ReadonlyMap<string, HTMLElement>) {
+  const block = piece.cloneNode(true);
+  if (!(block instanceof HTMLElement) || block.tagName !== 'FIGURE') return block;
+  block.tabIndex = 0;
+  const previous = figures.get(block.dataset['section'] ?? '');
+  return previous?.isEqualNode(block) ? previous : block;
+}
+
 export function paginate(source: HTMLElement, pages: HTMLElement, numbered: boolean): string {
+  const figures = new Map<string, HTMLElement>();
+  for (const figure of pages.querySelectorAll<HTMLElement>('.pdf-content > figure')) {
+    const section = figure.dataset['section'];
+    if (section) figures.set(section, figure);
+  }
   pages.replaceChildren();
   let body: HTMLElement | undefined;
   let hasSection = false;
@@ -114,7 +129,7 @@ export function paginate(source: HTMLElement, pages: HTMLElement, numbered: bool
     }
     const pieces = original.hasAttribute('data-writing') ? original.children : [original];
     for (const piece of pieces) {
-      let block = piece.cloneNode(true);
+      let block = copyBlock(piece, figures);
       if (!(block instanceof HTMLElement)) continue;
       body ??= sheet(pages, numbered);
       if (original.hasAttribute('data-section')) hasSection = true;

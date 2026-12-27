@@ -4,6 +4,7 @@ import type { EvalContext } from '../tool';
 import { circleCirclePair, lineCirclePair, lineLinePair, type Count } from '../tools/pairs';
 import {
   allowed,
+  contains,
   at,
   distance,
   dot,
@@ -85,6 +86,14 @@ export function crossings(
   if (known) return known;
   const candidates = pair.list(n);
   if ('kind' in candidates) return absent(candidates.reason);
+  // A banded double root may miss the narrower incidence tolerance.
+  // The filter would then silently remove both roots of a shallow secant.
+  if (
+    n === 1 &&
+    (x.kind === 'circle' || y.kind === 'circle') &&
+    candidates.some((c) => !contains(x, c.at, ctx) || !contains(y, c.at, ctx))
+  )
+    return 'Ambiguous: the crossing is too close to tangency.';
   return candidates.map((c) => ({ p: c.at, side: c.side === 'measure' ? 0 : c.side }));
 }
 function absent(reason: string): Root[] | string {

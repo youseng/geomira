@@ -33,6 +33,7 @@ import {
   type ClaimKindSpec,
 } from './kind';
 import type { Ndg } from './ndg';
+import { pencilResolved } from './kinds-incidence';
 
 /** The complex product of two vectors read as complex numbers. */
 function cmul<T>(F: Field<T>, a: Vec<T>, b: Vec<T>): Vec<T> {
@@ -190,6 +191,7 @@ export const PROJECTIVE_KINDS: readonly ClaimKindSpec[] = [
     doc: 'cross_ratio_lines(a, b, c, d, k): four concurrent lines with (a, b; c, d) = k.',
     algebra: (F, args) => lineAlgebra(F, args, false, 'cross_ratio_lines'),
     residual: (args, ctx) => lineResidual(args, ctx, false),
+    resolved: (args, ctx) => pencilResolved(args.slice(0, 4), ctx),
   },
   {
     name: 'harmonic_lines',
@@ -199,5 +201,6 @@ export const PROJECTIVE_KINDS: readonly ClaimKindSpec[] = [
     doc: 'harmonic_lines(a, b, c, d): four concurrent lines with (a, b; c, d) = −1.',
     algebra: (F, args) => lineAlgebra(F, args, true, 'harmonic_lines'),
     residual: (args, ctx) => lineResidual(args, ctx, true),
+    resolved: pencilResolved,
   },
 ];

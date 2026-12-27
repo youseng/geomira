@@ -225,13 +225,19 @@
 @media (max-width: 760px) and (min-height: 648px) {
   .app:not(.short-workspace):has(> .side.open),
   .app:not(.short-workspace):has(> .side.open.compact) {
+    /* Fit the measured header first. Even with two rows, keep 120px of drawing
+       above the 48px footer and leave the command bar and search in view. */
     --phone-stage-height: clamp(200px, calc(var(--workspace-height, 100dvh) - 420px), 240px);
+    --phone-sheet-min: 248px;
     grid-template-rows:
-      max-content max-content var(--phone-stage-height) minmax(248px, 1fr)
-      76px 44px;
+      max-content max-content minmax(168px, var(--phone-stage-height))
+      minmax(var(--phone-sheet-min), 1fr) 76px 44px;
   }
   .app:not(.short-workspace):has(> .side.open:not(.compact)) {
-    --phone-stage-height: 150px;
+    /* Allow a 220px tab body below the 45px heading. This keeps Expand useful
+       when the two-row header has already reduced the compact stage. */
+    --phone-stage-height: 200px;
+    --phone-sheet-min: 265px;
   }
   .app:not(.short-workspace) > .side.open {
     overflow: hidden;

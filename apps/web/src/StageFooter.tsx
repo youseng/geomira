@@ -27,7 +27,7 @@ export function StageFooter({ app }: { app: AppState }) {
         {settled.tool === 'draw' && !app.workspace.pan && (
           <PenControls pen={app.pen} change={app.setPen} />
         )}
-        <Hint store={store} state={header.settled} />
+        <Hint store={store} state={header.settled} phone={app.phone} />
         <ConditionStatus
           state={snap.state}
           store={store}
@@ -46,7 +46,7 @@ export function StageFooter({ app }: { app: AppState }) {
           use={{ starts: app.tools.starts, onUse: app.choose }}
           spot={spot}
         />
-        <Status state={settled} />
+        <Status state={settled} phone={app.phone} />
       </div>
       <ZoomControls onZoom={header.zoom} onFit={header.props.onFit} />
     </div>

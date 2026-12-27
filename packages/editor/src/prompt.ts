@@ -16,7 +16,7 @@ function finishable(state: EditorState): boolean {
   return rest !== undefined && pendingPair(ts) === undefined && filledSteps(ts) >= steps.length;
 }
 
-export function toolPrompt(state: EditorState): string {
+export function toolPrompt(state: EditorState, compact = false): string {
   if (state.tool === 'trace') {
     const t = state.toolState.trace;
     if (t && 'id' in t)
@@ -34,6 +34,9 @@ export function toolPrompt(state: EditorState): string {
   const [first] = open;
   if (first === undefined && tool.build.kind === 'own') return `${tool.label}: click to make it`;
   if (first === undefined) return `${tool.label}: ${tool.help}`;
+  // Leave room for the two picked names beside the zoom controls on phones.
+  if (compact && state.tool === 'second_intersection' && open.length === 1)
+    return `Pick ${first.step.prompt}`;
   const pair = tool.pair;
   // ADR-0045: a second object of the filled step's kind completes the tool too.
   if (open.length === 1 && pair !== undefined && ts.slots.length === 1 && ts.slots[0] === pair.slot)
