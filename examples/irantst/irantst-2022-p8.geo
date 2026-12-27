@@ -17,7 +17,6 @@ I = incenter(A, B, C) [label_angle=285]
 J = excenter(A, B, C) [hidden]
 E = foot(J, line(B, C)) [label_angle=270, label_dist=8]
 v = circle(J, E) [color=gray, dash=dashed]
-ai = segment(A, I) [color=gray]
 ae = segment(A, E) [color=gray]
 H = rotate(A, I, -angle(A, E, B)) [hidden]
 F = intersect(ext_bisector(B, A, C), line(I, H))
@@ -35,6 +34,7 @@ w_b = circle(U, B) [color=blue, label="ω_b"]
 w_c = circle(V, C) [color=teal, label="ω_c", label_angle=20, label_dist=9]
 w = circumcircle(A, B, C) [color=gray]
 M = intersect(w, line(A, I), other(A)) [label_angle=220, label_dist=11]
+ai = segment(A, M) [color=gray]
 axis = radical_axis(w_b, w_c) [color=purple, dash=dashed]
 
 claim M on axis

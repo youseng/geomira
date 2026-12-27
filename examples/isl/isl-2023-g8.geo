@@ -27,5 +27,8 @@ z = segment(B, C_2) [color=gray]
 a = circumcircle(A, A_1, A_2) [color=blue]
 b = circumcircle(B, B_1, B_2) [color=teal]
 c = circumcircle(C, C_1, C_2) [color=purple]
+# The two orange points use circles a and b alone. Check both against circle c.
+U = intersect(a, b, orient(+)) [color=orange, label=""]
+V = intersect(a, b, other(U)) [color=orange, label=""]
 
 claim concyclic(C, C_1, C_2, intersect(a, b, orient(+)), intersect(a, b, orient(-)))

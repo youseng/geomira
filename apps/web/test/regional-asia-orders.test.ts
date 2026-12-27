@@ -222,3 +222,18 @@ it('Vietnam TST 2023 P3 permits the indicated minor arcs when the three lines ar
   }
   expect(d.lineDistance('e', 'F')).toBeGreaterThan(0.001);
 });
+
+it.each(['irantst-2022-p8', 'walk-irantst-2022-p8'])(
+  '%s draws the internal bisector through I all the way to the opposite arc',
+  (id) => {
+    const d = trial(id);
+    d.ordered('A', 'I', 'M');
+    d.equidistant('M', 'B', 'C');
+    expect(d.sameSide('B', 'C', 'M', 'A')).toBe(false);
+    const segment = d.line('ai');
+    for (const axis of ['x', 'y'] as const) {
+      expect(segment.p[axis]).toBeCloseTo(d.point('A')[axis], 8);
+      expect(segment.p[axis] + segment.d[axis]).toBeCloseTo(d.point('M')[axis], 8);
+    }
+  },
+);
