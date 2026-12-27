@@ -18,20 +18,21 @@
 @view special [layers=main,-normal,-frame,-chords,-tangent,-other,-point,special,-proofCase] [ask="Now k = √2. Why does equality of the two powers reduce to (s+t)y = s−t? How does that give the direction of PZ?"] [note="For u = 1 both denominators become 2. Equating numerators gives y = (s−t)/(s+t) = q. So the lines are parallel to OA at varying heights. In these coordinates the centres of the two moving circles both lie on BC, since the x terms in each power cancel."]
 @view finish [layers=main,-normal,-frame,-chords,-tangent,-other,-point,special,proofCase] [ask="The common chords are parallel for k = √2. Are there really different chords with second points Z distinct from P?"] [note="Each circle is symmetric in BC. Since p > 0, the reflected point (−p,q) is distinct from (p,q) and lies on both. As q varies these horizontal chords are distinct, with no finite common point. This establishes that √2 is the sole exception. The arc endpoints are excluded by the required triangles."]
 # Tangents and a variable point on the minor arc
+# Vary P within the open arc in either case. For a unique W in the first case avoid the midpoint and k = √2.
 # Source: https://artofproblemsolving.com/community/c6h3262788p29991267
 
 O = (0, 0) [label_angle=310, label_dist=10, layers=normal]
 r = 4
-k = 11/5
 ω = circle(O, r) [color=gray, layers=normal]
-A = rotate(divide(O, (4, 0), k), O, 30) [layers=normal]
+S = on(ω, 30) [hidden]
+A = on(ray(S, reflect(O, S)), 1.2) [layers=normal]
+k = ratio(O, A, O, S)
 B = tangent_point(A, ω, orient(+)) [layers=normal]
 C = tangent_point(A, ω, other(B)) [layers=normal]
 name = text(rotate(C, O, 80), "ω") [color=gray, label_angle=174, label_dist=16, layers=normal]
 ab = segment(A, B) [layers=normal]
 ac = segment(A, C) [layers=normal]
-S = intersect(ray(O, A), ω, along(+)) [hidden]
-P = rotate(S, O, 16) [label_angle=180, label_dist=18, layers=normal]
+P = on(arc(B, S, C), 46) [label_angle=180, label_dist=18, layers=normal]
 X = intersect(line(A, B), line(C, P)) [layers=normal]
 Y = intersect(line(A, C), line(B, P)) [layers=normal]
 cx = segment(C, X) [color=teal, layers=normal]
@@ -60,10 +61,12 @@ pw = segment(P, W) [color=purple, width=2, layers=point]
 
 B_1 = (0, 3) [label="B", layers=special]
 C_1 = (0, -3) [label="C", layers=special]
-O_1 = (-3, 0) [label="O", layers=special]
-A_1 = (3, 0) [label="A", layers=special]
+H_1 = midpoint(B_1, C_1) [hidden]
+O_1 = rotate(B_1, H_1, 90) [label="O", layers=special]
+A_1 = reflect(O_1, H_1) [label="A", layers=special]
 w_1 = circle(O_1, B_1) [color=gray, layers=special]
-P_1 = rotate(B_1, O_1, -34) [label="P", label_angle=325, label_dist=10, layers=special]
+S_1 = intersect(ray(O_1, A_1), w_1, along(+)) [hidden]
+P_1 = on(arc(B_1, S_1, C_1), 11) [label="P", label_angle=325, label_dist=10, layers=special]
 X_1 = intersect(line(A_1, B_1), line(C_1, P_1)) [label="X", label_angle=40, label_dist=10, layers=special]
 Y_1 = intersect(line(A_1, C_1), line(B_1, P_1)) [label="Y", layers=special]
 u_1 = circumcircle(B_1, P_1, X_1) [color=blue, layers=special]

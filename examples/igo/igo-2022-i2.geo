@@ -15,8 +15,9 @@ C = on(ω_1, 5)
 D = on(ω_2, 333)
 xc = segment(X, C) [color=blue]
 xd = segment(X, D) [color=teal]
-A = intersect(ω_2, parallel(E, xc), other(E))
-B = intersect(ω_1, parallel(E, xd), other(E))
+T = midpoint(E, X) [hidden]
+A = reflect(C, T)
+B = reflect(D, T)
 ea = segment(E, A) [color=blue]
 eb = segment(E, B) [color=teal]
 cd = line(C, D)

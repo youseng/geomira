@@ -31,9 +31,10 @@ cf = segment(C, F)
 rightE = mark_right(B, E, C)
 rightF = mark_right(C, F, B)
 R = foot(A, B, C) [hidden]
-t = -dist(A, H) / (dist(A, R) + dist(H, R))
-P = homothety(B, H, t) [color=blue]
-Q = homothety(C, H, t) [color=blue]
+U_1 = harmonic_conjugate(A, H, R) [hidden]
+g = parallel(U_1, line(B, C)) [hidden]
+P = intersect(ray(B, H), g) [color=blue]
+Q = intersect(ray(C, H), g) [color=blue]
 ep = segment(E, P)
 pq = segment(P, Q) [color=blue]
 ω = circle(A, P, H) [color=blue, dash=dashed]

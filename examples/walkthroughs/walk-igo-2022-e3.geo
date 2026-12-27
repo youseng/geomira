@@ -1,5 +1,6 @@
 @version 2
 @writeup "## IGO 2022 Elementary P3\n\nLet $ABCDE$ be a convex pentagon such that $AB = BC = CD$ and $\\angle BDE = \\angle EAC = 30 ^{\\circ}$. Find the possible values of $\\angle BEC$.\n"
+# Explore with A, D. Keep the indicated order, incidences and nondegenerate cuts. Reset to the opening for the prompts.
 @title "IGO 2022 Elementary P3 · Reading a thirty-degree condition backwards"
 @layer left [visible=false]
 @layer right [visible=false]
@@ -16,8 +17,8 @@
 
 B = (-2, 0)
 C = (2, 0)
-A = rotate(C, B, 145)
-D = rotate(B, C, -155)
+A = on(circle(B, C), 145)
+D = on(circle(C, B), 25)
 E = intersect(rotate(ray(A, C), A, 30), rotate(ray(D, B), D, -30))
 pentagon = polygon(A, B, C, D, E)
 ac = segment(A, C) [color=teal]

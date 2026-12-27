@@ -14,6 +14,7 @@
 @view combine [layers=main,-altitudes,first,second,target,-answer] [ask="At Q, x=m+(1+m/2)h=n+(n−1)h/2. What happens to the two changes of slope when we average?"] [note="They cancel. Thus Q also lies on x=(m+n)/2+(m+n+1)h/4, the line containing P and the midpoint X of MN. To call this line PQ we should check P and Q are distinct."]
 @view check [layers=main,-altitudes,-first,-second,target,answer] [ask="Both points satisfy the midpoint equation. Why does M≠N put P and Q on opposite sides of AB?"] [note="Subtracting the two equations for P gives h(P)=2(m−n)/(1+n−m). For Q the result is h(Q)=2(n−m)/(3+m−n). Both denominators are positive, so m≠n forces opposite signs. Thus PQ crosses AB precisely at X, as required."]
 # Two orthocenters on the diagonals of a square
+# PD and PC are lines. Move E and F inside OA and OB. Try OE/OA = 1/5 and OF/OB = 1/4. Exclude M = N.
 
 A = (-4, 4)
 B = (4, 4) [label_angle=315]
@@ -32,11 +33,15 @@ l = segment(L, B) [color=gray, dash=dashed]
 P = intersect(line(C, F), line(D, E))
 c = segment(C, P) [color=blue]
 d = segment(D, P) [color=blue]
-M = intersect(d, line(A, B)) [label_angle=25, label_dist=12]
-N = intersect(c, line(A, B))
+M = intersect(line(D, P), line(A, B)) [label_angle=25, label_dist=12]
+N = intersect(line(C, P), line(A, B))
+c2 = segment(P, N) [color=blue]
+d2 = segment(P, M) [color=blue]
 Q = intersect(line(K, M), line(L, N))
 m = segment(K, Q) [color=teal]
 n = segment(L, Q) [color=teal]
+m2 = segment(Q, M) [color=teal]
+n2 = segment(Q, N) [color=teal]
 p = segment(P, Q) [color=purple, layers=answer]
 X = intersect(line(P, Q), line(M, N)) [hidden]
 

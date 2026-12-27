@@ -21,14 +21,13 @@ B = (6, 0)
 D = (1, 7)
 C = translate(B, A, D)
 quad = polygon(A, B, C, D)
-K = intersect(line(A, D), circle(B, A), other(A)) [label_angle=295]
+K = reflect(A, perp(B, line(A, D))) [label_angle=295]
 bk = segment(B, K) [color=gray]
 P = on(segment(A, B), 2/3)
 pc = segment(P, C) [color=gray, dash=dashed]
 l = perp_bisector(P, C) [color=teal]
 u = circumcircle(A, P, D) [color=blue]
-X = intersect(l, u, along(+))
-Y = intersect(l, u, along(-))
+X, Y = intersect(l, u)
 ax = segment(A, X) [color=teal]
 ay = segment(A, Y) [color=teal]
 v = circumcircle(A, B, K) [color=purple, layers=goal]

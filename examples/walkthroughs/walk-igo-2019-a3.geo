@@ -13,13 +13,14 @@
 @view opposite [layers=main,mid,-polar,equal,anti,-answer] [ask="Let A′ and B′ be the antipodes of A and B on their own circles. Where must BN and AM pass?"] [note="The diameter AA′ gives AN ⟂ A′N, so B,N,A′ are collinear. Likewise A,M,B′ are collinear. We now have the diagonals of a trapezoid with parallel sides AA′ and BB′, since both are perpendicular to AB."]
 @view finish [layers=main,-mid,-polar,-equal,anti,answer] [ask="The two diagonals meet at T. Why does T lie on the join of the midpoints O₁ and O₂?"] [note="The negative dilation about T sending A to B′ sends A′ to B by parallelism. It therefore sends the midpoint O₁ to O₂, giving the required concurrence. If a second contact coincides with an antipode the incidence itself is immediate."]
 # A common tangent and the tangents at a crossing
+# Drag X off the line of centres to vary both radii. Keep the tangents at X meeting that line and require two distinct cuts on each secant.
 
 O_1 = (-2, 0)
 O_2 = (2, 0)
-ω_1 = circle(O_1, 3.5) [color=blue, label="ω_1", label_angle=270, label_dist=6]
-ω_2 = circle(O_2, 3.2) [color=teal, label="ω_2"]
-X = intersect(ω_1, ω_2, orient(+))
-Y = intersect(ω_1, ω_2, orient(-)) [label_dist=10]
+X = (0.25124999999999975, 2.6799017589269947)
+ω_1 = circle(O_1, X) [color=blue, label="ω_1", label_angle=270, label_dist=6]
+ω_2 = circle(O_2, X) [color=teal, label="ω_2"]
+Y = intersect(ω_1, ω_2, other(X)) [label_dist=10]
 A = tangent_point(ω_1, ω_2, same_side(Y, line(O_1, O_2)))
 B = foot(O_2, tangent(A, ω_1))
 ab = line(A, B) [color=gray]

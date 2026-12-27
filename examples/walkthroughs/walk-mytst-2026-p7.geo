@@ -21,9 +21,9 @@ C = (-4, 0)
 abc = polygon(A, B, C)
 O = circumcenter(A, B, C)
 H = orthocenter(A, B, C) [color=teal, layers=euler]
-t = 90 - angle(B, A, C)
-bx = rotate(parallel(O, line(A, B)), O, -t) [hidden]
-cy = rotate(parallel(O, line(A, C)), O, t) [hidden]
+
+bx = perp(O, reflect(line(A, C), line(A, B))) [hidden]
+cy = perp(O, reflect(line(A, B), line(A, C))) [hidden]
 X = intersect(segment(A, B), bx) [color=blue]
 Y = intersect(segment(A, C), cy) [color=blue, label_angle=207, label_dist=10]
 ox = segment(O, X) [color=blue]

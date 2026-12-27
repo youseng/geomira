@@ -28,7 +28,7 @@ I_C = excenter(C, A, B)
 ai = segment(A, I_A) [color=gray, dash=dashed]
 ci = segment(C, I_C) [color=gray, dash=dashed]
 u = circumcircle(B, D, I_C) [color=teal]
-P = intersect(line(B, I), u, other(B))
+P = reflect(I_C, center(u))
 Q = intersect(line(D, I_A), u, other(D))
 bp = segment(B, P) [color=blue]
 iq = segment(I_A, Q) [color=blue]

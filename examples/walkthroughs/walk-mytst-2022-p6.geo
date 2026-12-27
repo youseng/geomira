@@ -1,5 +1,6 @@
 @version 2
 @writeup "## Malaysian IMO TST 2022 P6\n\nGiven a triangle $ABC$ with $AB=AC$ and circumcenter $O$. Let $D$ and $E$ be midpoints of $AC$ and $AB$ respectively, and let $DE$ intersect $AO$ at $F$. Denote $\\omega$ to be the circle $(BOE)$. Let $BD$ intersect $\\omega$ again at $X$ and let $AX$ intersect $\\omega$ again at $Y$.\n\nSuppose the line parallel to $AB$ passing through $O$ meets $CY$ at $Z$. Prove that the lines $FX$ and $BZ$ meet at $\\omega$.\n"
+# Explore with A. Keep the indicated order, incidences and nondegenerate cuts. Reset to the opening for the prompts.
 @title "Malaysian IMO TST 2022 P6 · Find the second point on FX first"
 @layer diameter [visible=false]
 @layer secant [visible=false]
@@ -21,7 +22,7 @@
 B = (-4, 0)
 C = (4, 0)
 M = midpoint(B, C)
-A = homothety(rotate(C, M, 90), M, 0.78)
+A = on(ray(M, rotate(C, M, 90)), 0.78)
 abc = polygon(A, B, C)
 ab = mark_segment(A, B)
 ac = mark_segment(A, C)
@@ -30,7 +31,7 @@ D = midpoint(A, C)
 E = midpoint(A, B)
 de = segment(D, E)
 ao = segment(A, O)
-F = intersect(de, ao)
+F = midpoint(D, E)
 ω = circle(B, O, E) [color=blue]
 name = text(rotate(B, center(ω), -32), "ω") [color=blue, label_angle=134, label_dist=14]
 bd = segment(B, D) [color=teal]

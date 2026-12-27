@@ -9,7 +9,7 @@ A = (-3, 3)
 B = intersect(parallel(A, line(D, C)), perp(C, line(A, D)))
 quad = polygon(A, B, C, D)
 M = midpoint(A, B)
-l = rotate(line(A, B), M, 2 * angle(A, D, C)) [hidden]
+l = parallel(M, reflect(line(D, C), line(D, A))) [hidden]
 N = intersect(l, segment(D, C))
 mn = segment(M, N) [color=teal]
 a = mark_angle(A, D, N) [color=blue]

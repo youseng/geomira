@@ -16,21 +16,20 @@
 @view factor [layers=main,reflected,feet,base,-crossing,-horiz,links] [ask="Now d>r≥s, so L²+t²=X′Y′²≥(2d−m)². How does (2d−m)²−t² factor?"] [note="Subtract t². With m=r+s and t=r−s we obtain L²≥(2d−m−t)(2d−m+t)=4(d−r)(d−s). Both factors are positive. Because L=AC+BD−AB>0, taking square roots yields the desired bound."]
 @view check [layers=main,reflected,-feet,base,-crossing,-horiz,links] [ask="We have L²≥4(d−r)(d−s). Which inequality decides equality? What would a left-right symmetric hexagon give?"] [note="Only the triangle inequality 2d≤XY+X′Y′ needs equality. The vectors Y−X and Y′−X′ must point in the same direction. In the symmetric case both are horizontal and rightward, so the bound is sharp."]
 # Two right angles in a convex hexagon
+# Keep C left of AB and 0° < β < 60°. Only positions with an intersection and a convex hexagon are valid. Try β = 20° on both branches.
 
 A = (-4, 0)
 B = (4, 0)
 C = (7, 6.5)
 α = angle(B, A, C) / 2
 Y = intersect(rotate(ray(A, C), A, α), perp(C, line(A, C)))
-β = param(19, 25, 21)
+β = param(0, 60, 21)
 H = rotate(A, B, -3 * β) [hidden]
-# Choose BD on its ray so that XY equals DX + CY.
-q = dist(C, Y)
-p = dist(B, Y)
-b = p * cos(angle(H, B, Y)) / cos(β) + q * tan(β)
-d = b + sqrt(b * b + q * q - p * p)
-D = rotate(divide(B, A, d / dist(A, B)), B, -2 * β)
-X = intersect(ray(B, H), perp(D, line(B, D)))
+# The directrix is CY beyond BD, so XY is the sum of DX and CY.
+m = rotate(line(B, A), B, -2 * β) [hidden]
+G = intersect(perp(B, m), circle(B, dist(C, Y)), opposite_side(H, m)) [hidden]
+X = intersect(ray(B, H), parabola(Y, parallel(G, m)), far_from(B))
+D = foot(X, m)
 hexagon = polygon(A, B, C, Y, X, D)
 ac = segment(A, C) [color=blue]
 ay = segment(A, Y) [color=blue]
@@ -69,3 +68,5 @@ parallelY = parallel(Y, line(A, B)) [color=gray, dash=dashed, layers=horiz]
 
 xy = segment(X, Y) [color=orange, width=2, layers=links]
 dc = segment(D, C) [color=orange, width=2, layers=links]
+
+assume convex(A, B, C, Y, X, D)

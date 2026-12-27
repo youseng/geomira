@@ -13,7 +13,7 @@ abc = polygon(A, B, C)
 a = mark_right(B, A, C)
 u = circle(B, A) [hidden]
 U = intersect(u, segment(B, C), along(+)) [hidden]
-V = intersect(u, bisector(A, B, C), same_side(C, line(A, B))) [hidden]
+V = arc_midpoint(u, A, U) [hidden]
 M = on(arc(A, V, U), 5, -2)
 bm = segment(B, M)
 ba = mark_segment(B, A)
@@ -26,4 +26,4 @@ T = intersect(r, ext_bisector(A, C, M))
 om = ray(O, M) [color=purple]
 cs = segment(C, S) [color=blue]
 ct = segment(C, T) [color=blue]
-w = circumcircle(C, S, T) [color=teal]
+w = diameter_circle(S, T) [color=teal]

@@ -9,7 +9,7 @@ C = (4, 0)
 abc = polygon(A, B, C)
 K = intersect(line(A, C), circle(B, C), other(C))
 k = segment(B, K) [color=teal]
-A' = homothety(A, B, -1)
+A' = reflect(A, B)
 a = segment(B, A') [color=gray]
 l = perp(C, line(A, C)) [color=blue]
 J = foot(A', l) [label=""]

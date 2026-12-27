@@ -2,6 +2,7 @@
 @writeup "## IGO 2021 Advanced P3\n\nConsider a triangle $ABC$ with altitudes $AD, BE$, and $CF$, and orthocenter $H$. Let the perpendicular line from $H$ to $EF$ intersects $EF, AB$ and $AC$ at $P, T$ and $L$, respectively. Point $K$ lies on the side $BC$ such that $BD=KC$. Let $\\omega$ be a circle that passes through $H$ and $P$, that is tangent to $AH$. Prove that circumcircle of triangle $ATL$ and $\\omega$ are tangent, and $KH$ passes through the tangency point.\n"
 @title "IGO 2021 Advanced P3"
 # A perpendicular through the orthocenter and two tangent circles
+# K is on segment BC. Keep D on BC for the guided argument. With an exterior foot the second assertion can fail.
 
 B = (-4, 0)
 C = (4, 0)
@@ -21,12 +22,12 @@ hp = line(H, P) [color=teal]
 T = intersect(hp, line(A, B))
 L = intersect(hp, line(A, C))
 al = segment(A, L)
-K = reflect(D, midpoint(B, C))
+K = intersect(segment(B, C), circle(C, dist(B, D)), near(B))
 U = intersect(perp(H, ad), perp_bisector(H, P)) [hidden]
 ω = circle(U, H) [color=blue, label="ω", label_angle=177, label_dist=56]
 u = circumcircle(A, T, L) [color=purple]
 kh = line(K, H)
-W = intersect(ω, line(U, center(u)), near(center(u)))
+W = intersect(radical_axis(ω, u), line(U, center(u)))
 
 claim tangent(u, ω)
 claim on(W, kh)

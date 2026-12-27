@@ -21,7 +21,7 @@ A = (-3, 7)
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
 Γ = circumcircle(A, B, C) [color=blue]
-N = intersect(Γ, perp_bisector(B, C), same_side(A, line(B, C)))
+N = arc_midpoint(B, A, C)
 P = translate(B, A, C) [label_angle=260]
 bp = segment(B, P)
 pc = segment(P, C)

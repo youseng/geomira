@@ -17,7 +17,7 @@ D = midpoint(A, C)
 E = midpoint(A, B)
 de = segment(D, E)
 ao = segment(A, O)
-F = intersect(de, ao)
+F = midpoint(D, E)
 ω = circle(B, O, E) [color=blue]
 name = text(rotate(B, center(ω), -32), "ω") [color=blue, label_angle=134, label_dist=14]
 bd = segment(B, D) [color=teal]

@@ -123,14 +123,14 @@ bow_7 = polygon(V_67, V_66, V_71, V_72, V_73, V_68) [color=purple, width=1.3]
 hexagon_8 = polygon(V_27, V_26, V_33, V_74, V_75, V_57) [color=teal, width=1.3]
 
 # Keep the marks in scale with the surrounding tiles as the figure is enlarged.
-L_1 = on(segment(B, A), 1/5) [hidden]
-R_1 = on(segment(B, C), 1/5) [hidden]
+L_1 = divide(B, A, 1/5) [hidden]
+R_1 = divide(B, C, 1/5) [hidden]
 m_1 = arc(L_1, rotate(L_1, B, 90), R_1) [color=orange, width=1.7]
-L_2 = on(segment(B, A), 2/7) [hidden]
-R_2 = on(segment(B, C), 2/7) [hidden]
+L_2 = divide(B, A, 2/7) [hidden]
+R_2 = divide(B, C, 2/7) [hidden]
 m_2 = arc(L_2, rotate(L_2, B, 90), R_2) [color=orange, width=1.7]
-L_3 = on(segment(D, C), 1/3) [hidden]
-R_3 = on(segment(D, E), 1/3) [hidden]
+L_3 = divide(D, C, 1/3) [hidden]
+R_3 = divide(D, E, 1/3) [hidden]
 m_3 = arc(L_3, rotate(L_3, D, 45), R_3) [color=orange, width=1.7]
 q_1 = text(on(segment(B, F), 0.61), "?")
 q_2 = text(on(segment(D, midpoint(C, E)), 0.83), "?")

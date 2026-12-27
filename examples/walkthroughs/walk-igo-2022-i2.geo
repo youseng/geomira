@@ -27,15 +27,15 @@ C = on(ω_1, 5)
 D = on(ω_2, 333)
 xc = segment(X, C) [color=blue]
 xd = segment(X, D) [color=teal]
-A = intersect(ω_2, parallel(E, xc), other(E))
-B = intersect(ω_1, parallel(E, xd), other(E))
+H = midpoint(E, X) [color=orange, layers=turn]
+A = reflect(C, H)
+B = reflect(D, H)
 ea = segment(E, A) [color=blue]
 eb = segment(E, B) [color=teal]
 cd = line(C, D)
 P = intersect(cd, ω_1, other(C))
 Q = intersect(cd, ω_2, other(D)) [label_angle=190, label_dist=12]
 
-H = midpoint(E, X) [color=orange, layers=turn]
 ex = segment(E, X) [color=gray, dash=dashed, layers=turn]
 uv = segment(U, V) [color=orange, width=2, layers=turn]
 

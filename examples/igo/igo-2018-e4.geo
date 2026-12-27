@@ -15,7 +15,7 @@ Q = on(s, 3/5) [label=""]
 # Lay off the outer radius from each contact along the corresponding normal.
 g = perp(O, s) [hidden]
 U = intersect(g, ω, along(+)) [hidden]
-V = intersect(g, ω, along(-)) [hidden]
+V = reflect(U, O) [hidden]
 O_1 = intersect(perp(P, s), perp_bisector(O, translate(P, O, U)))
 O_2 = intersect(perp(Q, s), perp_bisector(O, translate(Q, O, V)))
 u = circle(O_1, P) [color=teal]

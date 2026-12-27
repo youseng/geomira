@@ -1,5 +1,6 @@
 @version 2
 @writeup "## IGO 2021 Advanced P2\n\nTwo circles $\\Gamma_1$ and $\\Gamma_2$ meet at two distinct points $A$ and $B$. A line passing through $A$ meets $\\Gamma_1$ and $\\Gamma_2$ again at $C$ and $D$ respectively, such that $A$ lies between $C$ and $D$. The tangent at $A$ to $\\Gamma_2$ meets $\\Gamma_1$ again at $E$. Let $F$ be a point on $\\Gamma_2$ such that $F$ and $A$ lie on different sides of $BD$, and $2\\angle AFC=\\angle ABC$. Prove that the tangent at $F$ to $\\Gamma_2$, and lines $BD$ and $CE$ are concurrent.\n"
+# Vary D on the opposite ray for the first example. Preserve the explicit second coordinate example where an extra contact would be lost by independent edits.
 @title "IGO 2021 Advanced P2 · When three lines meet or run parallel"
 @layer origin [visible=true]
 @layer first [visible=true]
@@ -24,7 +25,7 @@
 A = (0, 0) [layers=origin]
 B = (-1.2, 4) [label_angle=25, label_dist=12, layers=first]
 C = (-4, 0) [layers=first]
-D = divide(A, C, -13/10) [layers=first]
+D = on(ray(A, reflect(C, A)), 13/10) [layers=first]
 cd = segment(C, D) [layers=first]
 ab = segment(A, B) [color=gray, layers=first]
 bc = segment(B, C) [color=gray, layers=first]
@@ -32,8 +33,7 @@ bc = segment(B, C) [color=gray, layers=first]
 Γ_2 = circumcircle(A, B, D) [color=teal, label="Γ_2", layers=first]
 E = intersect(tangent(A, Γ_2), Γ_1, other(A)) [layers=first]
 ae = segment(A, E) [color=teal, layers=first]
-l = rotate(line(A, C), A, angle(A, B, C)/2) [hidden]
-cen = intersect(perp(A, l), perp_bisector(A, C)) [hidden]
+cen = arc_midpoint(A, B, C) [hidden]
 F = intersect(Γ_2, circle(cen, A), other(A)) [layers=first]
 af = segment(A, F) [color=gray, layers=first]
 cf = segment(C, F) [color=gray, layers=first]
@@ -63,12 +63,12 @@ radical = line(A, S) [color=orange, layers=third]
 
 P = intersect(bd, ce) [color=orange, layers=point]
 
-A_2 = (3, 0) [label="A", layers=example]
-B_2 = (3, 4) [label="B", layers=example]
-C_2 = (0, 0) [label="C", layers=example]
-D_2 = (5, 0) [label="D", layers=example]
-E_2 = (-1, 2) [label="E", layers=example]
-F_2 = (6, 3) [label="F", layers=example]
+A_2 = midpoint((3, 0),(3, 0)) [label="A", layers=example]
+B_2 = midpoint((3, 4),(3, 4)) [label="B", layers=example]
+C_2 = midpoint((0, 0),(0, 0)) [label="C", layers=example]
+D_2 = midpoint((5, 0),(5, 0)) [label="D", layers=example]
+E_2 = midpoint((-1, 2),(-1, 2)) [label="E", layers=example]
+F_2 = midpoint((6, 3),(6, 3)) [label="F", layers=example]
 g1 = circumcircle(A_2, B_2, C_2) [color=blue, layers=example]
 g2 = circumcircle(A_2, B_2, D_2) [color=teal, layers=example]
 c2 = segment(C_2, D_2) [layers=example]
@@ -82,3 +82,5 @@ d2 = segment(B_2, D_2) [layers=example]
 bd2 = line(B_2, D_2) [color=purple, layers=exception]
 ce2 = line(C_2, E_2) [color=purple, layers=exception]
 t2 = tangent(F_2, g2) [color=purple, layers=exception]
+
+claim ∠ABC = 2·∠AFC

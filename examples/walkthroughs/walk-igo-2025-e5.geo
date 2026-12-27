@@ -16,8 +16,8 @@ A = (-5, 0)
 B = (5, 0)
 C = intersect(rotate(ray(A, B), A, 15), rotate(ray(B, A), B, -30))
 abc = polygon(A, B, C)
-X = rotate(divide(C, B, dist(A, C) / dist(B, C)), C, -45)
-Y = rotate(divide(C, A, dist(B, C) / dist(A, C)), C, 45)
+X = rotate(A, C, 90)
+Y = rotate(B, C, -90)
 cx = segment(C, X) [color=teal]
 cy = segment(C, Y) [color=blue]
 Z = intersect(line(X, Y), line(A, B)) [layers=join]

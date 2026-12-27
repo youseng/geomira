@@ -16,10 +16,10 @@ b = segment(B, E)
 e = segment(D, E) [color=purple]
 r = mark_right(A, D, E)
 Ω = circumcircle(D, E, F) [color=teal, label="Ω"]
-O = circumcenter(D, E, F) [hidden]
+
 X = intersect(Γ, Ω, orient(+)) [label_angle=267, label_dist=14]
 Y = intersect(Γ, Ω, other(X))
-Z = intersect(perp(X, line(O, X)), perp(Y, line(O, Y))) [label_angle=225]
+Z = pole(line(X, Y), Ω) [label_angle=225]
 x = segment(X, Z)
 y = segment(Y, Z)
 z = segment(C, Z) [color=purple]

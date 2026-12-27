@@ -36,10 +36,11 @@ check('igo-2020-e3', (d) => {
   d.onLine('c', "C'");
   d.onLine('x', "B'");
   d.onLine('x', 'C');
-  d.onLine('y', "C'");
-  d.onLine('y', 'A');
-  d.onLine('z', "A'");
-  d.onLine('z', 'B');
+  // ADR-0316. The booklet places y between a and b, and z between a and c.
+  d.onLine('z', "C'");
+  d.onLine('z', 'A');
+  d.onLine('y', "A'");
+  d.onLine('y', 'B');
   // Consecutive rays wind once about O, with a positive gap between the sectors.
   const tips = ['A', "A'", 'B', "B'", 'C', "C'", 'A'];
   const turns = tips.slice(1).map((p, i) => {

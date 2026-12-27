@@ -23,8 +23,8 @@ M = midpoint(B, C)
 N = midpoint(A, C)
 P = midpoint(A, B)
 am = segment(A, M) [color=teal]
-e = rotate(parallel(N, line(B, C)), N, angle(A, M, B)/2) [hidden]
-f = rotate(parallel(P, line(B, C)), P, -angle(A, M, C)/2) [hidden]
+f = parallel(P, reflect(bisector(A, M, C), line(B, C))) [hidden]
+e = perp(N, f) [hidden]
 E = intersect(segment(B, C), e)
 F = intersect(segment(B, C), f)
 ne = segment(N, E) [color=blue]

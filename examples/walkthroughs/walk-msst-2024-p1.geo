@@ -29,7 +29,7 @@ ck = segment(C, K) [color=teal]
 g = tangent(A, w) [color=blue]
 T = intersect(g, bd)
 ak = line(A, K) [color=purple]
-X = intersect(ak, w, other(A))
+X = foot(C, ak)
 Y = foot(T, ak)
 ty = segment(T, Y) [color=teal]
 

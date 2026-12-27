@@ -3,7 +3,7 @@
 @title "IGO 2026 Advanced P4"
 # The radical axis and the midpoint of arc BAD
 
-# Show the contacts layer and slide the four points to vary the sides.
+# Show contacts to vary the sides. Keep a convex quadrilateral with both circles defined. Try W at 201° and 210°.
 @layer contacts [visible=false]
 I = (0, 0) [layers=contacts]
 k = circle(I, 5) [layers=contacts]
@@ -15,8 +15,6 @@ a = tangent(U, k) [hidden]
 b = tangent(V, k) [hidden]
 c = tangent(W, k) [hidden]
 d = tangent(T, k) [hidden]
-K = intersect(a, c) [hidden]
-L = intersect(b, d) [hidden]
 
 A = intersect(d, a)
 B = intersect(a, b)
@@ -27,21 +25,17 @@ q = polygon(A, B, C, D)
 O = circumcenter(A, B, D) [hidden]
 R = dist(O, A)
 r = dist(I, U)
-# Each pair of tangents scales the incircle about its intersection.
-# Choose internal contact with Γ and avoid the third side.
-x = power(K, k)
-z = power(K, Γ)
-y = power(I, Γ) - z - x - r * r + 2 * R * r
-s = (-y - sqrt(y * y - 4 * x * z))/(2 * x)
-P = homothety(I, K, s) [hidden]
-ω_1 = circle(P, s * r) [color=blue, label="ω_1", label_angle=225, label_dist=11]
-f = power(L, k)
-h = power(L, Γ)
-g = power(I, Γ) - h - f - r * r + 2 * R * r
-t = (-g - sqrt(g * g - 4 * f * h))/(2 * f)
-Q = homothety(I, L, t) [hidden]
-ω_2 = circle(Q, t * r) [color=teal, label="ω_2", label_angle=90, label_dist=11]
+# Inward parallel offsets of AB and AD by Γ’s radius.
+j = parallel(divide(U, I, R/r), a) [hidden]
+m = parallel(divide(T, I, R/r), d) [hidden]
+# Equal signed distances and the no-intersection half-plane.
+P = intersect(perp_bisector(U, W), parabola(O, j), same_side(U, perp_bisector(U, T))) [hidden]
+Q = intersect(perp_bisector(T, V), parabola(O, m), same_side(T, perp_bisector(U, T))) [hidden]
+ω_1 = circle(P, foot(P, a)) [color=blue, label="ω_1", label_angle=225, label_dist=11]
+ω_2 = circle(Q, foot(Q, d)) [color=teal, label="ω_2", label_angle=90, label_dist=11]
 l = radical_axis(ω_1, ω_2) [color=purple]
-M = intersect(Γ, perp_bisector(B, D), same_side(A, line(B, D))) [label=""]
+M = arc_midpoint(B, A, D) [label=""]
 
 claim M on l
+
+assume convex(A, B, C, D)

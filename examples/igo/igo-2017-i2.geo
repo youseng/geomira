@@ -2,6 +2,7 @@
 @writeup "## IGO 2017 Intermediate P2\n\nTwo circles $\\omega_1,\\omega_2$ intersect at $A,B$. An arbitrary line through $B$ meets $\\omega_1,\\omega_2$ at $C,D$ respectively. The points $E,F$ are chosen on $\\omega_1,\\omega_2$ respectively so that $CE=CB,\\ BD=DF$. Suppose that $BF$ meets $\\omega_1$ at $P$, and $BE$ meets $\\omega_2$ at $Q$. Prove that $A,P,Q$ are collinear.\n"
 @title "IGO 2017 Intermediate P2"
 # Equal chords on two intersecting circles
+# Keep B distinct from both reflected chord endpoints E and F.
 
 O_1 = (-2, 0) [hidden]
 O_2 = (2, 0) [hidden]
@@ -12,8 +13,8 @@ B = intersect(ω_1, ω_2, other(A))
 C = on(ω_1, 207)
 D = intersect(line(C, B), ω_2, other(B))
 s_1 = segment(C, D)
-E = intersect(ω_1, circle(C, B), other(B))
-F = intersect(ω_2, circle(D, B), other(B))
+E = reflect(B, line(O_1, C))
+F = reflect(B, line(O_2, D))
 s_2 = segment(C, E)
 s_3 = segment(D, F)
 t_1 = mark_segment(C, E)

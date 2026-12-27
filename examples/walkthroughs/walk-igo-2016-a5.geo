@@ -33,13 +33,10 @@ tb = polygon(U_2, V_2, W_2) [color=teal, layers=trial]
 Y_2 = (-5, 0) [layers=seed]
 Z_2 = (5, 0) [layers=seed]
 # In units of the base, intersect y=x² with x²+y²=x to get q³+q=1.
-L = reflect(Z_2, Y_2) [hidden]
 R = rotate(Z_2, Y_2, 90) [hidden]
-aa = translate(L, Y_2, R) [hidden]
-bb = translate(Z_2, Y_2, R) [hidden]
-cc = translate(midpoint(Y_2, L), Y_2, divide(Y_2, R, 1/4)) [hidden]
-dd = translate(midpoint(Y_2, Z_2), Y_2, divide(Y_2, R, 1/4)) [hidden]
-par = conic(aa, cc, Y_2, dd, bb) [hidden]
+F = divide(Y_2, R, 1/4) [hidden]
+g = parallel(divide(Y_2, R, -1/4), line(Y_2, Z_2)) [hidden]
+par = parabola(F, g) [hidden]
 Q = intersect(par, diameter_circle(Y_2, Z_2), near(Z_2)) [hidden]
 d = dist(Y_2, Z_2)
 q = dist(Y_2, foot(Q, Y_2, Z_2)) / d

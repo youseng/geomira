@@ -11,8 +11,8 @@ I = incenter(A, B, C)
 u = incircle(A, B, C) [color=blue]
 D = foot(I, B, C)
 X = intersect(line(D, I), line(A, C))
-T = tangent_point(X, u, far_from(foot(I, A, C))) [hidden]
-Y = intersect(line(X, T), line(A, B))
+
+Y = intersect(tangent_from(X, u, far_from(foot(I, A, C))), line(A, B))
 Z = intersect(line(Y, I), line(B, C))
 s_1 = segment(D, X) [color=gray]
 s_2 = segment(X, Y) [color=teal]

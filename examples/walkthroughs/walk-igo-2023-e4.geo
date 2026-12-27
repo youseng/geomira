@@ -1,5 +1,6 @@
 @version 2
 @writeup "## IGO 2023 Elementary P4\n\nLet $ABCD$ be a convex quadrilateral. Let $E$ be the intersection of its diagonals. Suppose that $CD = BC = BE$. Prove that $AD + DC\\ge AB$.\n"
+# Explore with A, E. Keep the indicated order, incidences and nondegenerate cuts. Reset to the opening for the prompts.
 @title "IGO 2023 Elementary P4 · Fitting a broken path under a bound"
 @layer angle [visible=false]
 @layer split [visible=false]
@@ -17,9 +18,9 @@
 
 B = (-4, 0)
 C = (2, -2)
-E = rotate(C, B, 40)
+E = on(circle(B,C), 21.56505117707799)
 D = intersect(line(B, E), circle(C, B), other(B))
-A = divide(C, E, 9/5)
+A = on(ray(C, E), 9/5)
 q = polygon(A, B, C, D)
 ac = segment(A, C) [color=gray]
 bd = segment(B, D) [color=blue]

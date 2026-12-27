@@ -7,10 +7,9 @@ O_1 = (-1.5, 0)
 O_2 = (1.5, 0)
 ω_1 = circle(O_1, 2.3) [color=blue, label="ω_1"]
 ω_2 = circle(O_2, O_1) [color=teal, label="ω_2"]
-A = intersect(ω_1, ω_2, orient(+))
-B = intersect(ω_1, ω_2, orient(-))
+A, B = intersect(ω_1, ω_2)
 P = on(ω_1, 135) [label_angle=80, label_dist=11]
-C = intersect(line(O_1, O_2), ω_2, other(O_1))
+C = reflect(O_1, O_2)
 X = intersect(line(B, P), ω_2, other(B))
 Y = intersect(line(A, P), ω_2, other(A))
 base = segment(O_1, C) [color=gray, dash=dashed]

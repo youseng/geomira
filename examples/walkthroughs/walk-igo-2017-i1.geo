@@ -11,10 +11,11 @@
 @view difference [layers=main,-one,-two,short,-long] [ask="We now have AE=AB/2 and AF=AC/2. How does AF−AE compare with AC−AB?"] [note="Subtracting gives AF−AE=(AC−AB)/2. Thus CE−BF=(AC−AB)+(AC−AB)/2=3(AC−AB)/2. The subtraction is valid even when both differences are negative."]
 @view transfer [layers=main,-one,-two,-short,long] [ask="If the angle at A were α in another acute triangle, which factor would replace 3/2?"] [note="Projection in the two right triangles gives AE=AB cos α and AF=AC cos α. Therefore CE−BF=(1+cos α)(AC−AB). At α=60° the factor is 3/2 as required."]
 # Two altitudes and a sixty-degree angle
+# Use 1/2 < k < 2 to keep both base angles acute.
 
 A = (-1.7, 5)
 B = (-4, 0)
-k = param(0.55, 1.95, 1.25)
+k = param(0.5, 2, 1.25)
 C = homothety(rotate(B, A, 60), A, k)
 abc = polygon(A, B, C)
 E = foot(B, A, C)
@@ -45,3 +46,5 @@ bf = segment(B, F) [color=purple, width=3, layers=long]
 
 claim AU = AB
 claim AV = AC
+
+assume acute(A, B, C)

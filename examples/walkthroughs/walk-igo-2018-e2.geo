@@ -6,13 +6,14 @@
 @layer left [visible=false]
 @layer right [visible=false]
 @layer joins [visible=false]
-@view start [layers=main,-first,-second,-left,-right,-joins] [ask="Follow the two alternating walks in your head. On the strip between A₁A₂ and B₁B₂, which diagonals do they use?"] [note="One uses A₁B₂ and the other B₁A₂. Compare what each diagonal adds to the inner hexagon. There is no need to compute the area of either entire walk."]
-@view first_pair [layers=main,first,-second,left,-right,-joins] [ask="Over base A₁A₂ the blue walk picks up a triangle with vertex B₂. Which triangle can replace it at no area cost?"] [note="Slide the top vertex along B₁B₂. Its signed height above A₁A₂ stays constant, so the triangle with vertex B₁ has the same area."]
-@view second_pair [layers=main,-first,second,-left,right,-joins] [ask="Why do these comparisons alternate along successive strips? What happens at the last side?"] [note="After A₁B₂ the blue walk returns to A₃. Thus it uses the other diagonal choice in the next strip. The teal walk always uses the companion. The even number of sides makes the choices fit back together at the start."]
-@view sum [layers=main,first,second,-left,-right,joins] [ask="In the displayed arrangement, which common piece do we add back? Can we handle a strip that overlaps another one?"] [note="Here the common piece is the inner hexagon. Adding the equal contributions gives equal areas. For arbitrary arrangements use signed areas, which record and cancel any overlaps. The next question makes this precise."]
-@view signed [layers=main,-first,-second,left,right,joins] [ask="Let [U,V] be the determinant of their position vectors. What does [A₂−A₁,B₂−B₁] = 0 imply?"] [note="Expanding gives [A₁,B₂]−[B₁,A₂] = [A₁,B₁]+[A₂,B₂]. On the next side the two walks swap roles, so the corresponding difference is the negative of [A₂,B₂]+[A₃,B₃]."]
-@view finish [layers=main,first,second,-left,-right,-joins] [ask="Which terms cancel as the signed area formula goes around the two walks? Why mention simplicity?"] [note="Each [Aᵢ,Bᵢ] occurs with both signs. Thus the sums of successive edge determinants agree. They are twice the signed areas by the shoelace formula. For simple polygons, taking absolute values recovers the ordinary areas. This works for any even number of sides."]
+@view start [layers=main,-first,-second,-left,-right,-joins,-offsets] [ask="Follow the two alternating walks in your head. On the strip between A₁A₂ and B₁B₂, which diagonals do they use?"] [note="One uses A₁B₂ and the other B₁A₂. Compare what each diagonal adds to the inner hexagon. There is no need to compute the area of either entire walk."]
+@view first_pair [layers=main,first,-second,left,-right,-joins,-offsets] [ask="Over base A₁A₂ the blue walk picks up a triangle with vertex B₂. Which triangle can replace it at no area cost?"] [note="Slide the top vertex along B₁B₂. Its signed height above A₁A₂ stays constant, so the triangle with vertex B₁ has the same area."]
+@view second_pair [layers=main,-first,second,-left,right,-joins,-offsets] [ask="Why do these comparisons alternate along successive strips? What happens at the last side?"] [note="After A₁B₂ the blue walk returns to A₃. Thus it uses the other diagonal choice in the next strip. The teal walk always uses the companion. The even number of sides makes the choices fit back together at the start."]
+@view sum [layers=main,first,second,-left,-right,joins,-offsets] [ask="In the displayed arrangement, which common piece do we add back? Can we handle a strip that overlaps another one?"] [note="Here the common piece is the inner hexagon. Adding the equal contributions gives equal areas. For arbitrary arrangements use signed areas, which record and cancel any overlaps. The next question makes this precise."]
+@view signed [layers=main,-first,-second,left,right,joins,-offsets] [ask="Let [U,V] be the determinant of their position vectors. What does [A₂−A₁,B₂−B₁] = 0 imply?"] [note="Expanding gives [A₁,B₂]−[B₁,A₂] = [A₁,B₁]+[A₂,B₂]. On the next side the two walks swap roles, so the corresponding difference is the negative of [A₂,B₂]+[A₃,B₃]."]
+@view finish [layers=main,first,second,-left,-right,-joins,-offsets] [ask="Which terms cancel as the signed area formula goes around the two walks? Why mention simplicity?"] [note="Each [Aᵢ,Bᵢ] occurs with both signs. Thus the sums of successive edge determinants agree. They are twice the signed areas by the shoelace formula. For simple polygons, taking absolute values recovers the ordinary areas. This works for any even number of sides."]
 # Alternating vertices of nested hexagons
+# Show offsets to move one inner side at a time. Keep both hexagons convex, one inside the other, and both alternating polygons simple.
 
 B_1 = (-4, 2)
 B_2 = (0, 4)
@@ -22,13 +23,20 @@ B_5 = (1, -3.6)
 B_6 = (-4.6, -2)
 outer = polygon(B_1, B_2, B_3, B_4, B_5, B_6)
 
+@layer offsets [visible=false]
 O = centroid(B_1, B_3, B_5) [hidden]
-l_1 = parallel(homothety(B_1, O, 31/50), line(B_1, B_2)) [hidden]
-l_2 = parallel(homothety(B_2, O, 53/100), line(B_2, B_3)) [hidden]
-l_3 = parallel(homothety(B_3, O, 67/100), line(B_3, B_4)) [hidden]
-l_4 = parallel(homothety(B_4, O, 29/50), line(B_4, B_5)) [hidden]
-l_5 = parallel(homothety(B_5, O, 69/100), line(B_5, B_6)) [hidden]
-l_6 = parallel(homothety(B_6, O, 61/100), line(B_6, B_1)) [hidden]
+T_1 = on(line(O, B_1), 31/50) [color=orange, layers=offsets]
+l_1 = parallel(T_1, line(B_1, B_2)) [hidden]
+T_2 = on(line(O, B_2), 53/100) [color=orange, layers=offsets]
+l_2 = parallel(T_2, line(B_2, B_3)) [hidden]
+T_3 = on(line(O, B_3), 67/100) [color=orange, layers=offsets]
+l_3 = parallel(T_3, line(B_3, B_4)) [hidden]
+T_4 = on(line(O, B_4), 29/50) [color=orange, layers=offsets]
+l_4 = parallel(T_4, line(B_4, B_5)) [hidden]
+T_5 = on(line(O, B_5), 69/100) [color=orange, layers=offsets]
+l_5 = parallel(T_5, line(B_5, B_6)) [hidden]
+T_6 = on(line(O, B_6), 61/100) [color=orange, layers=offsets]
+l_6 = parallel(T_6, line(B_6, B_1)) [hidden]
 A_1 = intersect(l_6, l_1)
 A_2 = intersect(l_1, l_2)
 A_3 = intersect(l_2, l_3)
@@ -50,3 +58,12 @@ j_3 = segment(A_3, B_3) [color=gray, dash=dashed, layers=joins]
 j_4 = segment(A_4, B_4) [color=gray, dash=dashed, layers=joins]
 j_5 = segment(A_5, B_5) [color=gray, dash=dashed, layers=joins]
 j_6 = segment(A_6, B_6) [color=gray, dash=dashed, layers=joins]
+
+assume convex(B_1, B_2, B_3, B_4, B_5, B_6)
+assume convex(A_1, A_2, A_3, A_4, A_5, A_6)
+assume A_1 inside outer
+assume A_2 inside outer
+assume A_3 inside outer
+assume A_4 inside outer
+assume A_5 inside outer
+assume A_6 inside outer
