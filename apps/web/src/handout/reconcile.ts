@@ -127,16 +127,27 @@ function updatePart(
   return { ...base, from: moveBoundary(from, old, next), to: moveBoundary(to, old, next) };
 }
 
+/** Follow Markdown order to find the next part, then use its first position
+ * in the handout. The author may already have moved a later claim to the top. */
+function beforeSuccessor(sections: Section[], part: number) {
+  let index = sections.length;
+  let nearest = Infinity;
+  for (const [i, s] of sections.entries()) {
+    if (s.kind !== 'writing' || s.part === undefined || s.part <= part || s.part >= nearest)
+      continue;
+    nearest = s.part;
+    index = i;
+  }
+  return index;
+}
+
 function insertNew(sections: Section[], known: Set<number>, length: number) {
   const ids = new Set(sections.map((s) => s.id));
   let id = 1;
   for (let part = 0; part < length; part++) {
     if (known.has(part)) continue;
     while (ids.has(id)) id++;
-    const index = sections.findIndex(
-      (s) => s.kind === 'writing' && s.part !== undefined && s.part > part,
-    );
-    sections.splice(index < 0 ? sections.length : index, 0, {
+    sections.splice(beforeSuccessor(sections, part), 0, {
       kind: 'writing',
       part,
       id,

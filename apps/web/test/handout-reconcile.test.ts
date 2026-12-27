@@ -179,3 +179,37 @@ it('adds, deletes and changes repeated parts without losing or doubling any of t
     }),
   );
 });
+
+it('anchors new parts to their source successor even after a manual reorder', () => {
+  const old = 'Alpha\n---\nBeta\n---\nGamma';
+  const draft = start(old);
+  const [diagram, a, b, c] = draft.sections;
+  if (!diagram) throw new Error('Missing diagram');
+  const saved = saveLayout(
+    {
+      ...draft,
+      sections: [
+        writing(c),
+        writing(a),
+        diagram,
+        { kind: 'break', id: 9, visible: true },
+        { ...writing(b), source: 'Beta for print' },
+      ],
+    },
+    state.doc,
+    old,
+  );
+  const next = 'Alpha\n---\nFirst\n---\nSecond\n---\nBeta\n---\nGamma';
+  const changed = revise(saved, old, next);
+  expect(changed.notice).toBe('');
+  const copy = prepare({ state, openCount: 0, writeUp: next }, size, changed.handout);
+  expect(copy.sections.map((s) => (s.kind === 'writing' ? s.source : s.kind))).toEqual([
+    'Gamma',
+    'Alpha',
+    'diagram',
+    'break',
+    'First',
+    'Second',
+    'Beta for print',
+  ]);
+});

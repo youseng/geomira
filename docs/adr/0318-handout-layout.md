@@ -55,7 +55,8 @@ only understands the earlier fields.
 Anchor unchanged parts using a longest common subsequence. Match replacements
 in the gaps, retaining all references to a matched part, including the absence
 of a reference if the author removed the section. Insert an unmatched new part
-before the next surviving source part, or at the end. Remove references to
+before the next surviving part in Markdown order, even when the coach has moved
+that part in the handout. Append it if no successor remains. Remove references to
 deleted parts. Unrelated diagrams, manual writing and page breaks stay in order.
 A changed part discards its export override and the dialog reports this.
 
