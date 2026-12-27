@@ -285,3 +285,91 @@ it('omits loose cells but retains numbered points and their numeric dependencies
   expect(result.skipped).toEqual(['C1 — Spreadsheet cell.']);
   expect(printPortable(result.doc)).toContain('B2');
 });
+
+it('preserves inline circle paths, nested measurements and downstream dependencies on reopen', () => {
+  const { doc, imported, skipped } = open(
+    [A, B, point('P', 2.5, 0), point('Q', 2, 4), point('M', 2.25, 2)],
+    [
+      cmd('Point', ['Circle[A, 2.5]'], 'P'),
+      cmd('Point', ['Circle(Midpoint(A, B), Distance[A, B])'], 'Q'),
+      cmd('Midpoint', ['P', 'Q'], 'M'),
+    ],
+  );
+  expect(skipped).toEqual([]);
+  expect(imported).toBe(5);
+  const reopened = parsePortable(printPortable(doc), registry);
+  expect(reopened.diagnostics).toEqual([]);
+  expect(reopened.doc.objects).toHaveLength(5);
+  const f = figureOf(reopened.doc, registry);
+  const moved = movePoint(f, registry, doc.objects[1]?.id ?? 0, 6, 0);
+  expect(read(moved, 'Q').x).toBeCloseTo(3, 9);
+  expect(read(moved, 'Q').y).toBeCloseTo(6, 9);
+  expect(read(moved, 'M').x).toBeCloseTo(2.75, 9);
+  const movedA = movePoint(f, registry, doc.objects[0]?.id ?? 0, 1, 1);
+  expect(read(movedA, 'P')).toMatchObject({ x: 3.5, y: 1 });
+});
+
+it('keeps inline paths with coordinates and circles passing through a point', () => {
+  const { doc, skipped } = open(
+    [A, B, point('P', 1, 0), point('Q', 4, 0), point('R', 8, 0)],
+    [
+      cmd('Point', ['Segment[(0, 0), B]'], 'P'),
+      cmd('Intersect', ['Circle[A, B]', 'Line[A, B]', '1'], 'Q'),
+      cmd('Point', ['Ray[A, B]'], 'R'),
+    ],
+  );
+  expect(skipped).toEqual([]);
+  const moved = movePoint(figureOf(doc, registry), registry, doc.objects[1]?.id ?? 0, 0, 6);
+  expect(read(moved, 'P').y).toBeCloseTo(1.5, 9);
+  expect(read(moved, 'Q').y).toBeCloseTo(6, 9);
+  expect(read(moved, 'R').y).toBeCloseTo(12, 9);
+});
+
+it.each([
+  'Circle[A, 2)',
+  'Circle[A, 2] + 1',
+  'Circle[A,,2]',
+  'Circle[A, Z]',
+  'Script[A, 2]',
+  'Circle[A, 2], Line[A, B]',
+  'Circle['.repeat(40) + 'A, 2]'.repeat(40),
+])('skips unsafe or invalid inline paths and their children: %s', (path) => {
+  const { imported, skipped } = open(
+    [A, B, point('P', 2, 0), point('M', 1, 0)],
+    [cmd('Point', [path], 'P'), cmd('Midpoint', ['A', 'P'], 'M')],
+  );
+  expect(imported).toBe(2);
+  expect(skipped).toHaveLength(2);
+});
+
+it('does not interpret a custom tool as a built-in inline constructor', () => {
+  const items = [A, B, point('P', 4, 0)];
+  const result = convert(
+    {
+      title: '',
+      items: new Map(items.map((i) => [i.label, i])),
+      producers: new Map([['P', cmd('Point', ['Circle[A,B]'], 'P')]]),
+      macros: new Set(['Circle']),
+      expressions: new Map(),
+      warnings: [],
+    },
+    registry,
+    'Custom tool',
+  );
+  expect(result.imported).toBe(2);
+  expect(result.skipped).toEqual([expect.stringContaining('Custom GeoGebra tool Circle')]);
+});
+
+it.each([
+  'Line[A]',
+  'Midpoint[A]',
+  'AngleBisector[Line[A,B], Line[B,C]]',
+  'Circle[A,2,3,4,5]',
+  'Circle[A,2',
+  'Circle[A,2]x',
+  'Circle[A,' + '('.repeat(12) + '2' + ')'.repeat(12) + ']',
+])('reports unresolved inline objects in %s', (source) => {
+  const result = open([A, B, C, point('P', 2, 0)], [cmd('Point', [source], 'P')]);
+  expect(result.imported).toBe(3);
+  expect(result.skipped).toHaveLength(1);
+});

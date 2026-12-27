@@ -8,6 +8,8 @@
 
 The importer understands common 2D olympiad constructions. These include points on paths, perpendiculars, parallels, bisectors, circles, conics, intersections, tangents, polygons, triangle centers, angles, sliders and transformations such as reflection in a circle. It uses the saved geometry to check which branch was drawn. If it cannot recover a dependent object, the report identifies it and any objects that require it.
 
+An unnamed path works too. For example, `Point[Circle[A, 5]]` gives a point you can drag around a circle of radius 5. Move A and the circle follows it. You do not have to create a separate circle first.
+
 ### When something is missing
 
 | In the report                                 | What to do                                                                                                                                                                                          |

@@ -5,6 +5,7 @@ import { translateCommand } from './commands';
 import { Drawing } from './drawing';
 import { expression } from './expression';
 import { independent } from './free';
+import { inlineCommand } from './inline';
 import { allocate, coordinates, styleFor } from './objects';
 import type { Context, Definition, GgbCommand } from './types';
 import type { Item, Worksheet } from './worksheet';
@@ -42,12 +43,20 @@ class Converter implements Context {
     this.warnings = new Set(sheet.warnings);
   }
 
+  private inline(label: string) {
+    if (this.sheet.items.has(label)) return undefined;
+    const cmd = inlineCommand(label);
+    if (cmd && this.sheet.macros?.has(cmd.name))
+      throw new Error('Custom GeoGebra tool ' + cmd.name + '.');
+    return cmd;
+  }
+
   type(label: string): string {
     const item = this.sheet.items.get(label);
     if (item) return item.type;
     if (axes.has(label)) return 'line';
     if (label.startsWith('(') && label.includes(',')) return 'point';
-    return '';
+    return this.inline(label)?.type ?? '';
   }
 
   point(label: string) {
@@ -59,10 +68,11 @@ class Converter implements Context {
   }
 
   producer(label: string) {
-    return this.sheet.producers.get(label);
+    return this.sheet.producers.get(label) ?? this.inline(label);
   }
 
   value(raw: string) {
+    if (this.inline(raw)?.type === 'numeric') return this.name(raw);
     return expression(raw, this);
   }
 
@@ -86,6 +96,14 @@ class Converter implements Context {
     if (!this.names.has(label)) {
       const axis = axes.get(label);
       if (axis) return axis;
+      const cmd = this.inline(label);
+      if (cmd) {
+        const defs = translateCommand(cmd, this);
+        const formula = defs[0]?.formula;
+        if (!formula || defs.length !== 1 || formula.length > 4096)
+          throw new Error('Unsupported inline ' + cmd.name + ' construction.');
+        return formula;
+      }
       if (this.type(label) === 'point') return expression(label, this, 'point');
     }
     const name = this.id(label);
