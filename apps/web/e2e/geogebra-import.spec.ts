@@ -142,3 +142,24 @@ for (const reason of ['malformed archive', 'no supported objects']) {
     expect(errors).toEqual([]);
   });
 }
+
+test('an unchecked teaching checkbox keeps a solution point hidden after import and reload', async ({
+  page,
+}) => {
+  await openApp(page, './index.html');
+  await expectSavedFigure(page);
+  const checked = points.replace(
+    '<coords x="1" y="1"',
+    '<condition showObject="solution &amp;&amp; true"/><coords x="1" y="1"',
+  );
+  const geometry =
+    checked + '<element type="boolean" label="solution"><value val="false"/></element>';
+  const preview = await choose(page, archive('Lesson.ggb', geometry));
+  await expect(preview).toContainText('3 objects ready');
+  await expect(preview).toContainText(/saved.*visibility/iu);
+  await preview.getByRole('button', { name: 'Import figure', exact: true }).click();
+  await expectSavedFigure(page, 'Lesson');
+  await page.reload();
+  await expectSavedFigure(page, 'Lesson');
+  await expect(await textArea(page)).toHaveValue(/M = midpoint\(A, B\).*hidden/u);
+});

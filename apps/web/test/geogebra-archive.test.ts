@@ -239,3 +239,16 @@ describe('archive and inflated XML limits', () => {
     await expect(readArchive(zip([{ packed, size: 1 }]))).rejects.toThrow(/size/i);
   });
 });
+
+it('recognizes a bundled custom-tool file without inflating its contents', async () => {
+  const data = zip([
+    { name: 'geogebra_macro.xml', packed: Buffer.from([7]), size: 512 * 1024 * 1024 },
+    { contents: xml },
+  ]);
+  const notice = vi.fn();
+  expect(await readArchive(data, notice)).toBe(xml);
+  expect(notice).toHaveBeenCalledOnce();
+  const ordinary = vi.fn();
+  expect(await readArchive(zip([{ contents: xml }]), ordinary)).toBe(xml);
+  expect(ordinary).not.toHaveBeenCalled();
+});

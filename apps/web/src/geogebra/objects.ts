@@ -1,5 +1,6 @@
 import type { Style } from '@geomira/kernel/document';
 import { isUserName } from '@geomira/kernel/names';
+import { parseLabel } from '@geomira/scene/label-text';
 import type { Item, Worksheet } from './worksheet';
 import type { XY } from './types';
 
@@ -100,7 +101,23 @@ function stroke(item: Item): Style {
   };
 }
 
-export function styleFor(item: Item, name: string): Style {
+/** Keep native scripts and Greek names. A simple square root can be written
+ * with a radical and parentheses. Never evaluate caption expressions. */
+function captionText(raw: string, warnings?: Set<string>): string {
+  const text = raw.slice(0, 256);
+  if (text !== raw) warnings?.add('Long captions are shortened to 256 characters.');
+  const dynamic = /%[a-z]/iu.test(text);
+  const math = /^\$[^$]+\$$/u.test(text);
+  if (!dynamic && !math) return text;
+  if (math && !dynamic) {
+    const label = text.slice(1, -1).replace(/\\sqrt\{([^{}\\]+)\}/gu, '√($1)');
+    if (!parseLabel(label).some((run) => /[\\{}]/u.test(run.text))) return label;
+  }
+  warnings?.add('Some captions use expressions or formatting that Geomira displays as text.');
+  return text;
+}
+
+export function styleFor(item: Item, name: string, warnings?: Set<string>): Style {
   const show = item.fields.get('show');
   const caption = item.fields.get('caption')?.['val'];
   const labelMode = item.fields.get('labelMode')?.['val'];
@@ -108,7 +125,7 @@ export function styleFor(item: Item, name: string): Style {
     show?.['label'] === 'false'
       ? ''
       : labelMode === '3' && caption
-        ? caption.slice(0, 256)
+        ? captionText(caption, warnings)
         : item.label !== name || show?.['label'] === 'true'
           ? item.label
           : undefined;

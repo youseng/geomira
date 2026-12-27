@@ -184,7 +184,7 @@ class Archive {
     return { start, end, next: described ? this.descriptorEnd(end, limit, file) : end };
   }
 
-  document(): DocumentEntry {
+  document() {
     const dir = this.directory();
     const entries: Entry[] = [];
     let at = dir.start;
@@ -210,7 +210,7 @@ class Archive {
     }
     check(next === dir.start);
     check(doc !== undefined, 'The .ggb archive has no geogebra.xml at its root.');
-    return doc;
+    return { doc, customTools: entries.some((entry) => entry.name === 'geogebra_macro.xml') };
   }
 }
 
@@ -255,11 +255,12 @@ async function inflate(file: DocumentEntry): Promise<Uint8Array> {
 }
 
 /** Extract only the construction text. Never open scripts, macros or embedded media. */
-export async function readArchive(bytes: Uint8Array): Promise<string> {
+export async function readArchive(bytes: Uint8Array, onCustomTools?: () => void): Promise<string> {
   check(bytes.byteLength <= MAX_GGB_BYTES, 'Choose a .ggb file no larger than 16 MiB.');
-  const doc = new Archive(bytes).document();
+  const { doc, customTools } = new Archive(bytes).document();
   const contents = doc.method === 0 ? doc.data : await inflate(doc);
   check(crc32(contents) === doc.crc, 'The geogebra.xml checksum (CRC) does not match.');
+  if (customTools) onCustomTools?.();
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(contents);
   } catch {

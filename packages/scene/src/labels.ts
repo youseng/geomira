@@ -14,7 +14,8 @@
  * so labels avoid the lines through their point, and among those the first whose text has no
  * stroke under it (ADR-0274). An angle mark's label points along the
  * bisector of its angle, out of the angle (an angle measurement's too); a distance
- * measurement's to the left of its ends' direction; other kinds default to 45°. A text without
+ * measurement's to the left of its ends' direction; other kinds default to 45°. A line
+ * name can turn to avoid a collision at the visible midpoint. A text without
  * `label_angle` is centred on its anchor (its string is the label, at distance 0 by default).
  *
  * The text box is aligned away from the anchor: left-aligned when the offset points right,
@@ -32,8 +33,10 @@ import {
   type CurvePath,
 } from './label-curves';
 import { clearAngleValues, spaceAngleValues } from './labels-angle';
+import { alongLine } from './labels-line';
 import { coversDot, dotBoxes } from './label-points';
 import { paletteColour } from './palette';
+import { CURVE_LABEL_DIST } from './style';
 import { wrapLines, type TextBoxStyle } from './text-box';
 import { distanceLabelAngle, middle } from './measure';
 import type { DisplayItem, Path, PlacedLabel, Primitive, Scene } from './types';
@@ -51,6 +54,12 @@ function surface(view: View): Rect {
 
 function onSurface(view: View, p: Vec2): boolean {
   return p.x >= 0 && p.y >= 0 && p.x <= view.size.width && p.y <= view.size.height;
+}
+
+function fitsSurface(view: View, box: Rect): boolean {
+  return (
+    box.minX >= 0 && box.minY >= 0 && box.maxX <= view.size.width && box.maxY <= view.size.height
+  );
 }
 
 function arcPoint(p: Extract<Path, { kind: 'arc' }>, a: number): Vec2 {
@@ -165,13 +174,18 @@ interface Ranked {
 }
 
 /** The label of `p` placed in direction `angle` (degrees) from `anchor`. */
-function placedAt(p: Primitive, item: DisplayItem, anchor: Vec2, angle: number): PlacedLabel {
+function placedAt(
+  p: Primitive,
+  item: DisplayItem,
+  anchor: Vec2,
+  angle: number,
+  dist = p.label?.dist ?? 0,
+): PlacedLabel {
   const label = p.label;
   if (p.box !== undefined) return placedBox(p, p.box, anchor);
   const rad = (angle * Math.PI) / 180;
   const centred = item.kind === 'text' && label?.angle === null;
   const [cos, sin] = centred ? [0, 0] : [Math.cos(rad), Math.sin(rad)];
-  const dist = label?.dist ?? 0;
   return {
     id: p.id,
     runs: label?.runs ?? [],
@@ -250,18 +264,12 @@ function placeAuto(
   const anchor = anchorOf(view, item);
   if (anchor === undefined) return undefined;
   let ranked = autoAngles(anchor, curves, item.id);
-  // The additional names may extend beyond the usual fit margin. Prefer an
+  // Shared names and custom captions may extend beyond the fit margin. Prefer an
   // on-screen placement when there is one, keeping the usual order within it.
-  if (p.sharedLabel) {
-    const fits = ranked.filter(({ deg }) => {
-      const box = labelBox(placedAt(p, item, anchor, deg));
-      return (
-        box.minX >= 0 &&
-        box.minY >= 0 &&
-        box.maxX <= view.size.width &&
-        box.maxY <= view.size.height
-      );
-    });
+  if (p.sharedLabel || (p.label && p.label.text !== p.name)) {
+    const fits = ranked.filter(({ deg }) =>
+      fitsSurface(view, labelBox(placedAt(p, item, anchor, deg))),
+    );
     if (fits.length) ranked = fits;
   }
   const best = ranked[0]?.score ?? 45;
@@ -281,6 +289,52 @@ function placeAuto(
     crossed ??= l;
   }
   return crossed ?? crowded ?? first;
+}
+
+/** Different lines can have the same visible midpoint. Turn only conflicting
+ * default names, keeping both their anchors and hand-set offsets intact.
+ * All lines, including the named one, count when testing for a stroke. */
+function separateLineNames(
+  placed: Map<number, PlacedLabel>,
+  byId: ReadonlyMap<number, Primitive>,
+  items: readonly DisplayItem[],
+  dots: readonly Rect[],
+  curves: readonly CurvePath[],
+  view: View,
+): void {
+  let boxes: Map<number, Rect> | undefined;
+  for (const item of items) {
+    if (item.kind !== 'line') continue;
+    const p = byId.get(item.id);
+    const current = placed.get(item.id);
+    if (!current || p?.label?.angle !== null || p.label.dist !== CURVE_LABEL_DIST) continue;
+    boxes ??= new Map([...placed].map(([id, label]) => [id, labelBox(label)]));
+    const others = [...boxes].filter(([id]) => id !== item.id).map(([, box]) => box);
+    const free = (box: Rect) =>
+      fitsSurface(view, box) &&
+      !others.some((other) => boxesOverlap(box, other)) &&
+      !dots.some((dot) => boxesOverlap(box, dot));
+    if (free(labelBox(current))) continue;
+    let candidate: PlacedLabel | undefined;
+    const compass = autoAngles(current.anchor, curves, -1).map(({ deg }) => ({
+      deg,
+      dist: CURVE_LABEL_DIST,
+    }));
+    for (const { deg, dist } of [...compass, ...alongLine(item)]) {
+      const label = placedAt(p, item, current.anchor, deg, dist);
+      const box = labelBox(label);
+      if (!free(box)) continue;
+      candidate ??= label;
+      if (!strokeUnder(box, curves, -1)) {
+        candidate = label;
+        break;
+      }
+    }
+    if (candidate) {
+      placed.set(item.id, candidate);
+      boxes.set(item.id, labelBox(candidate));
+    }
+  }
 }
 
 /**
@@ -318,6 +372,7 @@ export function placeLabels(
     taken.push(labelBox(l));
   }
   clearAngleValues(placed, byId, dots, view);
+  separateLineNames(placed, byId, items, dots, curves, view);
   return items.flatMap((item) => {
     const l = placed.get(item.id);
     return l === undefined ? [] : [l];

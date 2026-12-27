@@ -97,6 +97,10 @@ measurement commands, including a subset of typed expressions. Spreadsheet behav
 the import. See the [transfer guide](../apps/web/src/manual/pages/geogebra.md) and
 [ADR-0317](adr/0317-geogebra-import.md) for examples and recovery suggestions.
 
+Saved checkbox values set initial visibility. Unreadable conditions leave
+the object hidden and trigger a warning. The checkboxes are not interactive.
+Hidden objects remain in the editable file.
+
 The file limit is 16 MiB. The single root `geogebra.xml` must be at most 8 MiB
 uncompressed, UTF-8, stored or deflated, with at most 1,000 construction elements.
 Split, encrypted and ZIP64 archives are rejected. Imported coordinates, expressions

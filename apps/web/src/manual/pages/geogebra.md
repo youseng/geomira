@@ -10,6 +10,14 @@ The importer understands common 2D olympiad constructions. These include points 
 
 An unnamed path works too. For example, `Point[Circle[A, 5]]` gives a point you can drag around a circle of radius 5. Move A and the circle follows it. You do not have to create a separate circle first.
 
+Point captions can show Greek letters, subscripts, powers and simple square roots. Some expressions and dynamic captions appear as text. Check the warnings, then drag a label to fine-tune its position in a crowded figure.
+
+### Keep an answer hidden
+
+An unchecked GeoGebra box can hide a construction even when the object itself is marked visible. The importer uses the saved checkbox values and understands combinations of **and**, **or** and **not**. It leaves an object hidden when its condition cannot be read. The report warns you before import, including when the entire figure will start hidden. Use **Objects** to show individual items afterward.
+
+GeoGebra checkboxes do not become controls. Hidden constructions can still be read in **Text** and in a saved file. If the class should only see the question, remove the solution objects from a separate copy or print just the visible drawing.
+
 ### When something is missing
 
 | In the report                                 | What to do                                                                                                                                                                                          |

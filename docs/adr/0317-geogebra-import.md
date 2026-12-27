@@ -25,6 +25,8 @@ recovery and **Save / Download .geo**. This introduces no new native file versio
 - Reject DTDs, entity declarations and XML stylesheets. Read only the direct
   construction in the XML document. Use inert data and never execute script
   tags, button actions, JavaScript files, macros or external references.
+  The ZIP directory can indicate a separate `geogebra_macro.xml`. Warn about
+  bundled custom tools without inflating the member or evaluating any macro.
   The importer caps the number of construction elements at 1,000, each algebra
   input at 2,048 characters and the depth of pending dependencies at 128.
 - Reserve labels before renaming. Resolve command inputs by label and build
@@ -52,13 +54,34 @@ recovery and **Save / Download .geo**. This introduces no new native file versio
 - Translate basic colors, visibility, labels, layering order, line styles,
   segment ticks and common angle marks. The letter positions, hatching and
   vector arrows can differ. The report warns about omitted features.
+- Use the native label grammar for simple math captions. Remove the outer
+  dollar signs only when the result can be displayed. Write a simple square
+  root with a radical and parentheses. Report unsupported formatting and
+  dynamic placeholders and keep their text without evaluating it.
 - Use the ordinary scene renderer so that a saved import opens with the same
   label placement. When an automatic name would completely cover a point, try
   another clear direction. When an automatic angle value touches a point, look
   along the bisector within the existing drag range for a position clear of
   other labels and dots. Preserve explicit offsets. Partial contact at the edge
   of a name is a weak signal because the bounding box only estimates the ink.
-  Retain the preferred position if no better position is available.
+  Retain the preferred position if no better position is available. Try
+  on-screen directions for long point captions and separate colliding default
+  line names by turning them around the same visible midpoint. For lines
+  through a common point, also try positions on either side along the line
+  within 100 px of that midpoint. Keep the anchor for hit-testing and dragging.
+  Never change a hand-set angle.
+
+### Conditional visibility
+
+Six [teaching files](../geogebra-samples.md#additional-2d-constructions) had
+121 elements whose object flag was on but whose condition referenced an
+unchecked box. Resolve the saved Boolean state before building objects and
+marks. Accept named checkboxes, Boolean literals, parentheses, negation,
+conjunction and disjunction. Limit each condition to 512 characters and 128
+tokens. Leave an unknown condition hidden with a warning, and never override
+an explicit hide. Report when every object is hidden. This is a snapshot of
+visibility. All geometric dependencies stay live. Hidden geometry remains
+readable in the construction and must not be treated as private.
 
 ### Limits and next steps for olympiad figures
 
