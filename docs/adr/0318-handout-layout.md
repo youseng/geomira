@@ -70,6 +70,19 @@ intermediate empty editor cannot erase an unchanged claim's export copy.
 End that session on blur, a document switch or an external writing or layout
 change. An unrelated status notification does not change the starting layout.
 
+Changing a divider can join an answer to a question or split a hidden solution
+into two. Between unchanged anchors, exclude the resulting fragments if the
+originals were omitted. When visible and excluded text might be combined, hide
+the changed sections and tell the author to review them. Exact moves and
+ordinary insertions beside a complete answer retain their usual behaviour.
+
+Store the prior layout in the editor's native inverse effects. When several
+keystrokes form one undo event, retain the earliest layout. A blur commits an
+ordinary deletion but keeps Undo usable. A later manual layout edit, replacement
+or document switch invalidates the effects from the previous editing session.
+Undo and Redo use the same validation as direct edits. No drawing, note or
+second copy of the writing enters these layout records.
+
 Cursor splits use the same monotone offset map for all adjacent fragments. Keep
 the common prefix and suffix in place and interpolate offsets inside a replaced
 span. If a mapped offset falls between the two halves of a UTF-16 surrogate
@@ -92,6 +105,40 @@ Markdown. Changing documents always reads a fresh snapshot.
 strip layouts even when passed a complete portable document. Image metadata and
 debug output receive only the underlying drawing. Private view notes, history
 and earlier drags stay outside the preview snapshot.
+
+### Review layer changes
+
+Removing an answer layer moves its surviving objects to the main layer. During
+a release exercise this made the solution visible both in an existing student
+printout and on the audience board. Removing a derived layer instead deletes
+managed images and their dependants, including work in unrelated layers.
+
+Preview each affected control's actual immutable edit. Review counts and names
+for losses, saved views and handout sections left without any selected layer,
+and objects newly eligible to appear. Check the layer masks independently of
+the camera. A subsequent pan can expose off-screen objects. Refer to handout
+sections by their position, without copying their captions or private notes.
+
+Use the same modal for **No image**, **Remove layer** and both selection moves.
+Keep Cancel first. Check the document and layout identities again on acceptance
+and apply the edit against the current viewport and selection. A harmless edit
+or a lock refusal still takes effect immediately. This narrows ADR-0063 for the
+style change that removes images. The separate Text workflow still replaces
+the definitions the author submits.
+
+### Restore the diagram's layer choices
+
+The geometry editor restores earlier immutable layer arrays on Undo and
+Redo. Associate each diagram id with its prior choices on those arrays in a
+weak map. The history contains no private writing. A new layer with the old
+name or id cannot inherit a removed layer's selection. An explicit choice of
+layers supersedes that diagram's earlier choices. Clear stale associations
+on removal, reset and document change. Captions and independent edits survive.
+
+Run the portable budget check before committing a layer change. A 257-character
+layer name or a restored selection beyond the layout limits used to leave the
+editor with a handout the serializer could discard. Report the refusal through
+both interactive controls and the command bar. Keep the existing document.
 
 ### Print the preview
 

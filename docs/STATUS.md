@@ -53,6 +53,9 @@ None.
 
 ### Done
 
+- A broken divider or a newly split solution cannot silently make that answer visible. Undo restores the prior layout across a blur. Later manual changes win → `apps/web/test/handout-visibility.test.ts` and `apps/web/e2e/handout-visibility.spec.ts`.
+- Removing a layer and undoing restores diagram membership. A rename beyond the layout budget is refused → `apps/web/test/handout-layer-history.test.ts` and `apps/web/e2e/handout-layer-history.spec.ts`.
+- Warn before layer controls could reveal a hidden answer, leave a diagram with no layers or remove dependent work → `apps/web/test/layer-audience.test.ts`, `apps/web/test/image-review.test.ts`, `apps/web/e2e/handout-audience.spec.ts` and `apps/web/e2e/flows-images.spec.ts`.
 - A top-level dash divider creates two writing sections. The Live marker remains editable and preserves the Markdown → `apps/web/test/writeup-breaks.test.ts` and `apps/web/e2e/writeup-breaks.spec.ts`.
 - A numbered list lets the author place, hide, move and remove writing, diagrams and new pages. Preview and printing use the same sheets → `apps/web/test/handout-sections.test.ts` and `apps/web/e2e/handout-sections.spec.ts`.
 - Save layout changes in local recovery and a version 3 private file. Validate untrusted layout data and warn when defaults are needed. Keep version 1 and 2 output for drawings without layouts → `packages/lang/test/portable-handout.test.ts`.
@@ -76,6 +79,21 @@ Identical claims have no intrinsic identifier in the Markdown. Matching uses tex
 [ADR-0318](adr/0318-handout-layout.md) adds `validateHandout` to the expected portable module surface in `packages/lang/test/exports.test.ts`. The diff only adds lines. All other new tests use separate files.
 
 ### Acceptance command output
+
+The handout changes were tested with the merged import work in #88. After
+the first full run, a coach found that removing a hidden layer could expose
+a solution, Undo could leave a diagram blank and editing a divider could
+show hidden writing. The focused checks below cover the additional fixes.
+
+```text
+Test Files  7 passed (7)
+     Tests  45 passed (45)
+```
+
+The seven files cover reconciliation, sections, session handling, visibility,
+Undo, layer exposure and image loss. In a browser
+the deletion warning identified the affected view and print section.
+Canceling left the student drawing unchanged.
 
 Initial local runs
 

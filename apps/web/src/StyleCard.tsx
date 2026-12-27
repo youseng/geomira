@@ -1,8 +1,9 @@
 /**
  * The style card (ADR-0029, Geomdraw's right-click properties card): a small floating card
  * next to the object it styles, opened by a right-click (or a long press) on the object on
- * the canvas or on its row in the Objects panel. Every change APPLIES AT ONCE (ADR-0063): a
- * `liveStyle` edit of the object, coalesced per control, so dragging a slider or typing a
+ * the canvas or on its row in the Objects panel. Changes apply at once (ADR-0063), except a
+ * noimage edit that would delete images or dependent work, which is reviewed first. A
+ * `liveStyle` edit of the object coalesces per control, so dragging a slider or typing a
  * label is one undo, and the text shows it as it happens. "Reset" applies the default style.
  * Closing the card (✕, Escape, a press elsewhere, another object's card) keeps what was done.
  * The Name field at the top (ADR-0046) renames on Enter, on leaving the field or with
@@ -28,6 +29,7 @@ import { assertNever } from '@geomira/num/assert';
 import { buildScene } from '@geomira/scene/build';
 import type { Scene } from '@geomira/scene/types';
 import { documentStyles } from '@geomira/scene/style';
+import { useImageReview } from './ImageReview';
 import { CloseButton } from './CloseButton';
 import { placeCard, type Box } from './card-place';
 import { useViewport } from './workspace';
@@ -269,15 +271,18 @@ function useFixedKind(store: EditorStore, doc: Document, id: number): ValueKind 
  * layer) leaves the card as it was; the store shows the reason.
  */
 function useLive(store: EditorStore, o: DocObject, shown: Style, onDraft: (s: Style) => void) {
+  const { request, dialog } = useImageReview(store);
   const last = useRef<string | null>(null);
-  return (style: Style, fixedKey?: string) => {
+  const live = (style: Style, fixedKey?: string) => {
     const key = fixedKey ?? changedFields(shown, style);
     if (changedFields(shown, style) === '') return;
     const session = key === last.current ? 'continue' : 'start';
-    if (!store.apply({ kind: 'liveStyle', id: o.id, style, session }).ok) return;
-    last.current = key;
-    onDraft(style);
+    request({ kind: 'liveStyle', id: o.id, style, session }, () => {
+      last.current = key;
+      onDraft(style);
+    });
   };
+  return { live, dialog };
 }
 
 /** Recheck against the live document; outside-close may already have committed blur. */
@@ -305,11 +310,10 @@ function Card(p: StyleCardProps & { o: DocObject }) {
   const fixed = useFixedKind(store, state.doc, o.id);
   const value = state.values.values.get(o.id);
   const kind = cardKindFor(o, value, fixed);
-  const fields = cardFields(kind, { ...inherited, ...card.draft });
-  const note =
-    notDrawnNote(o, kind, { ...inherited, ...card.draft }) ??
-    documentStyles(state.doc).restriction(o);
-  const live = useLive(store, o, card.draft, onDraft);
+  const style = { ...inherited, ...card.draft };
+  const fields = cardFields(kind, style);
+  const note = notDrawnNote(o, kind, style) ?? documentStyles(state.doc).restriction(o);
+  const { live, dialog } = useLive(store, o, card.draft, onDraft);
   const rows: RowProps = { name: o.name, kind, draft: card.draft, inherited, set: live };
   // The name alone: the style is applied as it changes.
   const write = useMemo(
@@ -325,6 +329,7 @@ function Card(p: StyleCardProps & { o: DocObject }) {
       tabIndex={-1}
       style={at}
     >
+      {dialog}
       <Header o={o} kind={kindName(value, fixed)} onClose={onClose} />
       <div className="sc-rows">
         <NameRow

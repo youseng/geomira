@@ -3,6 +3,7 @@
 import type { Document } from '@geomira/kernel/document';
 import type { PortableHandout } from '@geomira/lang/portable';
 import { writeUpParts } from '../writeup-parts';
+import { protectBoundaries, reviewVisibility } from './visibility';
 
 type Section = PortableHandout['sections'][number];
 type Writing = Extract<Section, { kind: 'writing' }>;
@@ -110,7 +111,7 @@ function matchMoves(old: readonly string[], next: readonly string[], matches: Ma
   return used;
 }
 
-function links(old: readonly string[], next: readonly string[]): Map<number, number> {
+function links(old: readonly string[], next: readonly string[]) {
   if (old.length > 1024 || next.length > 1024)
     throw new Error('Too many source sections for the saved handout.');
   const pairs = anchors(old, next);
@@ -127,7 +128,7 @@ function links(old: readonly string[], next: readonly string[]): Map<number, num
     left = i + 1;
     right = j + 1;
   }
-  return result;
+  return { matched: result, pairs };
 }
 
 function linked(s: Section): s is Writing & { part: number } {
@@ -219,7 +220,8 @@ function insertNew(sections: Section[], known: Set<number>, length: number) {
 export function revise(layout: PortableHandout, previous: string, source: string) {
   const old = partsFor(previous),
     next = partsFor(source);
-  const matched = links(old, next);
+  const { matched, pairs } = links(old, next);
+  const privacy = protectBoundaries(layout.sections, old, next, pairs, matched);
   const sections: Section[] = [];
   const seen = new Set<number>();
   let replaced = false;
@@ -239,7 +241,14 @@ export function revise(layout: PortableHandout, previous: string, source: string
   followOrder(layout.sections, sections);
   insertNew(sections, new Set(matched.values()), next.length);
   return {
-    handout: { ...layout, sections },
-    notice: replaced ? 'A changed write-up section replaced its handout copy.' : '',
+    handout: { ...layout, sections: reviewVisibility(sections, privacy) },
+    notice: [
+      replaced ? 'A changed write-up section replaced its handout copy.' : '',
+      privacy.size
+        ? 'Review the section breaks. Text joined to a hidden or removed section stays out of the handout.'
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' '),
   };
 }

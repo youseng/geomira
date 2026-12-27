@@ -45,6 +45,12 @@ Choose **Edit section** or click the corresponding section on a page. Use **Add 
 
 For a student version, keep the problem and starting figure. Remove the solution from the **export copy**, check every remaining page and save. Keep the editable original for a teacher’s version.
 
+## Check what students can see
+
+If you split a hidden solution with a new section break, both pieces stay hidden. If you remove the break between a question and its hidden answer, Geomira leaves the combined section out of print. Use **Undo** in the writing editor to restore the break and the earlier layout. You can also select the combined section, check its contents and turn on **Include write-up**.
+
+Removing a layer moves any objects that belonged only to it to the main layer. Check the warning for saved views and handout section numbers before confirming. Cancel to keep the layer. For a student handout, inspect the printed pages after changing the drawing.
+
 ## Keep a copy you can revise
 
 Changing the handout saves its layout in local recovery and in the next [private .geo download](files.html). Simply opening it leaves the document unchanged. Page settings, diagram framing, layers, captions and export-only text travel with the layout. The date follows the day of export until you edit it.
@@ -53,7 +59,9 @@ An edit in **Section Markdown** affects the handout only. It stays in place when
 
 If you swap two whole claims in **Write-up**, the printed claims follow the new order in their existing slots. Any handout edit moves with its claim. A claim you removed from the handout stays out. If you already changed the order in the dialog or split a claim around a diagram, the handout keeps that arrangement. Check the preview when two claims have identical text.
 
-**Reset layout** asks for confirmation before discarding the arrangement and handout-only edits. It restores the starting diagram, current write-up sections and default page settings. Geometry Undo leaves the handout alone.
+**Reset layout** asks for confirmation before discarding the arrangement and handout-only edits. It restores the starting diagram, current write-up sections and default page settings.
+
+If you remove a layer and use **Undo** in the same session, each diagram that used it gets it back. Changing **Diagram layers** for a diagram takes precedence. Undo and Redo preserve your captions, page settings and section order. Adding a new layer with an old name leaves it out of saved diagrams until you select it.
 
 When sharing a file, **Include write-up** includes the entire saved layout, even hidden sections and private teaching captions. Clear it to share the drawing alone. Keep the editable version for yourself when giving students a printed excerpt.
 

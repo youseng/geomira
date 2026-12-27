@@ -22,7 +22,7 @@ import { createEditor, envFor, type EditorEnv, type EditorState } from '@geomira
 import { emptyDocument } from '@geomira/kernel/document';
 import { parsePortable, printPortable, type PortableDocument } from '@geomira/lang/portable';
 import {
-  mergeSnapshot,
+  HandoutLayers,
   type Notice,
   type Snapshot,
   portable,
@@ -42,6 +42,7 @@ function errorText(e: unknown): string {
 
 export class EditorStore {
   private snap: Snapshot;
+  private readonly handoutLayers = new HandoutLayers();
   private readonly listeners = new Set<() => void>();
   readonly autosave: Autosave;
   readonly textDraft: TextApplier;
@@ -175,7 +176,7 @@ export class EditorStore {
   }
 
   private publish(patch: Partial<Snapshot>): void {
-    this.snap = mergeSnapshot(this.snap, patch);
+    this.snap = this.handoutLayers.merge(this.snap, patch);
     if (patch.state !== undefined)
       this.textDraft.follow(this.snap.state.doc, patch.openCount !== undefined);
     for (const l of this.listeners) l();
@@ -210,7 +211,8 @@ export class EditorStore {
     }, 0);
   }
 
-  private commit(r: EditResult, before: EditorState): EditResult {
+  private commit(edit: EditResult, before: EditorState): EditResult {
+    const { result: r, handout } = this.handoutLayers.plan(this.snap, edit);
     if (!r.ok) {
       const d = r.diagnostics === undefined ? {} : { diagnostics: r.diagnostics };
       this.setNotice({ tone: 'refusal', text: r.reason, ...d });
@@ -235,7 +237,7 @@ export class EditorStore {
           ? null
           : old
         : { tone: 'info', text: r.notice, transient: true };
-    this.publish({ state: r.state, notice });
+    this.publish({ state: r.state, notice, handout });
     return r;
   }
 
@@ -275,8 +277,11 @@ export class EditorStore {
       return { kind: 'error', reason: CLAIMS_UNAVAILABLE, diagnostics: [] };
     try {
       const r = runCommand(s, line, this.env, size);
-      if (r.kind === 'edit') this.commit(r.result, s);
-      return r;
+      if (r.kind === 'error') return r;
+      const result = this.commit(r.result, s);
+      return result.ok
+        ? r
+        : { kind: 'error', reason: result.reason, diagnostics: result.diagnostics ?? [] };
     } catch (e) {
       this.onInternal(errorText(e));
       return undefined;

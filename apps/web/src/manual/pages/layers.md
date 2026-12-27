@@ -27,6 +27,8 @@ Choose [Layer from transform](inversion.html) to make the images follow the obje
 - To leave an object out of image rules, use **No image** in its properties. To exclude it from just one rule, add `[exclude=X,Y]` to that declaration in Text.
 - Use a distinct suffix if another layer already owns a starred name. To apply two maps in stages, use the first image layer as the source of the second. A rule cannot depend on its own result.
 
+To hide the image of Q while keeping a midpoint built from it, use the eye beside `Q*` in **Objects**. **No image** removes the image itself. Moving Q out of the source layer or removing the derived layer can have the same effect. Review the affected objects and claims before confirming. Cancel keeps them all. If you already confirmed, choose **Undo**. Recreating the image alone cannot restore its old style or the missing midpoint.
+
 For finer control in [Text](commands.html), a declaration such as `@layer aux [opacity=0.5] [order=2]` sets the layer’s opacity and drawing order. A definition can specify `[layers=main,aux]`. Use **Layers** to check membership when hiding a layer leaves an object visible.
 
 ## Save a reveal

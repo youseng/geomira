@@ -33,6 +33,9 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 - Put `---` on its own line in **Write-up** to make a section. In **PDF handout**, select a claim, add a diagram and choose **New page** to start the next claim on a fresh sheet.
 - Local recovery and private `.geo` downloads keep the layout, diagram framing and handout-only edits. **Reset layout** restores the defaults after confirmation.
 - Sharing a file leaves both the text and the layout out until you choose **Include write-up**. Use a current copy of Geomira to open documents with a saved layout.
+- Changing a section break keeps hidden answers out of the printout. Undo in the writing editor restores the previous layout even after leaving the editor.
+- Review changes that could put a hidden answer on a student board or in a handout. Geomira also lists images, dependent objects and claims that a layer edit would delete.
+- Undoing layer removal restores the diagram's layer choices while retaining later captions. A layer edit that would prevent the layout from being saved now gives an explanation and keeps your work intact.
 
 ### Open GeoGebra drawings and read multiline formulas (ADR-0317)
 
