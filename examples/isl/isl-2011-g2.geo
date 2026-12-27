@@ -12,11 +12,18 @@ w_1 = circumcircle(A_2, A_3, A_4) [color=teal]
 O_1 = center(w_1)
 s_1 = segment(O_1, A_1) [color=teal, dash=dashed]
 w_2 = circumcircle(A_3, A_4, A_1) [color=blue]
-O_2 = center(w_2)
+O_2 = center(w_2) [label_angle=270]
 s_2 = segment(O_2, A_2) [color=blue, dash=dashed]
 w_3 = circumcircle(A_4, A_1, A_2) [color=orange]
-O_3 = center(w_3)
+O_3 = center(w_3) [label_angle=165, label_dist=9]
 s_3 = segment(O_3, A_3) [color=orange, dash=dashed]
 w_4 = circumcircle(A_1, A_2, A_3) [color=purple]
 O_4 = center(w_4)
 s_4 = segment(O_4, A_4) [color=purple, dash=dashed]
+
+# Require noncollinear triples and a noncyclic quadrilateral. Inspect the powers and sum in Objects.
+p_1 = power(A_1, w_1)
+p_2 = power(A_2, w_2)
+p_3 = power(A_3, w_3)
+p_4 = power(A_4, w_4)
+s = 1/p_1 + 1/p_2 + 1/p_3 + 1/p_4

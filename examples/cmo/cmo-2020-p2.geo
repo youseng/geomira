@@ -5,13 +5,15 @@
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=65
 # 35th CMO, held in 2019. English translation from Chinese.
 
+# Preserve the tangent sides, P beyond A and the segment intersection K. L may be outside PD.
+
 A = (1.45, 3.4)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 D = intersect(bisector(B, A, C), line(B, C))
 P = on(ray(A, reflect(D, A)), 17/20)
-pd = segment(P, D)
+pd = line(P, D)
 u = circumcircle(A, B, D) [color=blue]
 v = circumcircle(A, C, D) [color=teal]
 Q = tangent_point(P, u, same_side(B, line(A, D))) [color=blue]

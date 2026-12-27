@@ -1,5 +1,6 @@
 @version 2
 @writeup "## IGO 2022 Intermediate P3\n\nLet $O$ be the circumcenter of triangle $ABC$. Arbitrary points $M$ and $N$ lie on the sides $AC$ and $BC$, respectively. Points $P$ and $Q$ lie in the same half-plane as point $C$ with respect to the line $MN$, and satisfy $\\triangle CMN \\sim \\triangle PAN \\sim \\triangle QMB$ (in this exact order). Prove that $OP=OQ$.\n"
+# Explore with M, N. Keep the indicated order, incidences and nondegenerate cuts. Reset to the opening for the prompts.
 @title "IGO 2022 Intermediate P3 · A reflected chord direction"
 @layer turn [visible=false]
 @layer first [visible=false]
@@ -22,8 +23,8 @@ B = (4, 0)
 C = (-0.5, 6)
 abc = polygon(A, B, C)
 O = circumcenter(A, B, C)
-M = divide(A, C, 7/20)
-N = divide(B, C, 11/20)
+M = on(segment(A, C), 7/20)
+N = on(segment(B, C), 11/20)
 P = spiral(C, M, N, A, N)
 Q = spiral(C, M, N, M, B)
 u = polygon(C, M, N) [color=purple]

@@ -13,7 +13,7 @@ ab = segment(A, B)
 cd = segment(C, D)
 E = intersect(ab, cd)
 M = on(segment(E, B), 2/3)
-t = dist(A, M) / dist(A, B)
+t = ratio(A, M, A, B)
 v = circumcircle(D, E, M) [color=teal]
 l = tangent(E, v) [color=blue]
 bc = line(B, C)

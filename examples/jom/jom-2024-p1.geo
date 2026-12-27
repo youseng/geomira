@@ -9,8 +9,8 @@ B = (8, 0)
 M = on(perp(A, line(A, B)), 11/10)
 abm = polygon(A, B, M)
 a = mark_right(M, A, B)
-ω = circumcircle(M, A, B) [color=blue, label="ω"]
-S = intersect(ω, perp_bisector(A, B), opposite_side(M, line(A, B))) [hidden]
+ω = diameter_circle(M, B) [color=blue, label="ω"]
+S = arc_midpoint(ω, A, B) [hidden]
 C = on(arc(A, S, B), 3, 1)
 D = intersect(ω, perp(C, line(A, B)), other(C))
 cd = segment(C, D) [color=blue]

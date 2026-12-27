@@ -22,8 +22,8 @@ B = (2, 0)
 ω_1 = circle(A, B) [color=teal, label="ω_1"]
 ω_2 = circle(B, A) [color=blue, label="ω_2"]
 C = rotate(B, A, -60)
-D = intersect(ω_1, ω_2, other(C))
-E = intersect(line(B, C), ω_2, other(C))
+D = reflect(C, line(A, B))
+E = reflect(C, B)
 F = intersect(line(E, A), ω_1, far_from(E))
 G = intersect(line(F, C), ω_2, other(C))
 H = intersect(line(G, A), ω_1, far_from(G))

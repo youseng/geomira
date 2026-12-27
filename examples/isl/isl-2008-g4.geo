@@ -13,7 +13,7 @@ s_1 = segment(B, E) [color=gray]
 s_2 = segment(C, F) [color=gray]
 w = circle(B, sqrt(dist(B, A)*dist(B, F))) [hidden]
 P = intersect(w, line(B, C), near(C))
-Q = intersect(w, line(B, C), other(P))
+Q = reflect(P, B)
 s_3 = segment(Q, B) [color=gray]
 u = circumcircle(A, F, P) [color=blue]
 v = circumcircle(A, F, Q) [color=teal]

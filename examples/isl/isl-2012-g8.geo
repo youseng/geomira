@@ -9,15 +9,16 @@ C = (4, 0)
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=gray, label="ω"]
 O = center(ω)
-m = line((8, -3), (5, 6)) [color=gray, label="ℓ"]
-P = foot(O, m)
-X = intersect(line(B, C), m)
-Y = intersect(line(C, A), m)
-Z = intersect(line(A, B), m)
-s_1 = segment(O, P) [color=gray, dash=dashed]
+# Move P outside ω. Keep all three cuts finite and different from P.
+P = (5.775, 3.675) [label_angle=120, label_dist=9]
+m = perp(P, line(O, P)) [color=gray, label="ℓ"]
 a = line(B, C) [color=gray]
 b = line(C, A) [color=gray]
 c = line(A, B) [color=gray]
+X = intersect(a, m)
+Y = intersect(b, m)
+Z = intersect(c, m)
+s_1 = segment(O, P) [color=gray, dash=dashed]
 u = circumcircle(A, X, P) [color=blue]
 v = circumcircle(B, Y, P) [color=teal]
 z = circumcircle(C, Z, P) [color=purple]

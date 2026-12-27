@@ -14,10 +14,10 @@ q = polygon(A, B, C, D)
 S = intersect(tangent(B, Ω), tangent(C, Ω))
 s_1 = segment(S, B) [color=teal]
 s_2 = segment(S, C) [color=teal]
-X = on(ray(S, D), 7/5) [color=purple, label="X_ℓ"]
+X = on(ray(D, reflect(S, D)), 2/5) [color=purple, label="X_ℓ"]
 s_3 = segment(S, X) [color=gray]
 a = line(A, X) [color=gray]
 L = intersect(a, line(S, B)) [hidden]
 I = intersect(line(S, O), bisector(S, L, X)) [hidden]
 w = circle(I, foot(I, line(S, B))) [color=teal]
-ell = tangent_from(X, w, orient(-)) [color=purple, label="ℓ"]
+ell = reflect(a, line(X, I)) [color=purple, label="ℓ"]

@@ -1,5 +1,6 @@
 @version 2
 @writeup "## IGO 2025 Advanced P4\n\nGiven an isosceles triangle $ABC$ with $AB=AC$, let points $M$ and $N$ lie on side $BC$ such that $\\angle{MAN}=\\frac{1}{2}\\angle{BAC}$, and $M$ lies between $B$ and $N$. $P$ is the center of the circumcircle of triangle $AMN$. The perpendicular bisectors of $AM$ and $AN$ intersect $BC$ at points $R$ and $Q$, respectively. Points $S$ and $T$ lie on $PR$ and $PQ$, such that $ST \\perp PA$. $K$ and $L$ are the reflections of $A$ with respect to lines $QS$ and $RT$, respectively. Prove that the circumcircles $(CMK)$ and $(BNL)$ intersect on the perpendicular bisector of side $BC$.\n"
+# Explore with A, M. Keep the indicated order, incidences and nondegenerate cuts. Reset to the opening for the prompts.
 @title "IGO 2025 Advanced P4 · The other crossings of the symmetry axis"
 @layer first [visible=false]
 @layer chord [visible=false]
@@ -21,9 +22,9 @@
 B = (-4, 0)
 C = (4, 0)
 h = perp_bisector(B, C) [color=gray, dash=dashed]
-A = rotate(divide(B, C, 29/32), midpoint(B, C), 90) [label_angle=0, label_dist=9]
+A = on(h, 13/32) [label_angle=0, label_dist=9]
 abc = polygon(A, B, C)
-M = divide(B, C, 21/64) [label_angle=280, label_dist=9]
+M = on(segment(B, C), 21/64) [label_angle=280, label_dist=9]
 N = intersect(segment(B, C), rotate(ray(A, M), A, angle(B, A, C) / 2))
 am = segment(A, M) [color=gray]
 an = segment(A, N) [color=gray]

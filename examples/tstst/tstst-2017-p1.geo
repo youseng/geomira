@@ -4,6 +4,8 @@
 # A midpoint line, two altitude feet and a tangent
 # Source: https://web.evanchen.cc/exams/TSTST-2017.pdf
 
+# Keep AB unequal to AC and angle A different from a right angle.
+
 A = (-2.25, 6.25)
 B = (-4, 0)
 C = (4, 0)
@@ -20,7 +22,7 @@ cf = segment(C, F) [color=gray, dash=dashed]
 P = intersect(line(M, N), tangent(A, Γ))
 pn = segment(P, N) [color=teal]
 pa = segment(P, A) [color=teal]
-w = circumcircle(A, E, F) [color=blue]
+w = diameter_circle(A, H) [color=blue]
 Q = intersect(Γ, w, other(A))
 R = intersect(line(A, Q), line(E, F))
 ar = segment(A, R)

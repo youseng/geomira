@@ -16,16 +16,21 @@
 
 U = (0, 0) [color=blue]
 E = (6.6, 0)
-A = rotate(homothety(E, U, 4/5), U, 120)
-C = rotate(homothety(E, U, 7/10), U, 240)
-α = 59
-B = intersect(rotate(ray(A, U), A, -α), rotate(ray(C, U), C, α))
-D = intersect(rotate(ray(C, U), C, -α), rotate(ray(E, U), E, α))
-F = intersect(rotate(ray(E, U), E, -α), rotate(ray(A, U), A, α))
+p_0 = on(line(U,E),4/5) [label="", color=orange]
+q_0 = on(line(U,E),7/10) [label="", color=teal]
+A = rotate(p_0,U,120)
+C = rotate(q_0,U,240)
+α = param(30,90,59)
+j_A = ray(A,translate(A,rotate(E,U,120),U)) [hidden]
+j_C = ray(C,translate(C,rotate(E,U,240),U)) [hidden]
+j_E = ray(E,U) [hidden]
+B = intersect(rotate(j_A, A, -α), rotate(j_C, C, α))
+D = intersect(rotate(j_C, C, -α), rotate(j_E, E, α))
+F = intersect(rotate(j_E, E, -α), rotate(j_A, A, α))
 p = polygon(A, B, C, D, E, F)
-a = segment(A, U) [color=blue]
-c = segment(C, U) [color=blue]
-e = segment(E, U) [color=blue]
+a = line(U, rotate(E,U,120)) [color=blue]
+c = line(U,rotate(E,U,240)) [color=blue]
+e = line(E,U) [color=blue]
 b = bisector(A, B, C) [color=teal, dash=dashed, layers=two]
 d = bisector(C, D, E) [color=teal, dash=dashed, layers=two]
 f = bisector(E, F, A) [color=teal, dash=dashed, layers=third]

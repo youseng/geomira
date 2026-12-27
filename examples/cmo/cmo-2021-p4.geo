@@ -5,6 +5,8 @@
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=67
 # 36th CMO, held in 2020. English translation from Chinese.
 
+# Keep ABC acute with AC shorter than AB. The ray for E extends CA beyond A.
+
 @layer angles
 A = (2.6, 4.4)
 B = (-4, 0)
@@ -12,13 +14,13 @@ C = (4, 0)
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
 O = circumcenter(A, B, C)
-M = intersect(ω, perp_bisector(B, C), opposite_side(A, line(B, C))) [color=blue]
+M = arc_midpoint(ω, B, C) [color=blue]
 K = reflect(A, O) [color=blue]
 ak = segment(A, K) [color=blue]
 am = segment(A, M)
 g = parallel(O, line(A, M)) [hidden]
-D = intersect(g, line(A, B))
-E = intersect(g, line(C, A))
+D = intersect(g, segment(A, B))
+E = intersect(g, ray(A, reflect(C, A)))
 ae = segment(A, E) [color=gray, dash=dashed]
 oe = segment(O, E) [color=teal, width=2]
 P = intersect(line(B, M), line(C, K))

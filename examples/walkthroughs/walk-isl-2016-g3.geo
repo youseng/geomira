@@ -23,18 +23,28 @@ P_1 = (6.5, 0.5)
 P_2 = (3.5, -1.5)
 P_3 = (6.5, -1.5)
 p = polygon(P_1, P_2, P_3) [color=teal]
-A = reflect(spiral(P_3, P_2, P_1, B, C), x) [color=blue, label_angle=255, label_dist=8, layers=first]
-K = spiral(P_1, P_2, P_3, B, C) [color=teal, label="A′", label_angle=0, label_dist=8, layers=second]
+command larger(x: number, y: number)
+  result m = (x + y + sqrt((x - y)*(x - y))) / 2
+end
+
+u = dist(P_1, P_2)
+v = dist(P_1, P_3)
+w = dist(P_2, P_3)
+a = larger(larger(u, v), w)
+c = -larger(larger(-u, -v), -w)
+b = u + v + w - a - c
+A = intersect(circle(B, 2*b/a), circle(C, 2*c/a), same_side((0, 2), x)) [color=blue, label_angle=255, label_dist=8, layers=first]
+K = intersect(circle(B, 2*a/b), circle(C, 2*c/b), same_side((0, 2), x)) [color=teal, label="A′", label_angle=0, label_dist=8, layers=second]
 k = polygon(K, B, C) [color=teal, layers=second]
 q = polygon(A, B, C) [color=blue, layers=first]
 
-U = (0, sqrt(3)) [color=blue, label_angle=180, label_dist=8, layers=small]
+U = rotate(C, B, 60) [color=blue, label_angle=180, label_dist=8, layers=small]
 inner = arc(U, (sqrt(3) - 1, 1), C) [color=blue, layers=small]
 leftEdge = segment((0, 0), U) [color=blue, layers=small]
 lowEdge = segment((0, 0), C) [color=blue, dash=dashed, layers=small]
 
-T = (1, 2) [color=teal, label_angle=50, label_dist=8, layers=large]
-R = (3, 0) [color=teal, layers=large]
+T = translate(C, B, rotate(C, B, 90)) [color=teal, label_angle=50, label_dist=8, layers=large]
+R = reflect(B, C) [color=teal, layers=large]
 outer = arc(U, T, R) [color=teal, layers=large]
 lowEdge2 = segment(C, R) [color=teal, dash=dashed, layers=large]
 

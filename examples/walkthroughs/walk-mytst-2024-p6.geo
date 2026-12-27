@@ -17,17 +17,17 @@
 @view shift [layers=main,centres,-contacts,pointJ,-candidate,mirror,direction,-result] [ask="Now (m+n)·(n+2re)=2k. Show O₂−J=−b(n+2re) using k=2b(r−u). What is m·(n+2re)?"] [note="Indeed O₂−J=(−bu−k,−bv)=−b(2r−u,v). Subtracting n·(n+2re)=1−2ru gives m·(n+2re)=2k−1+2ru=1−2r(r−u)=1−ρ/b."]
 @view check [layers=main,centres,-contacts,pointJ,candidate,mirror,direction,result] [ask="Use m·z=ρ and m·(n+2re)=1−ρ/b. What distance does ω₂’s centre have from the new line? Did we need the farther root?"] [note="As X−O₂=z+b(n+2re), its dot product with the unit normal m is ρ+b(1−ρ/b)=b. This proves tangency to ω₂. The same reasoning applies to either intersection of BC with ω₃, in particular the specified farther one."]
 # A secant and two tangents to the third circle
+# Show centres to vary O₂ and R. Keep two distinct secant cuts. Check that the same point is farther from both B and C.
 # Source: https://artofproblemsolving.com/community/c6h3305274p30506442
 # Day 2, April 14, 2024. Proposed by Ivan Chan Kai Chin.
 
 A = (0, 0)
 O_1 = (-3, 0) [color=blue, layers=centres]
-s = param(1.1, 2.2, 1.4)
-h = param(2.4, 4.2, 3.3)
-O_2 = homothety(O_1, A, -s) [color=teal, layers=centres]
+O_2 = on(ray(A, reflect(O_1, A)), 1.4) [color=teal, layers=centres]
+R = on(ray(O_1, rotate(A, O_1, 90)), 3.3) [color=orange, layers=centres]
 ω_1 = circle(O_1, A) [color=blue]
 ω_2 = circle(O_2, A) [color=teal]
-r = radius(ω_1) * h
+r = dist(O_1, R)
 w = circle(O_1, radius(ω_1) + r) [hidden]
 v = circle(O_2, radius(ω_2) + r) [hidden]
 O_3 = intersect(w, v, orient(+)) [color=purple, layers=centres]
@@ -45,6 +45,8 @@ C = intersect(ω_1, ac, other(A)) [label_angle=225, label_dist=12]
 bc = line(B, C)
 X = intersect(bc, ω_3, far_from(B)) [color=purple]
 Y = intersect(bc, ω_3, other(X)) [hidden]
+Z = intersect(bc, ω_3, far_from(C)) [hidden]
+claim X = Z
 
 axis = line(A, O_3) [color=gray, dash=dashed, layers=centres]
 o1 = segment(O_1, O_3) [color=blue, layers=centres]

@@ -11,7 +11,7 @@ M = midpoint(B, C) [label_angle=270]
 am = segment(A, M) [color=teal]
 X = on(am, 3/5)
 ω = circumcircle(A, B, C) [color=gray]
-A' = intersect(ω, parallel(A, line(B, C)), other(A))
+A' = reflect(A, perp_bisector(B, C))
 aa = segment(A, A') [color=blue]
 u = circumcircle(A, X, A') [color=blue]
 F = intersect(line(A, B), u, other(A))
@@ -21,3 +21,5 @@ ap = segment(A', P) [color=teal]
 ef = segment(E, F) [color=purple]
 
 claim PMEF cyclic
+
+assume AB ≠ AC

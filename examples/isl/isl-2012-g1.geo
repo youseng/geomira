@@ -8,22 +8,22 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 J = excenter(A, B, C)
-w = excircle(A, B, C) [color=blue]
 M = foot(J, B, C)
+w = circle(J, M) [color=blue]
 K = foot(J, A, B)
 L = foot(J, A, C)
 s_1 = segment(A, K) [color=gray]
 s_2 = segment(A, L) [color=gray]
 F = intersect(line(L, M), line(B, J))
 G = intersect(line(K, M), line(C, J))
-s_3 = segment(L, M) [color=teal]
-s_4 = segment(B, J) [color=teal]
-s_5 = segment(K, M) [color=purple]
-s_6 = segment(C, J) [color=purple]
-S = intersect(line(A, F), line(B, C))
-T = intersect(line(A, G), line(B, C))
+s_3 = segment(L, F) [color=teal]
+s_4 = segment(F, J) [color=teal]
+s_5 = segment(K, G) [color=purple]
+s_6 = segment(G, J) [color=purple]
 u = line(A, F) [color=teal]
 v = line(A, G) [color=purple]
 m = line(B, C) [color=gray]
+S = intersect(u, m)
+T = intersect(v, m)
 
 claim M = midpoint(S, T)

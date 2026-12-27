@@ -22,7 +22,7 @@ cf = segment(C, F) [color=gray]
 ef = segment(E, F) [color=gray]
 ai = segment(A, I) [color=teal]
 K = intersect(line(A, I), ef) [label_angle=225, label_dist=6]
-T = intersect(w, perp_bisector(B, C), same_side(A, line(B, C)))
+T = arc_midpoint(B, A, C)
 M = midpoint(B, C) [hidden]
 X = intersect(w, line(A, M), other(A))
 ax = segment(A, X) [color=blue]

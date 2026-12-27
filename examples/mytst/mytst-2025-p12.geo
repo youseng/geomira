@@ -2,6 +2,7 @@
 @writeup "## Malaysian IMO TST 2025 P12\n\nTwo circles $\\omega_1$ and $\\omega_2$ are externally tangent at a point $A$. Let $\\ell$ be a line tangent to $\\omega_1$ at $B\\ne A$ and $\\omega_2$ at $C\\ne A$. Let $BX$ and $CY$ be diameters in $\\omega_1$ and $\\omega_2$ respectively. Suppose points $P$ and $Q$ lies on $\\omega_2$ such that $XP$ and $XQ$ are tangent to $\\omega_2$, and points $R$ and $S$ lies on $\\omega_1$ such that $YR$ and $YS$ are tangent to $\\omega_1$.\n\na) Prove that the points $P,Q,R,S$ lie on a circle $\\Gamma$.\n\nb) Prove that the four segments $XP,XQ,YR,YS$ determine a quadrilateral with an incircle $\\gamma$, and its radius is $\\frac{1}{\\sqrt{5}}$ times the radius of $\\Gamma$.\n"
 @title "Malaysian IMO TST 2025 P12"
 # Four tangent segments and two circles
+# Show radii and move O₁ above B. Either circle can be larger. Use the separate equal-radii drawing for part a.
 # Source: https://artofproblemsolving.com/community/c4305847
 # Day 4, March 6, 2025. Proposed by Ivan Chan Kai Chin.
 
@@ -9,8 +10,9 @@ B = (-2, 0)
 C = (2, 0)
 ell = line(B, C)
 ellName = text(homothety(C, B, -0.38), "ℓ") [label_angle=270, label_dist=8]
-k = param(0.6, 0.94, 0.75)
-O_1 = homothety(rotate(C, B, 90), B, k) [hidden]
+@layer radii [visible=false]
+O_1 = on(ray(B, rotate(C, B, 90)), 0.75) [layers=radii]
+k = ratio(B, O_1, B, C)
 O_2 = homothety(rotate(B, C, -90), C, 1 / (4 * k)) [hidden]
 ω_1 = circle(O_1, B) [color=blue]
 ω_2 = circle(O_2, C) [color=blue]

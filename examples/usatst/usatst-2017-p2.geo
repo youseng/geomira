@@ -2,6 +2,7 @@
 @writeup "## USA TST 2017 P2\n\nLet $ABC$ be an acute scalene triangle with circumcenter $O$, and let $T$ be on line $BC$ such that $\\angle TAO=90^\\circ$. The circle with diameter $\\overline{AT}$ intersects the circumcircle of $\\triangle BOC$ at two points $A_1$ and $A_2$, where $OA_1<OA_2$. Points $B_1, B_2, C_1, C_2$ are defined analogously.\n\n(a) Prove that $\\overline{AA_1}, \\overline{BB_1}, \\overline{CC_1}$ are concurrent.\n\n(b) Prove that $\\overline{AA_2}, \\overline{BB_2}, \\overline{CC_2}$ are concurrent on the Euler line of triangle $ABC$.\n"
 @title "USA TST 2017 P2"
 # Two triples of lines from circles on tangent segments
+# Both parts use the full lines through the named pairs. A meeting point can lie beyond an endpoint.
 # Source: https://web.evanchen.cc/exams/IMO-2017-TST.pdf
 
 @layer atB [visible=false]
@@ -35,10 +36,10 @@ a = line(A, A_1) [color=teal]
 b = line(B, B_1) [color=teal]
 c = line(C, C_1) [color=teal]
 P = intersect(a, b) [hidden]
-f = segment(A, A_2) [color=purple]
-g = segment(B, B_2) [color=purple]
-h = segment(C, C_2) [color=purple]
-Q = intersect(line(A, A_2), line(B, B_2)) [hidden]
+f = line(A, A_2) [color=purple]
+g = line(B, B_2) [color=purple]
+h = line(C, C_2) [color=purple]
+Q = intersect(f, g) [hidden]
 
 claim AA_1, BB_1, CC_1 concurrent
 claim AA_2, BB_2, CC_2, e concurrent

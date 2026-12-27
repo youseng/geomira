@@ -7,10 +7,13 @@ A = (-1, 3.6)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-P = intersect(line(A, C), rotate(line(B, A), B, angle(A, C, B)))
-Q = intersect(line(A, C), rotate(line(B, A), B, -angle(A, C, B)))
-D = intersect(line(B, Q), circle(P, B), other(B))
+# Keep P, A, C in this order, D interior to BQ, and R distinct from A.
 w = circumcircle(A, B, C) [color=blue]
+l = line(A, C) [hidden]
+t = tangent(B, w) [hidden]
+P = intersect(l, t)
+Q = intersect(l, reflect(t, line(B, A)))
+D = intersect(segment(B, Q), circle(P, B), other(B))
 R = intersect(ray(A, D), w, other(A))
 s_1 = segment(P, C) [color=gray]
 s_2 = segment(P, B) [color=gray]

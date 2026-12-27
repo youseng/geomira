@@ -26,21 +26,22 @@ P = midpoint(A, C)
 
 Q = rotate(N, B, -60)
 E = rotate(B, Q, 60) [layers=edge]
-H_1 = rotate(N, Q, -60) [hidden]
-H_2 = rotate(N, Q, -120) [hidden]
-H_3 = rotate(N, Q, -180) [hidden]
+command repeated3(P, O)
+  repeat 3
+    result P = rotate(P, O, -60)
+  end
+end
+H_1, H_2, H_3 = repeated3(N, Q) [hidden]
 hexagon = polygon(B, N, H_1, H_2, H_3, E) [color=teal]
 
 R = circumcenter(M, B, E)
 S = rotate(M, R, 30) [label_angle=180]
-V_1 = rotate(E, R, -30) [hidden]
-V_2 = rotate(E, R, -60) [hidden]
-V_3 = rotate(E, R, -90) [hidden]
-V_4 = rotate(E, R, -120) [hidden]
-V_5 = rotate(E, R, -150) [hidden]
-V_6 = rotate(E, R, -180) [hidden]
-V_7 = rotate(E, R, -210) [hidden]
-V_8 = rotate(E, R, -240) [hidden]
+command repeated8(P, O)
+  repeat 8
+    result P = rotate(P, O, -30)
+  end
+end
+V_1, V_2, V_3, V_4, V_5, V_6, V_7, V_8 = repeated8(E, R) [hidden]
 dodecagon = polygon(S, M, B, E, V_1, V_2, V_3, V_4, V_5, V_6, V_7, V_8) [color=blue]
 q = polygon(P, Q, R, S) [color=purple, dash=dashed, layers=target]
 

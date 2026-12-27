@@ -4,6 +4,8 @@
 # Three lines meeting a pair of tangents
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Equal distances test both bisector lines. If Y and Z are on the same side of ND, the bisector is external and the ordinary-angle claim can fail.
+
 # Test 1, day 1, problem 1.
 
 # 2021 Team Selection Test, p. 13.
@@ -33,3 +35,6 @@ nd = line(N, D) [color=purple]
 H = reflect(D, N) [hidden]
 
 claim angle(Y, N, H) = angle(H, N, Z)
+D_1 = foot(D, N, Y) [hidden]
+D_2 = foot(D, N, Z) [hidden]
+claim dist(D, D_1) = dist(D, D_2)

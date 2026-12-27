@@ -4,23 +4,23 @@
 # Two tangents through a point above the base
 
 A = (-3.4, 6.3)
-B = (-4, 0)
+B = (-4, 0) [label_angle=0, label_dist=10]
 C = (4, 0)
 abc = polygon(A, B, C)
 Γ = circumcircle(A, B, C) [color=blue, label="Γ"]
-L = intersect(ext_bisector(B, A, C), line(B, C))
+m = line(B, C) [color=gray]
+L = intersect(ext_bisector(B, A, C), m)
 X = on(Γ, 55)
 Y = intersect(line(L, X), Γ, other(X))
-T = intersect(tangent(X, Γ), tangent(Y, Γ))
-U = intersect(line(T, X), line(B, C))
-V = intersect(line(T, Y), line(B, C))
+T = pole(line(X, Y), Γ)
+x = line(T, X) [color=teal]
+y = line(T, Y) [color=teal]
+U = intersect(x, m)
+V = intersect(y, m)
 J = excenter(T, U, V)
-m = line(B, C) [color=gray]
 s_1 = segment(A, L) [color=gray, dash=dashed]
 s_2 = segment(L, X) [color=gray, dash=dashed]
 s_3 = segment(L, Y) [color=gray, dash=dashed]
-x = line(T, X) [color=teal]
-y = line(T, Y) [color=teal]
 s_4 = segment(A, J) [color=purple]
 
 claim ∠BAJ = ∠JAC

@@ -31,8 +31,8 @@ e = segment(A', C) [color=purple]
 f = segment(A, F) [color=purple]
 u = circumcircle(A', E, F) [color=blue, layers=one]
 v = circumcircle(C', E, F) [color=teal, layers=two]
-U = circumcenter(A', E, F) [color=blue, layers=one]
-V = circumcenter(C', E, F) [color=teal, layers=two]
+U = center(u) [color=blue, layers=one]
+V = center(v) [color=teal, layers=two]
 
 db = line(B, D) [color=orange, layers=axis]
 

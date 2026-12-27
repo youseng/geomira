@@ -11,7 +11,7 @@ abc = polygon(A, B, C)
 O = center(ω)
 D = intersect(perp(B, line(A, C)), ω, other(B))
 E = intersect(perp(C, line(A, B)), ω, other(C))
-X = intersect(line(C, O), line(A, B))
+X = intersect(line(C, O), line(A, B)) [label_angle=0, label_dist=10]
 Y = intersect(line(B, O), line(A, C))
 s_1 = segment(B, D) [color=blue]
 s_2 = segment(C, X) [color=blue]

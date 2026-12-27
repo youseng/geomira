@@ -5,12 +5,13 @@
 # Source: https://pythagoras.eisatopon.gr/p/cnt.2024.1.2
 # Day 1, Problem 2.
 
+# Drag C₁ on either half of the perpendicular bisector, keeping the marked equal sides and six distinct points.
 A = (-1, 5.3)
 B = (-4, 0)
 C = (4.2, 0)
 abc = polygon(A, B, C)
 M = midpoint(A, B) [hidden]
-C_1 = on(ray(M, rotate(A, M, 90)), 7/10) [color=blue]
+C_1 = on(line(M, rotate(A, M, 90)), 7/10) [color=blue]
 B_1 = spiral(C_1, A, B, C, A) [color=teal]
 acb = polygon(A, C_1, B) [color=blue]
 cba = polygon(C, B_1, A) [color=teal]

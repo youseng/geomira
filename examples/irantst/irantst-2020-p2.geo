@@ -4,6 +4,8 @@
 # Similar triangles on opposite sides
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Keep D,E interior and all four side conditions. T requires a finite intersection.
+
 # Test 1, day 1, problem 2.
 
 # 2020 Team Selection Test, p. 14.
@@ -20,8 +22,8 @@ c = dist(A, C)
 a = dist(B, C)
 k = b / dist(A, E) + (c*c - b*b) / (a*a)
 D = homothety(C, A, 1 / k)
-P = rotate(homothety(E, A, dist(C, D) / a), A, -angle(B, C, A))
-Q = rotate(homothety(D, A, dist(B, E) / a), A, angle(C, B, A))
+P = spiral(D, C, B, A, E)
+Q = spiral(E, B, C, A, D)
 ep = segment(E, P) [color=gray]
 dq = segment(D, Q) [color=gray]
 ce = segment(C, E) [color=gray, dash=dashed]

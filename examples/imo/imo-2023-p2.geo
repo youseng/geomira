@@ -8,7 +8,7 @@ B = (-4, 0) [label_angle=265, label_dist=12]
 C = (4, 0)
 abc = polygon(A, B, C)
 Ω = circumcircle(A, B, C) [color=blue, label="Ω"]
-S = intersect(perp_bisector(B, C), Ω, same_side(A, line(B, C)))
+S = arc_midpoint(Ω, B, C, A)
 s = line(B, S) [color=gray]
 h = perp(A, line(B, C)) [color=gray]
 D = intersect(h, s) [label_angle=315]

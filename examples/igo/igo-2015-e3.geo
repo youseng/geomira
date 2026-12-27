@@ -5,8 +5,8 @@
 
 B = (-4, 3)
 C = (4, 3)
-A = homothety(rotate(C, B, -90), B, sqrt(3) / 2)
-D = intersect(ray(C, rotate(B, C, 30)), circle(C, dist(A, B)), along(+))
+D = foot(B, C, rotate(B, C, 30))
+A = intersect(perp(B, line(B, C)), circle(B, dist(C, D)), same_side(D, line(B, C)))
 q = polygon(A, B, C, D)
 r = mark_right(A, B, C) [color=teal]
 a = angle(B, C, D) [show, digits=0, color=teal, label_dist=37]

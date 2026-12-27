@@ -5,6 +5,8 @@
 # Source: https://cdn.gaokzx.com/zixunzhan/202403/2c1e1679-a868-4b68-9cd1-6781b81e7bda.pdf#page=2
 # Test 2, Day 3, Problem 19. English translation from Chinese.
 
+# Keep S distinct from A and retain both minor-arc conditions while moving P alone.
+
 O = (0, 0) [hidden]
 ω = circle(O, 1) [color=blue]
 A = on(ω, 28)
@@ -12,7 +14,7 @@ B = on(ω, 152)
 P = on(ω, 244) [color=teal]
 abc = polygon(A, B, P)
 H = orthocenter(A, B, P)
-S = intersect(ω, circle(H, A), other(A))
+S = reflect(A, line(O, H))
 T = intersect(ω, parallel(B, line(A, P)), other(B))
 Q = intersect(line(S, T), line(B, P)) [color=teal]
 name = text(rotate(P, O, 45), "ω") [color=blue, label_angle=289, label_dist=15]

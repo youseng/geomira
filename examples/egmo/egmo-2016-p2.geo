@@ -19,8 +19,9 @@ M = midpoint(C, D) [label_angle=340]
 Y = intersect(line(A, D_1), line(B, C_1))
 g = segment(A, Y) [color=purple]
 h = segment(B, Y) [color=purple]
-E = intersect(line(M, Y), u)
-F = intersect(line(M, Y), v)
+h_0 = line(M, Y) [hidden]
+E = intersect(h_0, u)
+F = intersect(h_0, v)
 s = segment(Y, E) [color=gray]
 ω = circumcircle(E, F, X) [color=blue]
 l = segment(X, Y) [color=teal]

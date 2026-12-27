@@ -7,18 +7,18 @@ A = (-1.5, 5)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-D = on(segment(B, C), 1/5)
+D = on(segment(B, C), 1/5) [label_angle=0, label_dist=10]
 w = circumcircle(A, B, C) [color=gray]
-E = intersect(reflect(line(A, D), bisector(B, A, C)), w, other(A))
+I = incenter(A, B, C)
+u = line(A, I) [color=purple]
+E = intersect(reflect(line(A, D), u), w, other(A))
 s_1 = segment(A, D) [color=gray]
 s_2 = segment(A, E) [color=gray]
 s_3 = segment(B, E) [color=gray]
 s_4 = segment(C, E) [color=gray]
-I = incenter(A, B, C)
 I_B = incenter(A, B, D) [color=blue]
 I_C = incenter(A, D, C) [color=blue]
 J_B = incenter(A, B, E) [color=teal]
 J_C = incenter(A, E, C) [color=teal]
-u = line(A, I) [color=purple]
 v = line(I_B, J_C) [color=purple]
 z = line(J_B, I_C) [color=purple]

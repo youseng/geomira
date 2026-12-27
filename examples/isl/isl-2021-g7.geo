@@ -22,5 +22,6 @@ O_2 = circumcenter(E, X, D)
 b = line(B, C) [color=blue]
 e = line(E, F) [color=teal]
 o = line(O_1, O_2) [color=purple]
+T = intersect(b, e) [color=purple]
 
 claim BC, EF, O_1O_2 concurrent

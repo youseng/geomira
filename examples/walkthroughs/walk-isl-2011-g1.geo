@@ -18,12 +18,18 @@
 
 B = (-4, 0) [layers=trianglePts]
 C = (4, 0) [layers=trianglePts]
-# Choose sin(A/2) = 5/12. The contact condition fixes v = cos²((B − C)/2).
-u = 25/144
-b = 1 - 4*u + 8*u*u
-v = (b + sqrt(b*b + 64*u*u*u*(1-u)))/(8*u)
-h = 2*sqrt(u*(1-u))
-A = translate(divide(B, C, 1/2 - sqrt(v*(1-v))/h), B, rotate(divide(B, C, (v-u)/h), B, 90)) [layers=trianglePts]
+# Here p = sin²(A/2), v = cos²((B-C)/2). The incidence at O gives the quadratic.
+# The shorter arc requires p < 1/4. The lower limit p_0 is the isosceles case.
+# Vary t strictly between -1 and 1. The sign selects which base angle is larger.
+t = param(-1, 1, 0.3572625199383433)
+Z = translate(divide(B, C, -3*sqrt(3)), B, rotate(divide(B, C, sqrt(37)), B, 90)) [hidden]
+p_0 = 1 - 2*cos(angle(C, B, Z)/3)/sqrt(3)
+p = p_0 + (1/4-p_0)*t*t
+g_0 = 2*p - 1 + 1/(4*p)
+v = (g_0 + sqrt(g_0*g_0 + 4*p*(1-p)))/2
+d = 2*sqrt(p*(1-p))
+m = t*sqrt(v*(1/4-p_0)*(p*p+p*p_0+p_0*p_0-3*(p+p_0)+2)/(p*(1-g_0+v)))
+A = translate(divide(B, C, 1/2-m/d), B, rotate(divide(B, C, (v-p)/d), B, 90)) [layers=trianglePts]
 abc = polygon(A, B, C) [layers=trianglePts]
 L = intersect(bisector(B, A, C), line(B, C))
 B' = foot(L, A, B) [label_angle=105, label_dist=17, layers=trianglePts]

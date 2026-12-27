@@ -17,7 +17,8 @@
 
 A = (-4, 0)
 B = (4, 0)
-C = rotate(B, midpoint(A, B), 108)
+# Slide C along the open semicircle and X inside CD.
+C = on(arc(B, rotate(B, midpoint(A, B), 90), A), 108)
 abc = polygon(A, B, C)
 D = foot(C, A, B) [label_angle=295, label_dist=8]
 s_1 = segment(C, D) [color=gray]

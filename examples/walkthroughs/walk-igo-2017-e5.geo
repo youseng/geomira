@@ -1,5 +1,6 @@
 @version 2
 @writeup "## IGO 2017 Elementary P5\n\nIn the isosceles triangle $ABC$ ($AB=AC$), let $l$ be a line parallel to $BC$ through $A$. Let $D$ be an arbitrary point on $l$. Let $E,F$ be the feet of perpendiculars through $A$ to $BD,CD$ respectively. Suppose that $P,Q$ are the images of $E,F$ on $l$. Prove that $AP+AQ\\le AB$.\n"
+# Explore with A. Keep the indicated order, incidences and nondegenerate cuts. Reset to the opening for the prompts.
 @title "IGO 2017 Elementary P5 · Make a sum into one projection"
 @layer given [visible=true]
 @layer order [visible=false]
@@ -19,7 +20,7 @@
 
 B = (-4, 0)
 C = (4, 0)
-A = translate(midpoint(B, C), B, homothety(rotate(C, B, 90), B, 9/16))
+A = on(perp_bisector(B, C), 9/16)
 abc = polygon(A, B, C)
 t_1 = mark_segment(A, B)
 t_2 = mark_segment(A, C)

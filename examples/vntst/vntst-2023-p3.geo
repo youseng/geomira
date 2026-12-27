@@ -21,7 +21,7 @@ ah = segment(A, H) [color=gray]
 K = foot(H, line(E, F))
 ef = segment(E, F)
 hk = segment(H, K)
-# Slide the chord using its height along the median.
+# Slide L strictly inside the median. A finite intersection T requires nonparallel tangents.
 L = on(segment(midpoint(B, C), A), 1/2) [label="", color=gray]
 l = parallel(L, line(B, C)) [color=gray, dash=dashed]
 P = intersect(l, w, opposite_side(C, line(A, B)))

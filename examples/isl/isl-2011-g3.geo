@@ -3,13 +3,14 @@
 @title "ISL 2011 G3"
 # Two diameter circles and six projections
 
-A = (-4, 0)
-B = (4, 0)
+A = (-4, 0) [label_angle=75, label_dist=9]
+B = (4, 0) [label_angle=0, label_dist=9]
 C = (5.8, 6.8)
 D = (-5.5, 7.3)
 q = polygon(A, B, C, D)
 u = diameter_circle(A, B) [color=gray]
 v = diameter_circle(C, D) [color=gray]
+# Change orient(-) to orient(+) to exchange the foot triples on these same four vertices.
 E = intersect(u, v, orient(-))
 F = intersect(u, v, other(E))
 X_1 = foot(E, A, B)
@@ -26,9 +27,10 @@ s_5 = segment(F, Y_2) [color=teal, dash=dashed]
 s_6 = segment(F, Y_3) [color=teal, dash=dashed]
 ω_E = circumcircle(X_1, X_2, X_3) [color=blue]
 ω_F = circumcircle(Y_1, Y_2, Y_3) [color=teal]
-P = intersect(ω_E, ω_F, orient(+))
-Q = intersect(ω_E, ω_F, other(P))
+# Keep E and F interior and require distinct common chord endpoints.
+l = radical_axis(ω_E, ω_F) [color=purple]
+P = intersect(l, ω_E, along(+))
+Q = intersect(l, ω_E, along(-))
 M = midpoint(E, F)
-l = line(P, Q) [color=purple]
 
 claim M, P, Q collinear

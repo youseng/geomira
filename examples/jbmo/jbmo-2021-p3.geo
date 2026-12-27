@@ -9,16 +9,17 @@ C = (4, 0)
 abc = polygon(A, B, C)
 O = circumcenter(A, B, C)
 D = foot(A, B, C)
-E = intersect(line(B, C), line(A, O))
+h_0 = line(A, O) [hidden]
+E = intersect(line(B, C), h_0)
 e = segment(A, E) [color=gray]
-s = perp(E, line(A, O)) [color=purple, label="s"]
+s = perp(E, h_0) [color=purple, label="s"]
 K = intersect(s, line(A, B))
 L = intersect(s, line(A, C))
 b = segment(B, K)
 ω = circumcircle(A, K, L) [color=blue, label="ω"]
 X = intersect(line(A, D), ω, other(A))
 h = segment(A, X)
-u = circumcircle(A, B, C) [color=gray]
+u = circle(O, A) [color=gray]
 v = circumcircle(D, E, X) [color=teal]
 P = intersect(ω, u, other(A)) [hidden]
 

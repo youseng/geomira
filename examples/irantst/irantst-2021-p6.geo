@@ -4,6 +4,8 @@
 # Two circles through a point on a cevian
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Choose D inside ABC and check XP and EF have a finite intersection.
+
 # Test 1, day 2, problem 6.
 
 # 2021 Team Selection Test, p. 14.
@@ -22,8 +24,7 @@ F = intersect(line(C, D), segment(A, B)) [label_angle=295, label_dist=9]
 be = segment(B, E) [color=gray]
 cf = segment(C, F) [color=gray]
 ad = segment(A, D)
-Q = reflect(circumcenter(A, E, F), line(E, F)) [hidden]
-X = intersect(line(A, D), circle(Q, E), same_side(A, line(E, F)))
+X = intersect(line(A, D), reflect(circumcircle(A, E, F), line(E, F)), same_side(A, line(E, F)))
 xe = segment(X, E) [color=teal]
 xf = segment(X, F) [color=blue]
 u = circumcircle(C, X, F) [color=blue]

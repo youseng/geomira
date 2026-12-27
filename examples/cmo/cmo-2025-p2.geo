@@ -5,6 +5,8 @@
 # Source: https://sms.math.nus.edu.sg/Simo/CMO/CMO-2024_files/Problems.pdf#page=1
 # 40th CMO, held in November 2024.
 
+# Keep D strictly between A and M and both second cuts distinct.
+
 @layer midpoints
 A = (0, 5)
 B = (8.5, -2.1875)
@@ -16,7 +18,7 @@ M = midpoint(A, C)
 N = midpoint(C, I)
 ai = segment(A, I) [color=gray, dash=dashed, layers=midpoints]
 ci = segment(C, I) [color=gray, dash=dashed, layers=midpoints]
-D = reflect(C, foot(B, A, C)) [label_angle=200, label_dist=17]
+D = intersect(segment(A, M), circle(B, C), near(M)) [label_angle=200, label_dist=17]
 bd = segment(B, D)
 U = incenter(A, B, D) [hidden]
 E = foot(U, A, D) [color=teal]

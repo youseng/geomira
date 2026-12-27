@@ -9,7 +9,7 @@ A = (-2.7, 6)
 abc = polygon(A, B, C)
 Γ = circumcircle(A, B, C) [color=blue, label="Γ"]
 M = midpoint(B, C) [label_angle=95, label_dist=27]
-N = intersect(Γ, perp_bisector(B, C), opposite_side(A, line(B, C)))
+N = arc_midpoint(Γ, B, C)
 am = line(A, M) [color=gray, dash=dashed]
 X = intersect(Γ, parallel(B, am), other(B)) [label_angle=200, label_dist=11]
 Y = intersect(Γ, parallel(C, am), other(C))

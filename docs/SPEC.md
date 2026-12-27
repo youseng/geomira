@@ -88,6 +88,10 @@ from `createRegistry()`, passed as a parameter, never a singleton; tests may bui
   never called false, whatever the floor estimate); otherwise AMBIGUOUS. A sample whose floor exceeds `FLOOR_MAX = 1e-6` is ILL-CONDITIONED
   (invalid, not false). The FLOOR_MIN clamp prevents "0 < 100·0" from failing on
   exact-looking float results.
+  For a free parameter the unit is its range. At an exact endpoint reflect the
+  same perturbation toward the interior. For a step of magnitude below BAND
+  limit its magnitude to EPS/2 so the closed endpoint remains unambiguous.
+  The original figure is always checked first (ADR-0316).
 - Determinism: bit-identical within one engine; across engines identical up to EPS with
   every discrete decision identical (guaranteed by the bands).
 - Conics (ADR-0042) are decided with the same constants on normalised quantities: incidence on
@@ -728,6 +732,14 @@ Only an explicit click opens an external paper, using a URL from the bundled ind
 The editable document contains the statement and the givens. A diagram for a construction
 problem provides inputs to work with. Explain numerical placements and mark sources that
 contain solutions.
+
+A problem with multiple constructions (ADR-0316) has one catalogue entry and a
+Construction selector in its preview. Switching choices changes the preview and its
+placement instructions, preserves the question and source, and leaves the working
+document untouched until open. Reopening the browser starts with the standard diagram.
+Every choice must be a complete portable drawing, including any generated for a
+particular number of sides or objects. A size menu enumerates examples only.
+A guided lesson is tied to the problem and keeps its own teaching sequence.
 
 Property cards (ADR-0070) commit a valid pending name before close/switch, including
 Escape; invalid or locked drafts leave a persistent refusal. Fields follow undo/redo and

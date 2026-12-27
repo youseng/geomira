@@ -5,15 +5,17 @@
 # Source: https://artofproblemsolving.com/community/c6h1212538p6016817
 # Test 1, Day 1, Problem 1.
 
+# Slide B along the arc from C through at most 45°, excluding C itself. The endpoint corresponds to a diameter AE.
+
 O = (0, 0) [hidden]
 ω = circle(O, 5) [color=blue]
 C = on(ω, 90)
-B = on(ω, 129)
+B = on(arc(C, rotate(C, O, 22.5), rotate(C, O, 45)), 129)
 D = reflect(B, line(O, C))
 A = reflect(C, line(O, B))
 E = reflect(C, line(O, D))
 ae = segment(A, E)
-K = intersect(circumcircle(B, D, O), line(A, E), near(E))
+K = intersect(circumcircle(B, D, O), segment(A, E), near(E))
 g = rotate(perp(E, line(K, E)), E, -angle(B, K, C)) [hidden]
 H = intersect(g, perp_bisector(K, E)) [hidden]
 F = intersect(ω, circle(H, E), other(E))

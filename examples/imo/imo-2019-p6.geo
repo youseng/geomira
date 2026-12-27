@@ -8,12 +8,12 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
-ω = incircle(A, B, C) [color=blue, label="ω", label_angle=40, label_dist=11]
 D = foot(I, B, C)
+ω = circle(I, D) [color=blue, label="ω", label_angle=40, label_dist=11]
 E = foot(I, C, A)
 F = foot(I, A, B)
 ef = segment(E, F) [color=gray]
-R = intersect(perp(D, line(E, F)), ω, other(D)) [label_angle=120, label_dist=10]
+R = intersect(perp(D, ef), ω, other(D)) [label_angle=120, label_dist=10]
 P = intersect(line(A, R), ω, other(R))
 dr = segment(D, R) [color=gray]
 ap = segment(A, P) [color=gray]

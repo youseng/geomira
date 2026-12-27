@@ -44,7 +44,7 @@ g = circumcircle(B, I_1, H_1) [color=blue]
 h = circumcircle(C, I_2, H_2) [color=teal]
 l = tangent(g, h, along(-), orient(+)) [color=gray]
 m = tangent(g, h, along(-), orient(-)) [color=gray]
-U = intersect(l, m)
+U = exsimilicenter(g, h)
 uy = segment(U, Y) [color=purple, layers=finish]
 uz = segment(U, Z) [color=purple, layers=finish]
 

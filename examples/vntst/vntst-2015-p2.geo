@@ -4,6 +4,8 @@
 # An altitude, a moving vertex and a tangent circle
 # Source: https://o2.edu.vn/wp-content/uploads/2020/08/Epsilon_No2.pdf#page=97
 
+# Hold B, C and O fixed while varying A for the fixed-point assertions.
+
 # English translation of the Vietnamese text.
 
 B = (-4, 0)
@@ -15,7 +17,7 @@ abc = polygon(A, B, C)
 I = midpoint(B, C)
 H = orthocenter(A, B, C)
 K = intersect(ray(I, H), w, near(H))
-D = intersect(line(A, H), line(B, C))
+D = foot(A, B, C)
 M = intersect(line(K, D), w, other(K))
 N = intersect(perp(M, line(B, C)), line(A, I)) [label_angle=210, label_dist=7]
 ik = segment(I, K) [color=gray]

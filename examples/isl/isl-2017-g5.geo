@@ -11,7 +11,7 @@ A_1 = reflect(A, m)
 B_1 = reflect(B, m)
 C_1 = reflect(C, m)
 q = polygon(A, B, C, C_1, B_1, A_1)
-D = intersect(line(A, C_1), line(A_1, C))
+D = intersect(line(A, C_1), m)
 s_1 = segment(A, C_1) [color=gray]
 s_2 = segment(A_1, C) [color=gray]
 ω = circumcircle(A, B, C) [color=blue, label="ω"]

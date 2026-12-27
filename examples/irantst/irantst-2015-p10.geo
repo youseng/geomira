@@ -4,6 +4,8 @@
 # Right angles on altitudes and three tangent lengths
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Compare the truth values of collinearity and the sum of tangent lengths. Both can become false together.
+
 # Test 2, day 2, problem 4.
 
 # 2015 Team Selection Test, p. 21.
@@ -30,11 +32,11 @@ cz = segment(C, Z) [color=gray]
 cx = segment(C, X) [color=gray]
 ax = segment(A, X) [color=gray]
 xy = segment(X, Y) [color=purple]
-N = circumcenter(D, E, F) [hidden]
-n = circle(N, D) [color=blue]
-U = tangent_point(A, n, same_side(B, line(A, N))) [label="", color=teal]
-V = tangent_point(B, n, same_side(C, line(B, N))) [label="", color=teal]
-W = tangent_point(C, n, same_side(A, line(C, N))) [label="", color=teal]
+n = ninepoint_circle(A, B, C) [color=blue]
+U = tangent_point(A, n, same_side(B, line(A, center(n)))) [label="", color=teal]
+V = tangent_point(B, n, same_side(C, line(B, center(n)))) [label="", color=teal]
+W = tangent_point(C, n, same_side(A, line(C, center(n)))) [label="", color=teal]
 au = segment(A, U) [color=teal]
 bv = segment(B, V) [color=teal]
 cw = segment(C, W) [color=teal]
+N = center(n) [hidden]

@@ -4,6 +4,8 @@
 # The internal and external bisectors of two angles
 # Source: https://nguyenvanlinh.wordpress.com/wp-content/uploads/2016/03/vn-tst-2016.pdf#page=3
 
+# Equal powers determine the candidate X. Verify zero power in one of the circles separately.
+
 # English translation of the Vietnamese text.
 
 # In Layers, switch between part_a and part_b for the two figures.
@@ -33,7 +35,7 @@ gh = segment(G, H) [color=gray, layers=part_a]
 c_1 = diameter_circle(A, E) [color=blue, layers=part_a]
 c_2 = diameter_circle(D, F) [color=teal, layers=part_a]
 c_3 = diameter_circle(G, H) [color=purple, layers=part_a]
-X = intersect(radical_axis(c_1, c_2), radical_axis(c_1, c_3)) [label="", color=purple, layers=part_a]
+X = radical_center(c_1, c_2, c_3) [label="", color=purple, layers=part_a]
 a = ext_bisector(B, A, C) [color=gray, layers=part_b]
 K = intersect(a, perp_bisector(B, D)) [layers=part_b]
 M = intersect(ray(A, C), circle(K, B), near(C)) [layers=part_b]

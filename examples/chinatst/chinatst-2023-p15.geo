@@ -5,6 +5,8 @@
 # Source: https://cdn.gaokzx.com/zixunzhan/202403/2c1e1679-a868-4b68-9cd1-6781b81e7bda.pdf#page=1
 # Test 2, Day 1, Problem 15. English translation from Chinese.
 
+# This family starts at a balanced point. The free-point trial lets you choose the quadrilateral first and test a candidate.
+
 P = (0, 0) [color=purple]
 U = (0, -4) [hidden]
 V = rotate(U, P, 90) [hidden]

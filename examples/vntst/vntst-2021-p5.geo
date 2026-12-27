@@ -4,6 +4,8 @@
 # Moving vertices, crossed lengths and a tangent
 # Source: https://artofproblemsolving.com/community/c6h2512747p21276817
 
+# For the fixed-point comparisons hold B,C and the circle fixed and vary A.
+
 # In Layers, switch between part_a and part_b for the two figures.
 @layer part_a
 @layer part_b [visible=false]
@@ -23,8 +25,8 @@ ad = segment(A, D) [color=gray]
 be = segment(B, E) [color=gray]
 cf = segment(C, F) [color=gray]
 
-M = intersect(ray(F, A), circle(F, dist(C, E)), near(A))
-N = intersect(ray(E, A), circle(E, dist(B, F)), near(A)) [label_angle=245, label_dist=11]
+M = divide(F, A, ratio(C, E, F, A))
+N = divide(E, A, ratio(B, F, E, A)) [label_angle=245, label_dist=11]
 L = intersect(line(M, N), line(E, F)) [layers=part_a]
 ml = segment(M, L) [layers=part_a]
 fl = segment(F, L) [layers=part_a]

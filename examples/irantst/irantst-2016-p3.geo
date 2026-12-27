@@ -4,25 +4,25 @@
 # Four incircles around a crossing of segments
 # Source: https://artofproblemsolving.com/community/c6h1268837p6622082
 
+# Use contacts to move T₁ strictly inside OP with OT₁ < OQ, and T₃ beyond O away from P. Keep all five quadrilaterals convex and all contacts on their sides. T can be at infinity.
+
 # Test 1, day 1, problem 3.
 
-# Move P or Q and use the two sliders to vary the four incircles.
 O = (0, 0) [label_angle=45, label_dist=15]
 P = (4, 0)
 Q = (-2.25, 5.875)
-k = param(1/3, 1/2, 7/16)
-h = param(1/3, 2/3, 1/2)
-t_1 = k * dist(O, P)
+@layer contacts [visible=false]
+T_1 = on(segment(O, P), 7/16) [color=purple, layers=contacts]
+T_3 = on(ray(O, reflect(P, O)), 1/2) [color=purple, layers=contacts]
+t_1 = dist(O, T_1)
 t_2 = dist(O, Q) - t_1
-t_3 = h * dist(O, P)
+t_3 = dist(O, T_3)
 t_4 = dist(O, P) - t_1
 R = homothety(P, O, -(t_2 + t_3) / dist(O, P))
 S = homothety(Q, O, -(t_3 + t_4) / dist(O, Q))
 pr = segment(P, R) [color=gray]
 qs = segment(Q, S) [color=gray]
-T_1 = divide(O, P, k) [hidden]
 T_2 = divide(O, Q, t_2 / dist(O, Q)) [hidden]
-T_3 = divide(O, R, t_3 / dist(O, R)) [hidden]
 T_4 = divide(O, S, t_4 / dist(O, S)) [hidden]
 I_1 = intersect(bisector(P, O, Q), perp(T_1, line(O, P))) [hidden]
 I_2 = intersect(bisector(Q, O, R), perp(T_2, line(O, Q))) [hidden]

@@ -1,5 +1,6 @@
 @version 2
 @writeup "## IGO 2023 Advanced P3\n\nWe have chosen a finite number of points, $A_1, A_2, \\ldots, A_n$ on the segment $S$ with length $L$. For each point $A_i$, let $c_i$ be a closed disk with center $A_i$ and radius less than or equal to $1$. Denote the union of $c_i$’s by $C$. Prove that the perimeter of $C$ is less than $4L+8$.\n"
+# Explore with A_1, A_2, A_3, A_4. Keep the indicated order, incidences and nondegenerate cuts. Reset to the opening for the prompts.
 @title "IGO 2023 Advanced P3 · Paying for each rise with horizontal width"
 @layer perimeter [visible=true]
 @layer upper [visible=false]
@@ -20,10 +21,10 @@
 X = (-2, 0) [label=""]
 Y = (2, 0) [label=""]
 S = segment(X, Y) [label="S", label_angle=270, label_dist=8]
-A_1 = divide(X, Y, 8/100) [label_angle=230, label_dist=8]
-A_2 = divide(X, Y, 36/100) [label_angle=90, label_dist=14]
-A_3 = divide(X, Y, 64/100) [label_angle=90, label_dist=14]
-A_4 = divide(X, Y, 92/100) [label_angle=90, label_dist=14]
+A_1 = on(segment(divide(X, Y, 5/100), divide(X, Y, 11/100)), 1/2) [label_angle=230, label_dist=8]
+A_2 = on(segment(divide(X, Y, 33/100), divide(X, Y, 39/100)), 1/2) [label_angle=90, label_dist=14]
+A_3 = on(segment(divide(X, Y, 61/100), divide(X, Y, 67/100)), 1/2) [label_angle=90, label_dist=14]
+A_4 = on(segment(divide(X, Y, 89/100), divide(X, Y, 95/100)), 1/2) [label_angle=90, label_dist=14]
 c_1 = circle(A_1, 0.8) [color=gray, dash=dashed]
 c_2 = circle(A_2, 0.78) [color=gray, dash=dashed]
 c_3 = circle(A_3, 0.8) [color=gray, dash=dashed]

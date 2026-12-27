@@ -8,8 +8,8 @@ B = (4, 0)
 D = (-5, 4.5)
 T = (2, 3.5)
 S = foot(D, A, T)
-α = angle(D, T, A) + angle(T, A, B)
-C = rotate(divide(B, A, dist(D, T) / dist(A, B)), B, α - 180)
+
+C = translate(B, reflect(D, line(A, T)), T)
 q = polygon(A, B, C, D)
 at = segment(A, T) [color=blue]
 dt = segment(D, T) [color=teal]

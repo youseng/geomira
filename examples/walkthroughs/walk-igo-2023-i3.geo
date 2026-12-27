@@ -16,10 +16,11 @@
 @view second [layers=main,-factor,contact,-axis,-parallel,circle,line,-common] [ask="We have F on both circles. Why is ∠BDF = 2t? Compare ∠BFD with ∠BMD and use the order A,B,F."] [note="The points M and F are both below BC, so on (BDM) we get ∠BFD = ∠BMD = ∠BMA = ∠BCA = t. The angle DBF is 180° − 3t, which leaves ∠BDF = 2t. Its directed turn agrees with ∠ACF since the ray DF points below the leftward ray DB."]
 @view finish [layers=main,-factor,contact,-axis,-parallel,circle,line,common] [ask="∠BDF = ∠ACF and A,B,F are collinear. Why does the orange tangent work for both circles?"] [note="The tangent–chord theorem gives the turn from FB to the teal tangent as ∠BDF, and from FA to the blue tangent as ∠ACF. The initial lines and the turns agree. The circles are distinct since they cut AB in different pairs A,F and B,F. Thus they are tangent at F. Ask which condition produced AF = AC. Only the angle bisector was needed for that step."]
 # A triple angle and a radius on an extended chord
+# Use 0° < γ < 45°. Both endpoints collapse the triangle.
 
 B = (-4, 0)
 C = (4, 0)
-γ = param(10, 44, 21)
+γ = param(0, 45, 21)
 A = intersect(rotate(ray(B, C), B, 3 * γ), rotate(ray(C, B), C, -γ))
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=gray, label="ω"]

@@ -4,6 +4,8 @@
 # Two circles tangent at the diagonal intersection
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Keep the quadrilateral convex with P internal and the two tangent circles distinct.
+
 # Test 3, day 2, problem 6.
 
 # 2018 Team Selection Test, p. 16.
@@ -19,20 +21,19 @@ ac = segment(A, C) [color=gray]
 bd = segment(B, D) [color=gray]
 P = intersect(ac, bd)
 E = on(segment(A, B), 2/3)
-H = rotate(D, P, -angle(A, P, E)) [hidden]
-F = intersect(line(P, H), segment(C, D))
+F = intersect(reflect(ray(P, E), bisector(A, P, D)), segment(C, D))
 ep = segment(E, P)
 pf = segment(P, F)
 u = circumcircle(P, E, F) [color=purple]
-U = circumcenter(P, E, F) [hidden]
+U = center(u) [hidden]
 J = homothety(U, P, radius(w) / dist(P, U)) [hidden]
 K = reflect(J, P) [hidden]
 V = intersect(line(P, U), perp_bisector(O, J)) [hidden]
 W = intersect(line(P, U), perp_bisector(O, K)) [hidden]
 w_1 = circle(V, P) [color=blue, label="ω_1", label_angle=180, label_dist=8]
 w_2 = circle(W, P) [color=teal, label="ω_2", label_angle=70, label_dist=15]
-X = intersect(ray(O, V), w, near(V))
-Y = intersect(ray(O, W), w, near(W))
+X = exsimilicenter(w, w_1)
+Y = exsimilicenter(w, w_2)
 ex = segment(E, X) [color=blue, dash=dashed]
 fx = segment(F, X) [color=blue, dash=dashed]
 ey = segment(E, Y) [color=teal, dash=dashed]

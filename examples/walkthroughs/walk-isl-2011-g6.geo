@@ -30,7 +30,7 @@ s_1 = segment(A, E) [color=gray, dash=dashed]
 b = line(B, D) [color=blue]
 f = line(A, F) [color=teal]
 s_2 = segment(B, E) [color=purple]
-s_3 = segment(C, K) [color=purple]
+s_3 = segment(C, I) [color=purple]
 
 D_1 = reflect(D, line(A, E)) [label="D′", layers=mirror]
 ed = segment(E, D) [color=orange, layers=mirror]

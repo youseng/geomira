@@ -18,7 +18,7 @@ e = segment(A', C) [color=purple]
 f = segment(A, F) [color=purple]
 u = circumcircle(A', E, F) [color=blue]
 v = circumcircle(C', E, F) [color=teal]
-U = circumcenter(A', E, F) [hidden]
-V = circumcenter(C', E, F) [hidden]
+U = center(u) [hidden]
+V = center(v) [hidden]
 
 claim UE = VE

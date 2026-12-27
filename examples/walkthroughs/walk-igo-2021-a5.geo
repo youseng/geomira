@@ -22,8 +22,8 @@ abc = polygon(A, B, C)
 I = incenter(A, B, C) [label_angle=65, label_dist=16]
 w = incircle(A, B, C) [color=gray]
 D = foot(I, line(B, C)) [label_angle=255, label_dist=13]
-P = intersect(segment(B, C), rotate(ray(A, B), A, angle(B, C, A)))
-Q = intersect(segment(B, C), rotate(ray(A, C), A, -angle(A, B, C)))
+P = intersect(segment(B, C), circle(B, dist(B, A) * ratio(B, A, B, C)), along(+))
+Q = intersect(segment(C, B), circle(C, dist(C, A) * ratio(C, A, B, C)), along(+))
 ap = segment(A, P) [color=blue]
 aq = segment(A, Q) [color=blue]
 K = incenter(A, B, P) [label_angle=95, label_dist=9]

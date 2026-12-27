@@ -5,6 +5,8 @@
 # Source: https://artofproblemsolving.com/community/c6h1402014p7841502
 # Test 2, Day 1, Problem 3.
 
+# Retain the transversal order for two distinct circle intersections.
+
 @layer extensions
 A = (-2, 6)
 B = (-5, 3.3)
@@ -29,7 +31,7 @@ u = diameter_circle(X, X') [color=blue]
 v = diameter_circle(Y, Y') [color=teal]
 w = diameter_circle(Z, Z') [color=purple]
 U = intersect(u, v, same_side(A, l)) [label=""]
-V = intersect(u, v, other(U)) [label=""]
+V = reflect(U, l) [label=""]
 
 claim U on w
 claim V on w

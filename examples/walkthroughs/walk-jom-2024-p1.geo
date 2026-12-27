@@ -1,5 +1,6 @@
 @version 2
 @writeup "## JOM 2024 P1\n\nConsider $\\triangle MAB$ with a right angle at $A$ and circumcircle $\\omega$. Take any chord $CD$ perpendicular to $AB$ such that $A, C, B, D, M$ lie on $\\omega$ in this order. Let $AC$ and $MD$ intersect at point $E$, and let $O$ be the circumcenter of $\\triangle EMC$. Show that if $J$ is the intersection of $BC$ and $OM$, then $JB = JM$.\n"
+# Explore with C, M. Keep the indicated order, incidences and nondegenerate cuts. Reset to the opening for the prompts.
 @title "JOM 2024 P1 · Transfer a turn between two circles"
 @layer tangent [visible=false]
 @layer chord [visible=false]
@@ -17,12 +18,12 @@
 
 A = (0, 0)
 B = (8, 0)
-M = homothety(rotate(B, A, 90), A, 11/10)
+M = on(perp(A, line(A, B)), 11/10)
 abm = polygon(A, B, M)
 a = mark_right(M, A, B)
-ω = circumcircle(M, A, B) [color=blue, label="ω"]
-S = intersect(ω, perp_bisector(A, B), opposite_side(M, line(A, B))) [hidden]
-C = rotate(A, center(ω), 7 * angle(A, center(ω), B) / 16)
+ω = diameter_circle(M, B) [color=blue, label="ω"]
+S = arc_midpoint(ω, A, B) [hidden]
+C = on(arc(A,S,B), 264.7157888742383)
 D = intersect(ω, perp(C, line(A, B)), other(C))
 cd = segment(C, D) [color=blue]
 d = mark_right(D, foot(C, A, B), B) [color=blue]

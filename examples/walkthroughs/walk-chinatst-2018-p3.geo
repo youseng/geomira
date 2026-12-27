@@ -22,7 +22,7 @@ A = (-2.5, 4)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-D = divide(A, B, 3/5) [color=blue]
+D = on(segment(A, B), 3/5) [color=blue]
 E = divide(A, C, dist(A, D)/dist(A, C)) [color=blue]
 O = intersect(bisector(B, A, C), perp(D, line(A, B))) [color=teal, label_angle=0, label_dist=8, layers=centre]
 ω = circle(O, D) [color=blue, label="ω"]

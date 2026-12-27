@@ -3,13 +3,39 @@
 @title "IGO 2020 Advanced P3"
 # Three disjoint circles and a separating line
 
+# Show radii to move U, V and W. Keep the disks strictly separated. With these disks, all three segment checks must hold to meet the condition on every separating line.
+@layer radii [visible=false]
 A = (-2.2, 0)
-B = on(circle(A, 4.3), 0)
-C = intersect(circle(A, 4.1), circle(B, 4.2), orient(+))
-u = circle(A, 2) [color=blue]
-v = circle(B, 2.1) [color=teal]
-w = circle(C, 1.9) [color=purple]
+B = (2.1, 0)
+C = (-0.14651162790697736, 3.5486878568956652)
+U = on(ray(A, translate(A, (0, 0), (-1, 0))), 2) [color=orange, layers=radii]
+V = on(ray(B, translate(B, (0, 0), (1, 0))), 2.1) [color=orange, layers=radii]
+W = on(ray(C, translate(C, (0, 0), (0, 1))), 1.9) [color=orange, layers=radii]
+u = circle(A, U) [color=blue]
+v = circle(B, V) [color=teal]
+w = circle(C, W) [color=purple]
 abc = polygon(A, B, C) [color=gray, dash=dashed]
-D = divide(A, B, 21/43) [hidden]
-E = rotate(B, D, 79) [hidden]
+D = divide(A, B, (dist(A, B) + radius(u) - radius(v)) / (2 * dist(A, B))) [hidden]
+E = rotate(B, D, 90) [hidden]
 l = line(D, E)
+
+# Distances between the contacts on opposite-side and same-side common tangents.
+command tangentLengths(a: circle, b: circle)
+  d = dist(center(a), center(b))
+  p = radius(a) + radius(b)
+  q = radius(a) - radius(b)
+  result t = sqrt((d - p) * (d + p))
+  result e = sqrt((d - q) * (d + q))
+end
+t_1, e_1 = tangentLengths(v, w)
+t_2, e_2 = tangentLengths(w, u)
+t_3, e_3 = tangentLengths(u, v)
+
+# For strictly separated disks the three tests below characterize the premise
+# for all separating lines. Each length sum tests membership of a segment.
+X = divide(B, C, (t_2 + t_3) / e_1) [hidden]
+Y = divide(C, A, (t_3 + t_1) / e_2) [hidden]
+Z = divide(A, B, (t_1 + t_2) / e_3) [hidden]
+claim BX + XC = BC
+claim CY + YA = CA
+claim AZ + ZB = AB

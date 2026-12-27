@@ -3,7 +3,7 @@
 @title "IGO 2016 Advanced P5"
 # Triangles formed by three pairs of points
 
-# Drag the six points. Use Layers to compare the eight choices of i, j and k.
+# The six free points are a trial. Drag them. Use Layers to compare the eight choices of i, j and k.
 X_1 = (-3, 3)
 X_2 = (1, 5)
 Y_1 = (5, 1)

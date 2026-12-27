@@ -20,7 +20,7 @@ C = rotate(B, A, 30)
 abc = polygon(A, B, C)
 t = sin(45) / (sin(45) + sin(105))
 M = divide(A, C, t)
-L = intersect(segment(A, B), circle(A, dist(C, M)), near(B))
+L = divide(A, B, 1-t)
 K = intersect(segment(A, B), rotate(ray(M, A), M, 45))
 km = segment(K, M) [color=blue]
 ml = segment(M, L) [color=teal]

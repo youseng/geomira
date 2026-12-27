@@ -4,6 +4,8 @@
 # Three circles on the diagonals of a trapezoid
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Use the common chord lines. Their segments do not reach T.
+
 # Test 2, day 1, problem 1.
 
 # 2017 Team Selection Test, p. 14.
@@ -23,6 +25,6 @@ w_2 = circle(V, D) [color=blue, label="ω_2"]
 w_3 = circumcircle(B, P, C) [color=purple, label="ω_3"]
 E = intersect(w_1, w_3, other(B)) [label=""]
 F = intersect(w_2, w_3, other(C)) [label=""]
-T = intersect(line(B, E), line(C, F)) [label="", color=purple]
+T = radical_center(w_1, w_2, w_3) [label="", color=purple]
 bt = segment(B, T) [color=teal]
 ct = segment(C, T) [color=blue]

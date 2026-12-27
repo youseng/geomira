@@ -19,4 +19,4 @@ s_6 = segment(M, X) [color=blue]
 r_1 = mark_right(A, X, B) [color=teal]
 r_2 = mark_right(D, X, M) [color=blue]
 
-claim ∠(X, M, incenter(X, M, B)) = ∠MBC
+claim ∠XMB = 2·∠MBC

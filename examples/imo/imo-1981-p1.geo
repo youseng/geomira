@@ -8,9 +8,9 @@ C = (4, 0)
 A = (-1.2, 5.7)
 abc = polygon(A, B, C)
 P = (0.3, 2.25)
-D = foot(P, line(B, C))
-E = foot(P, line(C, A))
-F = foot(P, line(A, B))
+D = foot(P, B, C)
+E = foot(P, C, A)
+F = foot(P, A, B)
 pd = segment(P, D) [color=blue]
 pe = segment(P, E) [color=teal]
 pf = segment(P, F) [color=purple]

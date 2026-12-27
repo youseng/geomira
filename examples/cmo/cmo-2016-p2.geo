@@ -5,14 +5,16 @@
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=58
 # 31st CMO, held in 2015. English translation from Chinese.
 
+# The unlabeled turquoise point J slides inside XI. Check convexity, all extension orders and cyclicity of KLMN after moving it.
+
 @layer incircles
 A = (-2.2, 4.3)
 E = (-5, -2)
 F = (5, -2)
 I = incenter(A, E, F) [hidden]
 X = foot(I, E, F) [hidden]
-J = divide(X, I, 16/25) [hidden]
-C = intersect(line(E, reflect(F, line(E, J))), line(F, reflect(E, line(F, J)))) [label_angle=0]
+J = on(segment(X, I), 16/25) [label="", color=teal, layers=incircles]
+C = intersect(reflect(line(E, F), line(E, J)), reflect(line(E, F), line(F, J))) [label_angle=0]
 B = intersect(line(A, E), line(C, F))
 D = intersect(line(A, F), line(C, E))
 a = dist(A, B)

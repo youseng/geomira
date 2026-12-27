@@ -23,10 +23,11 @@ B = (0, -4)
 C = (5, 1)
 D = (-0.7, 2.7) [layers=caseA]
 q = polygon(A, B, C, D) [layers=caseA]
-A_1 = midpoint(A, B)
-B_1 = midpoint(B, C)
-C_1 = divide(C, D, 0.61) [layers=caseA]
-D_1 = divide(D, A, 0.25) [layers=caseA]
+# Set A₁ and B₁ back to the midpoints before the limiting example.
+A_1 = on(segment(A, B), 1/2)
+B_1 = on(segment(B, C), 1/2)
+C_1 = on(segment(C, D), 0.61) [layers=caseA]
+D_1 = on(segment(D, A), 0.25) [layers=caseA]
 u = polygon(A_1, B_1, C_1, D_1) [color=teal, layers=caseA]
 
 ac = segment(A_1, C_1) [color=orange, layers=split]
@@ -55,3 +56,16 @@ bm = segment(B, D_2) [color=gray, dash=dashed, layers=caseB]
 
 acb = polygon(A, B, C) [color=gray, layers=limit]
 med = polygon(A_1, B_1, M) [color=orange, layers=limit]
+
+# Keep the four outer vertices in convex order. Compare all pairings without fixing the two winners.
+# The smaller of x,y is half their sum minus half their absolute difference.
+command lesser(x: number, y: number)
+  result m = (x+y-sqrt((x-y)*(x-y)))/2
+end
+a = otherwise(area(polygon(A, A_1, D_1)), 0)
+b = otherwise(area(polygon(B, B_1, A_1)), 0)
+c = otherwise(area(polygon(C, C_1, B_1)), 0)
+d = otherwise(area(polygon(D, D_1, C_1)), 0)
+# The two smallest corners can both be in one pair, or one in each pair.
+S = lesser(lesser(a+b, c+d), lesser(a,b)+lesser(c,d))
+S_1 = area(u)

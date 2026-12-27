@@ -23,7 +23,7 @@ w_2 = circle(O, A) [color=teal, label="ω_2"]
 B = intersect(w_1, w_2, other(A))
 C = on(w_1, 195)
 ab = line(A, B) [color=gray]
-P = divide(B, A, -7/20) [label_angle=35, label_dist=11]
+P = on(ray(B, reflect(A, B)), 7/20) [label_angle=35, label_dist=11]
 R = tangent_point(P, w_2, orient(+))
 S = tangent_point(P, w_2, other(R))
 pr = segment(P, R) [color=teal]

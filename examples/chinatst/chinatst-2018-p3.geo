@@ -5,13 +5,16 @@
 # Source: https://www.zyymat.com/wp-content/uploads/2018/05/2018-China-IMO-team-selection-test-part-one.pdf#page=4
 # Test 1, Day 1, Problem 3. English translation from Chinese.
 
+# Keep both side contacts interior with BD + CE less than BC.
+
 A = (-1.45, 3.9)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 D = on(segment(A, B), 49/100) [color=blue]
-E = divide(A, C, dist(A, D)/dist(A, C)) [color=blue]
-O = intersect(bisector(B, A, C), perp(D, line(A, B))) [hidden]
+b = bisector(B, A, C) [hidden]
+E = reflect(D, b) [color=blue]
+O = intersect(b, perp(D, line(A, B))) [hidden]
 ω = circle(O, D) [color=blue, label="ω"]
 F = divide(B, C, dist(B, D)/dist(B, C))
 G = divide(C, B, dist(C, E)/dist(B, C))

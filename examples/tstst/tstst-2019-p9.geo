@@ -4,6 +4,8 @@
 # Two pairs of tangent incircles on a common base
 # Source: https://web.evanchen.cc/exams/TSTST-2019.pdf
 
+# Keep K and L strictly on BC and both incircle pairs externally tangent.
+
 A = (-0.5, 5)
 B = (-4, 0)
 C = (4, 0)
@@ -33,8 +35,8 @@ u = incircle(A, B, K) [color=blue]
 v = incircle(A, B, L) [color=blue]
 w = incircle(A, C, K) [color=teal]
 r = incircle(A, C, L) [color=teal]
-P = divide(center(u), center(v), u_1/(1+u_1))
-Q = divide(center(w), center(r), 1/(1+v_1))
+P = insimilicenter(u, v)
+Q = insimilicenter(w, r)
 ip = segment(I, P) [color=purple]
 iq = segment(I, Q) [color=purple]
 

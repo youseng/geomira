@@ -23,12 +23,13 @@
 @view step_8 [layers=main,-primary,-givens,centre,radii,-angles,-first,-second,trailOne,trailTwo,-alternate,otherOne,otherTwo] [ask="How do the branches combine? Why exclude their endpoints, and how do we handle a diameter or no admissible choice?"] [note="For each centre take the union of its open arcs over both orientations and all allowed β. Blue shows the first centre and teal the second. Each endpoint corresponds to A = D or B = C on that branch, though another branch could cover it. For ℓ = 2 test β = 180° only once per orientation. If no sweep fits, both loci are empty. The formulas also cover a semicircular locus when θ = 90°."]
 # Two circumcenters as a chord of fixed length moves
 # Source: https://artofproblemsolving.com/community/c6h1430767p8068093
+# This lesson compares two arcs for one example chord length. The archive figure lets you vary the length.
 # Test 5, Day 2, Problem 4.
 
 O = (0, 0) [color=orange, label_angle=110, label_dist=11, layers=centre]
 ω = circle(O, 1) [color=gray]
-C = (0, -1)
-D = (1, 0)
+D = on(ω, 0)
+C = rotate(D, O, -90)
 tMove = param(8, 55, 41)
 A = rotate(D, O, 2*tMove) [layers=primary]
 B = rotate(A, O, 144) [layers=primary]

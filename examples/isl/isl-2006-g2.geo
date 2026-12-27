@@ -9,7 +9,7 @@ D = (-4, 11)
 C = on(segment(D, translate(B, A, D)), 3/4)
 q = polygon(A, B, C, D)
 K = on(segment(A, B), 7/20)
-L = on(segment(D, C), dist(A, K)/dist(A, B))
+L = spiral(K, A, B, D, C)
 s_1 = segment(K, L) [color=gray]
 P on segment KL such that angle APB = angle BCD, closest to K
 Q on segment KL such that angle CQD = angle ABC, closest to L

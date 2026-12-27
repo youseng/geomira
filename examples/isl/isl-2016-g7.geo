@@ -7,8 +7,8 @@ A = (-2, 6)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-I = incenter(A, B, C)
-O = circumcenter(A, B, C)
+I = incenter(A, B, C) [label_angle=90, label_dist=10]
+O = circumcenter(A, B, C) [label_angle=0, label_dist=10]
 I_A = excenter(A, B, C)
 I_B = excenter(B, C, A)
 I_A' = reflect(I_A, line(B, C))

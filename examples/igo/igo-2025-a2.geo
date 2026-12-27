@@ -10,8 +10,8 @@ B = on(ω, 116)
 C = on(ω, 156)
 D = on(ω, 306)
 q = polygon(A, B, C, D)
-X = divide(D, B, dist(D, A) / dist(D, B)) [label_angle=340, label_dist=15]
-Y = divide(C, A, dist(C, B) / dist(C, A)) [label_angle=50, label_dist=12]
+X = intersect(ray(D, B), circle(D, A), along(+)) [label_angle=340, label_dist=15]
+Y = intersect(ray(C, A), circle(C, B), along(+)) [label_angle=50, label_dist=12]
 db = segment(D, B) [color=gray]
 ca = segment(C, A) [color=gray]
 P = intersect(line(A, X), segment(C, D))

@@ -8,7 +8,7 @@ B = (3, 0)
 C = on(perp_bisector(A, B), 4/5)
 D = translate(C, B, A)
 q = polygon(A, B, C, D)
-P = on(ray(A, B), 5/3)
+P = on(ray(B, reflect(A, B)), 2/3)
 s_1 = segment(A, P) [color=gray]
 s_2 = segment(P, C) [color=gray]
 s_3 = segment(P, D) [color=gray]

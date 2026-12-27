@@ -5,6 +5,8 @@
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=80
 # Test 4, Day 1, Problem 2. English translation from Chinese.
 
+# Retain an acute triangle with AB shorter than AC.
+
 @layer excircle [visible=false]
 O = (0, 0) [label_angle=265]
 ω = circle(O, 5) [color=blue]
@@ -13,7 +15,7 @@ B = on(ω, 201)
 C = on(ω, 339)
 abc = polygon(A, B, C)
 I = incenter(A, B, C) [color=teal]
-M = intersect(ω, perp_bisector(B, C), same_side(A, line(B, C)))
+M = arc_midpoint(B, A, C)
 N = reflect(M, O)
 D = reflect(A, line(M, N))
 ad = segment(A, D)
@@ -21,7 +23,7 @@ J = excenter(A, B, C) [hidden]
 E = foot(J, B, C) [color=teal]
 u = circle(J, E) [color=teal, dash=dashed, layers=excircle]
 ae = segment(A, E) [color=teal, dash=dashed]
-F = intersect(line(A, reflect(E, line(A, I))), parallel(I, line(B, C))) [color=teal, label_angle=43]
+F = intersect(reflect(line(A, E), line(A, I)), parallel(I, line(B, C))) [color=teal, label_angle=43]
 R = intersect(ω, line(N, F), other(N))
 nr = segment(N, R)
 K = intersect(line(A, F), line(D, I)) [color=purple]

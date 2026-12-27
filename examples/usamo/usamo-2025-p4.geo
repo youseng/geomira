@@ -12,11 +12,12 @@ H = orthocenter(A, B, C)
 F = foot(C, A, B)
 cf = segment(C, F) [color=teal]
 m = mark_right(C, F, A) [color=teal]
-P = reflect(H, line(B, C))
+h_0 = line(B, C) [hidden]
+P = reflect(H, h_0)
 hp = segment(H, P) [color=gray, dash=dashed]
 w = circumcircle(A, F, P) [color=blue]
-X = intersect(w, line(B, C), near(B))
-Y = intersect(w, line(B, C), other(X))
+X = intersect(w, h_0, near(B))
+Y = intersect(w, h_0, other(X))
 xy = segment(X, Y) [color=purple]
 
 claim C = midpoint(X, Y)

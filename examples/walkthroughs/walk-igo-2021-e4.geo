@@ -1,5 +1,6 @@
 @version 2
 @writeup "## IGO 2021 Elementary P4\n\nIn isosceles trapezoid $ABCD$ ($AB \\parallel CD$) points $E$ and $F$ lie on the segment $CD$ in such a way that $D, E, F$ and $C$ are in that order and $DE = CF$. Let $X$ and $Y$ be the reflection of $E$ and $C$ with respect to $AD$ and $AF$. Prove that circumcircles of triangles $ADF$ and $BXY$ are concentric.\n"
+# Explore with E. Keep the indicated order, incidences and nondegenerate cuts. Reset to the opening for the prompts.
 @title "IGO 2021 Elementary P4 · Making two reflections share a point"
 @layer common [visible=false]
 @layer first [visible=false]
@@ -22,7 +23,7 @@ A = (-0.8, 4.4)
 m = perp_bisector(C, D) [hidden]
 B = reflect(A, m)
 quad = polygon(A, B, C, D)
-E = divide(D, C, 31/80)
+E = on(segment(D, C), 31/80)
 F = reflect(E, m) [label_angle=150, label_dist=13]
 af = segment(A, F)
 X = reflect(E, line(A, D))

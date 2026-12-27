@@ -9,9 +9,12 @@ C = (4, 0)
 abc = polygon(A, B, C)
 w = circumcircle(A, B, C) [color=gray]
 P = on(w, 156)
-a = line(midpoint(A, B), midpoint(A, C)) [color=gray, dash=dashed]
-b = line(midpoint(B, C), midpoint(A, B)) [color=gray, dash=dashed]
-c = line(midpoint(A, C), midpoint(B, C)) [color=gray, dash=dashed]
+M_a = midpoint(B, C) [hidden]
+M_b = midpoint(A, C) [hidden]
+M_c = midpoint(A, B) [hidden]
+a = line(M_c, M_b) [color=gray, dash=dashed]
+b = line(M_a, M_c) [color=gray, dash=dashed]
+c = line(M_b, M_a) [color=gray, dash=dashed]
 D = reflect(P, a)
 E = reflect(P, b)
 F = reflect(P, c)

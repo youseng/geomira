@@ -19,25 +19,28 @@
 A = (0, 6)
 B = (-4, 0)
 C = (4, 0)
+s_a = line(B, C) [color=gray, dash=dashed]
+s_b = line(C, A) [color=gray, dash=dashed]
+s_c = line(A, B) [color=gray, dash=dashed]
 abc = polygon(A, B, C)
-X_1 = on(line(B, C), -3/10)
-Y_1 = on(line(C, A), 1/2)
+X_1 = on(s_a, -3/10)
+Y_1 = on(s_b, 1/2)
 a = line(X_1, Y_1) [color=blue]
-Z_1 = intersect(a, line(A, B))
-X_2 = on(line(B, C), 2/5)
+Z_1 = intersect(a, s_c)
+X_2 = on(s_a, 2/5)
 b = parallel(X_2, a) [color=teal]
-Y_2 = intersect(b, line(C, A))
-Z_2 = intersect(b, line(A, B))
-x_1 = perp(X_1, line(B, C)) [color=blue, dash=dashed, layers=one]
-y_1 = perp(Y_1, line(A, C)) [color=blue, dash=dashed, layers=one]
-z_1 = perp(Z_1, line(A, B)) [color=blue, dash=dashed, layers=one]
+Y_2 = intersect(b, s_b)
+Z_2 = intersect(b, s_c)
+x_1 = perp(X_1, s_a) [color=blue, dash=dashed, layers=one]
+y_1 = perp(Y_1, s_b) [color=blue, dash=dashed, layers=one]
+z_1 = perp(Z_1, s_c) [color=blue, dash=dashed, layers=one]
 P_1 = intersect(y_1, z_1) [label_angle=88, layers=one]
 Q_1 = intersect(x_1, z_1) [layers=one]
 R_1 = intersect(x_1, y_1) [layers=one]
 w_1 = circumcircle(P_1, Q_1, R_1) [color=blue, layers=circles]
-x_2 = perp(X_2, line(B, C)) [color=teal, dash=dashed, layers=two]
-y_2 = perp(Y_2, line(A, C)) [color=teal, dash=dashed, layers=two]
-z_2 = perp(Z_2, line(A, B)) [color=teal, dash=dashed, layers=two]
+x_2 = perp(X_2, s_a) [color=teal, dash=dashed, layers=two]
+y_2 = perp(Y_2, s_b) [color=teal, dash=dashed, layers=two]
+z_2 = perp(Z_2, s_c) [color=teal, dash=dashed, layers=two]
 P_2 = intersect(y_2, z_2) [layers=two]
 Q_2 = intersect(x_2, z_2) [layers=two]
 R_2 = intersect(x_2, y_2) [layers=two]

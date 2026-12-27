@@ -15,9 +15,9 @@ E = midpoint(C, A)
 F = midpoint(A, B)
 I = incenter(A, B, C) [hidden]
 u = incircle(A, B, C) [color=blue]
-X = intersect(line(D, reflect(B, line(I, D))), line(E, F)) [color=purple]
-Y = intersect(line(E, reflect(C, line(I, E))), line(F, D)) [color=purple]
-Z = intersect(line(F, reflect(A, line(I, F))), line(D, E)) [color=purple, label_angle=250]
+X = intersect(reflect(line(B, C), line(I, D)), line(E, F)) [color=purple]
+Y = intersect(reflect(line(C, A), line(I, E)), line(F, D)) [color=purple]
+Z = intersect(reflect(line(A, B), line(I, F)), line(D, E)) [color=purple, label_angle=250]
 dx = segment(D, X) [color=teal, width=2]
 ey = segment(E, Y) [color=teal, width=2]
 fz = segment(F, Z) [color=teal, width=2]

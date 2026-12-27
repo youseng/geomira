@@ -10,7 +10,7 @@ C = (3.5, 5)
 D = on(circle(A, dist(B, C)), 49)
 q = polygon(A, B, C, D)
 E = on(segment(B, C), 17/50)
-F = divide(D, A, dist(B, E) / dist(D, A))
+F = spiral(E, B, C, D, A)
 ac = segment(A, C) [color=gray]
 bd = segment(B, D) [color=gray]
 ef = segment(E, F) [color=teal]

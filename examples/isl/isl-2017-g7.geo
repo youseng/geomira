@@ -26,8 +26,8 @@ x_1 = tangent(u, v, along(-), orient(+)) [color=blue, dash=dashed]
 x_2 = tangent(u, v, along(-), orient(-)) [color=blue, dash=dashed]
 y_1 = tangent(s, t, along(-), orient(+)) [color=teal, dash=dashed]
 y_2 = tangent(s, t, along(-), orient(-)) [color=teal, dash=dashed]
-X = intersect(x_1, x_2)
-Y = intersect(y_1, y_2)
+X = exsimilicenter(u, v)
+Y = exsimilicenter(s, t)
 s_1 = segment(X, I) [color=purple]
 s_2 = segment(I, Y) [color=purple]
 

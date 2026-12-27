@@ -4,6 +4,8 @@
 # Medians and the internal and external bisectors
 # Source: https://web.evanchen.cc/exams/TSTST-2015.pdf
 
+# Use a scalene triangle with finite external-bisector intersections. At a right vertex the designated second cut repeats that vertex.
+
 @layer fromB [visible=false]
 @layer fromC [visible=false]
 A = (-5, 2.75)
@@ -17,17 +19,17 @@ ak = segment(A, K_a) [color=teal]
 al = segment(A, L_a) [color=teal]
 bl = segment(B, L_a) [color=gray]
 am = segment(A, M_a)
-w_a = circumcircle(A, K_a, L_a) [color=teal]
+w_a = diameter_circle(K_a, L_a) [color=teal]
 X_a = intersect(w_a, line(A, M_a), other(A))
 K_b = intersect(bisector(C, B, A), line(C, A)) [layers=fromB]
 L_b = intersect(ext_bisector(C, B, A), line(C, A)) [layers=fromB]
 M_b = midpoint(C, A) [layers=fromB]
-w_b = circumcircle(B, K_b, L_b) [color=teal, layers=fromB]
+w_b = diameter_circle(K_b, L_b) [color=teal, layers=fromB]
 X_b = intersect(w_b, line(B, M_b), other(B))
 K_c = intersect(bisector(A, C, B), line(A, B)) [layers=fromC]
 L_c = intersect(ext_bisector(A, C, B), line(A, B)) [layers=fromC]
 M_c = midpoint(A, B) [layers=fromC]
-w_c = circumcircle(C, K_c, L_c) [color=teal, layers=fromC]
+w_c = diameter_circle(K_c, L_c) [color=teal, layers=fromC]
 X_c = intersect(w_c, line(C, M_c), other(C)) [label_angle=175, label_dist=21]
 bx = segment(B, X_b) [color=gray]
 cx = segment(C, X_c) [color=gray]

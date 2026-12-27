@@ -39,7 +39,7 @@ Each [walkthrough file](../examples/walkthroughs/) keeps its paper’s exact Wri
 
 For [2008 G2](https://youseng.github.io/geomira/#examples/walk-isl-2008-g2), [2009 G8](https://youseng.github.io/geomira/#examples/walk-isl-2009-g8), [2024 G3](https://youseng.github.io/geomira/#examples/walk-isl-2024-g3) and [2024 G6](https://youseng.github.io/geomira/#examples/walk-isl-2024-g6), the teaching copies distinguish the order or ray conventions used in the printed solutions. [Coach checks with coordinates](lesson-configurations.md) cover those and seven further cases, including coincident points in [2022 G4](https://youseng.github.io/geomira/#examples/walk-isl-2022-g4). Keep that page private during the exercise.
 
-For a slider exercise with the supplied starting points, use 10°–45° in IMO 2006 P1 / ISL 2006 G1 to keep P inside the triangle. In IMO 2022 P4 / ISL 2022 G1 the range 40°–65° keeps the pentagon convex and preserves both stated orders on the lines through A. Moving other vertices can change which angles are valid.
+In IMO 2006 P1 / ISL 2006 G1, set −1 < t < 1 to keep P inside the triangle. In IMO 2022 P4 / ISL 2022 G1, keep B, C, D, E in convex order around T and use 0 < t < 1. The admissible angles follow the inputs. The first example includes 8° and 55° on the saved triangle. The second includes 25° and 74° on the saved base. At a limiting setting a point may coincide with another or a pair of lines may be parallel.
 
 ### Further teaching series
 
@@ -75,8 +75,16 @@ list sources consulted for proof ideas. They can reveal solutions.
 
 ### Working with the diagrams
 
-- For problems about arbitrary polygons or collections, the figure shows one example. Try the two regular heptagons in **2017 G6** or the seven disjoint disks in **2020 G4**. In **2006 G10** and **2015 G8**, use **Layers** to compare the triangles or triangulations. In **2012 G7** and **2015 G7**, turn on the **centres** layer to adjust the incircles.
-- **2016 G3** keeps the two specified coordinates on a locked base layer. Drag a vertex of the input triangle to see an instance of the similarity condition. **2019 G8** shows one triple of lines and its assigned points. The sets and function in these questions are left for the reader.
+**Construction** appears below the preview for problems with additional cases. A different choice keeps the question and paper. **Standard diagram** restores the original task, including the uncompleted starting objects in a construction exercise. An option can reveal a later step, present another branch or let you try a hypothesis with independent points. In a trial, check the hypothesis first. Read the instructions in **Write-up** after opening.
+
+- In **ISL 2015 G4**, choose **Moving parallelogram**. Move B and check that both side intersections still exist and the circle passes through M.
+- In **ISL 2020 G1**, compare **Isosceles trial** with **Solve the collinearity condition**. The second choice uses the collinearity of P, E and F to find the height. Check the feet and the position of E before inspecting the angle at C.
+- In **APMO 2023 P3**, choose **Solve from the incenters**. Move W and X on the open sides. A numerical search finds Y and Z from the two incenter midpoint coordinates. Check that the points are interior and the midpoints agree. **Independent side points** lets you change all four cuts yourself.
+- In **APMO 2018 P4**, compare the one-bounce return and two different 19-bounce paths. The fraction in the menu locates the first contact along BC from B.
+- In **USA TST 2024 P2**, the standard slider starts at 38.25°. Choose **Full angle range** to approach either limiting triangle. Use values strictly between the indicated endpoints.
+
+- For problems about arbitrary polygons or collections, each figure shows a finite example. In **2017 G6** and **2020 G4**, use **Construction** to change the number of sides or disks. In **2018 G3** choose a fan and compare its smallest perimeter to a trial value. In **2021 G6** move the unit triangle independently of the polygon. Count the boundary. In **2006 G10** and **2015 G8**, use **Layers** to compare the triangles or triangulations. In **2012 G7** and **2015 G7**, turn on the **centres** layer to adjust the incircles.
+- **2016 G3** keeps the two specified coordinates on a locked base layer. Drag an input vertex to change the order of the three side lengths. The base represents the middle side. The **longest** and **shortest** layers show the other choices. The two points can coincide when lengths tie. **2019 G8** starts with one triple of lines. Choose **Two triples of lines** to see an assignment shared across two triples. The general sets and function are left for the reader.
 - In **2010 G7**, the opening view frames the three arcs and rays. **2023 G8** opens on the equilateral triangle. Use **Fit** to see the entire supporting circles.
 - Numerical placements have a note below the question in both **Statement** and **Write-up**. It names every point placed with **Conditions → Move such that** (press **+**) and explains why dragging may break the conditions. The note is separate from the text of the paper. The **Text** comments include **Move such that** commands for those points. Copy a command without the leading `#` into the command bar. After a drag, **See conditions** identifies failed numerical premises and **Snap back** restores their inputs. Check any additional order, angle and tangency assumptions yourself. Reopen the example for a completely fresh drawing.
 - The [catalogue checks](../apps/web/test/shortlist-coverage.test.ts) cover the 20 years, shared IMO constructions and numerical placements. Each year has [geometric checks](../apps/web/test/shortlist-2025.test.ts) for the starting figures.
@@ -85,7 +93,7 @@ list sources consulted for proof ideas. They can reveal solutions.
 
 In 2025 G1, open **Objects → Claims** to see whether A, P and Q are collinear. Try editing Q and undoing the edit. Geomira recalculates the result for the current drawing. The editable `claim` line is in **Text**. The statement stays in **Write-up**.
 
-109 Shortlist diagrams and 55 of the 104 main IMO diagrams have checks. Some have two, for example the two parts of 2016 G7. In 2006 G7 you can check similarity while working out the requested ratio yourself. The [catalogue tests](../apps/web/test/contest-claims.ts) list the checked relations.
+110 Shortlist diagrams and 62 of the 104 main IMO diagrams have checks. Some have two, for example the two parts of 2016 G7. In 2006 G7 you can check similarity while working out the requested ratio yourself. The [catalogue tests](../apps/web/test/contest-claims.ts) list the checked relations.
 
 In 2007 G3, 2009 G2, 2014 G6 and 2020 G1, the starting coordinates satisfy the conditions exactly. **Move such that** finds a numerical approximation. For a failed condition use **Snap back** to recover an earlier valid position. Manually rerunning the command can produce slightly different coordinates. The original figure is always available in the archive.
 
@@ -96,7 +104,7 @@ The following table covers the Shortlist and the 2015–2026 IMO diagrams withou
 | A value to find or a choice of angle or median the question leaves open                         | 2006 G5, 2007 G6, 2009 G1, 2013 G6, 2015 G4, 2017 G3, 2018 G3, 2021 G6                                |
 | An inequality, containment or separation                                                        | 2006 G1, G8, G10, 2007 G7, 2009 G5, 2010 G3, G6, 2013 G3, 2014 G2, 2016 G8, 2017 G6, 2019 G4, 2020 G4 |
 | An equivalence or alternative conclusions                                                       | 2008 G2, G6, 2010 G2, 2011 G5, 2012 G7, G8, 2015 G7, 2019 G5, 2024 G8                                 |
-| A construction, existence, uniqueness or invariance as the figure varies                        | 2007 G2, G5, 2010 G7, 2011 G1, 2014 G4, 2015 G8, 2016 G3, 2019 G8, 2022 G6, 2025 G7                   |
+| A construction, existence, uniqueness or invariance as the figure varies                        | 2007 G2, G5, 2010 G7, 2011 G1, 2014 G4, 2015 G8, 2019 G8, 2022 G6, 2025 G7                            |
 | A sum of reciprocal powers, a sum of two angles equal to a third, or equality of two perimeters | 2011 G2, 2019 G6, 2021 G2, IMO 2021 P4                                                                |
 
 ## IMO geometry, 1959–2026

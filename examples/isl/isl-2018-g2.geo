@@ -9,8 +9,9 @@ A = on(perp_bisector(B, C), 4/5)
 abc = polygon(A, B, C)
 M = midpoint(B, C)
 P = on(parallel(A, line(B, C)), -2/5)
-X = on(ray(P, B), 5/2)
-Y on ray PC such that angle PYM = angle PXM, closest to C
+X = on(ray(B, reflect(P, B)), 3/2)
+j = ray(C, reflect(P, C)) [hidden]
+Y on ray j such that angle PYM = angle PXM, closest to C
 s_1 = segment(A, P) [color=blue]
 s_2 = segment(P, X) [color=blue]
 s_3 = segment(P, Y) [color=blue]

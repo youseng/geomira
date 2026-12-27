@@ -5,13 +5,19 @@
 # Source: https://artofproblemsolving.com/community/c6h1430767p8068093
 # Test 5, Day 2, Problem 4.
 
+# Enable sweep to drag X on ω. Set ℓ = JX > 0 and use either side of OJ. Then vary only A. Require P strictly inside both diagonals. At the diameter the choices agree.
+
 O = (0, 0) [hidden]
 ω = circle(O, 1) [color=gray]
 C = on(ω, 306)
 D = on(ω, 16)
-s = param(0.05, 2, 1.35)
+@layer sweep [visible=false]
+J = translate(O, (0,0), (1,0)) [color=gray, layers=sweep]
+X = on(ω, 84.90830040880188) [color=purple, layers=sweep]
+g = segment(J, X) [color=purple, dash=dashed, layers=sweep]
+s = dist(J, X)
 A = on(ω, 107)
-B = intersect(ω, circle(A, s), near(rotate(A, O, 90)))
+B = spiral(A, O, J, O, X)
 p = polygon(A, B, C, D)
 ab = segment(A, B) [width=2, label="ℓ", label_angle=150, label_dist=12]
 ac = segment(A, C)

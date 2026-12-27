@@ -11,7 +11,7 @@ D = rotate(Y, O, 90)
 A = intersect(tangent(D, ω), tangent(Y, ω)) [label_angle=90]
 X = on(segment(A, Y), 9/20) [label_angle=90]
 B = translate(X, A, Y) [label_angle=90]
-C = intersect(ω, diameter_circle(B, O), other(Y))
+C = reflect(Y, line(O, B))
 ab = segment(A, B)
 ad = segment(A, D)
 bc = segment(B, C)

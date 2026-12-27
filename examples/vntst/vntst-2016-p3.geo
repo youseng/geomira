@@ -4,6 +4,8 @@
 # Three angle bisectors and two fixed vertices
 # Source: https://nguyenvanlinh.wordpress.com/wp-content/uploads/2016/03/vn-tst-2016.pdf#page=1
 
+# Keep J distinct from I. Hold B,C and O fixed for motion along the circumcircle.
+
 # English translation of the Vietnamese text.
 
 # In Layers, switch between part_a and part_b for the two figures.
@@ -49,6 +51,6 @@ ef = segment(E, F) [color=teal, layers=part_b]
 pq = segment(P, Q) [color=teal, layers=part_b]
 qi = segment(Q, I) [color=teal, layers=part_b]
 u = circumcircle(I, B, C) [color=blue, layers=part_b]
-J = intersect(perp(I, line(I, Q)), u, other(I)) [layers=part_b]
+S = foot(center(u), perp(I, line(I, Q))) [label="", color=purple, layers=part_b]
+J = reflect(I, S) [layers=part_b]
 ij = segment(I, J) [color=purple, layers=part_b]
-S = midpoint(I, J) [label="", color=purple, layers=part_b]

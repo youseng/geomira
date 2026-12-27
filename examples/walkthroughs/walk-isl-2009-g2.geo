@@ -12,22 +12,23 @@
 @view product [layers=main,sides,links,short,-outer,-result] [ask="Similarity gives AP/AQ = MX/MY. Use the midpoint lengths to turn this into a product identity."] [note="Substitute MX = QB/2 and MY = PC/2. It follows that AP/AQ = QB/PC, or AP·PC = AQ·QB. These products are familiar from chords through interior points. Which circle uses the endpoints A,B,C?"]
 @view power [layers=main,-sides,-links,short,outer,-result] [ask="AP·PC = AQ·QB. How do these equal powers in the circumcircle give OP = OQ?"] [note="If the circumradius is R, the two products equal R² − OP² and R² − OQ², respectively. Both points are interior to the circle. Equality of the products therefore implies OP = OQ."]
 @view check [layers=main,-sides,-links,-short,outer,result] [ask="OP = OQ. Can you work back to the tangency of PQ? Why does the midpoint ratio give enough information?"] [note="Equal powers recover AP/AQ = MX/MY. The included angles agree since MX and MY point along AB and AC, so side–angle–side similarity restores ∠APQ = ∠YXM. As ∠APQ = ∠YMP, the converse tangent–chord theorem gives the desired tangency at M."]
-A = (-1, 6)
-B = (-4, 0)
-C = (4, 0)
+# The opposite diameter endpoint V sets the tangent circle through M.
+# Slide the other two midpoints around it. Keep A–P–C and A–Q–B in order.
+P = (87/28, 15/14)
+Q = (-51/28, 61/14)
+M = midpoint(P, Q)
+V = on(perp_bisector(P, Q), 305/736) [color=gray, label_angle=180, label_dist=12]
+k = diameter_circle(M, V) [color=blue, label="k"]
+X = on(k, 1, -8) [label_angle=0, label_dist=9]
+Y = on(k, 27, -8)
+B = reflect(P, X)
+C = reflect(Q, Y)
+A = intersect(line(B, Q), line(C, P))
 abc = polygon(A, B, C)
 O = circumcenter(A, B, C)
-ratio = param(0.8, 0.9, 23/28)
-P = divide(A, C, ratio)
-p = dist(A, P) * dist(P, C)
-c = dist(A, B)
-Q = divide(A, B, (1 - sqrt(1 - 4 * p / (c * c))) / 2)
-X = midpoint(B, P)
-Y = midpoint(C, Q)
-M = midpoint(P, Q)
 s_1 = segment(B, P) [color=gray, dash=dashed]
 s_2 = segment(C, Q) [color=gray, dash=dashed]
-k = circumcircle(X, Y, M) [color=blue, label="k"]
+
 l = line(P, Q) [color=teal]
 s_3 = segment(O, P) [color=purple, layers=result]
 s_4 = segment(O, Q) [color=purple, layers=result]

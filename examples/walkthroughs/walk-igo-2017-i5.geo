@@ -1,5 +1,6 @@
 @version 2
 @writeup "## IGO 2017 Intermediate P5\n\nLet $X,Y$ be two points on the side $BC$ of triangle $ABC$ such that $2XY=BC$. ($X$ is between $B,Y$) Let $AA'$ be the diameter of the circumcircle of triangle $AXY$. Let $P$ be the point where $AX$ meets the perpendicular from $B$ to $BC$, and $Q$ be the point where $AY$ meets the perpendicular from $C$ to $BC$. Prove that the tangent line from $A'$ to the circumcircle of $AXY$ passes through the circumcenter of triangle $APQ$.\n"
+# Explore with X. Keep the indicated order, incidences and nondegenerate cuts. Reset to the opening for the prompts.
 @title "IGO 2017 Intermediate P5 · Compare the projections of three segments"
 @layer feet [visible=false]
 @layer shift [visible=false]
@@ -21,7 +22,7 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 M = midpoint(B, C) [hidden]
-X = divide(B, M, 5/8)
+X = on(segment(B, M), 5/8)
 Y = translate(X, B, M)
 u = circumcircle(A, X, Y) [color=blue]
 A' = reflect(A, center(u))

@@ -5,12 +5,12 @@
 # Source: https://pythagoras.eisatopon.gr/p/cnt.2025.7.21
 # Day 7, Problem 21.
 
+# Keep A and B exterior and P,Q,R,S distinct in the indicated order. Move P alone to compare areas.
+
 O = (-2.8, -1.4) [hidden]
 ω = circle(O, 3.1) [color=blue]
 A = (4.4, -1.4)
-U = foot(O, polar(A, ω)) [hidden]
-V = homothety(rotate(A, O, 90), O, radius(ω)/dist(O, A)) [hidden]
-B = on(ray(U, translate(U, O, V)), 1.67)
+B = on(polar(A, ω), 5177/7200)
 P = on(ω, 201) [color=teal]
 Q = intersect(ω, line(A, P), other(P)) [color=teal]
 S = intersect(ω, line(B, P), other(P)) [color=teal]

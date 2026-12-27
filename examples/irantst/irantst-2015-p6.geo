@@ -4,6 +4,8 @@
 # Angle bisectors and three circles through the circumcenter
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# The displayed branch excludes E′ and F′ themselves. Selecting just one original division point can invalidate the conclusion.
+
 # Test 1, day 2, problem 6.
 
 # 2015 Team Selection Test, p. 20.
@@ -41,10 +43,8 @@ F' = intersect(bisector(A, F, D), segment(A, D)) [label_angle=200, label_dist=7]
 ee = segment(E, E') [color=blue, dash=dashed]
 ff = segment(F, F') [color=teal, dash=dashed]
 M = intersect(perp_bisector(B, D), w, same_side(A, line(B, D)))
-P = intersect(ext_bisector(A, E, B), a) [hidden]
-Q = intersect(ext_bisector(A, F, D), d) [hidden]
-X = intersect(line(O, E'), diameter_circle(E', P), other(E'))
-Y = intersect(line(O, F'), diameter_circle(F', Q), other(F')) [label_angle=132, label_dist=14]
+X = apply(inversion(w), E')
+Y = apply(inversion(w), F') [label_angle=132, label_dist=14]
 ox = segment(O, X) [color=blue]
 oy = segment(O, Y) [color=teal]
 u = diameter_circle(O, S) [color=purple]

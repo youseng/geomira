@@ -2,6 +2,7 @@
 @writeup "## ISL 2015 G7\n\nLet $ABCD$ be a convex quadrilateral, and let $P$, $Q$, $R$, and $S$ be points on the sides $AB$, $BC$, $CD$, and $DA$, respectively. Let the line segments $PR$ and $QS$ meet at $O$. Suppose that each of the quadrilaterals $APOS$, $BQOP$, $CROQ$, and $DSOR$ has an incircle.\n\nProve that the lines $AC$, $PQ$, and $RS$ are either concurrent or parallel to each other.\n"
 @title "ISL 2015 G7"
 # A quadrilateral divided into four tangential quadrilaterals
+# Keep all four incircles inside their cells. T shows where PQ and RS meet. When OU = OW, the three lines are parallel and there is no finite T.
 
 # Open Layers and select centres to adjust the incircles.
 @layer centres [visible=false]
@@ -10,10 +11,10 @@ a = line(O, (1, 0)) [hidden]
 b = rotate(a, O, 72) [hidden]
 i = rotate(a, O, 36) [hidden]
 j = perp(O, i) [hidden]
-U = on(i, 2.5) [layers=centres]
-V = on(j, 1.7) [layers=centres]
-W = on(i, -3) [layers=centres]
-Z = on(j, -2.1) [layers=centres]
+U = on(i, 3) [layers=centres]
+V = on(j, 1.6) [layers=centres]
+W = on(i, -1.5) [layers=centres]
+Z = on(j, -1.3) [layers=centres]
 u = circle(U, foot(U, a)) [color=blue]
 v = circle(V, foot(V, a)) [color=teal]
 w = circle(W, foot(W, a)) [color=blue]
@@ -36,3 +37,4 @@ s_2 = segment(Q, S) [color=gray]
 m = line(A, C) [color=purple]
 n = line(P, Q) [color=purple]
 r = line(R, S) [color=purple]
+T = intersect(n, r) [color=purple]

@@ -21,11 +21,14 @@
 U = (-13, 0) [hidden]
 E = (0, 0)
 m = line(U, E) [hidden]
-angleHalf = angle((sqrt(6), 1), (0, 0), (1, 0))
+# Keep 0 < angleHalf < 90, B–E–C and all eight contacts on the sides.
+# R is the first candidate for F. Check R = S before showing the last view.
+angleHalf = param(0, 90, 22.20765429859649)
+bMove = rotate(ray(U, E), U, angleHalf) [hidden]
 n = rotate(m, U, 2*angleHalf) [hidden]
 
-I = rotate(homothety(E, U, 4*sqrt(7)/13), U, angleHalf) [layers=centres]
-J = rotate(homothety(E, U, 6*sqrt(7)/13), U, angleHalf) [layers=centres]
+I = on(bMove, 0.8140773264814125) [layers=centres]
+J = on(bMove, 1.2211159897221189) [layers=centres]
 u = circle(I, foot(I, m)) [color=blue]
 v = circle(J, foot(J, m)) [color=teal]
 D = intersect(n, tangent_from(E, u, far_from(foot(I, m))))

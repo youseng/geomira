@@ -1,17 +1,21 @@
 /** ADR-0290/0291/0293. Read the saved figures as they first appear in the archive. */
 import { expect, it } from 'vitest';
+import { presentScene } from '@geomira/editor/present';
+import { createEditor } from '@geomira/editor/state';
 import { parsePortable, printPortable } from '@geomira/lang/portable';
 import { layout, type DisplayList } from '@geomira/scene/display';
 import { boxesOverlap, labelBox } from '@geomira/scene/label-box';
 import {
   IMO_EXAMPLES,
+  ISL_EXAMPLES,
   MALAYSIA_EXAMPLES,
   NATIONAL_EXAMPLES,
   REGIONAL_EXAMPLES,
   openingScene,
 } from '../src/examples';
+import { CONSTRUCTIONS } from '../src/construction-variants';
 import { figureOf, viewportFor, FIT_MARGIN, WIDE_FIT_MARGIN } from '../src/figure';
-import { fitDrawing } from '../src/present/camera';
+import { fitDrawing, sharedFraming } from '../src/present/camera';
 import { registry } from './helpers';
 
 const archive = [...IMO_EXAMPLES, ...REGIONAL_EXAMPLES, ...NATIONAL_EXAMPLES, ...MALAYSIA_EXAMPLES];
@@ -64,4 +68,34 @@ it.each(archive)('$id keeps letters separate and next to their points', ({ id, t
     expect(view.undrawable).toEqual([]);
     expect(check(view), id + ' at ' + String(width)).toEqual([]);
   }
+});
+
+// ADR-0316. Fit the named arcs exactly as the opening preview does. All
+// primitives still reach layout, including those omitted from the fit bounds.
+const additional = [...ISL_EXAMPLES, ...CONSTRUCTIONS];
+it.each(additional)('$id has readable labels in all five opening sizes', ({ id, text }) => {
+  const saved = printPortable(parsePortable(text, registry).doc);
+  const f = figureOf(parsePortable(saved, registry).doc, registry);
+  const opening = { doc: f.doc, scene: openingScene(f.doc.meta.title, f.scene) };
+  for (const { width, height, margin } of sizes) {
+    const size = { width, height };
+    const viewport =
+      margin === null ? fitDrawing(opening.scene, size) : viewportFor(opening, size, margin);
+    const view = layout(f.scene, { size, viewport });
+    expect(view.problem).toBeNull();
+    expect(view.undrawable).toEqual([]);
+    expect(check(view), id + ' at ' + String(width)).toEqual([]);
+  }
+});
+
+it('ISL 2010 G7 keeps the framing of its three arcs when presenting', () => {
+  const card = ISL_EXAMPLES.find((e) => e.id === 'isl-2010-g7');
+  if (!card) throw new Error('Missing diagram');
+  const state = createEditor(parsePortable(card.text, registry).doc, { registry });
+  const all = presentScene(state, 'unframed');
+  const size = { width: 800, height: 450 };
+  const viewport = sharedFraming(state, size);
+  expect(viewport.zoom).toBeGreaterThan(fitDrawing(all, size).zoom);
+  expect(viewport).toEqual(fitDrawing(openingScene(card.title, all), size));
+  expect(check(layout(all, { size, viewport }))).toEqual([]);
 });

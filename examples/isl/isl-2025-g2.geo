@@ -13,8 +13,8 @@ E = intersect(line(B, A), perp(I_B, line(I_B, B)))
 F = intersect(line(C, A), perp(I_C, line(I_C, C)))
 u = circle(I_B, E) [color=blue]
 v = circle(I_C, F) [color=teal]
-X = intersect(line(I_B, B), u, near(B))
-Y = intersect(line(I_C, C), v, near(C))
+X = intersect(segment(I_B, B), u, near(B))
+Y = intersect(segment(I_C, C), v, near(C))
 s_1 = segment(A, E) [color=gray, dash=dashed]
 s_2 = segment(A, F) [color=gray, dash=dashed]
 s_3 = segment(I_B, E) [color=blue]

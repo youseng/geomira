@@ -4,6 +4,8 @@
 # Translating a unit-area polygon
 # Source: https://web.evanchen.cc/exams/TSTST-2018.pdf
 
+# The six vertices may also form a simple nonconvex polygon. Show shape to move them, keeping the boundary simple.
+
 # Show the shape layer to move the original vertices.
 @layer shape [visible=false]
 G = (0, 0) [layers=shape]

@@ -5,6 +5,8 @@
 # Source: https://artofproblemsolving.com/community/c6h1406290p7878186
 # Test 3, Day 1, Problem 2.
 
+# Keep the six projection orders. Compare the chord with its full line and use the sign of the common power to locate M.
+
 @layer projections
 A = (-3.68, 3.78) [label_angle=20, label_dist=8]
 B = (-5, 0)
@@ -34,6 +36,9 @@ u = circumcircle(P, Q, R) [color=blue]
 v = circumcircle(X, Y, Z) [color=teal]
 U = intersect(u, v, orient(+)) [label=""]
 V = intersect(u, v, other(U)) [label=""]
+axis = radical_axis(u, v) [color=purple, dash=dashed]
+p = power(M, u)
+q = power(M, v)
 uv = segment(U, V) [color=purple, width=2]
 
 claim collinear(U, M, V)

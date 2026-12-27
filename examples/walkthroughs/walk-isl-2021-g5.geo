@@ -16,12 +16,16 @@
 @view finish [layers=main,diagonal,-edges,-split,-shadows,-radii,centerline] [ask="O projects to ((c−a)/2,(b−d)/2) and W to (bt,b(1+t²)/2). Why are H, O and W collinear?"] [note="The determinant of the two projection pairs is b((c−a)(1+t²)−2(b−d)t)/4, which vanishes by the bisector identity. The projection map is invertible, so the vectors O and W are dependent. W is nonzero by its positive v-projection. Thus O lies on HW, the line O_BO_D."]
 @view check [layers=main,-diagonal,-edges,-split,-shadows,-radii,centerline] [ask="Why did the determinant avoid a separate check on the projections?"] [note="Equating ratios would require checking each chosen denominator. The determinant identity involves only products of components. It uses just the nonparallel directions and the fact W is not H."]
 # Angle bisectors and circles tangent to a diagonal
+# Vary t₀ strictly between 0 and 1 and p strictly between −1 and 1. Exclude t₀ = 1/2 and any equal side lengths.
 
-a = 4
-c = 5
-b = param(3.35, 3.7, 3.5)
-d = a*c/b
-p = (a-c)*(b*b+d*d)/(2*b*d*(b-d))
+s_0 = sqrt(20)
+t_0 = param(0, 1, 0.43902914096755197)
+p = param(-1, 1, 0.5069700460829493)
+b = s_0*t_0/(1-t_0)
+d = 20/b
+q_0 = 20*p*(b-d)/(b*b+d*d)
+a = sqrt(20+q_0*q_0)+q_0
+c = 20/a
 h = sqrt(1-p*p)
 A = point(-a, 0)
 B = point(b*p, -b*h)

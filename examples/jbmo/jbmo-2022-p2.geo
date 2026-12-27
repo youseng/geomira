@@ -12,8 +12,8 @@ abc = polygon(A, B, C)
 H = orthocenter(A, B, C)
 a = segment(A, D)
 ω = circumcircle(B, H, C) [color=blue]
-O = circumcenter(B, H, C) [hidden]
-l = perp(H, line(O, H)) [color=purple, label="ℓ"]
+
+l = tangent(H, ω) [color=purple, label="ℓ"]
 S = intersect(l, line(A, B))
 T = intersect(l, line(A, C))
 b = segment(B, H) [color=gray]

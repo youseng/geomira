@@ -4,16 +4,17 @@
 # An orthocenter transversal and a second circumcenter
 # Source: https://web.evanchen.cc/exams/TSTST-2019.pdf
 
+# Keep ABC acute. Move E from B to the foot of CH on AB. Allow E = B or F = C if endpoints count. Require D distinct from A and the two final lines distinct with finite intersection.
+
 A = (-1, 6.75)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 H = orthocenter(A, B, C)
 Γ = circumcircle(A, B, C) [color=gray, label="Γ"]
-θ = param(-22, 25, -12)
-l = rotate(parallel(H, line(B, C)), H, θ) [hidden]
-E = intersect(l, segment(A, B))
-F = intersect(l, segment(A, C))
+W = foot(C, A, B) [hidden]
+E = on(segment(B, W), 0.8800861144402327)
+F = intersect(line(E, H), segment(A, C))
 ef = segment(E, F)
 w = circumcircle(A, E, F) [color=blue]
 K = center(w)

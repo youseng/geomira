@@ -13,6 +13,6 @@ b = perp(B, line(A, C)) [color=teal]
 c = perp(C, line(A, B)) [color=teal]
 P = intersect(m, b)
 Q = intersect(m, c)
-H = orthocenter(A, B, C)
+H = intersect(b, c)
 w = circumcircle(P, Q, H) [color=blue]
 K = center(w)

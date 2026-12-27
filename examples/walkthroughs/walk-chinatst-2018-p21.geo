@@ -22,9 +22,9 @@
 
 B = (-4, 0)
 C = (4, 0)
-A = homothety(rotate(C, midpoint(B, C), 90), midpoint(B, C), 61/40) [label_angle=65]
+A = on(ray(midpoint(B, C), rotate(C, midpoint(B, C), 90)), 61/40) [label_angle=65]
 abc = polygon(A, B, C)
-D = divide(B, C, 11/50)
+D = on(segment(B, C), 11/50)
 E = intersect(line(A, C), parallel(D, line(A, B)))
 F = intersect(line(A, B), parallel(D, line(A, C))) [label_angle=205, label_dist=17]
 de = segment(D, E)

@@ -2,17 +2,18 @@
 @writeup "## Malaysian IMO TST 2024 P6\n\nLet $\\omega_1$, $\\omega_2$, $\\omega_3$ are three externally tangent circles, with $\\omega_1$ and $\\omega_2$ tangent at $A$. Choose points $B$ and $C$ on $\\omega_1$ so that lines $AB$ and $AC$ are tangent to $\\omega_3$. Suppose the line $BC$ intersect $\\omega_3$ at two distinct points, and $X$ is the intersection further away to $B$ and $C$ than the other one.\n\nProve that one of the tangent lines of $\\omega_2$ passing through $X$, is also tangent to an excircle of triangle $ABC$.\n"
 @title "Malaysian IMO TST 2024 P6"
 # A secant and two tangents to the third circle
+# Show radii to vary O₂ and R. Keep two distinct secant cuts. Check that the same point is farther from both B and C.
 # Source: https://artofproblemsolving.com/community/c6h3305274p30506442
 # Day 2, April 14, 2024. Proposed by Ivan Chan Kai Chin.
 
 A = (0, 0)
-O_1 = (-3, 0) [hidden]
-s = param(1.1, 2.2, 1.4)
-h = param(2.4, 4.2, 3.3)
-O_2 = homothety(O_1, A, -s) [hidden]
+@layer radii [visible=false]
+O_1 = (-3, 0) [layers=radii]
+O_2 = on(ray(A, reflect(O_1, A)), 1.4) [layers=radii]
+R = on(ray(O_1, rotate(A, O_1, 90)), 3.3) [color=orange, layers=radii]
 ω_1 = circle(O_1, A) [color=blue]
 ω_2 = circle(O_2, A) [color=teal]
-r = radius(ω_1) * h
+r = dist(O_1, R)
 w = circle(O_1, radius(ω_1) + r) [hidden]
 v = circle(O_2, radius(ω_2) + r) [hidden]
 O_3 = intersect(w, v, orient(+)) [hidden]
@@ -30,3 +31,6 @@ C = intersect(ω_1, ac, other(A)) [label_angle=142, label_dist=10]
 bc = line(B, C)
 X = intersect(bc, ω_3, far_from(B)) [color=purple]
 Y = intersect(bc, ω_3, other(X)) [hidden]
+
+Z = intersect(bc, ω_3, far_from(C)) [hidden]
+claim X = Z

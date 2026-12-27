@@ -5,6 +5,8 @@
 # Source: https://www.zyymat.com/2015-china-imo-team-selection-test-2.html
 # Test 2, Day 1, Problem 3. English translation from Chinese.
 
+# Retain M and N inside the indicated sides, with F on the perpendicular bisector of BC.
+
 @layer parallels
 A = (-2.15, 7.8)
 B = (-4, 0)
@@ -21,7 +23,7 @@ od = segment(O, D)
 F = intersect(line(E, G), line(O, D)) [label_angle=0, label_dist=8]
 ef = segment(E, F) [color=purple]
 K = intersect(l, parallel(F, line(O, B)))
-L = intersect(l, parallel(F, line(O, C)))
+L = reflect(K, D)
 ob = segment(O, B) [layers=parallels]
 oc = segment(O, C) [layers=parallels]
 fk = segment(F, K) [color=purple, layers=parallels]

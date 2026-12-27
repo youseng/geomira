@@ -21,8 +21,8 @@ ob = segment(O, B) [color=gray, dash=dashed]
 oc = segment(O, C) [color=gray, dash=dashed]
 # Show tangent_circles in Layers to inspect the two larger circles.
 @layer tangent_circles [visible=false]
-U = intersect(perp(B, line(O, B)), perp_bisector(B, E)) [hidden]
-V = intersect(perp(C, line(O, C)), perp_bisector(C, F)) [hidden]
+U = intersect(tangent(B, w), perp_bisector(B, E)) [hidden]
+V = intersect(tangent(C, w), perp_bisector(C, F)) [hidden]
 u = circle(U, B) [color=blue, layers=tangent_circles]
 v = circle(V, C) [color=teal, layers=tangent_circles]
 M = intersect(u, w, other(B))

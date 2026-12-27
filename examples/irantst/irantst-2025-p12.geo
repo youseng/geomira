@@ -4,6 +4,8 @@
 # Two reflections and the nine-point circle
 # Source: https://www.scribd.com/document/1045360268/IRN-Booklet-2025
 
+# Keep X distinct from Z and P between Z and T for the segment reading.
+
 # Exam 2, problem 6.
 
 # 2025 Team Selection Test, p. 18.
@@ -16,7 +18,6 @@ abc = polygon(A, B, C)
 X = on(segment(B, C), 11/16)
 Y = intersect(perpendicular(X, line(B, C)), segment(A, C))
 xy = segment(X, Y) [color=gray]
-L = midpoint(A, B) [hidden]
 M = midpoint(A, C) [hidden]
 N = midpoint(B, C) [hidden]
 T = reflect(Y, M)
@@ -28,6 +29,7 @@ u = circle(O, X) [color=teal]
 P = intersect(zt, u, other(Z))
 xp = segment(X, P) [color=teal]
 H = midpoint(X, P) [label="", color=purple]
-v = circumcircle(L, M, N) [color=purple]
+v = ninepoint_circle(A, B, C) [color=purple]
+L = midpoint(A, B) [hidden]
 
 claim H on v

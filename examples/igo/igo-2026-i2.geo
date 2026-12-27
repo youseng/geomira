@@ -8,9 +8,9 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
-O = circumcenter(A, B, C) [hidden]
+
 P = intersect(perp_bisector(A, B), line(B, C))
-Q = intersect(perp(A, line(A, O)), perp(C, line(C, O)))
+Q = intersect(tangent(A, ω), tangent(C, ω))
 a = segment(A, Q) [color=gray]
 c = segment(C, Q) [color=gray]
 R = intersect(ω, line(A, P), other(A))

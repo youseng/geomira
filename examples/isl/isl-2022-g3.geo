@@ -10,15 +10,16 @@ B = on(w, 308)
 C = on(w, 19)
 D = on(w, 132)
 q = polygon(A, B, C, D)
-u = circle(intersect(perp_bisector(A, D), perp(A, line(A, C))), A) [color=blue, dash=dashed]
-v = circle(intersect(perp_bisector(B, C), perp(B, line(B, D))), B) [color=teal, dash=dashed]
-Q = intersect(line(A, B), u, other(A))
-P = intersect(line(A, B), v, other(B))
+M = midpoint(B, C)
+N = midpoint(A, D)
+u = circle(intersect(perp(N, line(A, D)), perp(A, line(A, C))), A) [color=blue, dash=dashed]
+v = circle(intersect(perp(M, line(B, C)), perp(B, line(B, D))), B) [color=teal, dash=dashed]
+h_0 = line(A, B) [hidden]
+Q = intersect(h_0, u, other(A))
+P = intersect(h_0, v, other(B))
 s_1 = segment(Q, P) [color=gray]
 s_2 = segment(A, C) [color=gray]
 s_3 = segment(B, D) [color=gray]
-M = midpoint(B, C)
-N = midpoint(A, D)
 a = circumcircle(A, N, Q) [color=blue]
 b = circumcircle(B, M, P) [color=teal]
 x = tangent(A, a) [color=blue]

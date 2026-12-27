@@ -1,5 +1,6 @@
 @version 2
 @writeup "## IGO 2021 Intermediate P1\n\nLet $ABC$ be a triangle with $AB = AC$. Let $H$ be the orthocenter of $ABC$. Point $E$ is the midpoint of $AC$ and point $D$ lies on the side $BC$ such that $3CD = BC$. Prove that $BE \\perp HD$.\n"
+# Explore with A. Keep the indicated order, incidences and nondegenerate cuts. Reset to the opening for the prompts.
 @title "IGO 2021 Intermediate P1 · Finding a second triangle for the orthocentre"
 @layer axis [visible=false]
 @layer centre [visible=false]
@@ -15,7 +16,7 @@
 
 B = (-4, 0)
 C = (4, 0)
-A = rotate(divide(B, C, 6/5), midpoint(B, C), 90)
+A = on(perp_bisector(B, C), 7/10)
 abc = polygon(A, B, C)
 H = orthocenter(A, B, C)
 E = midpoint(A, C) [label_angle=250]

@@ -9,7 +9,7 @@ C = (4, 0)
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=gray]
 H = orthocenter(A, B, C)
-P = intersect(ω, perp_bisector(B, C), same_side(A, line(B, C)))
+P = arc_midpoint(B, A, C)
 Q = translate(H, A, P)
 S = translate(A, C, Q)
 p = polygon(H, A, P, Q) [color=blue]

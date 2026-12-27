@@ -3,9 +3,9 @@
  * the rungs (rungs.ts) and the finder's screen (screen.ts), so both judge a figure the same way.
  */
 import { FloatField } from '@geomira/num/float-field';
-import { fromNumber, toNumber } from '@geomira/num/rational';
+import { compare, fromNumber, toNumber, type Rational } from '@geomira/num/rational';
 import type { Rng } from '@geomira/num/rng';
-import { FLOOR_DELTA } from '@geomira/num/tolerance';
+import { BAND, EPS, FLOOR_DELTA } from '@geomira/num/tolerance';
 import type { Document } from '@geomira/kernel/document';
 import { figureDiameter } from '@geomira/kernel/figure-size';
 import { applySimilarity, similarity } from '@geomira/kernel/similarity';
@@ -13,6 +13,23 @@ import type { EvalContext } from '@geomira/kernel/tool';
 import type { Value } from '@geomira/kernel/value';
 import { readFree, writeFree, type Assignment, type FreeInput } from './free';
 import { withoutProbes } from './probes';
+
+/**
+ * A closed end has only one admissible direction. Reflect the same random
+ * step into the interval. If it would land in the param tool's ambiguity
+ * band, stay within its endpoint tolerance, leaving room for rounding.
+ * Preserve the full step for wide ranges and all interior samples.
+ * A malformed slider remains undefined in the base evaluation (ADR-0316).
+ */
+function sampleParam(lo: Rational, hi: Rational, x: Rational, rng: Rng): Rational {
+  const t = toNumber(x);
+  const delta = FLOOR_DELTA * (toNumber(hi) - toNumber(lo)) * rng.gaussian();
+  const atLo = compare(x, lo) === 0;
+  if (!atLo && compare(x, hi) !== 0) return fromNumber(t + delta);
+  const size = Math.abs(delta);
+  const step = size < BAND ? Math.min(size, EPS / 2) : size;
+  return fromNumber(atLo ? t + step : t - step);
+}
 
 /**
  * The free inputs moved by FLOOR_DELTA in their natural units (lengths: scale; a line
@@ -48,7 +65,7 @@ export function perturbFree(
     if (input.kind === 'param') {
       const [lo, hi, x] = v;
       if (lo !== undefined && hi !== undefined && x !== undefined)
-        out.push({ input, values: [lo, hi, jitter(x, toNumber(hi) - toNumber(lo))] });
+        out.push({ input, values: [lo, hi, sampleParam(lo, hi, x, rng)] });
       continue;
     }
     out.push({ input, values: v.map((x) => jitter(x, unit)) });

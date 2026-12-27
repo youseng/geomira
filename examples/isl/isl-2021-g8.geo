@@ -10,15 +10,15 @@ abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
 Ω_A = excircle(A, B, C) [color=teal, label="Ω_A"]
 X = intersect(ω, Ω_A, orient(+))
-Y = intersect(ω, Ω_A, other(X))
+Y = intersect(ω, Ω_A, other(X)) [label_angle=0, label_dist=10]
 x = tangent(X, Ω_A) [color=gray]
 y = tangent(Y, Ω_A) [color=gray]
 P = foot(A, x)
 Q = foot(A, y)
 s_1 = segment(A, P) [color=gray, dash=dashed]
 s_2 = segment(A, Q) [color=gray, dash=dashed]
-u = circumcircle(A, P, X) [color=blue]
-v = circumcircle(A, Q, Y) [color=teal]
+u = diameter_circle(A, X) [color=blue]
+v = diameter_circle(A, Y) [color=teal]
 p = tangent(P, u) [color=purple]
 q = tangent(Q, v) [color=purple]
 R = intersect(p, q)

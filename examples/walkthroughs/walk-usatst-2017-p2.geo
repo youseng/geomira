@@ -19,6 +19,7 @@
 @view step_6 [layers=main,-atB,-atC,-first,-second,-foot,-polar,-cev,euler,auxiliary,-answer] [ask="Let the circle OAD meet ray OH again at W. How does power at H determine W?"] [note="H lies between A and D, hence inside this circle. Thus W lies beyond H on the ray and HO·HW = HA·HD = (R² − OH²)/2. Since H differs from O, this fixes W for all three vertices. Thus the three image circles have a common point on the Euler line besides O."]
 @view step_7 [layers=main,-atB,-atC,-first,second,-foot,-polar,-cev,-euler,-auxiliary,answer] [ask="What happens to W under inversion? Does its image also lie on the segments in part (b)?"] [note="Its inverse Q belongs to AA₂, BB₂ and CC₂, and inversion preserves line OH. Also OW = (R² + OH²)/(2OH) > R, so Q lies inside the circumcircle. The ray AA₂ enters that disk at A because A,D,O lie with A and O on the same side of BC. In vectors A·D < OD² with origin O, so A·A₂ < R². It leaves the disk before reaching A₂, which is outside. Therefore Q belongs to the segment AA₂ and similarly at B,C."]
 # Two triples of lines from circles on tangent segments
+# Both parts use the full lines through the named pairs. A meeting point can lie beyond an endpoint.
 # Source: https://web.evanchen.cc/exams/IMO-2017-TST.pdf
 
 A = (-5.125, -3)
@@ -51,10 +52,10 @@ a = line(A, A_1) [color=teal, layers=polar]
 b = line(B, B_1) [color=teal, layers=cev]
 c = line(C, C_1) [color=teal, layers=cev]
 P = intersect(a, b) [color=teal, label_angle=205, label_dist=6, layers=cev]
-f = segment(A, A_2) [color=purple, layers=answer]
-g = segment(B, B_2) [color=purple, layers=answer]
-h = segment(C, C_2) [color=purple, layers=answer]
-Q = intersect(line(A, A_2), line(B, B_2)) [color=purple, label_angle=115, label_dist=11, layers=answer]
+f = line(A, A_2) [color=purple, layers=answer]
+g = line(B, B_2) [color=purple, layers=answer]
+h = line(C, C_2) [color=purple, layers=answer]
+Q = intersect(f, g) [color=purple, label_angle=115, label_dist=11, layers=answer]
 
 inv_AD = segment(A, D) [color=orange, layers=foot]
 inv_OT = segment(O, T) [color=orange, layers=foot]

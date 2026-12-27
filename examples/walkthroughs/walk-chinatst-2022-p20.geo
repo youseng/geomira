@@ -23,7 +23,7 @@
 
 B = (3.8, 2.2) [layers=start]
 D = (-3.8, -2.2) [layers=start]
-P = divide(B, D, 0.392)
+P = on(segment(B, D), 0.392)
 s = param(1.25, 2.45, 1.65)
 t = param(0.33, 0.71, 0.487)
 x = (1-t*t)/(1+t*t)

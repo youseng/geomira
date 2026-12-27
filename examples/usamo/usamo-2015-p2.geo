@@ -2,6 +2,7 @@
 @writeup "## USAMO 2015 P2\n\nQuadrilateral $APBQ$ is inscribed in circle $\\omega$ with $\\angle P = \\angle Q = 90^\\circ$ and $AP = AQ < BP$. Let $X$ be a variable point on segment $\\overline{PQ}$. Line $AX$ meets $\\omega$ again at $S$ (other than $A$). Point $T$ lies on arc $AQB$ of $\\omega$ such that $\\overline{XT}$ is perpendicular to $\\overline{AX}$. Let $M$ denote the midpoint of chord $\\overline{ST}$. As $X$ varies on segment $\\overline{PQ}$, show that $M$ moves along a circle.\n"
 @title "USAMO 2015 P2"
 # A moving perpendicular and the midpoint of a chord
+# Slide X between P and Q. The endpoint cases allow T = B at the end of arc AQB.
 # Source: https://web.evanchen.cc/exams/USAMO-2015-notes.pdf#page=2
 
 A = (-4, 0)
@@ -12,8 +13,9 @@ Q = reflect(P, line(A, B))
 q = polygon(A, P, B, Q)
 pq = segment(P, Q) [color=gray]
 X = on(pq, 7/20)
-S = intersect(line(A, X), ω, other(A))
-T = intersect(perp(X, line(A, X)), ω, same_side(Q, line(A, B)))
+h_0 = line(A, X) [hidden]
+S = intersect(h_0, ω, other(A))
+T = intersect(perp(X, h_0), ω, same_side(Q, line(A, B)))
 ax = segment(A, S) [color=teal]
 xt = segment(X, T) [color=teal]
 st = segment(S, T) [color=purple]

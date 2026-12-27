@@ -5,19 +5,21 @@
 # Source: https://artofproblemsolving.com/community/c6h3795164p37494678
 # Test 1, Day 4, Problem 11.
 
+# The radius difference enforces BC − CD = AB − AD, including zero. Slide H₀ on ray BD away from B in parameter for every w greater than one. Keep the quadrilateral convex and all four corner lines distinct.
+
 @layer incircles
 @layer excircles [visible=false]
 @layer chords
 @layer conclusion
 B = (-4, 0)
 D = (4, 0)
-M = midpoint(B, D) [hidden]
-N = rotate(D, M, 90) [hidden]
-u = param(1.21, 1.43, 1.34)
-v = param(0.035, 0.17, 0.08)
-w = param(1.45, 1.8, 1.5)
-A = translate(homothety(D, M, u*v), M, homothety(N, M, sqrt((u*u-1)*(1-v*v))))
-C = translate(homothety(D, M, w*v), M, homothety(N, M, -sqrt((w*w-1)*(1-v*v))))
+A = (0.4288, 3.5564210324425876)
+@layer parameter [visible=false]
+H_0 = on(ray(B, D), 1/2) [color=purple, layers=parameter]
+w = 1 + ratio(B, H_0, B, D)
+h = w * dist(B, D) / 2
+d = (dist(A, B) - dist(A, D)) / 2
+C = intersect(circle(B, h+d), circle(D, h-d), opposite_side(A, line(B, D)))
 quad = polygon(A, B, C, D)
 ac = segment(A, C) [color=gray, dash=dashed, opacity=0.6, layers=incircles]
 bd = segment(B, D) [color=gray, dash=dashed, opacity=0.6, layers=incircles]

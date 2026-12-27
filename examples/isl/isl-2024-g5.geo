@@ -7,14 +7,17 @@ A = (1, 5)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-I = incenter(A, B, C)
+I = incenter(A, B, C) [label_angle=90, label_dist=10]
 Ω = circumcircle(B, I, C) [color=blue, label="Ω"]
-K = on(segment(B, C), 1/4)
+D = intersect(line(A, I), segment(B, C)) [hidden]
+K = on(segment(B, D), 0.456155281280883)
 s_1 = segment(A, K) [color=gray]
-W = intersect(bisector(B, K, A), Ω, same_side(A, line(B, C)))
-X = intersect(bisector(B, K, A), Ω, other(W))
-Y = intersect(bisector(C, K, A), Ω, same_side(A, line(B, C)))
-Z = intersect(bisector(C, K, A), Ω, other(Y))
+a_0 = bisector(B, K, A) [hidden]
+b_0 = perp(K, a_0) [hidden]
+W = intersect(a_0, Ω, same_side(A, line(B, C)))
+X = intersect(a_0, Ω, other(W))
+Y = intersect(b_0, Ω, same_side(A, line(B, C)))
+Z = intersect(b_0, Ω, other(Y))
 s_2 = segment(W, X) [color=teal]
 s_3 = segment(Y, Z) [color=teal]
 s_4 = segment(A, W) [color=purple]

@@ -7,14 +7,11 @@ D = (0, 0)
 B = (4, 0)
 C = on(perp(D, line(B, D)), -5/4)
 E = intersect(segment(C, D), bisector(D, B, C))
-# AD fixes the angle at the second intersection of BE with the circle.
-b = dist(D, B)
-e = dist(D, E)
-A = homothety(B, D, -e * (b + e) / (b * (b - e)))
+F = intersect(line(B, E), bisector(C, D, reflect(B, D)))
+ω = circumcircle(D, E, F) [color=blue, label="ω"]
+A = intersect(ω, line(B, D), other(D))
 abc = polygon(A, B, C)
 h = segment(C, D) [color=gray]
-ω = circumcircle(A, D, E) [color=blue, label="ω"]
-F = intersect(ω, line(B, E), other(E))
 g = segment(B, F) [color=purple]
 f = segment(D, F) [color=gray]
 s = segment(C, F) [color=teal]

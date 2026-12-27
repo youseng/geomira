@@ -14,13 +14,11 @@ D = intersect(Γ, perp(A, line(B, C)), other(A))
 d = segment(A, D) [color=gray]
 T = homothety(D, M, -1)
 p = polygon(B, D, C, T) [color=teal]
-V = intersect(perp_bisector(B, M), rotate(line(B, M), B, 90 - angle(B, C, A))) [hidden]
-W = intersect(perp_bisector(C, M), rotate(line(C, M), C, angle(C, B, A) - 90)) [hidden]
-Q = intersect(circle(V, M), circle(W, M), other(M))
+Q = apply(inversion(circle(M, B)), reflect(A, perp_bisector(B, C)))
 b = segment(B, Q) [color=gray]
 m = segment(Q, M) [color=gray]
 c = segment(C, Q) [color=gray]
-E = intersect(Γ, line(A, O), other(A))
+E = reflect(A, O)
 e = segment(A, E)
 ω = circumcircle(E, T, Q) [color=purple]
 X = intersect(ω, Γ, other(E)) [label_angle=120]

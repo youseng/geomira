@@ -17,8 +17,8 @@ Z = intersect(xy, segment(B, C))
 P = on(xy, 3/2)
 cp = line(C, P) [color=gray, dash=dashed]
 bp = line(B, P) [color=gray, dash=dashed]
-M = intersect(cp, u, other(C)) [label_angle=115, label_dist=14]
-N = intersect(bp, v, other(B))
+M = foot(A, cp) [label_angle=115, label_dist=14]
+N = foot(D, bp)
 am = line(A, M) [color=purple]
 dn = line(D, N) [color=purple]
 

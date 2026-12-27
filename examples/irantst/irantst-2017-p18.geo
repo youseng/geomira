@@ -4,6 +4,8 @@
 # Reflection in the Euler line
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Keep A and P across BC and both transferred distances inside their sides.
+
 # Test 3, day 2, problem 6.
 
 # 2017 Team Selection Test, p. 16.
@@ -24,7 +26,7 @@ be = segment(B, E) [color=blue]
 cf = segment(C, F) [color=teal]
 pc = segment(P, C) [color=blue]
 pb = segment(P, B) [color=teal]
-K = intersect(ap, oh) [label_angle=285, label_dist=12]
+K = midpoint(A, P) [label_angle=285, label_dist=12]
 ke = segment(K, E) [color=purple]
 kf = segment(K, F) [color=purple]
 

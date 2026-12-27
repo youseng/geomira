@@ -1,5 +1,6 @@
 @version 2
 @writeup "## IGO 2021 Elementary P3\n\nAs shown in the following figure, a heart is a shape consist of three semicircles with diameters $AB$, $BC$ and $AC$ such that $B$ is midpoint of the segment $AC$. A heart $\\omega$ is given. Call a pair $(P, P')$ bisector if $P$ and $P'$ lie on $\\omega$ and bisect its perimeter. Let $(P, P')$ and $(Q,Q')$ be bisector pairs. Tangents at points $P, P', Q$, and $Q'$ to $\\omega$ construct a convex quadrilateral $XYZT$. If the quadrilateral $XYZT$ is inscribed in a circle, find the angle between lines $PP'$ and $QQ'$.\n"
+# Explore with P. Keep the indicated order, incidences and nondegenerate cuts. Reset to the opening for the prompts.
 @title "IGO 2021 Elementary P3 · Turning arc lengths into tangent directions"
 @layer left [visible=false]
 @layer right [visible=false]
@@ -26,7 +27,7 @@ ac = segment(A, C) [color=gray, dash=dashed]
 u = arc(A, rotate(B, D, 90), B) [color=purple, width=2]
 v = arc(B, rotate(C, E, 90), C) [color=purple, width=2]
 ω = arc(A, rotate(C, B, -90), C) [color=purple, width=2, label="ω"]
-P = rotate(C, B, -25)
+P = on(ω, 335)
 Q = intersect(ω, circle(P, sqrt(3) * dist(A, B)), orient(-))
 P' = intersect(u, line(P, B), other(B)) [label_angle=135, label_dist=11]
 Q' = intersect(v, line(Q, B), other(B))

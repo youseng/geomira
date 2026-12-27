@@ -2,7 +2,7 @@
 @writeup "## IGO 2023 Advanced P3\n\nWe have chosen a finite number of points, $A_1, A_2, \\ldots, A_n$ on the segment $S$ with length $L$. For each point $A_i$, let $c_i$ be a closed disk with center $A_i$ and radius less than or equal to $1$. Denote the union of $c_i$’s by $C$. Prove that the perimeter of $C$ is less than $4L+8$.\n"
 @title "IGO 2023 Advanced P3"
 # The perimeter of a union of disks
-# Slide the four centres along S. The blue arcs outline the union in this example.
+# Slide the four centres along S. Their ranges preserve this chain of overlaps so the six blue arcs outline its union.
 
 @layer perimeter
 X = (-2, 0) [label=""]

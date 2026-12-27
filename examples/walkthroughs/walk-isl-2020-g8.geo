@@ -17,6 +17,7 @@
 @view step_6 [layers=main,actual,tangent,-arms,arc,mirror,-trial,-inner,-finish] [ask="X lies on EF and IX is ℓ. Reflection swaps A and I. Which angle at B equals ∠XAE?"] [note="The mirror EF fixes X and E and reverses directed angles. Hence ∠XAE = ∠EIX = (BI,ℓ). The tangent–chord relation from the first step gives (BI,ℓ) = (BY,BI) = ∠YBE. Now the cyclicity of A,B,Y,E will move the last angle to A."]
 @view step_7 [layers=main,actual,tangent,-arms,arc,-mirror,-trial,-inner,finish] [ask="We have ∠XAE = ∠YBE and Y on Γ. Why are A,X,Y collinear? What if Q coincides with E?"] [note="On Γ, ∠YBE = ∠YAE. Thus AX and AY are the same line. If auxiliary points coincide, for example Q = E, turn the common tangent at I slightly. Each new circle is determined continuously by I, its tangent and B or C. All angle identities for the resulting lines hold in generic positions, so collinearity persists in the limit wherever the original intersections X and Y are defined."]
 # Circles tangent at the incentre
+# Keep the shorter-arc cuts and both forward rays. The All center lines option lets you turn the common normal through I.
 
 A = (1.5, 8)
 B = (-4, 0)
@@ -30,9 +31,9 @@ V = intersect(m, perp_bisector(C, I)) [hidden]
 ω_B = circle(U, B) [color=blue]
 ω_C = circle(V, C) [color=teal]
 P = intersect(ω_B, Γ, other(B))
-M = intersect(ω_B, line(A, B), other(B))
+M = intersect(ω_B, segment(A, B), other(B))
 Q = intersect(ω_C, Γ, other(C))
-N = intersect(ω_C, line(A, C), other(C))
+N = intersect(ω_C, segment(A, C), other(C))
 X = intersect(ray(P, M), ray(Q, N)) [layers=actual]
 Y = intersect(tangent(B, ω_B), tangent(C, ω_C))
 s_1 = segment(P, X) [color=blue, layers=actual]

@@ -21,10 +21,10 @@
 
 B = (-4, 0)
 C = (4, 0)
-A = (0, 5)
+A = on(perp_bisector(B, C), 5/8)
 abc = polygon(A, B, C)
 w = circumcircle(A, B, C) [color=blue, label="ω"]
-Q = divide(B, C, 3/8)
+Q = on(segment(B, C), 3/8)
 P = intersect(w, circle(A, Q), same_side(B, line(A, midpoint(B, C))))
 R = intersect(line(A, P), line(B, C))
 ar = segment(A, R)

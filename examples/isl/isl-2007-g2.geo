@@ -9,7 +9,8 @@ A = on(perp_bisector(B, C), 0.69)
 M = midpoint(B, C)
 abc = polygon(A, B, C)
 w = circumcircle(A, B, M) [color=blue]
-X = on(w, 5)
+# Drag X strictly inside the shorter arc, away from both endpoints.
+X = on(arc(M, arc_midpoint(w, M, A), A), 5)
 T = intersect(perp(M, line(M, X)), circle(X, B), near(B))
 s_1 = segment(M, A) [color=gray]
 s_2 = segment(M, X) [color=gray]

@@ -4,6 +4,8 @@
 # Circles on three diameters and a moving vertex
 # Source: https://artofproblemsolving.com/community/c6h1411386p7930359
 
+# Keep K and S distinct from B and vary A alone when checking the fixed point of ME.
+
 # Day 2, problem 1.
 
 B = (-4, 0)
@@ -20,8 +22,8 @@ Q = intersect(line(R, M), w, other(R))
 P = intersect(line(R, M), line(B, C))
 rq = segment(R, Q) [color=gray]
 v = diameter_circle(B, P) [color=teal]
-K = intersect(v, line(A, B), other(B))
-S = intersect(v, line(B, O), other(B)) [label_angle=125]
+K = foot(P, A, B)
+S = foot(P, B, O) [label_angle=125]
 bs = segment(B, S) [color=teal]
 kp = segment(K, P) [color=teal]
 T = midpoint(K, P) [color=teal, label=""]

@@ -1,5 +1,6 @@
 @version 2
 @writeup "## IGO 2016 Intermediate P1\n\nIn trapezoid $ABCD$ with $AB \\parallel CD$, $\\omega_1$ and $\\omega_2$ are two circles with diameters $AD$ and $BC$, respectively. Let $X$ and $Y$ be two arbitrary points on $\\omega_1$ and $\\omega_2$, respectively. Show that the length of segment $XY$ is not more than half of the perimeter of $ABCD$.\n"
+# Explore with C. Keep the indicated order, incidences and nondegenerate cuts. Reset to the opening for the prompts.
 @title "IGO 2016 Intermediate P1 · Travel through the two centres"
 @layer centres [visible=false]
 @layer path [visible=false]
@@ -15,7 +16,7 @@
 A = (-3, 4)
 B = (2, 4)
 D = (-4, 0)
-C = translate(D, A, divide(A, B, 17/10))
+C = on(parallel(D, line(A, B)), 17/10)
 q = polygon(A, B, C, D)
 ω_1 = diameter_circle(A, D) [color=blue, label="ω_1"]
 ω_2 = diameter_circle(B, C) [color=teal, label="ω_2"]

@@ -22,6 +22,16 @@
   justify-content: space-between;
   gap: 10px;
 }
+.example-construction {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.example-construction select {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
 .example-footer .lesson-hint {
   margin-inline-end: auto;
 }
@@ -182,6 +192,7 @@
   .example-browser .example-count button {
     padding-inline: 6px;
   }
+  .example-construction span,
   .example-footer .lesson-hint {
     display: none;
   }

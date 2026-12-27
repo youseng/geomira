@@ -19,7 +19,7 @@ be = segment(B, E) [color=gray, dash=dashed]
 cf = segment(C, F) [color=gray, dash=dashed]
 by = segment(B, Y) [color=gray]
 cz = segment(C, Z) [color=gray]
-l = segment(I_B, F) [color=teal]
+l = line(I_B, F) [color=teal]
 m = line(I_C, E) [color=teal]
 P = intersect(l, m)
 po = segment(P, O) [color=purple]

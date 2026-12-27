@@ -22,7 +22,7 @@ O = (-2.8, -1.4) [hidden]
 A = (4.4, -1.4)
 U = foot(O, polar(A, ω)) [hidden]
 V = homothety(rotate(A, O, 90), O, radius(ω)/dist(O, A)) [hidden]
-B = translate(U, O, homothety(V, O, 1.67))
+B = on(ray(U, translate(U, O, V)), 1.67)
 P = on(ω, 201) [color=teal]
 Q = intersect(ω, line(A, P), other(P)) [color=teal]
 S = intersect(ω, line(B, P), other(P)) [color=teal]

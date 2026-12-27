@@ -5,6 +5,8 @@
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=61
 # 33rd CMO, held in 2017. English translation from Chinese.
 
+# Keep E and F inside the named side AB.
+
 @layer incircles
 O = (0, 0) [hidden]
 γ = circle(O, 5) [color=gray]
@@ -18,8 +20,9 @@ bd = segment(B, D)
 P = intersect(ac, bd)
 u = circumcircle(A, P, D) [color=blue]
 v = circumcircle(B, P, C) [color=teal]
-E = intersect(u, line(A, B), other(A)) [color=blue, label_angle=70, label_dist=11]
-F = intersect(v, line(A, B), other(B)) [color=teal]
+ab = segment(A, B) [hidden]
+E = intersect(u, ab, other(A)) [color=blue, label_angle=70, label_dist=11]
+F = intersect(v, ab, other(B)) [color=teal]
 de = segment(D, E) [color=blue]
 cf = segment(C, F) [color=teal]
 I = incenter(A, D, E) [color=blue]

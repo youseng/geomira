@@ -8,14 +8,16 @@ B = (-4, 0)
 C = (4, 0) [label_angle=270]
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
-O = circumcenter(A, B, C)
-K = intersect(perp(B, line(O, B)), perp(C, line(O, C)))
+O = center(ω)
+K = intersect(tangent(B, ω), tangent(C, ω))
 u = circumcircle(A, B, K) [color=teal]
-Z = intersect(u, line(B, C), other(B))
+h_0 = line(B, C) [hidden]
+Z = intersect(u, h_0, other(B))
 L = midpoint(K, Z) [label_angle=90]
-X = intersect(line(K, Z), line(A, B))
+h_1 = line(K, Z) [hidden]
+X = intersect(h_1, line(A, B))
 v = circumcircle(A, B, L) [color=purple]
-V = intersect(v, perp(O, line(K, Z)), same_side(A, line(B, C))) [label_angle=15, label_dist=15]
+V = intersect(v, perp(O, h_1), same_side(A, h_0)) [label_angle=15, label_dist=15]
 s = segment(B, K)
 t = segment(C, K)
 a = segment(X, Z) [color=gray]

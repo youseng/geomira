@@ -7,11 +7,11 @@ A = (-2.3, 5)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-A_1 = intersect(bisector(B, A, C), line(B, C))
-B_1 = intersect(bisector(A, B, C), line(C, A))
-C_1 = intersect(bisector(A, C, B), line(A, B))
-t = polygon(A_1, B_1, C_1) [color=gray]
 I = incenter(A, B, C) [color=teal]
+A_1 = intersect(line(A, I), segment(B, C))
+B_1 = intersect(line(B, I), segment(C, A))
+C_1 = intersect(line(C, I), segment(A, B))
+t = polygon(A_1, B_1, C_1) [color=gray]
 H = orthocenter(A_1, B_1, C_1) [color=blue]
 s_1 = segment(A, A_1) [color=teal]
 s_2 = segment(B, B_1) [color=teal]

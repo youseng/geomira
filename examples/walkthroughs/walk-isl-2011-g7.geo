@@ -16,20 +16,21 @@
 # A circumscribed hexagon and concentric circles
 
 O = (0, 0)
-ω = circle(O, 4.4) [color=teal, label="ω"]
 w = circle(O, 5) [color=gray, dash=dashed]
 A = on(w, 140)
 C = on(w, 280)
 E = on(w, 8)
+radiusPoint = on(segment(O, A), 22/25) [color=gray, label=""]
+ω = circle(O, radiusPoint) [color=teal, label="ω"]
 B = intersect(tangent_from(A, ω, orient(-)), tangent_from(C, ω, orient(+)))
 D = intersect(tangent_from(C, ω, orient(-)), tangent_from(E, ω, orient(+)))
 F = intersect(tangent_from(E, ω, orient(-)), tangent_from(A, ω, orient(+)))
 q = polygon(A, B, C, D, E, F)
 J = foot(B, C, D)
-K = intersect(perp(B, line(D, F)), line(E, O))
+s_2 = line(E, O) [color=gray, dash=dashed]
+K = intersect(perp(B, line(D, F)), s_2)
 L = foot(K, D, E)
 s_1 = segment(D, F) [color=gray, dash=dashed]
-s_2 = segment(E, K) [color=gray, dash=dashed]
 s_3 = segment(C, J) [color=gray, dash=dashed]
 s_4 = segment(E, L) [color=gray, dash=dashed]
 s_5 = segment(B, J) [color=blue]

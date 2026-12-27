@@ -15,10 +15,11 @@
 @view side [layers=main,axis,-centre,reflected,projection,-branch,-answer,-given] [ask="Which of the two arc midpoints is U? How do acuteness and the projection of O onto AC select the correct side?"] [note="O and H are inside ABC. The projection of O onto AC is its midpoint, on the same side of AH as D. From that midpoint the perpendicular towards U goes away from the line AH, which rises into the half-plane of H. Hence U is on the D side and U=X."]
 @view finish [layers=main,-axis,-centre,-reflected,-projection,branch,answer,given] [ask="X is the reflection of O in AC. What stronger distance statement now holds for every point on AC?"] [note="Every point of the mirror is equidistant from a point and its reflection. Taking D gives DX=DO. The 45° assumption was used to turn the angle at C into a right central angle."]
 # An arc through the foot of an altitude
+# Use 1/√2 < k < √2. The endpoints give right triangles.
 
 A = (-1.8, 7)
 B = (-4, 0)
-k = param(0.72, 1.4, 1.08)
+k = param(1 / sqrt(2), sqrt(2), 1.08)
 C = homothety(rotate(B, A, 45), A, k)
 abc = polygon(A, B, C)
 O = circumcenter(A, B, C)
@@ -27,7 +28,7 @@ H = orthocenter(A, B, C)
 D = foot(B, A, C)
 s = segment(B, D) [color=gray]
 u = circumcircle(A, D, H) [color=blue]
-X = intersect(u, perp_bisector(A, H), same_side(D, line(A, H))) [layers=given]
+X = arc_midpoint(A, D, H) [layers=given]
 s_1 = segment(D, X) [color=purple, layers=answer]
 s_2 = segment(D, O) [color=purple, layers=answer]
 r = mark_right(B, D, C)
@@ -59,3 +60,5 @@ claim on(J, w)
 claim on(U, u)
 claim AU = HU
 claim DX = DO
+
+assume acute(A, B, C)

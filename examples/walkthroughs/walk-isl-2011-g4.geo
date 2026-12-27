@@ -24,8 +24,8 @@ B_0 = midpoint(A, C) [label_angle=0, label_dist=20]
 C_0 = midpoint(A, B)
 D = foot(A, B, C)
 G = centroid(A, B, C)
-L = intersect(line(B_0, C_0), radical_axis(Ω, diameter_circle(B_0, C_0))) [hidden]
-X = tangent_point(L, Ω, far_from(A))
+poleMid = pole(line(B_0, C_0), Ω) [hidden]
+X = intersect(line(A, poleMid), Ω, other(A))
 ω = circumcircle(B_0, C_0, X) [color=teal, label="ω", label_angle=285, label_dist=9]
 s_1 = segment(A, D) [color=gray]
 s_2 = segment(B_0, C_0) [color=gray]

@@ -57,9 +57,16 @@ it('opens a unique captioned preview for every historical link, title and compac
   }
 });
 
+it('links the two 1966 questions to opposite pages of the English paper', () => {
+  const issue = 'https://www.imo-official.org/problems/1966/eng.pdf#page=';
+  expect(old.find((e) => e.id === 'imo-1966-p2')?.paper).toBe(issue + '1');
+  expect(old.find((e) => e.id === 'imo-1966-p6')?.paper).toBe(issue + '2');
+});
+
 it('uses the PDF page where the problem starts even if both days share a page', () => {
   const pageTwo = new Set([
     '1960-p7',
+    '1966-p6',
     '1986-p4',
     '1988-p5',
     '1989-p4',

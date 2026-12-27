@@ -14,8 +14,8 @@ h = line(E, B) [color=teal]
 k = line(F, C) [color=teal]
 u = segment(E, C) [color=blue]
 v = segment(F, B) [color=blue]
-M = intersect(u, rotate(parallel(A, line(E, C)), A, -angle(B, C, A))) [label_angle=270]
-N = intersect(v, rotate(parallel(A, line(F, B)), A, angle(A, B, C)))
+M on segment EC such that angle EMA = angle BCA, closest to C
+N on segment FB such that angle ANF = angle ABC, closest to B
 s = segment(M, A) [color=purple]
 t = segment(N, A) [color=purple]
 

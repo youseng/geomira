@@ -5,11 +5,15 @@
 # Source: https://artofproblemsolving.com/community/c6h1615925p10102012
 # Test 3, Day 1, Problem 1.
 
+# Slide U beyond O₁ in parameter for any q greater than one. The radius ratio is q², and the opening has q² equal to 2.8 to display precision.
+
 A = (-2, 0) [label_angle=270]
 O_1 = (-3.3, 0.75) [color=blue]
-t = param(1.2, 3.8, 2.8)
-B = homothety(rotate(O_1, A, -90), A, 2*sqrt(t))
-O_2 = homothety(translate(A, O_1, B), B, t) [color=teal]
+@layer parameter [visible=false]
+U = on(ray(O_1, reflect(A, O_1)), 0.6733200530681511) [color=purple, layers=parameter]
+q = ratio(A, U, A, O_1)
+B = homothety(rotate(O_1, A, -90), A, 2*q)
+O_2 = homothety(translate(A, O_1, B), B, q*q) [color=teal]
 ω_1 = circle(O_1, A) [color=blue, label="ω_1"]
 ω_2 = circle(O_2, B) [color=teal, label="ω_2"]
 X = reflect(A, line(O_1, O_2))

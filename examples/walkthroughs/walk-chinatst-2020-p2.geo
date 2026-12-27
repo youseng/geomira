@@ -21,7 +21,7 @@
 B = (-4, 0)
 C = (4, 0)
 M = midpoint(B, C)
-A = homothety(rotate(C, M, 90), M, 29/20)
+A = on(ray(M, rotate(C, M, 90)), 29/20)
 abc = polygon(A, B, C)
 t = (3-sqrt(3))/2
 D = divide(B, A, t) [label_angle=20]

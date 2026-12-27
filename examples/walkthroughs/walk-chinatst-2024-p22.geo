@@ -20,9 +20,9 @@
 B = (-2.5, 0)
 C = (2.5, 0)
 M = midpoint(B, C) [color=orange, layers=coords]
-A = homothety(rotate(C, M, 90), M, 6/5)
+A = on(ray(M, rotate(C, M, 90)), 6/5)
 ω = circle(A, B, C) [color=blue]
-D = homothety(translate(A, B, C), A, 1.15) [color=teal]
+D = on(ray(A, translate(A, B, C)), 1.15) [color=teal]
 E = on(ω, 237) [color=teal]
 ad = segment(A, D)
 de = segment(D, E) [color=teal]

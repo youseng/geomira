@@ -17,8 +17,8 @@
 
 N = (-2, 0)
 P = (2, 0)
-M = rotate(P, N, 134)
-Q = rotate(N, P, -83)
+M = on(circle(N, P), 134)
+Q = on(circle(P, N), 97)
 A = intersect(circle(M, N), circle(Q, P), opposite_side(N, line(M, Q)))
 B = intersect(line(A, M), line(N, P))
 C = intersect(line(A, Q), line(N, P))

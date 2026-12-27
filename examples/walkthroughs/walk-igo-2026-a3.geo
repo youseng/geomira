@@ -22,7 +22,7 @@ C = (4, 0)
 abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω"]
 O = circumcenter(A, B, C)
-T = intersect(perp(B, line(B, O)), perp(C, line(C, O)))
+T = pole(line(B, C), ω)
 b = segment(B, T)
 c = segment(C, T)
 K = intersect(perp(T, line(A, O)), line(B, C))

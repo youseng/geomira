@@ -5,6 +5,8 @@
 # Source: https://artofproblemsolving.com/community/c6h1812084p12076519
 # Test 3, Day 2, Problem 5.
 
+# The signed position of E along BA follows the projection of A onto BC. Keep E and F distinct.
+
 @layer centers
 A = (-1.25, 5.8)
 B = (-4, 0)
@@ -13,8 +15,8 @@ abc = polygon(A, B, C)
 ω = circumcircle(A, B, C) [color=blue]
 D = foot(A, B, C)
 ad = segment(A, D)
-r = mark_right(A, D, C)
-E = intersect(circle(B, D), line(A, B), near(A))
+r = mark_right(A, D, translate(D, B, C))
+E = divide(B, A, cos(angle(A, B, C)))
 F = reflect(E, B)
 bf = segment(B, F) [dash=dashed]
 m = mark_segment(B, D)

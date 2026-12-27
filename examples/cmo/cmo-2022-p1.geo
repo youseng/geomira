@@ -5,6 +5,8 @@
 # Source: https://upload.xuanyan.ws/chinese-mathematical-olympiads.pdf#page=69
 # 37th CMO, held in 2021. English translation from Chinese.
 
+# Keep the quadrilateral convex. Hold both lengths fixed while studying the locus by moving D.
+
 A = (-3, -2)
 B = (2, -2)
 b = param(3.5, 6.5, 4)
@@ -18,5 +20,5 @@ m = mark_segment(A, B) [color=blue]
 n = mark_segment(D, A) [color=blue]
 p = mark_segment(B, C, 2) [color=teal]
 q = mark_segment(C, D, 2) [color=teal]
-I = intersect(bisector(A, B, C), line(A, C)) [color=purple]
+I = divide(A, C, dist(A, B) / (dist(A, B) + b)) [color=purple]
 u = circle(I, foot(I, B, C)) [color=purple]

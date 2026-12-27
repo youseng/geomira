@@ -4,6 +4,8 @@
 # Two parallels through a midpoint
 # Source: https://www.scribd.com/document/776868664/Iran-IMO-Booklet-2000-24
 
+# Keep P and Q symmetric in the base midpoint and E,F inside the named sides. X or Y may lie beyond T.
+
 # Test 1, day 2, problem 5.
 
 # 2017 Team Selection Test, p. 14.
@@ -20,8 +22,8 @@ u = circumcircle(A, P, Q) [color=blue]
 E = intersect(u, segment(A, B), other(A))
 F = intersect(u, segment(A, C), other(A))
 T = intersect(line(E, P), line(F, Q))
-et = segment(E, T) [color=gray]
-ft = segment(F, T) [color=gray]
+et = line(E, P) [color=gray]
+ft = line(F, Q) [color=gray]
 X = intersect(et, parallel(M, line(A, B)))
 Y = intersect(ft, parallel(M, line(A, C)))
 mx = segment(M, X) [color=purple]

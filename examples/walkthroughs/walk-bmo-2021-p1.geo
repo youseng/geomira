@@ -19,7 +19,7 @@ A = (-1.6, 3)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
-O = rotate(divide(midpoint(B, C), C, 3/8), midpoint(B, C), 90) [color=blue, layers=center1]
+O = on(perp_bisector(B, C), 3/16) [color=blue, layers=center1]
 ω = circle(O, B) [color=blue, label="ω"]
 X = on(ω, 135)
 J = intersect(perp_bisector(A, C), rotate(line(A, C), A, 90 - angle(B, X, A))) [hidden]

@@ -8,13 +8,15 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 Γ = circumcircle(A, B, C) [color=blue, label="Γ"]
-D = intersect(perp(B, line(A, C)), Γ, other(B))
+a_0 = line(A, C) [hidden]
+D = intersect(perp(B, a_0), Γ, other(B))
 Q = intersect(Γ, circle(A, B), other(B))
-R = intersect(line(B, Q), line(A, C))
-S = intersect(line(D, R), Γ, other(D))
+R = intersect(line(B, Q), a_0)
+b_0 = line(D, R) [hidden]
+S = intersect(b_0, Γ, other(D))
 w = circumcircle(Q, R, S) [color=teal]
 T = intersect(segment(B, C), w, near(B))
-X = intersect(line(T, Q), line(R, S))
+X = intersect(line(T, Q), b_0)
 s_1 = segment(B, D) [color=gray]
 s_2 = segment(B, Q) [color=gray]
 s_3 = segment(A, Q) [color=gray]

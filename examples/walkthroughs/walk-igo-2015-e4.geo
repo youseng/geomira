@@ -1,5 +1,6 @@
 @version 2
 @writeup "## IGO 2015 Elementary P4\n\nIn rectangle $ABCD$, the points $M,N,P,Q$ lie on $AB,BC,CD,DA$ respectively such that the area of triangles $AQM,BMN,CNP,DPQ$ are equal. Prove that the quadrilateral $MNPQ$ is parallelogram.\n"
+# Explore with D, M. Keep the indicated order, incidences and nondegenerate cuts. Reset to the opening for the prompts.
 @title "IGO 2015 Elementary P4 · Compare the four corner fractions"
 @layer first [visible=false]
 @layer second [visible=false]
@@ -14,10 +15,10 @@
 
 A = (-4, 3)
 B = (4, 3)
-D = homothety(rotate(B, A, -90), A, 5/8)
+D = on(ray(A, rotate(B, A, -90)), 5/8)
 C = translate(D, A, B)
 rect = polygon(A, B, C, D)
-M = divide(A, B, 3/8) [label_angle=100, label_dist=13]
+M = on(segment(A, B), 3/8) [label_angle=100, label_dist=13]
 k = ratio(A, M, A, B)
 N = homothety(C, B, k) [label_angle=10, label_dist=14]
 P = homothety(D, C, k) [label_angle=280, label_dist=13]

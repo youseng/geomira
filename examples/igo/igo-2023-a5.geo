@@ -25,8 +25,8 @@ K = intersect(line(C, T), line(B, R))
 ck = segment(C, K) [color=blue]
 bk = segment(B, K) [color=blue]
 k = line(K, D) [hidden]
-# D already has the required distance ratio. Take its other intersection with the ratio circle.
-P = intersect(k, diameter_circle(D, harmonic_conjugate(B, C, D)), other(D))
+# The projection of the harmonic conjugate onto KD lies on the circle with these two conjugates as diameter endpoints.
+P = foot(harmonic_conjugate(B, C, D), K, D)
 pk = segment(P, K) [color=purple]
 pb = segment(P, B) [color=gray, dash=dashed]
 pc = segment(P, C) [color=gray, dash=dashed]

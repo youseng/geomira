@@ -14,6 +14,7 @@ import {
   type View,
   type Viewport,
 } from '@geomira/scene/viewport';
+import { openingScene } from '../contest-framing';
 
 export const TEXT_SIZES = [0.85, 1, 1.25, 1.5] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
@@ -50,7 +51,10 @@ export function sharedFraming(
   showSaved = false,
   controls = 0,
 ): Viewport {
-  return fitDrawing(presentScene(baseline, 'unframed', showSaved), size, controls);
+  const scene = presentScene(baseline, 'unframed', showSaved);
+  // Match the archive preview for three diagrams with remote circle centers.
+  // Layout still draws every primitive, and saved cameras retain priority.
+  return fitDrawing(openingScene(baseline.doc.meta.title, scene), size, controls);
 }
 
 /** Keep the whole saved world rectangle on the board or in a handout diagram. */

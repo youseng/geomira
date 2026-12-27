@@ -2,6 +2,7 @@
 @writeup "## ISL 2010 G2\n\nPoint $P$ lies inside triangle $ABC$. Lines $AP$, $BP$, $CP$ meet the circumcircle of $ABC$ again at points $K$, $L$, $M$, respectively. The tangent to the circumcircle at $C$ meets line $AB$ at $S$.\n\nProve that $SC=SP$ if and only if $MK=ML$.\n"
 @title "ISL 2010 G2"
 # Three cevians and a tangent at C
+# Drag P inside ABC. Compare the two differences in Objects, keeping the tangent intersection finite.
 
 A = (2, 4)
 B = (-4, 0)
@@ -21,3 +22,6 @@ s_5 = segment(S, C) [color=teal]
 s_6 = segment(S, P) [color=teal]
 s_7 = segment(M, K) [color=purple]
 s_8 = segment(M, L) [color=purple]
+
+sides = dist(S, C) - dist(S, P)
+chords = dist(M, K) - dist(M, L)

@@ -20,7 +20,7 @@ a = perp(O_A, line(B, C)) [color=teal]
 b = perp(O_B, line(C, A)) [color=teal]
 c = perp(O_C, line(A, B)) [color=teal]
 X = intersect(b, c)
-Y = intersect(c, a)
+Y = intersect(c, a) [label_angle=0, label_dist=10]
 Z = intersect(a, b)
 u = circumcircle(X, Y, Z) [color=purple]
 m = line(O, P) [color=blue]

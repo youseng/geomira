@@ -5,6 +5,12 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### More ways to explore a contest problem (ADR-0316)
+
+- Choose **Construction** in a problem preview to try another case, move a previously fixed shape or change the size of a polygon. The original question and paper link stay with the drawing, including in the offline edition.
+- Several diagrams now keep the required intersections and tangencies when you reflect a triangle, make two sides equal or move a point past the end of a segment. The guided lessons include corresponding corrections.
+- The numeric check at a slider endpoint now samples toward the inside of its range. A valid endpoint can be checked without moving the slider away from it first.
+
 ### A calmer toolbar (ADR-0315)
 
 - The 82 tools now sit under **20 buttons** that fit a laptop's screen without scrolling. Click a button for the tool it shows. Rest the mouse on it for a menu of related tools and pick one with a single click. Each button remembers the tool you used last. All the shortcuts work as before.

@@ -10,13 +10,11 @@ abc = polygon(A, B, C)
 I = incenter(A, B, C)
 ω = incircle(A, B, C) [color=blue]
 a = line(A, I) [color=gray, dash=dashed]
-h = perp(I, a) [hidden]
-U = intersect(h, perp_bisector(B, I)) [hidden]
-V = intersect(h, perp_bisector(C, I)) [hidden]
-ω_1 = circle(U, B) [color=teal]
-ω_2 = circle(V, C) [color=purple]
-P = intersect(ω_1, line(A, B), other(B))
-Q = intersect(ω_2, line(A, C), other(C)) [label_angle=105, label_dist=11]
+f = inversion(circle(A, I))
+P = apply(f, B)
+Q = apply(f, C) [label_angle=105, label_dist=11]
+ω_1 = circumcircle(B, I, P) [color=teal]
+ω_2 = circumcircle(C, I, Q) [color=purple]
 s = segment(P, Q) [color=orange]
 
 claim tangent(PQ, ω)

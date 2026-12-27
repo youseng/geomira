@@ -12,7 +12,7 @@ l = bisector(B, C, A) [color=gray, dash=dashed]
 R = intersect(l, w, other(C))
 P = intersect(l, perp_bisector(B, C))
 Q = intersect(l, perp_bisector(C, A))
-S = midpoint(B, C)
+S = midpoint(B, C) [label_angle=225]
 T = midpoint(C, A)
 u = polygon(R, Q, T) [color=teal]
 v = polygon(R, P, S) [color=blue]

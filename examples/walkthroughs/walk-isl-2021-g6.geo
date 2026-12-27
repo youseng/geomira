@@ -19,8 +19,8 @@
 @view finish [layers=main,odd,-strip,-pentagon,-corner,diagonal,-wedge,-height,inside] [ask="Both cases work for odd n ≥ 5. What happens for n = 3, and where did parity enter the argument?"] [note="A unit-sided triangle itself qualifies, including its boundary. Exactly the odd integers n ≥ 3 work. Oddness ensured that the shorter chain used at most m−1 edges, forcing a vertex above the trapezoid whenever the end angles were small."]
 
 A = (0, 0)
-U_0 = (0, 0) [hidden]
-U_1 = (1, 0) [hidden]
+U_0 = midpoint((0, 0),(0, 0)) [hidden]
+U_1 = midpoint((1, 0),(1, 0)) [hidden]
 U = translate(A, U_0, U_1) [hidden]
 B = rotate(U, A, 48) [layers=odd]
 V = translate(B, A, rotate(U, A, 40)) [layers=odd]

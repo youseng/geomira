@@ -24,7 +24,7 @@ C = (4, 0)
 A = (-2.25, 2.75) [label_angle=290]
 abc = polygon(A, B, C)
 
-X = divide(B, C, 11/16)
+X = on(segment(B, C), 11/16)
 Y = intersect(perpendicular(X, line(B, C)), segment(A, C))
 xy = segment(X, Y) [color=gray]
 L = midpoint(A, B) [hidden]

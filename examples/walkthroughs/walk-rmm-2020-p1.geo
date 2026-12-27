@@ -17,10 +17,11 @@
 @view angles [layers=main,-given,-square,point,-box,-units,-product,test,-answer] [ask="At A₁ the angle from I to E is the argument of (E−a)/(−a)=1/b. What is (E−P)/(−P)?"] [note="It is 1−1/b+1/b²=(b+b̄−1)/b. The numerator is real, so the arguments agree modulo 180°. Thus P lies on (A₁EI). Exchanging a and b places P on (B₁FI) too."]
 @view finish [layers=main,given,-square,point,-box,-units,-product,-test,answer] [ask="P belongs to all three named circles. Which use of the right angle forced the extra fact that P is on the incircle?"] [note="The right angle made the two unit radii perpendicular, forcing c²=2ab and |c|²=2. Those identities reduced P to the unit product ab. As usual the proof concerns the stated circumcircles where defined. In the isosceles case D=C₁ and K=L=C₁."]
 # Reflections across two chords of the incircle
+# Slide B along the perpendicular to CA at C. Exclude the isosceles limit where the last circle collapses.
 
 C = (0, 0)
 A = (5, 1)
-B = rotate(homothety(A, C, 5/12), C, -90)
+B = on(perp(C, line(C, A)), -5/12)
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
 D = foot(C, A, B)

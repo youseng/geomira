@@ -4,6 +4,8 @@
 # Two triangles sharing an incircle and a circumcircle
 # Source: https://web.evanchen.cc/exams/TSTST-2021.pdf
 
+# Keep A,F,B,D,C,E in cyclic order. Equal radii give a direction at infinity for part (a), outside the finite-intersection case in (b).
+
 # Toggle the other two pairs of triangles in Layers.
 @layer pairB [visible=false]
 @layer pairC [visible=false]
@@ -31,7 +33,7 @@ m_A = tangent(Ω_A, Ω_D, along(-), orient(-)) [color=blue]
 ω_D = incircle(D, N, R) [color=teal]
 n_A = tangent(ω_A, ω_D, along(-), orient(+)) [color=teal]
 p_A = tangent(ω_A, ω_D, along(-), orient(-)) [color=teal]
-T_A = intersect(l_A, m_A)
+T_A = exsimilicenter(Ω_A, Ω_D)
 Ω_B = circumcircle(B, M, N) [color=blue, layers=pairB]
 Ω_E = circumcircle(E, S, T) [color=blue, layers=pairB]
 l_B = tangent(Ω_B, Ω_E, along(-), orient(+)) [color=blue, layers=pairB]
@@ -40,7 +42,7 @@ m_B = tangent(Ω_B, Ω_E, along(-), orient(-)) [color=blue, layers=pairB]
 ω_E = incircle(E, S, T) [color=teal, layers=pairB]
 n_B = tangent(ω_B, ω_E, along(-), orient(+)) [color=teal, layers=pairB]
 p_B = tangent(ω_B, ω_E, along(-), orient(-)) [color=teal, layers=pairB]
-T_B = intersect(l_B, m_B)
+T_B = exsimilicenter(Ω_B, Ω_E)
 Ω_C = circumcircle(C, R, S) [color=blue, layers=pairC]
 Ω_F = circumcircle(F, L, M) [color=blue, layers=pairC]
 l_C = tangent(Ω_C, Ω_F, along(-), orient(+)) [color=blue, layers=pairC]
@@ -49,7 +51,10 @@ m_C = tangent(Ω_C, Ω_F, along(-), orient(-)) [color=blue, layers=pairC]
 ω_F = incircle(F, L, M) [color=teal, layers=pairC]
 n_C = tangent(ω_C, ω_F, along(-), orient(+)) [color=teal, layers=pairC]
 p_C = tangent(ω_C, ω_F, along(-), orient(-)) [color=teal, layers=pairC]
-T_C = intersect(l_C, m_C)
+T_C = exsimilicenter(Ω_C, Ω_F)
 g = line(T_A, T_B) [color=purple]
+J_A = exsimilicenter(ω_A, ω_D) [hidden]
+J_B = exsimilicenter(ω_B, ω_E) [hidden]
+J_C = exsimilicenter(ω_C, ω_F) [hidden]
 
 claim T_A, T_B, T_C collinear

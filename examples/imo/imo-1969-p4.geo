@@ -13,9 +13,9 @@ D = foot(C, A, B)
 cd = segment(C, D)
 m = mark_right(C, D, B)
 I = incenter(A, B, C) [hidden]
-γ_1 = incircle(A, B, C) [color=purple, width=2]
-T_2 = intersect(line(A, B), circle(B, C), along(-)) [hidden]
-T_3 = intersect(line(A, B), circle(A, C), along(+)) [hidden]
+γ_1 = circle(I, dist(I, line(A, B))) [color=purple, width=2]
+T_2 = divide(B, A, ratio(B, C, B, A)) [hidden]
+T_3 = divide(A, B, ratio(A, C, A, B)) [hidden]
 I_2 = rotate(D, T_2, 90) [hidden]
 I_3 = rotate(D, T_3, -90) [hidden]
 γ_2 = circle(I_2, T_2) [color=teal]

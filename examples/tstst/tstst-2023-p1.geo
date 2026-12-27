@@ -4,14 +4,15 @@
 # Equal angles and two rays from the centroid
 # Source: https://web.evanchen.cc/exams/TSTST-2023.pdf
 
+# Check the ordinary-angle equations and the two ray orders after editing.
+
 A = (-1.5, 6.5)
 B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 G = centroid(A, B, C)
-θ = 180-angle(B, G, C)
-R = intersect(ray(G, B), rotate(line(C, A), C, θ))
-S = intersect(ray(G, C), rotate(line(B, A), B, -θ))
+R = apply(inversion(diameter_circle(A, C)), G)
+S = apply(inversion(diameter_circle(A, B)), G)
 gr = segment(G, R) [color=gray]
 gc = segment(G, C) [color=gray]
 ar = segment(A, R) [color=blue]

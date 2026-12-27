@@ -1,5 +1,58 @@
 # STATUS
 
+## Contest constructions and their hypotheses (ADR-0316) • NOT ACCEPTED
+
+### Done
+
+- All 710 papers and their 637 lessons retain their titles and write-ups. The preview offers other constructions under the same paper. A choice opens and saves with its instructions → `apps/web/test/construction-variants.test.ts`, `apps/web/e2e/contest-variants.spec.ts`.
+- Corrected missing roots, forbidden side extensions, valid line extensions, symmetric inputs and reflected tangencies. Added constrained alternatives to numerical placements → `apps/web/test/contest-fidelity.test.ts`, `contest-solvers.test.ts`, `imo-branches.test.ts`, `regional-igo-repairs.test.ts` and `regional-asia-branches.test.ts`.
+- Variable polygon sizes, vectors, disjoint disks and returning paths have independent measurements → `apps/web/test/contest-families.test.ts`, `imo-families.test.ts`, `regional-igo-families.test.ts`, `regional-asia-families.test.ts` and `contest-solvers.test.ts`.
+- Extended visible lines to their defining intersections and exercised both outcomes of the ISL 2015 G7 incircle problem → `apps/web/test/contest-strokes.test.ts`, `shortlist-2023-intersections.test.ts` and `imo-strokes.test.ts`.
+- At exact slider endpoints the numeric check samples toward the interior. Existing tolerances and invalid base cases are unchanged → `packages/claims/test/slider-ends.test.ts`.
+- IGO 2022 Intermediate P5 also locates the common point when the lines coincide. CMO 2022 P5 offers a separate nine-object solution with both lines counted → `apps/web/test/igo-incidences.test.ts` and `cmo-nine-objects.test.ts`.
+
+### Not done
+
+- Some questions quantify over infinitely many configurations. The menu offers finite editable examples. A placement recovered with Move is still a placement. The original commands remain available.
+- Some external comparisons use published transcriptions. The five 2025 Malaysian entries in [Bariz](https://github.com/Hakkush-07/bariz/blob/0154e24d26eaf1d5f9df435766defdcfc4f887c0/data/bariz.sqlite3.xz) are examples. Many contest papers have no figure.
+
+### Known bugs
+
+None newly known in the opening positions. A free edit can leave the hypotheses. For example, move B in the standard ISL 2015 G4 diagram. Use Snap back to recover the recorded position, or select Moving parallelogram to keep the circle through M while both side cuts exist.
+
+### Uncertain
+
+A numeric claim reports its current configuration. Trial placements, inequalities, point orders and open endpoints require checking the stated domain.
+
+### Changed frozen tests
+
+See [ADR-0316](adr/0316-construction-fidelity.md).
+
+- `apps/web/test/contest-claims.ts` records the two incidences of ISL 2006 G6, including the coincident-line case, both roots in ISL 2010 G1 and a product for ISL 2016 G3.
+- `apps/web/test/lesson-parameters.test.ts` exercises the former positions under the two adaptive angle controls and adds wider samples.
+- `apps/web/test/regional-igo-2020.test.ts` follows the booklet's y and z labels in Elementary 3.
+- `apps/web/test/historical-index.test.ts` puts IMO 1966 P6 on page two of the linked English paper and checks both questions.
+- `apps/web/test/regional-labels.test.ts` adds five sizes for 152 Shortlist entries and every alternative, and checks presentation framing on ISL 2010 G7.
+
+### Acceptance command output
+
+Initial targeted runs
+
+```
+packages/claims/test/slider-ends.test.ts
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+
+e2e/contest-variants.spec.ts
+  2 passed (48.5s)
+```
+
+Full verification pending.
+
+### Requests
+
+None.
+
 ## The palette as twenty family buttons (ADR-0315) • ACCEPTED
 
 ### Done

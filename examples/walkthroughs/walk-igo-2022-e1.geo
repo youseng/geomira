@@ -21,8 +21,8 @@ Z = rotate(Y, X, -60) [label_angle=270]
 M = midpoint(X, Y) [hidden]
 C = translate(reflect(Z, M), X, rotate(Y, X, 90)) [label_angle=90]
 B = intersect(circle(X, Y), circle(C, X), other(Y))
-D = intersect(circle(Y, X), circle(C, Y), other(X))
-A = intersect(circle(X, C), circle(Z, dist(X, C)), opposite_side(Y, line(X, Z)))
+D = reflect(B, line(C, Z))
+A = reflect(C, line(B, X))
 E = reflect(A, line(C, Z))
 pentagon = polygon(A, B, C, D, E)
 xyz = polygon(X, Y, Z) [color=teal]

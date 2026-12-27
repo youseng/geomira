@@ -8,6 +8,7 @@
 
 # 2019 Team Selection Test, p. 13.
 
+# This branch uses directed angles modulo 180°. Check the rays separately for the ordinary-angle reading.
 B = (-4, 0)
 C = (4, 0)
 A = (-1.5, 7)
@@ -22,8 +23,8 @@ dm = segment(D, M) [color=gray]
 u = circumcircle(D, N, M) [color=teal]
 K = intersect(line(A, H), u, other(N))
 ak = segment(A, K) [color=gray]
-U = rotate(M, H, angle(B, C, A)) [hidden]
-V = rotate(M, H, -angle(C, B, A)) [hidden]
+U = rotate(M, H, dangle(A, C, B)) [hidden]
+V = rotate(M, H, -dangle(C, B, A)) [hidden]
 E = intersect(line(A, C), line(H, U))
 F = intersect(line(A, B), line(H, V))
 bf = segment(B, F)

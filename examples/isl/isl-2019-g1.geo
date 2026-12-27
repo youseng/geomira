@@ -8,7 +8,7 @@ B = (-5, 0)
 C = (5, 0)
 abc = polygon(A, B, C)
 F = on(segment(B, C), 1/5)
-G = on(segment(B, C), 3/4)
+G = on(segment(F, C), 11/16)
 Γ = circumcircle(A, F, G) [color=gray, label="Γ"]
 D = intersect(segment(A, B), Γ, other(A))
 E = intersect(segment(A, C), Γ, other(A))

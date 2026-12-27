@@ -10,13 +10,13 @@ abc = polygon(A, B, C)
 H = orthocenter(A, B, C)
 G = translate(H, A, B)
 q = polygon(A, B, G, H) [color=teal]
-M = intersect(line(A, C), line(G, H)) [hidden]
+a = line(A, C) [color=gray]
+M = intersect(a, line(G, H)) [hidden]
 I = reflect(H, M)
 w = circumcircle(G, C, I) [color=blue]
-J = intersect(line(A, C), w, other(C))
+J = intersect(a, w, other(C))
 s_1 = segment(G, I) [color=gray]
 s_2 = segment(I, J) [color=purple]
 s_3 = segment(A, H) [color=purple]
-a = line(A, C) [color=gray]
 
 claim IJ = AH

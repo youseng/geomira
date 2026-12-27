@@ -12,6 +12,7 @@
 @view theorem [layers=main,-original,-mirrors,baseline,perspective,-goal] [ask="All three side intersections are collinear. What does the converse of Desargues’ theorem say about corresponding vertices?"] [note="For two triangles, collinear meets of corresponding sides imply that the three joins of corresponding vertices pass through a single point, possibly at infinity. Here the side pairs are AC with DQ, AB with DP and BC with PQ."]
 @view finish [layers=main,-original,-mirrors,-baseline,perspective,goal] [ask="Joining A to D, B to P, C to Q gives exactly the target lines. How does the point at infinity account for the other outcome?"] [note="A point at infinity represents a direction. Concurrence at such a point means all three joins are parallel. This is different from a side intersection at infinity, which only means the relevant pair of sides is parallel."]
 # A reflection, two secants and three lines
+# Keep E and F on the two sides. For the other conclusion choose Parallel lines.
 
 A = (-3.2, 6.7) [label_angle=20, label_dist=11]
 B = (-5, 0)
@@ -20,8 +21,8 @@ abc = polygon(A, B, C)
 D = on(segment(B, C), 7/25) [label_angle=210, label_dist=12]
 u = circumcircle(A, B, D) [color=blue, layers=original]
 v = circumcircle(A, C, D) [color=teal, layers=original]
-E = intersect(line(A, C), u, other(A)) [label_angle=195, label_dist=10]
-F = intersect(line(A, B), v, other(A))
+E = intersect(segment(A, C), u, other(A)) [label_angle=195, label_dist=10]
+F = intersect(segment(A, B), v, other(A))
 A' = reflect(A, line(B, C))
 a = line(A', C) [color=gray]
 b = line(A', B) [color=gray]
@@ -32,7 +33,6 @@ Q = intersect(b, e)
 g = line(A, D) [color=purple, layers=goal]
 h = line(B, P) [color=purple, layers=goal]
 k = line(C, Q) [color=purple, layers=goal]
-T = intersect(g, h) [hidden]
 
 P' = reflect(P, line(B, C)) [color=orange, layers=mirrors]
 Q' = reflect(Q, line(B, C)) [color=orange, layers=mirrors]

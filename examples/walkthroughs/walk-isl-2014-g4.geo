@@ -22,7 +22,8 @@ A = on(Γ, 134)
 B = on(Γ, 205)
 C = on(Γ, 302)
 P = on(Γ, 260)
-λ = param(1/10, 9/10, 2/5)
+# Hold 0 < λ < 1 fixed during a sweep of P. Use positions with X finite.
+λ = param(0, 1, 2/5)
 M = on(segment(C, P), λ)
 s_1 = segment(C, P) [color=gray]
 u = circumcircle(A, M, P) [color=blue]

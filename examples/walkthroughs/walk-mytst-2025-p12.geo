@@ -13,12 +13,13 @@
 @view divide [layers=main,centres,lines,-height,-small,-big,-corners,meet] [ask="Where do XO₂ and YO₁ meet? How does I divide those two segments?"] [note="The coordinates X = (0,2u), O₂ = (d,v), Y = (d,2v), O₁ = (0,u) give I = (du,3uv)/(u+v). Thus XI/XO₂ = u/(u+v), while YI/YO₁ = v/(u+v). Compare the distances from I to all four tangent lines."]
 @view feet [layers=main,centres,lines,height,-small,-big,-corners,meet] [ask="If H is the foot from I to XP and r = uv/(u+v), can you find IH and HP?"] [note="Right triangles XIH and XO₂P are similar. Thus IH = v·u/(u+v) = r, and HP = XP·v/(u+v) = 2r. The same right triangle of legs r and 2r occurs at Q, R and S. In particular each foot lies strictly inside the corresponding segment."]
 @view large [layers=main,-centres,-lines,height,-small,big,-corners,meet] [ask="What are the four distances IP, IQ, IR, IS? What does this say about part a?"] [note="Their squares are r² + (2r)² = 5r². The four points lie on Γ with centre I. Meanwhile the circle of radius r about I touches each line. That gives the radius ratio, but is it enough to conclude that the segments form a quadrilateral?"]
-@view equal [layers=main,-centres,-lines,height,small,-big,-corners,meet] [ask="Try equal radii on paper. How many distinct tangent lines do the four segments then give?"] [note="For u = v the two tops X and Y are level. One tangent from each is the same segment XY, since this line touches the two circles at X and Y. Only three distinct lines remain. Part a and the radius calculation still make sense, but a genuine quadrilateral in part b needs u ≠ v. The bundled slider keeps u > v."]
+@view equal [layers=main,-centres,-lines,height,small,-big,-corners,meet] [ask="Consider the equal-radii case. How many distinct tangent lines do the four segments then give?"] [note="For u = v the two tops X and Y are level. One tangent from each is the same segment XY, since this line touches the two circles at X and Y. Only three distinct lines remain. Part a and the radius calculation still make sense, but a genuine quadrilateral in part b needs u ≠ v. The bundled slider keeps u > v."]
 @view order [layers=main,-centres,lines,-height,small,-big,corners,meet] [ask="For unequal radii, which angles around I would certify that the four tangents enclose a quadrilateral?"] [note="Let α and β be the half-angles at X and Y. Set S₀ = α + β and δ = 180° − ∠XIY. The contact radii for the lines out of X sit at offsets ±(90° − α) from IX. Likewise for Y. In cyclic order the proposed gaps are 180° − 2α, S₀ − δ, 180° − 2β and S₀ + δ. We need each gap strictly between 0° and 180°."]
 @view cosines [layers=main,centres,lines,-height,small,-big,-corners,meet] [ask="Write w = (u+v)/√(uv). Can the two new gaps be compared without solving for the angles?"] [note="Put D = XO₂·YO₁/(uv). From tan α = v/(2u), tan β = u/(2v), addition gives D cos S₀ = 3 and D sin S₀ = 2w² − 4. The vectors (−d,2u−v) and (−d,u−2v) point along IX and opposite IY. Their dot product and absolute determinant give D cos δ = 2w² − 5 and D sin δ = 2w. All these values are positive."]
 @view bound [layers=main,-centres,-lines,-height,small,-big,corners,meet] [ask="How far from a contact point is the intersection of two tangents separated by a contact angle g?"] [note="The two radii and angle bisector give distance r tan(g/2). Here tan((S₀ ± δ)/2) = (sin S₀ ± sin δ)/(cos S₀ + cos δ) = (w ± 2)/(w ± 1). Since w > 2, both values are positive and smaller than 2. Thus both gaps lie in (0°,180°), and the two remaining vertices lie less than 2r beyond each foot, within the original segments."]
 @view ratio [layers=main,-centres,-lines,height,small,big,corners,meet] [ask="Which step would have been missing had we checked only distances to the four lines?"] [note="Successive tangents to a circle with all contact gaps below 180° bound a convex quadrilateral. Each neighbouring intersection is outside the circle in the direction of the shorter arc midpoint, so lies inside the other two supporting half-planes. The previous step checked the available lengths. Thus for unequal radii the incircle is γ and its radius is 1/√5 of the radius of Γ."]
 # Four tangent segments and two circles
+# In centres, move O₁ above B for either radius order. Use scale for small adjustments. The quadrilateral needs unequal radii.
 # Source: https://artofproblemsolving.com/community/c4305847
 # Day 4, March 6, 2025. Proposed by Ivan Chan Kai Chin.
 
@@ -26,8 +27,9 @@ B = (-2, 0)
 C = (2, 0)
 ell = line(B, C)
 ellName = text(homothety(C, B, -0.38), "ℓ") [label_angle=270, label_dist=8]
-k = param(0.6, 0.94, 0.75)
-O_1 = homothety(rotate(C, B, 90), B, k) [color=blue, layers=centres]
+scale = param(0.6, 0.94, 0.75)
+O_1 = on(ray(B, homothety(rotate(C, B, 90), B, scale)), 1) [color=blue, layers=centres]
+k = ratio(B, O_1, B, C)
 O_2 = homothety(rotate(B, C, -90), C, 1 / (4 * k)) [color=blue, layers=centres]
 ω_1 = circle(O_1, B) [color=blue]
 ω_2 = circle(O_2, C) [color=blue]

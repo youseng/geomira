@@ -10,7 +10,7 @@ A = (-2, 0)
 B = (2, 0)
 E = (-2, 3)
 C = translate(B, A, E)
-D = translate(midpoint(C, E), A, E)
+D = on(segment(translate(C, A, E), translate(E, A, E)), 1/2) # Move D parallel to CE, keeping the pentagon strictly convex. Both triangulations are preserved.
 q = polygon(A, B, C, D, E)
 s_1 = segment(C, E) [color=gray]
 s_2 = segment(A, C) [color=blue, layers=first]

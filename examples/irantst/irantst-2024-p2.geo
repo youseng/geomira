@@ -19,7 +19,7 @@ H = foot(M, line(B, I)) [label_angle=5, label_dist=11]
 ih = segment(I, H) [color=gray]
 K = intersect(line(M, H), line(A, C)) [label_angle=130, label_dist=15]
 mk = segment(M, K) [color=gray]
-w = circumcircle(A, B, C) [color=blue]
+w = circle(M, B) [color=blue]
 F = intersect(ray(I, K), w, near(K))
 fi = segment(F, I) [color=blue]
 S = intersect(line(F, H), w, other(F))

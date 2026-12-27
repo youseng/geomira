@@ -19,7 +19,7 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 H = orthocenter(A, B, C)
-D = divide(B, C, 43/100) [label_angle=240, label_dist=10]
+D = on(segment(B, C), 43/100) [label_angle=240, label_dist=10]
 u = circumcircle(A, B, D) [color=gray]
 v = circumcircle(A, C, D) [color=gray]
 E = intersect(v, line(A, B), other(A))

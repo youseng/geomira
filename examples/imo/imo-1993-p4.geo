@@ -14,30 +14,36 @@ ax = segment(A, X) [color=gray, dash=dashed]
 bx = segment(B, X) [color=gray, dash=dashed]
 cx = segment(C, X) [color=gray, dash=dashed]
 
+# For each triple use the first side if both other lengths fit on it.
+# Otherwise compare only the second with the third. Its line stays defined
+# when the two test points coincide because the midpoint is joined to an endpoint.
+# The vertex off the line is the first with a nonzero perpendicular.
+# The centroid height is one third of the minimum altitude.
+
 # m(ABC)
-l_1 = otherwise(line(intersect(segment(A, B), circle(A, C), near(B)), intersect(segment(A, B), circle(B, C), near(A))), otherwise(line(intersect(segment(B, C), circle(B, A), near(C)), intersect(segment(B, C), circle(C, A), near(B))), line(C, A))) [hidden]
-V_1 = otherwise(homothety(centroid(A, B, C), foot(circumcenter(A, B, C), l_1), 3), A) [hidden]
+l_1 = otherwise(line(A, midpoint(intersect(segment(A, B), circle(A, C), near(B)), intersect(segment(A, B), circle(B, C), near(A)))), otherwise(line(B, intersect(segment(B, C), circle(B, dist(C, A)), near(C))), otherwise(line(C, A), line(A, B)))) [hidden]
+V_1 = otherwise(on(line(A, foot(A, l_1)), 0), otherwise(on(line(B, foot(B, l_1)), 0), C)) [hidden]
 H_1 = foot(V_1, l_1) [hidden]
-m_1 = dist(V_1, H_1)
+m_1 = otherwise(3*dist(centroid(A, B, C), l_1), 0)
 h_1 = otherwise(segment(V_1, H_1), l_1) [color=purple, width=2]
 
 # m(ABX)
-l_2 = otherwise(line(intersect(segment(A, B), circle(A, X), near(B)), intersect(segment(A, B), circle(B, X), near(A))), otherwise(line(intersect(segment(B, X), circle(B, A), near(X)), intersect(segment(B, X), circle(X, A), near(B))), line(X, A))) [hidden]
-V_2 = otherwise(homothety(centroid(A, B, X), foot(circumcenter(A, B, X), l_2), 3), A) [hidden]
+l_2 = otherwise(line(A, midpoint(intersect(segment(A, B), circle(A, X), near(B)), intersect(segment(A, B), circle(B, X), near(A)))), otherwise(line(B, intersect(segment(B, X), circle(B, dist(X, A)), near(X))), otherwise(line(X, A), line(A, B)))) [hidden]
+V_2 = otherwise(on(line(A, foot(A, l_2)), 0), otherwise(on(line(B, foot(B, l_2)), 0), X)) [hidden]
 H_2 = foot(V_2, l_2) [hidden]
-m_2 = dist(V_2, H_2)
+m_2 = otherwise(3*dist(centroid(A, B, X), l_2), 0)
 h_2 = otherwise(segment(V_2, H_2), l_2) [color=blue, width=2]
 
 # m(AXC)
-l_3 = otherwise(line(intersect(segment(A, X), circle(A, C), near(X)), intersect(segment(A, X), circle(X, C), near(A))), otherwise(line(intersect(segment(X, C), circle(X, A), near(C)), intersect(segment(X, C), circle(C, A), near(X))), line(C, A))) [hidden]
-V_3 = otherwise(homothety(centroid(A, X, C), foot(circumcenter(A, X, C), l_3), 3), A) [hidden]
+l_3 = otherwise(line(A, midpoint(intersect(segment(A, X), circle(A, C), near(X)), intersect(segment(A, X), circle(X, C), near(A)))), otherwise(line(X, intersect(segment(X, C), circle(X, dist(C, A)), near(C))), otherwise(line(C, A), line(A, X)))) [hidden]
+V_3 = otherwise(on(line(A, foot(A, l_3)), 0), otherwise(on(line(X, foot(X, l_3)), 0), C)) [hidden]
 H_3 = foot(V_3, l_3) [hidden]
-m_3 = dist(V_3, H_3)
+m_3 = otherwise(3*dist(centroid(A, X, C), l_3), 0)
 h_3 = otherwise(segment(V_3, H_3), l_3) [color=teal, width=2]
 
 # m(XBC)
-l_4 = otherwise(line(intersect(segment(X, B), circle(X, C), near(B)), intersect(segment(X, B), circle(B, C), near(X))), otherwise(line(intersect(segment(B, C), circle(B, X), near(C)), intersect(segment(B, C), circle(C, X), near(B))), line(C, X))) [hidden]
-V_4 = otherwise(homothety(centroid(X, B, C), foot(circumcenter(X, B, C), l_4), 3), X) [hidden]
+l_4 = otherwise(line(X, midpoint(intersect(segment(X, B), circle(X, C), near(B)), intersect(segment(X, B), circle(B, C), near(X)))), otherwise(line(B, intersect(segment(B, C), circle(B, dist(C, X)), near(C))), otherwise(line(C, X), line(X, B)))) [hidden]
+V_4 = otherwise(on(line(X, foot(X, l_4)), 0), otherwise(on(line(B, foot(B, l_4)), 0), C)) [hidden]
 H_4 = foot(V_4, l_4) [hidden]
-m_4 = dist(V_4, H_4)
+m_4 = otherwise(3*dist(centroid(X, B, C), l_4), 0)
 h_4 = otherwise(segment(V_4, H_4), l_4) [color=red, width=2]

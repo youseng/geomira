@@ -8,7 +8,7 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
-D = intersect(segment(B, C), rotate(ray(A, C), A, -angle(A, B, C)))
+D = apply(inversion(circle(C, A)), B)
 a = segment(A, D) [color=gray]
 K = intersect(perp(A, line(A, C)), perp_bisector(A, I)) [hidden]
 ω = circle(K, A) [color=blue, label="ω", label_angle=180, label_dist=8]

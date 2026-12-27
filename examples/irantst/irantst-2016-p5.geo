@@ -4,6 +4,8 @@
 # A semicircle and a bisected segment
 # Source: https://artofproblemsolving.com/community/c6h1268851p6622204
 
+# Keep D inside triangle CBH and W between B and C.
+
 # Test 1, day 2, problem 5.
 
 A = (-4, 0)
@@ -19,12 +21,12 @@ M = midpoint(A, D) [label=""]
 P = intersect(line(B, D), line(C, H))
 bp = segment(B, P) [color=gray]
 ad = line(A, D) [color=teal]
-w = diameter_circle(B, D) [hidden]
-W = intersect(w, segment(C, B), other(B)) [hidden]
+W = foot(D, B, C) [hidden]
 s = arc(B, W, D) [color=blue, label="ω", label_angle=225, label_dist=11]
 Q = tangent_point(P, s, same_side(W, line(B, D)))
 pq = segment(P, Q) [color=blue]
 cq = line(C, Q) [color=purple]
 X = intersect(cq, ad) [hidden]
+w = diameter_circle(B, D) [hidden]
 
 claim X on s

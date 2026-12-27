@@ -4,6 +4,8 @@
 # Two angle averages in a parallelogram
 # Source: https://web.evanchen.cc/exams/TSTST-2022.pdf
 
+# Use the displayed counterclockwise order. Reverse both turn signs if the order is reversed.
+
 A = (-4, 0)
 B = (4, 0)
 D = (0.5, 7.75)
@@ -13,10 +15,8 @@ ac = segment(A, C) [color=gray, dash=dashed]
 bd = segment(B, D) [color=gray, dash=dashed]
 α = (angle(A, D, B)+angle(A, C, B))/2
 β = (angle(D, C, A)+angle(D, B, A))/2
-M = midpoint(A, B) [hidden]
-N = midpoint(D, A) [hidden]
-U = rotate(divide(M, B, cos(α)/sin(α)), M, 90) [hidden]
-V = rotate(divide(N, A, cos(β)/sin(β)), N, 90) [hidden]
+U = intersect(perp_bisector(A, B), rotate(line(A, B), A, 90 - α)) [hidden]
+V = intersect(perp_bisector(D, A), rotate(line(D, A), D, 90 - β)) [hidden]
 E = intersect(circle(U, A), segment(C, D), near(C))
 F = intersect(circle(V, D), segment(B, C), near(B))
 ae = segment(A, E) [color=teal]

@@ -12,8 +12,9 @@ abc = polygon(A, B, C)
 I = incenter(A, B, C) [hidden]
 D = foot(I, B, C) [label_angle=195, label_dist=8]
 w = circle(I, D) [color=gray]
-K = intersect(bisector(B, A, C), segment(B, C))
-M = intersect(line(A, K), Ω, other(A))
+h_0 = line(A, I) [hidden]
+K = intersect(h_0, segment(B, C))
+M = intersect(h_0, Ω, other(A))
 am = segment(A, M)
 u = circumcircle(D, K, M) [color=blue]
 J = excenter(A, B, C) [hidden]

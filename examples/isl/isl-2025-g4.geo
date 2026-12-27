@@ -5,10 +5,11 @@
 
 M = (-2, 0)
 N = (2, 0)
-Ω = circle(M, 3) [color=blue, label="Ω"]
-Γ = circle(N, 24/5) [color=teal, label="Γ"]
-A = intersect(Ω, Γ, orient(+))
-B = intersect(Ω, Γ, other(A))
+# Choose A off MN with 0 < MA < NA. Both circles then share A.
+A = (-1.755, 2.9899790969169)
+Ω = circle(M, A) [color=blue, label="Ω"]
+Γ = circle(N, A) [color=teal, label="Γ"]
+B = reflect(A, line(M, N))
 m = line(M, N) [color=gray]
 C = intersect(m, Ω, far_from(N))
 D = intersect(m, Γ, far_from(M))

@@ -26,11 +26,10 @@ I = incenter(A, B, C)
 S_b = intersect(Ω, perp_bisector(A, C), opposite_side(B, line(A, C)))
 S_c = intersect(Ω, perp_bisector(A, B), opposite_side(C, line(A, B)))
 N_a = intersect(Ω, perp_bisector(B, C), same_side(A, line(B, C)))
-R = radius(Ω)
-b = dist(S_b, line(A, B))
-c = dist(S_c, line(A, C))
-U = homothety(O, S_b, b / (R + b - dist(O, line(A, B)))) [layers=centres]
-V = homothety(O, S_c, c / (R + c - dist(O, line(A, C)))) [layers=centres]
+T_b = intersect(line(S_b, S_c), line(A, B)) [hidden]
+T_c = intersect(line(S_b, S_c), line(A, C)) [hidden]
+U = intersect(line(O, S_b), perp(T_b, line(A, B))) [layers=centres]
+V = intersect(line(O, S_c), perp(T_c, line(A, C))) [layers=centres]
 ω_b = circle(U, S_b) [color=teal, label="ω_b"]
 ω_c = circle(V, S_c) [color=purple, label="ω_c", label_angle=180, label_dist=7]
 X = intersect(ω_b, ω_c, orient(+)) [label="", width=2]

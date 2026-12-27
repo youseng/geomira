@@ -4,6 +4,8 @@
 # The antipodes of A in two circles
 # Source: https://www.scribd.com/document/1045360268/IRN-Booklet-2025
 
+# The similarity sends B to X_B, T_C to T_B and X_C to C.
+
 # Exam 1, problem 5.
 
 # 2025 Team Selection Test, p. 16.
@@ -21,12 +23,10 @@ T_B = intersect(line(B, I), w, other(B))
 T_C = intersect(line(C, I), w, other(C))
 bt = segment(B, T_B) [color=gray]
 ct = segment(C, T_C) [color=gray]
-U = circumcenter(A, C, D) [hidden]
-V = circumcenter(A, B, D) [hidden]
-u = circle(U, A) [color=blue]
-v = circle(V, A) [color=teal]
-X_B = reflect(A, U)
-X_C = reflect(A, V)
+u = circumcircle(A, C, D) [color=blue]
+v = circumcircle(A, B, D) [color=teal]
+X_B = reflect(A, center(u))
+X_C = reflect(A, center(v))
 ax_b = segment(A, X_B) [color=blue, dash=dashed]
 ax_c = segment(A, X_C) [color=teal, dash=dashed]
 btc = polygon(B, T_C, X_C) [color=teal]

@@ -29,8 +29,6 @@ a = tangent(U, k) [hidden]
 b = tangent(V, k) [hidden]
 c = tangent(W, k) [hidden]
 d = tangent(T, k) [hidden]
-K = intersect(a, c) [hidden]
-L = intersect(b, d) [hidden]
 
 A = intersect(d, a)
 B = intersect(a, b)
@@ -41,22 +39,16 @@ q = polygon(A, B, C, D)
 O = circumcenter(A, B, D) [hidden]
 R = dist(O, A)
 r = dist(I, U)
-# Each pair of tangents scales the incircle about its intersection.
-# Choose internal contact with Γ and avoid the third side.
-x = power(K, k)
-z = power(K, Γ)
-y = power(I, Γ) - z - x - r * r + 2 * R * r
-s = (-y - sqrt(y * y - 4 * x * z))/(2 * x)
-P = homothety(I, K, s) [hidden]
-ω_1 = circle(P, s * r) [color=blue, label="ω_1", label_angle=225, label_dist=11]
-f = power(L, k)
-h = power(L, Γ)
-g = power(I, Γ) - h - f - r * r + 2 * R * r
-t = (-g - sqrt(g * g - 4 * f * h))/(2 * f)
-Q = homothety(I, L, t) [hidden]
-ω_2 = circle(Q, t * r) [color=teal, label="ω_2", label_angle=90, label_dist=11]
+# Inward parallel offsets of AB and AD by Γ’s radius.
+j = parallel(divide(U, I, R/r), a) [hidden]
+m = parallel(divide(T, I, R/r), d) [hidden]
+# Equal signed distances and the no-intersection half-plane.
+P = intersect(perp_bisector(U, W), parabola(O, j), same_side(U, perp_bisector(U, T))) [hidden]
+Q = intersect(perp_bisector(T, V), parabola(O, m), same_side(T, perp_bisector(U, T))) [hidden]
+ω_1 = circle(P, foot(P, a)) [color=blue, label="ω_1", label_angle=225, label_dist=11]
+ω_2 = circle(Q, foot(Q, d)) [color=teal, label="ω_2", label_angle=90, label_dist=11]
 l = radical_axis(ω_1, ω_2) [color=purple, layers=result]
-M = intersect(Γ, perp_bisector(B, D), same_side(A, line(B, D))) [label="M"]
+M = arc_midpoint(B, A, D) [label="M"]
 
 bd = segment(B, D) [color=gray, layers=base]
 axis = perp_bisector(B, D) [color=gray, dash=dashed, layers=base]
@@ -81,3 +73,5 @@ p4 = segment(O, M) [color=orange, layers=lengths]
 
 p5 = segment(P, foot(P, A, D)) [color=purple, layers=avoid]
 p6 = segment(A, D) [color=purple, width=2, layers=avoid]
+
+assume convex(A, B, C, D)

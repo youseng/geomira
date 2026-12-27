@@ -19,13 +19,13 @@
 
 A = (-1.8, -4)
 D = (-1.8, 1) [label_angle=125, label_dist=6]
-B = homothety(rotate(D, A, -90), A, 0.5)
-C = rotate(A, D, 153)
+B = on(ray(A, rotate(D, A, -90)), 0.5)
+C = on(circle(D, A), 63)
 p = polygon(A, B, C, D)
 m = mark_right(B, A, D)
 u = mark_segment(A, D)
 v = mark_segment(D, C)
-E = homothety(C, B, 0.68) [color=teal]
+E = on(segment(B, C), 0.68) [color=teal]
 F = intersect(line(D, E), line(B, rotate(A, B, -angle(D, E, C)))) [color=teal]
 df = segment(D, F) [color=teal]
 bf = segment(B, F) [color=teal]

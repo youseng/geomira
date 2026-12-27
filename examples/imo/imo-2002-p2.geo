@@ -14,10 +14,10 @@ m = perp_bisector(A, O) [hidden]
 E = intersect(m, ω, along(-))
 F = intersect(m, ω, other(E))
 cef = polygon(C, E, F) [color=blue]
-D = intersect(perp_bisector(A, B), ω, opposite_side(C, line(A, B)))
+D = arc_midpoint(ω, A, B)
 ad = segment(A, D) [color=teal]
 ac = segment(A, C)
-g = parallel(O, line(A, D)) [color=teal]
+g = parallel(O, ad) [color=teal]
 J = intersect(g, ac)
 
 claim J = incenter(C, E, F)

@@ -8,7 +8,9 @@ B = (-4, 0)
 C = (4, 0)
 abc = polygon(A, B, C)
 X = on(segment(B, C), 0.61)
-Y = intersect(segment(C, A), rotate(line(A, B), X, -60))
-Z = rotate(Y, X, 60)
+# Keep ABC acute. The quotient is +1 for counterclockwise ABC and -1 for its reflection.
+θ = 60*(90-dangle(B, A, C))/(90-angle(B, A, C))
+Y = intersect(segment(C, A), rotate(segment(A, B), X, -θ))
+Z = rotate(Y, X, θ)
 q = polygon(X, Y, Z) [color=teal]
 I = incenter(A, B, C)

@@ -18,7 +18,7 @@
 B = (-4, 0)
 C = (4, 0)
 J = midpoint(B, C) [layers=foot]
-A = rotate(divide(J, C, 5/2), J, 90)
+A = on(perp(J, line(J, C)), 5/2)
 abc = polygon(A, B, C)
 D = midpoint(A, C)
 γ = circumcircle(A, B, D) [color=blue, label="γ", label_angle=65, label_dist=20]

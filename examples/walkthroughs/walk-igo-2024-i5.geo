@@ -25,13 +25,11 @@ trapezoid = polygon(A, B, C, D)
 ac = segment(A, C) [color=gray]
 bd = segment(B, D) [color=gray]
 P = intersect(ac, bd)
-I = incenter(P, D, C) [hidden]
-U = reflect(A, line(D, I)) [hidden]
-V = reflect(B, line(C, I)) [hidden]
+
 u = circumcircle(A, P, D) [color=teal]
 v = circumcircle(B, P, C) [color=blue]
-D' = intersect(line(D, U), u, other(D))
-C' = intersect(line(C, V), v, other(C))
+D' = intersect(reflect(line(A, D), bisector(P, D, C)), u, other(D))
+C' = intersect(reflect(line(B, C), bisector(P, C, D)), v, other(C))
 dd = segment(D, D') [color=teal]
 cc = segment(C, C') [color=blue]
 Y = intersect(line(C', A), v, other(C'))

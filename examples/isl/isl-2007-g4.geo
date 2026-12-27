@@ -12,7 +12,7 @@ w = circumcircle(B, C, D) [color=blue]
 # F is a numerical placement. Recheck after dragging.
 # Move F such that dist(F, line(D, C)) = 0 and E on w
 F = (5.77200187265876, 4)
-l = line(A, F) [color=teal, label="ℓ"]
+l = line(A, F) [color=teal, label="ℓ", label_angle=90, label_dist=9]
 G = intersect(l, line(B, C))
 E = circumcenter(F, G, C)
 s_1 = segment(C, G) [color=gray]

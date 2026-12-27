@@ -5,6 +5,8 @@
 # Source: https://artofproblemsolving.com/community/c6h3805518p37651117
 # Test 2, Day 4, Problem 23. Lines ℓ₁ and ℓ₂ correspond to P₁ and P₂, respectively.
 
+# Move two distinct points on Γ. Each pair gives one member W of S. At a vertex use the distinct feet to define its Simson line.
+
 @layer projections
 A = (2.1, 2.9)
 B = (-4, -2)
@@ -23,16 +25,16 @@ Z_1 = foot(P_1, A, B) [color=blue, label="", layers=projections]
 X_2 = foot(P_2, B, C) [color=teal, label="", layers=projections]
 Y_2 = foot(P_2, C, A) [color=teal, label="", layers=projections]
 Z_2 = foot(P_2, A, B) [color=teal, label="", layers=projections]
-ay = segment(A, Y_1) [color=gray, layers=projections]
-cy = segment(C, Y_2) [color=gray, layers=projections]
-px_1 = segment(P_1, X_1) [color=blue, dash=dashed, opacity=0.66, layers=projections]
-py_1 = segment(P_1, Y_1) [color=blue, dash=dashed, opacity=0.66, layers=projections]
-pz_1 = segment(P_1, Z_1) [color=blue, dash=dashed, opacity=0.66, layers=projections]
-px_2 = segment(P_2, X_2) [color=teal, dash=dashed, opacity=0.66, layers=projections]
-py_2 = segment(P_2, Y_2) [color=teal, dash=dashed, opacity=0.66, layers=projections]
-pz_2 = segment(P_2, Z_2) [color=teal, dash=dashed, opacity=0.66, layers=projections]
-g_1 = line(X_1, Y_1) [color=blue, width=2]
-g_2 = line(X_2, Y_2) [color=teal, width=2]
+ay = otherwise(segment(A, Y_1), segment(A, C)) [color=gray, layers=projections]
+cy = otherwise(segment(C, Y_2), segment(C, A)) [color=gray, layers=projections]
+px_1 = otherwise(segment(P_1, X_1), otherwise(segment(P_1, Y_1), segment(P_1, Z_1))) [color=blue, dash=dashed, opacity=0.66, layers=projections]
+py_1 = otherwise(segment(P_1, Y_1), otherwise(segment(P_1, X_1), segment(P_1, Z_1))) [color=blue, dash=dashed, opacity=0.66, layers=projections]
+pz_1 = otherwise(segment(P_1, Z_1), otherwise(segment(P_1, X_1), segment(P_1, Y_1))) [color=blue, dash=dashed, opacity=0.66, layers=projections]
+px_2 = otherwise(segment(P_2, X_2), otherwise(segment(P_2, Y_2), segment(P_2, Z_2))) [color=teal, dash=dashed, opacity=0.66, layers=projections]
+py_2 = otherwise(segment(P_2, Y_2), otherwise(segment(P_2, X_2), segment(P_2, Z_2))) [color=teal, dash=dashed, opacity=0.66, layers=projections]
+pz_2 = otherwise(segment(P_2, Z_2), otherwise(segment(P_2, X_2), segment(P_2, Y_2))) [color=teal, dash=dashed, opacity=0.66, layers=projections]
+g_1 = otherwise(line(X_1, Y_1), line(X_1, Z_1)) [color=blue, width=2]
+g_2 = otherwise(line(X_2, Y_2), line(X_2, Z_2)) [color=teal, width=2]
 W = intersect(g_1, g_2) [color=purple, label=""]
 n_1 = text(homothety(X_1, W, 1.75), "ℓ₁") [color=blue, label_angle=135, label_dist=11]
 n_2 = text(homothety(Z_2, W, 1.8), "ℓ₂") [color=teal, label_angle=119, label_dist=17]
