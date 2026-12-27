@@ -18,6 +18,6 @@ I = intersect(f, line(B, E))
 K = intersect(line(C, I), b)
 s_1 = segment(A, E) [color=gray, dash=dashed]
 s_2 = segment(B, E) [color=purple]
-s_3 = segment(C, K) [color=purple]
+s_3 = segment(C, I) [color=purple]
 
 claim I = incenter(K, A, B)

@@ -71,6 +71,7 @@ export interface PlacementInfo {
 // can span two pages. The entries below are the earlier starts on page two.
 const olderSecondPages = new Set([
   'imo-1960-p7',
+  'imo-1966-p6',
   'imo-1986-p4',
   'imo-1988-p5',
   'imo-1989-p4',

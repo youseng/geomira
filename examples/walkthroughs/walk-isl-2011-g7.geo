@@ -27,10 +27,10 @@ D = intersect(tangent_from(C, ω, orient(-)), tangent_from(E, ω, orient(+)))
 F = intersect(tangent_from(E, ω, orient(-)), tangent_from(A, ω, orient(+)))
 q = polygon(A, B, C, D, E, F)
 J = foot(B, C, D)
-K = intersect(perp(B, line(D, F)), line(E, O))
+s_2 = line(E, O) [color=gray, dash=dashed]
+K = intersect(perp(B, line(D, F)), s_2)
 L = foot(K, D, E)
 s_1 = segment(D, F) [color=gray, dash=dashed]
-s_2 = segment(E, K) [color=gray, dash=dashed]
 s_3 = segment(C, J) [color=gray, dash=dashed]
 s_4 = segment(E, L) [color=gray, dash=dashed]
 s_5 = segment(B, J) [color=blue]

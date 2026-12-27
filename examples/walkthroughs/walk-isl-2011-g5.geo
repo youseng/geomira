@@ -13,18 +13,19 @@
 @view again [layers=main,-target,-both,connectors,-result] [ask="The homothety sends M to I. Its images of DI and EI are the parallels through F and G. Where does I go?"] [note="The image lines are FP and GP by definition. Thus I goes to P. A point and its next two images under the same homothety lie on a line through the centre. Hence M, I, P are collinear."]
 @view check [layers=main,target,-both,-connectors,result] [ask="M, I, P lie on the line K, I, T. What do these collinearities give when AE and BD are parallel?"] [note="For finite T we have T on KP. If T is at infinity, KP has the common direction of AE and BD. To check KP exists, write vector AD as AF + FD, a positive combination of FC and FG. Similarly BE points between GC and GF. Thus P is inside CFG while K is outside the circle."]
 # Two extended bisectors and a pair of tangents
+# Keep the tangents at A and B nonparallel. The three target lines may be parallel.
 
 A = (-4, 0)
 B = (4, 0)
-C = (-1, 6)
+C = (-1.5, 2.5)
 abc = polygon(A, B, C)
 I = incenter(A, B, C)
 ω = circumcircle(A, B, C) [color=blue, label="ω", label_dist=10]
 D = intersect(line(A, I), ω, other(A))
 E = intersect(line(B, I), ω, other(B))
-F = intersect(line(D, E), line(A, C))
+F = intersect(line(D, E), line(A, C)) [label_angle=270, label_dist=8]
 G = intersect(line(D, E), line(B, C))
-P = intersect(parallel(F, line(A, D)), parallel(G, line(B, E))) [label_angle=30, label_dist=11]
+P = intersect(parallel(F, line(A, D)), parallel(G, line(B, E))) [label_angle=45, label_dist=6]
 K = intersect(tangent(A, ω), tangent(B, ω))
 s_1 = segment(A, D) [color=gray]
 s_2 = segment(B, E) [color=gray]
