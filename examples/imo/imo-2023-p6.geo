@@ -9,8 +9,8 @@ C = (4, 0)
 A = rotate(C, B, 60)
 abc = polygon(A, B, C)
 
-A_1 = on(segment(midpoint(B, C), A), 7/100) [label_angle=225, label_dist=5]
-B_1 = on(segment(midpoint(C, A), B), 39/200) [label_angle=45, label_dist=12]
+A_1 = on(segment(midpoint(B, C), A), 3/100) [label_angle=225, label_dist=5]
+B_1 = on(segment(midpoint(C, A), B), 6/25) [label_angle=45, label_dist=12]
 M = midpoint(A, B) [hidden]
 γ = 480 - angle(B, A_1, C) - angle(C, B_1, A)
 C_1 = divide(M, C, 1/(sqrt(3)*tan(γ/2))) [label_angle=155, label_dist=30]

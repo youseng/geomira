@@ -2,7 +2,7 @@
 @writeup "## IMO 1963 P3\n\nIn an $n$-gon all of whose interior angles are equal, the lengths of consecutive sides satisfy the relation $a_1\\ge a_2\\ge\\cdots\\ge a_n$. Prove that $a_1=a_2=\\cdots=a_n$.\n"
 @title "IMO 1963 P3"
 # Consecutive side lengths of an equiangular polygon
-# This example has six sides. Choose ratios in (0, 1] for consecutive sides.
+# This representative has six sides. Choose ratios in (0, 1] for consecutive sides.
 # The chain is a polygon only if G returns to A. Check closure before comparing lengths.
 
 A = (-2, 3.5) [label=""]
