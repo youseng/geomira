@@ -46,10 +46,10 @@ it.each([
   'compares each diagonal with both adjacent sides at every vertex in %s',
   (id, cycle) => {
     const d = trial(id);
-    d.convex([...cycle]);
+    d.convex(Array.from(cycle));
     const vertex = (i: number) => cycle.charAt((i + cycle.length) % cycle.length);
     let count = 0;
-    for (const [i, a] of [...cycle].entries()) {
+    for (const [i, a] of Array.from(cycle).entries()) {
       for (let j = 2; j < cycle.length - 1; j++) {
         const b = vertex(i + j);
         const left = d.angle(vertex(i - 1), a, b);

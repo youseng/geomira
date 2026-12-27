@@ -6,7 +6,7 @@ it.each([
   [107, 84.90830040880188, 1.35],
   [23, -84.90830040880188, 1.35],
   [107, 180, 2],
-  [107, 0.5729601824818274, 0.01],
+  [107, (360 * Math.asin(0.01 / 2)) / Math.PI, 0.01],
 ])('China TST 2017 P28 keeps the chord length with A at %d and sweep %d', (A, X, length) => {
   const d = trial('chinatst-2017-p28', { A, X });
   d.cyclicOrder('ω', 'A', 'B', 'C', 'D');
@@ -76,8 +76,9 @@ it('Iran TST 2016 P3 keeps all sixteen side contacts beyond the old upper bound'
   d.convex(['A', 'B', 'C', 'D']);
   const cells = { u: 'APOS', v: 'BQOP', w: 'CROQ', z: 'DSOR' };
   for (const [circle, vertices] of Object.entries(cells)) {
-    d.convex([...vertices]);
-    d.tangentSides(d.circle(circle), [...vertices]);
+    const boundary = Array.from(vertices);
+    d.convex(boundary);
+    d.tangentSides(d.circle(circle), boundary);
   }
   d.collinear('A', 'C', 'T');
   d.collinear('P', 'Q', 'T');

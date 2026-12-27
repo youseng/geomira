@@ -34,7 +34,7 @@ it('China TST 2021 P12 translates and turns the equilateral cover at any positiv
     inside.convex(['P', 'Q', 'R'], v);
     expect(reading(inside, 'excess' + v)).toBeCloseTo(0, 8);
   }
-  expect(Math.max(...[...'ABC'].map((v) => reading(d, 'excess' + v)))).toBeGreaterThan(0.1);
+  expect(Math.max(...['A', 'B', 'C'].map((v) => reading(d, 'excess' + v)))).toBeGreaterThan(0.1);
 });
 
 it('China TST 2021 P23 normalizes a free convex pentagon and reflects it about an exterior center', () => {
@@ -45,10 +45,10 @@ it('China TST 2021 P23 normalizes a free convex pentagon and reflects it about a
     X: '(0,1)',
     M: '(-2,-2)',
   });
-  d.convex([...'ABCDE']);
-  expect(area(d, [...'ABCDE'])).toBeCloseTo(1, 8);
+  d.convex(['A', 'B', 'C', 'D', 'E']);
+  expect(area(d, ['A', 'B', 'C', 'D', 'E'])).toBeCloseTo(1, 8);
   for (const p of 'ABCDE') d.midpoint('M', p, p + "'");
-  d.convex([...'ABCDE'].map((p) => p + "'"));
+  d.convex(['A', 'B', 'C', 'D', 'E'].map((p) => p + "'"));
   expect(reading(d, 'orderGap')).toBeGreaterThan(0);
 });
 
@@ -81,7 +81,7 @@ it('China TST 2021 P23 covers both hull orders of a unit triangle', () => {
     ['(0,0)', 4],
   ] as const) {
     const d = trial(id, { M });
-    expect(area(d, [...'ABC'])).toBeCloseTo(1, 8);
+    expect(area(d, ['A', 'B', 'C'])).toBeCloseTo(1, 8);
     expect(reading(d, 'hull')).toBeCloseTo(h, 8);
   }
 });
@@ -89,7 +89,7 @@ it('China TST 2021 P23 covers both hull orders of a unit triangle', () => {
 it('China TST 2021 P23 includes a centrally symmetric unit polygon', () => {
   const id = 'chinatst-2021-p23--parallelogram';
   const d = trial(id, { M: '(0.5,0.5)' });
-  expect(area(d, [...'ABCD'])).toBeCloseTo(1, 8);
+  expect(area(d, ['A', 'B', 'C', 'D'])).toBeCloseTo(1, 8);
   expect(reading(d, 'hull')).toBeCloseTo(1, 8);
   const k = trial(id, { M: '(0,0)' });
   expect(reading(k, 'hull')).toBeCloseTo(3, 8);
@@ -125,7 +125,7 @@ it('China TST 2023 P15 tests an arbitrary off-diagonal point in both boundary or
   }
   for (const P of ['(0.28,0.47)', '(0.74,0.57)']) {
     const d = trial(id, { A: '(0,1)', B: '(0,0)', C: '(1,0)', D: '(1,1)', P });
-    d.convex([...'ABCD'], 'P');
+    d.convex(['A', 'B', 'C', 'D'], 'P');
     for (const p of 'ABCD') {
       d.ordered(p, 'P', p + "'");
       const { x, y } = d.point(p + "'");
@@ -147,9 +147,9 @@ it.each([
     const d = trial(id, { J: 1.3, H: '(-0.86,0.04)', K: '(-0.79,0.08)', P: 29, X: 49 });
     d.lengthIs('P', 'Q', 1);
     d.lengthIs('X', 'Y', Math.cos((angle * Math.PI) / 180));
-    for (const v of unit) d.convex([...outer], v);
+    for (const v of unit) d.convex(Array.from(outer), v);
     for (const v of target) {
-      d.convex([...outer], v + "'");
+      d.convex(Array.from(outer), v + "'");
       const before = d.vector('V', v),
         after = d.vector('K', v + "'");
       expect(before.x).toBeCloseTo(after.x, 8);
@@ -164,7 +164,7 @@ it.each([
 
 it('USA TSTST 2018 P9 permits a nonconvex polygon with a disconnected overlap', () => {
   const d = trial('tstst-2018-p9--notched-polygon', { θ: 90 });
-  const vertices = [...'ABCDEFGH'];
+  const vertices = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
   expect(area(d, vertices)).toBeCloseTo(1, 8);
   expect(
     area(

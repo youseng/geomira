@@ -41,12 +41,13 @@ it.each([
 ])('counts each side and diagonal exactly once in %s', (id, names) => {
   if (!id || !names) throw new Error('Missing polygon');
   const d = trial(id, { B: '(-2,-2.5)' });
-  d.convex([...names]);
+  const vertices = Array.from(names);
+  d.convex(vertices);
   let p = 0,
     s = 0;
   const n = names.length;
-  for (const [i, a] of [...names].entries())
-    for (const [j, b] of [...names].entries())
+  for (const [i, a] of vertices.entries())
+    for (const [j, b] of vertices.entries())
       if (i < j) {
         if (j === i + 1 || j - i === n - 1) p += d.length(a, b);
         else s += d.length(a, b);
@@ -121,7 +122,7 @@ it('detects lost containment independently of the area ratio in ISL 2009 G5', ()
 it('uses exact supporting lines for each free octagon orientation in ISL 2009 G5', () => {
   for (const U of ['(5,0)', '(5,1)']) {
     const d = trial('isl-2009-g5--supports', { U });
-    const vertices = [...'ABCDEFGH'];
+    const vertices = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
     d.convex(vertices, 'O');
     const enclosure = ['W', 'X', 'Y', 'Z'];
     d.convex(enclosure, 'O');
