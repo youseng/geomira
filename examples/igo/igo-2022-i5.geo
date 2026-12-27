@@ -28,7 +28,10 @@ qm = segment(Q, M) [color=teal]
 qn = segment(Q, N) [color=teal]
 me = line(M, E) [color=purple]
 nf = line(N, F) [color=purple]
-T = intersect(me, nf)
+# The direct similarity from AB to EF gives a candidate even when ME and NF coincide.
+T = spiral(O, A, B, E, F)
 l = perp_bisector(C, D) [color=gray, dash=dashed]
 
+claim on(T, me)
+claim on(T, nf)
 claim on(T, l)

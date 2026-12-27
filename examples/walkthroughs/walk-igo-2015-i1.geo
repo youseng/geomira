@@ -15,8 +15,8 @@
 
 O = (0, 0) [hidden]
 ω = circle(O, 5) [color=blue]
-P = on(ω, 206)
-A = on(ω, 162)
+P = on(ω, 187)
+A = on(ω, 162) [label_angle=25, label_dist=16]
 B = on(ω, 71)
 Q = intersect(perp(A, line(P, A)), perp_bisector(P, B))
 s_1 = segment(P, A)

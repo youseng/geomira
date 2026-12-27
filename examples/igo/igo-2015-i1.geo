@@ -5,7 +5,7 @@
 
 O = (0, 0) [hidden]
 ω = circle(O, 5) [color=blue]
-P = on(ω, 206)
+P = on(ω, 187)
 A = on(ω, 162)
 B = on(ω, 71)
 Q = intersect(perp(A, line(P, A)), perp_bisector(P, B))
