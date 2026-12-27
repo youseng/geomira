@@ -75,7 +75,6 @@ export class HandoutLayers {
 
   private reconcile(layout: PortableHandout, before: Document, after: Document) {
     const synced = syncLayers(layout, after, before);
-    let restored = false;
     const sections = synced.sections.map((s, i) => {
       const prior = layout.sections[i];
       if (s.kind !== 'diagram' || prior?.kind !== 'diagram') return s;
@@ -87,9 +86,9 @@ export class HandoutLayers {
       diagram.set(before.layers, prior.layers);
       const layers = diagram.get(after.layers);
       if (!layers || sameLayers(s.layers, layers)) return s;
-      restored = true;
       return { ...s, layers };
     });
+    const restored = sections.some((section, i) => section !== synced.sections[i]);
     return restored ? { ...synced, sections } : synced;
   }
 
