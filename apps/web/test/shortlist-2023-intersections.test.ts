@@ -47,6 +47,7 @@ it.each(['isl-2023-g8', 'imo-2023-p6'])(
     for (const size of [
       { width: 390, height: 664 },
       { width: 390, height: 415 },
+      { width: 390, height: 192 }, // Phone with the Write-up panel expanded.
       { width: 720, height: 480 },
     ]) {
       const span = Math.min(size.width, size.height);
