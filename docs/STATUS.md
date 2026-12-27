@@ -16,7 +16,6 @@
 
 - Four manual pictures are retaken (`pin`, `recipe-steps`, `number`, `phone`). The other pictures that include the palette still show the old one beside their figure. The text of the pages is up to date.
 - Firefox and WebKit are not installed on the machine that ran the checks below. Only CI covers them.
-- The baselines and `apps/web/public/screenshots/main-desktop.png` still show the old palette. They are taken from the CI render of this branch.
 
 ### Known bugs
 
@@ -36,19 +35,21 @@ All under [ADR-0315](adr/0315-palette-families.md). Checks that a tool exists, i
 - `apps/web/test/discovery-commands.test.tsx`: two searches follow the families.
 - `apps/web/e2e/helpers.ts`: `tool()` opens the menu when the button shows another tool.
 - `apps/web/e2e/`: `flows-findtools`, `palette-workspace`, `workspace-layout`, `flows-centers`, `flows-projective`, `flows-design`, `design-mobile`, `discovery-interface` and `placement-notes` specs, for the new places and names.
+- Baselines from the CI render ([GUI review](https://github.com/youseng/geomira/actions/runs/52057831386), `fef85063`, artifact `17955438703`): `public-layout` desktop and phone, `flows-design` main and claims, `design-mobile` phone. Only the phone one was over its limit. The others passed under the limit of 1 % while showing the old palette, so they are replaced too. No limit changes. The drawings in them are the same. `apps/web/public/screenshots/main-desktop.png` is the exact `public-layout` desktop image, SHA-256 `c19485121448b52a7dc78620b6103fe0a3518c7c13da65e2619c1ccc7af64e09`.
 
 ### Acceptance command output
 
 - `pnpm typecheck`, `pnpm lint` and `pnpm depcruise` passed.
 - `pnpm exec vitest run --shard=1/2` `Test Files 496 passed (496)`, `Tests 4341 passed (4341)`
 - `pnpm exec vitest run --shard=2/2` `Test Files 496 passed (496)`, `Tests 6538 passed (6538)`
-- `pnpm rules`: `test-count: 10879 tests, floor 4863`. All rules passed but `add-only`, which could not run in a shallow clone.
-- Public build, Chromium desktop, phone and file: 999 passed, 9 failed. Six are the machine's failures above, two are the `public-layout` baselines, one is `release-download`, whose packaging step was not run.
+- `pnpm rules`: `test-count: 10879 tests, floor 4863`, `add-only: frozen tests compared with run-16c, 0 violation(s)`. All six rules passed.
+- `pnpm verify` in CI on `fef85063`: `Test Files 992 passed (992)`, `Tests 10879 passed (10879)`, coverage 95.55 % of statements.
+- Public build, Chromium desktop, phone and file: 999 passed, 9 failed. Six are the machine's failures above, two are the `public-layout` baselines, one is `release-download`, whose packaging step was not run here.
 - Internal build, design, flows, palette, workspace and drawer suites: 238 passed, 6 failed. Three are baselines, two are the machine's, and the last named a button that is now in a menu. That test is updated and passes.
 
 ### Requests
 
-- Please try the new palette on a classroom laptop and a phone before merging. The families and their order are one table in `packages/editor/src/tool-families.ts`.
+- Please try the new palette on a classroom laptop and a phone. The families and their order are one table in `packages/editor/src/tool-families.ts`.
 
 ## Malaysian classroom walkthroughs (ADR-0314) • ACCEPTED
 
