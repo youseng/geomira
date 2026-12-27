@@ -167,3 +167,40 @@ test('an export edit lasts until its own claim changes and the dialog explains t
     '3. Write-up: Second',
   ]);
 });
+
+test('the recovered handout stays out of debug reports and PNG metadata', async ({ page }) => {
+  await openApp(page, './index.html');
+  await expectSavedFigure(page);
+  await load(page, drawing);
+  await expectSavedFigure(page, 'Two claims');
+  await write(page, 'Solution in the editor');
+  const { button, dialog, close } = await handout(page);
+  await dialog.getByLabel('Figure caption').fill('Solution in the caption');
+  await button('Add write-up').click();
+  await dialog.getByLabel('Section Markdown').fill(marker);
+  await close();
+  await page.reload();
+  await expectSavedFigure(page, 'Two claims');
+  const privateCopy = await save(page);
+  for (const field of ['@handout', 'Solution in the editor', 'Solution in the caption', marker])
+    expect(privateCopy).toContain(field);
+  const privateFields = /@handout|@writeup|Solution in the|Hint for the coach/u;
+
+  await page.getByRole('button', { name: 'More actions', exact: true }).click();
+  await page.getByRole('button', { name: 'Debug report', exact: true }).click();
+  const report = page.getByRole('dialog', { name: 'Debug report' });
+  const text = await report.getByRole('textbox').inputValue();
+  expect(text).toContain('s = segment(P, Q)');
+  expect(text).not.toMatch(privateFields);
+  await page.keyboard.press('Escape');
+  await expect(report).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'PNG', exact: true }).click();
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: /^Download .*\.png$/u }).click();
+  const png = await readFile(await (await pending).path(), 'utf8');
+  expect(png).toContain('GEOMIRA');
+  expect(png).toContain('s = segment(P, Q)');
+  expect(png).not.toMatch(privateFields);
+});
