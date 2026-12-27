@@ -32,7 +32,7 @@ export const SECOND_INTERSECTION: ToolUI = anyOrder(
     [
       { pick: 'curve', prompt: 'first curve' },
       { pick: 'curve', prompt: 'second curve' },
-      P('the common point you know'),
+      P('known point'),
     ],
     'The other common point of two curves through a known one (exact, no square root).',
   ),

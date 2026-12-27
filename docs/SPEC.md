@@ -300,6 +300,12 @@ their clamped position (ADR-0319).
 
 ### 7.1 Points satisfying a condition
 
+For a distance ratio on the segment joining the foci, the primary name in
+the default all-solutions construction follows the internal division even
+as the ratio crosses one. The exterior division is outside the segment.
+Explicit selectors and branch keys on other carriers keep their usual
+meaning (ADR-0321).
+
 If the single representative of a near tangency misses the incidence tolerance on a
 support, a conditional point reports ambiguity. When Move such that tests equality,
 preserve the original domain and compare without common literal shifts or nonzero
@@ -756,6 +762,13 @@ Asymptote planning uses an explicit stack for dependencies across objects. Expan
 commands preserves each helper and the first available name for it (ADR-0319).
 
 ## 15. Web app
+Touch and panels (ADR-0320). A tap or hold on a fixed point can select it or
+open its properties. A drag refusal requires actual movement. Choose among
+coincident points using drag eligibility, including locks. Limit the side
+panel width using the active palette width and the minimum canvas column.
+Preserve a manually positioned viewport on rotation. Resize a fitted view
+on phones and tablets to keep the construction visible.
+
 User manual (ADR-0297). Publish static pages in `docs/` with an offline search index.
 More actions and Help open the manual alongside the current draft. Generate reference
 entries from the public tool and keyboard catalogs, registered functions, numbered
@@ -854,6 +867,13 @@ findings, longer derivations and angle converses, tested identifications, folded
 short consequences in order (ADR-0110, ADR-0114). Each checked statement offers evidence,
 a reason, highlighting and one undoable edit. Bind searches, follow-up actions and positions
 to the original construction, claims, assumptions and request (ADR-0106).
+
+Viewing a special position or branch fix projects that draft's values, claim
+colours and measurements together. Explicit Fit frames the preview. Its
+verdicts cannot colour another preview or the original figure. Closing the
+view restores the original readout. Tests and edits still target the source
+document until the author adopts the result (ADR-0322).
+
 The separate Claims panel with local/global tests and counterexample documents remains internal (ADR-0065). While objects are selected a selection bar offers what can be done to all of
 them in one click (ADR-0060), with colour, line style and the tools they start (ADR-0275). Command bar with registry autocomplete (several statements separated by `;` are one edit,
 ADR-0061); shortcuts and help

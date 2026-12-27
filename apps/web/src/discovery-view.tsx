@@ -26,13 +26,18 @@ export function useDiscoveryCanvas(
   // The canvas part only: a job's progress reports do not re-render the page.
   const snap = useSyncExternalStore(discovery.subscribe, discovery.getCanvas, discovery.getCanvas);
   const view = snap.view !== null && sameFigure(snap.view.source.doc, doc) ? snap.view : null;
-  const shown = useMemo(() => {
-    if (view === null) return scene;
+  const draft = useMemo(() => {
+    if (view === null) return null;
     const c = evalContextFor(view.doc);
     const values = evaluate(view.doc, store.env.registry, FloatField, c.ok ? c.ctx : { scale: 0 });
-    return buildScene(view.doc, values.values, store.env.registry);
-  }, [view, scene, store]);
-  return { scene: shown, highlight: view?.objects ?? snap.highlight, view };
+    return {
+      doc: view.doc,
+      label: view.label,
+      values,
+      scene: buildScene(view.doc, values.values, store.env.registry),
+    };
+  }, [view, store]);
+  return { scene: draft?.scene ?? scene, highlight: view?.objects ?? snap.highlight, view, draft };
 }
 
 /** The banner over the canvas while a draft is viewed. */

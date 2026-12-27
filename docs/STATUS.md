@@ -1,5 +1,54 @@
 # STATUS
 
+## Olympiad construction and solver checks (ADR-0319 to ADR-0322) • NOT ACCEPTED
+
+### Done
+
+- Choose the point under the pointer and preserve the intended selection while dragging or inspecting overlapping points → `gestures-coincident.test.ts`, `gesture-derived.test.ts`, `olympiad-picking.spec.ts` and `choice-free-motions.test.ts`.
+- Check assumptions, polygon winding, angles, incidence and distances at difficult scales → `precision-screen.test.ts`, `convex-winding.test.ts`, `translation-resolution.test.ts`, `angle-resolution.test.ts`, `angle-derived-range.test.ts`, `incidence-resolution.test.ts` and `metric-precision.test.ts`.
+- Preserve a segment's internal ratio point across symmetry and check the accuracy of Move → `segment-ratio-branch.test.ts`, `condition-tangency.test.ts`, `move-straight.test.ts`, `move-scale.test.ts` and `move-preview-accuracy.spec.ts`.
+- Keep the fitted view and tool controls usable on phones and tablets → `responsive-fit-mobile.spec.ts`, `responsive-panel-mobile.spec.ts`, `responsive-sheet-mobile.spec.ts` and `rotate-controls-mobile.spec.ts`.
+- Match discovery measurements and claim results to the previewed figure and restore the original on close → `claim-draft.test.ts` and `flows-draft.spec.ts`.
+- Avoid overflowing the stack when exporting deep constructions and preserve archive scroll positions as diagrams load → `asy-long-chain.test.ts` and `archive-images-about-page.spec.ts`.
+
+### Not done
+
+The checks cover numeric results for individual figures. They do not establish a theorem for all positions.
+
+### Known bugs
+
+No unresolved failures identified in the examples below. A poorly conditioned figure can yield an inconclusive result or an unavailable snap.
+
+### Uncertain
+
+The touch checks use browser emulation. A physical keyboard or browser toolbar can further limit the drawing area.
+
+### Changed frozen tests
+
+None. All regression tests for these changes are in new files.
+
+### Acceptance command output
+
+Local focused checks of numerical conditions, edits and preview state
+
+```text
+ Test Files  5 passed (5)
+      Tests  63 passed (63)
+
+ Test Files  8 passed (8)
+      Tests  54 passed (54)
+```
+
+Desktop and mobile Chromium checks of selection, Move, archive links and responsive controls
+
+```text
+  16 passed (18.9m)
+```
+
+### Requests
+
+None.
+
 ## Saved handout layouts and page breaks (ADR-0318) • ACCEPTED
 
 ### Done

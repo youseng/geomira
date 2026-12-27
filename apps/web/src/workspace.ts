@@ -70,6 +70,18 @@ export function withUsed(
   const family = toolFamily(id);
   return family === undefined || used[family] === id ? used : { ...used, [family]: id };
 }
+function panelLayout(prefs: WorkspacePrefs, view: ReturnType<typeof windowSize>) {
+  // Match workspace.css: the open palette and a 300 px minimum drawing column.
+  const paletteWidth = prefs.toolNames ? 196 : 124;
+  const fitPanel = (width: number) => panelWidth(width, view.width, paletteWidth + 300);
+  const style: CSSProperties & Record<string, string> = {
+    '--sidebar-width': `${String(fitPanel(prefs.width))}px`,
+    '--palette-width': `${String(paletteWidth)}px`,
+    '--workspace-height': `${String(view.height)}px`,
+  };
+  return { style, fitPanel };
+}
+
 export function useWorkspace() {
   const [prefs, setPrefs] = useState(readWorkspace);
   const [pan, setPan] = useState(false);
@@ -106,16 +118,11 @@ export function useWorkspace() {
     });
   }, []);
   const { togglePin, toggleNames } = useToggles(setPrefs);
-  const style: CSSProperties & Record<string, string> = {
-    '--sidebar-width': `${String(panelWidth(prefs.width, view.width))}px`,
-    '--palette-width': prefs.toolNames ? '196px' : '124px',
-    '--workspace-height': `${String(view.height)}px`,
-  };
   return {
     prefs,
     update,
     view,
-    style,
+    ...panelLayout(prefs, view),
     pan,
     setPan,
     guide,

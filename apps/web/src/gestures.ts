@@ -91,6 +91,7 @@ type Mode =
       last: Vec2;
       moved: boolean;
       readonly drag: boolean;
+      readonly refusal: string | null;
       /** The label dragged (ADR-0049), or null: the drag (if any) moves a point. */
       readonly grab: Grab | null;
       /** What a press that drags nothing does when it moves: pan, or draw the selection box. */
@@ -196,8 +197,11 @@ export class Gestures {
     const s = this.store.current();
     // A right (or middle) press drags nothing: it pans, or opens the style card (ADR-0062).
     const moving = s.tool === 'move' && press !== 'right' && press !== 'pan';
-    const target = moving ? dragTarget(display, q, s, press === 'present') : undefined;
-    const point = target !== undefined && this.store.apply({ kind: 'dragStart', id: target.id }).ok;
+    const target = moving
+      ? dragTarget(display, q, this.store, press === 'present', touch)
+      : undefined;
+    const point =
+      typeof target === 'object' && this.store.apply({ kind: 'dragStart', id: target.id }).ok;
     const grab = moving && !point && press !== 'present' ? this.grabLabel(q, display) : null;
     const drag = point || grab !== null;
     const empty = moving && press === 'left' && this.box !== null ? 'box' : 'pan';
@@ -208,6 +212,7 @@ export class Gestures {
       last: q,
       moved: false,
       drag,
+      refusal: typeof target === 'string' ? target : null,
       grab,
       empty,
       menu,
@@ -247,6 +252,8 @@ export class Gestures {
     }
     if (!m.moved && distance(q, m.start) < CLICK_SLOP) return;
     this.stopHold();
+    if (!m.moved && !m.drag && m.refusal !== null)
+      this.store.setNotice({ tone: 'refusal', text: m.refusal });
     m.moved = true;
     if (m.drag && m.grab !== null) {
       const at = { x: q.x - m.grab.dx, y: q.y - m.grab.dy };

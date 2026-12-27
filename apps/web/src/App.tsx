@@ -7,6 +7,7 @@ import { PointDialog } from './ConditionDialog';
 import { MoveSuchThat } from './MoveSuchThat';
 import { TraceTool } from './TraceTool';
 import { ClaimFeedback } from './claim-results';
+import { DraftReadout } from './discovery-readout';
 import { placementIssue } from './contest-placement';
 import { PlacementWarning } from './PlacementWarning';
 import { DialogView } from './DialogView';
@@ -90,7 +91,8 @@ function StyleCardView({ app }: { app: AppState }) {
 
 function PanelView({ app }: { app: AppState }) {
   const { store, snap } = app.page;
-  const { doc, values, drag } = snap.state;
+  const { doc, values } = app.draft ?? snap.state;
+  const { drag } = snap.state;
   const { registry } = store.env;
   const issue = useMemo(() => placementIssue(doc, registry, values), [doc, registry, values]);
   const warning = issue && <PlacementWarning issue={issue} store={store} dragging={!!drag} />;
@@ -214,7 +216,9 @@ function Editor({ app }: { app: AppState }) {
           />
           <StageFooter app={app} />
         </Stage>
-        <PanelView app={app} />
+        <DraftReadout.Provider value={app.draft}>
+          <PanelView app={app} />
+        </DraftReadout.Provider>
         {app.phone && <ToolFinder app={app} />}
         <StyleCardView app={app} />
         <ToolCardView tools={app.tools} workspace={app.workspace} />

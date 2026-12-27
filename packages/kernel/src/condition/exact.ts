@@ -65,6 +65,12 @@ function piece<T>(
   }
   return undefined;
 }
+function pairFor<T>(F: Field<T>, h: Line<T> | Circle<T>, s: Line<T> | Circle<T>, ctx: EvalContext) {
+  if (h.kind === 'line')
+    return s.kind === 'line' ? lineLinePair(F, h, s, ctx) : lineCirclePair(F, h, s, ctx, true);
+  return s.kind === 'line' ? lineCirclePair(F, s, h, ctx, false) : circleCirclePair(F, h, s, ctx);
+}
+
 export function exactPath<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Value<T> {
   const [desc, a, b, k, h, key, t] = args;
   if (
@@ -98,22 +104,18 @@ export function exactPath<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalCo
       ? s
       : unresolved();
   if (!h || (h.kind !== 'line' && h.kind !== 'circle') || s.kind === 'point') return unresolved();
-  const pair =
-    h.kind === 'line'
-      ? s.kind === 'line'
-        ? lineLinePair(F, h, s, ctx)
-        : lineCirclePair(F, h, s, ctx, true)
-      : s.kind === 'line'
-        ? lineCirclePair(F, s, h, ctx, false)
-        : circleCirclePair(F, h, s, ctx);
+  const pair = pairFor(F, h, s, ctx);
   if ('kind' in pair) return unresolved();
   const count = pair.count();
   if (typeof count !== 'number') return unresolved();
   const list = pair.list(count);
   if ('kind' in list) return unresolved();
-  if (s.kind === 'line' && h.kind === 'line' && ratioSlot(slot, kind, role, h, true) > 0)
+  const index = ratioSlot(F, slot, kind, role, h, s.kind === 'line', a, b);
+  if (index === undefined || (s.kind === 'line' && h.kind === 'line' && index > 0))
     return unresolved();
-  const found = list.find((c) => slot < 0 || c.side === 0 || c.side === (slot % 2 === 0 ? -1 : 1));
+  const found = list.find(
+    (c) => index < 0 || c.side === 0 || c.side === (index % 2 === 0 ? -1 : 1),
+  );
   if (!found) return unresolved();
   if (
     (kind === 'angle' || kind === 'perpendicular' || kind === 'parallel') &&

@@ -1,4 +1,5 @@
 import { type Field } from '@geomira/num/field';
+import { FloatField } from '@geomira/num/float-field';
 import type { EvalContext, ExampleArg, ToolSpec, Signature } from '../tool';
 import { numbersOf, undef, type Value } from '../value';
 import { exactMember, exactPath } from './exact';
@@ -80,10 +81,15 @@ function path(args: readonly Value<number>[], ctx: EvalContext): Value<number> {
   if (f?.kind !== 'point' || g?.kind !== 'point' || anchor?.kind !== 'point')
     return undef('Invalid condition reference points.');
   const loc = makeLocus(kind, a, b, k, third, ctx, h.kind === 'string' ? undefined : h);
+  const key =
+    mode === 'all'
+      ? ratioSlot(FloatField, slot.v, kind, role, h, loc.parts[0]?.kind === 'line', a, b)
+      : slot.v;
+  if (key === undefined) return undef('Inactive branch: no solution on this branch.');
   const res = solve(
     loc,
     h.kind === 'string' ? undefined : h,
-    ratioSlot(slot.v, kind, role, h, mode === 'all' && loc.parts[0]?.kind === 'line'),
+    key,
     {
       mode,
       anchor,

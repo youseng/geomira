@@ -5,6 +5,19 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### Inspect special positions (ADR-0322)
+
+- In Discovery, **View** updates the diagram, claim colours and measurements together. **Fit** brings the moved points into view. **Close view** restores the original readout.
+
+### Keep the internal angle bisector through a drag (ADR-0321)
+
+- On segment BC the point Q with BQ / QC = AB / AC keeps its name and connections as A moves through the isosceles position. This also works in previously saved constructions.
+
+### Touch controls and panel sizing (ADR-0320)
+
+- Tap or hold a constructed point without getting a drag warning. Drag an unlocked point out from under a locked point at the same location.
+- Keep panel controls within reach on tablets, refit an automatically fitted drawing on rotation and show the angle and current step together on phones.
+
 ### Pick points and check constructions in crowded figures (ADR-0319)
 
 - Search the manual by problem number and stay at the requested row as its screenshots load.

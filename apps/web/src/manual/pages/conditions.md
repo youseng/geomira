@@ -16,6 +16,8 @@ P lies on segment BC such that PA = PB, show locus
 
 The perpendicular bisector of AB crosses segment BC at P. In **Text**, Geomira has written definitions for the paths and the chosen member. Drag A. P follows the crossing until it leaves the segment. If the statement allows the extension, use `line BC`.
 
+For an internal angle bisector, enter `Q on segment BC such that BQ/QC = AB/AC`, then `r = segment(A,Q)`. Drag A across the perpendicular bisector of BC. Q passes through the midpoint and keeps its name. Use the segment when you want only the internal division. The full line can have a second solution outside BC.
+
 ![Equidistant point P on BC with the perpendicular bisector of AB drawn](../manual/equidistant.png 'The path is visible because Show locus was checked. The chosen member follows the moving vertices.')
 
 ## Choose the locus and branch

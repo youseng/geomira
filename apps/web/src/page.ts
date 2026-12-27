@@ -28,7 +28,8 @@ import { createRegistry } from '@geomira/kernel/registry';
 import { printPortable } from '@geomira/lang/portable';
 import { buildScene } from '@geomira/scene/build';
 import type { Scene } from '@geomira/scene/types';
-import { zoomViewport, type Size } from '@geomira/scene/viewport';
+import { fitViewport, zoomViewport, type Size } from '@geomira/scene/viewport';
+import { sceneBounds } from '@geomira/scene/bounds';
 import { measureFrames, type FrameTimes } from './bench';
 import { BUILD } from './build-info';
 import { browserPwa, startPwa } from './pwa-browser';
@@ -134,12 +135,15 @@ export function useFit(
   size: Size | null,
   sceneOf: () => Scene,
   views: RefObject<FittedViews>,
+  draftScene?: Scene,
 ) {
   return useCallback(() => {
     if (size === null) return;
-    const viewport = viewportFor({ doc: store.current().doc, scene: sceneOf() }, size, fitMargin());
+    const viewport = draftScene
+      ? fitViewport(sceneBounds(draftScene), size, fitMargin())
+      : viewportFor({ doc: store.current().doc, scene: sceneOf() }, size, fitMargin());
     store.apply({ kind: 'viewport', viewport: views.current.add(viewport, size) });
-  }, [size, store, sceneOf, views]);
+  }, [size, store, sceneOf, views, draftScene]);
 }
 
 /** What a keyboard shortcut does (the keymap is packages/editor's data). */

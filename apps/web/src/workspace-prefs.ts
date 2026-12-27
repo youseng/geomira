@@ -81,6 +81,6 @@ export function writeWorkspace(value: WorkspacePrefs): void {
   }
 }
 /** Reserve a usable canvas and palette before allowing the sidebar to grow. */
-export function panelWidth(width: number, viewport: number): number {
-  return Math.max(240, Math.min(width, 560, Math.max(240, viewport - 420)));
+export function panelWidth(width: number, viewport: number, reserve = 420): number {
+  return Math.max(240, Math.min(width, 560, Math.max(240, viewport - reserve)));
 }

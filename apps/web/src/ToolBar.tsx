@@ -8,6 +8,7 @@ import type { ToolUI } from '@geomira/editor/tools';
 import { OwnNumbers } from './OwnNumbers';
 import { ToolValueFields } from './ToolValueFields';
 import type { EditorStore } from './store';
+import './tool-controls-phone.css';
 
 export { Palette } from './Palette';
 
@@ -66,15 +67,19 @@ function ClaimKind({ store, state }: ToolBarProps) {
 function MapOnlyField({ store, state, tool }: ToolBarProps & { tool: ToolUI }) {
   if (tool.map !== true) return null;
   return (
-    <label className="tool-value">
+    <label className="tool-value map-only" title="Build the transformation for later use">
       <input
         type="checkbox"
+        aria-label="Transformation only"
         checked={state.toolState.mapOnly === true}
         onChange={(e) => {
           store.apply({ kind: 'toolMapOnly', on: e.target.checked });
         }}
       />
-      Transformation only
+      <span className="full-label">Transformation only</span>
+      <span className="short-label" aria-hidden="true">
+        Map only
+      </span>
     </label>
   );
 }
@@ -98,8 +103,8 @@ export function ToolHint({ store, state }: ToolBarProps) {
     <div className="tool-hint">
       {state.tool === 'claim' && <ClaimKind store={store} state={state} />}
       {text && <TextInput store={store} />}
-      {tool !== undefined && <MapOnlyField store={store} state={state} tool={tool} />}
       {tool !== undefined && <ToolValueFields store={store} ts={ts} tool={tool} />}
+      {tool !== undefined && <MapOnlyField store={store} state={state} tool={tool} />}
       <OwnNumbers numbers={numbers} store={store} />
       {hasRest && (
         <button
@@ -115,12 +120,17 @@ export function ToolHint({ store, state }: ToolBarProps) {
       {cancel && (
         <button
           type="button"
-          className="tb small-tb"
+          className="tb small-tb cancel-picks"
+          aria-label="Cancel picks"
+          title="Cancel picks"
           onClick={() => {
             store.input({ kind: 'cancel' });
           }}
         >
-          Cancel picks
+          <span className="full-label">Cancel picks</span>
+          <span className="short-label" aria-hidden="true">
+            ×
+          </span>
         </button>
       )}
     </div>

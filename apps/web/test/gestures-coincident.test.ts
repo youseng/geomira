@@ -65,6 +65,23 @@ describe('coincident drag targets', () => {
     expect(print(s.current().doc)).toContain('A = (-1, 2)\nB = (0, 4)');
   });
 
+  it('can move a free dot away from a coincident locked dot', () => {
+    const { s, press } = setup('@layer fixed [locked]\nA=(-1,2)\nB=(-1,2) [layers=fixed]');
+    press(true);
+    const after = print(s.current().doc);
+    expect(after).toContain('A = (0, 4)');
+    expect(after).toContain('B = (-1, 2)');
+    expect(s.current().history.past).toHaveLength(1);
+  });
+
+  it('keeps the lock when the selected dot has no movable neighbour', () => {
+    const { s, press } = setup('@layer fixed [locked]\nA=(-1,2) [layers=fixed]', 'A');
+    press(true);
+    expect(s.getSnapshot().notice?.text).toContain('locked');
+    expect(s.current().history.past).toHaveLength(0);
+    expect(print(s.current().doc)).toContain('A = (-1, 2)');
+  });
+
   it('does not grab a hidden selected vertex through its visible feet', () => {
     const { s, press } = setup(TRIANGLE.replace('A=(-1,2)', 'A=(-1,2) [hidden]'), 'A');
     const before = print(s.current().doc);
