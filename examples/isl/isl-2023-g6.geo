@@ -17,14 +17,12 @@ P = intersect(line(A, B), Γ, other(A))
 Q = intersect(line(A, C), Γ, other(A))
 M = reflect(D, B)
 N = reflect(D, C)
-a_0 = line(M, P) [hidden]
-b_0 = line(N, Q) [hidden]
+a_0 = line(M, P) [color=gray]
+b_0 = line(N, Q) [color=gray]
 K = intersect(a_0, b_0)
 I = intersect(a_0, Γ, other(P))
 J = intersect(b_0, Γ, other(Q))
 s_1 = segment(M, N) [color=gray]
-s_2 = segment(M, K) [color=gray]
-s_3 = segment(N, K) [color=gray]
 v = circumcircle(I, J, K) [color=purple]
 X = intersect(ray(K, A), v, other(K))
 s_4 = segment(K, X) [color=purple]

@@ -5,7 +5,7 @@
 
 A = (-5, 0)
 C = (5, 0)
-D = (1, 2)
+D = (1.6, 2.3)
 X = intersect(line(A, C), perp(D, line(A, D)))
 Y = intersect(line(A, C), perp(D, line(C, D)))
 u = intersect(perp_bisector(C, X), perp(C, line(C, rotate(X, C, -angle(C, A, D))))) [hidden]

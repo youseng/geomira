@@ -7,6 +7,7 @@
 - All 710 papers and their 637 lessons retain their titles and write-ups. The preview offers other constructions under the same paper. A choice opens and saves with its instructions → `apps/web/test/construction-variants.test.ts`, `apps/web/e2e/contest-variants.spec.ts`.
 - Corrected missing roots, forbidden side extensions, valid line extensions, symmetric inputs and reflected tangencies. Added constrained alternatives to numerical placements → `apps/web/test/contest-fidelity.test.ts`, `contest-solvers.test.ts`, `imo-branches.test.ts`, `regional-igo-repairs.test.ts` and `regional-asia-branches.test.ts`.
 - Variable polygon sizes, vectors, disjoint disks and returning paths have independent measurements → `apps/web/test/contest-families.test.ts`, `imo-families.test.ts`, `regional-igo-families.test.ts`, `regional-asia-families.test.ts` and `contest-solvers.test.ts`.
+- Extended visible lines to their defining intersections and exercised both outcomes of the ISL 2015 G7 incircle problem → `apps/web/test/contest-strokes.test.ts`, `shortlist-2023-intersections.test.ts` and `imo-strokes.test.ts`.
 - At exact slider endpoints the numeric check samples toward the interior. Existing tolerances and invalid base cases are unchanged → `packages/claims/test/slider-ends.test.ts`.
 
 ### Not done
@@ -29,6 +30,7 @@ See [ADR-0316](adr/0316-construction-fidelity.md).
 - `apps/web/test/contest-claims.ts` records the two incidences of ISL 2006 G6, including the coincident-line case, both roots in ISL 2010 G1 and a product for ISL 2016 G3.
 - `apps/web/test/lesson-parameters.test.ts` exercises the former positions under the two adaptive angle controls and adds wider samples.
 - `apps/web/test/regional-igo-2020.test.ts` follows the booklet's y and z labels in Elementary 3.
+- `apps/web/test/historical-index.test.ts` puts IMO 1966 P6 on page two of the linked English paper and checks both questions.
 - `apps/web/test/regional-labels.test.ts` adds five sizes for 152 Shortlist entries and every alternative, and checks presentation framing on ISL 2010 G7.
 
 ### Acceptance command output

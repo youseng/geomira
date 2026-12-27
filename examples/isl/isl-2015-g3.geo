@@ -11,12 +11,12 @@ H = foot(C, A, B)
 D = on(parallel(reflect(A, H), line(C, H)), -2/5)
 P = intersect(line(B, D), line(C, H))
 s_1 = segment(C, H) [color=gray]
-s_2 = segment(A, D) [color=gray]
+s_2 = line(A, D) [color=gray]
 s_3 = segment(B, P) [color=gray]
 U = foot(D, C, B) [hidden]
 ω = arc(B, U, D) [color=blue, label="ω"]
 Q = tangent_point(P, ω, same_side(C, line(B, D)))
 s_4 = segment(P, Q) [color=teal]
-s_5 = segment(C, Q) [color=teal]
+s_5 = line(C, Q) [color=teal]
 
 claim on(intersect(CQ, AD), ω)

@@ -117,6 +117,24 @@ interval, with both exterior ray pairs still checked in the drawing. Keep
 B, C, D and E convex and in their stated order around T. The method never
 uses the target circle.
 
+## Keeping line crossings visible
+
+The incidence value and the visible stroke are checked separately. For
+ISL 2015 G3 draw the full lines through AD and CQ. For ISL 2022 G5 show
+the three supporting lines, including the parts outside the triangle. For
+ISL 2023 G6 reuse MP and NQ all the way to the second intersections.
+
+ISL 2015 G7 has a finite example with T = PQ ∩ RS. The alternate construction
+keeps the parallel case without requiring a finite T. To see why it works,
+write u, v, w, z for OU, OV, OW, OZ and let c and s be the cosine and sine
+of half the crossing angle. The bisectors at P are perpendicular, so P
+lies on the circle with diameter UV. Projecting U and V on OP gives
+OP = uc + vs. The other three distances are OQ = wc + vs, OR = wc + zs
+and OS = uc + zs. Parallelism requires OP · OS = OR · OQ. Subtracting
+gives (u − w)c((u + w)c + (v + z)s) = 0. All factors except u − w are
+positive. Reflecting U in O gives precisely this branch, with V and Z still
+independent. AC is constructed separately and its direction checked.
+
 ## Consequences
 
 The same paper can have several views of its hypotheses without adding search

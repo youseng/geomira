@@ -6,10 +6,10 @@
 A = (0, 6)
 B = (-4, 0)
 C = (4, 0)
+s_a = line(B, C) [color=gray, dash=dashed]
+s_b = line(C, A) [color=gray, dash=dashed]
+s_c = line(A, B) [color=gray, dash=dashed]
 abc = polygon(A, B, C)
-s_a = line(B, C) [hidden]
-s_b = line(C, A) [hidden]
-s_c = line(A, B) [hidden]
 X_1 = on(s_a, -3/10)
 Y_1 = on(s_b, 1/2)
 a = line(X_1, Y_1) [color=blue, label="ℓ₁"]

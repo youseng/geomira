@@ -8,7 +8,9 @@ B = (-5, 0)
 C = (5, 0)
 abc = polygon(A, B, C)
 D = on(segment(A, B), 3/5)
-E = intersect(segment(A, C), circumcircle(B, C, D), other(C))
+@layer ring [visible=false]
+aux = circumcircle(B, C, D) [color=orange, dash=dashed, layers=ring]
+E = intersect(segment(A, C), aux, other(C))
 w = circumcircle(A, D, E) [color=gray]
 X = intersect(segment(B, C), w, near(B))
 Y = intersect(segment(B, C), w, other(X))
