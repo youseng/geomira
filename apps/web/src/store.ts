@@ -152,7 +152,7 @@ export class EditorStore {
       open();
       return;
     }
-    void store
+    void this
       .retrySaving()
       .then((saved) => {
         if (intent !== this.switchIntent) return;
