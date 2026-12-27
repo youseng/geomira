@@ -43,6 +43,30 @@ function printed(store: EditorStore) {
   return draft.sections.flatMap((s) => (s.kind === 'writing' && s.visible ? [s.source] : []));
 }
 
+it('transfers the first source edit and the original audience together exactly once', async () => {
+  const { store, input, layout } = await fixture('hide');
+  input.change('');
+  input.change(merged);
+  const pending = input.takePending();
+  if (!pending) throw new Error('Missing initial write-up change');
+  expect(input.takePending()).toBeUndefined();
+  expect(pending.source).toBe(answer);
+  expect(printed(store)).toEqual([]);
+  input.change(pending.source, pending.layout);
+  expect(store.document().handout).toEqual(layout);
+  expect(printed(store)).toEqual(['Problem']);
+});
+
+it('drops a pending edit on opening another file or editing the audience', async () => {
+  const { store, input } = await fixture('hide');
+  input.change(merged);
+  store.setHandout(undefined);
+  expect(input.takePending()).toBeUndefined();
+  input.change(answer);
+  store.openText('A = (3,1)', 'example');
+  expect(input.takePending()).toBeUndefined();
+});
+
 it.each(['hide', 'omit'] as const)(
   'keeps both parts of a restricted answer out on a split (%s)',
   async (mode) => {

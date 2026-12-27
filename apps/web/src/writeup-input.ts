@@ -38,6 +38,17 @@ export class WriteUpInput {
     return { session: this.session, handout, handoutNotice };
   }
 
+  /** The temporary textarea's native undo stack disappears when CodeMirror
+   * replaces it. Transfer that draft as one edit in the same document. */
+  takePending() {
+    const current = this.current();
+    const before = this.start;
+    this.end();
+    if (!before || before.writeUp === current.writeUp) return undefined;
+    const { handout, handoutNotice, writeUp } = before;
+    return { source: writeUp, layout: { session: this.session, handout, handoutNotice } };
+  }
+
   change(source: string, restore?: WritingCheckpoint) {
     const current = this.current();
     if (restore?.session === this.session) {

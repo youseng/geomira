@@ -95,6 +95,13 @@ Undo, layer exposure and image loss. In a browser
 the deletion warning identified the affected view and print section.
 Canceling left the student drawing unchanged.
 
+The [internal browser run](https://github.com/youseng/geomira/actions/runs/52132345750/job/161202030570) caught a divider edit in the temporary text box before the full write-up editor loaded. Opening the preview replaced the text box and lost the Undo history. The editor now transfers this draft and its original audience as one edit. The slow-load regression in `handout-editor-startup.spec.ts` exercises the handoff. The local run of writing, session and visibility tests produced
+
+```text
+ Test Files  4 passed (4)
+      Tests  51 passed (51)
+```
+
 Initial local runs
 
 ```
