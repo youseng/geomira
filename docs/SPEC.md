@@ -93,7 +93,8 @@ from `createRegistry()`, passed as a parameter, never a singleton; tests may bui
   limit its magnitude to EPS/2 so the closed endpoint remains unambiguous.
   The original figure is always checked first (ADR-0316).
   A numeric decision requires a representable nominal movement at relevant coordinates.
-  If the step rounds away, report ill-conditioning. A positive numeric circle or pencil
+  When the step rounds away the finder can still use an exact result over Q
+  within the usual bit budget. Otherwise report ill-conditioning. A positive numeric circle or pencil
   test also requires agreement across chord pairings or incidence at the intersection
   of the best-separated lines respectively. Withhold the result on disagreement.
   Convexity requires the fan from the first vertex to fit on one open side of the
@@ -296,7 +297,9 @@ Common tangents of two circles (ADR-0045): the tiers for four, then `along(±)` 
 reflection-equivariant selector that separates the pair, then `along(±), orient(±)`.
 Local checks of apparent incidence include independent inputs in nested expressions,
 sliders and gliders on inline carriers. Check boundary gliders by moving inward from
-their clamped position (ADR-0319).
+their clamped position. Rank eligible selectors by motions of the editable
+objects. An inline coordinate in a carrier definition has no independent
+drag handle (ADR-0319).
 
 ### 7.1 Points satisfying a condition
 

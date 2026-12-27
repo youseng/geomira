@@ -2,8 +2,8 @@
  * How firmly a step-2 selector decides (choice.ts, ADR-0012): its deciding distances (of
  * the two candidates and of the witness from the deciding line) against how much each moves
  * when the figure moves as the claim tester's LOCAL regime moves it (noise of LOCAL_SIGMA ×
- * the figure's size on every free input: its diameter, as the sampler measures it, so the
- * choice does not depend on the size of the figure, ADR-0017). Each free input is moved by one such deviation, one at a time
+ * the figure's diameter, so the choice is scale-independent, ADR-0017).
+ * Move the available handles by one such deviation, one at a time
  * (a free point's x and y; a glider's parameter by the same arc or length, on a conic to first
  * order), and the figure
  * re-evaluated; a distance's deviation is the root sum of squares of its responses. The
@@ -164,15 +164,17 @@ export function localResponses(
   values: Values,
   registry: Registry,
   ctx: EvalContext,
+  purpose: 'incidence' | 'ranking' = 'incidence',
 ): Values[] {
   const d = figureDiameter(doc);
   const h = LOCAL_SIGMA * (d !== undefined && Number.isFinite(d) && d > 0 ? d : ctx.scale);
   const out: Values[] = [];
   const ev = { field: FloatField, registry: registry.forDocument(doc), values, ctx };
   for (const o of doc.objects) {
-    // A literal input inside a definition (e.g. on(segment(A, B), t)) has
-    // the same independent motion as if the carrier or parameter were named.
+    // Rank selectors by the handles a user can move on the board. For an
+    // incidence requirement, also challenge every independent nested input.
     for (const { call, path } of callsOf(o.def)) {
+      if (purpose === 'ranking' && path.length > 0) continue;
       for (const next of moved(call, ev, h)) {
         const def = replaceAt(o.def, path, () => next);
         const objects = doc.objects.map((x) => (x.id === o.id ? { ...x, def } : x));

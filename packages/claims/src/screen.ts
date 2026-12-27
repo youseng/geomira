@@ -5,10 +5,11 @@
  * ambiguous: never true or false), then the noise floor of SPEC §3.1 and, for incidence and
  * tangency, the kernel's banded gap; a small figure is judged at size 1 (ADR-0027). It is the
  * numeric rung of rungs.ts without evaluating the figure per candidate, sharing its code
- * (perturb.ts, decide.ts). A screen never confirms a fact: the finder runs the LOCAL test on
+ * (perturb.ts, decide.ts). Where the nominal perturbation rounds away, only a bounded exact
+ * check can decide the candidate. A screen never confirms a fact: the finder runs the LOCAL test on
  * the candidates the screen calls true.
  */
-import { isInexact } from '@geomira/num/field';
+import { isInexact, type Field } from '@geomira/num/field';
 import { FloatField } from '@geomira/num/float-field';
 import type { Rational } from '@geomira/num/rational';
 import { createRng, type Seed } from '@geomira/num/rng';
@@ -16,23 +17,26 @@ import { FLOOR_SAMPLES } from '@geomira/num/tolerance';
 import { evalContextFor } from '@geomira/kernel/context';
 import type { Document } from '@geomira/kernel/document';
 import { evaluate } from '@geomira/kernel/evaluate';
+import { refsOf } from '@geomira/kernel/expr';
 import type { Registry } from '@geomira/kernel/registry';
 import type { EvalContext } from '@geomira/kernel/tool';
 import { numOf, undef, type Undefined, type Value } from '@geomira/kernel/value';
-import { floatDecide, floatNdg, type Decision } from './decide';
+import { budgetField } from './budget';
+import { EXACT_BUDGET_BITS } from './constants';
+import { exactDecide, floatDecide, floatNdg, type Decision } from './decide';
 import { lostResolution, unresolved } from './coordinate-resolution';
 import { findFree, type FreeInput } from './free';
 import { argMismatch, paramAt, type ClaimKindSpec } from './kind';
 import { judgingFactor, perturbFree, scaledArgs } from './perturb';
 import { freeKey, gliderExprs } from './prepare';
-import { addProbes, closureOf } from './probes';
+import { addProbes } from './probes';
 import { drawSample } from './sampler';
 import { samplingProblem } from './sampling-domain';
 
 /** A candidate's argument: an object of the figure, or an exact literal. */
 export type ScreenArg = { readonly id: number } | { readonly lit: Rational };
 
-/** A screen's decision: the numeric rung's, or undefined objects. */
+/** A decision for screening a candidate in the current drawing. */
 export type ScreenDecision = Decision | { readonly kind: 'undefined'; readonly reason: string };
 
 export interface Screen {
@@ -46,7 +50,7 @@ export interface Screen {
   glider(input: FreeInput): Value<number> | undefined;
   /** A nearby drawing for screening. An invalid sampling domain yields no sample. */
   localSample(seed: Seed): Document | undefined;
-  /** Decides kind(args) in the current figure by the numeric rung. */
+  /** Uses the numeric rung where the perturbation is resolvable. */
   decide(kind: ClaimKindSpec, args: readonly ScreenArg[]): ScreenDecision;
   /** Dimensionless residual on the same normalized scale as the numeric rung. */
   residual(kind: ClaimKindSpec, args: readonly Value<number>[]): number;
@@ -54,16 +58,17 @@ export interface Screen {
   argValues(kind: ClaimKindSpec, args: readonly ScreenArg[]): Value<number>[] | Undefined;
 }
 
-function valuesOf(
+function valuesOf<T>(
   kind: ClaimKindSpec,
   args: readonly ScreenArg[],
-  values: ReadonlyMap<number, Value<number>>,
-): Value<number>[] | Undefined {
-  const out: Value<number>[] = [];
+  values: ReadonlyMap<number, Value<T>>,
+  field: Field<T>,
+): Value<T>[] | Undefined {
+  const out: Value<T>[] = [];
   for (const [i, a] of args.entries()) {
-    let v: Value<number>;
+    let v: Value<T>;
     if ('lit' in a) {
-      const x = FloatField.fromRational(a.lit);
+      const x = field.fromRational(a.lit);
       v = isInexact(x) ? undef('a literal beyond the double range') : numOf(x, a.lit);
     } else v = values.get(a.id) ?? undef(`object #${String(a.id)} is missing`);
     if (v.kind === 'undefined') return v;
@@ -125,10 +130,12 @@ export function* screenSteps(
     return v?.kind === 'line' || v?.kind === 'circle' ? v.kind : undefined;
   });
   const k = judgingFactor(doc, ctx);
-  const limited = precisionCheck(doc, base, ctx.scale / k);
+  const limited = limitedObjects(doc, base, ctx.scale / k);
   const rng = createRng(seed);
   const glider = (input: FreeInput) => gliderValue.get(freeKey(input.id, input.path));
   yield undefined;
+  const exact = limited.size ? exactFallback(doc, registry, ctx) : undefined;
+  if (exact) yield undefined;
   const perturbedValues: ReadonlyMap<number, Value<number>>[] = [];
   for (let i = 0; i < FLOOR_SAMPLES; i++) {
     const p = perturbFree(free, glider, doc, rng, ctx.scale / k);
@@ -136,13 +143,13 @@ export function* screenSteps(
     yield undefined;
   }
   const decide = (kind: ClaimKindSpec, args: readonly ScreenArg[]): ScreenDecision => {
-    const a = valuesOf(kind, args, base);
+    const a = valuesOf(kind, args, base, FloatField);
     if (!Array.isArray(a)) return failedInput(a.reason);
     const ndg = floatNdg(kind, a, ctx);
     if (ndg !== undefined) return ndg;
-    if (limited(args)) return unresolved();
+    if (exact && args.some((arg) => 'id' in arg && limited.has(arg.id))) return exact(kind, args);
     const others = perturbedValues.map((vs) => {
-      const p = valuesOf(kind, args, vs);
+      const p = valuesOf(kind, args, vs, FloatField);
       return Array.isArray(p) ? scaledArgs(p, k) : p;
     });
     return floatDecide(kind, { args: scaledArgs(a, k), perturbed: others }, ctx);
@@ -156,7 +163,7 @@ export function* screenSteps(
     glider,
     localSample: (draw) => localDraw(doc, free, ctx, gliderValue, draw),
     residual: (kind, args) => kind.residual(scaledArgs(args, k), ctx),
-    argValues: (kind, args) => valuesOf(kind, args, base),
+    argValues: (kind, args) => valuesOf(kind, args, base, FloatField),
   };
 }
 
@@ -166,15 +173,28 @@ function failedInput(reason: string): ScreenDecision {
     : { kind: 'undefined', reason };
 }
 
-/** Only resolve dependencies per candidate if a coordinate exceeds the screen's resolution. */
-function precisionCheck(doc: Document, base: ReadonlyMap<number, Value<number>>, size: number) {
+/** Propagate lost resolution once in construction order, before screening any candidates. */
+function limitedObjects(doc: Document, base: ReadonlyMap<number, Value<number>>, size: number) {
   const bad = new Set<number>();
   for (const [id, v] of base) if (lostResolution(v, size)) bad.add(id);
-  return (args: readonly ScreenArg[]) => {
-    if (!bad.size) return false;
-    const ids = args.flatMap((a) => ('id' in a ? [a.id] : []));
-    for (const id of closureOf(doc, ids)) if (bad.has(id)) return true;
-    return false;
+  if (bad.size) {
+    for (const o of doc.objects) if (refsOf(o.def).some((id) => bad.has(id))) bad.add(o.id);
+  }
+  return bad;
+}
+
+/** The figure is evaluated over Q once. Give each candidate its own algebra budget so
+ * exceeding it for one claim cannot affect the next. Unresolved radicals still abstain. */
+function exactFallback(doc: Document, registry: Registry, ctx: EvalContext) {
+  const construction = budgetField(EXACT_BUDGET_BITS);
+  const { values } = evaluate(doc, registry, construction.field, ctx);
+  return (kind: ClaimKindSpec, args: readonly ScreenArg[]): Decision => {
+    if (construction.exceeded()) return unresolved();
+    const b = budgetField(EXACT_BUDGET_BITS);
+    const inputs = valuesOf(kind, args, values, b.field);
+    if (!Array.isArray(inputs)) return unresolved();
+    const d = exactDecide(b.field, kind, inputs, ctx);
+    return isInexact(d) || b.exceeded() ? unresolved() : d;
   };
 }
 

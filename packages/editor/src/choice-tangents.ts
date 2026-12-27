@@ -59,7 +59,7 @@ function withRanker(
   h: ManyHelpers,
 ): Selector[] | undefined {
   const base = c.values.values;
-  const responses = localResponses(c.doc, base, c.registry, c.ctx);
+  const responses = localResponses(c.doc, base, c.registry, c.ctx, 'ranking');
   const gap = (values: Values, cands: readonly V[], id: number): number | undefined => {
     const [P, X, Y] = [values.get(id), cands[c.clicked], cands[partner]];
     if (P?.kind !== 'point' || X === undefined || Y === undefined) return undefined;

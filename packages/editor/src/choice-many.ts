@@ -260,7 +260,7 @@ function filters(c: ChoiceCtx, points: readonly number[]): Scored | undefined {
   ].filter((o) => (o.mask & want) !== 0 && o.mask !== (1 << c.cands.length) - 1);
   if (options.length === 0) return undefined;
   const base = c.values.values;
-  const responses = localResponses(c.doc, base, c.registry, c.ctx);
+  const responses = localResponses(c.doc, base, c.registry, c.ctx, 'ranking');
   const cands = new Map<Values, V[] | undefined>();
   const candsOf = (v: Values) => {
     if (!cands.has(v)) cands.set(v, v === base ? [...c.cands] : candidatesIn(c, v));

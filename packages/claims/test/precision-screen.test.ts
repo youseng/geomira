@@ -4,6 +4,26 @@ import { screenFigure } from '../src/screen';
 import { evalClaim } from '../src/eval-claim';
 import { Figure, n, q, REGISTRY } from './helpers/build';
 
+it('uses exact lengths when a translated figure loses its numeric noise floor', () => {
+  const t = 10_000_000_000;
+  const f = new Figure()
+    .point('A', t, t)
+    .point('B', t + 1, t)
+    .point('D', t, t + 1)
+    .def('C', 'rotate', 'B', 'A', n(60));
+  const s = screenFigure(f.doc, REGISTRY, 13);
+  const length = claimKind('length');
+  if ('reason' in s || !length) throw new Error('Invalid fixture');
+  const check = (u: string, v: string) => {
+    const points = ['A', 'B', u, v].map((name) => ({ id: f.id(name) }));
+    return s.decide(length, [...points, { lit: q(1) }]).kind;
+  };
+  expect(check('A', 'D')).toBe('true');
+  expect(check('B', 'D')).toBe('false');
+  expect(check('A', 'C')).toBe('ill-conditioned');
+  expect(check('A', 'D')).toBe('true');
+});
+
 it('the finder cannot infer equality when the perturbations have rounded away', () => {
   const t = 10_000_000_000;
   const f = new Figure()

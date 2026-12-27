@@ -25,6 +25,18 @@ const tangent = (text: string) => {
 };
 
 describe('the GUI checks all the independent motions of a glider', () => {
+  it('checks inline coordinates for incidence but ranks branches by editable handles', () => {
+    const s = editorOf('W=(2,-4)\nl=line((-5,1),(5,1))');
+    const { values, ctx } = s.values;
+    expect(localResponses(s.doc, values, registry, ctx)).toHaveLength(6);
+    const drags = localResponses(s.doc, values, registry, ctx, 'ranking');
+    expect(drags).toHaveLength(2);
+    for (const r of drags) expect(r.get(idOf(s, 'l'))).toEqual(values.get(idOf(s, 'l')));
+    const result = tangent(BASE + 'P=midpoint((3,1),(3,-1))');
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.reason).toContain('only by coincidence');
+  });
+
   it.each([
     'P=on(segment(O,A),1/2)',
     'P=on(segment(O,A),param(1/4,3/4,1/2))',
