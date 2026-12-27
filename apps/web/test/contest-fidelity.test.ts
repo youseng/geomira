@@ -80,3 +80,28 @@ it.each(copies('egmo-2018-p5'))('%s rejects a bisector missing the tangent circl
     expect(pt && d.figure.evaluation.values.get(pt.id)?.kind).toBe('undefined');
   }
 });
+
+it('USAMO 2015 P2 keeps T on the Q side of AB as X traverses the open segment PQ', () => {
+  for (const X of [0.05, 0.35, 0.5, 0.8, 0.95]) {
+    const d = trial('usamo-2015-p2', { X });
+    d.ordered('P', 'X', 'Q');
+    d.onCircle('ω', 'S', 'T');
+    expect(d.sameSide('A', 'B', 'Q', 'T')).toBe(true);
+    d.perpendicular('X', 'T', 'A', 'X');
+    d.midpoint('M', 'S', 'T');
+  }
+});
+
+it.each(['P', 'Q'])('USAMO 2015 P2 fixes X to segment endpoint %s in its endpoint case', (end) => {
+  const id = 'usamo-2015-p2--at-' + end.toLowerCase();
+  // An independently draggable X would leave the combined point labels behind.
+  expect(sourceOf(id)).not.toMatch(/^X = on\(/mu);
+  for (const P of [93, 116, 152]) {
+    const d = trial(id, { P });
+    expect(d.length('X', end)).toBeCloseTo(0, 9);
+    expect(d.length('S', end)).toBeCloseTo(0, 9);
+    expect(d.length('T', 'B')).toBeCloseTo(0, 9);
+    d.perpendicular('X', 'T', 'A', 'X');
+    d.midpoint('M', 'S', 'T');
+  }
+});
