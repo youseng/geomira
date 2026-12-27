@@ -20,50 +20,21 @@ import { toolInput, type ToolInput } from '@geomira/editor/machine';
 import type { EditResult } from '@geomira/editor/result';
 import { createEditor, envFor, type EditorEnv, type EditorState } from '@geomira/editor/state';
 import { emptyDocument } from '@geomira/kernel/document';
-import type { Diagnostic } from '@geomira/lang/diagnostic';
+import { parsePortable, printPortable, type PortableDocument } from '@geomira/lang/portable';
 import {
-  parsePortable,
-  printPortable,
-  type PortableDocument,
-  type PortableHandout,
-} from '@geomira/lang/portable';
-import {
-  beforeSwitch,
+  mergeSnapshot,
+  type Notice,
+  type Snapshot,
   portable,
   unpack,
   writingChange,
   type HandoutState,
 } from './session-document';
-import { syncLayers } from './handout/reconcile';
 import { partialNotice } from './recovery-open';
 import { Autosave } from './persist';
 import type { RevisionStorage } from './revision-storage';
 
-export interface Notice {
-  readonly tone: 'refusal' | 'info' | 'error';
-  readonly text: string;
-  readonly diagnostics?: readonly Diagnostic[];
-  /** A partial recovery keeps its original available for a private download. */
-  readonly originalText?: string;
-  /** Answered like a refusal by the next document edit or tool action (ADR-0029). */
-  readonly transient?: boolean;
-  /** Stays until closed, whatever its tone: a recipe's steps, a persistent refusal (ADR-0091). */
-  readonly sticky?: boolean;
-}
-
-export interface Snapshot extends HandoutState {
-  readonly state: EditorState;
-  readonly notice: Notice | null;
-  /** Increases whenever a document is opened. */
-  readonly openCount: number;
-  readonly writeUp: string;
-  readonly writeUpRevision: number;
-  /**
-   * Increases whenever the view is to fit the figure: a document opened, or a sample figure
-   * of a verdict shown (ADR-0028).
-   */
-  readonly fits: number;
-}
+export type { Notice, Snapshot } from './session-document';
 
 function errorText(e: unknown): string {
   return e instanceof Error ? `${e.name}: ${e.message}` : String(e);
@@ -144,7 +115,7 @@ export class EditorStore {
     this.saveWriting({ writeUp: source, ...writingChange(this.snap, source) });
   }
 
-  setHandout(handout: PortableHandout | undefined): void {
+  setHandout(handout: HandoutState['handout']): void {
     if (this.textDraft.presenting || (!handout && !this.snap.handout && !this.snap.handoutNotice))
       return;
     this.saveWriting({ handout, handoutNotice: '' });
@@ -168,16 +139,43 @@ export class EditorStore {
   beforeBrowse(open: () => void): void {
     if (this.textDraft.presenting) return;
     const intent = ++this.switchIntent;
-    beforeSwitch(this, open, () => intent === this.switchIntent);
+    const before = this.getSnapshot();
+    const hasWriting = !!before.writeUp || !!before.handout || before.writeUpRevision > 0;
+    if (this.writeUpComposing || (hasWriting && this.textDraft.unappliedText() !== null)) {
+      this.setNotice({
+        tone: 'info',
+        text: 'Finish the current text edit before switching documents.',
+      });
+      return;
+    }
+    if (!hasWriting) {
+      open();
+      return;
+    }
+    void store
+      .retrySaving()
+      .then((saved) => {
+        if (intent !== this.switchIntent) return;
+        if (
+          saved &&
+          this.canReplace(before) &&
+          this.textDraft.unappliedText() === null &&
+          this.autosave.getStatus().phase !== 'conflict'
+        )
+          open();
+        else
+          this.setNotice({
+            tone: 'info',
+            text: 'Your document remains open. Check its save status and retry the switch.',
+          });
+      })
+      .catch(() => {
+        this.setNotice({ tone: 'error', text: 'Saving failed. Your document remains open.' });
+      });
   }
 
   private publish(patch: Partial<Snapshot>): void {
-    const old = this.snap;
-    const handout =
-      old.handout && patch.state && patch.openCount === undefined
-        ? syncLayers(old.handout, patch.state.doc, old.state.doc)
-        : old.handout;
-    this.snap = { ...old, handout, ...patch };
+    this.snap = mergeSnapshot(this.snap, patch);
     if (patch.state !== undefined)
       this.textDraft.follow(this.snap.state.doc, patch.openCount !== undefined);
     for (const l of this.listeners) l();

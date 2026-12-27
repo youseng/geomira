@@ -5,11 +5,47 @@ import {
   type PortableHandout,
 } from '@geomira/lang/portable';
 import { checkReferences, revise, syncLayers } from './handout/reconcile';
-import type { EditorStore, Snapshot } from './store';
+import type { EditorState } from '@geomira/editor/state';
+import type { Diagnostic } from '@geomira/lang/diagnostic';
 
 export interface HandoutState {
   readonly handout?: PortableHandout | undefined;
   readonly handoutNotice?: string | undefined;
+}
+
+export interface Notice {
+  readonly tone: 'refusal' | 'info' | 'error';
+  readonly text: string;
+  readonly diagnostics?: readonly Diagnostic[];
+  /** A partial recovery keeps its original available for a private download. */
+  readonly originalText?: string;
+  /** Answered like a refusal by the next document edit or tool action (ADR-0029). */
+  readonly transient?: boolean;
+  /** Stays until closed, whatever its tone: a recipe's steps, a persistent refusal (ADR-0091). */
+  readonly sticky?: boolean;
+}
+
+export interface Snapshot extends HandoutState {
+  readonly state: EditorState;
+  readonly notice: Notice | null;
+  /** Increases whenever a document is opened. */
+  readonly openCount: number;
+  readonly writeUp: string;
+  readonly writeUpRevision: number;
+  /**
+   * Increases whenever the view is to fit the figure: a document opened, or a sample figure
+   * of a verdict shown (ADR-0028).
+   */
+  readonly fits: number;
+}
+
+/** Reconcile layer choices on geometry edits, never across distinct documents. */
+export function mergeSnapshot(old: Snapshot, patch: Partial<Snapshot>): Snapshot {
+  const handout =
+    old.handout && patch.state && patch.openCount === undefined
+      ? syncLayers(old.handout, patch.state.doc, old.state.doc)
+      : old.handout;
+  return { ...old, handout, ...patch };
 }
 
 export function portable(
@@ -54,41 +90,4 @@ export function writingChange(snap: Snapshot, source: string): HandoutState {
     handoutNotice:
       'This write-up exceeds the saved layout limits. The handout will use its default layout.',
   };
-}
-
-/** A pending browse may finish only if this document and intent are still current. */
-export function beforeSwitch(store: EditorStore, open: () => void, current: () => boolean) {
-  const before = store.getSnapshot();
-  const hasWriting = !!before.writeUp || !!before.handout || before.writeUpRevision > 0;
-  if (store.writeUpComposing || (hasWriting && store.textDraft.unappliedText() !== null)) {
-    store.setNotice({
-      tone: 'info',
-      text: 'Finish the current text edit before switching documents.',
-    });
-    return;
-  }
-  if (!hasWriting) {
-    open();
-    return;
-  }
-  void store
-    .retrySaving()
-    .then((saved) => {
-      if (!current()) return;
-      if (
-        saved &&
-        store.canReplace(before) &&
-        store.textDraft.unappliedText() === null &&
-        store.autosave.getStatus().phase !== 'conflict'
-      )
-        open();
-      else
-        store.setNotice({
-          tone: 'info',
-          text: 'Your document remains open. Check its save status and retry the switch.',
-        });
-    })
-    .catch(() => {
-      store.setNotice({ tone: 'error', text: 'Saving failed. Your document remains open.' });
-    });
 }
