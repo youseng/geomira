@@ -5,6 +5,11 @@ docs/adr/; the test evidence is in docs/STATUS.md.
 
 ## Unreleased
 
+### Shared labels on visible layers (ADR-0323)
+
+- When the inverse of C lands on B the diagram and exports show `B/C*`. Primes you enter stay as written.
+- Coincident lines, circles and other labelled shapes now share their names too. Hiding a layer or moving the shapes apart updates the labels.
+
 ### Inspect special positions (ADR-0322)
 
 - In Discovery, **View** updates the diagram, claim colours and measurements together. **Fit** brings the moved points into view. **Close view** restores the original readout.

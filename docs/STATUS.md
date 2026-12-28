@@ -1,5 +1,54 @@
 # STATUS
 
+## Shared image labels (ADR-0323) • ACCEPTED
+
+### Done
+
+- Keep the star in `B/C*`, preserve explicit primes and combine coincident shapes in drawing order → `layer-labels.test.ts` and `opacity.test.ts`.
+- Follow layer visibility in Present and the editor, on desktop and mobile → `present-layer-labels.test.ts` and `layer-labels.spec.ts`.
+- Export the same names in SVG, TikZ and Asymptote → `shared-labels.test.ts` and `snapshots.test.ts`.
+
+### Not done
+
+Sampled traces need matching paths and gaps. Geomira does not infer a shared name from a curve fitted to the samples.
+
+### Known bugs
+
+None found in the cases above.
+
+### Uncertain
+
+None.
+
+### Changed frozen tests
+
+[ADR-0323](adr/0323-shared-image-labels.md) supersedes the generated primes in [ADR-0305](adr/0305-shared-point-labels.md).
+
+- `packages/scene/test/layer-labels.test.ts` and `packages/scene/test/opacity.test.ts` now expect stars, including when the image dot is suppressed.
+- `apps/web/test/present-layer-labels.test.ts` and `apps/web/e2e/layer-labels.spec.ts` check the starred captions for each visible layer combination. The browser reads the full text across SVG spans.
+- `packages/export/test/shared-labels.test.ts` checks superscript stars in SVG and both TeX exporters. In each of `packages/export/test/__snapshots__/fixture-display` and `reflection-layer`, only label text and superscript markup changed in `figure.svg`, `snippet.tikz.tex`, `standalone.tex`, `standalone.asy` and `aops.asy`.
+
+### Acceptance command output
+
+Focused Vitest run across the scene, Present and export tests
+
+```text
+ Test Files  6 passed (6)
+      Tests  45 passed (45)
+```
+
+Chromium checks on the production build at desktop and phone sizes
+
+```text
+  4 passed (1.9m)
+```
+
+A comparison with `46d954cd` covered the default, saved and all-layer views of 788 bundled drawings. Across 5,184 distinct layer settings, all scene primitives matched after excluding the display-only shared label. Four settings changed captions. The corresponding drawing paths matched in all four.
+
+### Requests
+
+None.
+
 ## Olympiad construction and solver checks (ADR-0319 to ADR-0322) • ACCEPTED
 
 ### Done

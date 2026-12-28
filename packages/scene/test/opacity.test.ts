@@ -54,7 +54,7 @@ describe('the scene and its display list carry it (ADR-0029)', () => {
     // The reflection fixes B. Its shared caption and the original single
     // caption must both keep B's own opacity (ADR-0305).
     expect(display.labels.filter((x) => x.id === t.id('B'))).toMatchObject([
-      { text: 'B/B′', opacity: 0.25 },
+      { text: 'B/B*', opacity: 0.25 },
     ]);
     const single = layout(t.visible('r', false).scene(), display.view);
     expect(single.labels.find((x) => x.text === 'B')?.opacity).toBe(0.25);

@@ -61,12 +61,14 @@ The two **√(bc)** tools include a reflection in the angle bisector at A. For p
 [Open the three-layer example](example:manual/swapped). Choose **Layers** and try the three saved views.
 
 1. **source** shows the triangle and its circumcircle.
-2. **swap** adds the image under `sqrt_bc(A, B, C)`. Read **B/C′** as “B is also the image of C”. The other label is **C/B′**. Drag A and watch the two names stay together.
-3. **repeat** applies the same map again. At B you now see **B/C′/B″**. Uncheck **image** to see **B/B″**. The construction still uses the hidden layer.
+2. **swap** adds the image under `sqrt_bc(A, B, C)`. Read `B/C*` as “B is also the image of C”. The other label is `C/B*`. Drag A and watch the two names stay together.
+3. **repeat** applies the same map again. At B you now see `B/C*/B**`. Uncheck **image** to see `B/B**`. The construction still uses the hidden layer.
 
-![The three visible layers give the labels B/C′/B″ and C/B′/C″ on the base of the triangle](../manual/inversion-labels.png 'One point, three names. In Layers, alternate between swap and repeat to compare the first and second images.')
+![The starred first and second images share the labels at B and C on the base of the triangle](../manual/inversion-labels.png 'One point, three names. In Layers, alternate between swap and repeat to compare the first and second images.')
 
-A slash joins point labels only while they coincide across visible layers. In **Objects** and **Text**, keep using `C*` for the first image of C and `B**` for the second image of B. If C′ already names a visible point, the label keeps the star to avoid ambiguity. Each point keeps its own definition and style.
+A slash joins the visible names. The stars mean the same thing here as in **Objects** and **Text**. A prime you type yourself stays a prime. Each object keeps its own definition and style.
+
+Labelled lines and circles can share names too. If inversion sends circle `g` to line `l` and back, you’ll see `l/g*` on the line and `g/l*` on the circle. Hide the image layer to see just `l` and `g`.
 
 ## If something disappears
 

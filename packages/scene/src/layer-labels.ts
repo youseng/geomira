@@ -1,20 +1,26 @@
 /**
- * Multiple names for one position (ADR-0305). This is a display choice only.
+ * Multiple names for one geometric object (ADR-0305, ADR-0323). This is a display choice only.
  * Keep the original labels, construction ids, hit targets and drawing order.
  * Work on visible candidates so a fixed image can contribute its name even
- * though its redundant dot is suppressed. A repeated root is not an image.
+ * though its redundant shape is suppressed. A repeated root is not an image.
  */
 import type { DocObject } from '@geomira/kernel/document';
+import type { Value } from '@geomira/kernel/value';
 import { bandThreshold, type ToleranceContext } from '@geomira/num/tolerance';
-import { pointsCoincide } from './coincide';
+import { coincides, pointsCoincide } from './coincide';
+import { conicShapesCoincide } from './conic-shape';
 import type { DocIndex } from './doc-index';
-import { parseLabel, type LabelRun } from './label-text';
+import type { LabelRun } from './label-text';
 import type { Label, Primitive } from './types';
 import type { Vec2 } from './viewport';
 
-interface Member {
+interface Candidate {
+  readonly value: Value<number>;
   readonly o: DocObject;
   readonly primitive: Primitive;
+}
+
+interface Member extends Candidate {
   readonly label: Label;
 }
 
@@ -54,84 +60,100 @@ function addToGroup(
   grid.set(cell, groups);
 }
 
-/** Only automatically appended image stars become primes in a shared label. */
-function caption(index: DocIndex, { o, label }: Member, reserved: ReadonlySet<string>): string {
-  let end = label.text.length;
-  const seen = new Set<number>();
-  for (
-    let x: DocObject | undefined = o;
-    x?.managedBy !== undefined && x.style.label === undefined && !seen.has(x.id);
-    x = index.source(x)
-  ) {
-    seen.add(x.id);
-    const suffix = index.layer.get(x.managedBy)?.rule?.suffix;
-    if (!suffix || !label.text.endsWith(suffix, end)) break;
-    end -= suffix.length;
-  }
-  const n = label.text.length - end;
-  if (!n) return label.text;
-  const candidate = label.text.slice(0, end) + (['', '′', '″', '‴', '⁗'][n] ?? '′'.repeat(n));
-  // A visible H′ can already mean another point. Keep H* in that case.
-  return reserved.has(JSON.stringify(parseLabel(candidate))) ? label.text : candidate;
-}
-
-/** Parse each caption independently. An escape or open subscript cannot swallow the next name. */
-function joinedRuns(names: readonly string[]): LabelRun[] {
+/** Keep each caption's parsed runs. A subscript or escape cannot swallow the next name. */
+function joinedRuns(names: readonly Label[]): LabelRun[] {
   const runs: LabelRun[] = [];
   const append = (r: LabelRun) => {
     const prev = runs.at(-1);
     if (prev?.pos === r.pos) runs[runs.length - 1] = { pos: r.pos, text: prev.text + r.text };
     else runs.push(r);
   };
-  for (const [i, s] of names.entries()) {
+  for (const [i, name] of names.entries()) {
     if (i > 0) append({ pos: 'base', text: '/' });
-    for (const run of parseLabel(s)) append(run);
+    for (const run of name.runs) append(run);
   }
   return runs;
 }
 
-/** Each nonempty group belongs to its first drawn, labelled point. */
+/** Each group belongs to its first drawn, labelled object. */
 function share(
-  index: DocIndex,
   members: readonly Member[],
   hidden: ReadonlySet<number>,
   labels: Map<number, Label | null>,
-  reserved: ReadonlySet<string>,
 ) {
   if (!members.some((m) => m.primitive.layer !== members[0]?.primitive.layer)) return;
   const first = members.find((m) => !hidden.has(m.o.id));
   if (!first) return;
-  const distinct = new Map<string, string>();
-  for (const m of members) {
-    const text = caption(index, m, reserved);
-    const key = JSON.stringify(parseLabel(text));
-    if (!distinct.has(key)) distinct.set(key, text);
+  const distinct = new Map<string, Label>();
+  for (const { label } of members) {
+    const key = JSON.stringify(label.runs);
+    if (!distinct.has(key)) distinct.set(key, label);
   }
   const names = [...distinct.values()];
-  labels.set(first.o.id, { ...first.label, text: names.join('/'), runs: joinedRuns(names) });
+  const text = names.map((name) => name.text).join('/');
+  labels.set(first.o.id, { ...first.label, text, runs: joinedRuns(names) });
   for (const m of members) if (m !== first) labels.set(m.o.id, null);
+}
+
+/** Only matching sampled paths can share a trace label. A fitted curve can span gaps. */
+function sameGeometry(a: Member, b: Member, ctx: ToleranceContext): boolean {
+  const x = a.primitive.shape;
+  const y = b.primitive.shape;
+  if (x.kind === 'conic' && y.kind === 'conic') return conicShapesCoincide(x, y, ctx);
+  if (x.kind === 'trace' && y.kind === 'trace') {
+    if (x.paths.length !== y.paths.length) return false;
+    return x.paths.every((path, i) => {
+      const other = y.paths[i];
+      return (
+        other?.length === path.length &&
+        path.every((p, j) => {
+          const q = other[j];
+          return q !== undefined && pointsCoincide(p, q, ctx);
+        })
+      );
+    });
+  }
+  return coincides(a.value, b.value, ctx);
+}
+
+/** Compare whole figures in world coordinates. Every member must match to avoid chains. */
+function shapeGroups(members: readonly Member[], ctx: ToleranceContext): Member[][] {
+  if (!members.some((m) => m.primitive.layer !== members[0]?.primitive.layer)) return [];
+  const groups: Member[][] = [];
+  for (const m of members) {
+    const group = groups.find((g) => g.every((other) => sameGeometry(m, other, ctx)));
+    if (group) group.push(m);
+    else groups.push([m]);
+  }
+  return groups;
 }
 
 export function drawPrimitives(
   index: DocIndex,
-  sorted: readonly { readonly o: DocObject; readonly primitive: Primitive }[],
+  sorted: readonly Candidate[],
   hidden: ReadonlySet<number>,
   ctx: ToleranceContext,
 ): Primitive[] {
   const drawn = sorted.filter((c) => !hidden.has(c.o.id)).map((c) => c.primitive);
   if (index.doc.layers.filter((l) => l.visible && l.opacity !== 0).length < 2) return drawn;
   const grid = new Map<string, Group[]>();
-  const reserved = new Set<string>();
-  for (const { o, primitive } of sorted) {
+  const shapes = new Map<Value<number>['kind'], Member[]>();
+  for (const { o, primitive, value } of sorted) {
     const { shape, label, style } = primitive;
-    if (shape.kind !== 'point' || !label || !label.runs.length || style.opacity === 0) continue;
+    if (!label?.runs.length || style.opacity === 0) continue;
     if (hidden.has(o.id) && o.managedBy === undefined) continue;
-    if (label.runs.some((r) => /[′″‴⁗]/u.test(r.text))) reserved.add(JSON.stringify(label.runs));
-    addToGroup(grid, shape.at, { o, primitive, label }, ctx);
+    const member = { o, primitive, value, label };
+    if (shape.kind === 'point') addToGroup(grid, shape.at, member, ctx);
+    else if (value.kind !== 'text' && value.kind !== 'number') {
+      const bucket = shapes.get(value.kind) ?? [];
+      bucket.push(member);
+      shapes.set(value.kind, bucket);
+    }
   }
   const labels = new Map<number, Label | null>();
-  for (const groups of grid.values())
-    for (const g of groups) share(index, g.members, hidden, labels, reserved);
+  for (const groups of grid.values()) for (const g of groups) share(g.members, hidden, labels);
+  for (const members of shapes.values())
+    for (const group of shapeGroups(members, ctx)) share(group, hidden, labels);
   if (!labels.size) return drawn;
   return drawn.map((p) => {
     const sharedLabel = labels.get(p.id);

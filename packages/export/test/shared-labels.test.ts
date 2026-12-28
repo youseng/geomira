@@ -14,13 +14,14 @@ f = sqrt_bc(A,B,C)`);
   const svg = toSvg(f).text;
   expect(svg).toContain('data-name="C*"');
   expect(svg.match(/<text\b/gu)).toHaveLength(3);
+  expect(svg.match(/<tspan [^>]*dy="-[^"]+">\*<\/tspan>/gu)).toHaveLength(2);
   for (const [base, other] of [
     ['B', 'C'],
     ['C', 'B'],
   ] as const) {
-    expect(svg.split(base + '/' + other + '′')).toHaveLength(2);
+    expect(svg.split(base + '/' + other + '</tspan><tspan')).toHaveLength(2);
     for (const target of [toTikz(f), toAsymptote(f, REGISTRY, 'standalone')]) {
-      expect(target.text.split('$' + base + '/' + other + "'$")).toHaveLength(2);
+      expect(target.text.split('$' + base + '/' + other + '^{*}$')).toHaveLength(2);
     }
   }
 });
