@@ -15,7 +15,9 @@ import type { Conic } from '@geomira/kernel/value';
 import { assertNever } from '@geomira/num/assert';
 import { coeffsOf, parabolaSign } from '@geomira/kernel/conic';
 import { FloatField } from '@geomira/num/float-field';
-import type { ToleranceContext } from '@geomira/num/tolerance';
+import { vCross, vDot } from '@geomira/kernel/geom';
+import { bandThreshold, type ToleranceContext } from '@geomira/num/tolerance';
+import { pointsCoincide } from './coincide';
 import type { Shape } from './types';
 import type { Vec2 } from './viewport';
 
@@ -92,6 +94,27 @@ export function conicShapeOf(k: Conic<number>, ctx: ToleranceContext): ConicShap
   if (!(n > 0) || !Number.isFinite(n)) return undefined;
   const delta = k.a * k.c - k.b * k.b;
   return parabolaSign(FloatField, coeffsOf(k), ctx) === 0 ? parabola(k) : central(k, delta);
+}
+
+/** Compare world shapes for shared labels before clipping (ADR-0323). */
+export function conicShapesCoincide(a: ConicShape, b: ConicShape, ctx: ToleranceContext): boolean {
+  if (a.type !== b.type || !pointsCoincide(a.c, b.c, ctx)) return false;
+  const length = bandThreshold('length', ctx);
+  const angle = bandThreshold('dimensionless', ctx);
+  const parallel = Math.abs(vCross(FloatField, a.u, b.u)) < angle;
+  const dot = vDot(FloatField, a.u, b.u);
+  if (a.type === 'parabola') {
+    // y² = 4fx in the vertex frame. Compare focal lengths and the opening direction.
+    return parallel && dot > 0 && Math.abs(0.25 / a.a - 0.25 / b.a) < length;
+  }
+  if (parallel) return Math.abs(a.a - b.a) < length && Math.abs(a.b - b.b) < length;
+  // An ellipse can be parametrised from either axis. A hyperbola has a transverse axis.
+  return (
+    a.type === 'ellipse' &&
+    Math.abs(dot) < angle &&
+    Math.abs(a.a - b.b) < length &&
+    Math.abs(a.b - b.a) < length
+  );
 }
 
 /** The coordinates along u and v of parameter τ on branch σ. */

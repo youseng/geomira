@@ -7,7 +7,8 @@
 import type { DocObject } from '@geomira/kernel/document';
 import type { Value } from '@geomira/kernel/value';
 import { bandThreshold, type ToleranceContext } from '@geomira/num/tolerance';
-import { coincides, conicShapesCoincide, pointsCoincide } from './coincide';
+import { coincides, pointsCoincide } from './coincide';
+import { conicShapesCoincide } from './conic-shape';
 import type { DocIndex } from './doc-index';
 import type { LabelRun } from './label-text';
 import type { Label, Primitive } from './types';

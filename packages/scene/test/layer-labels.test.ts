@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { bandThreshold } from '@geomira/num/tolerance';
-import { conicShapesCoincide } from '../src/coincide';
+import { conicShapesCoincide } from '../src/conic-shape';
 import { layout } from '../src/display';
 import { hitTest } from '../src/hit';
 import { hitLabel } from '../src/label-hit';
