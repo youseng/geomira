@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest';
 import { bandThreshold } from '@geomira/num/tolerance';
-import { buildScene } from '../src/build';
 import { conicShapesCoincide } from '../src/coincide';
 import { layout } from '../src/display';
 import { hitTest } from '../src/hit';
@@ -226,23 +225,21 @@ it('keeps complementary arcs, tangent circles and a full circle separate', () =>
 });
 
 it('respects the first line’s offset and separates names when the lines cross', () => {
-  const t = new Doc().layer('other');
-  const quiet = { style: { label: '' } };
-  t.point('A', 0, 0, quiet).point('B', 1, 0, quiet).point('C', 2, 0, quiet);
-  t.point('D', 2, 1, quiet);
-  t.add('g', t.call('line', 'A', 'B'), { style: { label: 'g', labelAngle: 0, labelDist: 20 } });
-  t.add('h', t.call('line', 'C', 'A'), { layers: ['other'], style: { label: "h'" } });
-  t.add('j', t.call('line', 'D', 'B'), { layers: ['other'], style: { label: 'j' } });
+  function lines(y: number) {
+    const t = new Doc().layer('other');
+    const quiet = { style: { label: '' } };
+    t.point('A', 0, 0, quiet).point('B', 1, 0, quiet).point('C', 2, y, quiet);
+    t.point('D', 2, 2, quiet);
+    t.add('g', t.call('line', 'A', 'B'), { style: { label: 'g', labelAngle: 0, labelDist: 20 } });
+    t.add('h', t.call('line', 'C', 'A'), { layers: ['other'], style: { label: "h'" } });
+    t.add('j', t.call('line', 'D', 'B'), { layers: ['other'], style: { label: 'j' } });
+    return t;
+  }
+  const t = lines(0);
   const d = layout(t.scene(), view);
   expect(words(t)).toEqual(["g/h'", 'j']);
   expect(d.labels[0]).toMatchObject({ id: t.id('g'), angle: 0, at: { x: 340, y: 240 } });
-  const moved = new Map(t.values());
-  moved.set(t.id('h'), { kind: 'line', p: { x: 0, y: 0 }, d: { x: 2, y: 1 }, lo: null, hi: null });
-  expect(layout(buildScene(t.doc, moved), view).labels.map((l) => l.text)).toEqual([
-    'g',
-    "h'",
-    'j',
-  ]);
+  expect(words(lines(1))).toEqual(['g', "h'", 'j']);
 });
 
 it('matches a reflected ellipse by its axes and leaves a concentric ellipse separate', () => {

@@ -40,8 +40,10 @@ Focused Vitest run across the scene, Present and export tests
 Chromium checks on the production build at desktop and phone sizes
 
 ```text
-  4 passed (1.2m)
+  4 passed (1.9m)
 ```
+
+A comparison with `46d954cd` covered the default, saved and all-layer views of 788 bundled drawings. Across 5,184 distinct layer settings, all scene primitives matched after excluding the display-only shared label. Four settings changed captions. The corresponding drawing paths matched in all four.
 
 ### Requests
 
