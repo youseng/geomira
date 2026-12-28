@@ -69,8 +69,8 @@ it('teaches the two swaps in three views of the manual example', () => {
   );
   const expected = [
     ['A', 'B', 'C'],
-    ['A', 'B/C′', 'C/B′'],
-    ['A', 'B/C′/B″', 'C/B′/C″'],
+    ['A', 'B/C*', 'C/B*'],
+    ['A', 'B/C*/B**', 'C/B*/C**'],
   ];
   expect(screens(state)).toEqual(expected);
   expect(screens(editor(printPortable(state.doc)))).toEqual(expected);

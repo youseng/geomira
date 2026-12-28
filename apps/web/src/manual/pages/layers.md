@@ -23,7 +23,8 @@ Choose [Layer from transform](inversion.html) to make the images follow the obje
 ![The Layers panel with main and image visible and a note recording the map f](../manual/derived.png 'The image layer records its source and map. M is an extra construction in that layer.')
 
 - Points at the same location on different visible layers share a label in drawing order. With **A/B/C**, hide the middle layer to see **A/C**. Drag B away and its label separates. A single point assigned to several layers appears only once.
-- A fixed point and its image can read **A/A′** with one dot. The first visible label sets the color and position. Drag the label to change its offset. Choose individual points by name in **Objects**. Try [three layers of inversion](inversion.html#read-shared-point-labels).
+- A fixed point and its image can read `A/A*` with one dot. The first visible label sets the color and position. Drag the label to change its offset. Choose individual objects by name in **Objects**. Try [three layers of inversion](inversion.html#read-shared-point-labels).
+- Labelled lines, circles, segments, rays, arcs, conics, polygons and marks also share names across visible layers when the whole shapes coincide. Two circles that touch keep separate labels, as do a segment and its full line. Sampled traces must match at every sample and gap.
 - To leave an object out of image rules, use **No image** in its properties. To exclude it from just one rule, add `[exclude=X,Y]` to that declaration in Text.
 - Use a distinct suffix if another layer already owns a starred name. To apply two maps in stages, use the first image layer as the source of the second. A rule cannot depend on its own result.
 

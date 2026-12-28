@@ -24,6 +24,7 @@ import type { Dim, ToleranceContext } from '@geomira/num/tolerance';
 import { signNormalized } from '@geomira/kernel/geom';
 import { rootGap } from '@geomira/kernel/incidence';
 import type { AngleMark, Circle, Line, Value, Vec } from '@geomira/kernel/value';
+import type { ConicShape } from './conic-shape';
 
 type V = Vec<number>;
 
@@ -169,4 +170,22 @@ export function coincides(
   if (image.kind === 'text' && source.kind === 'text')
     return image.text === source.text && pointsCoincide(image.at, source.at, ctx);
   return false;
+}
+
+/** Label comparison only (ADR-0323). Use world axes, never a clipped path. */
+export function conicShapesCoincide(a: ConicShape, b: ConicShape, ctx: ToleranceContext): boolean {
+  if (a.type !== b.type || !pointsCoincide(a.c, b.c, ctx)) return false;
+  const parallel = withinBand(cross(a.u, b.u), 'dimensionless', ctx);
+  if (a.type === 'parabola') {
+    // y² = 4fx in the vertex frame. Compare focal lengths and the opening direction.
+    return parallel && dot(a.u, b.u) > 0 && withinBand(0.25 / a.a - 0.25 / b.a, 'length', ctx);
+  }
+  if (parallel) return withinBand(a.a - b.a, 'length', ctx) && withinBand(a.b - b.b, 'length', ctx);
+  // An ellipse can be parametrised from either axis. A hyperbola has a transverse axis.
+  return (
+    a.type === 'ellipse' &&
+    withinBand(dot(a.u, b.u), 'dimensionless', ctx) &&
+    withinBand(a.a - b.b, 'length', ctx) &&
+    withinBand(a.b - b.a, 'length', ctx)
+  );
 }

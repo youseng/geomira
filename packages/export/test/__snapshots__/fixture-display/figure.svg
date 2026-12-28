@@ -144,13 +144,13 @@
 </g>
 <g font-family="&quot;Geomira Math&quot;, &quot;Latin Modern Roman&quot;, &quot;CMU Serif&quot;, &quot;Liberation Serif&quot;, &quot;Times New Roman&quot;, serif" font-style="italic">
 <text data-id="25" x="258.529" y="154.473" text-anchor="start" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">ν-circle</tspan></text>
-<text data-id="2" x="177.002" y="244.5" text-anchor="end" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">A/A′</tspan></text>
-<text data-id="3" x="435.002" y="244.5" text-anchor="start" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">B/B′</tspan></text>
+<text data-id="2" x="177.002" y="244.5" text-anchor="end" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">A/A</tspan><tspan font-size="11" dy="-6">*</tspan></text>
+<text data-id="3" x="435.002" y="244.5" text-anchor="start" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">B/B</tspan><tspan font-size="11" dy="-6">*</tspan></text>
 <text data-id="4" x="219.638" y="70.636" text-anchor="end" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">C</tspan></text>
-<text data-id="5" x="219.638" y="180.636" text-anchor="end" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">H/H′′</tspan></text>
-<text data-id="6" x="232.366" y="230.636" text-anchor="start" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">F/F′</tspan></text>
+<text data-id="5" x="219.638" y="180.636" text-anchor="end" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">H/H′</tspan><tspan font-size="11" dy="-6">*</tspan></text>
+<text data-id="6" x="232.366" y="230.636" text-anchor="start" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">F/F</tspan><tspan font-size="11" dy="-6">*</tspan></text>
 <text data-id="18" x="326.002" y="181" text-anchor="middle" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">M</tspan><tspan font-size="11" dy="3.75">a</tspan></text>
-<text data-id="19" x="306.002" y="266" text-anchor="middle" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">M</tspan><tspan font-size="11" dy="3.75">ab</tspan><tspan font-size="15" dy="-3.75">/M</tspan><tspan font-size="11" dy="3.75">ab</tspan><tspan font-size="15" dy="-3.75">′</tspan></text>
+<text data-id="19" x="306.002" y="266" text-anchor="middle" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">M</tspan><tspan font-size="11" dy="3.75">ab</tspan><tspan font-size="15" dy="-3.75">/M</tspan><tspan font-size="11" dy="3.75">ab</tspan><tspan font-size="11" dy="-9.75">*</tspan></text>
 <text data-id="20" x="219.638" y="308.364" text-anchor="end" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">H′/H</tspan><tspan font-size="11" dy="-6">*</tspan></text>
 <text data-id="21" x="212.366" y="205.636" text-anchor="start" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">A</tspan><tspan font-size="11" dy="3.75">1</tspan><tspan font-size="15" dy="-3.75">″</tspan></text>
 <text data-id="22" x="199.638" y="150.636" text-anchor="end" fill="#1B1F24" fill-opacity="1"><tspan font-size="15">P1</tspan></text>
