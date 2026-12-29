@@ -2,6 +2,8 @@
 
 Use the contest code to preview the original question, open its construction and experiment with the assumptions. Every problem in the [index below](#browse-the-index) opens a preview in a separate tab. Your current drawing stays open.
 
+The website loads the guided lessons the first time you open the collection. If a download fails, reconnect and choose **Try again**. For a class without Wi-Fi, wait for **Offline** to say **ready** or bring the [single HTML file](offline.html).
+
 ## Look up a problem
 
 1. Choose **Contest Problems** beside the Geomira logo. The browser starts on **IMO Shortlist**. Choose another collection, **Lessons**, **Others** or **All examples**.

@@ -1,5 +1,62 @@
 # STATUS
 
+## Classroom reliability and responsiveness (ADR-0324 to ADR-0329) • ACCEPTED
+
+### Done
+
+- Keep short chords distinct, reject false contact, check crossings against both curves and measure claim tolerances on their inputs → `local-circle-intersections.test.ts`, `local-circle-claims.test.ts`, `metric-precision.test.ts` and `local-inversion.test.ts`.
+- Hold uncertain handout content for review after rewriting across a hidden answer. Offer image-only PNG downloads, preserve spaced fractions and warn about plain text fallback → `handout-visibility.test.ts`, `flows-export.spec.ts`, `formula-spacing.test.ts` and `text-box.test.ts`.
+- Pair imported GeoGebra intersections even at a saved double point → `geogebra-convert.test.ts` and `geogebra-intersections.test.ts`.
+- Adjust free parameters in Objects and Present, reset and privately warn about missing geometry → `parameters.test.ts` and `present-parameters.spec.ts`.
+- Match year-first codes and problem numbers, offer editable triangle commands and follow recipe outputs by name. Leave more drawing and reading space on phones → `review-search.test.ts`, `recipe-progress.test.ts` and `classroom-review.spec.ts`.
+- Reuse stationary strokes while dragging and reduce label work → `drag-layers.test.ts`, `label-arc-distance.test.ts` and `drag-frame.spec.ts`.
+- Defer 622 walkthroughs on the hosted site, retain offline and single-file access, and retry failed loads → `walkthrough-archive.test.ts`, `walkthrough-archive.spec.ts`, `walkthroughs-pwa.spec.ts` and `walkthroughs-file-url.spec.ts`.
+
+### Not done
+
+The local Chromium installation blocks direct file URLs before application startup. The browser matrix in CI exercises the downloaded HTML.
+
+### Known bugs
+
+The local drag benchmark still exceeds 8 ms on headless system Chromium 156. With Playwright tracing disabled and the in-page timing trace enabled, two production runs recorded 15.44 and 13.58 ms in the editor, 8.98 and 10.88 ms in Present. Runs on the baseline ranged from 22.71 to 26.02 ms and 13.65 to 19.59 ms respectively. Other local checks overlapped part of the new runs. Reproduce with the measure-drag project, one worker and no dependencies.
+
+### Uncertain
+
+Chromium 156 does not emit the raster event used by the pinned benchmark. The new resource event is reported for comparison only. Its duration does not establish the cost of rasterization.
+
+### Changed frozen tests
+
+[ADR-0324](adr/0324-local-circle-contact.md) changes the contact band and the scale used to judge claims.
+
+- `packages/kernel/test/selectors.band.test.ts` and `packages/kernel/test/laws/l11-continuity.test.ts` retain the previous probes and check the local boundary.
+- `packages/claims/test/metric-precision.test.ts` now requires the resolved inequality to stay false after adding the distant point. A claim that uses both scales still checks for ambiguity.
+- `packages/export/test/asy-near-tangent.test.ts` checks the updated helper. In `packages/export/test/__snapshots__`, only the helpers change in both `standalone.asy` and `aops.asy` for fixture-constructions, incenter-excenter and miquel.
+
+Other edits to existing tests are additions. [ADR-0328](adr/0328-drag-rendering.md) adds timing diagnostics without subtracting any additional time or changing the budget.
+
+### Acceptance command output
+
+Replayed the six Chromium cases from the review on a production build, including the separate-divider control.
+
+```text
+  6 passed (55.7s)
+```
+
+Focused search, recipe, drawing, label and value-kind checks
+
+```text
+ Test Files  13 passed (13)
+      Tests  64 passed (64)
+```
+
+Across all 1,517 examples, each trial added one unrelated hidden point at 4, 10, 100, 1,000 or 10,000 times the figure scale. All 7,585 trials preserved the original claims, object kinds and point positions within the scan tolerance. At the last two scales the same scan previously changed 10 and 41 claims respectively. All 15 standalone TikZ probes compiled with pdflatex.
+
+The hosted entry script measured about 1.17 MB gzipped, down from 2.14 MB. The service worker precaches the deferred asset, so this reduces the initial script cost while retaining the complete collection.
+
+### Requests
+
+None.
+
 ## Shared image labels (ADR-0323) • ACCEPTED
 
 ### Done

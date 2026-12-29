@@ -48,6 +48,11 @@ export function stableRanges(previous: readonly DisplayItem[], items: readonly D
   return ranges;
 }
 
+// Some browsers support drawing but have no context-loss query.
+function lost(context: { isContextLost?: () => boolean }) {
+  return context.isContextLost?.() === true;
+}
+
 interface Layer {
   readonly end: number;
   readonly ctx: CanvasRenderingContext2D;
@@ -84,7 +89,7 @@ export class DragLayers {
         saved.end === end &&
         saved.ctx.canvas.width === width &&
         saved.ctx.canvas.height === height &&
-        !saved.ctx.isContextLost()
+        !lost(saved.ctx)
       ) {
         next.set(start, saved);
         continue;
