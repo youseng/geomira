@@ -25,9 +25,18 @@ lost one of its two intersections after a drag through tangency.
   plain text formulas by box in SVG and PNG, and when TikZ or Asymptote
   falls back to plain text. Keep typeset handout boxes separate from the SVG.
 - When the [GeoGebra importer](0317-geogebra-import.md) can identify a shared
-  point B by construction, try both `other(B)` and `near(B)` against the
-  saved coordinates before using signed selectors. This lets the two imported
-  intersections stay distinct on either side of tangency.
+  point B by construction, use `other(B)` and `near(B)` for the two roots.
+  If the distance comparison in `near(B)` is ambiguous, compute the first
+  root from its sibling with a second `other` selector. Keep this alternative
+  in `otherwise` so the shared endpoint stays on a ray or segment even when
+  the other root moves outside its range. Use signed selectors
+  when no shared point is known. Among candidates within the import tolerance,
+  prefer the point closest to the saved coordinates. A distant point can make
+  that tolerance wider than the gap between intersections.
+  If a pair was saved at tangency, give the outputs complementary selectors
+  in file order. Check each selector against its own saved point as usual.
+  The import report names the coincident points so the user can check their
+  order after dragging.
 
 ## Consequences and alternatives
 

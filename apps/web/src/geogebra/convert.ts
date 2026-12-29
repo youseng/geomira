@@ -160,6 +160,13 @@ class Converter implements Context {
     const definitions = translateCommand(cmd, this);
     if (!definitions.length)
       throw new Error('Unsupported ' + cmd.name.slice(0, 80) + ' command or inputs.');
+    if (cmd.name === 'Intersect' && definitions.length === 2) {
+      const [a, b] = definitions.map((d) => this.point(d.label));
+      if (a && b && a.x === b.x && a.y === b.y) {
+        const pair = definitions.map((d) => this.id(d.label)).join(' and ');
+        this.warnings.add(`Intersections ${pair} coincide. Drag an input and check their order.`);
+      }
+    }
     return definitions;
   }
 
