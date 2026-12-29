@@ -75,7 +75,14 @@ function LiveFigure(p: FigureProps) {
       events.onPointerDown(e);
     },
   };
-  return <Frame frame={p.frame} canvas={canvas} input={input} />;
+  return (
+    <Frame
+      frame={p.frame}
+      canvas={canvas}
+      input={input}
+      dragging={p.store.current().drag !== null}
+    />
+  );
 }
 
 /** The measured view is shared by painting, picking and the store's live gestures. */

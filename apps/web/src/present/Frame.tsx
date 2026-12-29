@@ -6,10 +6,11 @@ import {
   type CanvasHTMLAttributes,
   type RefObject,
 } from 'react';
+import { DragLayers } from '../drag-layers';
 import { paletteColour } from '@geomira/scene/palette';
 import type { DisplayList } from '@geomira/scene/display';
 import type { PlacedLabel } from '@geomira/scene/types';
-import { useLabelFace } from '../Board';
+import { useLabelFace } from '../label-face';
 import { drawDisplay, LIGHT_THEME, NO_UI, type Theme } from '../render';
 import { boxCss, BoxContent } from '../TextBoxes';
 import { contrast, resolved, screenColour } from '../theme';
@@ -40,7 +41,7 @@ function readable(label: PlacedLabel, theme: Theme): PlacedLabel {
   return { ...label, color };
 }
 
-function paint(canvas: HTMLCanvasElement, frame: Picture): void {
+function paint(canvas: HTMLCanvasElement, frame: Picture, layers?: DragLayers): void {
   const owner = canvas.ownerDocument.defaultView;
   const ctx = canvas.getContext('2d');
   if (!ctx || !owner) return;
@@ -54,7 +55,8 @@ function paint(canvas: HTMLCanvasElement, frame: Picture): void {
   const dpr = { x: w / width, y: h / height };
   const layer = (list: DisplayList, paperOpacity: number) => {
     const labels = list.labels.map((l) => readable(l, theme));
-    drawDisplay(ctx, { ...list, labels }, NO_UI, theme, dpr, 'dom', paperOpacity);
+    const drag = layers && !frame.foreground ? { layers, context: ctx } : undefined;
+    drawDisplay(ctx, { ...list, labels }, NO_UI, theme, dpr, 'dom', paperOpacity, drag);
   };
   layer(display, 1);
   if (frame.foreground) layer(frame.foreground, 1 - FOCUS_OPACITY);
@@ -62,20 +64,23 @@ function paint(canvas: HTMLCanvasElement, frame: Picture): void {
 
 interface FigureProps<T = Picture> {
   readonly frame: T;
+  readonly dragging?: boolean;
   readonly canvas?: RefObject<HTMLCanvasElement | null>;
   readonly input?: CanvasHTMLAttributes<HTMLCanvasElement>;
 }
 
 /** A read-only projection by default. Only the interactive copy receives gesture handlers. */
-function Figure({ frame, canvas, input }: FigureProps) {
+function Figure({ frame, canvas, input, dragging }: FigureProps) {
   const local = useRef<HTMLCanvasElement>(null);
   const ref = canvas ?? local;
   const fonts = useLabelFace(ref.current?.ownerDocument);
+  // A loaded font invalidates measured glyphs, including during a drag.
+  const layers = useMemo(() => (dragging ? new DragLayers() : undefined), [dragging, fonts]);
   const last = useRef(frame);
   useLayoutEffect(() => {
     last.current = frame;
-    if (ref.current) paint(ref.current, frame);
-  }, [frame, fonts, ref]);
+    if (ref.current) paint(ref.current, frame, layers);
+  }, [frame, fonts, ref, layers]);
   useLayoutEffect(() => {
     const c = ref.current;
     const owner = c?.ownerDocument.defaultView;

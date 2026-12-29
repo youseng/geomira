@@ -81,16 +81,18 @@ export const INFINITY_LINE_KINDS: readonly ValueKind[] = Object.freeze(['ideal_l
 /** The conic kind (ADR-0042), outside SPEC §4's frozen list above. */
 export const CONIC_KINDS: readonly ValueKind[] = Object.freeze(['conic']);
 
+const KNOWN_KINDS: readonly string[] = Object.freeze([
+  ...VALUE_KINDS,
+  ...DISPLAY_KINDS,
+  ...PROJECTIVE_KINDS,
+  ...INFINITY_LINE_KINDS,
+  ...CONIC_KINDS,
+  'trace',
+]);
+
 /** Whether a value's kind belongs to the Value union (false for future or test-only kinds). */
 export function isKnownKind(v: { readonly kind: string }): boolean {
-  return [
-    ...VALUE_KINDS,
-    ...DISPLAY_KINDS,
-    ...PROJECTIVE_KINDS,
-    ...INFINITY_LINE_KINDS,
-    ...CONIC_KINDS,
-    'trace',
-  ].some((k) => k === v.kind);
+  return KNOWN_KINDS.includes(v.kind);
 }
 
 /**

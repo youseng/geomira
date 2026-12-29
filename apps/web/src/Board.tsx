@@ -1,3 +1,5 @@
+import { useLabelFace } from './label-face';
+import { DragLayers } from './drag-layers';
 import { DEFAULT_PEN, useDrawGesture, type Pen } from './DrawTool';
 import { logicalPoint, clientPoint } from './surface-coordinates';
 import {
@@ -60,29 +62,6 @@ export interface BoardProps {
 /** The anchor around a pressed spot: the hit radius's square (the card goes beside it). */
 const ANCHOR_PX = 10;
 
-/**
- * The label face (an @font-face of local fonts) loads on first use; a canvas does not redraw
- * by itself when it arrives, so the board draws again once it has loaded (Run 9b).
- */
-export function useLabelFace(owner?: Document): number {
-  const [loaded, setLoaded] = useState(0);
-  useEffect(() => {
-    let live = true;
-    (owner ?? document).fonts
-      .load(`${String(LIGHT_THEME.fontSize)}px ${LIGHT_THEME.fontFamily}`)
-      .then(
-        () => {
-          if (live) setLoaded((n) => n + 1);
-        },
-        () => undefined,
-      );
-    return () => {
-      live = false;
-    };
-  }, [owner]);
-  return loaded;
-}
-
 /** The display list of the scene in the view; reports its undrawable curves (ADR-0023). */
 function useDisplay(
   scene: Scene,
@@ -140,6 +119,9 @@ function useFrame(props: BoardProps, display: DisplayList | null) {
     [ghost, display],
   );
   const preview = tool ?? built;
+  const dragging = store.current().drag !== null;
+  // A loaded font invalidates measured glyphs, including during a drag.
+  const layers = useMemo(() => (dragging ? new DragLayers() : undefined), [dragging, fonts]);
   useEffect(() => {
     const ctx = canvasRef.current?.getContext('2d');
     if (display === null || ctx === null || ctx === undefined) return;
@@ -156,9 +138,10 @@ function useFrame(props: BoardProps, display: DisplayList | null) {
       y: canvas.height / display.view.size.height,
     };
     // Text boxes are the overlay's (TextBoxes.tsx, ADR-0085).
-    drawDisplay(ctx, display, ui, theme, scale, 'dom');
+    const drag = layers && { layers, context: ctx };
+    drawDisplay(ctx, display, ui, theme, scale, 'dom', 1, drag);
     if (preview !== null) drawPreview(ctx, preview, theme, scale);
-  }, [canvasRef, display, hover, selected, ringed, targets, fonts, preview, theme]);
+  }, [canvasRef, display, hover, selected, ringed, targets, fonts, preview, theme, layers]);
   return { cursor, setCursor };
 }
 

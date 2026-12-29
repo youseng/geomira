@@ -75,6 +75,20 @@ function frameCosts(trace: Buffer): FrameCost[] {
     if (TASKS.includes(e.name)) c.total += (e.dur ?? 0) / 1000;
     else if (e.name === RASTER) c.raster += (e.dur ?? 0) / 1000;
   }
+  // ADR-0328. Newer browsers expose a different resource event whose
+  // duration may exclude rasterization. Keep charging all unmeasured work.
+  if (!costs.some((c) => c.raster > 0)) {
+    const produced = events.filter(
+      (e) => onMain(e) && e.name === 'Canvas2DResourceProvider::ProduceCanvasResource',
+    );
+    console.warn(
+      'No timed ' +
+        RASTER +
+        ' event. All main-thread work counts toward the budget. ' +
+        'Canvas2D resource events recorded separately: ' +
+        JSON.stringify(stats(produced.map((e) => (e.dur ?? 0) / 1000))),
+    );
+  }
   return costs;
 }
 

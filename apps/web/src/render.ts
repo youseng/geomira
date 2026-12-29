@@ -5,6 +5,7 @@
  * writes only to the 2D context it is given. Each frame scales logical display coordinates
  * to the actual backing dimensions, independently per axis when HiDPI rounding differs.
  */
+import type { DragLayers } from './drag-layers';
 import { assertNever } from '@geomira/num/assert';
 import type { DisplayList } from '@geomira/scene/display';
 import { labelGlyphs, runPx, type RunWidth } from '@geomira/scene/label-hit';
@@ -221,7 +222,25 @@ function drawItem(ctx: Canvas2D, item: DisplayItem, theme: Theme): void {
  */
 class FontState {
   private current = '';
-  constructor(private readonly ctx: Canvas2D) {}
+  constructor(
+    private readonly ctx: Canvas2D,
+    private readonly widths?: Map<string, number>,
+  ) {}
+  measure(font: string, text: string): number {
+    const widths = this.widths;
+    if (!widths) {
+      this.set(font);
+      return this.ctx.measureText(text).width;
+    }
+    const key = font + '\n' + text;
+    const cached = widths.get(key);
+    if (cached !== undefined) return cached;
+    this.set(font);
+    const result = this.ctx.measureText(text).width;
+    if (widths.size >= 512) widths.clear();
+    widths.set(key, result);
+    return result;
+  }
   set(font: string): void {
     if (font === this.current) return;
     this.ctx.font = font;
@@ -241,8 +260,7 @@ function fontAt(px: number, theme: Theme): string {
  */
 export function measuredWidth(ctx: Canvas2D, theme: Theme, fonts = new FontState(ctx)): RunWidth {
   return (r) => {
-    fonts.set(fontAt(runPx(r.pos, theme.fontSize), theme));
-    return ctx.measureText(r.text).width;
+    return fonts.measure(fontAt(runPx(r.pos, theme.fontSize), theme), r.text);
   };
 }
 
@@ -282,6 +300,7 @@ export function drawDisplay(
   dpr: RasterScale,
   boxes: 'canvas' | 'dom' = 'canvas',
   paperOpacity = 1,
+  drag?: { layers: DragLayers; context: CanvasRenderingContext2D },
 ): void {
   const scale = rasterScale(dpr);
   const { width, height } = display.view.size;
@@ -300,10 +319,11 @@ export function drawDisplay(
     ctx.fillText(`Not drawn: ${display.problem}`, width / 2, height / 2);
     return;
   }
-  const fonts = new FontState(ctx);
+  const fonts = new FontState(ctx, drag?.layers.widths);
   for (const item of display.items) halo(ctx, item, ui, theme);
   labelHalos(ctx, display, ui, theme, fonts);
-  for (const item of display.items) drawItem(ctx, item, theme);
+  if (drag) drag.layers.draw(drag.context, display.items, theme, scale, drawItem);
+  else for (const item of display.items) drawItem(ctx, item, theme);
   for (const l of display.labels) {
     if (l.box === undefined) drawLabel(ctx, l, theme, fonts);
     else if (boxes === 'canvas') drawBox(ctx, l, l.box, theme, fonts);

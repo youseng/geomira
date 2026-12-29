@@ -51,6 +51,14 @@ export interface CurvePath {
 
 function grownBox(p: Path): Rect {
   if (p.kind === 'poly') {
+    const [a, b] = p.pts;
+    if (a && b && p.pts.length === 2)
+      return {
+        minX: Math.min(a.x, b.x) - NEAR_PX,
+        maxX: Math.max(a.x, b.x) + NEAR_PX,
+        minY: Math.min(a.y, b.y) - NEAR_PX,
+        maxY: Math.max(a.y, b.y) + NEAR_PX,
+      };
     const xs = p.pts.map((q) => q.x);
     const ys = p.pts.map((q) => q.y);
     return {
@@ -83,7 +91,8 @@ export function curvePaths(items: readonly DisplayItem[]): CurvePath[] {
 
 /** Whether c can be within NEAR_PX of the circle of an arc (a cheap test, a pixel to spare). */
 function nearRing(c: Vec2, p: Extract<Path, { kind: 'arc' }>): boolean {
-  const [dx, dy] = [c.x - p.c.x, c.y - p.c.y];
+  const dx = c.x - p.c.x,
+    dy = c.y - p.c.y;
   const d2 = dx * dx + dy * dy;
   const inner = Math.max(0, p.r - CARRIER_PX);
   const outer = p.r + CARRIER_PX;
@@ -98,7 +107,8 @@ export function blocked(c: Vec2, curves: readonly CurvePath[], self: number): nu
       continue;
     if (p.kind === 'poly') {
       for (let i = 0; i + 1 < p.pts.length; i++) {
-        const [a, b] = [p.pts[i], p.pts[i + 1]];
+        const a = p.pts[i],
+          b = p.pts[i + 1];
         if (a !== undefined && b !== undefined) segmentDirections(c, a, b, out);
       }
     } else if (p.kind === 'arc' && nearRing(c, p)) {
@@ -114,7 +124,11 @@ export function blocked(c: Vec2, curves: readonly CurvePath[], self: number): nu
 }
 
 export function gap(a: number, b: number): number {
-  const d = (((a - b) % TAU) + TAU) % TAU;
+  // Most directions are within a turn. Preserve the rounding of the
+  // original two remainders at the half-degree ranking boundaries.
+  const delta = a - b;
+  const shifted = (Math.abs(delta) < TAU ? delta : delta % TAU) + TAU;
+  const d = shifted < TAU ? shifted : shifted - TAU;
   return Math.min(d, TAU - d);
 }
 
@@ -139,6 +153,18 @@ function segmentMeets(a: Vec2, b: Vec2, r: Rect): boolean {
 
 /** Whether an arc enters `r`: clipped with y up, the orientation its angles are measured in. */
 function arcMeets(p: Extract<Path, { kind: 'arc' }>, r: Rect): boolean {
+  // A box entirely inside or outside the circle cannot cross its arc. Keep a pixel
+  // of slack so the existing clipper makes every close decision, including tangencies.
+  const left = r.minX - p.c.x,
+    right = r.maxX - p.c.x,
+    top = r.minY - p.c.y,
+    bottom = r.maxY - p.c.y;
+  const farX = Math.max(Math.abs(left), Math.abs(right)),
+    farY = Math.max(Math.abs(top), Math.abs(bottom));
+  if (p.r > 1 && farX * farX + farY * farY < (p.r - 1) * (p.r - 1)) return false;
+  const nearX = Math.max(0, left, -right),
+    nearY = Math.max(0, top, -bottom);
+  if (nearX * nearX + nearY * nearY > (p.r + 1) * (p.r + 1)) return false;
   const up = { minX: r.minX, minY: -r.maxY, maxX: r.maxX, maxY: -r.minY };
   return clipCircle({ x: p.c.x, y: -p.c.y }, p.r, { from: p.from, to: p.to }, up).kind !== 'none';
 }
@@ -154,10 +180,10 @@ export function strokeUnder(box: Rect, curves: readonly CurvePath[], self: numbe
     if (p.kind === 'arc') {
       if (arcMeets(p, r)) return true;
     } else if (p.kind === 'poly') {
-      const ends = p.closed ? [...p.pts, ...p.pts.slice(0, 1)] : p.pts;
-      for (const [i, b] of ends.entries()) {
-        const a = ends[i - 1];
-        if (a !== undefined && segmentMeets(a, b, r)) return true;
+      let a = p.closed ? p.pts.at(-1) : undefined;
+      for (const b of p.pts) {
+        if (a && segmentMeets(a, b, r)) return true;
+        a = b;
       }
     }
   }
