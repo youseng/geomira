@@ -25,7 +25,7 @@ const presentCross = /[/\\]present-[a-z-]+-cross\.spec/u;
 const presentDesktop = /[/\\]present-(?!visual\.spec|[a-z-]+-mobile\.spec)[a-z-]+\.spec/u;
 const fileSpecs = engine
   ? /(move-conditions|trace|object-claims|imo-examples|shortlist|file-url|lecture-ink|handout|writeup|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u
-  : /(move-conditions|trace|object-claims|imo-examples|shortlist|public-release|visible-claims|lecture-ink|handout|writeup|persistence|modal-safety|release-download|document-files|script-editor|workspace-composed|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u;
+  : /(move-conditions|trace|object-claims|imo-examples|shortlist|walkthroughs-file-url|public-release|visible-claims|lecture-ink|handout|writeup|persistence|modal-safety|release-download|document-files|script-editor|workspace-composed|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u;
 
 // Each engine exercises the same discovery flows on both viewports and all delivery formats.
 // Both build variants run these projects before timing measurements (ADR-0111).

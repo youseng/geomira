@@ -1,9 +1,11 @@
 /// <reference types="vite/client" />
-/** Built into the web app and the offline file. Browsing never needs a network request. */
+/** ADR-0329. The site defers larger lessons until the first browse. */
 export { openingScene } from './contest-framing';
 import { nationalDetails } from './national-examples';
 import { regionalDetails } from './regional-examples';
 import { stressText } from './stress';
+import { deferred, eager } from './walkthrough-sources';
+import { walkthroughArchive } from './walkthrough-archive';
 
 const files = import.meta.glob<string>('../../../examples/*.geo', {
   query: '?raw',
@@ -11,11 +13,6 @@ const files = import.meta.glob<string>('../../../examples/*.geo', {
   eager: true,
 });
 const lessons = import.meta.glob<string>('../../../examples/lessons/*.geo', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-const walks = import.meta.glob<string>('../../../examples/walkthroughs/*.geo', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -229,7 +226,7 @@ export const CONTEST_EXAMPLES = [
 ];
 
 /** Walkthroughs reuse the archive's year and numbering without replacing a single problem. */
-function pairWalkthroughs() {
+function pairWalkthroughs(walks: Record<string, string>) {
   const problems = new Map(CONTEST_EXAMPLES.map((e) => [e.id, e]));
   return documents(walks)
     .map((e) => {
@@ -259,7 +256,17 @@ function pairWalkthroughs() {
     );
 }
 
-export const WALKTHROUGHS = pairWalkthroughs();
+export const WALKTHROUGH_IDS: ReadonlySet<string> = new Set([
+  ...Object.keys(eager).map(fileId),
+  ...(deferred?.ids ?? []),
+]);
+
+/** Synchronous placement checks always have all their trusted source files.
+ * The browser waits for the complete archive before indexing any results. */
+export let WALKTHROUGHS = pairWalkthroughs(eager);
+export const archive = walkthroughArchive(deferred, (files) => {
+  WALKTHROUGHS = pairWalkthroughs({ ...eager, ...files });
+});
 
 /** The chooser, typed searches and links must agree on groups as well as individual papers. */
 export const LESSON_SERIES: ReadonlySet<string> = new Set([
@@ -267,7 +274,7 @@ export const LESSON_SERIES: ReadonlySet<string> = new Set([
   'lesson-igo-e',
   'lesson-igo-i',
   'lesson-igo-a',
-  ...WALKTHROUGHS.map((e) => 'lesson-' + e.family),
+  ...Array.from(WALKTHROUGH_IDS, (id) => 'lesson-' + (id.split('-')[1] ?? '')),
 ]);
 
 /** A trusted link from the catalogue. Never activate a link from the note itself. */

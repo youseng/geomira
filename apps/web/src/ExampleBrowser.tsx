@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { flushSync } from 'react-dom';
+import { useArchivePending } from './ArchivePending';
 import { CONSTRUCTIONS, previewOf } from './construction-variants';
 import { ExampleHeading } from './LessonNavigation';
 import { ExampleFooter, Preview, Statement } from './ExamplePreview';
@@ -320,8 +321,6 @@ interface BrowserProps
 }
 
 function useCatalogue(shown: boolean, filters: Filters, current: number) {
-  const hold = usePresent()?.hold;
-  useLayoutEffect(() => (shown ? hold?.() : undefined), [shown, hold]);
   const all = useMemo(() => (shown ? catalogue() : []), [shown]);
   const items = useMemo(() => browse(all, filters), [filters, all]);
   const entry = items[current];
@@ -345,7 +344,15 @@ function ExampleBrowser({
   change,
 }: BrowserProps) {
   const [reading, setReading] = useState(false);
-  const { all, items, entry, selected, preview, ...picker } = useCatalogue(shown, filters, current);
+  const hold = usePresent()?.hold;
+  useLayoutEffect(() => (shown ? hold?.() : undefined), [shown, hold]);
+  const pending = useArchivePending(shown, close);
+  const { all, items, entry, selected, preview, ...picker } = useCatalogue(
+    shown && !pending,
+    filters,
+    current,
+  );
+  if (pending) return pending;
   if (!shown) return null;
   function open(example: Entry) {
     // Close the native dialog and finish its focus restoration before focusing the canvas.

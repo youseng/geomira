@@ -1,5 +1,5 @@
 import type { Filters } from './example-index';
-import { CONTEST_EXAMPLES, LESSON_SERIES, WALKTHROUGHS } from './examples';
+import { CONTEST_EXAMPLES, LESSON_SERIES, WALKTHROUGH_IDS } from './examples';
 import { collections } from './regional-examples';
 
 export const initial: Filters = { q: '', collection: '', year: '', problem: '' };
@@ -14,19 +14,17 @@ export function exampleLink(hash: string): Filters | undefined {
     return { ...initial, collection: key };
   if (key === 'lesson' || key === 'lesson-core' || LESSON_SERIES.has(key))
     return { ...initial, collection: key };
-  const walk = WALKTHROUGHS.find((e) => e.id === key);
-  if (walk)
-    return {
-      ...initial,
-      collection:
-        walk.family === 'igo' ? 'lesson-igo-' + key.slice(-2, -1) : 'lesson-' + walk.family,
-      year: walk.year,
-      problem: walk.number,
-    };
-  const item = CONTEST_EXAMPLES.find((e) => e.id === key);
+  const walk = WALKTHROUGH_IDS.has(key);
+  const id = walk ? key.slice('walk-'.length) : key;
+  const item = CONTEST_EXAMPLES.find((e) => e.id === id);
   if (!item) return undefined;
   const collection = item.id.startsWith('igo-')
     ? 'igo-' + item.id.slice(-2, -1)
     : (item.id.split('-')[0] ?? '');
-  return { ...initial, collection, year: item.year, problem: item.number };
+  return {
+    ...initial,
+    collection: walk ? 'lesson-' + collection : collection,
+    year: item.year,
+    problem: item.number,
+  };
 }
