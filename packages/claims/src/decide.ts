@@ -22,6 +22,7 @@ import {
   type ToleranceContext,
 } from '@geomira/num/tolerance';
 import type { Undefined } from '@geomira/kernel/value';
+import { circleGapSign } from '@geomira/kernel/incidence';
 import { signNormalized } from '@geomira/kernel/geom';
 import type { Algebra, ClaimArgs, ClaimKindSpec, OrderItem } from './kind';
 import { ndgFailure } from './ndg';
@@ -152,7 +153,10 @@ function gapVerdict(
   if (kind.gap === undefined || kind.test === 'floor') return undefined;
   const g = kind.gap(e.args, ctx);
   if (!Number.isFinite(g)) return 'off';
-  const s = sign3(g, 'length', ctx);
+  const [a, b] = e.args;
+  const circle = a?.kind === 'circle' ? a : b?.kind === 'circle' ? b : undefined;
+  const second = b?.kind === 'circle' ? b : undefined;
+  const s = circle ? circleGapSign(FloatField, g, ctx, circle, second) : sign3(g, 'length', ctx);
   if (s === 0) return 'on';
   if (s === 'ambiguous') return kind.test === 'tangency' ? 'on' : 'band';
   return 'off';

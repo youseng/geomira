@@ -10,7 +10,7 @@
  *     negative it is Undefined ("no intersection …"): through tangency → Undefined;
  *   - movement: away from tangency (gap ≥ 5% of the radius) |ΔV| ≤ 1.5·L·Δs, with L the
  *     analytic speed of the branch; near tangency |ΔV| ≤ |ΔE| + h_band, the motion of the
- *     exact branch plus the exact half chord at the band edge (gap g = BAND·scale), which
+ *     exact branch plus the exact half chord at the band edge (gap g = BAND·min(scale, r)), which
  *     is also how far the exact candidates move across the band (ADR-0006 item 16).
  * other() moves continuously THROUGH tangency (the curves keep meeting at P): |ΔX| ≤
  * 1.01·L·Δφ, and at tangency X = P.
@@ -113,7 +113,13 @@ function circlesPath(O1: V, r1: number, r2: number, e: V, sign: 1 | -1, internal
       const h = Math.sqrt(Math.max(0, r1 * r1 - a * a));
       const mid = add(O1, mul(e, a));
       const exact = add(mid, mul(rot(e), sign * h));
-      return g < band ? { kind: 'double', X: mid, exact } : { kind: 'two', X: exact, exact };
+      if (g >= band) return { kind: 'two', X: exact, exact };
+      if (!internal) return { kind: 'double', X: mid, exact };
+      // The two facing points along the centre line, averaged in world coordinates.
+      const side = r1 < r2 ? -1 : 1;
+      const x1 = add(O1, mul(e, side * r1));
+      const x2 = add(O1, mul(e, s + side * r2));
+      return { kind: 'double', X: mul(add(x1, x2), 0.5), exact };
     },
     speed: (s) => {
       const a = (s * s + r1 * r1 - r2 * r2) / (2 * s);
@@ -197,15 +203,17 @@ function samples(p: Path, scale: number): number[] {
 
 function checkPath(p: Path, tally: Record<string, number>): void {
   const probe = p.value(p.sStar);
-  const band = BAND * probe.scale;
+  const band = BAND * Math.min(probe.scale, p.r);
   const hBand = p.halfChord(band);
   let prev: { s: number; V: V; st: State } | undefined;
   const seen = new Set<string>();
-  for (const s of samples(p, probe.scale)) {
+  // ADR-0324. Cover the local boundary in addition to the full drawing sweep.
+  const all = new Set([...samples(p, probe.scale), ...samples(p, p.r)]);
+  for (const s of [...all].sort((a, b) => a - b)) {
     const g = p.gap(s);
     if (Math.abs(Math.abs(g) - band) < 0.02 * band) continue; // not judged exactly on the edge
     const { v, scale } = p.value(s);
-    const st = p.state(s, BAND * scale);
+    const st = p.state(s, BAND * Math.min(scale, p.r));
     seen.add(st.kind);
     const tol = 1e-9 * scale;
     if (st.kind === 'none') {

@@ -192,20 +192,22 @@ function numericRung(
   args: Value<number>[],
   base: ReadonlyMap<number, Value<number>>,
   rng: Rng,
+  judge: EvalContext,
 ): SampleOutcome {
-  const k = judgingFactor(doc, ctx);
+  const k = judgingFactor(doc, judge);
+  const free = prep.free.filter((x) => prep.claimClosure.has(x.id));
   for (const id of prep.claimClosure)
-    if (lostResolution(base.get(id), ctx.scale / k)) return unresolved();
+    if (lostResolution(base.get(id), judge.scale / k)) return unresolved();
   const others: (Value<number>[] | Undefined)[] = [];
   const glider = (input: FreeInput) => prep.gliderObjects.get(freeKey(input.id, input.path));
   for (let i = 0; i < FLOOR_SAMPLES; i++) {
-    const p = perturbFree(prep.free, glider, doc, rng, ctx.scale / k);
-    const values = evaluate(truncate(p, prep.claimClosure), prep.registry, FloatField, ctx).values;
+    const p = perturbFree(free, glider, doc, rng, judge.scale / k);
+    const values = evaluate(p, prep.registry, FloatField, ctx).values;
     const a = claimArgs(prep, FloatField, values);
     others.push(Array.isArray(a) ? scaledArgs(a, k) : a.kind === 'undefined' ? a : undef(a.reason));
   }
   const e = { args: scaledArgs(args, k), perturbed: others };
-  return fromDecision(floatDecide(prep.kind, e, ctx), 'numeric', prep);
+  return fromDecision(floatDecide(prep.kind, e, judge), 'numeric', prep);
 }
 
 /** The outcome of the claim in one figure (a sample or the current figure). */
@@ -224,7 +226,13 @@ export function decideSample(prep: Prepared, doc: Document, opts: LadderOptions)
       ? { kind: 'invalid', reason: args.reason }
       : { kind: 'undefined', reason: args.reason };
   }
-  const ndg = floatNdg(prep.kind, args, ctx);
+  // ADR-0324. Judge nondegeneracy, residuals and perturbations on the
+  // claim's dependencies, including hidden ones. The construction and
+  // its perturbed copies still use the actual drawing context.
+  const scope = truncate(doc, prep.claimClosure);
+  const local = evalContextFor(scope);
+  if (!local.ok) return { kind: 'undefined', reason: local.reason };
+  const ndg = floatNdg(prep.kind, args, local.ctx);
   if (ndg !== undefined) return fromDecision(ndg, 'numeric', prep);
   const exact = exactRung(prep, doc, ctx, opts.budgetBits);
   if (exact !== undefined) return exact;
@@ -232,7 +240,7 @@ export function decideSample(prep: Prepared, doc: Document, opts: LadderOptions)
     const m = modpRung(prep, doc, opts.entropy);
     if (m !== undefined) return m;
   }
-  return numericRung(prep, doc, ctx, args, values, opts.rng);
+  return numericRung(prep, scope, ctx, args, values, opts.rng, local.ctx);
 }
 
 /** The float values of a figure (for the orientation test's chirality). */

@@ -23,16 +23,22 @@ gmcircle gm_circumcircle(pair a, pair b, pair c) {
   pair o = gm_circumcenter(a, b, c);
   return gm_mkcircle(o, abs(a - o));
 }
-// The kernel decides tangency within this band (a length, BAND times the figure scale).
+// Cap the drawing band at the same fraction of the smaller radius.
 real gm_band = 8.062257748298549e-7;
+real gm_relative = 1e-7;
 // circle meets circle: {orient(-), orient(+)}; a gap within the band: the double point,
 // twice, unless the circles nearly coincide (the internal gap and |r1 - r2| both within it)
 pair[] gm_cc(gmcircle a, gmcircle b) {
   pair d = b.c - a.c;
   real s = dot(d, d), dr = abs(a.r - b.r);
   real x = (s + a.r^2 - b.r^2) / (2 * s);
-  bool inner = abs(sqrt(s) - dr) <= gm_band, outer = abs(a.r + b.r - sqrt(s)) <= gm_band;
-  bool touch = !(inner && dr <= gm_band) && (inner || outer);
+  real limit = min(gm_band, gm_relative * min(a.r, b.r));
+  bool inner = abs(sqrt(s) - dr) < limit, outer = abs(a.r + b.r - sqrt(s)) < limit;
+  bool touch = !(inner && dr < limit) && (inner || outer);
+  if (touch && inner) {
+    real offset = a.r > b.r ? a.r + b.r : -a.r - b.r;
+    x = (sqrt(s) + offset) / (2 * sqrt(s));
+  }
   real h = touch ? 0 : sqrt(max(0, a.r^2 - x^2 * s));
   pair n = (-d.y, d.x) / sqrt(s);
   return new pair[] {a.c + x * d - h * n, a.c + x * d + h * n};

@@ -17,10 +17,7 @@ it('a far-away input cannot inflate the noise threshold and establish a false eq
   expect(evalClaim(f.doc, different, REGISTRY)).toEqual({ value: 'false', rung: 'numeric' });
   f.point('X', 5000, 0);
   expect(evalClaim(f.doc, same, REGISTRY)).toEqual({ value: 'true', rung: 'numeric' });
-  expect(evalClaim(f.doc, different, REGISTRY)).toMatchObject({
-    value: 'undefined',
-    status: 'ambiguous',
-  });
+  expect(evalClaim(f.doc, different, REGISTRY)).toEqual({ value: 'false', rung: 'numeric' });
 });
 
 it('rotation cannot establish a length or ratio the unrotated points contradict', () => {
@@ -36,4 +33,18 @@ it('rotation cannot establish a length or ratio the unrotated points contradict'
       value: 'undefined',
       status: 'ambiguous',
     });
+});
+
+it('tests distinct endpoints on the scale of their dependencies, including a related far point', () => {
+  const f = distances('0.0004');
+  const small = f.claim('length', 'A', 'P', 'A', 'P', n(1));
+  const exact = { value: 'true', rung: 'exact over Q' };
+  expect(evalClaim(f.doc, small, REGISTRY)).toEqual(exact);
+  f.point('X', 5000, 0);
+  expect(evalClaim(f.doc, small, REGISTRY)).toEqual(exact);
+  const mixed = f.claim('length', 'A', 'X', 'A', 'P', n(1));
+  expect(evalClaim(f.doc, mixed, REGISTRY)).toMatchObject({
+    value: 'undefined',
+    status: 'ambiguous',
+  });
 });

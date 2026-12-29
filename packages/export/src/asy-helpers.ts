@@ -7,13 +7,15 @@
  * as {mid − h·û, mid + h·û} (along(−), along(+): further along d), circle ∩ circle as
  * {base − h·n, base + h·n} with n = rot90(c₂ − c₁)/|c₂ − c₁| (orient(−), orient(+): the sign
  * of cross(c₂ − c₁, X − c₁)); other(P) is Vieta / the reflection in the line of centres, as
- * in the kernel. Both count as the kernel does (ADR-0027): a gap within the kernel's band
- * `gm_band` (BAND·scale, written by asy.ts from the figure's context) is a tangency, whose
+ * in the kernel. Both count as the kernel does (ADR-0027, ADR-0324): a gap within
+ * BAND times the lesser of the figure scale and circle radii is a tangency, whose
  * candidates are the one double point (line ∩ circle: the foot; circle ∩ circle: the point
  * on the line of centres), except two circles that nearly coincide (the internal gap and
  * |r₁ − r₂| both within the band), which meet twice. The coordinate check (check.ts,
  * tex.yml) compares every helper's result with the kernel's value.
  */
+
+import { BAND } from '@geomira/num/tolerance';
 
 export interface AsyHelper {
   readonly deps: readonly string[];
@@ -154,7 +156,7 @@ export const ASY_HELPERS: readonly (readonly [string, AsyHelper])[] = Object.fre
     'band',
     H(
       [],
-      '// The kernel decides tangency within this band (a length, BAND times the figure scale).',
+      '// Cap the drawing band at the same fraction of the smaller radius.',
       'real gm_band = 0;',
     ),
   ],
@@ -166,7 +168,8 @@ export const ASY_HELPERS: readonly (readonly [string, AsyHelper])[] = Object.fre
       'pair[] gm_lc(gmline l, gmcircle k) {',
       '  pair f = gm_foot(k.c, l);',
       '  real e = abs(f - k.c);',
-      '  real h = abs(k.r - e) <= gm_band ? 0 : sqrt(max(0, k.r^2 - e^2));',
+      '  real limit = min(gm_band, gm_relative * k.r);',
+      '  real h = abs(k.r - e) < limit ? 0 : sqrt(max(0, k.r^2 - e^2));',
       '  return new pair[] {f - h * unit(l.d), f + h * unit(l.d)};',
       '}',
       '// other(P): the second intersection, 2F - P (Vieta)',
@@ -183,8 +186,13 @@ export const ASY_HELPERS: readonly (readonly [string, AsyHelper])[] = Object.fre
       '  pair d = b.c - a.c;',
       '  real s = dot(d, d), dr = abs(a.r - b.r);',
       '  real x = (s + a.r^2 - b.r^2) / (2 * s);',
-      '  bool inner = abs(sqrt(s) - dr) <= gm_band, outer = abs(a.r + b.r - sqrt(s)) <= gm_band;',
-      '  bool touch = !(inner && dr <= gm_band) && (inner || outer);',
+      '  real limit = min(gm_band, gm_relative * min(a.r, b.r));',
+      '  bool inner = abs(sqrt(s) - dr) < limit, outer = abs(a.r + b.r - sqrt(s)) < limit;',
+      '  bool touch = !(inner && dr < limit) && (inner || outer);',
+      '  if (touch && inner) {',
+      '    real offset = a.r > b.r ? a.r + b.r : -a.r - b.r;',
+      '    x = (sqrt(s) + offset) / (2 * sqrt(s));',
+      '  }',
       '  real h = touch ? 0 : sqrt(max(0, a.r^2 - x^2 * s));',
       '  pair n = (-d.y, d.x) / sqrt(s);',
       '  return new pair[] {a.c + x * d - h * n, a.c + x * d + h * n};',
@@ -267,7 +275,7 @@ export const ASY_HELPERS: readonly (readonly [string, AsyHelper])[] = Object.fre
 /** The code of the `band` helper for the band `band` (BAND·scale of the figure). */
 export function bandHelper(band: number): string {
   const [comment] = (asyHelper('band')?.code ?? '').split('\n');
-  return `${comment ?? ''}\nreal gm_band = ${String(band)};`;
+  return `${comment ?? ''}\nreal gm_band = ${String(band)};\nreal gm_relative = ${String(BAND)};`;
 }
 
 /** The helper of an id, or undefined. */
