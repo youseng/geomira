@@ -50,6 +50,11 @@ Private notes stay out of image metadata, handouts, links and debug reports.
 Keep draft downloads and backups private. They contain the original text, including any
 notes. Comments, labels and questions remain public even if they contain a copy of a note.
 
+For a PNG to give to students, choose **Export → PNG → Image only**. This leaves
+out the embedded construction and keeps the chosen resolution. By default PNG
+metadata includes the construction, even hidden objects, questions and comments.
+The write-up, handout layout and private view notes stay out of both copies.
+
 Figures sent previously as `#s=` links still open. The reader checks the encoded payload,
 checksum, and decompressed size before loading the figure.
 
@@ -91,6 +96,11 @@ If the selected diagram is the untouched one Geomira started with, the views tak
 For an inversion argument, click the claim that needs the second diagram, then choose **Insert diagram at cursor**. This splits the write-up there. In the new diagram, select the inversion layer or apply a saved view. Drag to frame a detail, zoom or use **Fit layers**. Each diagram has its own width, caption, layers, labels, drawing, text boxes and claim marks. Use **Move up** and **Move down** to reorder sections.
 
 **Print / Save PDF…** opens the browser’s print dialog. Choose **Save as PDF**, use the preview’s paper size and 100% scale, and turn off browser headers and footers. Both the hosted app and the downloaded HTML can compose handouts offline.
+
+If one side of a cursor split is hidden or removed, a rewrite across the split
+can make the division between question and answer unclear. Geomira holds
+the affected text out of print for review. Check **Section Markdown** before
+turning **Include write-up** back on. See [ADR-0325](adr/0325-classroom-exports.md).
 
 ## Import a GeoGebra drawing
 

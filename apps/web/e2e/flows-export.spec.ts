@@ -205,3 +205,18 @@ for (const id of PNG_GOLDEN)
     expect(bytes).toMatchSnapshot(`${id}.png`, { maxDiffPixelRatio: 0.002 });
     expect(errors).toEqual([]);
   });
+
+test('image-only PNG omits construction metadata even after changing the pixel ratio', async ({
+  page,
+}) => {
+  await openEuler(page);
+  await format(page, 'PNG');
+  await expect(content(page)).toContainText('hidden objects');
+  await page.getByRole('checkbox', { name: 'Image only' }).check();
+  await page.getByRole('radiogroup', { name: 'Pixel ratio' }).getByLabel('1×').check();
+  await expect(content(page)).toContainText('No construction text');
+  const { bytes } = await download(page, 'euler-line.png');
+  expect(bytes.toString('latin1')).not.toContain('GEOMIRA');
+  expect(bytes.toString('latin1')).toContain('pHYs');
+  expect(bytes.toString('latin1')).toContain('IDAT');
+});

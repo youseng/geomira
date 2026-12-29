@@ -121,7 +121,15 @@ function intersection(cmd: GgbCommand, ctx: Context): readonly Definition[] {
     call('intersect', ...args, s),
   );
   const shared = sharedPoint(ctx, a, b) ?? sharedPoint(ctx, b, a);
-  if (shared) cases.unshift(call('intersect', ...args, call('other', ctx.name(shared))));
+  // Use the same witness for both roots. A signed selector for the shared
+  // root would switch to its sibling after the secant crosses a tangent.
+  if (shared) {
+    const point = ctx.name(shared);
+    cases.unshift(
+      call('intersect', ...args, call('other', point)),
+      call('intersect', ...args, call('near', point)),
+    );
+  }
   return choose(cmd, ctx, cases);
 }
 

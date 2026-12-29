@@ -3,6 +3,8 @@ import { createRegistry } from '@geomira/kernel/registry';
 import { EditorStore } from '../src/store';
 import { WriteUpInput } from '../src/writeup-input';
 import { prepare, saveLayout } from '../src/handout/draft';
+import { splitSection } from '../src/handout/draft';
+import { printPortable } from '@geomira/lang/portable';
 import { handoutSnapshot } from '../src/handout/views';
 import { MemoryRevisions } from './memory-revisions';
 import { installStorage, removeStorage } from './fake-storage';
@@ -135,4 +137,47 @@ it('continues to print both halves of a visible solution', async () => {
   const { store } = await fixture('print');
   store.setWriteUp(split);
   expect(printed(store)).toEqual(['Problem', 'Solution', 'Private answer']);
+});
+
+const question = 'Find angle ABC.\n';
+const original = question + '42°';
+
+async function splitAudience(remove: boolean) {
+  const { store } = await start();
+  store.setWriteUp(original);
+  const snap = handoutSnapshot(store.getSnapshot());
+  const draft = prepare(snap, size);
+  const [diagram, part] = draft.sections;
+  if (!diagram || part?.kind !== 'writing') throw Error('Missing part');
+  const [prompt, solution] = splitSection(part, question.length, 3, original);
+  const sections = remove ? [prompt, diagram] : [prompt, diagram, { ...solution, visible: false }];
+  store.setHandout(saveLayout({ ...draft, sections }, snap.state.doc, original));
+  return { store, input: new WriteUpInput(store) };
+}
+
+it.each([false, true])(
+  'holds a rewritten question spanning an excluded answer for review (removed %s)',
+  async (remove) => {
+    const { store, input } = await splitAudience(remove);
+    const before = input.checkpoint();
+    expect(printed(store)).toEqual([question]);
+    input.change('Find the angle ABC.\n42°');
+    expect(printed(store)).toEqual(['Find the angle ABC.\n']);
+    const updated = 'Find the angle ABC.\n42° by symmetry.';
+    input.change(updated);
+    expect(printed(store)).toEqual([]);
+    expect(store.getSnapshot().handoutNotice).toMatch(/hidden/iu);
+    const data = printPortable(store.document());
+    input.change(original, before);
+    expect(printed(store)).toEqual([question]);
+    store.openText(data, 'example');
+    expect(store.getSnapshot().writeUp).toBe(updated);
+    expect(printed(store)).toEqual([]);
+  },
+);
+
+it('keeps an unchanged question visible while editing its hidden answer', async () => {
+  const { store, input } = await splitAudience(false);
+  input.change(question + '45° by symmetry.');
+  expect(printed(store)).toEqual([question]);
 });

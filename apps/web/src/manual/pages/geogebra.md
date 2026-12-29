@@ -49,6 +49,8 @@ Spreadsheet layout, scripts, 3D objects, CAS sessions and images do not carry ov
 | Create New Tool       | Select the results and choose [Make a tool](custom.html).                                                                                            |
 | Export graphics       | Use [Export](exports.html) for drawing files or [PDF handout](pdf.html) for pages with the solution.                                                 |
 
+If a secant and circle share a point B by construction, look for `near(B)` and `other(B)` in **Text** after importing both intersections. Drag the secant across the tangent at B. One point stays at B while the other travels around the circle.
+
 ## Transfer an arc midpoint
 
 Suppose the other figure uses a triangle ABC, its incircle center I, the circumcircle and the second intersection D of AI with the circumcircle. Use GeoGebra’s Construction Protocol to distinguish the three free points from the constructed ones.

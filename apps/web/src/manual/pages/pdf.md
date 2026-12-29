@@ -49,6 +49,8 @@ For a student version, keep the problem and starting figure. Remove the solution
 
 If you split a hidden solution with a new section break, both pieces stay hidden. If you remove the break between a question and its hidden answer, Geomira leaves the combined section out of print. Use **Undo** in the writing editor to restore the break and the earlier layout. You can also select the combined section, check its contents and turn on **Include write-up**.
 
+When you insert a diagram inside a paragraph and hide the answer after it, rewriting both sides of the split can move the answer into the question. Geomira leaves the affected text out of print and asks you to review it. Inspect **Section Markdown** before turning on **Include write-up**. To edit a question and answer independently, separate them with a line containing `---` in **Write-up**.
+
 Removing a layer moves any objects that belonged only to it to the main layer. Check the warning for saved views and handout section numbers before confirming. Cancel to keep the layer. For a student handout, inspect the printed pages after changing the drawing.
 
 ## Keep a copy you can revise

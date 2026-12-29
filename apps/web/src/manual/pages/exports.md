@@ -27,7 +27,9 @@ For **PNG**, choose **1×**, **2×** (default) or **3×**. The dialog shows the 
 
 ![PNG export showing three pixel ratios and the output size](../manual/png.png 'This view at 2× gives a 1672 by 1326 pixel image.')
 
-> A PNG carries the figure’s text in its metadata, including public comments and any write-up. Private view notes are removed. If your students should see only a question, duplicate the document and remove the solution text before exporting. Hidden construction steps can still be in the file.
+> **Sharing a question with students?** Select **Image only** in the PNG dialog. The downloaded image keeps the chosen resolution and omits the construction. By default the PNG embeds the construction, including hidden objects, comments and questions. Both options leave out the write-up, handout layout and private view notes.
+
+SVG and PNG show text box formulas as plain text. For example, `\frac {1}{2}` appears as `1/2`. TikZ and Asymptote keep supported formulas in TeX. A warning names each box that uses a plain text fallback. Check its notation, or choose [PDF handout](pdf.html) for typeset formulas.
 
 ## TikZ for a solution
 

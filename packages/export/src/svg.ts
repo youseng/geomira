@@ -15,7 +15,7 @@ import { boxExtent, boxPadding, lineHeight } from '@geomira/scene/text-box';
 import type { DisplayItem, Path, PlacedBox } from '@geomira/scene/types';
 import type { Vec2 } from '@geomira/scene/viewport';
 import type { ExportFrame } from './frame';
-import { missingWarnings } from './undefined-objects';
+import { imageWarnings } from './undefined-objects';
 import {
   num,
   paintOf,
@@ -209,7 +209,7 @@ export function toSvg(f: ExportFrame): ExportText {
   ];
   return {
     text: lines.join('\n'),
-    warnings: uniqueWarnings([...missingWarnings(f), ...warnings]),
+    warnings: uniqueWarnings([...imageWarnings(f), ...warnings]),
     drawn: f.display.items.map((i) => i.id),
   };
 }

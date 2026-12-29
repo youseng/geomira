@@ -220,6 +220,8 @@ const SUB: Readonly<Record<string, string>> = {
 
 /** The group starting at `i` ({…}, a command or one character), and the index after it. */
 function group(tex: string, i: number): [string, number] {
+  // TeX skips spaces before mandatory arguments. Keep spaces inside groups.
+  while (i < tex.length && /[ \t\r\n]/u.test(tex[i] ?? '')) i++;
   if (tex[i] === '\\') {
     const word = /^\\(?:[A-Za-z]+|.)?/u.exec(tex.slice(i))?.[0] ?? '\\';
     return [word, i + word.length];
