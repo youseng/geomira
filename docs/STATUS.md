@@ -31,6 +31,9 @@ Chromium 156 does not emit the raster event used by the pinned benchmark. The ne
 - `packages/kernel/test/selectors.band.test.ts` and `packages/kernel/test/laws/l11-continuity.test.ts` retain the previous probes and check the local boundary.
 - `packages/claims/test/metric-precision.test.ts` now requires the resolved inequality to stay false after adding the distant point. A claim that uses both scales still checks for ambiguity.
 - `packages/export/test/asy-near-tangent.test.ts` checks the updated helper. In `packages/export/test/__snapshots__`, only the helpers change in both `standalone.asy` and `aops.asy` for fixture-constructions, incenter-excenter and miquel.
+- In `packages/editor/test/fixtures/run-16a-baseline.json` and `run-16b-baseline.json`, only V in the near-tangent export fixture moves. The previous ordinate, 4.9999996, missed the smaller circle by about 0.0000005. Its local band is about 0.0000004. The new ordinate, 5.00000005, is halfway between the two facing points and within both bands. The new kernel test checks those distances with both input orders.
+- `packages/kernel/test/exports.test.ts` lists the three new incidence helpers and the inversion pole diagnostic. The exact module surface check remains in place.
+- `packages/discovery/test/contact-crossing.test.ts` retains the original near-contact inputs and adds closer ones to check the unresolved branch inside the smaller local band.
 
 Other edits to existing tests are additions. [ADR-0328](adr/0328-drag-rendering.md) adds timing diagnostics without subtracting any additional time or changing the budget.
 

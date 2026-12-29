@@ -87,3 +87,48 @@ Changing the global scale would alter unrelated tools and selector rules.
 - Other construction degeneracy checks and the finder's shared screen
   use the drawing scale. Extremely disparate sizes can still make a
   judgement unavailable.
+
+## Compatibility checks
+
+The near-tangent export fixture places a circle of radius 5 at the origin
+and a circle of radius 4.0000001 at (0, 1). For their internal contact V,
+the old radical axis gave y = 4.9999996. This misses the second support
+by about 0.0000005, outside its local band of about 0.0000004. The facing
+points are at 5 and 5.0000001. Their midpoint at 5.00000005 misses each
+support by just 0.00000005. Update this one ordinate in the Run 16a and
+16b baselines and exercise both operand orders in the kernel.
+
+The incidence module exposes `circleGapSign` to the claim evaluator and
+`countFromGap` and `crossingIssue` to the construction tools. Record the
+names in the exact surface check. Move the nightly mutation split after
+`inversionSwap` to match its new line number, keeping every statement
+in exactly one shard.
+
+## Discovery contact probes
+
+Apply the same radius cap to both interpolation levels and the band
+classification in the contact search of ADR-0251. The sum and difference
+of the radii still locate the two possible contacts. Using the drawing
+band to choose probes can jump over a narrow interval where the kernel
+returns a double point. For the diameter construction in
+`contact-crossing.test.ts`, all 200 ordinary trials passed, yet the
+radius comparison failed near contact. The corrected search finds the
+disagreement and reports the contact as unresolved.
+
+Keep both original probes and test the numerical verdict on either side
+of the local limits. In that test, the tangent parameter t gives
+|OA| = 3√(1 + t²).
+
+- At t = 0.0004, both the polar and diameter constructions have a gap
+  of about 0.00000024. The polar still merges at a band of 0.0000003.
+  The diameter circle has radius |OA|/2, so its band is about
+  0.00000015. Its two crossings are resolved and lie on the circle.
+- At t = 0.00031, both common tangent families use a band of 0.00000015.
+  The gap for `along(+)` is about 0.000000216 and its contact points
+  separate. The gap for `along(−)` is about 0.000000072 and the contact
+  points still merge.
+
+The added probes retain a failing radius comparison in the merged band
+and a passing one on the separated side for all four constructions. The
+motion budget and the requirement for an actual counterexample on an
+admissible drawing are unchanged.

@@ -2,10 +2,10 @@
  * Search guidance only. Neither the count nor the truth of a claim is decided here. */
 import { expressionValue, type Evaluation } from '@geomira/kernel/evaluate';
 import type { Expr } from '@geomira/kernel/expr';
-import { circleGap, rootGap } from '@geomira/kernel/incidence';
+import { circleGap, circleGapSign, rootGap } from '@geomira/kernel/incidence';
 import type { Circle, Line, Value } from '@geomira/kernel/value';
 import { FloatField } from '@geomira/num/float-field';
-import { bandThreshold, sign3 } from '@geomira/num/tolerance';
+import { BAND } from '@geomira/num/tolerance';
 
 interface Gap {
   readonly gap: number;
@@ -53,18 +53,21 @@ export function powers(call: Expr | undefined, e: Evaluation<number>): Power[] {
   if (call?.kind !== 'call' || call.args.length !== 2) return [];
   const [a, b] = call.args;
   if (!a || !b) return [];
-  const band = bandThreshold('length', e.ctx);
+  const left = expressionValue(a, e);
+  const right = expressionValue(b, e);
+  const first = left.kind === 'circle' ? left : right.kind === 'circle' ? right : undefined;
+  if (!first) return [];
+  const second = right.kind === 'circle' ? right : first;
+  // ADR-0324. The sum or difference of radii locates a double root.
+  // The smaller radius bounds the contact band around either root.
+  const band = BAND * Math.min(e.ctx.scale, Math.sqrt(Math.min(first.r2, second.r2)));
   const result = [];
-  for (const { gap, radius, sense } of gaps(
-    expressionValue(a, e),
-    expressionValue(b, e),
-    call.tool,
-  )) {
+  for (const { gap, radius, sense } of gaps(left, right, call.tool)) {
     const at = (h: number) => (gap - h) * (2 * radius + sense * (gap + h));
     const value = at(band / 2);
     const outer = at((15 * band) / 16);
     if (!Number.isFinite(value) || !Number.isFinite(outer)) return [];
-    const sign = sign3(gap, 'length', e.ctx);
+    const sign = circleGapSign(FloatField, gap, e.ctx, first, second);
     result.push({ value, outer, close: gap > 0 && sign === 'ambiguous', separated: sign === 1 });
   }
   return result;

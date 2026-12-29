@@ -91,20 +91,21 @@ export const MOBIUS_B: readonly string[] = [`${T}/j-lines.ts`, `${T}/j-circles.t
 export const MOBIUS_K: readonly string[] = [
   `${T}/mobius.ts`,
   `${T}/apply-map.ts`,
-  `${T}/inversion-tools.ts:178-${String(OPEN_END)}`,
+  `${T}/inversion-tools.ts:182-${String(OPEN_END)}`,
 ];
 
 /**
  * Run 17 (ADR-0038): kernel-j (transforms.ts:133-265, map-ops.ts and inversion-tools.ts) ran
  * past Stryker's 100-minute limit on main (78 % done after Run 14's merge) and has never saved
  * an incremental file there. Its code is spread over light shards, each file cut between
- * top-level statements: inversion-tools.ts's functions (lines 1–177) to kernel-i and its tool
- * specs (178 on) to kernel-k; map-ops.ts's functions (1–86) to kernel-e and its tool specs
- * (87 on) to kernel-g. kernel-j keeps transforms.ts:133-265 (190 mutants; the frozen summary
- * test fixes that range). Moving inversion-tools.ts alone was not enough: kernel-j still had
- * 399 mutants, most of them covered by the whole suite, and its timeouts cost minutes each.
+ * top-level statements. ADR-0324 extended inversion-tools.ts. Its functions through line 181
+ * go to kernel-i and its tool specs from line 182 go to kernel-k. The map-ops.ts functions
+ * go to kernel-e and its tool specs to kernel-g. The 190 mutants of transforms.ts:133-265
+ * stay in kernel-j (the frozen summary test fixes that range). Moving inversion-tools.ts
+ * alone left kernel-j with 399 mutants, most of them covered by the whole suite, and its
+ * timeouts cost minutes each.
  */
-export const MOBIUS_I: readonly string[] = [`${T}/inversion-tools.ts:1-177`];
+export const MOBIUS_I: readonly string[] = [`${T}/inversion-tools.ts:1-181`];
 export const SPREAD_E: readonly string[] = [`${K}/tools/map-ops.ts:1-96`];
 export const SPREAD_G: readonly string[] = [`${K}/tools/map-ops.ts:97-${String(OPEN_END)}`];
 

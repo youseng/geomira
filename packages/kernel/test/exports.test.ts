@@ -265,7 +265,15 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   },
   './incidence': {
     module: incidence,
-    names: ['circleGap', 'requireOnCircle', 'requireOnLine', 'rootGap'],
+    names: [
+      'circleGap',
+      'circleGapSign',
+      'countFromGap',
+      'crossingIssue',
+      'requireOnCircle',
+      'requireOnLine',
+      'rootGap',
+    ],
   },
   './guarantees': {
     module: guarantees,
@@ -325,6 +333,7 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
   './transform/mobius': {
     module: mobius,
     names: [
+      'AT_POLE',
       'asMobius',
       'composeMaps',
       'determinant',

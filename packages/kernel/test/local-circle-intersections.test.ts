@@ -1,3 +1,4 @@
+import { BAND } from '@geomira/num/tolerance';
 import { FloatField } from '@geomira/num/float-field';
 import { expect, it } from 'vitest';
 import { call } from '../src/expr';
@@ -71,5 +72,22 @@ it('checks both supports for other(P) and the standalone other tool', () => {
           reason: 'ambiguous: the intersection cannot be located accurately on both curves',
         });
     }
+  }
+});
+
+it('bisects the internal contact gap on both supports in either operand order', () => {
+  const b = new Builder();
+  const c = b.call('c', 'circle', b.point('O', 0, 0), num(5));
+  const d = b.call('d', 'circle', b.point('K', 0, 1), num('4.0000001'));
+  b.add('X', call('intersect', [c, d], [{ kind: 'orient', sign: -1 }]));
+  b.add('Y', call('intersect', [d, c], [{ kind: 'orient', sign: 1 }]));
+  const result = evalDoc(b.doc, FloatField);
+  for (const name of ['X', 'Y']) {
+    const v = valueOf(b.doc, result, name);
+    if (v.kind !== 'point') throw new Error('Missing contact ' + name);
+    expect(v.x).toBe(0);
+    expect(v.y).toBeCloseTo(5.00000005, 13);
+    expect(Math.abs(v.y - 5)).toBeLessThan(5 * BAND);
+    expect(Math.abs(v.y - 1 - 4.0000001)).toBeLessThan(4.0000001 * BAND);
   }
 });

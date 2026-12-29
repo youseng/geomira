@@ -122,7 +122,16 @@ it.each(['polar', 'diameter'])(
         kind === 'polar' ? c('polar', 'A', 'c') : c('circle', c('midpoint', 'A', 'O'), 'A');
       return trial(f.def('X', 'intersect', obj, 'c', far));
     }
-    expect(sample('0.0004').current.value).toBe('false');
+    // ADR-0324. With q = √(1 + t²), the gap is 3(1 − 1/q) for
+    // the polar and 3(q − 1) for the diameter circle. The contact
+    // scales are 3 and 3q/2 respectively, so only the polar still
+    // returns the rounded double point at the original probe.
+    expect(sample('0.00031').current).toEqual({ value: 'false', rung: 'numeric' });
+    expect(sample('0.0004').current).toEqual({
+      value: kind === 'polar' ? 'false' : 'true',
+      rung: 'numeric',
+    });
+    expect(sample('0.00045').current).toEqual({ value: 'true', rung: 'numeric' });
     expect(sample('0.06').current.value).toBe('true');
     expect(sample('0.06').check()).toBe('unresolved near a tangent contact');
     expect(sample('0.16').check()).toMatchObject({ kind: 'holds' });
@@ -155,7 +164,15 @@ it.each([1, -1] as const)('checks the family of common tangents selected by alon
       .def('X', 'tangent_point', 'c', 'd', along(side), orient(1));
     return trial(f);
   }
-  expect(sample('0.00031').current.value).toBe('false');
+  // ADR-0324. Both families have contact scale 1.5. The gap is
+  // (√(1 + t²) − 1) times 4.5 for along(+) and 1.5 for along(−).
+  // The original probe separates only the first family.
+  expect(sample('0.00025').current).toEqual({ value: 'false', rung: 'numeric' });
+  expect(sample('0.00031').current).toEqual({
+    value: side === 1 ? 'true' : 'false',
+    rung: 'numeric',
+  });
+  expect(sample('0.00045').current).toEqual({ value: 'true', rung: 'numeric' });
   expect(sample('0.06').current.value).toBe('true');
   expect(sample('0.06').check()).toBe('unresolved near a tangent contact');
 });
