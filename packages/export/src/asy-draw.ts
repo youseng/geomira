@@ -154,6 +154,7 @@ function itemCode(d: AsyDrawer, item: DisplayItem): string[] {
  */
 function boxCode(d: AsyDrawer, l: PlacedLabel, box: PlacedBox, name: string): string {
   const t = boxTex(l.text);
+  if (t.plainFormula) d.warnings.push({ kind: 'formula', object: name });
   for (const c of t.warnings)
     d.warnings.push({ kind: 'character', object: name, char: c.char, codePoint: c.codePoint });
   const s = box.style;
