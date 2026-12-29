@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import type { ToolId } from '@geomira/editor/tool-state';
+import { toolUI } from '@geomira/editor/tools';
+import { suggestedTool } from './recipe-progress';
 import { NoticeTimer, noticeLife } from './notice-life';
 import { timeout, type Schedule } from './schedule';
 import { NoticeLine } from './Stage';
@@ -14,6 +17,8 @@ export function FloatingNotice(p: {
   readonly notice: Notice | null;
   readonly onClose: () => void;
   readonly schedule?: Schedule;
+  readonly choose?: (tool: ToolId) => void;
+  readonly tool?: ToolId;
 }) {
   const { notice } = p;
   const close = useLatest(p.onClose);
@@ -27,6 +32,7 @@ export function FloatingNotice(p: {
   }, [notice, timer]);
   // Recovery actions stay in page flow in WorkspaceNotices (ADR-0091).
   if (notice === null || notice.originalText !== undefined) return null;
+  const next = suggestedTool(notice);
   return (
     <div
       className="notice-float"
@@ -44,7 +50,25 @@ export function FloatingNotice(p: {
         if (!(to instanceof Node && e.currentTarget.contains(to))) timer.release('focus');
       }}
     >
-      <NoticeLine notice={notice} onClose={close} />
+      <NoticeLine
+        notice={notice}
+        onClose={close}
+        action={
+          next &&
+          p.choose &&
+          p.tool !== next && (
+            <button
+              type="button"
+              className="small-tb tb"
+              onClick={() => {
+                p.choose?.(next);
+              }}
+            >
+              {toolUI(next)?.label ?? next}
+            </button>
+          )
+        }
+      />
     </div>
   );
 }

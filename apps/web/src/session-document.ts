@@ -15,6 +15,7 @@ export interface HandoutState {
 }
 
 export interface Notice {
+  readonly recipeRun?: import('./recipe-progress').RecipeRun;
   readonly tone: 'refusal' | 'info' | 'error';
   readonly text: string;
   readonly diagnostics?: readonly Diagnostic[];

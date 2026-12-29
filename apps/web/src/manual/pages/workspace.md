@@ -33,7 +33,9 @@ Rest the mouse on a palette button to open the menu of its related tools. Hover 
 
 ## Follow a recipe
 
-Search for `Euler line` and choose the recipe. The first tool becomes active. Follow the numbered steps to construct O and H, then join them. A recipe guides you through tools you operate. A [custom tool](custom.html) runs a saved construction for you.
+Search for `isosceles triangle` in **Find a tool**. The command bar lets you edit the three names before you press Enter. You can also try `acute triangle` and `right triangle`.
+
+Choose **Median** in the same search. Pick B and C with **Midpoint**. The guide now shows the name of your midpoint. Choose **Segment** in the guide and pick A and that midpoint. For an Euler line, follow the numbered steps to construct the two centers, then join them. A recipe guides you through tools you operate. A [custom tool](custom.html) runs a saved construction for you.
 
 ![An Euler line recipe with numbered picks displayed over a triangle](../manual/recipe-steps.png 'The recipe stays visible while you carry out the steps.')
 

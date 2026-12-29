@@ -369,7 +369,7 @@ function ExampleBrowser({
         }}
       />
       {preview ? (
-        <div className="example-body">
+        <div className="example-body" data-single={items.length === 1}>
           <Results items={items} current={current} select={select} open={open} />
           {reading && preview.year ? (
             <Statement key={preview.id} entry={preview} />

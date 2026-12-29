@@ -1,3 +1,4 @@
+import { followRecipe } from './recipe-progress';
 import { chooseTool } from '@geomira/editor/selection-tool';
 import type { Recipe } from '@geomira/editor/tool-search';
 import type { ToolId } from '@geomira/editor/tool-state';
@@ -18,7 +19,12 @@ export function recipeText(recipe: Recipe): string {
 
 /** A recipe's notice: information kept until closed, since its steps are followed while drawing (ADR-0091). */
 export function recipeNotice(recipe: Recipe): Notice {
-  return { tone: 'info', text: recipeText(recipe), sticky: true };
+  return {
+    tone: 'info',
+    text: recipeText(recipe),
+    sticky: true,
+    recipeRun: { recipe, outputs: [] },
+  };
 }
 
 /**
@@ -34,13 +40,13 @@ export function useToolActions(store: EditorStore, workspace: Workspace) {
     workspace.remember(id);
     // Some tools are done at once and hand back to Move: their button still remembers them.
     workspace.rememberUsed(id);
-    store.run((s, env) => chooseTool(s, id, env, value));
+    return store.run((s, env) => chooseTool(s, id, env, value));
   };
   const chooseRecipe = (recipe: Recipe) => {
     const first = recipe.steps[0];
     if (first === undefined) return;
-    choose(first.tool);
-    store.setNotice(recipeNotice(recipe));
+    const edit = choose(first.tool);
+    if (edit.ok) store.setNotice(followRecipe(recipeNotice(recipe), edit));
   };
   return { choose, chooseRecipe };
 }

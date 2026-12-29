@@ -1,3 +1,4 @@
+import { followRecipe } from './recipe-progress';
 import { TextApplier } from './text-apply';
 import { timeout } from './schedule';
 import type { RecoveryObservation } from '@geomira/editor/persistence';
@@ -223,20 +224,20 @@ export class EditorStore {
       return { ok: false, state: before, reason: CLAIMS_UNAVAILABLE };
     }
     this.noteEdit(r.state, before);
-    // A refusal is answered by the next document edit or tool action, not by hover, viewport
-    // or selection changes (ADR-0028); errors and information stay until dismissed.
+    // Only a document edit or tool action answers a refusal (ADR-0028).
     const s = r.state;
     const acted =
       s.doc !== before.doc || s.tool !== before.tool || s.toolState !== before.toolState;
     const old = this.snap.notice;
     const answered = acted && (old?.tone === 'refusal' || old?.transient === true);
-    // A tool that reused an existing construction says so (ADR-0029).
     const notice: Notice | null =
-      r.notice === undefined
-        ? answered
-          ? null
-          : old
-        : { tone: 'info', text: r.notice, transient: true };
+      old?.recipeRun && acted
+        ? followRecipe(old, r)
+        : r.notice === undefined
+          ? answered
+            ? null
+            : old
+          : { tone: 'info', text: r.notice, transient: true };
     this.publish({ state: r.state, notice, handout });
     return r;
   }

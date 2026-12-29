@@ -93,6 +93,7 @@ export function GettingStarted(p: Props) {
   return (
     <section
       className="getting-started"
+      data-intro={!p.workspace.guide}
       role="region"
       aria-label="Getting started"
       style={{ maxHeight: Math.max(48, p.canvasHeight - 16) }}
