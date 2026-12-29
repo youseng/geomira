@@ -46,6 +46,7 @@
     "./script-ink": "./src/script-ink.ts",
     "./text-box": "./src/text-box.ts",
     "./measurements": "./src/measurements.ts",
+    "./parameters": "./src/parameters.ts",
     "./persistence": "./src/persistence.ts",
     "./tool-search": "./src/tool-search.ts",
     "./tool-form": "./src/tool-form.ts",

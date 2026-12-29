@@ -121,6 +121,17 @@ otherwise appear over every view. Leaving browser full screen keeps the board up
 
 ## Try an idea on the board
 
+- Open **⋯ → Parameters** to change a free number on a visible layer. Drag its
+  slider or type a decimal or fraction and press **Enter**. Each reset arrow
+  restores the value from the start of Present. Moving between views keeps
+  the new value. Leaving Present discards it.
+- In [EGMO 2017 P1](https://youseng.github.io/geomira/#examples/walk-egmo-2017-p1),
+  try 45° for θ. The line misses both segments, so Q, R and N disappear.
+  A value can be inside the parameter range and still make the construction
+  impossible. Reset θ to 15° to bring the points back. **Layers → Views**
+  warns about missing objects in the editor. When using a projector, the
+  private screen explains which objects are missing from the current view.
+
 - **Move** (V) drags points. Switch on **⋯ → Ghost** to compare positions before and
   after a drag. The previous figure appears in thin grey lines without labels.
 - **Pen** (P) draws in red, blue or green. A tap leaves a dot. **Undo drawing**

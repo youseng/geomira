@@ -1,0 +1,72 @@
+.parameter-controls {
+  margin-block: 6px;
+  padding: 4px 8px;
+  border-radius: var(--r);
+  background: var(--panel2);
+}
+.parameter-controls h3 {
+  margin: 4px 0;
+  font-size: 13px;
+}
+.parameter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 42%) auto;
+  align-items: center;
+  column-gap: 6px;
+}
+.parameter-row + .parameter-row {
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.parameter-row label {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.parameter-row label strong {
+  font: italic 17px var(--math);
+}
+.parameter-row label span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.parameter-row input[type='text'] {
+  width: 100%;
+  background: var(--panel);
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.parameter-row input[type='range'] {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+}
+.parameter-row button {
+  padding: 0;
+  width: var(--h);
+}
+.parameter-row button svg {
+  width: 18px;
+  height: 18px;
+}
+.parameter-row [role='alert'] {
+  grid-column: 1 / -1;
+  color: var(--bad);
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.private-details .private-geometry-warning {
+  color: var(--bad);
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+@media (pointer: coarse) {
+  .parameter-row input[type='range'] {
+    height: 44px;
+  }
+  .parameter-row input[type='text'] {
+    font-size: 16px;
+  }
+}

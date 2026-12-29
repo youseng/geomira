@@ -26,6 +26,7 @@ import { textStep, typingCommit, type ReplaceText } from './text-edit';
 import { textComments } from './comments';
 import { textBoxStep, type TextBoxEdit } from './text-box';
 import { dropCreated, liveCommit, type LiveStyle, type LiveView } from './live-style';
+import { parameterChange, type LiveParameter } from './parameters';
 import { lockedChange } from './locked';
 import { textOrder } from './order';
 import { appendLog, isUiEntry } from './log';
@@ -46,6 +47,7 @@ export type Edit =
   /** The style card's live edit: applied at once, coalesced per control (ADR-0063). */
   | LiveStyle
   | LiveView
+  | LiveParameter
   /** The text box's creation and typing, coalesced like LiveStyle (ADR-0085). */
   | TextBoxEdit
   | UiEdit;
@@ -251,9 +253,14 @@ function commitLive(
  */
 function live(
   state: EditorState,
-  e: LiveStyle | TextBoxEdit | LiveView,
+  e: LiveStyle | TextBoxEdit | LiveView | LiveParameter,
   env: EditorEnv,
 ): EditResult {
+  if (e.kind === 'liveParameter') {
+    const edit = parameterChange(state, e);
+    if (typeof edit === 'string') return refuse(state, edit);
+    return commitLive(state, edit, `parameter:${String(e.id)}`, e.session, env);
+  }
   if (e.kind === 'liveView') {
     const patch = e.field === 'ask' ? { ask: e.value } : { note: e.value };
     const change: DocumentEdit = { kind: 'updateView', name: e.name, patch };
@@ -372,6 +379,7 @@ function apply(state: EditorState, e: Edit, env: EditorEnv): EditResult {
       return documentEdit(state, e, env);
     case 'replaceText':
       return state.drag === null ? commitText(state, e, env) : refuse(state, DRAGGING);
+    case 'liveParameter':
     case 'liveView':
     case 'liveStyle':
     case 'addTextBox':

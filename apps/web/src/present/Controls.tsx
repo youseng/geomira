@@ -1,10 +1,13 @@
 import type { MouseEventHandler, ReactNode } from 'react';
 import {
+  boardParameters,
   canReset,
   stepCount,
   type PresentAction,
   type PresentSession,
 } from '@geomira/editor/present';
+import { parameterChange } from '@geomira/editor/parameters';
+import { ParameterControls } from '../ParameterControls';
 import { HeaderIcon } from '../HeaderIcon';
 import { ToolIcon, ZoomIcon } from '../icons';
 import { screenColour } from '../theme';
@@ -161,6 +164,15 @@ function Menu(p: Props) {
   return (
     <div className="present-menu" role="group" aria-label="Board options">
       {p.phone && <Tools {...p} />}
+      <ParameterControls
+        rows={boardParameters(p.session)}
+        adjust={(change) => {
+          const checked = parameterChange(p.session.live, change);
+          if (typeof checked === 'string') return checked;
+          p.act({ kind: 'parameter', id: change.id, value: change.value });
+          return undefined;
+        }}
+      />
       <Settings options={p.options} />
       <label title="Show the figure before the last drag">
         Ghost
