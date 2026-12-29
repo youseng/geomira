@@ -12,7 +12,7 @@ import type { Field } from '@geomira/num/field';
 import type { EvalContext, ExampleArg, ToolSpec } from '../tool';
 import { vAdd, vDot, vScale, vSub } from '../geom';
 import { requireOnConic } from '../conic-incidence';
-import { requireOnCircle, requireOnLine } from '../incidence';
+import { crossingIssue, requireOnCircle, requireOnLine } from '../incidence';
 import {
   pointOf,
   undef,
@@ -64,7 +64,11 @@ function lineCircle<T>(
   const range = outOfRange(F, l, t, ctx, 'other intersection');
   if (range !== undefined) return range;
   const q = vAdd(F, l.p, vScale(F, l.d, t));
-  return offArcs(F, [c], q, ctx, 'other intersection') ?? pointOf(q.x, q.y);
+  return (
+    crossingIssue(F, ctx, [{ at: q }], c, l) ??
+    offArcs(F, [c], q, ctx, 'other intersection') ??
+    pointOf(q.x, q.y)
+  );
 }
 
 /**
@@ -93,7 +97,11 @@ function twoCircles<T>(
   const k = F.div(vDot(F, vSub(F, P, c1.c), w), vDot(F, w, w));
   const foot = vAdd(F, c1.c, vScale(F, w, k));
   const q = { x: F.sub(F.add(foot.x, foot.x), P.x), y: F.sub(F.add(foot.y, foot.y), P.y) };
-  return offArcs(F, [c1, c2], q, ctx, 'other intersection') ?? pointOf(q.x, q.y);
+  return (
+    crossingIssue(F, ctx, [{ at: q }], c1, c2) ??
+    offArcs(F, [c1, c2], q, ctx, 'other intersection') ??
+    pointOf(q.x, q.y)
+  );
 }
 
 /**

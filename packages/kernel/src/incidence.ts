@@ -6,6 +6,7 @@
  * is measured as a length, so small circles and short segments are judged like large ones
  * (ADR-0004). In exact fields the tests are exact and need no normalisation.
  */
+import { BAND } from '@geomira/num/tolerance';
 import { assertNever } from '@geomira/num/assert';
 import { isInexact, type Field, type FieldSign } from '@geomira/num/field';
 import { signNormalized, vCross, vDot, vSub } from './geom';
@@ -34,6 +35,45 @@ export function rootGap<T>(F: Field<T>, a2: T, b2: T): T {
 export function circleGap<T>(F: Field<T>, P: Vec<T>, c: Circle<T>): T {
   const w = vSub(F, P, c.c);
   return rootGap(F, vDot(F, w, w), c.r2);
+}
+
+/**
+ * ADR-0324. Measure a circle's length gap against at most its own radius
+ * (the smaller radius for a pair). A far point or the unit floor must
+ * never make distinct chord ends count as one. A large derived circle
+ * retains the tighter drawing band. Exact signs need no rescaling.
+ * Callers supply positive squared radii of nondegenerate circles.
+ */
+export function circleGapSign<T>(
+  F: Field<T>,
+  gap: T,
+  ctx: EvalContext,
+  first: Circle<T>,
+  second: Circle<T> = first,
+): FieldSign {
+  if (F.kind === 'float') {
+    const smaller = F.toNumber(first.r2) <= F.toNumber(second.r2) ? first.r2 : second.r2;
+    if (F.toNumber(smaller) < ctx.scale * ctx.scale)
+      return signNormalized(F, gap, smaller, 'dimensionless', ctx);
+  }
+  return F.sign(gap, 'length', ctx);
+}
+
+/**
+ * The count from a gap (a length) and its exact zero test mod p. Degenerate cases: clearly
+ * negative → Undefined(`missing`); within the band → 1 (the double point).
+ */
+export function countFromGap<T>(
+  F: Field<T>,
+  gap: T,
+  ctx: EvalContext,
+  circle: Circle<T>,
+  missing: string,
+): 1 | 2 | Undefined {
+  const s = circleGapSign(F, gap, ctx, circle);
+  if (s === -1) return undef(missing);
+  if (s === 'none') return F.isZero(gap, 'length', ctx) ? 1 : 2;
+  return s === 1 ? 2 : 1;
 }
 
 // ADR-0124. Conditional evaluation for rejection only. If the incidence
@@ -74,7 +114,7 @@ export function requireOnCircle<T>(
   what: string,
 ): Undefined | undefined {
   const gap = circleGap(F, P, c);
-  return decide(F, F.sign(gap, 'length', ctx), () => F.isZero(gap, 'length', ctx), what);
+  return decide(F, circleGapSign(F, gap, ctx, c), () => F.isZero(gap, 'length', ctx), what);
 }
 
 /**
@@ -92,4 +132,36 @@ export function requireOnLine<T>(
   const dd = vDot(F, l.d, l.d);
   const s = signNormalized(F, cross, dd, 'length', ctx);
   return decide(F, s, () => F.isZero(cross, 'length', ctx), what);
+}
+
+/**
+ * ADR-0324. A computed circle crossing can lose its low bits when translated
+ * back to the drawing. Test both supports before branch selection. Preserve
+ * the double point inside the contact band. A point outside it makes the
+ * pair ambiguous, since dropping just that point could select the other one.
+ * Exact and interval branches keep their own arithmetic.
+ */
+export function crossingIssue<T>(
+  F: Field<T>,
+  ctx: EvalContext,
+  candidates: readonly { readonly at: Vec<T> }[],
+  c: Circle<T>,
+  other: Circle<T> | Line<T>,
+): Undefined | undefined {
+  if (F.kind !== 'float') return undefined;
+  const within = (p: Vec<T>, curve: Circle<T> | Line<T>) => {
+    let gap: T;
+    if (curve.kind === 'circle') {
+      gap = circleGap(F, p, curve);
+    } else {
+      const norm = F.sqrt(vDot(F, curve.d, curve.d));
+      if (isInexact(norm) || F.eq(norm, F.zero)) return false;
+      gap = F.div(vCross(F, vSub(F, p, curve.p), curve.d), norm);
+    }
+    const radius = Math.sqrt(F.toNumber(curve.kind === 'circle' ? curve.r2 : c.r2));
+    return Math.abs(F.toNumber(gap)) < BAND * Math.min(ctx.scale, radius);
+  };
+  return candidates.every(({ at }) => within(at, c) && within(at, other))
+    ? undefined
+    : undef('ambiguous: the intersection cannot be located accurately on both curves');
 }

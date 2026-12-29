@@ -38,6 +38,7 @@ import * as toolGroupsMod from '../src/tool-groups';
 import * as toolFamiliesMod from '../src/tool-families';
 import * as promptMod from '../src/prompt';
 import * as previewMod from '../src/preview';
+import * as parametersMod from '../src/parameters';
 import * as presentMod from '../src/present';
 import * as viewsMod from '../src/views';
 import * as discoveryMod from '../src/discovery';
@@ -220,13 +221,19 @@ const SURFACE: Record<string, { module: object; names: string[] }> = {
       'selectionSummary',
     ],
   },
+  './parameters': {
+    module: parametersMod,
+    names: ['SLIDER_STEPS', 'parameterChange', 'parameterRows', 'sliderText'],
+  },
   './present': {
     module: presentMod,
     names: [
+      'boardParameters',
       'canReset',
       'presentAction',
       'presentDocument',
       'presentScene',
+      'privateWarning',
       'questionAt',
       'startPresent',
       'stepCount',

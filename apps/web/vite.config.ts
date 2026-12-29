@@ -6,6 +6,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 import { aboutExamples } from './build/about';
 import { guideChapters } from './build/guide';
 import { manualSite } from './build/manual';
+import { walkthroughs } from './build/walkthroughs';
 import { pwaPlugin } from './build/pwa';
 import { singleFileHtmlPlugin } from './build/singlefile';
 
@@ -52,6 +53,7 @@ export default defineConfig(({ mode }) => {
           guideChapters(path('src/guide')),
           aboutExamples(path('../../examples')),
           manualSite(path('.')),
+          walkthroughs(path('src/walkthrough-sources.ts'), path('../../examples/walkthroughs')),
           pwaPlugin({ template: path('src/sw/service-worker.ts'), build }),
         ],
     ...(single

@@ -2,10 +2,12 @@
 
 Use the contest code to preview the original question, open its construction and experiment with the assumptions. Every problem in the [index below](#browse-the-index) opens a preview in a separate tab. Your current drawing stays open.
 
+The website loads the guided lessons the first time you open the collection. If a download fails, reconnect and choose **Try again**. For a class without Wi-Fi, wait for **Offline** to say **ready** or bring the [single HTML file](offline.html).
+
 ## Look up a problem
 
 1. Choose **Contest Problems** beside the Geomira logo. The browser starts on **IMO Shortlist**. Choose another collection, **Lessons**, **Others** or **All examples**.
-2. Filter by year and number or type a topic such as `excentre`. An exact code like `EGMO2025P3` can switch collections and clear conflicting filters. Use the arrow keys to move through the list.
+2. Filter by year and number or type a topic such as `excentre`. An exact code like `EGMO2025P3` can switch collections and clear conflicting filters. Try `2022 IMO P4`, `IMO 2022 Problem 4` or `IMO 2022 4` for the same paper. In **Lessons** the same search finds its guided lesson. Use the arrow keys to move through the list.
 3. Switch between **Diagram** and **Statement** to inspect the givens before opening the file. Close the preview to keep working on your current figure. To load the problem, choose **Open example**, press Enter on the row or double-click it.
 4. Read the question in **Write-up**. Check any notes below it for choices in the construction. Before projecting a linked paper, check whether the source also contains solutions.
 

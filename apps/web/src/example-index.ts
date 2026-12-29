@@ -140,13 +140,25 @@ function compatible(collection: string, code: string) {
   return series.split('-')[0] === code || (code === 'malaysia' && malaysiaEvent(series));
 }
 
+/** Normalize the query only. Keep numbers in topic searches as ordinary words. */
+function queryTerms(q: string) {
+  const words = normalize(q)
+    .replace(/\bproblem +(\d{1,2})\b/gu, 'no$1')
+    .split(' ');
+  const code = words.find((word) => contests.has(word));
+  const numbered = code && words.some((word) => /^\d{4}$/u.test(word));
+  const terms = numbered
+    ? words.map((word) => (/^\d{1,2}$/u.test(word) ? 'no' + word : word))
+    : words;
+  return { terms, code };
+}
+
 /** An explicit contest code also works from the initial Shortlist selection. */
 export function searchChange(q: string, filters: Filters): Partial<Filters> {
-  const terms = normalize(q).split(' ');
+  const { terms, code } = queryTerms(q);
   const { collection, year, problem } = filters;
   const explicit = terms.includes('lesson');
-  const code = terms.find((t) => t !== 'lesson');
-  if (!code || !contests.has(code)) {
+  if (!code) {
     if (explicit && !lessonCollection(collection))
       return { q, collection: 'lesson', year: '', problem: '' };
     return { q };
@@ -162,7 +174,7 @@ export function searchChange(q: string, filters: Filters): Partial<Filters> {
     terms.some(
       (word) =>
         (year && /^\d{4}$/u.test(word) && year !== word) ||
-        (problem && /^[gpeia]\d+$/u.test(word) && problem !== word.slice(1)),
+        (problem && /^(?:no|[gpeia])\d+$/u.test(word) && problem !== word.replace(/^\D+/u, '')),
     );
   if (
     !conflict &&
@@ -179,8 +191,7 @@ export function collectionChange(
   all: readonly Entry[],
 ): Filters {
   const { year, problem, q } = filters;
-  const terms = normalize(q).split(' ');
-  const code = terms.find((t) => t !== 'lesson');
+  const { terms, code } = queryTerms(q);
   const keep = all.some(
     (e) =>
       inCollection(e, collection) &&
@@ -190,7 +201,7 @@ export function collectionChange(
   const conflict =
     (terms.includes('lesson') && !lessonCollection(collection)) ||
     wrongLevel(collection, igoLevel(terms)) ||
-    (code && contests.has(code) && collection && !compatible(collection, code));
+    (code && collection && !compatible(collection, code));
   return { collection, year: keep ? year : '', problem: keep ? problem : '', q: conflict ? '' : q };
 }
 
@@ -198,6 +209,7 @@ function match(e: Entry, term: string) {
   if (term === 'lesson') return lessonCollection(e.collection);
   if (contests.has(term)) return inCollection(e, term) || inCollection(e, 'lesson-' + term);
   if (/^\d{4}$/u.test(term)) return e.year === term;
+  if (/^no\d+$/u.test(term)) return e.problem === term.slice(2);
   if (/^[gpeia]\d+$/u.test(term)) {
     if (e.problem !== term.slice(1)) return false;
     if (term.startsWith('p')) return e.collection !== 'isl' && e.collection !== 'lesson-isl';
@@ -207,7 +219,7 @@ function match(e: Entry, term: string) {
 }
 
 export function browse(all: readonly Entry[], f: Filters) {
-  const terms = normalize(f.q).split(/\s+/u);
+  const { terms } = queryTerms(f.q);
   // A contest code in All examples still takes the student straight to the statement.
   const archiveOnly =
     !f.collection &&

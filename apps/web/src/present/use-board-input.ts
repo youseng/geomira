@@ -123,6 +123,13 @@ function useKeys(onKey: (command: BoardCommand) => void, activity: () => void) {
   useLayoutEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'F5' && modalOwnsInteraction()) return;
+      // Decimal points, zero, arrow keys and native text undo belong to the field.
+      if (
+        e.key !== 'F5' &&
+        e.target instanceof HTMLInputElement &&
+        e.target.closest('.parameter-controls')
+      )
+        return;
       e.stopImmediatePropagation();
       handle.current.activity();
       if (e.defaultPrevented || e.isComposing) return;
@@ -168,7 +175,8 @@ export function useBoardInput(
   const act = (action: PresentAction) => {
     teaching.cancel();
     store.dispatch(action);
-    if (action.kind === 'showSaved' || action.kind === 'showGhost') return;
+    if (action.kind === 'parameter' || action.kind === 'showSaved' || action.kind === 'showGhost')
+      return;
     closeMenu();
     // A held press cannot continue panning or dragging after a navigation command.
     gestures.cancelAll();

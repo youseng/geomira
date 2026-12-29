@@ -42,7 +42,15 @@ interface Variant {
   readonly standalone: boolean;
   readonly aops: boolean;
   readonly ratio: number;
+  readonly imageOnly: boolean;
 }
+
+const DEFAULT_VARIANT: Variant = Object.freeze({
+  standalone: false,
+  aops: false,
+  ratio: 2,
+  imageOnly: false,
+});
 
 function choiceOf(format: ExportFormat, v: Variant): ExportChoice {
   switch (format) {
@@ -74,7 +82,7 @@ function download(data: BlobPart, fileName: string, mime: string): void {
 }
 
 /** Draws the planned raster with the canvas renderer and returns the PNG with its metadata. */
-async function pngBytes(plan: PngPlan, text: string): Promise<Uint8Array> {
+async function pngBytes(plan: PngPlan, text: string | undefined): Promise<Uint8Array> {
   const canvas = document.createElement('canvas');
   canvas.width = plan.width;
   canvas.height = plan.height;
@@ -120,16 +128,29 @@ function Variants(p: { format: ExportFormat; variant: Variant; setVariant: (v: V
     );
   if (format === 'png')
     return (
-      <div className="segmented" role="radiogroup" aria-label="Pixel ratio">
-        {PNG_RATIOS.map((r) => radio(`${String(r)}×`, variant.ratio === r, { ratio: r }))}
-      </div>
+      <>
+        <div className="segmented" role="radiogroup" aria-label="Pixel ratio">
+          {PNG_RATIOS.map((r) => radio(`${String(r)}×`, variant.ratio === r, { ratio: r }))}
+        </div>
+        <label>
+          <input
+            type="checkbox"
+            checked={variant.imageOnly}
+            aria-describedby="png-contents"
+            onChange={(event) => {
+              setVariant({ ...variant, imageOnly: event.target.checked });
+            }}
+          />
+          Image only
+        </label>
+      </>
     );
   return null;
 }
 
 function Output(p: {
   out: ExportOutput;
-  text: string;
+  text: string | undefined;
   onError: (m: string) => void;
   onClose: () => void;
 }) {
@@ -147,9 +168,11 @@ function Output(p: {
       {out.kind === 'text' ? (
         <textarea readOnly value={out.text} aria-label="Export content" rows={14} />
       ) : (
-        <p aria-label="Export content">
-          PNG, {out.plan.width} × {out.plan.height} pixels. The file includes the figure&apos;s text
-          without private notes.
+        <p aria-label="Export content" id="png-contents" aria-live="polite">
+          PNG, {out.plan.width} × {out.plan.height} pixels.{' '}
+          {text === undefined
+            ? 'No construction text is embedded.'
+            : 'Includes construction text, hidden objects and comments. Private notes and the write-up stay out.'}
         </p>
       )}
       <div className="actions actions-end">
@@ -183,10 +206,11 @@ function Output(p: {
 /** The dialog (module comment). */
 export function ExportDialog(p: ExportDialogProps) {
   const [format, setFormat] = useState<ExportFormat>(p.initialFormat);
-  const [variant, setVariant] = useState<Variant>({ standalone: false, aops: false, ratio: 2 });
+  const [variant, setVariant] = useState<Variant>(DEFAULT_VARIANT);
   const { state, registry, size } = p;
   const doc = useMemo(() => withoutNotes(state.doc), [state.doc]);
-  const text = useMemo(() => print(doc), [doc]);
+  const embed = format === 'png' && !variant.imageOnly;
+  const text = useMemo(() => (embed ? print(doc) : undefined), [doc, embed]);
   const standings = useMemo(() => currentStandings(doc, registry), [doc, registry]);
   const result = useMemo(() => {
     if (size === null) return { ok: false as const, problem: 'the canvas has no size yet' };

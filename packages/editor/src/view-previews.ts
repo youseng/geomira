@@ -13,7 +13,7 @@ import { call, exprEquals, ref, type Expr } from '@geomira/kernel/expr';
 import type { Primitive, Scene } from '@geomira/scene/types';
 import { dragBase } from './drag';
 import { lockedDrag } from './locked';
-import { presentScene, questionAt } from './present/projection';
+import { privatePreview, questionAt } from './present/projection';
 import type { EditorState } from './state';
 
 export interface ViewPreview {
@@ -106,12 +106,13 @@ export function viewPreviews(s: EditorState): readonly ViewPreview[] {
   let previous: readonly Primitive[] = [];
   let lastQuestion = '';
   return s.doc.views.map((view, i) => {
-    const scene = presentScene(s, i);
+    const { scene, warning } = privatePreview(s, i);
     const drawn = scene.primitives;
     const visible = new Set(drawn.map((p) => p.id));
     const question = questionAt(s.doc, i);
     const warnings = unlistedLayers(s.doc, view);
     if (!drawn.length) warnings.push('This view is empty.');
+    else if (warning) warnings.push(warning);
     const last = s.doc.views[i - 1];
     const repeatsDrawing =
       last !== undefined && sameFraming(last, view) && sameDrawing(previous, drawn);

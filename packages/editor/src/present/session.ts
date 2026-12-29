@@ -4,12 +4,13 @@ import { sceneBounds } from '@geomira/scene/bounds';
 import type { Rect } from '@geomira/scene/viewport';
 import { assertNever } from '@geomira/num/assert';
 import { applyEdit, type Edit } from '../edit';
+import { parameterRows } from '../parameters';
 import { EMPTY_HISTORY } from '../history';
 import { viewportProblem } from '../result';
 import type { EditorEnv, EditorState } from '../state';
 import { idleTool } from '../tool-state';
 import { selectedPreview, selectedView } from '../views';
-import { presentScene, stepCount } from './projection';
+import { presentDocument, presentScene, stepCount } from './projection';
 
 export type PresentTool = 'move' | 'pen' | 'laser' | 'focus';
 
@@ -40,6 +41,7 @@ export type PresentAction =
   | { readonly kind: 'back' }
   | { readonly kind: 'step'; readonly step: number }
   | { readonly kind: 'reset' }
+  | { readonly kind: 'parameter'; readonly id: number; readonly value: string }
   | { readonly kind: 'edit'; readonly edit: Edit }
   | { readonly kind: 'tool'; readonly tool: PresentTool }
   | { readonly kind: 'ink'; readonly stroke: InkStroke }
@@ -107,6 +109,28 @@ export function canReset(s: PresentSession): boolean {
 
 function visible(s: PresentSession, id: number): boolean {
   return presentScene(s.live, s.step).primitives.some((p) => p.id === id);
+}
+
+/** Only controls on the current drawing are available in the board menu. */
+export function boardParameters(s: PresentSession) {
+  const doc = presentDocument(s.live.doc, s.step);
+  return parameterRows(s.live, s.baseline.doc).filter((row) => {
+    const o = doc.objects.find((item) => item.id === row.id);
+    if (!o || o.style.hidden || o.style.opacity === 0) return false;
+    const layer = doc.layers
+      .filter((l) => l.visible && o.layers.includes(l.id))
+      .sort((a, b) => a.order - b.order)
+      .at(-1);
+    return layer !== undefined && layer.opacity > 0;
+  });
+}
+
+/** Keep the board edit whitelist closed to arbitrary redefinitions. */
+function changeParameter(s: PresentSession, id: number, value: string, env: EditorEnv) {
+  if (s.live.drag || !boardParameters(s).some((p) => p.id === id)) return s;
+  const result = applyEdit(s.live, { kind: 'liveParameter', id, value, session: 'start' }, env);
+  if (!result.ok || result.state.doc === s.live.doc) return s;
+  return { ...s, live: { ...result.state, log: [], history: EMPTY_HISTORY } };
 }
 
 /** The sole path from shared canvas gestures to applyEdit. Unknown edits fail closed. */
@@ -182,6 +206,7 @@ const ACTIONS = Object.freeze({
   step: true,
   reset: true,
   edit: true,
+  parameter: true,
   tool: true,
   ink: true,
   undoInk: true,
@@ -200,6 +225,8 @@ const ACTIONS = Object.freeze({
 export function presentAction(s: PresentSession, a: PresentAction, env: EditorEnv): PresentSession {
   if (!Object.hasOwn(ACTIONS, a.kind) || (s.blank && a.kind !== 'blank')) return s;
   switch (a.kind) {
+    case 'parameter':
+      return changeParameter(s, a.id, a.value, env);
     case 'edit':
       return applyBoardEdit(s, a.edit, env);
     case 'next':

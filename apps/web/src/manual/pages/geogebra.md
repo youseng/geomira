@@ -49,6 +49,10 @@ Spreadsheet layout, scripts, 3D objects, CAS sessions and images do not carry ov
 | Create New Tool       | Select the results and choose [Make a tool](custom.html).                                                                                            |
 | Export graphics       | Use [Export](exports.html) for drawing files or [PDF handout](pdf.html) for pages with the solution.                                                 |
 
+If a secant and circle share a point B by construction, look for `near(B)` and `other(B)` in **Text** after importing both intersections. If the points are too close for a distance comparison, the importer can use a second `other` selector to recover B. Drag the secant across the tangent at B. One point stays at B while the other travels around the circle.
+
+When both intersections were saved at the point of tangency, the report names them. Their saved positions cannot tell you which label belongs on each branch. Drag an input to separate them and check any dependent objects. To preserve a particular order, move the line away from tangency in GeoGebra before saving.
+
 ## Transfer an arc midpoint
 
 Suppose the other figure uses a triangle ABC, its incircle center I, the circumcircle and the second intersection D of AI with the circumcircle. Use GeoGebra’s Construction Protocol to distinguish the three free points from the constructed ones.

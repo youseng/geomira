@@ -106,6 +106,9 @@ export interface Num<T> {
   /** First-order absolute error from subtracting measured endpoint coordinates.
    * Float-only, used at the unit-ratio singularity (ADR-0102). */
   readonly measurementError?: number;
+  /** Diameter of the point and circle defining a float power, for
+   * testing a zero inversion power as an area (ADR-0324). */
+  readonly powerScale?: number;
 }
 
 export interface Polygon<T> {

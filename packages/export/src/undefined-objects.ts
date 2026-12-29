@@ -7,6 +7,7 @@
  * never drops them silently.
  */
 import type { DisplayList } from '@geomira/scene/display';
+import { boxSegments } from '@geomira/scene/text-box';
 import type { Scene } from '@geomira/scene/types';
 import type { ExportWarning } from './paint';
 
@@ -27,4 +28,20 @@ export function missingWarnings(f: {
     ...undefinedWarnings(f.scene),
     ...f.display.undrawable.map((u): ExportWarning => ({ kind: 'undrawable', object: u.name })),
   ];
+}
+
+/** SVG and PNG use the display's plain reading. Handouts instead typeset their
+ * boxes in a separate overlay and remove those labels from the SVG. */
+export function imageWarnings(f: {
+  readonly scene: Scene;
+  readonly display: DisplayList;
+}): ExportWarning[] {
+  const warnings = missingWarnings(f);
+  const names = new Map(f.display.items.map((item) => [item.id, item.name]));
+  for (const l of f.display.labels) {
+    if (l.box && boxSegments(l.text).some((s) => s.kind === 'math')) {
+      warnings.push({ kind: 'formula', object: names.get(l.id) ?? '' });
+    }
+  }
+  return warnings;
 }

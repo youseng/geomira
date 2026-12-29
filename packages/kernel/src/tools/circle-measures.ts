@@ -21,13 +21,24 @@ function power<T>(F: Field<T>, args: readonly Value<T>[], ctx: EvalContext): Val
   if (P === undefined || c === undefined || args.length !== 2) return badArgs('power');
   const bad = degenerateCircle(F, c, ctx);
   if (bad !== undefined) return bad;
+  // The diameter of the point and the whole circle is max(2r, d + r).
+  // Retain it on a float power for inversion, including inversion_swap
+  // written out as inversion(O, power(O, diameter_circle(A, B))).
+  const result = (v: T) => {
+    if (F.kind !== 'float') return numOf(v);
+    const r = Math.sqrt(F.toNumber(c.r2));
+    const w = vSub(F, P, c.c);
+    const d = Math.hypot(F.toNumber(w.x), F.toNumber(w.y));
+    const powerScale = Math.max(2 * r, d + r);
+    return Number.isFinite(powerScale) ? { ...numOf(v), powerScale } : numOf(v);
+  };
   if (c.anchor !== undefined) {
     const [w, e] = [vSub(F, P, c.anchor), vSub(F, c.anchor, c.c)];
     const we = vDot(F, w, e);
-    return numOf(F.add(vDot(F, w, w), F.add(we, we)));
+    return result(F.add(vDot(F, w, w), F.add(we, we)));
   }
   const w = vSub(F, P, c.c);
-  return numOf(F.sub(vDot(F, w, w), c.r2));
+  return result(F.sub(vDot(F, w, w), c.r2));
 }
 
 /**

@@ -22,6 +22,7 @@
  * A conic among the curves: the dual problem (dual-tangents.ts), floats only.
  */
 import { inexact, isInexact, type Field, type Inexact } from '@geomira/num/field';
+import { circleGapSign } from '../incidence';
 import { abs, isZeroVec, two, vAdd, vDot, vRot90, vScale, vSub } from '../geom';
 import type { BranchShape, EvalContext, Signature } from '../tool';
 import {
@@ -143,6 +144,7 @@ const NO_ORDER = (F: { readonly name: string }): Inexact =>
 function lengthPlan<T>(
   F: Field<T>,
   c1: Circle<T>,
+  c2: Circle<T>,
   s: T,
   [r1, r2, d]: readonly [T, T, T],
   ctx: EvalContext,
@@ -150,13 +152,14 @@ function lengthPlan<T>(
   const diff = abs(F, F.sub(r1, r2), 'length', ctx);
   if (isInexact(diff)) return diff;
   const [gE, gI] = [F.sub(d, diff), F.sub(d, F.add(r1, r2))];
-  const [sE, sI] = [F.sign(gE, 'length', ctx), F.sign(gI, 'length', ctx)];
+  const sign = (x: T) => circleGapSign(F, x, ctx, c1, c2);
+  const [sE, sI] = [sign(gE), sign(gI)];
   if (sE === 'none' || sI === 'none') return NO_ORDER(F);
   const s2 = F.mul(s, s);
   const radE = F.div(F.mul(c1.r2, F.mul(gE, F.add(d, diff))), s2);
   const radI = F.div(F.mul(c1.r2, F.mul(gI, F.add(d, F.add(r1, r2)))), s2);
   let ext = fromSign(sE);
-  if (sE !== 1 && F.sign(diff, 'length', ctx) !== 1) {
+  if (sE !== 1 && sign(diff) !== 1) {
     // Nearly coincident circles: the half distance between the external touch points decides.
     if (F.sign(F.mul(radE, s), 'area', ctx) !== 1)
       return undef('ambiguous: the circles nearly coincide');
@@ -209,7 +212,7 @@ function planOf<T>(
 ): Plan<T> | Undefined | Inexact {
   const [r1, r2, d] = [F.sqrt(c1.r2), F.sqrt(c2.r2), F.sqrt(s)];
   if (!isInexact(r1) && !isInexact(r2) && !isInexact(d))
-    return lengthPlan(F, c1, s, [r1, r2, d], ctx);
+    return lengthPlan(F, c1, c2, s, [r1, r2, d], ctx);
   if (F.kind === 'modp') return NO_ORDER(F);
   return exactPlan(F, c1, c2, s, ctx);
 }

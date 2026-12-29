@@ -3,7 +3,7 @@
 import type { Document } from '@geomira/kernel/document';
 import type { PortableHandout } from '@geomira/lang/portable';
 import { writeUpParts } from '../writeup-parts';
-import { protectBoundaries, reviewVisibility } from './visibility';
+import { commonEdges, protectBoundaries, reviewVisibility } from './visibility';
 
 type Section = PortableHandout['sections'][number];
 type Writing = Extract<Section, { kind: 'writing' }>;
@@ -158,12 +158,7 @@ export function moveBoundary(at: number, old: string, next: string): number {
 function mappedOffset(at: number, old: string, next: string): number {
   if (old === next || at <= 0) return at;
   if (at >= old.length) return next.length;
-  let left = 0,
-    right = 0;
-  const length = Math.min(old.length, next.length);
-  while (left < length && old[left] === next[left]) left++;
-  while (right < length - left && old[old.length - 1 - right] === next[next.length - 1 - right])
-    right++;
+  const { left, right } = commonEdges(old, next);
   if (at <= left) return at;
   if (at >= old.length - right) return next.length - (old.length - at);
   const fraction = (at - left) / (old.length - left - right);

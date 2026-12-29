@@ -89,6 +89,22 @@ function OwnHit({ tool }: { tool: OwnedTool }) {
 
 function hitView(hit: SearchHit) {
   switch (hit.kind) {
+    case 'command':
+      return {
+        key: hit.command,
+        content: (
+          <>
+            <span className="hit-icon" aria-hidden="true">
+              <ToolIcon tool="polygon" />
+            </span>
+            <span className="hit-body">
+              <strong>{hit.title}</strong>
+              <span className="hit-place">Edit in command bar</span>
+              <code className="hit-form">{hit.command}</code>
+            </span>
+          </>
+        ),
+      };
     case 'discovery':
       return { key: `discovery-${hit.action.id}`, content: <DiscoveryHit action={hit.action} /> };
     case 'own':

@@ -300,3 +300,25 @@
     --h: 36px;
   }
 }
+
+/* One match needs one selectable row. The preview gets the remaining height. */
+@media (max-width: 660px) and (min-height: 531px) {
+  .example-body[data-single='true'] {
+    grid-template-rows: minmax(0, 1fr) minmax(44px, max-content);
+  }
+  .example-body[data-single='true'] .example-list [role='option'] {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 8px;
+  }
+  .example-body[data-single='true'] .example-list :is(strong, span) {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .example-body[data-single='true'] .example-list strong {
+    flex-shrink: 0;
+    max-width: 100%;
+  }
+}

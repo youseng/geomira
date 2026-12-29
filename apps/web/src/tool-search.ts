@@ -14,6 +14,7 @@ import type { ToolUI } from '@geomira/editor/tools';
 
 export type SearchHit =
   | EditorHit
+  | { readonly kind: 'command'; readonly title: string; readonly command: string }
   | { readonly kind: 'discovery'; readonly action: DiscoveryAction }
   | { readonly kind: 'own'; readonly tool: OwnedTool };
 
@@ -26,6 +27,19 @@ function ownHits(query: string, own: readonly OwnedTool[]): readonly SearchHit[]
     );
     return words.every((w) => text.includes(w)) ? [{ kind: 'own' as const, tool }] : [];
   });
+}
+
+/** Offer editable examples for the named triangle shortcuts in the command bar. */
+function triangleHits(query: string): SearchHit[] {
+  const shape = searchWords(query).replace(/^triangle | triangle$/gu, '');
+  if (!['isosceles', 'right', 'acute'].includes(shape)) return [];
+  return [
+    {
+      kind: 'command',
+      title: shape.charAt(0).toUpperCase() + shape.slice(1) + ' triangle',
+      command: 'A B C ' + shape,
+    },
+  ];
 }
 
 export const SEARCH_TOOLS: readonly ToolUI[] = AVAILABLE_GROUPS.flatMap((group) => group.tools);
@@ -43,10 +57,12 @@ export function searchHits(
     kind: 'discovery',
     action,
   }));
-  return [...ownHits(query, own), ...commands, ...searchTools(SEARCH_TOOLS, query)].slice(
-    0,
-    SEARCH_LIMIT,
-  );
+  return [
+    ...ownHits(query, own),
+    ...triangleHits(query),
+    ...commands,
+    ...searchTools(SEARCH_TOOLS, query),
+  ].slice(0, SEARCH_LIMIT);
 }
 
 /** The tools among the hits, in their order (recipes and Kimberling indices left out). */

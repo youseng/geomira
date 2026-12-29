@@ -146,3 +146,12 @@ describe('a text box in the scene', () => {
     expect(byName('p')?.runs.map((r) => r.pos)).toEqual(['base', 'sub']);
   });
 });
+
+it('skips TeX spaces before mandatory arguments, including scripts and nested groups', () => {
+  for (const tex of ['\\frac {1}{2}', '\\frac 1 2', '\\frac{1} {2}', '\\dfrac \t{1}\n{2}'])
+    expect(plainMath(tex), tex).toBe('1/2');
+  expect(plainMath('\\sqrt {x+1}')).toBe('√(x+1)');
+  expect(plainMath('x^ {2} + y_ 1')).toBe('x² + y₁');
+  expect(plainMath('\\frac {AB} {\\sqrt {x+y}}')).toBe('(AB)/(√(x+y))');
+  expect(plainMath('\\text {if we know} x')).toBe('if we know x');
+});

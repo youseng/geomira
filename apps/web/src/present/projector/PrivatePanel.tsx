@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { PresentSession } from '@geomira/editor/present';
+import { useEffect, useMemo, useLayoutEffect, useRef, useState } from 'react';
+import { privateWarning, type PresentSession } from '@geomira/editor/present';
 import type { Size } from '@geomira/scene/viewport';
 import { layout } from '@geomira/scene/display';
 import { HeaderIcon } from '../../HeaderIcon';
@@ -117,6 +117,10 @@ export function PrivatePanel(p: Props) {
   const { session } = p.source;
   const { views } = session.baseline.doc;
   const note = views[session.step]?.note;
+  const warning = useMemo(
+    () => privateWarning(session.live, session.step),
+    [session.live.doc, session.live.values, session.step],
+  );
   const details = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (details.current) details.current.scrollTop = 0;
@@ -131,6 +135,11 @@ export function PrivatePanel(p: Props) {
         </button>
       </header>
       <div className="private-details" ref={details}>
+        {warning && (
+          <p className="private-geometry-warning" aria-live="polite">
+            {warning}
+          </p>
+        )}
         <section className="private-note" key={session.step}>
           <h2>Private note</h2>
           {note ? (

@@ -4,7 +4,7 @@
  * pixels per CSS pixel (apps/web; a raster needs a font renderer, which a pure package has
  * not). This module plans it and finishes the file: `pngWithMetadata` adds a pHYs chunk
  * (96 × pixelRatio dots per inch, so the image prints at the screen's size) and an iTXt
- * chunk `GEOMIRA` with the figure's text (so the file reproduces the figure), before IEND.
+ * chunk `GEOMIRA` with the figure text before IEND unless Image only is selected.
  */
 import type { DisplayList } from '@geomira/scene/display';
 import type { ExportFrame } from './frame';
@@ -96,20 +96,29 @@ export function pngChunks(png: Uint8Array): PngChunkInfo[] | undefined {
 /**
  * The PNG with a pHYs chunk (dpi) before its first IDAT (as the PNG specification requires)
  * and an iTXt chunk `GEOMIRA` holding `text` (UTF-8, uncompressed) before IEND, replacing
- * earlier ones (ADR-0028). Degenerate: input that is not a PNG with an IDAT and an IEND
- * chunk is returned unchanged.
+ * earlier ones (ADR-0028). Undefined text removes the construction. Degenerate: input that
+ * is not a PNG with an IDAT and an IEND chunk is returned unchanged.
  */
-export function pngWithMetadata(png: Uint8Array, text: string, dpi: number): Uint8Array {
+export function pngWithMetadata(
+  png: Uint8Array,
+  text: string | undefined,
+  dpi: number,
+): Uint8Array {
   const chunks = pngChunks(png);
   if (chunks === undefined || chunks[chunks.length - 1]?.type !== 'IEND') return png;
   const firstIdat = chunks.findIndex((c) => c.type === 'IDAT');
   if (firstIdat < 0) return png;
   const ppm = Math.round(dpi / 0.0254);
   const phys = pngChunk('pHYs', new Uint8Array([...u32(ppm), ...u32(ppm), 1]));
-  const itxt = pngChunk(
-    'iTXt',
-    new Uint8Array([...utf8Encode('GEOMIRA'), 0, 0, 0, 0, 0, ...utf8Encode(text)]),
-  );
+  const itxt =
+    text === undefined
+      ? []
+      : [
+          pngChunk(
+            'iTXt',
+            new Uint8Array([...utf8Encode('GEOMIRA'), 0, 0, 0, 0, 0, ...utf8Encode(text)]),
+          ),
+        ];
   const keep = (c: PngChunkInfo) =>
     c.type !== 'IEND' && c.type !== 'pHYs' && !(c.type === 'iTXt' && isGeomira(c.data));
   const copy = (cs: readonly PngChunkInfo[]) =>
@@ -119,7 +128,7 @@ export function pngWithMetadata(png: Uint8Array, text: string, dpi: number): Uin
     ...copy(chunks.slice(0, firstIdat)),
     phys,
     ...copy(chunks.slice(firstIdat)),
-    itxt,
+    ...itxt,
     pngChunk('IEND', new Uint8Array()),
   ];
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));

@@ -71,7 +71,11 @@ const two = <T>(F: Field<T>): Num<T> => numOf(F.add(F.one, F.one), rational(2n))
 
 /** Whether a power is 0: on its exact value when it has one (ADR-0005 decision 2), else EPS. */
 function zeroPower<T>(F: Field<T>, n: Num<T>, ctx: EvalContext): boolean {
-  return n.exact === undefined ? F.isZero(n.v, 'area', ctx) : isZeroRational(n.exact);
+  if (n.exact !== undefined) return isZeroRational(n.exact);
+  // ADR-0324. An unrelated input must not turn a resolved power into
+  // zero. Keep both the drawing cap and the unit floor of SPEC §3.1.
+  const scale = Math.min(ctx.scale, Math.max(1, n.powerScale ?? ctx.scale));
+  return F.isZero(n.v, 'area', { scale });
 }
 
 /**

@@ -15,18 +15,10 @@
  */
 import { isInexact, type Field, type Inexact } from '@geomira/num/field';
 import { abs, isZeroVec, vAdd, vCross, vDot, vRot90, vScale, vSub } from '../geom';
-import { rootGap } from '../incidence';
+import { circleGapSign, countFromGap, crossingIssue, rootGap } from '../incidence';
 import type { BranchShape, EvalContext } from '../tool';
-import {
-  pointOf,
-  undef,
-  type Circle,
-  type Conic,
-  type Line,
-  type Undefined,
-  type Value,
-  type Vec,
-} from '../value';
+import { pointOf, undef } from '../value';
+import type { Circle, Conic, Line, Undefined, Value, Vec } from '../value';
 import { degenerateCircle, degenerateLine } from './args';
 import { offArcs, onArcs } from './arc-range';
 import { outsideReason, rangeStatus } from './range';
@@ -144,22 +136,6 @@ export function midOff<T>(
   return isInexact(k) ? k : plusMinus(F, mid, vScale(F, dir, k), flip);
 }
 
-/**
- * The count from a gap (a length) and its exact zero test mod p. Degenerate cases: clearly
- * negative → Undefined(`missing`); within the band → 1 (the double point).
- */
-export function countFromGap<T>(
-  F: Field<T>,
-  gap: T,
-  ctx: EvalContext,
-  missing: string,
-): 1 | 2 | Undefined {
-  const s = F.sign(gap, 'length', ctx);
-  if (s === -1) return undef(missing);
-  if (s === 'none') return F.isZero(gap, 'length', ctx) ? 1 : 2;
-  return s === 1 ? 2 : 1;
-}
-
 /** Line ∩ line: at most one point (Run 2's intersect). */
 export function lineLinePair<T>(
   F: Field<T>,
@@ -269,11 +245,12 @@ export function lineCirclePair<T>(
     low: { kind: 'along', d: l.d },
     ranged: l.lo !== null || l.hi !== null || c.arc !== null,
     count: () =>
-      countFromGap(F, rootGap(F, c.r2, h2), ctx, 'no intersection: the line misses the circle'),
+      countFromGap(F, rootGap(F, c.r2, h2), ctx, c, 'no intersection: the line misses the circle'),
     list: (n) => {
       const list = midOff(F, n, foot, F.div(diff, dd), l.d, false);
       const ranged = isInexact(list) ? list : onRange(F, l, list, ctx);
-      return 'kind' in ranged ? ranged : onArcs(F, [c], ranged, ctx, 'intersection');
+      if ('kind' in ranged) return ranged;
+      return crossingIssue(F, ctx, ranged, c, l) ?? onArcs(F, [c], ranged, ctx, 'intersection');
     },
     other: {
       curves: lineFirst ? curves : [curves[1], curves[0]],
@@ -286,7 +263,11 @@ export function lineCirclePair<T>(
         if (r === 'out') return outsideReason(l, 'other intersection');
         if (r !== 'in') return r;
         const X = vAdd(F, l.p, vScale(F, l.d, t));
-        return offArcs(F, [c], X, ctx, 'other intersection') ?? X;
+        return (
+          crossingIssue(F, ctx, [{ at: X }], c, l) ??
+          offArcs(F, [c], X, ctx, 'other intersection') ??
+          X
+        );
       },
     },
     output: asPoint,
@@ -321,7 +302,7 @@ function circlesCount<T>(
   c2: Circle<T>,
   s: T,
   ctx: EvalContext,
-): { readonly n: 1 | 2; readonly D: T } | Undefined {
+): { readonly n: 1 | 2; readonly D: T; readonly contact?: T } | Undefined {
   const [r1, r2, d] = [F.sqrt(c1.r2), F.sqrt(c2.r2), F.sqrt(s)];
   const apart = 'no intersection: the circles are apart';
   const inside = 'no intersection: one circle lies inside the other';
@@ -329,12 +310,19 @@ function circlesCount<T>(
     const gap = abs(F, F.sub(r1, r2), 'length', ctx);
     if (!isInexact(gap)) {
       const [ext, int] = [F.sub(F.add(r1, r2), d), F.sub(d, gap)];
-      const [se, si] = [F.sign(ext, 'length', ctx), F.sign(int, 'length', ctx)];
+      const sign = (x: T) => circleGapSign(F, x, ctx, c1, c2);
+      const [se, si] = [sign(ext), sign(int)];
       if (se === -1) return undef(apart);
       if (si === -1) return undef(inside);
       const D = F.mul(F.mul(ext, F.add(F.add(r1, r2), d)), F.mul(int, F.add(d, gap)));
-      if (si !== 1 && F.sign(gap, 'length', ctx) !== 1) return nearlyCoincident(F, s, D, ctx);
-      return { n: se === 1 && si === 1 ? 2 : 1, D };
+      if (si !== 1 && sign(gap) !== 1) return nearlyCoincident(F, s, D, ctx);
+      if (se === 1 && si === 1) return { n: 2, D };
+      if (F.kind !== 'float' || se !== 1) return { n: 1, D };
+      // ADR-0324. Near internal tangency the radical axis can miss
+      // both circles. Bisect the gap between the facing points.
+      const sum = F.add(r1, r2);
+      const offset = F.toNumber(r1) > F.toNumber(r2) ? sum : F.neg(sum);
+      return { n: 1, D, contact: F.div(F.add(d, offset), F.add(d, d)) };
     }
   }
   const sum = F.add(c1.r2, c2.r2);
@@ -364,8 +352,9 @@ export function circleCirclePair<T>(
   if (isZeroVec(F, w, ctx)) return undef('concentric circles');
   const s = vDot(F, w, w);
   const k = F.div(F.sub(F.add(s, c1.r2), c2.r2), F.add(s, s));
-  const mid = vAdd(F, c1.c, vScale(F, w, k));
   const counted = circlesCount(F, c1, c2, s, ctx);
+  const t = 'kind' in counted ? k : (counted.contact ?? k);
+  const mid = vAdd(F, c1.c, vScale(F, w, t));
   return {
     shape: CIRCLE_CIRCLE,
     noun: 'intersection',
@@ -377,7 +366,8 @@ export function circleCirclePair<T>(
       const D = 'kind' in counted ? F.zero : counted.D;
       const r = F.div(D, F.mul(F.add(s, s), F.add(s, s)));
       const list = midOff(F, n, mid, r, vRot90(F, w), false);
-      return isInexact(list) ? list : onArcs(F, [c1, c2], list, ctx, 'intersection');
+      if (isInexact(list)) return list;
+      return crossingIssue(F, ctx, list, c1, c2) ?? onArcs(F, [c1, c2], list, ctx, 'intersection');
     },
     other: {
       curves: [
@@ -386,7 +376,11 @@ export function circleCirclePair<T>(
       ],
       point: (P) => {
         const X = reflectIn(F, c1.c, w, P);
-        return offArcs(F, [c1, c2], X, ctx, 'other intersection') ?? X;
+        return (
+          crossingIssue(F, ctx, [{ at: X }], c1, c2) ??
+          offArcs(F, [c1, c2], X, ctx, 'other intersection') ??
+          X
+        );
       },
     },
     output: asPoint,

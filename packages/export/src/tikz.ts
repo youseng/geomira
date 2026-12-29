@@ -191,6 +191,7 @@ function boxFont(box: PlacedBox): string {
 /** A text box's node; an empty line is \mbox{}, since a line break with no line to end stops pdflatex. */
 function boxNode(w: Writer, l: PlacedLabel, box: PlacedBox, name: string): string {
   const t = boxTex(l.text);
+  if (t.plainFormula) w.warnings.push({ kind: 'formula', object: name });
   for (const c of t.warnings)
     w.warnings.push({ kind: 'character', object: name, char: c.char, codePoint: c.codePoint });
   const paint = paintOf(l.color, l.opacity, w.f.theme, name, w.warnings);

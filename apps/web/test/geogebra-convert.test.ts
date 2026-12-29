@@ -373,3 +373,24 @@ it.each([
   expect(result.imported).toBe(3);
   expect(result.skipped).toHaveLength(1);
 });
+
+it('keeps both imported secant roots distinct after crossing the tangent', () => {
+  const secant = [A, B, point('D', 2, 2), item('c', 'conic'), item('l', 'line')];
+  const result = open(
+    [...secant, point('X', 0, 4), point('Y', 4, 0), point('M', 2, 2)],
+    [
+      cmd('Circle', ['A', 'B'], 'c'),
+      cmd('Line', ['B', 'D'], 'l'),
+      cmd('Intersect', ['l', 'c'], 'X', 'Y'),
+      cmd('Midpoint', ['X', 'Y'], 'M'),
+    ],
+  );
+  expect(result.skipped).toEqual([]);
+  const { doc } = parsePortable(printPortable(result.doc), registry);
+  const id = doc.objects.find((o) => o.name === 'D')?.id;
+  if (!id) throw Error('Missing D');
+  const moved = movePoint(figureOf(doc, registry), registry, id, 6, 2);
+  expect(read(moved, 'X')).toMatchObject({ x: 0, y: -4 });
+  expect(read(moved, 'Y')).toMatchObject({ x: 4, y: 0 });
+  expect(read(moved, 'M')).toMatchObject({ x: 2, y: -2 });
+});

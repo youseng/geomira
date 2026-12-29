@@ -44,6 +44,7 @@ export type ExportWarning =
       readonly char: string;
       readonly codePoint: number;
     }
+  | { readonly kind: 'formula'; readonly object: string }
   | { readonly kind: 'colour'; readonly object: string; readonly colour: string }
   /** A visible object whose value is undefined here: it has no position, so it is not drawn. */
   | { readonly kind: 'undefined'; readonly object: string; readonly reason: string }
@@ -65,6 +66,8 @@ export function warningText(w: ExportWarning): string {
       return `${w.object} is not drawable at this zoom: not drawn`;
     case 'infinite':
       return `${w.object} is a point ${w.reason.replace(/^at infinity, /u, 'at infinity (')}): not drawn`;
+    case 'formula':
+      return `Text box ${w.object} uses plain text for one or more formulas. Check the notation before sharing.`;
     case 'colour':
       return `the color ${JSON.stringify(w.colour)} of ${w.object} cannot be read: drawn in the default ink`;
     default:

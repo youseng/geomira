@@ -1,3 +1,4 @@
+import type { Recipe } from '@geomira/editor/tool-search';
 import type { Document } from '@geomira/kernel/document';
 import {
   validateHandout,
@@ -14,7 +15,14 @@ export interface HandoutState {
   readonly handoutNotice?: string | undefined;
 }
 
+/** Only an instruction, never an edit. IDs follow renames and previous steps survive undo. */
+export interface RecipeRun {
+  readonly recipe: Recipe;
+  readonly outputs: readonly number[];
+}
+
 export interface Notice {
+  readonly recipeRun?: RecipeRun;
   readonly tone: 'refusal' | 'info' | 'error';
   readonly text: string;
   readonly diagnostics?: readonly Diagnostic[];

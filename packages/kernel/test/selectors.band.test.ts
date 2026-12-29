@@ -16,6 +16,11 @@ import type { Value } from '../src/value';
 import { Builder, contextOf, evalDoc, num, pt, valueOf } from './helpers/doc';
 
 const SCALE = 100;
+// ADR-0324. Keep every drawing-scale probe and test both sides of
+// the tighter local band as well, including its zero interval.
+function circleSteps(r: number) {
+  return [...STEPS, ...STEPS.map((q) => (q * r) / SCALE)];
+}
 const STEPS = [
   0.5 * EPS,
   -0.5 * EPS,
@@ -30,8 +35,8 @@ const STEPS = [
 ].map((k) => k * SCALE);
 
 type Zone = 'zero' | 'band' | 'out';
-const zone = (q: number): Zone =>
-  Math.abs(q) <= EPS * SCALE ? 'zero' : Math.abs(q) < BAND * SCALE ? 'band' : 'out';
+const zone = (q: number, scale = SCALE): Zone =>
+  Math.abs(q) <= EPS * scale ? 'zero' : Math.abs(q) < BAND * scale ? 'band' : 'out';
 
 /** tool(args, selectors) in a figure whose scale is exactly 100. */
 function value(
@@ -165,13 +170,13 @@ describe('band edges of the selectors (scale 100: EPS·scale = 1e-7, BAND·scale
   });
 
   it('other(P): P near the circle (the banded incidence of ADR-0004 item 1)', () => {
-    for (const q of STEPS) {
+    for (const q of circleSteps(5)) {
       const v = value(
         'intersect',
         () => [xAxis(), C5()],
         () => [{ kind: 'other', p: pt(5 + q, 0) }],
       );
-      const z = zone(q);
+      const z = zone(q, 5);
       if (z === 'zero') expect(at(v)).toEqual([-5 - q, 0]);
       else if (z === 'band')
         expect(reasonOf(v)).toMatch(
@@ -203,13 +208,13 @@ describe('band edges of the selectors (scale 100: EPS·scale = 1e-7, BAND·scale
 
 describe('band edges of the discriminant: tangency is decided on it as a length (ADR-0006 item 6)', () => {
   it('line ∩ circle at distance 5 + q from the centre: double point / misses / two', () => {
-    for (const q of STEPS) {
+    for (const q of circleSteps(5)) {
       const v = value(
         'intersect',
         () => [call('line', [pt(5 + q, -1), pt(5 + q, 1)]), C5()],
         () => [{ kind: 'along', sign: 1 }],
       );
-      const z = zone(q);
+      const z = zone(q, 5);
       if (z !== 'out') expect(at(v)).toEqual([5 + q, 0]);
       else if (q > 0) expect(reasonOf(v)).toBe('no intersection: the line misses the circle');
       else {
@@ -223,7 +228,7 @@ describe('band edges of the discriminant: tangency is decided on it as a length 
   });
 
   it('circle ∩ circle, external and internal tangency at (5, 0)', () => {
-    for (const q of STEPS) {
+    for (const q of circleSteps(3)) {
       const ext = value(
         'intersect',
         () => [C5(), call('circle', [pt(8 + q, 0), num(3)])],
@@ -234,7 +239,7 @@ describe('band edges of the discriminant: tangency is decided on it as a length 
         () => [C5(), call('circle', [pt(2 + q, 0), num(3)])],
         () => [{ kind: 'orient', sign: 1 }],
       );
-      const z = zone(q);
+      const z = zone(q, 3);
       if (z !== 'out') {
         for (const v of [ext, int])
           expect(v.kind === 'point' && Math.abs(v.x - 5) < 1e-4 && v.y === 0).toBe(true);
@@ -251,14 +256,14 @@ describe('band edges of the discriminant: tangency is decided on it as a length 
   });
 
   it('tangent_point / tangent_from with |OP| = 5 + q: inside / double point / two', () => {
-    for (const q of STEPS) {
+    for (const q of circleSteps(5)) {
       for (const tool of ['tangent_point', 'tangent_from']) {
         const v = value(
           tool,
           () => [pt(5 + q, 0), C5()],
           () => [{ kind: 'orient', sign: 1 }],
         );
-        const z = zone(q);
+        const z = zone(q, 5);
         if (z !== 'out') {
           const p = v.kind === 'point' ? v : v.kind === 'line' ? v.p : undefined;
           expect(

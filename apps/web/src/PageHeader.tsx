@@ -1,3 +1,4 @@
+import { insertCompletion } from './native-completion';
 import { ToolSearch } from './ToolSearch';
 import { DiscoverySetting, WorkspaceActions } from './WorkspaceActions';
 import type {} from '@geomira/scene/types';
@@ -15,6 +16,18 @@ export function ToolFinder({ app }: { app: AppState }) {
         inputRef={app.searchRef}
         onChoose={app.choose}
         onRecipe={app.tools.chooseRecipe}
+        onCommand={(command) => {
+          const input = app.commandRef.current;
+          if (!input) return;
+          if (input.value.trim()) {
+            input.focus();
+            app.page.store.setNotice({
+              tone: 'info',
+              text: 'Finish your current command first. Then enter ' + command + '.',
+              transient: true,
+            });
+          } else insertCompletion(input, 0, input.value.length, command);
+        }}
         onDiscover={app.discover}
         recent={app.workspace.prefs.recent}
         own={app.own.tools}

@@ -13,7 +13,15 @@ export function claimStatement(text: string): string {
  * A refusal, an error or information about the figure, until dismissed or answered, or until its
  * time is up (FloatingNotice, ADR-0091).
  */
-export function NoticeLine({ notice, onClose }: { notice: Notice | null; onClose: () => void }) {
+export function NoticeLine({
+  notice,
+  onClose,
+  action,
+}: {
+  notice: Notice | null;
+  onClose: () => void;
+  action?: ReactNode;
+}) {
   if (notice === null) return null;
   return (
     <div className={`notice notice-${notice.tone}`} role="status">
@@ -26,6 +34,7 @@ export function NoticeLine({ notice, onClose }: { notice: Notice | null; onClose
           </div>
         ))}
       </div>
+      {action}
       <button type="button" className="small-tb tb" onClick={onClose}>
         Dismiss
       </button>

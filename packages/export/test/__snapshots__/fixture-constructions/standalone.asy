@@ -49,13 +49,15 @@ gmcircle gm_incircle(pair a, pair b, pair c) {
 }
 // line meets line
 pair gm_meet(gmline l, gmline m) { return l.p + cross(m.p - l.p, m.d) / cross(l.d, m.d) * l.d; }
-// The kernel decides tangency within this band (a length, BAND times the figure scale).
+// Cap the drawing band at the same fraction of the smaller radius.
 real gm_band = 0.0000012;
+real gm_relative = 1e-7;
 // line meets circle: {along(-), along(+)}; a gap r - |f - c| within the band: the foot, twice
 pair[] gm_lc(gmline l, gmcircle k) {
   pair f = gm_foot(k.c, l);
   real e = abs(f - k.c);
-  real h = abs(k.r - e) <= gm_band ? 0 : sqrt(max(0, k.r^2 - e^2));
+  real limit = min(gm_band, gm_relative * k.r);
+  real h = abs(k.r - e) < limit ? 0 : sqrt(max(0, k.r^2 - e^2));
   return new pair[] {f - h * unit(l.d), f + h * unit(l.d)};
 }
 // other(P): the second intersection, 2F - P (Vieta)
@@ -66,8 +68,13 @@ pair[] gm_cc(gmcircle a, gmcircle b) {
   pair d = b.c - a.c;
   real s = dot(d, d), dr = abs(a.r - b.r);
   real x = (s + a.r^2 - b.r^2) / (2 * s);
-  bool inner = abs(sqrt(s) - dr) <= gm_band, outer = abs(a.r + b.r - sqrt(s)) <= gm_band;
-  bool touch = !(inner && dr <= gm_band) && (inner || outer);
+  real limit = min(gm_band, gm_relative * min(a.r, b.r));
+  bool inner = abs(sqrt(s) - dr) < limit, outer = abs(a.r + b.r - sqrt(s)) < limit;
+  bool touch = !(inner && dr < limit) && (inner || outer);
+  if (touch && inner) {
+    real offset = a.r > b.r ? a.r + b.r : -a.r - b.r;
+    x = (sqrt(s) + offset) / (2 * sqrt(s));
+  }
   real h = touch ? 0 : sqrt(max(0, a.r^2 - x^2 * s));
   pair n = (-d.y, d.x) / sqrt(s);
   return new pair[] {a.c + x * d - h * n, a.c + x * d + h * n};

@@ -12,6 +12,8 @@ import { Results } from './ToolSearchResults';
 export interface ToolSearchProps {
   /** A tool chosen, with the number for its field when the hit gives one (a Kimberling X(n)). */
   readonly onChoose: (id: ToolId, value?: string) => void;
+  /** Stage a command for editing. */
+  readonly onCommand: (command: string) => void;
   /** A recipe chosen (ADR-0089): its first step's tool is chosen and its steps shown. */
   readonly onRecipe: (recipe: Recipe) => void;
   readonly onDiscover: Discover | undefined;
@@ -34,6 +36,9 @@ function useSearch(props: ToolSearchProps) {
       });
   const choose = (hit: SearchHit) => {
     switch (hit.kind) {
+      case 'command':
+        props.onCommand(hit.command);
+        break;
       case 'discovery':
         props.onDiscover?.(hit.action.id);
         break;

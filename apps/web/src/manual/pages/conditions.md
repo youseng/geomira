@@ -72,4 +72,8 @@ For an incidence condition, a distance to a full line can equal zero. In [ISL 20
 
 ## Vary a number
 
-Use `k = param(1, 5, 2)` to declare a free number between 1 and 5, initially 2. Use k in later definitions and change its third argument in **Text** to try another value. [IMO 2022 P4](../#examples/imo-2022-p4) uses the same parameter in rotations of opposite sign. To watch how a point or a line varies over a path, use [Trace](trace.html).
+Use `k = param(1, 5, 2)` to declare a free number between 1 and 5, initially 2. Use k in later definitions, then open **Objects → Parameters**. Drag the slider or enter an exact value such as `7/3` and press **Enter**. Each drag takes one Undo. The reset arrow restores the starting value. You can also change the third argument in **Text**.
+
+In **Present**, open **⋯ → Parameters**. Try a value and close the menu to see the whole drawing. Your changes last for this presentation. In a lesson, only unlocked parameters on visible layers appear. If the value depends on another object, change that object instead.
+
+[IMO 2022 P4](../#examples/imo-2022-p4) uses the same parameter in rotations of opposite sign. To watch how a point or a line varies over a path, use [Trace](trace.html).

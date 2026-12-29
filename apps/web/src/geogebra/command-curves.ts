@@ -102,6 +102,17 @@ function sharedPoint(ctx: Context, path: string, circle: string) {
   return points.find((p) => ctx.type(p) === 'point' && incident(ctx, p, circle));
 }
 
+function sharedRoots(args: string[], point: string): string[] {
+  const other = call('intersect', ...args, call('other', point));
+  const near = call('intersect', ...args, call('near', point));
+  // A distant input can put the gap between the two roots inside the
+  // distance decision band. Recover the common point as the other root
+  // of the already identified sibling, without a distance comparison.
+  // Keep near live for a ray or segment whose other root can leave its range.
+  const fallback = call('intersect', ...args, call('other', other));
+  return [other, call('otherwise', near, fallback)];
+}
+
 function intersection(cmd: GgbCommand, ctx: Context): readonly Definition[] {
   const [a, b, which] = cmd.inputs;
   if (!a || !b || cmd.inputs.length > 3) return [];
@@ -115,14 +126,21 @@ function intersection(cmd: GgbCommand, ctx: Context): readonly Definition[] {
     const i = index(which);
     if (!i || i > 4 || cmd.outputs.length !== 1) return [];
   }
-  // XML output numbers are not geometric selectors: determine their meaning
-  // from the actual saved solutions. Never save a literal "near (x,y)".
-  const cases = signed(kinds.some(linear) ? 'along' : 'orient', (s) =>
-    call('intersect', ...args, s),
-  );
+  // XML output numbers are not geometric selectors. Choose by saved
+  // coordinates, using a known common point for both roots when available.
   const shared = sharedPoint(ctx, a, b) ?? sharedPoint(ctx, b, a);
-  if (shared) cases.unshift(call('intersect', ...args, call('other', ctx.name(shared))));
-  return choose(cmd, ctx, cases);
+  const cases = shared
+    ? sharedRoots(args, ctx.name(shared))
+    : signed(kinds.some(linear) ? 'along' : 'orient', (s) => call('intersect', ...args, s));
+  const roots = choose(cmd, ctx, cases);
+  const [first, second] = roots;
+  // At tangency both choices can reproduce the same point. Reserve one
+  // branch for each output so a drag can separate them again.
+  if (roots.length === 2 && first?.formula && second?.formula === first.formula) {
+    const remaining = cases.filter((formula) => formula !== first.formula);
+    return [first, { label: second.label, formula: ctx.choose(second.label, remaining) }];
+  }
+  return roots;
 }
 
 function conjugate(line: string, k: string): string {

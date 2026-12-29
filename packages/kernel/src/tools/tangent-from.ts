@@ -12,7 +12,7 @@
  * of P ∩ the conic, orient(+) when cross(mid − P, T − P) > 0 (conic-pairs.ts).
  */
 import { isInexact, type Field } from '@geomira/num/field';
-import { circleGap } from '../incidence';
+import { circleGap, countFromGap } from '../incidence';
 import type { BranchShape, EvalContext, ExampleArg, ToolSpec } from '../tool';
 import { isZeroVec, vAdd, vDot, vRot90, vScale, vSub } from '../geom';
 import { choose, candidateValues } from '../select';
@@ -29,7 +29,7 @@ import {
 import { badArgs, circleAt, conicAt, degenerateCircle, pointAt } from './args';
 import { conicTangentPair } from './conic-pairs';
 import { offArcs, onArcs } from './arc-range';
-import { countFromGap, midOff, reflectIn, type Pair } from './pairs';
+import { midOff, reflectIn, type Pair } from './pairs';
 import { COMMON_TANGENT_DEGENERATE, commonSignatures } from './common-tangents';
 import { commonTangentPair } from './dual-tangents';
 
@@ -94,7 +94,7 @@ function tangentPair<T>(
     noun: tool === 'tangent_point' ? 'touch point' : 'tangent',
     low: { kind: 'orient', from: P, to: c.c },
     ranged: c.arc !== null,
-    count: () => countFromGap(F, circleGap(F, P, c), ctx, inside),
+    count: () => countFromGap(F, circleGap(F, P, c), ctx, c, inside),
     list: (n) => {
       const rad = F.div(F.mul(c.r2, F.sub(ww, c.r2)), F.mul(ww, ww));
       const list = midOff(F, n, mid, rad, vRot90(F, w), true);

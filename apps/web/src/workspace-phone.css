@@ -156,6 +156,28 @@
   .getting-started button {
     min-height: 44px;
   }
+  /* Keep the full guide available from View. First visit needs only the two starters. */
+  .getting-started[data-intro='true'] {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    width: max-content;
+    max-width: calc(100% - 20px);
+  }
+  .getting-started[data-intro='true'] > div:first-child {
+    order: 1;
+  }
+  .getting-started[data-intro='true'] :is(p, strong, .guide-actions button:nth-child(n + 3)) {
+    display: none;
+  }
+  .getting-started[data-intro='true'] .guide-actions {
+    gap: 4px;
+  }
+  .getting-started[data-intro='true'] button {
+    padding-inline: 8px;
+    min-width: 44px;
+  }
   .stage {
     --status-h: 48px;
   }

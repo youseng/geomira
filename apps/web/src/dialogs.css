@@ -176,7 +176,8 @@
 }
 
 /* Only the square and its caption grant consent. The rest of the row is inert. */
-.share-option label {
+.share-option label,
+.export-choices > label {
   display: inline-flex;
   align-items: center;
   gap: 9px;

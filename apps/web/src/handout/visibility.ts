@@ -17,6 +17,33 @@ function restrictedParts(sections: readonly Section[], text: readonly string[]) 
   });
 }
 
+/** The unchanged prefix and suffix used when mapping cursor splits. */
+export function commonEdges(old: string, next: string) {
+  let left = 0,
+    right = 0;
+  const length = Math.min(old.length, next.length);
+  while (left < length && old[left] === next[left]) left++;
+  while (right < length - left && old[old.length - 1 - right] === next[next.length - 1 - right])
+    right++;
+  return { left, right };
+}
+
+/** A single Markdown part can have a public question and a hidden or removed
+ * answer on opposite sides of a diagram. Interpolation through an edit spanning
+ * that split cannot tell which part of the replacement belongs to the answer. */
+function crossesSplit(sections: readonly Section[], part: number, old: string, next: string) {
+  const { left, right } = commonEdges(old, next);
+  const end = old.length - right;
+  const crossed = (at: number) => left < at && at < end;
+  return sections.some((s) => {
+    if (s.kind !== 'writing' || s.part !== part || !s.visible) return false;
+    const from = s.from ?? 0,
+      to = s.to ?? old.length;
+    // New text at the start of a visible slice could extend a hidden prefix.
+    return crossed(from) || crossed(to) || (from > 0 && from === left && left === end);
+  });
+}
+
 /** Inserting a Markdown break inside a solution must keep the pieces private.
  * Joining public text to an answer is ambiguous. Keep the joined section in
  * the layout for the author to review before including it. Exact matches,
@@ -34,7 +61,13 @@ export function protectBoundaries(
   const kept = new Set<number>();
   const moved = new Set<number>();
   for (const [i, j] of matches) {
-    if (old[i] !== next[j]) continue;
+    const before = old[i] ?? '',
+      after = next[j] ?? '';
+    if (before !== after) {
+      if (privacy[i] === 'hidden' && crossesSplit(sections, i, before, after))
+        changes.set(j, 'hidden');
+      continue;
+    }
     kept.add(i);
     moved.add(j);
   }

@@ -61,13 +61,22 @@ export class Drawing {
     const hasValue =
       item.fields.has('coords') || item.fields.has('matrix') || item.fields.has('value');
     const candidates: string[] = [];
+    const saved = item.type === 'point' ? coordinates(item) : undefined;
+    let best: { distance: number; formula: string } | undefined;
     for (const formula of forms) {
       const v = this.value(formula);
       if (v && matches(item, v, this.values.ctx.scale)) {
-        if (hasValue) return formula;
-        candidates.push(formula);
+        // A distant input can bring two distinct roots within the export
+        // tolerance. Prefer the one closest to the saved coordinates.
+        if (saved && v.kind === 'point') {
+          const distance = Math.hypot(v.x - saved.x, v.y - saved.y);
+          if (distance === 0) return formula;
+          if (!best || distance < best.distance) best = { distance, formula };
+        } else if (hasValue) return formula;
+        else candidates.push(formula);
       }
     }
+    if (best) return best.formula;
     if (candidates.length === 1 && candidates[0]) return candidates[0];
     throw new Error('Could not identify the saved branch.');
   }

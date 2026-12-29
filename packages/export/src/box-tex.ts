@@ -64,8 +64,17 @@ function word(r: Reader): string {
   return name;
 }
 
+/** TeX ignores spaces before arguments and scripts. Keep line endings out
+ * of generated TeX and Asymptote strings, even in incomplete formulas. */
+function spaces(r: Reader): boolean {
+  const start = r.at;
+  while (r.s[r.at] === ' ' || r.s[r.at] === '\t') r.at++;
+  return r.at !== start;
+}
+
 /** A braced group `{…}` read as a sequence; false when it is not one. */
 function braced(r: Reader): boolean {
+  spaces(r);
   if (r.s[r.at] !== '{' || r.depth >= MAX_NESTING) return false;
   r.at += 1;
   r.depth += 1;
@@ -105,28 +114,30 @@ function script(r: Reader): boolean {
 /** An atom's scripts: primes right after it, then at most one ^ and one _. */
 function scripts(r: Reader): boolean {
   const seen = new Set<string>();
+  let primed = false;
   for (;;) {
+    const separated = spaces(r);
     const c = r.s[r.at] ?? '';
-    if (c === "'" && seen.size === 0) {
+    if (c === "'") {
+      if (seen.size || (primed && separated)) return false;
+      primed = true;
       r.at += 1;
       continue;
     }
-    if (c === "'") return false;
     if (c !== '^' && c !== '_') return true;
-    if (seen.has(c)) return false;
+    // A prime consumes a superscript. TeX folds an immediately following
+    // caret into it, but a space or an intervening subscript prevents that.
+    if (seen.has(c) || (primed && c === '^' && (separated || seen.size))) return false;
     seen.add(c);
     r.at += 1;
-    while (r.s[r.at] === ' ') r.at += 1;
+    spaces(r);
     if (!script(r)) return false;
   }
 }
 
 function sequence(r: Reader): boolean {
   while (r.at < r.s.length && r.s[r.at] !== '}') {
-    if (r.s[r.at] === ' ') {
-      r.at += 1;
-      continue;
-    }
+    if (spaces(r)) continue;
     const scriptFirst = r.s[r.at] === '^' || r.s[r.at] === '_';
     if (!scriptFirst && !atom(r)) return false;
     if (!scripts(r)) return false;
@@ -143,12 +154,14 @@ export function safeFormula(tex: string): boolean {
 export interface BoxTex {
   /** The lines of the box, each TeX input (prose escaped, formulas as math). */
   readonly lines: readonly string[];
+  readonly plainFormula: boolean;
   readonly warnings: readonly TexWarning[];
 }
 
 /** The TeX lines of a box's string (see the module comment). */
 export function boxTex(text: string): BoxTex {
   const lines: string[] = [''];
+  let plainFormula = false;
   const warnings: TexWarning[] = [];
   const prose = (s: string) => {
     s.split('\n').forEach((part, i) => {
@@ -162,7 +175,10 @@ export function boxTex(text: string): BoxTex {
     if (seg.kind === 'prose') prose(seg.text);
     else if (safeFormula(seg.tex))
       lines[lines.length - 1] = `${lines[lines.length - 1] ?? ''}$${seg.tex}$`;
-    else prose(plainMath(seg.tex));
+    else {
+      plainFormula = true;
+      prose(plainMath(seg.tex));
+    }
   }
-  return { lines, warnings };
+  return { lines, warnings, plainFormula };
 }

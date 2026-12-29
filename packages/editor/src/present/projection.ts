@@ -1,4 +1,5 @@
-import type { Document } from '@geomira/kernel/document';
+import { findObject, type Document } from '@geomira/kernel/document';
+import { AT_POLE } from '@geomira/kernel/transform/mobius';
 import { buildScene } from '@geomira/scene/build';
 import type { Primitive, Scene } from '@geomira/scene/types';
 import type { EditorState } from '../state';
@@ -75,8 +76,8 @@ function revealed(
   return result;
 }
 
-/** Keep the board free of claim marks and diagnostics, including unavailable-object reasons. */
-export function presentScene(state: EditorState, target: Projection, showSaved = false): Scene {
+/** Examine unavailable objects before producing the public display. */
+function projection(state: EditorState, target: Projection, showSaved = false) {
   const doc = presentDocument(state.doc, target, showSaved);
   const scene = buildScene(doc, state.values.values);
   // Pick the drawing layer first. Removing a transparent layer earlier would
@@ -85,5 +86,44 @@ export function presentScene(state: EditorState, target: Projection, showSaved =
   const primitives = scene.primitives
     .map((p) => alternatives?.get(p.id) ?? p)
     .filter((p) => p.style.opacity > 0);
-  return { ...scene, primitives, unavailable: [], coincident: [] };
+  return {
+    scene: { ...scene, primitives, unavailable: [], coincident: [] },
+    missing: scene.unavailable,
+  };
+}
+
+/** Keep the board free of claim marks and diagnostics, including unavailable-object reasons. */
+export function presentScene(state: EditorState, target: Projection, showSaved = false): Scene {
+  return projection(state, target, showSaved).scene;
+}
+
+/** Never put these diagnostics into a projected frame. */
+export function privatePreview(state: EditorState, step: number) {
+  const { scene, missing: unavailable } = projection(state, step);
+  // Image layers automatically include the inversion center. Its exact inverse
+  // is always at infinity. Explicit constructions and near-pole failures still warn.
+  const missing = unavailable.filter(
+    (o) => o.reason !== AT_POLE || findObject(state.doc, o.id)?.managedBy === undefined,
+  );
+  const first = missing[0];
+  const names =
+    missing
+      .slice(0, 5)
+      .map((o) => o.name)
+      .join(', ') + (missing.length > 5 ? '…' : '');
+  const warning = first
+    ? String(missing.length) +
+      ' unavailable (' +
+      names +
+      '). ' +
+      first.name +
+      ' — ' +
+      first.reason +
+      '.'
+    : '';
+  return { scene, warning };
+}
+
+export function privateWarning(state: EditorState, step: number) {
+  return privatePreview(state, step).warning;
 }

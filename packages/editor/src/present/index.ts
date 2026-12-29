@@ -1,4 +1,5 @@
 export {
+  privateWarning,
   presentDocument,
   presentScene,
   questionAt,
@@ -6,6 +7,7 @@ export {
   type Projection,
 } from './projection';
 export {
+  boardParameters,
   startPresent,
   canReset,
   presentAction,

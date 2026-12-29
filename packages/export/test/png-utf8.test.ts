@@ -91,3 +91,11 @@ describe('UTF-8', () => {
     expect(utf8Decode(new Uint8Array([0xed, 0xa0, 0x80]))).toBe('���');
   });
 });
+
+it('image-only PNG keeps the resolution and pixels and strips any earlier construction', () => {
+  const original = pngWithMetadata(tinyPng(), 'A = (42, 0) [hidden]\n# Answer', 192);
+  const clean = pngWithMetadata(original, undefined, 192);
+  expect(pngFigureText(clean)).toBeUndefined();
+  expect(pngChunks(clean)).toEqual(pngChunks(original)?.filter((c) => c.type !== 'iTXt'));
+  expect(pngWithMetadata(tinyPng(), undefined, 192)).toEqual(clean);
+});

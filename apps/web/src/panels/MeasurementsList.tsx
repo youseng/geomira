@@ -6,6 +6,8 @@
  * for a pick); a right-click or a long press opens its style card, as an object row does.
  */
 import { useMemo } from 'react';
+import { parameterRows } from '@geomira/editor/parameters';
+import { ParameterControls } from '../ParameterControls';
 import { measurementRows, type MeasurementRow } from '@geomira/editor/measurements';
 import type { EditorState } from '@geomira/editor/state';
 import { assertNever } from '@geomira/num/assert';
@@ -90,15 +92,29 @@ function Row(p: { row: MeasurementRow } & MeasurementsListProps) {
 export function MeasurementsList(p: MeasurementsListProps) {
   const { state, store } = p;
   const rows = useMemo(() => measurementRows(state, store.env), [state, store]);
+  const controls = useMemo(() => parameterRows(state), [state.doc, state.values, state.history]);
   if (rows.length === 0) return null;
   return (
-    <section className="object-group measurements" aria-label="Measurements">
-      <h3>Measurements</h3>
-      <ul>
-        {rows.map((r) => (
-          <Row key={r.id} row={r} {...p} />
-        ))}
-      </ul>
-    </section>
+    <>
+      {store.current().doc === state.doc && (
+        <ParameterControls
+          key={store.getSnapshot().openCount}
+          rows={controls}
+          adjust={(change) => {
+            if (store.current().doc !== state.doc) return 'The drawing changed. Try again.';
+            const result = store.apply(change);
+            return result.ok ? undefined : result.reason;
+          }}
+        />
+      )}
+      <section className="object-group measurements" aria-label="Measurements">
+        <h3>Measurements</h3>
+        <ul>
+          {rows.map((r) => (
+            <Row key={r.id} row={r} {...p} />
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }

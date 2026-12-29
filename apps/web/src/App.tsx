@@ -200,6 +200,8 @@ function Editor({ app }: { app: AppState }) {
             <Canvas app={app} />
           </Boundary>
           <FloatingNotice
+            choose={tools.choose}
+            tool={snap.state.tool}
             notice={snap.notice}
             onClose={() => {
               store.setNotice(null);
