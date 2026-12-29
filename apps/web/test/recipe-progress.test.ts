@@ -67,3 +67,15 @@ it('waits for all three distinct midpoints before suggesting Polygon', () => {
   expect(suggestedTool(notice())).toBe('polygon');
   expect(notice().text).toContain('D, E, F');
 });
+
+it('can correct a rejected second pick without losing the recipe', () => {
+  const { store, id, notice, pick } = guide('median');
+  pick('B');
+  expect(store.input({ kind: 'object', id: id('B') }).ok).toBe(false);
+  expect(notice().tone).toBe('refusal');
+  expect(suggestedTool(notice())).toBe('midpoint');
+  pick('C');
+  expect(notice().tone).toBe('info');
+  expect(suggestedTool(notice())).toBe('segment');
+  expect(notice().text).toContain('A and D');
+});

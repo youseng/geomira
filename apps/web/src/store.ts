@@ -1,4 +1,4 @@
-import { followRecipe } from './recipe-progress';
+import { followRecipe, keepRecipe } from './recipe-progress';
 import { TextApplier } from './text-apply';
 import { timeout } from './schedule';
 import type { RecoveryObservation } from '@geomira/editor/persistence';
@@ -216,7 +216,8 @@ export class EditorStore {
     const { result: r, handout } = this.handoutLayers.plan(this.snap, edit);
     if (!r.ok) {
       const d = r.diagnostics === undefined ? {} : { diagnostics: r.diagnostics };
-      this.setNotice({ tone: 'refusal', text: r.reason, ...d });
+      const refusal: Notice = { tone: 'refusal', text: r.reason, ...d };
+      this.setNotice(keepRecipe(this.snap.notice, refusal));
       return r;
     }
     if (!CLAIM_TESTING && r.state.tool === 'claim') {

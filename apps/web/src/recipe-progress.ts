@@ -25,7 +25,8 @@ function opposite(state: EditorState, midpoint: DocObject) {
   for (const o of state.doc.objects) {
     if (o.def.kind !== 'call' || o.def.tool !== 'polygon') continue;
     const ids = refs(o);
-    if (ids.length !== 3 || !ends.every((id) => ids.includes(id))) continue;
+    if (o.def.args.length !== 3 || ids.length !== 3 || !ends.every((id) => ids.includes(id)))
+      continue;
     for (const id of ids) if (!ends.includes(id)) candidates.add(id);
   }
   if (candidates.size !== 1) return undefined;
@@ -95,7 +96,8 @@ export function followRecipe(old: Notice, edit: Extract<EditResult, { ok: true }
   const next = steps[made.length];
   if (!next) return edit.notice ? { tone: 'info', text: edit.notice, transient: true } : null;
   const prefix = edit.notice ? edit.notice + ' · ' : '';
-  if (!made.length && !outputs.length) return prefix ? { ...old, text: prefix + old.text } : old;
+  if (!made.length && !outputs.length && old.tone !== 'refusal')
+    return prefix ? { ...old, text: prefix + old.text } : old;
   const text =
     prefix +
     recipe.title +
@@ -107,10 +109,23 @@ export function followRecipe(old: Notice, edit: Extract<EditResult, { ok: true }
     (toolUI(next.tool)?.label ?? next.tool) +
     ': ' +
     instruction(recipe, state, made, next);
-  return { ...old, text, recipeRun: { recipe, outputs: made.map((o) => o.id) } };
+  return {
+    tone: 'info',
+    sticky: true,
+    text,
+    recipeRun: { recipe, outputs: made.map((o) => o.id) },
+  };
 }
 
 export function suggestedTool(notice: Notice) {
   const run = notice.recipeRun;
   return run && plan(run.recipe)[run.outputs.length]?.tool;
+}
+
+/** A refused pick doesn't discard an unfinished construction. */
+export function keepRecipe(old: Notice | null, refusal: Notice): Notice {
+  if (!old?.recipeRun) return refusal;
+  const { recipeRun } = old;
+  const hint = old.tone === 'refusal' ? recipeRun.recipe.title : old.text;
+  return { ...refusal, sticky: true, recipeRun, text: refusal.text + ' · ' + hint };
 }
