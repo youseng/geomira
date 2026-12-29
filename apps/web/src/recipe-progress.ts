@@ -5,12 +5,6 @@ import { toolUI } from '@geomira/editor/tools';
 import type { DocObject } from '@geomira/kernel/document';
 import type { Notice } from './session-document';
 
-/** Only an instruction, never an edit. IDs follow renames and previous steps survive undo. */
-export interface RecipeRun {
-  readonly recipe: Recipe;
-  readonly outputs: readonly number[];
-}
-
 function plan(recipe: Recipe): readonly RecipeStep[] {
   const first = recipe.steps[0];
   if (!first || !['medial_triangle', 'orthic_triangle', 'simson_line'].includes(recipe.id))
