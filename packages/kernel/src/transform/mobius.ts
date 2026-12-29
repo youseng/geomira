@@ -26,6 +26,7 @@ import {
   type Undefined,
 } from '../value';
 import { composeProjective, inverseProjective, projectiveProblem } from './projective';
+export { AT_POLE } from './j-core';
 
 /** The Möbius map z ↦ (a·ẑ + b)/(c·ẑ + d) (no validity check). */
 export function mobius<T>(

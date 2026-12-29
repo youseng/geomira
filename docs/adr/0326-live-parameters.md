@@ -24,8 +24,11 @@ The public board removes diagnostics by design (ADR-0283).
   on entering Present. The board's Reset command restores the entire starting
   figure. No action changes the authoring document or its history.
 - Inspect unavailable objects before clearing diagnostics. Warn in Layers
-  for incomplete views and on the confirmed private screen. Keep object
-  diagnostics and controls out of the projector frame (ADR-0287).
+  for incomplete views and on the confirmed private screen. An image layer
+  automatically includes the inversion center, whose inverse is always at
+  infinity. Omit that expected case from the warning count. Still report
+  explicitly requested inverses and ambiguous results near the center.
+  Keep diagnostics and controls out of the projector frame (ADR-0287).
 
 ## Consequences
 

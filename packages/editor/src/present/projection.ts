@@ -1,4 +1,5 @@
-import type { Document } from '@geomira/kernel/document';
+import { findObject, type Document } from '@geomira/kernel/document';
+import { AT_POLE } from '@geomira/kernel/transform/mobius';
 import { buildScene } from '@geomira/scene/build';
 import type { Primitive, Scene } from '@geomira/scene/types';
 import type { EditorState } from '../state';
@@ -98,7 +99,12 @@ export function presentScene(state: EditorState, target: Projection, showSaved =
 
 /** Never put these diagnostics into a projected frame. */
 export function privatePreview(state: EditorState, step: number) {
-  const { scene, missing } = projection(state, step);
+  const { scene, missing: unavailable } = projection(state, step);
+  // Image layers automatically include the inversion center. Its exact inverse
+  // is always at infinity. Explicit constructions and near-pole failures still warn.
+  const missing = unavailable.filter(
+    (o) => o.reason !== AT_POLE || findObject(state.doc, o.id)?.managedBy === undefined,
+  );
   const first = missing[0];
   const names =
     missing
