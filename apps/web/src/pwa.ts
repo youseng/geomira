@@ -16,10 +16,16 @@ export type OfflineStatus =
   | { readonly kind: 'ready' }
   | { readonly kind: 'failed'; readonly reason: string };
 
+/** Workers from before the first beta only reported a build identifier. */
+interface WorkerVersion {
+  readonly build: string;
+  readonly version?: string;
+}
+
 export interface PwaState {
   readonly offline: OfflineStatus;
-  /** A new version waiting to take over (its build id), or null. */
-  readonly update: { readonly build: string } | null;
+  /** A new release or build waiting to take over, or null. */
+  readonly update: WorkerVersion | null;
 }
 
 /** What the page needs of a ServiceWorker, a registration and the container (fakes in tests). */
@@ -47,8 +53,8 @@ export interface PwaEnv {
   readonly container: ContainerLike | { readonly unavailable: string };
   readonly swUrl: string;
   readonly scope: string;
-  /** Asks a worker for its build id. */
-  readonly askVersion: (w: WorkerRef) => Promise<string>;
+  /** Earlier builds only report the source SHA. */
+  readonly askVersion: (w: WorkerRef) => Promise<string | WorkerVersion>;
   readonly reload: () => void;
 }
 
@@ -114,8 +120,9 @@ export class Pwa {
       // Without a controller this is the first install: it takes over by itself.
       if (c.controller === null) return;
       this.waiting = w;
-      void this.env.askVersion(w).then((build) => {
-        if (this.waiting === w) this.set({ update: { build } });
+      void this.env.askVersion(w).then((info) => {
+        if (this.waiting === w)
+          this.set({ update: typeof info === 'string' ? { build: info } : info });
       });
     };
     if (reg.waiting !== null) offer(reg.waiting);
@@ -162,8 +169,8 @@ export class Pwa {
 /** How long a page waits for a worker to say its version (ms). */
 const VERSION_MS = 3000;
 
-/** Asks a worker for its build id on a MessageChannel ('unknown' if it does not answer). */
-export function askVersion(w: WorkerRef): Promise<string> {
+/** Ask the waiting worker for its release and build. Older workers only know the build. */
+export function askVersion(w: WorkerRef): Promise<string | WorkerVersion> {
   return new Promise((resolve) => {
     const channel = new MessageChannel();
     const timer = setTimeout(() => {
@@ -172,11 +179,11 @@ export function askVersion(w: WorkerRef): Promise<string> {
     channel.port1.onmessage = (e: MessageEvent<unknown>) => {
       clearTimeout(timer);
       const d = e.data;
-      resolve(
-        typeof d === 'object' && d !== null && 'build' in d && typeof d.build === 'string'
-          ? d.build
-          : 'unknown',
-      );
+      if (typeof d !== 'object' || d === null || !('build' in d) || typeof d.build !== 'string')
+        resolve('unknown');
+      else if ('version' in d && typeof d.version === 'string' && d.version !== '')
+        resolve({ build: d.build, version: d.version });
+      else resolve(d.build);
     };
     w.postMessage({ type: 'version' }, [channel.port2]);
   });

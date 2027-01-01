@@ -23,7 +23,7 @@ import { cycleView } from '@geomira/editor/views';
 import type { ExportFormat } from '@geomira/export/formats';
 import type { KeyAction } from '@geomira/editor/keymap';
 import { debugReport } from '@geomira/editor/report';
-import { VERSION } from '@geomira/kernel';
+import { VERSION } from './version';
 import { createRegistry } from '@geomira/kernel/registry';
 import { printPortable } from '@geomira/lang/portable';
 import { buildScene } from '@geomira/scene/build';

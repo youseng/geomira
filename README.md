@@ -1,5 +1,7 @@
 # Geomira
 
+[**1.0.0 Beta 1**](https://github.com/youseng/geomira/releases/tag/v1.0.0-beta.1) · Check your version in **More actions → About Geomira** or **Help → About this copy**.
+
 Dynamic geometry for olympiad geometry (IMO, ISL, national olympiads): build a figure with the
 mouse or in a short text language, drag it, take measurements, and
 export it for an AoPS post or a handout.

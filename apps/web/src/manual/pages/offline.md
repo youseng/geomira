@@ -32,6 +32,8 @@ Take both the editor and the lesson file with you. Use **File → Open .geo file
 
 ## Update between sessions
 
+Open **More actions** to see the release beside **About Geomira**. In **Help → About this copy**, the build identifier tells you which revision you have. The `@version` line in **Text** describes the drawing file format and stays the same when you update the app.
+
 If a documentation link opens the editor instead, you may have an earlier version of the site installed. Leave the address as it is. Wait for the new version banner, use **Reload to update** and the same address will open the article.
 
 When the website shows a new build, finish your current command and save your work. Choose **Reload to update**. If the update pauses, read the message. Download the offered draft or current figure, finish any active text composition, apply or revert outstanding edits and resolve [save conflicts](files.html) before retrying.

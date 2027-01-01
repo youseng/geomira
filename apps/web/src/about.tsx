@@ -8,6 +8,7 @@ import { CLAIM_TESTING } from './features';
 import { createContext, useContext, useSyncExternalStore } from 'react';
 import { assertNever } from '@geomira/num/assert';
 import { BUILD, SINGLE_FILE } from './build-info';
+import { VERSION, VERSION_LABEL, versionLabel } from './version';
 import type { OfflineStatus, Pwa } from './pwa';
 import type { Runner, TestHost } from './worker/host';
 
@@ -67,8 +68,10 @@ export function AboutSection() {
     <section className="about" aria-label="About this copy">
       <h3>About this copy</h3>
       <p>
-        Geomira build <code data-testid="build">{BUILD}</code>
-        {SINGLE_FILE ? ', the single-file copy' : ''}.
+        <strong>Geomira {VERSION_LABEL}</strong>
+        {SINGLE_FILE ? ' · Single-file copy' : ''}
+        <br />
+        Build <code data-testid="build">{BUILD}</code>
       </p>
       {state !== null && <p data-testid="offline">{offlineText(state.offline)}</p>}
       {runner !== null && (
@@ -92,11 +95,20 @@ export function UpdateBanner({
   const pwa = about?.pwa ?? NONE;
   const state = useSyncExternalStore(pwa.subscribe, pwa.current, pwa.current);
   if (about === null || state === null || state.update === null) return null;
+  const { version, build } = state.update;
   return (
     <div className="notice notice-info update-banner" role="status" aria-label="New version">
       <div className="notice-text">
-        A new version of Geomira is available (build {state.update.build}; this page runs build{' '}
-        {BUILD}). Reload checks saving and unapplied text before updating.
+        {version && version !== VERSION ? (
+          <>
+            Geomira {versionLabel(version)} is available. This page runs Geomira {VERSION_LABEL}.
+          </>
+        ) : (
+          <>
+            A new version of Geomira is available (build {build}; this page runs build {BUILD}).
+          </>
+        )}{' '}
+        Reload checks saving and unapplied text before updating.
       </div>
       <button
         type="button"

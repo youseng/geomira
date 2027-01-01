@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { command, textArea } from './helpers';
+import app from '../package.json' with { type: 'json' };
 
 async function dragPoint(page: Page, x: number, y: number, touch: boolean) {
   if (!touch) {
@@ -87,4 +88,15 @@ test('the command examples on the page work together in a blank editor', async (
   await page.getByRole('link', { name: 'Open Geomira' }).first().click();
   for (const input of commands.filter((line) => !line.startsWith('.'))) await command(page, input);
   await expect(page.getByRole('status', { name: 'Claim results' })).toContainText('True');
+});
+
+test('the download page identifies the version of the offline copy', async ({ page }) => {
+  await page.goto('./about.html');
+  await expect(page.locator('.release-version')).toHaveText(
+    'Geomira ' + app.version.replace('-beta.', ' Beta '),
+  );
+  await expect(page.locator('meta[name="application-version"]')).toHaveAttribute(
+    'content',
+    app.version,
+  );
 });

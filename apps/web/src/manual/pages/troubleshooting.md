@@ -47,6 +47,6 @@ Choose **Measure frame time** to see drag and pan timings in milliseconds. The m
 ## Report a reproducible problem
 
 1. In a duplicate, keep the smallest construction that exhibits the problem. Write down the starting object, the exact clicks or command, the expected result and what appeared instead. Include the contest code when relevant.
-2. Choose **More actions → Debug report**. The report shows the app build, browser identification, recent edits and figure text. Choose **Copy debug report** or select the text manually.
+2. Choose **More actions → Debug report**. The report shows the app version and build, browser identification, recent edits and figure text. Choose **Copy debug report** or select the text manually.
 3. Review it before sharing. Private view notes are excluded. Public comments, titles, problem text, the write-up and other identifying information can still appear. Remove anything you do not want to publish. Check screenshots too.
 4. If you want to report the problem publicly, open [Geomira issues](https://github.com/youseng/geomira/issues). Include the steps and the reviewed report. Say whether you used the site, installed app or downloaded file.

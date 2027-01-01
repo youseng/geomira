@@ -9,6 +9,7 @@ import { manualSite } from './build/manual';
 import { walkthroughs } from './build/walkthroughs';
 import { pwaPlugin } from './build/pwa';
 import { singleFileHtmlPlugin } from './build/singlefile';
+import { VERSION, VERSION_LABEL } from './src/version';
 
 // GitHub Pages serves the site under /<repo>/; deploy.yml sets GEOMIRA_BASE accordingly.
 const base = process.env['GEOMIRA_BASE'] ?? '/';
@@ -38,6 +39,8 @@ export default defineConfig(({ mode }) => {
   return {
     base: single ? './' : base,
     define: {
+      'import.meta.env.VITE_GEOMIRA_VERSION': JSON.stringify(VERSION),
+      'import.meta.env.VITE_GEOMIRA_VERSION_LABEL': JSON.stringify(VERSION_LABEL),
       __GEOMIRA_BUILD__: JSON.stringify(build),
       __GEOMIRA_SINGLE_FILE__: JSON.stringify(single),
       __GEOMIRA_CLAIM_TESTING__: JSON.stringify(claims),

@@ -27,6 +27,9 @@ const fileSpecs = engine
   ? /(move-conditions|trace|object-claims|imo-examples|shortlist|file-url|lecture-ink|handout|writeup|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u
   : /(move-conditions|trace|object-claims|imo-examples|shortlist|walkthroughs-file-url|public-release|visible-claims|lecture-ink|handout|writeup|persistence|modal-safety|release-download|document-files|script-editor|workspace-composed|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u;
 
+// Check the app's release label on disk, on the site and after deployment.
+const versionSpec = /app-version\.spec/u;
+
 // Each engine exercises the same discovery flows on both viewports and all delivery formats.
 // Both build variants run these projects before timing measurements (ADR-0111).
 const discoveryProjects = (['chromium', 'firefox', 'webkit'] as const).map((browserName) => ({
@@ -74,6 +77,7 @@ export default defineConfig({
         use: { browserName, viewport: { width: 1280, height: 720 } },
         testMatch: [
           presentCross,
+          versionSpec,
           /(move-conditions|trace|object-claims|imo-examples|shortlist|about-page|lecture-ink|handout|writeup|flows-build|flows-persist|flows-keyboard|public-release|visible-claims|modal-safety|controls|script-editor|theme|workspace|workspace-composed|document-files|canvas-coordinates|draft-pointer-layout|interaction-layout|panel-controls|recovery-layout|startup-recovery-layout)\.spec/u,
         ],
       })),
@@ -81,24 +85,24 @@ export default defineConfig({
       {
         name: 'pages',
         use: { ...devices['Desktop Chrome'], baseURL: pages ?? local, serviceWorkers: 'allow' },
-        testMatch: /pages-smoke\.spec/u,
+        testMatch: [/pages-smoke\.spec/u, versionSpec],
       },
       // Run 12: the single-file build opened from file:// in the three engines (Chromium, Firefox,
       // WebKit: Safari's), and the PWA (service worker, offline, version banner) in Chromium.
       {
         name: 'file-chromium',
         use: { ...devices['Desktop Chrome'], baseURL: singleFile },
-        testMatch: [fileSpecs, presentCross],
+        testMatch: [fileSpecs, presentCross, versionSpec],
       },
       {
         name: 'file-firefox',
         use: { ...devices['Desktop Firefox'], baseURL: singleFile },
-        testMatch: [fileSpecs, presentCross],
+        testMatch: [fileSpecs, presentCross, versionSpec],
       },
       {
         name: 'file-webkit',
         use: { ...devices['Desktop Safari'], baseURL: singleFile },
-        testMatch: [fileSpecs, presentCross],
+        testMatch: [fileSpecs, presentCross, versionSpec],
       },
       {
         name: 'pwa',

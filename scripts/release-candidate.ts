@@ -4,6 +4,7 @@ import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listFiles } from '../apps/web/build/pwa';
+import pkg from '../package.json' with { type: 'json' };
 
 export interface CandidateIdentity {
   readonly source: string;
@@ -12,6 +13,7 @@ export interface CandidateIdentity {
   readonly base: string;
 }
 interface Candidate extends CandidateIdentity {
+  readonly version: string;
   readonly mode: 'public';
   readonly files: Readonly<Record<string, string>>;
 }
@@ -39,7 +41,12 @@ export function prepareCandidate(
   if (!readFileSync(offline, 'utf8').includes(identity.source))
     throw new Error('Offline build does not identify the candidate source SHA.');
   copyFileSync(offline, join(site, 'geomira.html'));
-  const manifest: Candidate = { ...identity, mode: 'public', files: checksums(site) };
+  const manifest: Candidate = {
+    ...identity,
+    version: pkg.version,
+    mode: 'public',
+    files: checksums(site),
+  };
   writeFileSync(join(site, 'release.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;
 }
@@ -51,6 +58,8 @@ export function verifyCandidate(site: string, expected: CandidateIdentity): Cand
   for (const key of ['source', 'run', 'attempt', 'base'] as const)
     if (!Object.hasOwn(candidate, key) || Reflect.get(candidate, key) !== expected[key])
       throw new Error(`Candidate ${key} does not match this validation run.`);
+  if (!('version' in candidate) || candidate.version !== pkg.version)
+    throw new Error('Candidate version does not match the workspace release.');
   if (!('mode' in candidate) || candidate.mode !== 'public')
     throw new Error('Only public artifacts may be published.');
   const files = checksums(site);
@@ -61,7 +70,7 @@ export function verifyCandidate(site: string, expected: CandidateIdentity): Cand
     files['index.html'] === undefined
   )
     throw new Error('Candidate contents do not match the tested checksums.');
-  return { ...expected, mode: 'public', files };
+  return { ...expected, version: pkg.version, mode: 'public', files };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
