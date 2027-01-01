@@ -1,2 +1,4 @@
+import pkg from '../package.json' with { type: 'json' };
+
 /** Version of @geomira/kernel. Run 0 exports nothing else (no stubs of future APIs). */
-export const VERSION = '0.0.0';
+export const VERSION = pkg.version;

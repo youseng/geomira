@@ -18,6 +18,7 @@
 declare const __GEOMIRA_PRECACHE__: readonly string[];
 declare const __GEOMIRA_CACHE__: string;
 declare const __GEOMIRA_BUILD__: string;
+declare const __GEOMIRA_VERSION__: string;
 
 export const CACHE_PREFIX = 'geomira-';
 
@@ -84,6 +85,7 @@ export interface SwConfig {
   readonly precache: readonly string[];
   readonly cache: string;
   readonly build: string;
+  readonly version?: string;
 }
 
 interface Extendable extends Event {
@@ -153,7 +155,10 @@ export function install(scope: ScopeLike, cfg: SwConfig): void {
     if (!isMessage(e)) return;
     const type = messageType(e.data);
     if (type === 'skip-waiting') e.waitUntil(scope.skipWaiting());
-    if (type === 'version') e.ports[0]?.postMessage({ build: cfg.build, cache: cfg.cache });
+    if (type === 'version') {
+      const info = { build: cfg.build, cache: cfg.cache };
+      e.ports[0]?.postMessage(cfg.version ? { ...info, version: cfg.version } : info);
+    }
   });
 }
 
@@ -175,4 +180,5 @@ if (typeof __GEOMIRA_CACHE__ === 'string' && isScope(global))
     precache: __GEOMIRA_PRECACHE__,
     cache: __GEOMIRA_CACHE__,
     build: __GEOMIRA_BUILD__,
+    version: __GEOMIRA_VERSION__,
   });

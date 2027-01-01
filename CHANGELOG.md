@@ -3,7 +3,18 @@
 What changed for someone using Geomira, newest first. The decisions behind each entry are in
 docs/adr/; the test evidence is in docs/STATUS.md.
 
-## Unreleased
+## 1.0.0 Beta 1
+
+### Check which copy you have (ADR-0330)
+
+- The browser tab, **More actions** menu, **Help → About this copy** and download page show the release. Debug reports identify both the version and the source revision.
+- Installed copies show the incoming version when a new release is ready. Download the HTML again to update a standalone copy.
+
+### Classroom reliability and responsiveness (ADR-0324 to ADR-0329)
+
+- Drag large drawings more smoothly and keep nearby circle intersections distinct. Paired GeoGebra intersections retain their identities through a saved tangency.
+- Adjust parameters in **Objects** and **Present**, share an image-only PNG and review handouts after editing across hidden answers.
+- Search by year and problem number, follow construction steps by name and open guided lessons on demand. All lessons remain available in the offline copy.
 
 ### Shared labels on visible layers (ADR-0323)
 

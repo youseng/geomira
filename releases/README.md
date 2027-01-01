@@ -12,8 +12,11 @@ when their URLs are opened. Once saved, the standalone HTML works without the ne
 The download is copied byte for byte from the public single-file build tested by the
 website's validation run. The same immutable Pages artifact contains the hosted app,
 `geomira.html` and [release.json](https://youseng.github.io/geomira/release.json). The manifest
-records the full source SHA, Actions run/attempt, deployment base, public build mode and
-SHA-256 of every delivered file. Help → About this copy shows that full build SHA.
+records the app version, full source SHA, Actions run/attempt, deployment base, public build mode and
+SHA-256 of every delivered file. Help → About this copy shows the release and full build SHA.
+The version beside **About Geomira** in **More actions** identifies the running copy even
+when the website has moved on. A downloaded HTML file keeps its original version.
+The `@version` line in a drawing identifies its file format.
 
 The old hand-maintained `releases/geomira.html` snapshot has been removed: it could lag
 behind the website and still exposed retired claim testing. Do not distribute a file from

@@ -1,5 +1,39 @@
 # STATUS
 
+## Geomira 1.0.0 Beta 1 (ADR-0330)
+
+### Done
+
+- The browser tab, More menu, Help, download page, installed app and debug report identify the release. The full source revision remains available in Help and debug reports. See `app-version.spec.ts`, `public-version.test.tsx` and `about-page.spec.ts`.
+- The root, web app, installation manifest and all eight libraries use `1.0.0-beta.1`. Library version exports come from their own manifests. See `release-version.test.ts` and the eight existing package index tests.
+- Installed copies distinguish a different release from a rebuild. A worker with only a build ID still works. See `version-pwa.spec.ts` and `pwa.spec.ts`.
+- Verify the version in the public manifest and the SHA-256 of the offline HTML. See `release-candidate.test.ts` and `release-pages-smoke.spec.ts`.
+
+### Not done
+
+Direct file navigation is blocked in the local Chromium installation. The three file-browser projects exercise the version on disk in CI. The local offline checks loaded the single-file HTML from localhost before disconnecting.
+
+### Compatibility
+
+A saved HTML file keeps its original version. Download the new file to update it. The `@version` line in an editable drawing still describes the portable file format.
+
+### Changed frozen tests
+
+Only additions. The browser selection includes the new version checks alongside all prior tests.
+
+### Acceptance command output
+
+The three new unit regressions failed on `a55982ba`. The version, candidate and package index checks then passed.
+
+```text
+ Test Files  11 passed (11)
+      Tests  23 passed (23)
+```
+
+Chromium on the public build passed 54 desktop, mobile, Pages and offline checks. After adding checks for the debug report, install manifest and download page, all four affected cases passed again.
+
+A local upgrade from the deployed `a55982ba` artifact to the versioned build preserved a triangle and its circumcenter byte for byte. The debug report changed from `0.0.0` to `1.0.0-beta.1`. The installed app reopened offline. The single-file menu and Help showed the correct version at widths of 320, 390, 768 and 1280 pixels.
+
 ## Classroom reliability and responsiveness (ADR-0324 to ADR-0329) • ACCEPTED
 
 ### Done

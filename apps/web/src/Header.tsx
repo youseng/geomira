@@ -3,6 +3,7 @@ import { useExampleBrowser } from './ExampleBrowser';
 import { CLAIM_TESTING } from './features';
 import { FORMATS, type ExportFormat } from '@geomira/export/formats';
 import { SINGLE_FILE, SITE_URL } from './build-info';
+import { VERSION_LABEL } from './version';
 import { draftPress } from './draft-press';
 import { usePresent } from './present/Host';
 import { HeaderIcon } from './HeaderIcon';
@@ -43,7 +44,7 @@ export interface HeaderProps {
 /** The brand: one heading "Geomira"; the logotype (upright "Geom", italic "ira") is CSS. */
 function Brand() {
   return (
-    <div className="brand">
+    <div className="brand" title={`Geomira ${VERSION_LABEL}`}>
       <h1>Geomira</h1>
       <HeaderIcon name="mark" />
     </div>
@@ -209,7 +210,7 @@ function MoreMenu(p: HeaderProps) {
           </MenuItem>
           <GuideLink inMenu />
           <a className="menu-link" href={SINGLE_FILE ? `${SITE_URL}about.html` : 'about.html'}>
-            About Geomira
+            About Geomira <small className="menu-version">{VERSION_LABEL}</small>
           </a>
           <a
             className="menu-link"

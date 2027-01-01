@@ -1,5 +1,6 @@
 {
   "name": "Geomira",
+  "version": "1.0.0-beta.1",
   "short_name": "Geomira",
   "description": "Dynamic geometry for olympiad problems: constructions, measurements, exports for handouts.",
   "start_url": "./",

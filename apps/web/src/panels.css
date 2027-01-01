@@ -229,6 +229,13 @@
   margin-bottom: 12px;
 }
 
+.help .about code {
+  display: block;
+  font: 12px/1.5 var(--mono);
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
 .help table {
   border-collapse: collapse;
   width: 100%;

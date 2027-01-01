@@ -68,3 +68,18 @@ describe('release candidate integrity', () => {
     });
   });
 });
+
+it('records the app version and rejects a manifest labelled as a different release', () => {
+  fixture((site, offline) => {
+    const root: unknown = JSON.parse(
+      readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+    );
+    const { version } = prepareCandidate(site, offline, identity);
+    expect(version).toBeTypeOf('string');
+    expect(root).toMatchObject({ version });
+    const candidate = verifyCandidate(site, identity);
+    expect(candidate.version).toBe(version);
+    writeFileSync(join(site, 'release.json'), JSON.stringify({ ...candidate, version: '0.0.0' }));
+    expect(() => verifyCandidate(site, identity)).toThrow(/version/u);
+  });
+});
